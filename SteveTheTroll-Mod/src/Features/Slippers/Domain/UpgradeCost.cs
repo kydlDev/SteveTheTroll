@@ -24,4 +24,27 @@ internal static class UpgradeCost
         int amount = perLevel + (upgraderResource ? baseAmount : 0);
         return amount < 0 ? 0 : amount;
     }
+
+    /// How many recipe requirements the constant-cost list must find: the requirement counts of the tracked items that are
+    /// REGISTERED in ObjectDB right now. An item that is not registered (the main-menu ObjectDB, the mod or the feature switched
+    /// off) has no recipe to find, so it expects nothing; 0 = nothing to check (user 2026-11-26: the old fixed sum gave a false
+    /// CHECK OFF "requirements 0, expected 3"). Arrays of different length or null count only the pairs both have.
+    public static int ExpectedRequirements(int[] requirementCounts, bool[] registered)
+    {
+        if (requirementCounts == null || registered == null)
+        {
+            return 0;
+        }
+
+        int sum = 0;
+        for (int i = 0; i < requirementCounts.Length && i < registered.Length; i++)
+        {
+            if (registered[i] && requirementCounts[i] > 0)
+            {
+                sum += requirementCounts[i];
+            }
+        }
+
+        return sum;
+    }
 }

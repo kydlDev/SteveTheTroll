@@ -52,7 +52,7 @@ public class Plugin : BaseUnityPlugin
     public const string ModGuid = "com.kydldev.SteveTheTroll";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
     public const string ModName = "SteveTheTroll";
-    public const string ModVersion = "2.0.3";
+    public const string ModVersion = "2.0.4";
 
     public const string BundleName = "stevethetroll";
 

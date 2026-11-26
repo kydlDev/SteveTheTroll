@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.4
+
+- Fixed: a false CHECK OFF warning in the log, `SlipperUpgradeCostPatch: constant-cost requirements = 0 (expected 3)`, when the slippers were not registered (main menu, or SteveTheTroll / the slippers switched off). The check now only expects the items that are really in the game; the constant upgrade cost itself was never affected.
+
+### Testing
+- Unit tests: the new rule for the expected count is covered (registered / not registered / bad input); full unit and integration runs green.
+- Not tested in game (TestLab run pending).
+
 ## 2.0.3
 
 - Changed: the menus of this mod take their text sizes, text colours and font from KydlCore. Needs KydlCore 1.1.1 or newer.

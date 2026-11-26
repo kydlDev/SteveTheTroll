@@ -17,10 +17,9 @@ internal static class SlipperUpgradeCostPatch
 {
     private static readonly HashSet<Piece.Requirement> Ours = new();
 
-    /// Items whose upgrades cost the same at every quality: the slippers (D-035) and the costume pieces + club (D-070 / D-071).
-    private static readonly HashSet<string> Items = new() { SlipperItem.PrefabName };
-
-    private static int _expected = SlipperItem.RequirementCount;
+    /// Items whose upgrades cost the same at every quality, with how many requirements each recipe has: the slippers (D-035) and
+    /// the costume pieces + club (D-070 / D-071).
+    private static readonly Dictionary<string, int> Items = new() { { SlipperItem.PrefabName, SlipperItem.RequirementCount } };
 
     private static ObjectDB _db;
     private static int _recipeCount = -1;
@@ -29,9 +28,9 @@ internal static class SlipperUpgradeCostPatch
     /// Adds an item (its prefab name and how many requirements its recipe has) to the constant-upgrade-cost list.
     internal static void Track(string prefabName, int requirements)
     {
-        if (Items.Add(prefabName))
+        if (!Items.ContainsKey(prefabName))
         {
-            _expected += requirements;
+            Items.Add(prefabName, requirements);
             _db = null;
         }
     }
@@ -57,7 +56,7 @@ internal static class SlipperUpgradeCostPatch
 
         foreach (Recipe r in db.m_recipes)
         {
-            if (r == null || r.m_item == null || !Items.Contains(r.m_item.name) || r.m_resources == null)
+            if (r == null || r.m_item == null || !Items.ContainsKey(r.m_item.name) || r.m_resources == null)
             {
                 continue;
             }
@@ -71,11 +70,25 @@ internal static class SlipperUpgradeCostPatch
             }
         }
 
-        ModLog.Verbose("SlipperUpgradeCostPatch: ObjectDB recipes " + count + ", requirements tracked " + Ours.Count +
-                       " for " + string.Join(", ", Items));
-        if (count > 0)
+        // expect only the requirements of the items that are registered now (the main-menu ObjectDB and a switched-off mod have none)
+        var counts = new List<int>();
+        var registered = new List<bool>();
+        var missing = new List<string>();
+        foreach (KeyValuePair<string, int> item in Items)
         {
-            ModLog.Check("SlipperUpgradeCostPatch: constant-cost requirements", Ours.Count, _expected, 0, "");
+            bool inDb = db.GetItemPrefab(item.Key) != null;
+            counts.Add(item.Value);
+            registered.Add(inDb);
+            if (!inDb) missing.Add(item.Key);
+        }
+
+        int expected = UpgradeCost.ExpectedRequirements(counts.ToArray(), registered.ToArray());
+        ModLog.Verbose("SlipperUpgradeCostPatch: ObjectDB recipes " + count + ", requirements tracked " + Ours.Count +
+                       ", expected " + expected + " for " + string.Join(", ", Items.Keys) +
+                       (missing.Count > 0 ? " (not registered: " + string.Join(", ", missing) + ")" : ""));
+        if (count > 0 && expected > 0)
+        {
+            ModLog.Check("SlipperUpgradeCostPatch: constant-cost requirements", Ours.Count, expected, 0, "");
         }
 
         return Ours.Count;
