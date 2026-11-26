@@ -67,4 +67,35 @@ public class UpgradeCostTests
     {
         Assert.That(Amount(2, 0, -3, false), Is.EqualTo(0));
     }
+
+    static int Expected(int[] counts, bool[] registered)
+    {
+        return (int)ModAssembly.Call(T, "ExpectedRequirements", counts, registered);
+    }
+
+    [Test]
+    public void ExpectedRequirements_CountsOnlyRegisteredItems()
+    {
+        // slippers 3 + costume helmet 3 + club 4; in a world with everything registered: 10
+        Assert.That(Expected(new[] { 3, 3, 4 }, new[] { true, true, true }), Is.EqualTo(10));
+        // only the slippers registered (costume switched off): 3
+        Assert.That(Expected(new[] { 3, 3, 4 }, new[] { true, false, false }), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void ExpectedRequirements_IsZero_WhenNothingIsRegistered()
+    {
+        // the regression (2026-11-26): main-menu ObjectDB / Enable Mod off -> the old fixed sum said "expected 3" and raised a CHECK OFF
+        Assert.That(Expected(new[] { 3 }, new[] { false }), Is.EqualTo(0));
+        Assert.That(Expected(new[] { 3, 4 }, new[] { false, false }), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ExpectedRequirements_IgnoresBadInput()
+    {
+        Assert.That(Expected(null, new[] { true }), Is.EqualTo(0));
+        Assert.That(Expected(new[] { 3 }, null), Is.EqualTo(0));
+        Assert.That(Expected(new[] { 3, 4 }, new[] { true }), Is.EqualTo(3));
+        Assert.That(Expected(new[] { -2, 3 }, new[] { true, true }), Is.EqualTo(3));
+    }
 }
