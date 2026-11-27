@@ -22,7 +22,7 @@ namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
 ///     D-160: hooks for DrakesTestLab suites (Tests/suites/SteveTheTroll). Actions call the REAL mod code
-///     (TrollDepot.Place, BackpackStore, HubRegistry, RuntimeHealth); reads return short,
+///     (TrollDepotBuild.Place, BackpackStore, HubRegistry, RuntimeHealth); reads return short,
 ///     stable strings / numbers. They only exist so that the suites can set up a world; nothing here runs unless a test
 ///     calls it.
 /// </summary>

@@ -131,53 +131,6 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         { var returnedAt131 = a; if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.TakeAbandon:131", 2d)) ModLog.Every("TrollRecovery.TakeAbandon:131", 2d, $"TrollRecovery.TakeAbandon: returns {returnedAt131} (line 131)"); return returnedAt131; }
     }
 
-    /// The resource is blacklisted for this troll (farm search skips it). Expected outcome: false for a resource the troll never failed on.
-    internal static bool IsBlacklisted(Character troll, GameObject resource)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.IsBlacklisted", 2d)) ModLog.Every("TrollRecovery.IsBlacklisted", 2d, $"TrollRecovery.IsBlacklisted(troll={troll}, resource={resource})");
-        if (troll == null || resource == null || Book.Count == 0)
-        {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.IsBlacklisted:140", 2d)) ModLog.Every("TrollRecovery.IsBlacklisted:140", 2d, $"TrollRecovery.IsBlacklisted: returns false (line 140) - inputs (troll={troll}, resource={resource})"); return false; }
-        }
-
-        long a, b;
-        KeyOf(resource, out a, out b);
-        { var returnedAt145 = Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time); if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.IsBlacklisted:145", 2d)) ModLog.Every("TrollRecovery.IsBlacklisted:145", 2d, $"TrollRecovery.IsBlacklisted: returns {returnedAt145} (line 145)"); return returnedAt145; }
-    }
-
-    /// The network identity of a resource (its ZDO id), never its prefab: failing on one beech tree must not block the next one. Objects without a ZDO use their instance id.
-    internal static void KeyOf(GameObject g, out long a, out long b)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOf", 2d)) ModLog.Every("TrollRecovery.KeyOf", 2d, $"TrollRecovery.KeyOf(g={g})");
-        ZNetView v = g != null ? g.GetComponentInParent<ZNetView>() : null;
-        ZDO z = v != null && v.IsValid() ? v.GetZDO() : null;
-        if (z != null)
-        {
-            a = z.m_uid.UserID;
-            b = z.m_uid.ID;
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOf:158", 2d)) ModLog.Every("TrollRecovery.KeyOf:158", 2d, $"TrollRecovery.KeyOf: returns (line 158) - inputs (g={g})"); return; }
-        }
-
-        a = -1L;
-        b = g != null ? g.GetInstanceID() : 0L;
-    }
-
-    /// A far place (no object yet): kind -3, 10 m cell.
-    internal static void KeyOfPlace(Vector3 p, out long a, out long b)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOfPlace", 2d)) ModLog.Every("TrollRecovery.KeyOfPlace", 2d, $"TrollRecovery.KeyOfPlace(p={p})");
-        a = -3L;
-        b = Mathf.RoundToInt(p.x / 10f) * 100000L + Mathf.RoundToInt(p.z / 10f);
-    }
-
-    /// The hub: kind -2, 10 m cell. A hub is never abandoned.
-    internal static void KeyOfHub(Vector3 p, out long a, out long b)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOfHub", 2d)) ModLog.Every("TrollRecovery.KeyOfHub", 2d, $"TrollRecovery.KeyOfHub(p={p})");
-        a = -2L;
-        b = Mathf.RoundToInt(p.x / 10f) * 100000L + Mathf.RoundToInt(p.z / 10f);
-    }
-
     /// The troll reached what it walked to: its failure counter starts again (spec). Expected outcome: 0 failed cycles.
     internal int Reached()
     {

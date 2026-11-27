@@ -3,6 +3,7 @@
   "description": "2026-11-27 (user: 20 trolls on the flat world for N ticks, assert p95 / p99 tick time and allocations per tick): 20 tamed trolls fell 20 planted trees for 40 s with the debug log OFF (setConfig, this test only) while every Plugin.Run tick is recorded (TickStats: time, allocated bytes, GC flag). The numbers per tick name are logged (stt.tickStatsLog); the budgets are asserted per tick (function tickBudget). Limits (2026-11-27, from run t124-perf4, debug log off, 20 trolls): p95 500 us; p99 1 ms (BackpackPickup 4 ms: its 1 s pass, measured p99 1.9 ms); mean allocation 4 KB per tick (measured max 1.1 KB).",
   "timeout": 180,
   "steps": [
+    { "do": "hook", "name": "stt.arena", "contains": "arena at", "label": "start on the arena spot (every test starts there; the config change below follows)" },
     {
       "do": "setConfig",
       "values": {

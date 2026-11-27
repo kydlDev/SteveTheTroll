@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
@@ -16,7 +16,7 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// <summary>Part 2 of TrollDepot (split out so the class stays under the size limit).</summary>
 internal static partial class TrollDepot
 {
-    private static void Mark(GameObject chest, long owner)
+    internal static void Mark(GameObject chest, long owner)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Mark", 2d)) ModLog.Every("TrollDepot.Mark", 2d, $"TrollDepot.Mark(chest={chest}, owner={owner})");
         ZDO z = chest.GetComponent<ZNetView>().GetZDO();
@@ -45,7 +45,7 @@ internal static partial class TrollDepot
 
     // The highest depot of the stack nearest the bed, when that stack is under MaxStack high.
     // avoidFor != null (D-107): stacks with another troll at them are left out
-    private static bool OnStack(Vector3 bed, long owner, out Vector3 at, out Quaternion rot, Character avoidFor = null)
+    internal static bool OnStack(Vector3 bed, long owner, out Vector3 at, out Quaternion rot, Character avoidFor = null)
     {
         at = bed;
         rot = Quaternion.identity;

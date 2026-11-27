@@ -199,12 +199,12 @@ internal static partial class CombatTestHooks
         return n;
     }
 
-    /// D-172: what the REAL attack key would act on now (TrollOrders.Aimed: camera position + forward, the key's own rules), checked before the lab presses the key.
+    /// D-172: what the REAL attack key would act on now (TrollOrderTarget.Aimed: camera position + forward, the key's own rules), checked before the lab presses the key.
     /// Expected outcome: the name under the crosshair, "" for nothing.
     [TestHook("stt.aimedAt")]
     private static string AimedAt()
     {
-        return TrollOrders.Aimed(Player.m_localPlayer);
+        return TrollOrderTarget.Aimed(Player.m_localPlayer);
     }
 
     /// D-172: the player puts the Fluffy Slippers on / takes them off (the plugin's own rule: no slippers -> a full troll is not sent to a depot, D-149).

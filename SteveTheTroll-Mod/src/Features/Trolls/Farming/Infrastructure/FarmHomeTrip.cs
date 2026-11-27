@@ -176,7 +176,7 @@ internal sealed class FarmHomeTrip
         {
             // a far walk goes to a point 30 m ahead, renewed every step, and runs (D-164); D-167: stuck detection, rage and detours are TrollRecovery, a hub is never abandoned
             long ka, kb;
-            TrollRecovery.KeyOfHub(bed, out ka, out kb);
+            RecoveryKeys.KeyOfHub(bed, out ka, out kb);
             var rec = TrollRecovery.Of(_f);
             if (rec.Tick(dt, bed, ka, kb, false, true, null))
             {
@@ -259,7 +259,7 @@ internal sealed class FarmHomeTrip
             // ever moved it; the test passed at ~100 s in full8 / full9 / full10 by luck): the walk to the depot is a walk like the one to the hub - TrollRecovery sees "not getting
             // anywhere" and detours (a depot is never abandoned: the 60 s walk limit below ends it)
             long ka, kb;
-            TrollRecovery.KeyOfPlace(_unloadAt, out ka, out kb);
+            RecoveryKeys.KeyOfPlace(_unloadAt, out ka, out kb);
             if (ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0))
             {
                 // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit, whether recovery is busy

@@ -130,7 +130,7 @@ internal sealed partial class TrollFarmer
 
         // D-167: stuck detection, rage and detours are TrollRecovery; a far place that fails two complete cycles is given up (spec 3: 120 s)
         long ka, kb;
-        TrollRecovery.KeyOfPlace(_travelTo, out ka, out kb);
+        RecoveryKeys.KeyOfPlace(_travelTo, out ka, out kb);
         var rec = TrollRecovery.Of(this);
         bool drove = rec.Tick(dt, _travelTo, ka, kb, true, true, null);
         if (drove)
