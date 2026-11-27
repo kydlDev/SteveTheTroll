@@ -123,7 +123,7 @@ internal static partial class TestHooks
     [TestHook("stt.spawnDepot")]
     private static GameObject SpawnDepot(Vector3 position)
     {
-        GameObject frame = TrollDepot.Place(position, Quaternion.identity, Me);
+        GameObject frame = TrollDepotBuild.Place(position, Quaternion.identity, Me);
         if (frame == null)
         {
             throw new Exception("depot prefab missing");
@@ -135,14 +135,14 @@ internal static partial class TestHooks
     [TestHook("stt.depotChests")]
     private static int DepotChests(GameObject frame)
     {
-        return TrollDepot.ChestsOf(frame).Count;
+        return TrollDepotBuild.ChestsOf(frame).Count;
     }
 
     /// Items in chest `index` of the depot (the chests are the real Containers).
     [TestHook("stt.depotPut")]
     private static bool DepotPut(GameObject frame, int index, string prefab, int count)
     {
-        List<Container> c = TrollDepot.ChestsOf(frame);
+        List<Container> c = TrollDepotBuild.ChestsOf(frame);
         return index < c.Count && c[index].GetInventory().AddItem(Item(prefab, count));
     }
 
@@ -150,7 +150,7 @@ internal static partial class TestHooks
     private static int DepotTake(GameObject frame, int index = -1)
     {
         int n = 0, i = -1;
-        foreach (Container c in TrollDepot.ChestsOf(frame))
+        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
         {
             i++;
             if (index >= 0 && i != index)
@@ -174,7 +174,7 @@ internal static partial class TestHooks
     private static int DepotFill(GameObject frame)
     {
         int n = 0;
-        foreach (Container c in TrollDepot.ChestsOf(frame))
+        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
         {
             ZNetView v = c.GetComponent<ZNetView>();
             if (v != null && !v.IsOwner())
@@ -214,7 +214,7 @@ internal static partial class TestHooks
     private static int DepotItems(GameObject frame)
     {
         int n = 0;
-        foreach (Container c in TrollDepot.ChestsOf(frame))
+        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
         {
             n += c.GetInventory().NrOfItems();
         }
@@ -226,7 +226,7 @@ internal static partial class TestHooks
     [TestHook("stt.depotWindow")]
     private static string DepotWindow(GameObject frame, bool open)
     {
-        List<Container> c = TrollDepot.ChestsOf(frame);
+        List<Container> c = TrollDepotBuild.ChestsOf(frame);
         if (c.Count == 0)
         {
             throw new Exception("no chests");
@@ -239,7 +239,7 @@ internal static partial class TestHooks
     [TestHook("stt.depotReserve")]
     private static string DepotReserve(GameObject frame)
     {
-        foreach (Container c in TrollDepot.ChestsOf(frame))
+        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
         {
             TrollDepot.ReserveForTest(c);
         }

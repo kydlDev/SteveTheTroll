@@ -245,7 +245,7 @@ internal sealed class TrollReturn : MonoBehaviour
         Vector3 ahead = transform.position + dir.normalized * Mathf.Min(WaypointMetres, dir.magnitude);
         // D-167: the walk back had no stuck detection at all; a hub is never abandoned, so a failed cycle only starts the next one (turning the other way first)
         long ka, kb;
-        TrollRecovery.KeyOfHub(_hub.Pos, out ka, out kb);
+        RecoveryKeys.KeyOfHub(_hub.Pos, out ka, out kb);
         if (rec.Tick(dt, _hub.Pos, ka, kb, false, true, null))
         {
             { if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Step:251", 2d)) ModLog.Every("TrollReturn.Step:251", 2d, $"TrollReturn.Step: returns true (line 251) - inputs (ai={ai}, dt={dt})"); return true; }

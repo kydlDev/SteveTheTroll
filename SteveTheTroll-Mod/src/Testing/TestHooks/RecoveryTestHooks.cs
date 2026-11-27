@@ -201,7 +201,7 @@ internal static class RecoveryTestHooks
     [TestHook("stt.blacklisted")]
     private static bool Blacklisted(GameObject troll, GameObject source)
     {
-        return TrollRecovery.IsBlacklisted(troll.GetComponent<Character>(), source);
+        return RecoveryKeys.IsBlacklisted(troll.GetComponent<Character>(), source);
     }
 
     /// The stage of the troll's recovery ("none" when it never had one).
@@ -357,7 +357,7 @@ internal static class RecoveryTestHooks
     private static string WalledOutcome(GameObject troll)
     {
         Character ch = troll != null ? troll.GetComponent<Character>() : null;
-        if (_tree != null && _tree.activeInHierarchy && ch != null && TrollRecovery.IsBlacklisted(ch, _tree))
+        if (_tree != null && _tree.activeInHierarchy && ch != null && RecoveryKeys.IsBlacklisted(ch, _tree))
         {
             ModLog.Info("RecoveryTestHooks: walled tree outcome - blacklisted, " + TreeHealth(_tree));
             return "blacklisted";

@@ -97,8 +97,8 @@
   ],
   "resetBetweenTests": true,
   "tests": [
-    "visual-icons",
     "architecture-v2",
+    "visual-icons",
     "startup-clean",
     "kydl-spec-port",
     "feature-toggle",
