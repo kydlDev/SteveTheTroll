@@ -14,6 +14,7 @@ using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Ui;
 using SteveTheTroll.Features.Trolls.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -22,17 +23,18 @@ internal static partial class TrollFarming
 {
     private static bool FarYieldsItem(int hash, string item)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem", 2d)) ModLog.Every("TrollFarming.FarYieldsItem", 2d, $"TrollFarming.FarYieldsItem(hash={hash}, item={item})");
         long key = ((long)hash << 20) ^ item.GetStableHashCode();
         bool y;
         if (FarYields.TryGetValue(key, out y))
         {
-            return y;
+            { var returnedAt31 = y; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem:31", 2d)) ModLog.Every("TrollFarming.FarYieldsItem:31", 2d, $"TrollFarming.FarYieldsItem: returns {returnedAt31} (line 31)"); return returnedAt31; }
         }
 
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
         y = prefab != null && Yields(prefab, item);
         FarYields[key] = y;
-        return y;
+        { var returnedAt37 = y; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem:37", 2d)) ModLog.Every("TrollFarming.FarYieldsItem:37", 2d, $"TrollFarming.FarYieldsItem: returns {returnedAt37} (line 37)"); return returnedAt37; }
     }
 
     /// Nearest farm source beyond `nearRange` and within `range` of `from` that yields a goal, the goals in priority order (the first goal that has any source wins).
@@ -152,11 +154,12 @@ internal static partial class TrollFarming
     // The source data of a networked object (null = not a farm source), cached per object.
     private static FarmSourceCache Source(ZNetView v)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source", 2d)) ModLog.Every("TrollFarming.Source", 2d, $"TrollFarming.Source(v={v})");
         int id = v.GetInstanceID();
         FarmSourceCache c;
         if (Known.TryGetValue(id, out c))
         {
-            return c;
+            { var returnedAt162 = c; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source:162", 2d)) ModLog.Every("TrollFarming.Source:162", 2d, $"TrollFarming.Source: returns {returnedAt162} (line 162)"); return returnedAt162; }
         }
 
         GameObject g = v.gameObject;
@@ -171,7 +174,7 @@ internal static partial class TrollFarming
         if (!tree && !log && !rock && !other)
         {
             Known[id] = null;
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source:177", 2d)) ModLog.Every("TrollFarming.Source:177", 2d, $"TrollFarming.Source: returns null (line 177) - inputs (v={v})"); return null; }
         }
 
         c = g.GetComponent<FarmSourceCache>();
@@ -187,23 +190,24 @@ internal static partial class TrollFarming
         c.Young = !log && !rock && TamingRules.IsYoungGrowth(c.PrefabName);
         c.Tier = TamingRules.Tier(log, rock, tree, c.Collider != null ? c.Collider.bounds.size.y : 0f, MinOtherHeight);
         Known[id] = c;
-        return c;
+        { var returnedAt193 = c; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source:193", 2d)) ModLog.Every("TrollFarming.Source:193", 2d, $"TrollFarming.Source: returns {returnedAt193} (line 193)"); return returnedAt193; }
     }
 
     /// D-082 (TEST-035: Steve 4 circled a silver vein - the game said 'Minerock hit has no collider or invalid hit area'): for a MineRock5
     /// (veins, big rocks) the nearest hit area that still has health, else null (then the source's biggest collider is used).
     internal static Collider LiveArea(GameObject source, Vector3 from)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea", 2d)) ModLog.Every("TrollFarming.LiveArea", 2d, $"TrollFarming.LiveArea(source={source}, from={from})");
         MineRock5 mr = source != null ? source.GetComponentInParent<MineRock5>() : null;
         if (mr == null || HitAreas == null)
         {
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:204", 2d)) ModLog.Every("TrollFarming.LiveArea:204", 2d, $"TrollFarming.LiveArea: returns null (line 204) - inputs (source={source}, from={from})"); return null; }
         }
 
         var list = HitAreas.GetValue(mr) as IList;
         if (list == null)
         {
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:210", 2d)) ModLog.Every("TrollFarming.LiveArea:210", 2d, $"TrollFarming.LiveArea: returns null (line 210) - inputs (source={source}, from={from})"); return null; }
         }
 
         Collider best = null;
@@ -235,11 +239,12 @@ internal static partial class TrollFarming
             }
         }
 
-        return best;
+        { var returnedAt242 = best; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:242", 2d)) ModLog.Every("TrollFarming.LiveArea:242", 2d, $"TrollFarming.LiveArea: returns {returnedAt242} (line 242)"); return returnedAt242; }
     }
 
     internal static Collider Biggest(GameObject g)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Biggest", 2d)) ModLog.Every("TrollFarming.Biggest", 2d, $"TrollFarming.Biggest(g={g})");
         Collider best = null;
         float size = -1f;
         foreach (Collider col in g.GetComponentsInChildren<Collider>())
@@ -257,7 +262,7 @@ internal static partial class TrollFarming
             }
         }
 
-        return best;
+        { var returnedAt265 = best; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Biggest:265", 2d)) ModLog.Every("TrollFarming.Biggest:265", 2d, $"TrollFarming.Biggest: returns {returnedAt265} (line 265)"); return returnedAt265; }
     }
 
     /// D-084 performance: one farm-source candidate near a troll (gathered once per search, then filtered per goal / range).
@@ -285,49 +290,50 @@ internal static partial class TrollFarming
         // skipped completely; it runs again when farming hands back (fight, follow order, nothing to farm).
         internal static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix", 2d)) ModLog.Every("Steer.Prefix", 2d, $"Steer.Prefix(__instance={__instance}, dt={dt}, __result={__result})");
             if (__instance == null)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:296", 2d)) ModLog.Every("Steer.Prefix:296", 2d, $"Steer.Prefix: returns true (line 296) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return true; }
             }
 
             // performance: this prefix runs for every creature's AI step; everything below (slam, rage, chase, guard, hold, return, farmer) exists on trolls only, so a
             // boar or a greydwarf leaves here after one table lookup instead of nine component searches
             if (!SteveTheTroll.Features.Trolls.Taming.Infrastructure.TrollTaming.IsTroll(__instance))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:303", 2d)) ModLog.Every("Steer.Prefix:303", 2d, $"Steer.Prefix: returns true (line 303) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return true; }
             }
 
             ZNetView view0 = __instance.GetComponent<ZNetView>();
             if (view0 == null || !view0.IsValid() || !view0.IsOwner())
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:309", 2d)) ModLog.Every("Steer.Prefix:309", 2d, $"Steer.Prefix: returns true (line 309) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return true; }
             }
 
             // T-217 R1: a ridden troll has no autonomous driver; RidingPatch_SkipAi (Priority.First) already skips the game's AI and normally this prefix with it - the gate holds whatever the patch order is
             if (RiddenGate.Refuses(__instance.GetComponent<Character>(), "TrollFarming.Steer"))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:315", 2d)) ModLog.Every("Steer.Prefix:315", 2d, $"Steer.Prefix: returns true (line 315) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return true; }
             }
 
             TrollSlam slam = __instance.GetComponent<TrollSlam>();
             if (slam != null && slam.Step(__instance))
             {
                 __result = true;
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:322", 2d)) ModLog.Every("Steer.Prefix:322", 2d, $"Steer.Prefix: returns false (line 322) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return false; }
             } // D-065: ground slams first
 
             TrollRage rage = __instance.GetComponent<TrollRage>();
             if (rage != null && rage.Step(__instance, dt))
             {
                 __result = true;
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:329", 2d)) ModLog.Every("Steer.Prefix:329", 2d, $"Steer.Prefix: returns false (line 329) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return false; }
             } // D-082: rage while the player is hit
 
             TrollChase chase = __instance.GetComponent<TrollChase>();
             if (chase != null && chase.Step(__instance, dt))
             {
                 __result = true;
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:336", 2d)) ModLog.Every("Steer.Prefix:336", 2d, $"Steer.Prefix: returns false (line 336) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return false; }
             } // D-084: goes for the one that hit it
 
             Character self = __instance.GetComponent<Character>();
@@ -342,26 +348,26 @@ internal static partial class TrollFarming
             {
                 __instance.StopMoving();
                 __result = true;
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:351", 2d)) ModLog.Every("Steer.Prefix:351", 2d, $"Steer.Prefix: returns false (line 351) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return false; }
             } // D-063
 
             TrollReturn back = __instance.GetComponent<TrollReturn>();
             if (back != null && back.Step(__instance, dt))
             {
                 __result = true;
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:358", 2d)) ModLog.Every("Steer.Prefix:358", 2d, $"Steer.Prefix: returns false (line 358) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return false; }
             } // D-162: past the hub's reach, no follow order - walks back
 
             TrollFarmer f = __instance.GetComponent<TrollFarmer>();
             if (f == null)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:364", 2d)) ModLog.Every("Steer.Prefix:364", 2d, $"Steer.Prefix: returns true (line 364) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return true; }
             }
 
             ZNetView view = __instance.GetComponent<ZNetView>();
             if (view == null || !view.IsValid() || !view.IsOwner())
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:370", 2d)) ModLog.Every("Steer.Prefix:370", 2d, $"Steer.Prefix: returns true (line 370) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return true; }
             }
 
             bool drove = f.Step(__instance, dt); // D-170: the farmer moves through its TrollContext capability
@@ -370,7 +376,7 @@ internal static partial class TrollFarming
                 __result = true;
             }
 
-            return !drove;
+            { var returnedAt379 = !drove; if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:379", 2d)) ModLog.Every("Steer.Prefix:379", 2d, $"Steer.Prefix: returns {returnedAt379} (line 379)"); return returnedAt379; }
         }
     }
 }

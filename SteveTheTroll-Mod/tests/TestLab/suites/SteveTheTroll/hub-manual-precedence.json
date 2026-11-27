@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "hub-manual-precedence",
     "timeout":  40,
     "description":  "D-174 (review): a hub chosen by hand beats a nearer automatic one; when that hub is removed the troll falls back to the nearest one.",
@@ -84,8 +84,12 @@
                                },
                       "expect":  1,
                       "label":  "hub 2 gone: back to the nearest (1)"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

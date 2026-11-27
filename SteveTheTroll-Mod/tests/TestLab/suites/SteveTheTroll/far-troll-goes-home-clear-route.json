@@ -164,6 +164,10 @@
       },
       "timeout": 25,
       "label": "every Wood put in is in the backpack or a depot - nothing lost (read again for up to 25 s: the new depot chests load a moment after the unload)"
+    },
+    {
+      "do": "console",
+      "command": "killenemies"
     }
   ],
   "asserts": [

@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-attack-seat",
     "description": "D-214: (100 m out of the bed / hub no-hit ring, like attack-key-tree) while the ridden troll attacks, the rider's seat stays on the bone it hangs on (the rider does not clip through the basket).",
     "timeout": 60,
@@ -69,8 +69,12 @@
                 "troll": "troll",
                 "on": 0
             }
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

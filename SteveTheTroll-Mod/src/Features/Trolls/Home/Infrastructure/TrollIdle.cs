@@ -10,6 +10,7 @@ using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 using SteveTheTroll.Features.Trolls.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
@@ -49,6 +50,7 @@ internal static class TrollIdle
     /// D-160: a full troll that found no place for a depot tries again in 20 s, not after the whole RetryFullSeconds (a full depot still must not loop).
     internal static void RetrySoon(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.RetrySoon", 2d)) ModLog.Every("TrollIdle.RetrySoon", 2d, $"TrollIdle.RetrySoon(c={c})");
         if (c != null)
         {
             FullTried[c.GetInstanceID()] = Time.time - RetryFullSeconds + 20f;
@@ -60,7 +62,7 @@ internal static class TrollIdle
     {
         if (Time.time < _next || !ModSettings.On)
         {
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:65", 2d)) ModLog.Every("TrollIdle.Tick:65", 2d, $"TrollIdle.Tick: returns 0 (line 65) (tick {System.Environment.TickCount})"); return 0; }
         }
 
         _next = Time.time + 1f;
@@ -190,12 +192,13 @@ internal static class TrollIdle
             WhySaid.Clear();
         }
 
-        return sent;
+        { var returnedAt195 = sent; if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:195", 2d)) ModLog.Every("TrollIdle.Tick:195", 2d, $"TrollIdle.Tick: returns {returnedAt195} (line 195)"); return returnedAt195; }
     }
 
     private static string Shown(Character c)
     {
-        return TrollTaming.Tag(c);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown", 2d)) ModLog.Every("TrollIdle.Shown", 2d, $"TrollIdle.Shown(c={c})");
+        { var returnedAt201 = TrollTaming.Tag(c); if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown:201", 2d)) ModLog.Every("TrollIdle.Shown:201", 2d, $"TrollIdle.Shown: returns {returnedAt201} (line 201)"); return returnedAt201; }
     }
 
     /// D-144: every own troll is watched; one that travels with no job (no farm, follow, fight, arrival) is reported by name with where it is and what it holds.
@@ -214,13 +217,13 @@ internal static class TrollIdle
         if (!Seen.TryGetValue(id, out was))
         {
             Seen[id] = new KeyValuePair<float, Vector3>(Time.time, c.transform.position);
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:220", 2d)) ModLog.Every("TrollIdle.Watch:220", 2d, $"TrollIdle.Watch: returns (line 220) - inputs (c={c}, id={id}, noJob={noJob})"); return; }
         }
 
         float dt = Time.time - was.Key;
         if (dt < IdleRules.WanderSeconds)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:226", 2d)) ModLog.Every("TrollIdle.Watch:226", 2d, $"TrollIdle.Watch: returns (line 226) - inputs (c={c}, id={id}, noJob={noJob})"); return; }
         }
 
         Vector3 d = c.transform.position - was.Value;
@@ -247,10 +250,11 @@ internal static class TrollIdle
     // A job: farming, walking to its tamer, following, fighting. (A full backpack is not busy: it gets the depot job, see Tick.)
     private static string BusyReason(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason", 2d)) ModLog.Every("TrollIdle.BusyReason", 2d, $"TrollIdle.BusyReason(c={c})");
         MonsterAI ai = c.GetComponent<MonsterAI>();
         if (ai == null)
         {
-            return "no MonsterAI";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason:257", 2d)) ModLog.Every("TrollIdle.BusyReason:257", 2d, $"TrollIdle.BusyReason: returns \"no MonsterAI\" (line 257) - inputs (c={c})"); return "no MonsterAI"; }
         }
 
         TrollFarmer farmer = c.GetComponent<TrollFarmer>();

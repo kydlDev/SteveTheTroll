@@ -56,8 +56,12 @@
                 "troll": "troll",
                 "forward": 0
             }
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

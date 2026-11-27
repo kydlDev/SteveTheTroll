@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "bed-heal",
     "description":  "D-171 P7: a hurt tamed troll near the bed heals (D-085, HomeRules.InHealRange)",
     "timeout":  40,
@@ -65,8 +65,12 @@
                                     "expect":  0
                                 },
                       "timeout":  20
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

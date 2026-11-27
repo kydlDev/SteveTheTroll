@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>
@@ -14,6 +15,7 @@ internal sealed class RecoveryMachine
 
     internal RecoveryMachine()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"RecoveryMachine.RecoveryMachine: entered (tick {System.Environment.TickCount})");
         BeginCycle(0);
     }
 
@@ -55,6 +57,7 @@ internal sealed class RecoveryMachine
     /// A manoeuvre was cut short (a fight, a new order): back to Travel, the ladder keeps what it has done. Expected outcome: Stage Travel.
     internal void Abort()
     {
+        if (RuleLog.Due("RecoveryMachine.Abort", 2d)) RuleLog.Every("RecoveryMachine.Abort", 2d, $"RecoveryMachine.Abort: entered (tick {System.Environment.TickCount})");
         Stage = RecoveryStage.Travel;
         DetourNumber = 0;
         Leg = 0;
@@ -64,6 +67,7 @@ internal sealed class RecoveryMachine
     /// A new cycle: even failure counts turn right first, odd ones left first. Expected outcome: Stage Travel, nothing used.
     internal void BeginCycle(int failedCycles)
     {
+        if (RuleLog.Due("RecoveryMachine.BeginCycle", 2d)) RuleLog.Every("RecoveryMachine.BeginCycle", 2d, $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
         Stage = RecoveryStage.Travel;
         Raged = false;
         LedgeUsed = false;

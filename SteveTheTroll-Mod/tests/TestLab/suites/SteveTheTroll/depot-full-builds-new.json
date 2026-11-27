@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "depot-full-builds-new",
   "timeout": 240,
   "description": "D-174 (review): the only depot is full to the last slot; a full troll must build / use another depot, unload everything and conserve every item.",
@@ -53,6 +53,10 @@
     {
       "do": "unloadAndConserve",
       "timeout": 180
+    },
+    {
+      "do": "console",
+      "command": "killenemies"
     }
   ],
   "asserts": [

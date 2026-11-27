@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>D-170: what the next swing moment means.</summary>
@@ -32,6 +33,7 @@ internal sealed class SwingLadder
     /// The troll is ready to swing; `revision` = the source's data revision now. Expected outcome: Swing, StepForward (the next try is set up) or GiveUp.
     internal SwingAction Next(uint revision)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"SwingLadder.Next(revision={revision})");
         if (SwingsThisTry > 0)
         {
             if (revision == LastRevision)
@@ -48,39 +50,42 @@ internal sealed class SwingLadder
         LastRevision = revision;
         if (SwingsThisTry < SwingsPerTry || Dry < SwingsPerTry)
         {
-            return SwingAction.Swing;
+            { var returnedAt53 = SwingAction.Swing; if (RuleLog.IsOn()) RuleLog.Verbose($"SwingLadder.Next: returns {returnedAt53} (line 53)"); return returnedAt53; }
         }
 
         if (Try >= Tries)
         {
-            return SwingAction.GiveUp;
+            { var returnedAt58 = SwingAction.GiveUp; if (RuleLog.IsOn()) RuleLog.Verbose($"SwingLadder.Next: returns {returnedAt58} (line 58)"); return returnedAt58; }
         }
 
         Try++;
         SwingsThisTry = 0;
         Dry = 0;
-        return SwingAction.StepForward;
+        { var returnedAt64 = SwingAction.StepForward; if (RuleLog.IsOn()) RuleLog.Verbose($"SwingLadder.Next: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 
     /// The game started the attack. Expected outcome: one more swing in this try.
     internal int Swung()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"SwingLadder.Swung: entered (tick {System.Environment.TickCount})");
         SwingsThisTry++;
-        return SwingsThisTry;
+        { var returnedAt72 = SwingsThisTry; if (RuleLog.IsOn()) RuleLog.Verbose($"SwingLadder.Swung: returns {returnedAt72} (line 72)"); return returnedAt72; }
     }
 
     /// A new target / a new search. Expected outcome: try 1, nothing swung.
     internal int Reset()
     {
+        if (RuleLog.Due("SwingLadder.Reset", 2d)) RuleLog.Every("SwingLadder.Reset", 2d, $"SwingLadder.Reset: entered (tick {System.Environment.TickCount})");
         Try = 1;
         SwingsThisTry = 0;
         Dry = 0;
         LastRevision = 0u;
-        return Try;
+        { var returnedAt83 = Try; if (RuleLog.Due("SwingLadder.Reset:83", 2d)) RuleLog.Every("SwingLadder.Reset:83", 2d, $"SwingLadder.Reset: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
 
     public override string ToString()
     {
-        return "try " + Try + "/" + Tries + " (" + SwingsThisTry + " swing(s), " + Dry + " dry)";
+        if (RuleLog.Due("SwingLadder.ToString", 2d)) RuleLog.Every("SwingLadder.ToString", 2d, $"SwingLadder.ToString: entered (tick {System.Environment.TickCount})");
+        { var returnedAt89 = "try " + Try + "/" + Tries + " (" + SwingsThisTry + " swing(s), " + Dry + " dry)"; if (RuleLog.Due("SwingLadder.ToString:89", 2d)) RuleLog.Every("SwingLadder.ToString:89", 2d, $"SwingLadder.ToString: returns {returnedAt89} (line 89)"); return returnedAt89; }
     }
 }

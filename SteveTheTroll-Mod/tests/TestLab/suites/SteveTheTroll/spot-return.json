@@ -117,8 +117,12 @@
                       "name":  "stt.followedFarming",
                       "expect":  true,
                       "label":  "it farms again at the remembered spot"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

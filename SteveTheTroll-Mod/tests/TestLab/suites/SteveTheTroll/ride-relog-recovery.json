@@ -7,7 +7,11 @@
     { "do": "wait", "until": { "check": "hook", "name": "stt.rideMarkedByMe", "args": { "troll": "troll" }, "expect": false }, "timeout": 30, "label": "the troll's rider marker is cleared after the relog" },
     { "do": "hook", "name": "stt.rideRecovery", "contains": "released", "label": "the recovery freed the troll" },
     { "do": "hook", "name": "stt.rideMountFile", "expect": "empty", "label": "the mount file is empty afterwards" },
-    { "do": "hook", "name": "stt.rideRidden", "args": { "troll": "troll" }, "expect": false, "label": "the player is on foot after the relog" }
+    { "do": "hook", "name": "stt.rideRidden", "args": { "troll": "troll" }, "expect": false, "label": "the player is on foot after the relog" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "SteveTheTroll" } ]
 }

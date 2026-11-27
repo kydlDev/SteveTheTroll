@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>
@@ -25,6 +26,7 @@ internal sealed class ProgressMeter
     /// New position after a manoeuvre: the stuck timer measures from here; the attempt's closest distance is kept.
     internal void Reset(float distance)
     {
+        if (RuleLog.Due("ProgressMeter.Reset", 2d)) RuleLog.Every("ProgressMeter.Reset", 2d, $"ProgressMeter.Reset(distance={distance})");
         Best = distance;
         StuckSeconds = 0f;
         SustainedSeconds = 0f;
@@ -38,6 +40,7 @@ internal sealed class ProgressMeter
     /// D-175: a new goal (or the failure counter was reset): the attempt starts again from here.
     internal void NewAttempt(float distance)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ProgressMeter.NewAttempt(distance={distance})");
         SeriesBest = float.MaxValue;
         _sinceSeries = 0f;
         Reset(distance);
@@ -46,9 +49,10 @@ internal sealed class ProgressMeter
     /// One frame. `expectMovement` false = an intentional pause: nothing runs, nothing is reset.
     internal void Update(float distance, float dt, bool expectMovement)
     {
+        if (RuleLog.Due("ProgressMeter.Update", 2d)) RuleLog.Every("ProgressMeter.Update", 2d, $"ProgressMeter.Update(distance={distance}, dt={dt}, expectMovement={expectMovement})");
         if (!expectMovement || dt <= 0f)
         {
-            return;
+            { if (RuleLog.Due("ProgressMeter.Update:55", 2d)) RuleLog.Every("ProgressMeter.Update:55", 2d, $"ProgressMeter.Update: returns (line 55) - inputs (distance={distance}, dt={dt}, expectMovement={expectMovement})"); return; }
         }
 
         if (distance < Best - StuckRules.MinGain)

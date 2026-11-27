@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "depot-window-open-waits",
     "description":  "Emptied while a chest window is open: it stays, and goes after the window closes",
     "timeout":  90,
@@ -72,8 +72,12 @@
                                     "expect":  0
                                 },
                       "timeout":  15
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

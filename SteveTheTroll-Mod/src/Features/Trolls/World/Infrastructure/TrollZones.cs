@@ -8,6 +8,7 @@ using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
@@ -92,13 +93,14 @@ internal static partial class TrollZones
     /// The game's synced simulation distance (or the test override, as a classic square band). Expected outcome: near / total in zones.
     private static Sim ReadSim()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim", 2d)) ModLog.Every("TrollZones.ReadSim", 2d, $"TrollZones.ReadSim: entered (tick {System.Environment.TickCount})");
         if (TestNear >= 0)
         {
-            return new Sim(TestNear, TestTotal >= TestNear ? TestTotal : TestNear + 2, true);
+            { var returnedAt99 = new Sim(TestNear, TestTotal >= TestNear ? TestTotal : TestNear + 2, true); if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:99", 2d)) ModLog.Every("TrollZones.ReadSim:99", 2d, $"TrollZones.ReadSim: returns {returnedAt99} (line 99)"); return returnedAt99; }
         }
 
         SimulationDistance g = ZNet.instance.GetSyncedSimulationDistance();
-        return new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic);
+        { var returnedAt103 = new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic); if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:103", 2d)) ModLog.Every("TrollZones.ReadSim:103", 2d, $"TrollZones.ReadSim: returns {returnedAt103} (line 103)"); return returnedAt103; }
     }
 
     private readonly struct Sim
@@ -108,6 +110,7 @@ internal static partial class TrollZones
 
         internal Sim(int near, int total, bool classic)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Sim", 2d)) ModLog.Every("Sim.Sim", 2d, $"Sim.Sim(near={near}, total={total}, classic={classic})");
             Near = near;
             Total = total;
             Classic = classic;
@@ -120,19 +123,20 @@ internal static partial class TrollZones
     /// Plugin.Update. Expected outcome: how many zones are kept alive this second (-1 = nothing done this frame).
     internal static int Tick()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick", 2d)) ModLog.Every("Sim.Tick", 2d, $"Sim.Tick: entered (tick {System.Environment.TickCount})");
         if (_broken || Time.time < _next)
         {
-            return -1;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:129", 2d)) ModLog.Every("Sim.Tick:129", 2d, $"Sim.Tick: returns -1 (line 129) (tick {System.Environment.TickCount})"); return -1; }
         }
 
         try
         {
-            return TickInner();
+            { var returnedAt134 = TickInner(); if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:134", 2d)) ModLog.Every("Sim.Tick:134", 2d, $"Sim.Tick: returns {returnedAt134} (line 134)"); return returnedAt134; }
         }
         catch (Exception e)
         {
             Break("Tick", e);
-            return -1;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:139", 2d)) ModLog.Every("Sim.Tick:139", 2d, $"Sim.Tick: returns -1 (line 139) (tick {System.Environment.TickCount})"); return -1; }
         }
     }
 
@@ -151,7 +155,7 @@ internal static partial class TrollZones
     {
         if (Time.time < _next)
         {
-            return -1;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:158", 2d)) ModLog.Every("Sim.TickInner:158", 2d, $"Sim.TickInner: returns -1 (line 158) (tick {System.Environment.TickCount})"); return -1; }
         }
 
         _next = Time.time + TickSeconds;
@@ -173,7 +177,7 @@ internal static partial class TrollZones
                 CachePool.Clear();
             }
 
-            return Log(0);
+            { var returnedAt180 = Log(0); if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:180", 2d)) ModLog.Every("Sim.TickInner:180", 2d, $"Sim.TickInner: returns {returnedAt180} (line 180)"); return returnedAt180; }
         }
 
         Track(p, zm);
@@ -403,6 +407,6 @@ internal static partial class TrollZones
         }
 
         Stats();
-        return Log(Kept.Count);
+        { var returnedAt410 = Log(Kept.Count); if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:410", 2d)) ModLog.Every("Sim.TickInner:410", 2d, $"Sim.TickInner: returns {returnedAt410} (line 410)"); return returnedAt410; }
     }
 }

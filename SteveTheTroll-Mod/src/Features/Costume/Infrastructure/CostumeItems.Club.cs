@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
+using SteveTheTroll.Integrations.KydlCore;
+using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -22,32 +22,32 @@ internal static partial class CostumeItems
         GameObject part = Part(BundleAssets.ClubParts, "attach/model");
         if (part == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:25", 2d)) ModLog.Every("CostumeItems.AddClub:25", 2d, $"CostumeItems.AddClub: returns false (line 25) (tick {System.Environment.TickCount})"); return false; }
         }
 
-        var cfg = new ItemConfig
+        var cfg = new ItemSpec
         {
             Name = "$stevethetroll_club",
             Description = "$stevethetroll_club_desc",
-            CraftingStation = CraftingStations.Workbench,
+            CraftingStation = "piece_workbench",
             MinStationLevel = 1
         };
-        cfg.AddRequirement(new RequirementConfig("RoundLog", 15, 5)); // D-071: core wood
-        cfg.AddRequirement(new RequirementConfig("FineWood", 15, 5));
-        cfg.AddRequirement(new RequirementConfig("Thistle", 10));
-        cfg.AddRequirement(new RequirementConfig("TrollHide", 2));
+        cfg.AddRequirement("RoundLog", 15, 5); // D-071: core wood
+        cfg.AddRequirement("FineWood", 15, 5);
+        cfg.AddRequirement("Thistle", 10);
+        cfg.AddRequirement("TrollHide", 2);
         Icon(cfg, BundleAssets.TrollClubIcon);
-        var item = new CustomItem(ClubName, "SledgeIron", cfg);
+        ClonedItem item = ItemKit.Clone(ClubName, "SledgeIron", cfg);
         if (item.ItemPrefab == null || item.ItemDrop == null)
         {
-            ModLog.Error("CostumeItems: could not clone SledgeIron for the club");
+            ModLog.Error($"CostumeItems: could not clone SledgeIron for the club (tick {System.Environment.TickCount})");
             return false;
         }
 
         Transform attach = item.ItemPrefab.transform.Find("attach");
         if (attach == null)
         {
-            ModLog.Error("CostumeItems: SledgeIron has no 'attach' child - no club");
+            ModLog.Error($"CostumeItems: SledgeIron has no 'attach' child - no club (tick {System.Environment.TickCount})");
             return false;
         }
 
@@ -82,7 +82,7 @@ internal static partial class CostumeItems
         float dur = s.m_maxDurability;
         s.m_maxDurability = ClubDurability; // D-082 (user: 'club durability, set that to 500')
         string secondary = ClubSecondary(s);
-        bool added = ItemManager.Instance.AddItem(item);
+        bool added = ItemKit.Publish("club", item, cfg, KyKind.Item);
         SlipperUpgradeCostPatch.Track(ClubName, 4);
         ModLog.Verbose("CostumeItems: " + ClubName + " (from SledgeIron) added " + added + ": sledge meshes removed " +
                        hidden + ", damage blunt " + s.m_damages.m_blunt + " chop " + s.m_damages.m_chop
@@ -100,7 +100,7 @@ internal static partial class CostumeItems
             0.001, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
             s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * 3, 110f, 0.001, "");
-        return added;
+        { var returnedAt103 = added; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", 2d)) ModLog.Every("CostumeItems.AddClub:103", 2d, $"CostumeItems.AddClub: returns {returnedAt103} (line 103)"); return returnedAt103; }
     }
 
     /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no chain), damage x
@@ -108,7 +108,7 @@ internal static partial class CostumeItems
     /// ("none" when the Battleaxe is missing - the club then keeps no secondary attack).
     private static string ClubSecondary(ItemDrop.ItemData.SharedData club)
     {
-        GameObject axe = PrefabManager.Instance.GetPrefab(ClubSecondaryFrom);
+        GameObject axe = KyPrefabs.Get(ClubSecondaryFrom);
         ItemDrop drop = axe != null ? axe.GetComponent<ItemDrop>() : null;
         Attack from = drop != null ? drop.m_itemData.m_shared.m_attack : null;
         if (from == null)
@@ -138,6 +138,6 @@ internal static partial class CostumeItems
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
         ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, 0.001,
             "x");
-        return d;
+        { var returnedAt141 = d; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ClubSecondary:141", 2d)) ModLog.Every("CostumeItems.ClubSecondary:141", 2d, $"CostumeItems.ClubSecondary: returns {returnedAt141} (line 141)"); return returnedAt141; }
     }
 }

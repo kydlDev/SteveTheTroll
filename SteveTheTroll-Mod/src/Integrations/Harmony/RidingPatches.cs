@@ -1,6 +1,8 @@
 using HarmonyLib;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Trolls.Contracts;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // T-213: the Harmony patches of the Riding feature; each only forwards to the feature.
@@ -14,14 +16,15 @@ internal static class RidingPatch_SkipAi
     [HarmonyPriority(Priority.First)]
     private static bool Prefix(MonsterAI __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_SkipAi.Prefix", 2d)) ModLog.Every("RidingPatch_SkipAi.Prefix", 2d, $"RidingPatch_SkipAi.Prefix(__instance={__instance})");
         // performance: this runs for every creature's AI step - nobody rides (the usual case) = no component lookup at all
         if (RideSession.Troll == null)
         {
-            return RideSession.Troll == null;
+            { var returnedAt23 = RideSession.Troll == null; if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_SkipAi.Prefix:23", 2d)) ModLog.Every("RidingPatch_SkipAi.Prefix:23", 2d, $"RidingPatch_SkipAi.Prefix: returns {returnedAt23} (line 23)"); return returnedAt23; }
         }
 
         var c = __instance.GetComponent<Character>();
-        return !RideSession.IsRidden(c);
+        { var returnedAt27 = !RideSession.IsRidden(c); if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_SkipAi.Prefix:27", 2d)) ModLog.Every("RidingPatch_SkipAi.Prefix:27", 2d, $"RidingPatch_SkipAi.Prefix: returns {returnedAt27} (line 27)"); return returnedAt27; }
     }
 }
 
@@ -33,6 +36,7 @@ internal static class RidingPatch_Controls
 {
     private static void Prefix(Player __instance, ref bool attack, ref bool attackHold, ref bool secondaryAttack, ref bool secondaryAttackHold, ref bool dodge)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Controls.Prefix", 2d)) ModLog.Every("RidingPatch_Controls.Prefix", 2d, $"RidingPatch_Controls.Prefix(__instance={__instance}, attack={attack}, attackHold={attackHold}, secondaryAttack={secondaryAttack}, secondaryAttackHold={secondaryAttackHold}, dodge={dodge})");
         if (__instance == Player.m_localPlayer && __instance.GetDoodadController() is TrollSaddle)
         {
             attack = false;
@@ -49,7 +53,8 @@ internal static class RidingPatch_Interact
 {
     private static bool Prefix(Tameable __instance, Humanoid user, bool hold, bool alt, ref bool __result)
     {
-        return RideInteract.Prefix(__instance, user, hold, alt, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Interact.Prefix", 2d)) ModLog.Every("RidingPatch_Interact.Prefix", 2d, $"RidingPatch_Interact.Prefix(__instance={__instance}, user={user}, hold={hold}, alt={alt}, __result={__result})");
+        { var returnedAt57 = RideInteract.Prefix(__instance, user, hold, alt, ref __result); if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Interact.Prefix:57", 2d)) ModLog.Every("RidingPatch_Interact.Prefix:57", 2d, $"RidingPatch_Interact.Prefix: returns {returnedAt57} (line 57)"); return returnedAt57; }
     }
 }
 
@@ -59,6 +64,7 @@ internal static class RidingPatch_Hover
 {
     private static void Postfix(Tameable __instance, ref string __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Hover.Postfix", 2d)) ModLog.Every("RidingPatch_Hover.Postfix", 2d, $"RidingPatch_Hover.Postfix(__instance={__instance}, __result={__result})");
         RideInteract.Hover(__instance, ref __result);
     }
 }
@@ -69,6 +75,7 @@ internal static class RidingPatch_PlayerDeath
 {
     private static void Prefix(Player __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_PlayerDeath.Prefix", 2d)) ModLog.Every("RidingPatch_PlayerDeath.Prefix", 2d, $"RidingPatch_PlayerDeath.Prefix(__instance={__instance})");
         RideSession.End(__instance, SteveTheTroll.Features.Riding.Domain.EndReason.PlayerDied);
     }
 }
@@ -78,6 +85,7 @@ internal static class RidingPatch_TrollDeath
 {
     private static void Prefix(Character __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_TrollDeath.Prefix", 2d)) ModLog.Every("RidingPatch_TrollDeath.Prefix", 2d, $"RidingPatch_TrollDeath.Prefix(__instance={__instance})");
         if (RideSession.IsRidden(__instance))
         {
             RideSession.End(Player.m_localPlayer, SteveTheTroll.Features.Riding.Domain.EndReason.TrollDied);
@@ -90,6 +98,7 @@ internal static class RidingPatch_Teleport
 {
     private static void Prefix(Player __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Teleport.Prefix", 2d)) ModLog.Every("RidingPatch_Teleport.Prefix", 2d, $"RidingPatch_Teleport.Prefix(__instance={__instance})");
         RideSession.End(__instance, SteveTheTroll.Features.Riding.Domain.EndReason.Teleported);
     }
 }
@@ -102,14 +111,14 @@ internal static class RidingPatch_MoveDirTrace
     {
         if (!RideSession.IsRidden(__instance) || TrollSaddle.Setting)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_MoveDirTrace.Prefix:114", 2d)) ModLog.Every("RidingPatch_MoveDirTrace.Prefix:114", 2d, $"RidingPatch_MoveDirTrace.Prefix: returns (line 114) - inputs (__instance={__instance}, dir={dir})"); return; }
         }
 
         TrollSaddle.ForeignMoveSets++;
         // T-217 R8: the stack is only walked when the line is due (it was built on every call and thrown away by the rate limit)
         if (!global::KydlCore.Common.ModLog.IsDue("RidingPatch.moveDirTrace", 1d))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_MoveDirTrace.Prefix:121", 2d)) ModLog.Every("RidingPatch_MoveDirTrace.Prefix:121", 2d, $"RidingPatch_MoveDirTrace.Prefix: returns (line 121) - inputs (__instance={__instance}, dir={dir})"); return; }
         }
 
         var st = new System.Diagnostics.StackTrace(2, false);
@@ -129,14 +138,15 @@ internal static class RidingBlock
 {
     internal static bool Ridden(BaseAI ai)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingBlock.Ridden", 2d)) ModLog.Every("RidingBlock.Ridden", 2d, $"RidingBlock.Ridden(ai={ai})");
         // performance: MoveTo / MoveTowards / StopMoving / LookAt / LookTowards of EVERY creature come through here - nobody rides (the usual case) = no component lookup
         if (ai == null || RideSession.Troll == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RidingBlock.Ridden:145", 2d)) ModLog.Every("RidingBlock.Ridden:145", 2d, $"RidingBlock.Ridden: returns false (line 145) - inputs (ai={ai})"); return false; }
         }
 
         var c = ai.GetComponent<Character>();
-        return RideSession.IsRidden(c);
+        { var returnedAt149 = RideSession.IsRidden(c); if (RuleLog.IsOn() && ModLog.IsDue("RidingBlock.Ridden:149", 2d)) ModLog.Every("RidingBlock.Ridden:149", 2d, $"RidingBlock.Ridden: returns {returnedAt149} (line 149)"); return returnedAt149; }
     }
 }
 
@@ -145,13 +155,14 @@ internal static class RidingPatch_BlockMoveTo
 {
     private static bool Prefix(BaseAI __instance, ref bool __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockMoveTo.Prefix", 2d)) ModLog.Every("RidingPatch_BlockMoveTo.Prefix", 2d, $"RidingPatch_BlockMoveTo.Prefix(__instance={__instance}, __result={__result})");
         if (!RidingBlock.Ridden(__instance))
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockMoveTo.Prefix:161", 2d)) ModLog.Every("RidingPatch_BlockMoveTo.Prefix:161", 2d, $"RidingPatch_BlockMoveTo.Prefix: returns true (line 161) - inputs (__instance={__instance}, __result={__result})"); return true; }
         }
 
         __result = false;
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockMoveTo.Prefix:165", 2d)) ModLog.Every("RidingPatch_BlockMoveTo.Prefix:165", 2d, $"RidingPatch_BlockMoveTo.Prefix: returns false (line 165) - inputs (__instance={__instance}, __result={__result})"); return false; }
     }
 }
 
@@ -185,13 +196,14 @@ internal static class RidingPatch_BlockAttack
 {
     private static bool Prefix(Humanoid __instance, ref bool __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockAttack.Prefix", 2d)) ModLog.Every("RidingPatch_BlockAttack.Prefix", 2d, $"RidingPatch_BlockAttack.Prefix(__instance={__instance}, __result={__result})");
         if (TrollSaddle.Attacking || !RideSession.IsRidden(__instance))
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockAttack.Prefix:202", 2d)) ModLog.Every("RidingPatch_BlockAttack.Prefix:202", 2d, $"RidingPatch_BlockAttack.Prefix: returns true (line 202) - inputs (__instance={__instance}, __result={__result})"); return true; }
         }
 
         __result = false;
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockAttack.Prefix:206", 2d)) ModLog.Every("RidingPatch_BlockAttack.Prefix:206", 2d, $"RidingPatch_BlockAttack.Prefix: returns false (line 206) - inputs (__instance={__instance}, __result={__result})"); return false; }
     }
 }
 
@@ -201,6 +213,7 @@ internal static class RidingPatch_NameTag
 {
     private static void Postfix(Character __instance, ref UnityEngine.Vector3 __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_NameTag.Postfix", 2d)) ModLog.Every("RidingPatch_NameTag.Postfix", 2d, $"RidingPatch_NameTag.Postfix(__instance={__instance}, __result={__result})");
         RideSession.NameTag(__instance, ref __result);
     }
 }

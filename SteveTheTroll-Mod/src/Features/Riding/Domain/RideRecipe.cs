@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 
@@ -27,6 +28,7 @@ internal readonly struct RecipeLine
 {
     internal RecipeLine(string prefab, string english, int amount)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"RecipeLine.RecipeLine(prefab={prefab}, english={english}, amount={amount})");
         Prefab = prefab;
         English = english;
         Amount = amount;

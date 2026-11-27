@@ -3,6 +3,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
@@ -69,7 +70,7 @@ internal sealed class HalterVisual : MonoBehaviour
         GameObject prefab = BundleAssets.Load<GameObject>(BundleAssets.HalterParts);
         if (prefab == null)
         {
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:73", 2d)) ModLog.Every("HalterVisual.Attach:73", 2d, $"HalterVisual.Attach: returns null (line 73) - inputs (troll={troll}, rider={rider})"); return null; }
         }
 
         Transform spine = FindDeep(troll.transform, "Spine1");
@@ -85,9 +86,9 @@ internal sealed class HalterVisual : MonoBehaviour
         Transform headParts = shell.transform.Find("HeadParts");
         if (body == null || headParts == null)
         {
-            ModLog.Error("HalterVisual: HalterParts has no BodyParts / HeadParts");
+            ModLog.Error($"HalterVisual: HalterParts has no BodyParts / HeadParts (tick {System.Environment.TickCount})");
             Destroy(shell);
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:91", 2d)) ModLog.Every("HalterVisual.Attach:91", 2d, $"HalterVisual.Attach: returns null (line 91) - inputs (troll={troll}, rider={rider})"); return null; }
         }
 
         FixShaders(body);
@@ -107,7 +108,7 @@ internal sealed class HalterVisual : MonoBehaviour
         if (v._seatAnchor == null)
         {
             v._seatAnchor = body;
-            ModLog.Warn("HalterVisual: STT_RideSeat missing in BodyParts - the seat is at the bone");
+            ModLog.Warn($"HalterVisual: STT_RideSeat missing in BodyParts - the seat is at the bone (tick {System.Environment.TickCount})");
         }
 
         v._centring = new HalterCentring(troll.transform, v._rider, body, v._seatAnchor);
@@ -161,7 +162,7 @@ internal sealed class HalterVisual : MonoBehaviour
     {
         if (_troll == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LateUpdate:165", 2d)) ModLog.Every("HalterVisual.LateUpdate:165", 2d, $"HalterVisual.LateUpdate: returns (line 165) (tick {System.Environment.TickCount})"); return; }
         }
 
         Apply();
@@ -196,6 +197,7 @@ internal sealed class HalterVisual : MonoBehaviour
 
     private void SeatWidth()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SeatWidth", 2d)) ModLog.Every("HalterVisual.SeatWidth", 2d, $"HalterVisual.SeatWidth: entered (tick {System.Environment.TickCount})");
         if (_seatScale.Count == 0)
         {
             foreach (string n in new[] { "Seat", "SeatPad", "Cantle", "Pommel" })
@@ -226,6 +228,7 @@ internal sealed class HalterVisual : MonoBehaviour
     // 2026-11-06: two-bone arm IK after the animation has run: the upper arm and forearm are turned so each hand reaches the rein position in front of the seat, elbows out and down.
     private void HandsOnReins()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.HandsOnReins", 2d)) ModLog.Every("HalterVisual.HandsOnReins", 2d, $"HalterVisual.HandsOnReins: entered (tick {System.Environment.TickCount})");
         float err = 0f;
         for (int i = 0; i < 2; i++)
         {
@@ -259,18 +262,21 @@ internal sealed class HalterVisual : MonoBehaviour
     }
     private Vector3 World(float x, float y, float z)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World", 2d)) ModLog.Every("HalterVisual.World", 2d, $"HalterVisual.World(x={x}, y={y}, z={z})");
         Transform t = _troll.transform;
-        return t.right * x + t.up * y + t.forward * z;
+        { var returnedAt267 = t.right * x + t.up * y + t.forward * z; if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:267", 2d)) ModLog.Every("HalterVisual.World:267", 2d, $"HalterVisual.World: returns {returnedAt267} (line 267)"); return returnedAt267; }
     }
 
     private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom", 2d)) ModLog.Every("HalterVisual.CatmullRom", 2d, $"HalterVisual.CatmullRom(p0={p0}, p1={p1}, p2={p2}, p3={p3}, t={t})");
         float t2 = t * t, t3 = t2 * t;
-        return 0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+        { var returnedAt274 = 0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3); if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:274", 2d)) ModLog.Every("HalterVisual.CatmullRom:274", 2d, $"HalterVisual.CatmullRom: returns {returnedAt274} (line 274)"); return returnedAt274; }
     }
 
     private void Apply()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Apply", 2d)) ModLog.Every("HalterVisual.Apply", 2d, $"HalterVisual.Apply: entered (tick {System.Environment.TickCount})");
         _body.localPosition = _bodyBase + _body.parent.InverseTransformVector(World(ModSettings.RideBodyX.Value, ModSettings.RideBodyY.Value, ModSettings.RideBodyZ.Value));
         _head.localPosition = _headBase + _head.parent.InverseTransformVector(World(ModSettings.RideHeadX.Value, ModSettings.RideHeadY.Value, ModSettings.RideHeadZ.Value));
         // the anchor's place in the troll's own space (the rider is pinned to the seat every frame in LateUpdate); the offsets are in the troll's axes. A walking troll is followed exactly,
@@ -358,6 +364,7 @@ internal sealed class HalterVisual : MonoBehaviour
     /// Takes the halter off again (parts and component). Expected outcome: the troll looks as before.
     internal void Remove()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Remove", 2d)) ModLog.Every("HalterVisual.Remove", 2d, $"HalterVisual.Remove: entered (tick {System.Environment.TickCount})");
         if (_body != null)
         {
             Destroy(_body.gameObject);
@@ -395,14 +402,15 @@ internal sealed class HalterVisual : MonoBehaviour
     }
     internal static Transform FindDeep(Transform root, string name)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.FindDeep", 2d)) ModLog.Every("HalterVisual.FindDeep", 2d, $"HalterVisual.FindDeep(root={root}, name={name})");
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == name)
             {
-                return t;
+                { var returnedAt410 = t; if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.FindDeep:410", 2d)) ModLog.Every("HalterVisual.FindDeep:410", 2d, $"HalterVisual.FindDeep: returns {returnedAt410} (line 410)"); return returnedAt410; }
             }
         }
 
-        return null;
+        { if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.FindDeep:414", 2d)) ModLog.Every("HalterVisual.FindDeep:414", 2d, $"HalterVisual.FindDeep: returns null (line 414) - inputs (root={root}, name={name})"); return null; }
     }
 }

@@ -1,4 +1,6 @@
 using SteveTheTroll.Features.Trolls.Contracts;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -12,6 +14,7 @@ internal sealed class ValheimTrollInventory : ITrollInventory
 
     internal ValheimTrollInventory(ZNetView view)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollInventory.ValheimTrollInventory", 2d)) ModLog.Every("ValheimTrollInventory.ValheimTrollInventory", 2d, $"ValheimTrollInventory.ValheimTrollInventory(view={view})");
         _view = view;
     }
 

@@ -1,4 +1,5 @@
 using System;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
@@ -8,6 +9,7 @@ internal static class LevelRules
     /// Half side of an axis-aligned square that holds a rectangle of half sizes halfX / halfZ turned any way (= its half diagonal).
     internal static float Radius(float halfX, float halfZ)
     {
-        return (float)Math.Sqrt(halfX * halfX + halfZ * halfZ);
+        if (RuleLog.IsOn()) RuleLog.Verbose($"LevelRules.Radius(halfX={halfX}, halfZ={halfZ})");
+        { var returnedAt13 = (float)Math.Sqrt(halfX * halfX + halfZ * halfZ); if (RuleLog.IsOn()) RuleLog.Verbose($"LevelRules.Radius: returns {returnedAt13} (line 13)"); return returnedAt13; }
     }
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using Jotunn.Entities;
 using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
 using UnityEngine;

@@ -8,6 +8,7 @@ using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -42,7 +43,7 @@ internal sealed class TrollRage : MonoBehaviour
     {
         if (owner == null || !ModSettings.On || ModSettings.RageRange.Value <= 0f)
         {
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.OwnerHit:46", 2d)) ModLog.Every("TrollRage.OwnerHit:46", 2d, $"TrollRage.OwnerHit: returns 0 (line 46) - inputs (owner={owner}, attacker={attacker})"); return 0; }
         }
 
         long id = owner.GetPlayerID();
@@ -87,17 +88,18 @@ internal sealed class TrollRage : MonoBehaviour
             n++;
         }
 
-        return n;
+        { var returnedAt91 = n; if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.OwnerHit:91", 2d)) ModLog.Every("TrollRage.OwnerHit:91", 2d, $"TrollRage.OwnerHit: returns {returnedAt91} (line 91)"); return returnedAt91; }
     }
 
     private ITrollMovement Mv()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Mv", 2d)) ModLog.Every("TrollRage.Mv", 2d, $"TrollRage.Mv: entered (tick {System.Environment.TickCount})");
         if (_ctx == null)
         {
             _ctx = new TrollContext(GetComponent<Character>());
         }
 
-        return _ctx.Capabilities.Movement;
+        { var returnedAt102 = _ctx.Capabilities.Movement; if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Mv:102", 2d)) ModLog.Every("TrollRage.Mv:102", 2d, $"TrollRage.Mv: returns {returnedAt102} (line 102)"); return returnedAt102; }
     }
 
     internal bool Step(MonsterAI ai, float dt)
@@ -106,7 +108,7 @@ internal sealed class TrollRage : MonoBehaviour
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
         if (RiddenGate.Refuses(me, "TrollRage.Step"))
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:111", 2d)) ModLog.Every("TrollRage.Step:111", 2d, $"TrollRage.Step: returns false (line 111) - inputs (ai={ai}, dt={dt})"); return false; }
         }
 
         float hit;
@@ -120,7 +122,7 @@ internal sealed class TrollRage : MonoBehaviour
             }
 
             Destroy(this);
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:125", 2d)) ModLog.Every("TrollRage.Step:125", 2d, $"TrollRage.Step: returns false (line 125) - inputs (ai={ai}, dt={dt})"); return false; }
         }
 
         Player owner = null;
@@ -161,19 +163,19 @@ internal sealed class TrollRage : MonoBehaviour
         Mv().LookAt(point);
         if (me.InAttack() || Time.time < _next || d > reach + 1f)
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:166", 2d)) ModLog.Every("TrollRage.Step:166", 2d, $"TrollRage.Step: returns true (line 166) - inputs (ai={ai}, dt={dt})"); return true; }
         }
 
         if (target != null && !ai.IsLookingAt(point, LookAngle))
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:171", 2d)) ModLog.Every("TrollRage.Step:171", 2d, $"TrollRage.Step: returns true (line 171) - inputs (ai={ai}, dt={dt})"); return true; }
         }
 
         ItemDrop.ItemData weapon = TrollWeapons.Pick(me, Attack.AttackType.Horizontal, false) ??
                                    TrollWeapons.Pick(me, Attack.AttackType.Vertical, false);
         if (weapon == null)
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:178", 2d)) ModLog.Every("TrollRage.Step:178", 2d, $"TrollRage.Step: returns true (line 178) - inputs (ai={ai}, dt={dt})"); return true; }
         }
 
         if (!me.IsItemEquiped(weapon))
@@ -187,18 +189,20 @@ internal sealed class TrollRage : MonoBehaviour
             _next = Time.time + Gap;
         }
 
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:192", 2d)) ModLog.Every("TrollRage.Step:192", 2d, $"TrollRage.Step: returns true (line 192) - inputs (ai={ai}, dt={dt})"); return true; }
     }
 
     /// D-084: centre-to-centre distance from which the troll's swing reaches the other creature (both body radii + WeaponReach).
     internal static float ReachTo(Character me, Character other)
     {
-        return RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.ReachTo", 2d)) ModLog.Every("TrollRage.ReachTo", 2d, $"TrollRage.ReachTo(me={me}, other={other})");
+        { var returnedAt199 = RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f); if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.ReachTo:199", 2d)) ModLog.Every("TrollRage.ReachTo:199", 2d, $"TrollRage.ReachTo: returns {returnedAt199} (line 199)"); return returnedAt199; }
     }
 
     // The nearest living hostile creature within SeekRange of the troll; the player's last attacker when nothing else is near.
     private Character Nearest(Character me, Player owner)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Nearest", 2d)) ModLog.Every("TrollRage.Nearest", 2d, $"TrollRage.Nearest(me={me}, owner={owner})");
         Character best = null;
         float bestD = SeekRange * SeekRange;
         foreach (Character c in Character.GetAllCharacters())
@@ -229,6 +233,6 @@ internal sealed class TrollRage : MonoBehaviour
             best = last;
         }
 
-        return best;
+        { var returnedAt236 = best; if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Nearest:236", 2d)) ModLog.Every("TrollRage.Nearest:236", 2d, $"TrollRage.Nearest: returns {returnedAt236} (line 236)"); return returnedAt236; }
     }
 }

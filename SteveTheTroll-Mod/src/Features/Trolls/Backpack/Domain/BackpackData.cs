@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>
@@ -75,6 +76,7 @@ internal static class BackpackData
 
         internal Piece(string prefab, float x, float y, float z, float yaw)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"Piece.Piece(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
             Prefab = prefab;
             X = x - PivotX;
             Y = y - PivotY;

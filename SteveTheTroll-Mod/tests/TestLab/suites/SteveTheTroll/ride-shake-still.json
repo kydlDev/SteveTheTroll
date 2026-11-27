@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-shake-still",
     "description": "T-213: the rider does not shake while the ridden troll stands. D-222 (user 2026-11-10 10:37: the rider must be glued to the chair): the old limit 'the rider jumps at most 10 cm between two frames in the troll's frame' is gone - a glued rider moves exactly as the chair does, also when an idle clip moves the chair fast; what is asserted instead is that the rider is ON the chair in every frame (position and lean).",
     "timeout": 60,
@@ -41,8 +41,12 @@
         {
             "do": "wait",
             "seconds": 4
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

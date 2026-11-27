@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "perf-working-trolls",
     "description": "User 2026-11-10 (goal: as close to 140 fps as possible with everything on high, vsync on, debug log off; about 160 fps without the mod): what the mod's WORK costs in frames - the average fps of the test scene without any troll (15 s, the baseline), then of the same scene with 4 tamed trolls walking to and felling 4 trees (30 s). The numbers (average, 1 % low, worst frame, vsync, display rate, debug log on / off) are written to the log by stt.perfFps; a run with the debug log ON (every normal lab run) only shows the trend.",
     "timeout": 120,
@@ -179,8 +179,12 @@
             "args": {
                 "what": "4 trolls walking to and felling 4 trees"
             }
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

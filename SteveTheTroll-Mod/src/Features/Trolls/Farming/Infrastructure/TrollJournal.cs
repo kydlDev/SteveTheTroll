@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -26,9 +27,10 @@ internal static class TrollJournal
     /// Records one event. An empty key (a troll without a ZDO) records nothing. Expected outcome: the sequence number of the event, 0 when nothing was recorded.
     internal static int Add(string key, float time, string name, string detail = "")
     {
+        if (RuleLog.Due("Item.Add", 2d)) RuleLog.Every("Item.Add", 2d, $"Item.Add(key={key}, time={time}, name={name}, detail={detail})");
         if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(name))
         {
-            return 0;
+            { if (RuleLog.Due("Item.Add:34", 2d)) RuleLog.Every("Item.Add:34", 2d, $"Item.Add: returns 0 (line 34) - inputs (key={key}, time={time}, name={name}, detail={detail})"); return 0; }
         }
 
         List<Item> list;
@@ -50,12 +52,13 @@ internal static class TrollJournal
 
         _seq++;
         list.Add(new Item { Seq = _seq, Time = time, Name = name, Detail = detail ?? "" });
-        return _seq;
+        { var returnedAt56 = _seq; if (RuleLog.Due("Item.Add:56", 2d)) RuleLog.Every("Item.Add:56", 2d, $"Item.Add: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     /// The event names of one troll, oldest first (empty list for an unknown troll).
     internal static List<string> Names(string key)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Names(key={key})");
         var names = new List<string>();
         List<Item> list;
         if (key != null && ByTroll.TryGetValue(key, out list))
@@ -66,12 +69,13 @@ internal static class TrollJournal
             }
         }
 
-        return names;
+        { var returnedAt73 = names; if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Names: returns {returnedAt73} (line 73)"); return returnedAt73; }
     }
 
     /// How many events with this name the troll has.
     internal static int Count(string key, string name)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Count(key={key}, name={name})");
         int n = 0;
         List<Item> list;
         if (key != null && ByTroll.TryGetValue(key, out list))
@@ -85,24 +89,26 @@ internal static class TrollJournal
             }
         }
 
-        return n;
+        { var returnedAt93 = n; if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Count: returns {returnedAt93} (line 93)"); return returnedAt93; }
     }
 
     /// The newest event of one troll ("" name when there is none).
     internal static Item Last(string key)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Last(key={key})");
         List<Item> list;
         if (key != null && ByTroll.TryGetValue(key, out list) && list.Count > 0)
         {
-            return list[list.Count - 1];
+            { var returnedAt103 = list[list.Count - 1]; if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Last: returns {returnedAt103} (line 103)"); return returnedAt103; }
         }
 
-        return new Item { Name = "", Detail = "" };
+        { var returnedAt106 = new Item { Name = "", Detail = "" }; if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Last: returns {returnedAt106} (line 106)"); return returnedAt106; }
     }
 
     /// Detail of the newest event with this name ("" when none).
     internal static string DetailOf(string key, string name)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Item.DetailOf(key={key}, name={name})");
         List<Item> list;
         if (key != null && ByTroll.TryGetValue(key, out list))
         {
@@ -110,21 +116,22 @@ internal static class TrollJournal
             {
                 if (list[i].Name == name)
                 {
-                    return list[i].Detail;
+                    { var returnedAt120 = list[i].Detail; if (RuleLog.IsOn()) RuleLog.Verbose($"Item.DetailOf: returns {returnedAt120} (line 120)"); return returnedAt120; }
                 }
             }
         }
 
-        return "";
+        { if (RuleLog.IsOn()) RuleLog.Verbose($"Item.DetailOf: returns \"\" (line 125) - inputs (key={key}, name={name})"); return ""; }
     }
 
     /// One line per event for a log or a failing hook: "Full | DepotWalk (12.0 m) | Unloaded (96 moved, 0 left)".
     internal static string Text(string key)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Text(key={key})");
         List<Item> list;
         if (key == null || !ByTroll.TryGetValue(key, out list) || list.Count == 0)
         {
-            return "(no events)";
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Text: returns \"(no events)\" (line 135) - inputs (key={key})"); return "(no events)"; }
         }
 
         var parts = new List<string>();
@@ -133,14 +140,15 @@ internal static class TrollJournal
             parts.Add(i.Name + (i.Detail.Length > 0 ? " (" + i.Detail + ")" : ""));
         }
 
-        return string.Join(" | ", parts.ToArray());
+        { var returnedAt144 = string.Join(" | ", parts.ToArray()); if (RuleLog.IsOn()) RuleLog.Verbose($"Item.Text: returns {returnedAt144} (line 144)"); return returnedAt144; }
     }
 
     /// Forgets everything (stt.reset). Expected outcome: 0.
     internal static int Clear()
     {
+        if (RuleLog.Due("Item.Clear", 2d)) RuleLog.Every("Item.Clear", 2d, $"Item.Clear: entered (tick {System.Environment.TickCount})");
         ByTroll.Clear();
         _seq = 0;
-        return ByTroll.Count;
+        { var returnedAt153 = ByTroll.Count; if (RuleLog.Due("Item.Clear:153", 2d)) RuleLog.Every("Item.Clear:153", 2d, $"Item.Clear: returns {returnedAt153} (line 153)"); return returnedAt153; }
     }
 }

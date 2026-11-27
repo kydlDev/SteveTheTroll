@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>
@@ -43,6 +44,7 @@ internal struct RecoveryInput
 
     public override string ToString()
     {
+        if (RuleLog.Due("RecoveryInput.ToString", 2d)) RuleLog.Every("RecoveryInput.ToString", 2d, $"RecoveryInput.ToString: entered (tick {System.Environment.TickCount})");
         return "t " + Now.ToString("F1") + " s, stuck " + StuckSeconds.ToString("F1") + " s, progress " +
                SustainedSeconds.ToString("F1") + " s, rageable " + Rageable + ", head-on " + HeadOn
                + ", leg done " + LegDone + ", alive " + IsAlive + ", owner " + IsOwner;

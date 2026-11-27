@@ -4,6 +4,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -25,18 +26,21 @@ internal sealed class FarmTool
 
     internal FarmTool(Component troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.FarmTool", 2d)) ModLog.Every("FarmTool.FarmTool", 2d, $"FarmTool.FarmTool(troll={troll})");
         _troll = troll;
     }
 
     /// The tool for `target` (null target: the last tool, else the horizontal one). Expected outcome: null when the troll carries no fitting melee item.
     internal ItemDrop.ItemData For(Humanoid me, GameObject target)
     {
-        return target != null ? Pick(me, target.GetComponent<TreeBase>() == null) : _last ?? Pick(me, false);
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For", 2d)) ModLog.Every("FarmTool.For", 2d, $"FarmTool.For(me={me}, target={target})");
+        { var returnedAt37 = target != null ? Pick(me, target.GetComponent<TreeBase>() == null) : _last ?? Pick(me, false); if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:37", 2d)) ModLog.Every("FarmTool.For:37", 2d, $"FarmTool.For: returns {returnedAt37} (line 37)"); return returnedAt37; }
     }
 
     /// The troll has a tool again: the no-weapon timer stops.
     internal void Found()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"FarmTool.Found: entered (tick {System.Environment.TickCount})");
         _noWeaponSince = -1f;
     }
 
@@ -52,7 +56,7 @@ internal sealed class FarmTool
                            + (low ? "low target" : "standing tree") + ")");
         }
 
-        return best;
+        { var returnedAt59 = best; if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:59", 2d)) ModLog.Every("FarmTool.Pick:59", 2d, $"FarmTool.Pick: returns {returnedAt59} (line 59)"); return returnedAt59; }
     }
 
     /// D-149 (test run 011447: Steve 1 had no club, the farmer stayed attached for 10 minutes and the idle check saw "a job"): list what the troll carries, try the game's
@@ -106,7 +110,7 @@ internal sealed class FarmTool
                             GiveUpNoWeaponSeconds.ToString("0") + " s");
             }
 
-            return _triedDefaults;
+            { var returnedAt113 = _triedDefaults; if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:113", 2d)) ModLog.Every("FarmTool.Wait:113", 2d, $"FarmTool.Wait: returns {returnedAt113} (line 113)"); return returnedAt113; }
         }
 
         bool keep = Time.time - _noWeaponSince < GiveUpNoWeaponSeconds;
@@ -116,6 +120,6 @@ internal sealed class FarmTool
                         GiveUpNoWeaponSeconds.ToString("0") + " s - stops farming (tries again later)");
         }
 
-        return keep;
+        { var returnedAt123 = keep; if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:123", 2d)) ModLog.Every("FarmTool.Wait:123", 2d, $"FarmTool.Wait: returns {returnedAt123} (line 123)"); return returnedAt123; }
     }
 }

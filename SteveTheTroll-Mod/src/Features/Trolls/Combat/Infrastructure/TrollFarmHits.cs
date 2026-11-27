@@ -8,6 +8,7 @@ using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -48,19 +49,19 @@ internal static class TrollFarmHits
     {
         if (hit == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:52", 2d)) ModLog.Every("TrollFarmHits.Prefix:52", 2d, $"TrollFarmHits.Prefix: returns (line 52) - inputs (__instance={__instance}, hit={hit})"); return; }
         }
 
         Character attacker = hit.GetAttacker();
         if (attacker == null || !TrollTaming.IsTroll(attacker) || !attacker.IsTamed())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:58", 2d)) ModLog.Every("TrollFarmHits.Prefix:58", 2d, $"TrollFarmHits.Prefix: returns (line 58) - inputs (__instance={__instance}, hit={hit})"); return; }
         }
 
         var target = __instance as Component;
         if (!ModSettings.GammeltrollOn && target != null && BreakRules.PetrifiedGammeltroll(target.name))
         {
-            return; // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:64", 2d)) ModLog.Every("TrollFarmHits.Prefix:64", 2d, $"TrollFarmHits.Prefix: returns (line 64) - inputs (__instance={__instance}, hit={hit})"); return; } // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
         }
 
         short before = hit.m_toolTier;

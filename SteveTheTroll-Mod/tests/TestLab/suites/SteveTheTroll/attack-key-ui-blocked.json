@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "attack-key-ui-blocked",
     "description":  "fix9 analysis (verification checklist): a REAL attack-key press is ignored while a blocking window (here the KY hub) is open - no order is given and the key record says why. The same press with the window closed is attack-key-creature.",
     "timeout":  60,
@@ -72,8 +72,12 @@
                   {
                       "do":  "hook",
                       "name":  "kc.hubClose"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

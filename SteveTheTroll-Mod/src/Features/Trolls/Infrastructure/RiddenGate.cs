@@ -1,5 +1,6 @@
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Contracts;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Infrastructure;
 
@@ -19,8 +20,9 @@ internal static class RiddenGate
     /// Lab: start counting again.
     internal static int ResetRefusals()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"RiddenGate.ResetRefusals: entered (tick {System.Environment.TickCount})");
         Refusals = 0;
-        return Refusals;
+        { var returnedAt25 = Refusals; if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.ResetRefusals:25", 2d)) ModLog.Every("RiddenGate.ResetRefusals:25", 2d, $"RiddenGate.ResetRefusals: returns {returnedAt25} (line 25)"); return returnedAt25; }
     }
 
     /// Expected outcome: true = the troll is ridden, so `driver` must return at once without moving, turning or ordering it (counted, logged every few seconds per driver);
@@ -37,6 +39,6 @@ internal static class RiddenGate
             }
         }
 
-        return ridden;
+        { var returnedAt42 = ridden; if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.Refuses:42", 2d)) ModLog.Every("RiddenGate.Refuses:42", 2d, $"RiddenGate.Refuses: returns {returnedAt42} (line 42)"); return returnedAt42; }
     }
 }

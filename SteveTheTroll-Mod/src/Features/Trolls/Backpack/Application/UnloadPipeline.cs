@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Application;
 
@@ -15,6 +16,7 @@ internal readonly struct UnloadInput
 
     internal UnloadInput(bool trollOwner, bool hasBackpackData, bool chestWithRoom, int built, int maxNew)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadInput.UnloadInput(trollOwner={trollOwner}, hasBackpackData={hasBackpackData}, chestWithRoom={chestWithRoom}, built={built}, maxNew={maxNew})");
         TrollOwner = trollOwner;
         HasBackpackData = hasBackpackData;
         ChestWithRoom = chestWithRoom;
@@ -36,6 +38,7 @@ internal sealed class UnloadPipeline
 
     internal UnloadPipeline(Action<string> trace = null)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadPipeline.UnloadPipeline(trace={trace})");
         _pipeline = new OperationPipeline<UnloadInput, UnloadStep>("UnloadPipeline",
                 i => OperationResponse<UnloadStep>.Success(UnloadRules.ForStack(i.ChestWithRoom, i.Built, i.MaxNew)))
             .Validate("troll owner", i => ValidationResult.RejectUnless(i.TrollOwner, NotOwner))
@@ -45,6 +48,7 @@ internal sealed class UnloadPipeline
 
     internal OperationResponse<UnloadStep> Evaluate(UnloadInput input)
     {
-        return _pipeline.Run(input);
+        if (RuleLog.Due("UnloadPipeline.Evaluate", 2d)) RuleLog.Every("UnloadPipeline.Evaluate", 2d, $"UnloadPipeline.Evaluate(input={input})");
+        { var returnedAt52 = _pipeline.Run(input); if (RuleLog.Due("UnloadPipeline.Evaluate:52", 2d)) RuleLog.Every("UnloadPipeline.Evaluate:52", 2d, $"UnloadPipeline.Evaluate: returns {returnedAt52} (line 52)"); return returnedAt52; }
     }
 }

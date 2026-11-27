@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using TMPro;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Notifications;
 
@@ -17,22 +18,24 @@ internal static class Notify
 
     private static string Colour(Kind k)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour", 2d)) ModLog.Every("Notify.Colour", 2d, $"Notify.Colour(k={k})");
         switch (k)
         {
-            case Kind.Good: return "#9BE07A";
-            case Kind.Warn: return "#FFB347";
-            case Kind.Bad: return "#FF6B6B";
-            case Kind.Farm: return "#C9A227";
-            case Kind.Attack: return "#FF4040";
-            case Kind.Death: return "#5AA9FF";
-            default: return "#E8E0D0";
+            case Kind.Good: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:24", 2d)) ModLog.Every("Notify.Colour:24", 2d, $"Notify.Colour: returns \"#9BE07A\" (line 24) - inputs (k={k})"); return "#9BE07A"; }
+            case Kind.Warn: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:25", 2d)) ModLog.Every("Notify.Colour:25", 2d, $"Notify.Colour: returns \"#FFB347\" (line 25) - inputs (k={k})"); return "#FFB347"; }
+            case Kind.Bad: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:26", 2d)) ModLog.Every("Notify.Colour:26", 2d, $"Notify.Colour: returns \"#FF6B6B\" (line 26) - inputs (k={k})"); return "#FF6B6B"; }
+            case Kind.Farm: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:27", 2d)) ModLog.Every("Notify.Colour:27", 2d, $"Notify.Colour: returns \"#C9A227\" (line 27) - inputs (k={k})"); return "#C9A227"; }
+            case Kind.Attack: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:28", 2d)) ModLog.Every("Notify.Colour:28", 2d, $"Notify.Colour: returns \"#FF4040\" (line 28) - inputs (k={k})"); return "#FF4040"; }
+            case Kind.Death: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:29", 2d)) ModLog.Every("Notify.Colour:29", 2d, $"Notify.Colour: returns \"#5AA9FF\" (line 29) - inputs (k={k})"); return "#5AA9FF"; }
+            default: { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:30", 2d)) ModLog.Every("Notify.Colour:30", 2d, $"Notify.Colour: returns \"#E8E0D0\" (line 30) - inputs (k={k})"); return "#E8E0D0"; }
         }
     }
 
     /// The text with the kind's colour (rich text, MessageHud shows it).
     internal static string Paint(string text, Kind kind)
     {
-        return "<color=" + Colour(kind) + ">" + text + "</color>";
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint", 2d)) ModLog.Every("Notify.Paint", 2d, $"Notify.Paint(text={text}, kind={kind})");
+        { var returnedAt38 = "<color=" + Colour(kind) + ">" + text + "</color>"; if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint:38", 2d)) ModLog.Every("Notify.Paint:38", 2d, $"Notify.Paint: returns {returnedAt38} (line 38)"); return returnedAt38; }
     }
 
     /// Expected outcome: returns whether a local player got the message.
@@ -42,7 +45,7 @@ internal static class Notify
         ModLog.Verbose("Notify: [" + kind + "] " + text + (p == null ? " (no local player - not shown)" : ""));
         if (p == null)
         {
-            return p != null;
+            { var returnedAt48 = p != null; if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:48", 2d)) ModLog.Every("Notify.Show:48", 2d, $"Notify.Show: returns {returnedAt48} (line 48)"); return returnedAt48; }
         }
 
         TrollMessages.Passing = true;
@@ -55,7 +58,7 @@ internal static class Notify
             TrollMessages.Passing = false;
         }
 
-        return p != null;
+        { var returnedAt61 = p != null; if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:61", 2d)) ModLog.Every("Notify.Show:61", 2d, $"Notify.Show: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     /// D-058: the big message in the middle of the screen (MessageHud Center, 150 % size, on top of the game view), for the first troll
@@ -66,7 +69,7 @@ internal static class Notify
         ModLog.Verbose("Notify: BIG [" + kind + "] " + text + (p == null ? " (no local player - not shown)" : ""));
         if (p == null)
         {
-            return p != null;
+            { var returnedAt72 = p != null; if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:72", 2d)) ModLog.Every("Notify.Big:72", 2d, $"Notify.Big: returns {returnedAt72} (line 72)"); return returnedAt72; }
         }
 
         TrollMessages.Passing = true;
@@ -79,7 +82,7 @@ internal static class Notify
             TrollMessages.Passing = false;
         }
 
-        return p != null;
+        { var returnedAt85 = p != null; if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:85", 2d)) ModLog.Every("Notify.Big:85", 2d, $"Notify.Big: returns {returnedAt85} (line 85)"); return returnedAt85; }
     }
 
     /// D-159: a message in `kind`'s colour at the top of the screen that stays exactly `seconds` (a clone of the MessageHud's centre text, hidden by Tick).
@@ -90,7 +93,7 @@ internal static class Notify
         ModLog.Verbose("Notify: TIMED " + seconds.ToString("0.#") + " s [" + kind + "] " + text);
         if (hud == null || hud.m_messageText == null || Player.m_localPlayer == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:96", 2d)) ModLog.Every("Notify.Timed:96", 2d, $"Notify.Timed: returns false (line 96) - inputs (text={text}, kind={kind}, seconds={seconds})"); return false; }
         }
 
         if (_timed == null)
@@ -114,12 +117,13 @@ internal static class Notify
         _timed.text = Paint(text, kind);
         _timed.gameObject.SetActive(true);
         _timedUntil = Time.time + seconds;
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:120", 2d)) ModLog.Every("Notify.Timed:120", 2d, $"Notify.Timed: returns true (line 120) - inputs (text={text}, kind={kind}, seconds={seconds})"); return true; }
     }
 
     /// Hides the timed message when its time is up (called every frame by HubSpeed.Tick).
     internal static void TickTimed()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.TickTimed", 2d)) ModLog.Every("Notify.TickTimed", 2d, $"Notify.TickTimed: entered (tick {System.Environment.TickCount})");
         if (_timed != null && _timed.gameObject.activeSelf && Time.time >= _timedUntil)
         {
             _timed.gameObject.SetActive(false);

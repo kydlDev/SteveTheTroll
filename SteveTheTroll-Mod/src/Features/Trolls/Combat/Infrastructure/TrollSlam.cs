@@ -5,6 +5,7 @@ using SteveTheTroll.Features.Trolls.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -67,13 +68,13 @@ internal sealed class TrollSlam : MonoBehaviour
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
         if (RiddenGate.Refuses(me, "TrollSlam.Step"))
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:71", 2d)) ModLog.Every("TrollSlam.Step:71", 2d, $"TrollSlam.Step: returns false (line 71) - inputs (ai={ai})"); return false; }
         }
 
         if (me == null || me.IsDead())
         {
             Destroy(this);
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:77", 2d)) ModLog.Every("TrollSlam.Step:77", 2d, $"TrollSlam.Step: returns false (line 77) - inputs (ai={ai})"); return false; }
         }
 
         bool late = Time.time - _start > MaxSeconds;
@@ -87,7 +88,7 @@ internal sealed class TrollSlam : MonoBehaviour
             }
 
             Destroy(this);
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:91", 2d)) ModLog.Every("TrollSlam.Step:91", 2d, $"TrollSlam.Step: returns false (line 91) - inputs (ai={ai})"); return false; }
         }
 
         ai.StopMoving();
@@ -105,7 +106,7 @@ internal sealed class TrollSlam : MonoBehaviour
 
         if (!SlamRules.Ready(_left, me.InAttack(), Time.time >= _next, ai.IsLookingAt(point, LookAngle)))
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:109", 2d)) ModLog.Every("TrollSlam.Step:109", 2d, $"TrollSlam.Step: returns true (line 109) - inputs (ai={ai})"); return true; }
         }
 
         ItemDrop.ItemData weapon = TrollWeapons.Pick(me, Attack.AttackType.Vertical, false);
@@ -113,7 +114,7 @@ internal sealed class TrollSlam : MonoBehaviour
         {
             ModLog.Warn("TrollSlam: " + TrollTaming.Tag(this) + " has no melee attack");
             Destroy(this);
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:117", 2d)) ModLog.Every("TrollSlam.Step:117", 2d, $"TrollSlam.Step: returns false (line 117) - inputs (ai={ai})"); return false; }
         }
 
         if (!me.IsItemEquiped(weapon))
@@ -129,6 +130,6 @@ internal sealed class TrollSlam : MonoBehaviour
                            weapon.m_shared.m_name + ")");
         }
 
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:133", 2d)) ModLog.Every("TrollSlam.Step:133", 2d, $"TrollSlam.Step: returns true (line 133) - inputs (ai={ai})"); return true; }
     }
 }

@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-shake-walk",
     "description": "T-213: the rider does not slide or shake in the troll frame while the troll walks. D-222 (user 2026-11-10 10:37): the rider is ON the chair in every frame while the troll walks (position and lean).",
     "timeout": 60,
@@ -53,8 +53,12 @@
         {
             "do": "wait",
             "seconds": 4
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

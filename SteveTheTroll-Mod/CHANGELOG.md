@@ -3,10 +3,17 @@
 ## 2.0.4
 
 - Fixed: a false CHECK OFF warning in the log, `SlipperUpgradeCostPatch: constant-cost requirements = 0 (expected 3)`, when the slippers were not registered (main menu, or SteveTheTroll / the slippers switched off). The check now only expects the items that are really in the game; the constant upgrade cost itself was never affected.
+- Fixed: the hub sign no longer grows with the number of letters. The sign and its letters have one size whatever name is written; a short name sits centred on the same board.
+- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed. Everyone on a server still needs the mod in the same version (the check now comes from KydlCore).
+- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+- Fixed: a hitch of 12 to 32 ms every 30 seconds with many trolls (every troll's attack and resistance texts were rebuilt in the same frame). The costly reads now share a 2 ms budget per refresh and spread over a few refreshes (worst tick with 20 trolls: 32 ms before, under 4 ms now).
+- Fixed: the troll backpack pick-up no longer does all trolls' collecting in one frame; it goes on in the next frame after 3 ms (p99 5.3 ms before, 1.9 ms now), and a pick-up no longer builds a text for the log when the debug log is off.
+- Docs: the FAQ has 12 questions.
 
 ### Testing
 - Unit tests: the new rule for the expected count is covered (registered / not registered / bad input); full unit and integration runs green.
-- Not tested in game (TestLab run pending).
+- Unit tests 1543 passed, integration tests 82 passed. Mutation testing (Stryker) 91.8 %, every testable file at 80 % or more (new: `ScanBudget`, `TickStats`).
+- In game with DrakesTestLab: the full suite of 107 tests, all green on this build (2026-11-27, run t126-stt-full), with all KydlDev mods loaded; no errors and no warnings from SteveTheTroll. A new performance test (20 trolls, debug log off) keeps every tick of the mod under 0.5 ms (p95) and 1 ms (p99), the backpack scan under 4 ms.
 
 ## 2.0.3
 

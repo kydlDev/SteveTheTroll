@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "hub-walk-back",
     "description": "A troll past 1000 m from its hub's OUTER EDGE (D-217) with no follow order walks back into the 950 m farm zone (also from the edge) and farms again (D-162)",
     "timeout": 200,
@@ -105,8 +105,12 @@
             },
             "timeout": 30,
             "label": "back in the zone: farms again (loaded, farming, not unloading)"
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

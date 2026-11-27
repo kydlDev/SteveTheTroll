@@ -5,6 +5,7 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Slippers.Infrastructure;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -21,9 +22,10 @@ internal static class SetTooltipPatch
 
     internal static void Postfix(SE_Stats __instance, ref string __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix", 2d)) ModLog.Every("SetTooltipPatch.Postfix", 2d, $"SetTooltipPatch.Postfix(__instance={__instance}, __result={__result})");
         if (__instance == null || !__instance.name.StartsWith(CostumeItems.SetEffectName, StringComparison.Ordinal))
         {
-            return; // also the active copy "(Clone)"
+            { if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix:28", 2d)) ModLog.Every("SetTooltipPatch.Postfix:28", 2d, $"SetTooltipPatch.Postfix: returns (line 28) - inputs (__instance={__instance}, __result={__result})"); return; } // also the active copy "(Clone)"
         }
 
         __result = Compact(__result, StaminaLabel, CostumeItems.SetStamina);
@@ -34,14 +36,16 @@ internal static class SetTooltipPatch
     /// Pure: one more "label: +25%" line at the end (in the game's orange). Expected outcome: the tooltip with that line.
     internal static string WithPercent(string tooltip, string label, float fraction)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent", 2d)) ModLog.Every("SetTooltipPatch.WithPercent", 2d, $"SetTooltipPatch.WithPercent(tooltip={tooltip}, label={label}, fraction={fraction})");
         string line = label + ": <color=orange>" + (fraction > 0f ? "+" : "") +
                       (fraction * 100f).ToString("0", CultureInfo.InvariantCulture) + "%</color>";
-        return string.IsNullOrEmpty(tooltip) ? line : tooltip.TrimEnd('\n') + "\n" + line;
+        { var returnedAt42 = string.IsNullOrEmpty(tooltip) ? line : tooltip.TrimEnd('\n') + "\n" + line; if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent:42", 2d)) ModLog.Every("SetTooltipPatch.WithPercent:42", 2d, $"SetTooltipPatch.WithPercent: returns {returnedAt42} (line 42)"); return returnedAt42; }
     }
 
     /// 1.0.20 SE_Stats lines: $se_runstamina, $se_jumpstamina, ..., $se_sneakstamina and "$base_item_modifier" (the base item stamina line).
     internal static bool IsStaminaLine(string line)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.IsStaminaLine", 2d)) ModLog.Every("SetTooltipPatch.IsStaminaLine", 2d, $"SetTooltipPatch.IsStaminaLine(line={line})");
         return line != null && (line.IndexOf("stamina", StringComparison.OrdinalIgnoreCase) >= 0 ||
                                 line.IndexOf("$base_item_modifier", StringComparison.Ordinal) >= 0);
     }
@@ -50,9 +54,10 @@ internal static class SetTooltipPatch
     /// first one; text without a stamina line stays as it is. Expected outcome: the shorter tooltip.
     internal static string Compact(string tooltip, string label, float modifier)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact", 2d)) ModLog.Every("SetTooltipPatch.Compact", 2d, $"SetTooltipPatch.Compact(tooltip={tooltip}, label={label}, modifier={modifier})");
         if (string.IsNullOrEmpty(tooltip))
         {
-            return tooltip ?? "";
+            { var returnedAt60 = tooltip ?? ""; if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:60", 2d)) ModLog.Every("SetTooltipPatch.Compact:60", 2d, $"SetTooltipPatch.Compact: returns {returnedAt60} (line 60)"); return returnedAt60; }
         }
 
         string[] lines = tooltip.Split('\n');
@@ -76,7 +81,7 @@ internal static class SetTooltipPatch
                      (modifier * 100f).ToString("0", CultureInfo.InvariantCulture) + "%</color>");
         }
 
-        return string.Join("\n", kept.ToArray());
+        { var returnedAt84 = string.Join("\n", kept.ToArray()); if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:84", 2d)) ModLog.Every("SetTooltipPatch.Compact:84", 2d, $"SetTooltipPatch.Compact: returns {returnedAt84} (line 84)"); return returnedAt84; }
     }
 }
 
@@ -93,6 +98,7 @@ internal static class SlipperSetSecretPatch
 
     internal static IEnumerable<MethodBase> TargetMethods()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"SlipperSetSecretPatch.TargetMethods: entered (tick {System.Environment.TickCount})");
         foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(ItemDrop.ItemData)))
         {
             if (m.Name != "GetTooltip" || !m.IsStatic)
@@ -114,24 +120,25 @@ internal static class SlipperSetSecretPatch
         if (item == null || item.m_shared == null || item.m_shared != SlipperItem.Shared ||
             item.m_shared.m_setStatusEffect == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:123", 2d)) ModLog.Every("SlipperSetSecretPatch.Prefix:123", 2d, $"SlipperSetSecretPatch.Prefix: returns (line 123) - inputs (item={item})"); return; }
         }
 
         if (RecipeUnlockPatch.CostumeComplete(Player.m_localPlayer, ObjectDB.instance))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:128", 2d)) ModLog.Every("SlipperSetSecretPatch.Prefix:128", 2d, $"SlipperSetSecretPatch.Prefix: returns (line 128) - inputs (item={item})"); return; }
         }
 
         __state = item.m_shared.m_setStatusEffect;
         item.m_shared.m_setStatusEffect = null;
         if (Logged.Add("hidden"))
         {
-            ModLog.Verbose("SlipperSetSecretPatch: slippers tooltip without the set (costume not crafted yet)");
+            ModLog.Verbose($"SlipperSetSecretPatch: slippers tooltip without the set (costume not crafted yet) (tick {System.Environment.TickCount})");
         }
     }
 
     internal static void Finalizer(ItemDrop.ItemData item, StatusEffect __state)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Finalizer", 2d)) ModLog.Every("SlipperSetSecretPatch.Finalizer", 2d, $"SlipperSetSecretPatch.Finalizer(item={item}, __state={__state})");
         if (__state != null && item != null && item.m_shared != null)
         {
             item.m_shared.m_setStatusEffect = __state;

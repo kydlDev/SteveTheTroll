@@ -5,6 +5,7 @@ using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Water.Infrastructure;
 
@@ -33,24 +34,27 @@ internal static class TrollWaterKeep
     /// In-game test Startup_TamingReflection: BaseAI.MoveTo was found. Expected outcome: true.
     internal static bool SelfCheck()
     {
-        return MoveTo != null;
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollWaterKeep.SelfCheck: entered (tick {System.Environment.TickCount})");
+        { var returnedAt38 = MoveTo != null; if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.SelfCheck:38", 2d)) ModLog.Every("TrollWaterKeep.SelfCheck:38", 2d, $"TrollWaterKeep.SelfCheck: returns {returnedAt38} (line 38)"); return returnedAt38; }
     }
 
     /// The troll keeps its distance now: tamed troll, the rule on (distance &gt; 0), in water. Expected outcome: true while in water.
     internal static bool Keeps(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps", 2d)) ModLog.Every("TrollWaterKeep.Keeps", 2d, $"TrollWaterKeep.Keeps(c={c})");
         if (c == null || !ModSettings.On || ModSettings.WaterKeepDistance.Value <= 0f ||
             !TamedTrollStats.IsTamedTroll(c))
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps:48", 2d)) ModLog.Every("TrollWaterKeep.Keeps:48", 2d, $"TrollWaterKeep.Keeps: returns false (line 48) - inputs (c={c})"); return false; }
         }
 
-        return BreakRules.InWater(c.GetLiquidLevel() - c.transform.position.y, c.IsSwimming());
+        { var returnedAt51 = BreakRules.InWater(c.GetLiquidLevel() - c.transform.position.y, c.IsSwimming()); if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps:51", 2d)) ModLog.Every("TrollWaterKeep.Keeps:51", 2d, $"TrollWaterKeep.Keeps: returns {returnedAt51} (line 51)"); return returnedAt51; }
     }
 
     /// The ring point: `keep` metres from the player towards the troll (flat), at the troll's height. Expected outcome: a world point.
     internal static Vector3 RingPoint(Vector3 troll, Vector3 player, float keep)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.RingPoint", 2d)) ModLog.Every("TrollWaterKeep.RingPoint", 2d, $"TrollWaterKeep.RingPoint(troll={troll}, player={player}, keep={keep})");
         Vector3 dir = troll - player;
         dir.y = 0f;
         if (dir.sqrMagnitude < 0.01f)
@@ -60,7 +64,7 @@ internal static class TrollWaterKeep
 
         Vector3 p = player + dir.normalized * keep;
         p.y = troll.y;
-        return p;
+        { var returnedAt67 = p; if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.RingPoint:67", 2d)) ModLog.Every("TrollWaterKeep.RingPoint:67", 2d, $"TrollWaterKeep.RingPoint: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsWaterPatches.cs, TrollWaterKeep_KeepAway (MIGRATION_DECISIONS A5)
@@ -70,13 +74,13 @@ internal static class TrollWaterKeep
         {
             if (go == null || MoveTo == null || go.GetComponent<Player>() == null)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Prefix:77", 2d)) ModLog.Every("KeepAway.Prefix:77", 2d, $"KeepAway.Prefix: returns true (line 77) - inputs (__instance={__instance}, go={go}, dt={dt})"); return true; }
             }
 
             Character c = __instance.GetComponent<Character>();
             if (!Keeps(c))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Prefix:83", 2d)) ModLog.Every("KeepAway.Prefix:83", 2d, $"KeepAway.Prefix: returns true (line 83) - inputs (__instance={__instance}, go={go}, dt={dt})"); return true; }
             }
 
             float keep = ModSettings.WaterKeepDistance.Value;
@@ -104,7 +108,7 @@ internal static class TrollWaterKeep
                                + go.GetComponent<Player>().GetPlayerName() + " (now " + d.ToString("F1") + " m)");
             }
 
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Prefix:111", 2d)) ModLog.Every("KeepAway.Prefix:111", 2d, $"KeepAway.Prefix: returns false (line 111) - inputs (__instance={__instance}, go={go}, dt={dt})"); return false; }
         }
     }
 
@@ -115,13 +119,13 @@ internal static class TrollWaterKeep
         {
             if (hit == null || __instance == null || !ModSettings.On)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:122", 2d)) ModLog.Every("NoShipDamage.Prefix:122", 2d, $"NoShipDamage.Prefix: returns true (line 122) - inputs (__instance={__instance}, hit={hit})"); return true; }
             }
 
             Character a = hit.GetAttacker();
             if (a == null || !TamedTrollStats.IsTamedTroll(a) || __instance.GetComponentInParent<Ship>() == null)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:128", 2d)) ModLog.Every("NoShipDamage.Prefix:128", 2d, $"NoShipDamage.Prefix: returns true (line 128) - inputs (__instance={__instance}, hit={hit})"); return true; }
             }
 
             if (Time.time >= _nextShipLog)
@@ -132,7 +136,7 @@ internal static class TrollWaterKeep
                             ") - no damage (D-131)");
             }
 
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:139", 2d)) ModLog.Every("NoShipDamage.Prefix:139", 2d, $"NoShipDamage.Prefix: returns false (line 139) - inputs (__instance={__instance}, hit={hit})"); return false; }
         }
     }
 }

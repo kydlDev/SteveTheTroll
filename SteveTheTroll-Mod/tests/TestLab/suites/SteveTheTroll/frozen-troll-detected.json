@@ -22,8 +22,12 @@
                       "until":  { "check":  "hook", "name":  "stt.trollFrozen", "args":  { "troll":  "troll" }, "expect":  false },
                       "timeout":  10,
                       "label":  "the freeze ends when the troll is not meant to travel any more"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     { "check":  "logContains", "source":  "SteveTheTroll", "text":  "has not moved for", "expect":  true, "label":  "the evidence was dumped (FlightRecorder.Dump) with the reason" },
                     { "check":  "noErrors", "source":  "SteveTheTroll" }

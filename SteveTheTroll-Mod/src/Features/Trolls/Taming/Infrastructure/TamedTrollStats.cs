@@ -5,6 +5,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
@@ -32,13 +33,15 @@ internal static class TamedTrollStats
     /// In-game test Startup_TamingReflection: runs this class's reflection lookups. Expected outcome: whether both were found.
     internal static bool SelfCheck()
     {
-        return SetupMaxHealth != null && AttackOwner != null;
+        if (RuleLog.IsOn()) ModLog.Verbose($"TamedTrollStats.SelfCheck: entered (tick {System.Environment.TickCount})");
+        { var returnedAt37 = SetupMaxHealth != null && AttackOwner != null; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats.SelfCheck:37", 2d)) ModLog.Every("TamedTrollStats.SelfCheck:37", 2d, $"TamedTrollStats.SelfCheck: returns {returnedAt37} (line 37)"); return returnedAt37; }
     }
 
     /// A tamed game Troll (the mod is on).
     internal static bool IsTamedTroll(Character c)
     {
-        return c != null && ModSettings.On && c.IsTamed() && TrollTaming.IsTroll(c);
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats.IsTamedTroll", 2d)) ModLog.Every("TamedTrollStats.IsTamedTroll", 2d, $"TamedTrollStats.IsTamedTroll(c={c})");
+        { var returnedAt44 = c != null && ModSettings.On && c.IsTamed() && TrollTaming.IsTroll(c); if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats.IsTamedTroll:44", 2d)) ModLog.Every("TamedTrollStats.IsTamedTroll:44", 2d, $"TamedTrollStats.IsTamedTroll: returns {returnedAt44} (line 44)"); return returnedAt44; }
     }
 
     /// After taming (owner only): max health follows the new factor at once, health keeps its percentage. Expected outcome: returns the
@@ -47,7 +50,7 @@ internal static class TamedTrollStats
     {
         if (troll == null)
         {
-            return 0f;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats.Refresh:53", 2d)) ModLog.Every("TamedTrollStats.Refresh:53", 2d, $"TamedTrollStats.Refresh: returns 0f (line 53) - inputs (troll={troll})"); return 0f; }
         }
 
         float pct = troll.GetHealthPercentage();
@@ -67,6 +70,7 @@ internal static class TamedTrollStats
     /// How many of the five elemental types (fire, frost, lightning, poison, spirit) are Immune. Expected outcome: 5 for a tamed troll.
     internal static int Immune(HitData.DamageModifiers m)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats.Immune", 2d)) ModLog.Every("TamedTrollStats.Immune", 2d, $"TamedTrollStats.Immune(m={m})");
         int n = 0;
         foreach (HitData.DamageModifier x in new[] { m.m_fire, m.m_frost, m.m_lightning, m.m_poison, m.m_spirit })
         {
@@ -76,7 +80,7 @@ internal static class TamedTrollStats
             }
         }
 
-        return n;
+        { var returnedAt83 = n; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats.Immune:83", 2d)) ModLog.Every("TamedTrollStats.Immune:83", 2d, $"TamedTrollStats.Immune: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollStats_MaxHealthBase (MIGRATION_DECISIONS A5)
@@ -86,7 +90,7 @@ internal static class TamedTrollStats
         {
             if (!IsTamedTroll(__instance))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("MaxHealthBase.Postfix:93", 2d)) ModLog.Every("MaxHealthBase.Postfix:93", 2d, $"MaxHealthBase.Postfix: returns (line 93) - inputs (__instance={__instance}, __result={__result})"); return; }
             }
 
             float before = __result;
@@ -110,7 +114,7 @@ internal static class TamedTrollStats
         {
             if (!IsTamedTroll(__instance))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("NoLava.Prefix:117", 2d)) ModLog.Every("NoLava.Prefix:117", 2d, $"NoLava.Prefix: returns true (line 117) - inputs (__instance={__instance})"); return true; }
             }
 
             if (__instance.InLava() && Time.time >= _nextLavaLog)
@@ -120,7 +124,7 @@ internal static class TamedTrollStats
                                __instance.transform.position.ToString("F0") + " - no heat damage (tamed, D-128)");
             }
 
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("NoLava.Prefix:127", 2d)) ModLog.Every("NoLava.Prefix:127", 2d, $"NoLava.Prefix: returns false (line 127) - inputs (__instance={__instance})"); return false; }
         }
     }
 
@@ -133,7 +137,7 @@ internal static class TamedTrollStats
         {
             if (hit == null || !IsTamedTroll(__instance))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("HitLog.Postfix:140", 2d)) ModLog.Every("HitLog.Postfix:140", 2d, $"HitLog.Postfix: returns (line 140) - inputs (__instance={__instance}, hit={hit})"); return; }
             }
 
             Character a = hit.GetAttacker();
@@ -143,7 +147,13 @@ internal static class TamedTrollStats
                           + ", health now " + __instance.GetHealth().ToString("F0") + " / " +
                           __instance.GetMaxHealth().ToString("F0") + " at " +
                           __instance.transform.position.ToString("F1");
-            if (__instance.GetHealth() <= 0f || total >= __instance.GetMaxHealth() * 0.25f)
+            // a console kill (the lab's killall / killenemies, damage 1e10, no attacker, the test cleanup) is no real big hit: an info line, not a warning
+            bool consoleKill = a == null && total >= 1e9f;
+            if (consoleKill)
+            {
+                ModLog.Info(line + " (killed by a console command)");
+            }
+            else if (__instance.GetHealth() <= 0f || total >= __instance.GetMaxHealth() * 0.25f)
             {
                 ModLog.Warn(line + " (big hit / death)");
             }
@@ -174,7 +184,7 @@ internal static class TamedTrollStats
             Humanoid owner = __instance != null ? AttackOwner(__instance) : null;
             if (!IsTamedTroll(owner))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("DamageFactor.Postfix:181", 2d)) ModLog.Every("DamageFactor.Postfix:181", 2d, $"DamageFactor.Postfix: returns (line 181) - inputs (__instance={__instance}, __result={__result})"); return; }
             }
 
             float before = __result;
@@ -197,7 +207,7 @@ internal static class TamedTrollStats
         {
             if (!IsTamedTroll(__instance))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Resistances.Postfix:204", 2d)) ModLog.Every("Resistances.Postfix:204", 2d, $"Resistances.Postfix: returns (line 204) - inputs (__instance={__instance}, __result={__result})"); return; }
             }
 
             HitData.DamageModifiers r = __result;
@@ -222,7 +232,8 @@ internal static class TamedTrollStats
 
         private static HitData.DamageModifier Up(HitData.DamageModifier m)
         {
-            return (HitData.DamageModifier)TamingRules.AtLeastResistant((int)m);
+            if (RuleLog.IsOn() && ModLog.IsDue("Resistances.Up", 2d)) ModLog.Every("Resistances.Up", 2d, $"Resistances.Up(m={m})");
+            { var returnedAt230 = (HitData.DamageModifier)TamingRules.AtLeastResistant((int)m); if (RuleLog.IsOn() && ModLog.IsDue("Resistances.Up:230", 2d)) ModLog.Every("Resistances.Up:230", 2d, $"Resistances.Up: returns {returnedAt230} (line 230)"); return returnedAt230; }
         }
     }
 
@@ -235,7 +246,7 @@ internal static class TamedTrollStats
             bool tamed = IsTamedTroll(__instance);
             if (!tamed)
             {
-                return !tamed;
+                { var returnedAt243 = !tamed; if (RuleLog.IsOn() && ModLog.IsDue("NoStagger.Prefix:243", 2d)) ModLog.Every("NoStagger.Prefix:243", 2d, $"NoStagger.Prefix: returns {returnedAt243} (line 243)"); return returnedAt243; }
             }
 
             __result = !tamed;
@@ -246,7 +257,7 @@ internal static class TamedTrollStats
                                " stagger damage (immune)");
             }
 
-            return !tamed;
+            { var returnedAt254 = !tamed; if (RuleLog.IsOn() && ModLog.IsDue("NoStagger.Prefix:254", 2d)) ModLog.Every("NoStagger.Prefix:254", 2d, $"NoStagger.Prefix: returns {returnedAt254} (line 254)"); return returnedAt254; }
         }
     }
 }

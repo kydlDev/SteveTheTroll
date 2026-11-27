@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>
@@ -29,6 +30,7 @@ internal readonly struct RecoveryDecision
 
     private RecoveryDecision(RecoveryCmd command, RecoveryMachine m)
     {
+        if (RuleLog.Due("RecoveryDecision.RecoveryDecision", 2d)) RuleLog.Every("RecoveryDecision.RecoveryDecision", 2d, $"RecoveryDecision.RecoveryDecision(command={command}, m={m})");
         Command = command;
         Stage = m.Stage;
         DetourNumber = m.DetourNumber;
@@ -43,7 +45,8 @@ internal readonly struct RecoveryDecision
     /// The decision of `command` with the machine's state after the step. Expected outcome: Command == command, Stage == m.Stage.
     internal static RecoveryDecision Of(RecoveryCmd command, RecoveryMachine m)
     {
-        return new RecoveryDecision(command, m);
+        if (RuleLog.Due("RecoveryDecision.Of", 2d)) RuleLog.Every("RecoveryDecision.Of", 2d, $"RecoveryDecision.Of(command={command}, m={m})");
+        { var returnedAt49 = new RecoveryDecision(command, m); if (RuleLog.Due("RecoveryDecision.Of:49", 2d)) RuleLog.Every("RecoveryDecision.Of:49", 2d, $"RecoveryDecision.Of: returns {returnedAt49} (line 49)"); return returnedAt49; }
     }
 
     /// Nothing to execute this frame (keep walking / keep the manoeuvre going).
@@ -51,6 +54,7 @@ internal readonly struct RecoveryDecision
 
     public override string ToString()
     {
+        if (RuleLog.Due("RecoveryDecision.ToString", 2d)) RuleLog.Every("RecoveryDecision.ToString", 2d, $"RecoveryDecision.ToString: entered (tick {System.Environment.TickCount})");
         return Command + " (stage " + Stage + ", detour " + DetourNumber + " leg " + Leg + " " + LegSide +
                (HeadOn ? ", head-on" : "") + ", raged " + Raged + ", detours done " + DetoursDone + ")";
     }

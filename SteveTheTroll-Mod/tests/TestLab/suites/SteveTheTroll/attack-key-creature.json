@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "attack-key-creature",
     "description":  "D-171: the player looks at a creature and presses the attack key - the nearest own troll attacks it (user idea 2026-11-02: the player goes 100 m further out from the test spot, away from the lab start (stt.arenaFurther; a plain dx teleport went back to the lab house) and the target is 15 m in front - no no-hit ring, no arena colliders in the ray; stt.aimAt aims the ray; teleports, so it runs at the end)",
     "timeout":  60,
@@ -85,8 +85,12 @@
                                 },
                       "timeout":  25,
                       "label":  "the creature is dead"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "logContains",

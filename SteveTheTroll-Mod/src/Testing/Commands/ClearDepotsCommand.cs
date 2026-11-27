@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
-using Jotunn.Entities;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

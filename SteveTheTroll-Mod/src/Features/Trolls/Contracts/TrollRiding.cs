@@ -1,4 +1,5 @@
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Contracts;
 
@@ -10,6 +11,7 @@ internal static class TrollRiding
     /// Expected outcome: true while a player rides this troll.
     internal static bool Is(Character c)
     {
-        return c != null && Ridden != null && Ridden(c);
+        if (RuleLog.Due("TrollRiding.Is", 2d)) RuleLog.Every("TrollRiding.Is", 2d, $"TrollRiding.Is(c={c})");
+        { var returnedAt15 = c != null && Ridden != null && Ridden(c); if (RuleLog.Due("TrollRiding.Is:15", 2d)) RuleLog.Every("TrollRiding.Is:15", 2d, $"TrollRiding.Is: returns {returnedAt15} (line 15)"); return returnedAt15; }
     }
 }

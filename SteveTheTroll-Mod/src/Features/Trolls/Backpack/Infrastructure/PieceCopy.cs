@@ -1,4 +1,6 @@
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -8,6 +10,7 @@ internal static class PieceCopy
     /// Copies the non-trigger colliders of the piece (not those of its worn / broken looks) under `to`. Expected outcome: how many.
     internal static int Colliders(GameObject prefab, Transform to)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Colliders", 2d)) ModLog.Every("PieceCopy.Colliders", 2d, $"PieceCopy.Colliders(prefab={prefab}, to={to})");
         Transform src = prefab.transform;
         WearNTear wnt = prefab.GetComponent<WearNTear>();
         int n = 0;
@@ -65,20 +68,21 @@ internal static class PieceCopy
             n++;
         }
 
-        return n;
+        { var returnedAt71 = n; if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Colliders:71", 2d)) ModLog.Every("PieceCopy.Colliders:71", 2d, $"PieceCopy.Colliders: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 
     // Colliders of the worn / broken look (when those are separate from the new look) are left out.
     private static bool Skip(WearNTear wnt, Transform t)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip", 2d)) ModLog.Every("PieceCopy.Skip", 2d, $"PieceCopy.Skip(wnt={wnt}, t={t})");
         if (wnt == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip:80", 2d)) ModLog.Every("PieceCopy.Skip:80", 2d, $"PieceCopy.Skip: returns false (line 80) - inputs (wnt={wnt}, t={t})"); return false; }
         }
 
         if (wnt.m_new != null && t.IsChildOf(wnt.m_new.transform))
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip:85", 2d)) ModLog.Every("PieceCopy.Skip:85", 2d, $"PieceCopy.Skip: returns false (line 85) - inputs (wnt={wnt}, t={t})"); return false; }
         }
 
         return (wnt.m_worn != null && t.IsChildOf(wnt.m_worn.transform)) ||

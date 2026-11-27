@@ -6,7 +6,11 @@
   "steps": [
     { "do": "use", "block": "rideRelog" },
     { "do": "wait", "seconds": 8 },
-    { "do": "hook", "name": "stt.rideMarkedByMe", "args": { "troll": "troll" }, "expect": true, "label": "the troll still says ridden by the player (WRONG on purpose: the recovery clears it)" }
+    { "do": "hook", "name": "stt.rideMarkedByMe", "args": { "troll": "troll" }, "expect": true, "label": "the troll still says ridden by the player (WRONG on purpose: the recovery clears it)" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "SteveTheTroll" } ]
 }

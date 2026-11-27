@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "hub-ignores-other-owner",
     "description":  "A hub of another player is never used, however near",
     "timeout":  60,
@@ -58,8 +58,12 @@
                                    "troll":  "troll"
                                },
                       "expect":  2
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

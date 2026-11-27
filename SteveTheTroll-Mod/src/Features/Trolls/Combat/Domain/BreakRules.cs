@@ -1,4 +1,5 @@
 using System;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
@@ -37,46 +38,50 @@ public static class BreakRules
     /// Expected outcome: false = the hit is dropped.
     public static bool TrollHitDamagesPiece(bool attackerIsTamedTroll, bool placedByPlayer)
     {
-        return !(attackerIsTamedTroll && placedByPlayer);
+        if (RuleLog.Due("BreakRules.TrollHitDamagesPiece", 2d)) RuleLog.Every("BreakRules.TrollHitDamagesPiece", 2d, $"BreakRules.TrollHitDamagesPiece(attackerIsTamedTroll={attackerIsTamedTroll}, placedByPlayer={placedByPlayer})");
+        { var returnedAt42 = !(attackerIsTamedTroll && placedByPlayer); if (RuleLog.Due("BreakRules.TrollHitDamagesPiece:42", 2d)) RuleLog.Every("BreakRules.TrollHitDamagesPiece:42", 2d, $"BreakRules.TrollHitDamagesPiece: returns {returnedAt42} (line 42)"); return returnedAt42; }
     }
 
     /// The prefab part of an instance name ("YggaShoot1(Clone)" -> "YggaShoot1"). Expected outcome: never null.
     public static string PrefabName(string name)
     {
+        if (RuleLog.Due("BreakRules.PrefabName", 2d)) RuleLog.Every("BreakRules.PrefabName", 2d, $"BreakRules.PrefabName(name={name})");
         if (string.IsNullOrEmpty(name))
         {
-            return "";
+            { if (RuleLog.Due("BreakRules.PrefabName:51", 2d)) RuleLog.Every("BreakRules.PrefabName:51", 2d, $"BreakRules.PrefabName: returns \"\" (line 51) - inputs (name={name})"); return ""; }
         }
 
         int i = name.IndexOf('(');
-        return (i >= 0 ? name.Substring(0, i) : name).Trim();
+        { var returnedAt55 = (i >= 0 ? name.Substring(0, i) : name).Trim(); if (RuleLog.Due("BreakRules.PrefabName:55", 2d)) RuleLog.Every("BreakRules.PrefabName:55", 2d, $"BreakRules.PrefabName: returns {returnedAt55} (line 55)"); return returnedAt55; }
     }
 
     private static bool StartsWithAny(string name, string[] prefixes)
     {
+        if (RuleLog.Due("BreakRules.StartsWithAny", 2d)) RuleLog.Every("BreakRules.StartsWithAny", 2d, $"BreakRules.StartsWithAny(name={name}, prefixes={prefixes})");
         string n = PrefabName(name);
         if (n.Length == 0)
         {
-            return false;
+            { if (RuleLog.Due("BreakRules.StartsWithAny:64", 2d)) RuleLog.Every("BreakRules.StartsWithAny:64", 2d, $"BreakRules.StartsWithAny: returns false (line 64) - inputs (name={name}, prefixes={prefixes})"); return false; }
         }
 
         foreach (string p in prefixes)
         {
             if (n.StartsWith(p, StringComparison.OrdinalIgnoreCase))
             {
-                return true;
+                { if (RuleLog.Due("BreakRules.StartsWithAny:71", 2d)) RuleLog.Every("BreakRules.StartsWithAny:71", 2d, $"BreakRules.StartsWithAny: returns true (line 71) - inputs (name={name}, prefixes={prefixes})"); return true; }
             }
         }
 
-        return false;
+        { if (RuleLog.Due("BreakRules.StartsWithAny:75", 2d)) RuleLog.Every("BreakRules.StartsWithAny:75", 2d, $"BreakRules.StartsWithAny: returns false (line 75) - inputs (name={name}, prefixes={prefixes})"); return false; }
     }
 
     /// A drop item name that is Timberwood: the prefab "Frostwood" (or a "timber" material). Expected outcome: true for "Frostwood", false for "Wood".
     public static bool TimberDrop(string item)
     {
+        if (RuleLog.Due("BreakRules.TimberDrop", 2d)) RuleLog.Every("BreakRules.TimberDrop", 2d, $"BreakRules.TimberDrop(item={item})");
         if (string.IsNullOrEmpty(item))
         {
-            return false;
+            { if (RuleLog.Due("BreakRules.TimberDrop:84", 2d)) RuleLog.Every("BreakRules.TimberDrop:84", 2d, $"BreakRules.TimberDrop: returns false (line 84) - inputs (item={item})"); return false; }
         }
 
         return string.Equals(item, TimberwoodItem, StringComparison.OrdinalIgnoreCase) ||
@@ -87,56 +92,64 @@ public static class BreakRules
     /// prefabs and for a tree / log that drops timber.
     public static bool ClubTarget(string name, bool dropsTimber)
     {
-        return dropsTimber || StartsWithAny(name, ClubPrefixes);
+        if (RuleLog.Due("BreakRules.ClubTarget", 2d)) RuleLog.Every("BreakRules.ClubTarget", 2d, $"BreakRules.ClubTarget(name={name}, dropsTimber={dropsTimber})");
+        { var returnedAt96 = dropsTimber || StartsWithAny(name, ClubPrefixes); if (RuleLog.Due("BreakRules.ClubTarget:96", 2d)) RuleLog.Every("BreakRules.ClubTarget:96", 2d, $"BreakRules.ClubTarget: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     /// D-124: an Ashlands fortress wall piece. Expected outcome: true for "Ashlands_Wall_2x2(Clone)", false for "Ashlands_Ruins_Wall".
     public static bool FortressWall(string name)
     {
-        return StartsWithAny(name, FortressWallPrefixes);
+        if (RuleLog.Due("BreakRules.FortressWall", 2d)) RuleLog.Every("BreakRules.FortressWall", 2d, $"BreakRules.FortressWall(name={name})");
+        { var returnedAt103 = StartsWithAny(name, FortressWallPrefixes); if (RuleLog.Due("BreakRules.FortressWall:103", 2d)) RuleLog.Every("BreakRules.FortressWall:103", 2d, $"BreakRules.FortressWall: returns {returnedAt103} (line 103)"); return returnedAt103; }
     }
 
     /// User 2026-11-15 ("Trolls mine Petrified Gammeltroll" switch): the object is a Petrified Gammeltroll. Expected outcome: true for "DN_gammeltroll(Clone)".
     public static bool PetrifiedGammeltroll(string name)
     {
-        return StartsWithAny(name, new[] { "DN_gammeltroll" });
+        if (RuleLog.Due("BreakRules.PetrifiedGammeltroll", 2d)) RuleLog.Every("BreakRules.PetrifiedGammeltroll", 2d, $"BreakRules.PetrifiedGammeltroll(name={name})");
+        { var returnedAt110 = StartsWithAny(name, new[] { "DN_gammeltroll" }); if (RuleLog.Due("BreakRules.PetrifiedGammeltroll:110", 2d)) RuleLog.Every("BreakRules.PetrifiedGammeltroll:110", 2d, $"BreakRules.PetrifiedGammeltroll: returns {returnedAt110} (line 110)"); return returnedAt110; }
     }
 
     /// D-124: tamed trolls with 2 stars (level 3) break fortress walls. Expected outcome: level 3 or more.
     public static bool BreaksWalls(int level)
     {
-        return level >= 3;
+        if (RuleLog.Due("BreakRules.BreaksWalls", 2d)) RuleLog.Every("BreakRules.BreaksWalls", 2d, $"BreakRules.BreaksWalls(level={level})");
+        { var returnedAt117 = level >= 3; if (RuleLog.Due("BreakRules.BreaksWalls:117", 2d)) RuleLog.Every("BreakRules.BreaksWalls:117", 2d, $"BreakRules.BreaksWalls: returns {returnedAt117} (line 117)"); return returnedAt117; }
     }
 
     /// The hit damage used for chop and pickaxe on a special target: the highest of the given damages. Expected outcome: >= 0.
     public static float BreakDamage(float a, float b, float c)
     {
+        if (RuleLog.Due("BreakRules.BreakDamage", 2d)) RuleLog.Every("BreakRules.BreakDamage", 2d, $"BreakRules.BreakDamage(a={a}, b={b}, c={c})");
         float m = a > b ? a : b;
         m = m > c ? m : c;
-        return m > 0f ? m : 0f;
+        { var returnedAt126 = m > 0f ? m : 0f; if (RuleLog.Due("BreakRules.BreakDamage:126", 2d)) RuleLog.Every("BreakRules.BreakDamage:126", 2d, $"BreakRules.BreakDamage: returns {returnedAt126} (line 126)"); return returnedAt126; }
     }
 
     /// D-121 (user: with 0-1 tamed trolls and no set power every mod-spawned troll has a club; with the set power 50 % unarmed / 50 % club):
     /// the item set of a boosted spawn from a roll 0 ..&lt; 1. Expected outcome: "Log" or "Unarmed".
     public static string BoostedSet(bool setActive, float roll)
     {
+        if (RuleLog.Due("BreakRules.BoostedSet", 2d)) RuleLog.Every("BreakRules.BoostedSet", 2d, $"BreakRules.BoostedSet(setActive={setActive}, roll={roll})");
         if (!setActive)
         {
-            return LogSet;
+            { var returnedAt136 = LogSet; if (RuleLog.Due("BreakRules.BoostedSet:136", 2d)) RuleLog.Every("BreakRules.BoostedSet:136", 2d, $"BreakRules.BoostedSet: returns {returnedAt136} (line 136)"); return returnedAt136; }
         }
 
-        return roll < 0.5f ? UnarmedSet : LogSet;
+        { var returnedAt139 = roll < 0.5f ? UnarmedSet : LogSet; if (RuleLog.Due("BreakRules.BoostedSet:139", 2d)) RuleLog.Every("BreakRules.BoostedSet:139", 2d, $"BreakRules.BoostedSet: returns {returnedAt139} (line 139)"); return returnedAt139; }
     }
 
     /// D-123 (user: "no more than 15 trolls tamed globally per player"): another troll may be tamed. Expected outcome: living &lt; cap.
     public static bool MayTameMore(int living, int cap)
     {
-        return living < (cap < 1 ? 1 : cap);
+        if (RuleLog.Due("BreakRules.MayTameMore", 2d)) RuleLog.Every("BreakRules.MayTameMore", 2d, $"BreakRules.MayTameMore(living={living}, cap={cap})");
+        { var returnedAt146 = living < (cap < 1 ? 1 : cap); if (RuleLog.Due("BreakRules.MayTameMore:146", 2d)) RuleLog.Every("BreakRules.MayTameMore:146", 2d, $"BreakRules.MayTameMore: returns {returnedAt146} (line 146)"); return returnedAt146; }
     }
 
     /// D-125: stagger damage the set wearer takes (resistance 0 .. 1). Expected outcome: damage x (1 - resistance), never negative.
     public static float StaggerTaken(float damage, float resistance)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BreakRules.StaggerTaken(damage={damage}, resistance={resistance})");
         if (resistance < 0f)
         {
             resistance = 0f;
@@ -148,47 +161,52 @@ public static class BreakRules
         }
 
         float d = damage * (1f - resistance);
-        return d > 0f ? d : 0f;
+        { var returnedAt164 = d > 0f ? d : 0f; if (RuleLog.IsOn()) RuleLog.Verbose($"BreakRules.StaggerTaken: returns {returnedAt164} (line 164)"); return returnedAt164; }
     }
 
     /// D-131 (user: "when they enter water, they are to keep 15m away from the player at all times"): the troll counts as in water while the
     /// game has it swimming or the water at its feet is deeper than InWaterDepth (knee deep). Expected outcome: true in water.
     public static bool InWater(float depth, bool swimming)
     {
-        return swimming || depth > InWaterDepth;
+        if (RuleLog.Due("BreakRules.InWater", 2d)) RuleLog.Every("BreakRules.InWater", 2d, $"BreakRules.InWater(depth={depth}, swimming={swimming})");
+        { var returnedAt172 = swimming || depth > InWaterDepth; if (RuleLog.Due("BreakRules.InWater:172", 2d)) RuleLog.Every("BreakRules.InWater:172", 2d, $"BreakRules.InWater: returns {returnedAt172} (line 172)"); return returnedAt172; }
     }
 
     /// D-131: the troll stands still on the ring when it is within WaterKeepBand of the keep distance (no back-and-forth); otherwise it
     /// moves to the ring point (away when closer, after the player when farther). Expected outcome: true = hold.
     public static bool HoldsRing(float distance, float keep)
     {
-        return distance >= keep - WaterKeepBand && distance <= keep + WaterKeepBand;
+        if (RuleLog.Due("BreakRules.HoldsRing", 2d)) RuleLog.Every("BreakRules.HoldsRing", 2d, $"BreakRules.HoldsRing(distance={distance}, keep={keep})");
+        { var returnedAt180 = distance >= keep - WaterKeepBand && distance <= keep + WaterKeepBand; if (RuleLog.Due("BreakRules.HoldsRing:180", 2d)) RuleLog.Every("BreakRules.HoldsRing:180", 2d, $"BreakRules.HoldsRing: returns {returnedAt180} (line 180)"); return returnedAt180; }
     }
 
     /// D-131: how far the troll is behind the ring (for the D-130 swim catch-up). Expected outcome: distance - keep, never below 0.
     public static float BehindRing(float distance, float keep)
     {
+        if (RuleLog.Due("BreakRules.BehindRing", 2d)) RuleLog.Every("BreakRules.BehindRing", 2d, $"BreakRules.BehindRing(distance={distance}, keep={keep})");
         float d = distance - (keep > 0f ? keep : 0f);
-        return d > 0f ? d : 0f;
+        { var returnedAt188 = d > 0f ? d : 0f; if (RuleLog.Due("BreakRules.BehindRing:188", 2d)) RuleLog.Every("BreakRules.BehindRing:188", 2d, $"BreakRules.BehindRing: returns {returnedAt188} (line 188)"); return returnedAt188; }
     }
 
     /// D-129 (user: "make them walk at 3x speed when they are in 1.5m into the water"): the troll wades now. Starts at `wadeDepth` of water,
     /// stops below wadeDepth - WadeLeaveMargin (no flapping at the edge); never while the game has it swimming. Expected outcome: wading or not.
     public static bool Wading(bool wasWading, float depth, float wadeDepth, bool swimming)
     {
+        if (RuleLog.Due("BreakRules.Wading", 2d)) RuleLog.Every("BreakRules.Wading", 2d, $"BreakRules.Wading(wasWading={wasWading}, depth={depth}, wadeDepth={wadeDepth}, swimming={swimming})");
         if (swimming)
         {
-            return false;
+            { if (RuleLog.Due("BreakRules.Wading:198", 2d)) RuleLog.Every("BreakRules.Wading:198", 2d, $"BreakRules.Wading: returns false (line 198) - inputs (wasWading={wasWading}, depth={depth}, wadeDepth={wadeDepth}, swimming={swimming})"); return false; }
         }
 
-        return depth >= (wasWading ? wadeDepth - WadeLeaveMargin : wadeDepth);
+        { var returnedAt201 = depth >= (wasWading ? wadeDepth - WadeLeaveMargin : wadeDepth); if (RuleLog.Due("BreakRules.Wading:201", 2d)) RuleLog.Every("BreakRules.Wading:201", 2d, $"BreakRules.Wading: returns {returnedAt201} (line 201)"); return returnedAt201; }
     }
 
     /// D-129: the movement factor on the vanilla speeds - `wadeFactor` while wading ("3x faster than normal walking speed"), else the tamed
     /// factor (D-111). Expected outcome: wadeFactor or tamedFactor.
     public static float MoveFactor(bool wading, float tamedFactor, float wadeFactor)
     {
-        return wading ? wadeFactor : tamedFactor;
+        if (RuleLog.Due("BreakRules.MoveFactor", 2d)) RuleLog.Every("BreakRules.MoveFactor", 2d, $"BreakRules.MoveFactor(wading={wading}, tamedFactor={tamedFactor}, wadeFactor={wadeFactor})");
+        { var returnedAt209 = wading ? wadeFactor : tamedFactor; if (RuleLog.Due("BreakRules.MoveFactor:209", 2d)) RuleLog.Every("BreakRules.MoveFactor:209", 2d, $"BreakRules.MoveFactor: returns {returnedAt209} (line 209)"); return returnedAt209; }
     }
 
     /// D-122 (user: "up to 300% of base run speed while swimming; when following a slower player keep up with the player's speed") + D-130

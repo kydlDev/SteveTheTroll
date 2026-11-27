@@ -1,5 +1,7 @@
 using KydlCore.Core;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
@@ -8,6 +10,7 @@ internal sealed class BreakSourceCommand : ICommand<bool>
 {
     internal BreakSourceCommand(Character troll, GameObject source, string focus)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("BreakSourceCommand.BreakSourceCommand", 2d)) ModLog.Every("BreakSourceCommand.BreakSourceCommand", 2d, $"BreakSourceCommand.BreakSourceCommand(troll={troll}, source={source}, focus={focus})");
         Troll = troll;
         Source = source;
         Focus = focus ?? "";

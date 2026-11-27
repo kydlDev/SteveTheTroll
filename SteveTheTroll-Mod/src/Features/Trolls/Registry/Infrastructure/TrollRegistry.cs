@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -12,6 +13,7 @@ using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
@@ -35,6 +37,12 @@ internal static partial class TrollRegistry
     // costly ones only now and then - attack / resistance texts (localised strings) every SlowSeconds, the backpack fill every BackpackSeconds, the biome when the troll moved
     // BiomeMoveMeters. Opening a tab (force) reads everything.
     private const float SlowSeconds = 30f, BackpackSeconds = 6f, BiomeMoveMeters = 48f;
+    // 2026-11-27 (perf run t121-perf, 20 trolls: "refresh + save" 12 - 20 ms every ~30 s): every troll's attack / resistance texts fell due in the SAME refresh (they all started
+    // together), so 20 trolls' localised strings were built in one frame. The costly reads (texts, backpack fill, biome) now stop at HeavyBudgetMs of the refresh; a troll that
+    // was skipped is still due and goes first in the next refresh (2 s later), so the trolls spread over a few refreshes by themselves. A forced refresh reads everything.
+    private const double HeavyBudgetMs = 2.0;
+    private static readonly Stopwatch RefreshClock = new();
+    private static double _lastReadMs, _lastSaveMs;
     private static readonly List<TrollInfo> Known = new();
     private static readonly Dictionary<string, string> PendingFocus = new();
     private static long _loadedFor;
@@ -50,20 +58,23 @@ internal static partial class TrollRegistry
     /// The list (refreshed first). Expected outcome: never null.
     internal static List<TrollInfo> Trolls()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Trolls", 2d)) ModLog.Every("TrollRegistry.Trolls", 2d, $"TrollRegistry.Trolls: entered (tick {System.Environment.TickCount})");
         Refresh(true);
-        return Known;
+        { var returnedAt56 = Known; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Trolls:56", 2d)) ModLog.Every("TrollRegistry.Trolls:56", 2d, $"TrollRegistry.Trolls: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     /// D-081: the list as the last refresh left it (no refresh, no log - for the map pins every 2 s). Expected outcome: never null.
     internal static List<TrollInfo> Peek()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Peek", 2d)) ModLog.Every("TrollRegistry.Peek", 2d, $"TrollRegistry.Peek: entered (tick {System.Environment.TickCount})");
         Load();
-        return Known;
+        { var returnedAt64 = Known; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Peek:64", 2d)) ModLog.Every("TrollRegistry.Peek:64", 2d, $"TrollRegistry.Peek: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 
     /// D-084: the player's living tamed trolls in total (near or far, from the saved list). Expected outcome: 0 or more.
     internal static int LivingCount()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.LivingCount", 2d)) ModLog.Every("TrollRegistry.LivingCount", 2d, $"TrollRegistry.LivingCount: entered (tick {System.Environment.TickCount})");
         Load();
         int n = 0;
         foreach (TrollInfo t in Known)
@@ -74,27 +85,47 @@ internal static partial class TrollRegistry
             }
         }
 
-        return n;
+        { var returnedAt81 = n; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.LivingCount:81", 2d)) ModLog.Every("TrollRegistry.LivingCount:81", 2d, $"TrollRegistry.LivingCount: returns {returnedAt81} (line 81)"); return returnedAt81; }
     }
 
     /// Plugin.Update. Expected outcome: returns whether a refresh ran this frame.
     internal static bool Tick()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick", 2d)) ModLog.Every("TrollRegistry.Tick", 2d, $"TrollRegistry.Tick: entered (tick {System.Environment.TickCount})");
         if (Player.m_localPlayer == null || !ModSettings.On)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:90", 2d)) ModLog.Every("TrollRegistry.Tick:90", 2d, $"TrollRegistry.Tick: returns false (line 90) (tick {System.Environment.TickCount})"); return false; }
         }
 
+        long t0 = Stopwatch.GetTimestamp();
         TrollLedger.ScanStep(); // performance 2026-11-17: the ledger's world scan, one small slice per frame (it was one big scan in a single frame)
+        long t1 = Stopwatch.GetTimestamp();
         if (Time.time < _next)
         {
-            return false;
+            SlowStages(t0, t1, t1, t1, t1);
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:96", 2d)) ModLog.Every("TrollRegistry.Tick:96", 2d, $"TrollRegistry.Tick: returns false (line 96) (tick {System.Environment.TickCount})"); return false; }
         }
 
         _next = Time.time + RefreshSeconds;
         TrollFrozenWatch.Tick(); // item 4: always on, own 2 s timer
+        long t2 = Stopwatch.GetTimestamp();
         TrollLedger.Tick();
-        return Refresh(false);
+        long t3 = Stopwatch.GetTimestamp();
+        var returnedAt102 = Refresh(false);
+        SlowStages(t0, t1, t2, t3, Stopwatch.GetTimestamp());
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:102", 2d)) ModLog.Every("TrollRegistry.Tick:102", 2d, $"TrollRegistry.Tick: returns {returnedAt102} (line 102)"); return returnedAt102; }
+    }
+
+    /// 2026-11-27 (user: "15 ms is a lot"; Plugin.Meter warned 15 - 31 ms for this tick): when one frame of the tick took 5 ms or more, ONE line names the slow stage, so the next
+    /// run shows whether it is the ledger scan slice, the frozen watch, the ledger tick or the refresh (and its save).
+    private static void SlowStages(long start, long scanDone, long frozenDone, long ledgerDone, long refreshDone)
+    {
+        double f = 1000d / Stopwatch.Frequency;
+        double total = (refreshDone - start) * f;
+        if (ScanBudget.IsSlow(total, ScanBudget.SlowTickMs))
+        {
+            ModLog.Every("TrollRegistry.slow", 5d, $"TrollRegistry: slow tick {total:F1} ms - ledger scan slice {(scanDone - start) * f:F1} ms, frozen watch {(frozenDone - scanDone) * f:F1} ms, ledger tick {(ledgerDone - frozenDone) * f:F1} ms, refresh + save {(refreshDone - ledgerDone) * f:F1} ms (reading the trolls {_lastReadMs:F1} ms, saving {_lastSaveMs:F1} ms) ({Known.Count} troll(s) known)");
+        }
     }
 
     /// Our id of a troll (made when missing, owner only). "" when it has none and this client cannot write it.
@@ -103,7 +134,7 @@ internal static partial class TrollRegistry
         ZDO zdo = TrollTaming.Zdo(troll);
         if (zdo == null)
         {
-            return "";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.IdOf:111", 2d)) ModLog.Every("TrollRegistry.IdOf:111", 2d, $"TrollRegistry.IdOf: returns \"\" (line 111) - inputs (troll={troll})"); return ""; }
         }
 
         string id = zdo.GetString(IdKey);
@@ -115,7 +146,7 @@ internal static partial class TrollRegistry
             ModLog.Verbose("TrollRegistry: " + TrollTaming.Tag(troll) + " got id " + id);
         }
 
-        return id;
+        { var returnedAt123 = id; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.IdOf:123", 2d)) ModLog.Every("TrollRegistry.IdOf:123", 2d, $"TrollRegistry.IdOf: returns {returnedAt123} (line 123)"); return returnedAt123; }
     }
 
     /// Expected outcome: the troll's focus is stored (now, or pending until this client owns it); returns whether it was written now.
@@ -146,29 +177,31 @@ internal static partial class TrollRegistry
                     (now
                         ? "written to the troll"
                         : "pending: troll " + (live != null ? "owned by another client" : "not loaded")) + ")");
-        return now;
+        { var returnedAt154 = now; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.SetFocus:154", 2d)) ModLog.Every("TrollRegistry.SetFocus:154", 2d, $"TrollRegistry.SetFocus: returns {returnedAt154} (line 154)"); return returnedAt154; }
     }
 
     /// The loaded troll with our id (null when far).
     /// D-126: the game's biome name at a position ("" before the world generator exists).
     internal static string BiomeAt(Vector3 pos)
     {
-        return WorldGenerator.instance != null ? WorldGenerator.instance.GetBiome(pos).ToString() : "";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeAt", 2d)) ModLog.Every("TrollRegistry.BiomeAt", 2d, $"TrollRegistry.BiomeAt(pos={pos})");
+        { var returnedAt162 = WorldGenerator.instance != null ? WorldGenerator.instance.GetBiome(pos).ToString() : ""; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeAt:162", 2d)) ModLog.Every("TrollRegistry.BiomeAt:162", 2d, $"TrollRegistry.BiomeAt: returns {returnedAt162} (line 162)"); return returnedAt162; }
     }
 
     /// D-081: a troll moved without being loaded (logout to the bed): its last known position becomes the new one (map pin, F6).
     internal static void MovedTo(string id, Vector3 pos)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo", 2d)) ModLog.Every("TrollRegistry.MovedTo", 2d, $"TrollRegistry.MovedTo(id={id}, pos={pos})");
         if (string.IsNullOrEmpty(id))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo:171", 2d)) ModLog.Every("TrollRegistry.MovedTo:171", 2d, $"TrollRegistry.MovedTo: returns (line 171) - inputs (id={id}, pos={pos})"); return; }
         }
 
         Load();
         TrollInfo t = Known.Find(k => k.Id == id);
         if (t == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo:178", 2d)) ModLog.Every("TrollRegistry.MovedTo:178", 2d, $"TrollRegistry.MovedTo: returns (line 178) - inputs (id={id}, pos={pos})"); return; }
         }
 
         t.X = pos.x;
@@ -183,16 +216,17 @@ internal static partial class TrollRegistry
 
     internal static Character FindLoaded(string id)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded", 2d)) ModLog.Every("TrollRegistry.FindLoaded", 2d, $"TrollRegistry.FindLoaded(id={id})");
         foreach (Character c in Character.GetAllCharacters())
         {
             if (c != null && TrollTaming.IsTroll(c) && c.IsTamed() && TrollTaming.Zdo(c) != null &&
                 TrollTaming.Zdo(c).GetString(IdKey) == id)
             {
-                return c;
+                { var returnedAt199 = c; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded:199", 2d)) ModLog.Every("TrollRegistry.FindLoaded:199", 2d, $"TrollRegistry.FindLoaded: returns {returnedAt199} (line 199)"); return returnedAt199; }
             }
         }
 
-        return null;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded:203", 2d)) ModLog.Every("TrollRegistry.FindLoaded:203", 2d, $"TrollRegistry.FindLoaded: returns null (line 203) - inputs (id={id})"); return null; }
     }
 
     private static bool Refresh(bool force)
@@ -200,9 +234,10 @@ internal static partial class TrollRegistry
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:211", 2d)) ModLog.Every("TrollRegistry.Refresh:211", 2d, $"TrollRegistry.Refresh: returns false (line 211) - inputs (force={force})"); return false; }
         }
 
+        RefreshClock.Restart();
         Load();
         _forceRead = force;
         long me = p.GetPlayerID();
@@ -266,8 +301,10 @@ internal static partial class TrollRegistry
                            (PendingFocus.Count > 0 ? ", " + PendingFocus.Count + " focus change(s) pending" : ""));
         }
 
+        _lastReadMs = RefreshClock.Elapsed.TotalMilliseconds;
         Save();
-        return true;
+        _lastSaveMs = RefreshClock.Elapsed.TotalMilliseconds - _lastReadMs;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:278", 2d)) ModLog.Every("TrollRegistry.Refresh:278", 2d, $"TrollRegistry.Refresh: returns true (line 278) - inputs (force={force})"); return true; }
     }
 
     private static void Read(Character c, TrollInfo t)
@@ -289,7 +326,7 @@ internal static partial class TrollRegistry
         t.Focus = zdo != null ? zdo.GetString(FocusKey, t.Focus) : t.Focus;
         t.Farming = TrollFarming.Farming(c);
         float now = Time.time, last;
-        if (_forceRead || !SlowAt.TryGetValue(t.Id, out last) || now - last >= SlowSeconds)
+        if ((_forceRead || !SlowAt.TryGetValue(t.Id, out last) || now - last >= SlowSeconds) && (_forceRead || !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs)))
         {
             SlowAt[t.Id] = now;
             t.Attacks = AttacksOf(c);
@@ -306,14 +343,14 @@ internal static partial class TrollRegistry
         t.Z = pos.z;
         SetDestination(t, pos, HubRegistry.For(c));
         Vector3 from;
-        if (_forceRead || t.Biome.Length == 0 || !BiomeFrom.TryGetValue(t.Id, out from) ||
-            (pos - from).sqrMagnitude > BiomeMoveMeters * BiomeMoveMeters)
+        if ((_forceRead || t.Biome.Length == 0 || !BiomeFrom.TryGetValue(t.Id, out from) ||
+            (pos - from).sqrMagnitude > BiomeMoveMeters * BiomeMoveMeters) && (_forceRead || !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs)))
         {
             t.Biome = BiomeAt(pos); // D-126: the focus drop-down's biome items
             BiomeFrom[t.Id] = pos;
         }
 
-        if (_forceRead || !PackAt.TryGetValue(t.Id, out last) || now - last >= BackpackSeconds)
+        if ((_forceRead || !PackAt.TryGetValue(t.Id, out last) || now - last >= BackpackSeconds) && (_forceRead || !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs)))
         {
             PackAt[t.Id] = now;
             BackpackStore.Fill(zdo, out t.BackpackUsed, out t.BackpackSlots); // D-096

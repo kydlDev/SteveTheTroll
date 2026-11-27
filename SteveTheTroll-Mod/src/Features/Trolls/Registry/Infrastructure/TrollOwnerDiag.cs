@@ -1,6 +1,8 @@
 using System.Globalization;
 using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
@@ -13,16 +15,17 @@ internal static class TrollOwnerDiag
     /// One line about the ownership of a troll ZDO. Expected outcome: never null; "no ZDO" for a missing one.
     internal static string Describe(ZDO z)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe", 2d)) ModLog.Every("TrollOwnerDiag.Describe", 2d, $"TrollOwnerDiag.Describe(z={z})");
         if (z == null)
         {
-            return "ownership: no ZDO";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe:21", 2d)) ModLog.Every("TrollOwnerDiag.Describe:21", 2d, $"TrollOwnerDiag.Describe: returns \"ownership: no ZDO\" (line 21) - inputs (z={z})"); return "ownership: no ZDO"; }
         }
 
         ZNet net = ZNet.instance;
         ZoneSystem zs = ZoneSystem.instance;
         if (net == null || zs == null)
         {
-            return "ownership: owner " + z.GetOwner() + ", no world";
+            { var returnedAt28 = "ownership: owner " + z.GetOwner() + ", no world"; if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe:28", 2d)) ModLog.Every("TrollOwnerDiag.Describe:28", 2d, $"TrollOwnerDiag.Describe: returns {returnedAt28} (line 28)"); return returnedAt28; }
         }
 
         Vector3 reference = net.GetReferencePosition(), at = z.GetPosition();

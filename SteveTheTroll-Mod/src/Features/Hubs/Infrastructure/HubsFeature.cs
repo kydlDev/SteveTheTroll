@@ -5,6 +5,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Presentation.Hub.Registration;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
@@ -22,6 +23,7 @@ internal sealed class HubsFeature : IFeature
 
     internal HubsFeature(bool installedAtStart)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.HubsFeature", 2d)) ModLog.Every("HubsFeature.HubsFeature", 2d, $"HubsFeature.HubsFeature(installedAtStart={installedAtStart})");
         _installed = installedAtStart;
     }
 
@@ -29,7 +31,8 @@ internal sealed class HubsFeature : IFeature
 
     public bool IsEnabled()
     {
-        return ModSettings.HubsOn;
+        if (RuleLog.IsOn()) ModLog.Verbose($"HubsFeature.IsEnabled: entered (tick {System.Environment.TickCount})");
+        { var returnedAt35 = ModSettings.HubsOn; if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.IsEnabled:35", 2d)) ModLog.Every("HubsFeature.IsEnabled:35", 2d, $"HubsFeature.IsEnabled: returns {returnedAt35} (line 35)"); return returnedAt35; }
     }
 
     public bool Start()
@@ -37,8 +40,8 @@ internal sealed class HubsFeature : IFeature
         if (!_installed)
         {
             ModLog.Warn(
-                "HubsFeature: switched on, but the Troll Hub was not added to the game at start - restart the game to get it");
-            return _installed;
+                $"HubsFeature: switched on, but the Troll Hub was not added to the game at start - restart the game to get it (tick {System.Environment.TickCount})");
+            { var returnedAt44 = _installed; if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.Start:44", 2d)) ModLog.Every("HubsFeature.Start:44", 2d, $"HubsFeature.Start: returns {returnedAt44} (line 44)"); return returnedAt44; }
         }
 
         bool tab = HubTabs.AddHub();

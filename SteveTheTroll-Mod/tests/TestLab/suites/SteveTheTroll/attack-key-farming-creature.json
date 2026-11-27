@@ -1,103 +1,119 @@
-﻿{
-    "name":  "attack-key-farming-creature",
-    "description":  "D-176: the attack key on a creature while the troll is FARMING - the order must end in a fight (TrollGuard.Engage starts the chase), not in a troll that holds the target and stands (the guard-mob-kills defect, reached through the key). The creature is frozen, so only the key can have given the target.",
-    "timeout":  90,
-    "steps":  [
-                  {
-                      "do":  "use",
-                      "block":  "start",
-                      "args":  {
-                                   "clearTrolls":  true,
-                                   "slippers":  true,
-                                   "hub":  true
-                               }
-                  },
-                  {
-                      "do":  "use",
-                      "block":  "openGround",
-                      "args":  {
-                                   "metres":  100,
-                                   "radius":  30
-                               }
-                  },
-                  {
-                      "do":  "use",
-                      "block":  "frozenMobScene",
-                      "args":  {
-                                   "farming":  true,
-                                   "trollDx":  14
-                               }
-                  },
-                  {
-                      "do":  "use",
-                      "block":  "pressAttackKeyAt",
-                      "args":  {
-                                   "target":  "mob",
-                                   "expectName":  "Greydwarf"
-                               }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "stt.forcedTargetOf",
-                                    "args":  {
-                                                 "troll":  "troll"
-                                             },
-                                    "expect":  "Greydwarf"
-                                },
-                      "timeout":  5,
-                      "label":  "phase 1: the key gave the farming troll the order"
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "stt.lastMobHurt",
-                                    "expect":  true
-                                },
-                      "timeout":  20,
-                      "label":  "phase 2: the troll walks to the creature and hurts it"
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "stt.guardKillLast",
-                                    "args":  {
-                                                 "troll":  "troll"
-                                             },
-                                    "expect":  "dead"
-                                },
-                      "timeout":  25,
-                      "label":  "phase 3: the creature is dead"
-                  }
-              ],
-    "asserts":  [
-                    {
-                        "check":  "logContains",
-                        "source":  "SteveTheTroll",
-                        "text":  "key record - press by a test",
-                        "expect":  true,
-                        "label":  "the key press was recorded"
-                    },
-                    {
-                        "check":  "logContains",
-                        "source":  "SteveTheTroll",
-                        "text":  "starts (guard / order) at Greydwarf",
-                        "expect":  true,
-                        "label":  "the order started the chase"
-                    },
-                    {
-                        "check":  "logContains",
-                        "source":  "SteveTheTroll",
-                        "text":  "done (enemy dead",
-                        "expect":  true,
-                        "label":  "the troll killed it"
-                    },
-                    {
-                        "check":  "noErrors",
-                        "source":  "SteveTheTroll"
-                    }
-                ]
+{
+  "name": "attack-key-farming-creature",
+  "description": "D-176: the attack key on a creature while the troll is FARMING - the order must end in a fight (TrollGuard.Engage starts the chase), not in a troll that holds the target and stands (the guard-mob-kills defect, reached through the key). The creature is frozen, so only the key can have given the target.",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true
+      }
+    },
+    {
+      "do": "use",
+      "block": "openGround",
+      "args": {
+        "metres": 100,
+        "radius": 30
+      }
+    },
+    {
+      "do": "use",
+      "block": "frozenMobScene",
+      "args": {
+        "farming": true,
+        "trollDx": 14
+      }
+    },
+    {
+      "do": "use",
+      "block": "pressAttackKeyAt",
+      "args": {
+        "target": "mob",
+        "expectName": "Greydwarf"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "key record - press by a test",
+        "expect": true
+      },
+      "timeout": 10,
+      "label": "the key press was recorded (read right after the trigger: the lab keeps only the last 1500 log lines, the debug flood evicts older ones)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "starts (guard / order) at Greydwarf",
+        "expect": true
+      },
+      "timeout": 10,
+      "label": "the order started the chase (read right after the trigger: the lab keeps only the last 1500 log lines, the debug flood evicts older ones)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.forcedTargetOf",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "Greydwarf"
+      },
+      "timeout": 5,
+      "label": "phase 1: the key gave the farming troll the order"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.lastMobHurt",
+        "expect": true
+      },
+      "timeout": 20,
+      "label": "phase 2: the troll walks to the creature and hurts it"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.guardKillLast",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "dead"
+      },
+      "timeout": 25,
+      "label": "phase 3: the creature is dead"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "done (enemy dead",
+        "expect": true
+      },
+      "timeout": 10,
+      "label": "the troll killed it (read right after the trigger: the lab keeps only the last 1500 log lines, the debug flood evicts older ones)"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
 }

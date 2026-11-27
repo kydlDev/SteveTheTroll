@@ -5,6 +5,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Domain;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -23,7 +24,8 @@ internal static class CostumeUnlock
     /// Has this character worn the slippers at least once? Expected outcome: true once marked.
     internal static bool WornOnce(Player p)
     {
-        return p != null && p.m_customData != null && p.m_customData.ContainsKey(CostumeUnlockRules.WornKey);
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.WornOnce", 2d)) ModLog.Every("CostumeUnlock.WornOnce", 2d, $"CostumeUnlock.WornOnce(p={p})");
+        { var returnedAt28 = p != null && p.m_customData != null && p.m_customData.ContainsKey(CostumeUnlockRules.WornKey); if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.WornOnce:28", 2d)) ModLog.Every("CostumeUnlock.WornOnce:28", 2d, $"CostumeUnlock.WornOnce: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 
     /// Marks the local player (equip hook, test hooks). Expected outcome: true when the character is marked afterwards.
@@ -31,7 +33,7 @@ internal static class CostumeUnlock
     {
         if (p == null || p.m_customData == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.Mark:36", 2d)) ModLog.Every("CostumeUnlock.Mark:36", 2d, $"CostumeUnlock.Mark: returns false (line 36) - inputs (p={p}, why={why})"); return false; }
         }
 
         p.m_customData[CostumeUnlockRules.WornKey] = "1";
@@ -43,7 +45,7 @@ internal static class CostumeUnlock
             Notify.Show(Loc.T("stevethetroll_msg_costume_unlocked"), Notify.Kind.Good);
         }
 
-        return WornOnce(p);
+        { var returnedAt48 = WornOnce(p); if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.Mark:48", 2d)) ModLog.Every("CostumeUnlock.Mark:48", 2d, $"CostumeUnlock.Mark: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     /// Test hooks only: forgets the mark (the costume recipes the character knows are left alone). Expected outcome: true when no longer marked.
@@ -51,7 +53,7 @@ internal static class CostumeUnlock
     {
         if (p == null || p.m_customData == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.Forget:56", 2d)) ModLog.Every("CostumeUnlock.Forget:56", 2d, $"CostumeUnlock.Forget: returns false (line 56) - inputs (p={p})"); return false; }
         }
 
         p.m_customData.Remove(CostumeUnlockRules.WornKey);
@@ -70,12 +72,12 @@ internal static class CostumeUnlock
         if (_updateRecipes == null)
         {
             ModLog.Warn(
-                "CostumeUnlock: Player.UpdateKnownRecipesList not found - the recipes show on the game's next update");
-            return false;
+                $"CostumeUnlock: Player.UpdateKnownRecipesList not found - the recipes show on the game's next update (tick {System.Environment.TickCount})");
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.RefreshRecipes:76", 2d)) ModLog.Every("CostumeUnlock.RefreshRecipes:76", 2d, $"CostumeUnlock.RefreshRecipes: returns false (line 76) - inputs (p={p})"); return false; }
         }
 
         _updateRecipes.Invoke(p, null);
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock.RefreshRecipes:80", 2d)) ModLog.Every("CostumeUnlock.RefreshRecipes:80", 2d, $"CostumeUnlock.RefreshRecipes: returns true (line 80) - inputs (p={p})"); return true; }
     }
 
     // Humanoid.EquipItem postfix (declared in src/Integrations/Harmony/CostumePatches.cs).
@@ -83,9 +85,10 @@ internal static class CostumeUnlock
     {
         internal static void Postfix(Humanoid __instance, ItemDrop.ItemData item, bool __result)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Equip.Postfix", 2d)) ModLog.Every("Equip.Postfix", 2d, $"Equip.Postfix(__instance={__instance}, item={item}, __result={__result})");
             if (!ModSettings.On)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Equip.Postfix:91", 2d)) ModLog.Every("Equip.Postfix:91", 2d, $"Equip.Postfix: returns (line 91) - inputs (__instance={__instance}, item={item}, __result={__result})"); return; }
             }
 
             var p = __instance as Player;
@@ -93,7 +96,7 @@ internal static class CostumeUnlock
             if (!CostumeUnlockRules.ShouldMark(local, SlipperStatsPatch.IsSlippers(item), __result,
                     local && WornOnce(p)))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Equip.Postfix:99", 2d)) ModLog.Every("Equip.Postfix:99", 2d, $"Equip.Postfix: returns (line 99) - inputs (__instance={__instance}, item={item}, __result={__result})"); return; }
             }
 
             Mark(p, "equipped the Fluffy Slippers for the first time");

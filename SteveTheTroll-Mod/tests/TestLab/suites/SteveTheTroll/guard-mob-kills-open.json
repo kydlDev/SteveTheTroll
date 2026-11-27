@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "guard-mob-kills-open",
     "description":  "D-176 (fix9 analysis: run an unobstructed and an obstacle-heavy approach): the same guard fight as guard-mob-kills, with the trees, rocks and logs within 40 m of the fight spot removed first - on open ground the troll must reach the creature and kill it without any detour",
     "timeout":  90,
@@ -27,8 +27,12 @@
                   {
                       "do":  "guardFight",
                       "near":  8
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

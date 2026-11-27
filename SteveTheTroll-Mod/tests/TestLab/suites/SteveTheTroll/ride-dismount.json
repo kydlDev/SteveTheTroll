@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "ride-dismount",
     "description":  "T-213: the same alt key dismounts; the player is free, the halter is gone from the troll, the item is still in the inventory.",
     "timeout":  90,
@@ -50,8 +50,12 @@
                   {
                       "do":  "wait",
                       "seconds":  1.5
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

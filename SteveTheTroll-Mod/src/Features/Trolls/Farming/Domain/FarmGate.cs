@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>
@@ -54,14 +55,16 @@ internal struct FarmGateInput
     /// The same facts with a fall-through flag cleared (RecoveryDrives / CheckFull that did not drive). Expected outcome: a copy with that flag false.
     internal FarmGateInput Without(FarmAction done)
     {
+        if (RuleLog.Due("FarmGateInput.Without", 2d)) RuleLog.Every("FarmGateInput.Without", 2d, $"FarmGateInput.Without(done={done})");
         var copy = this;
         if (done == FarmAction.RecoveryDrives) copy.RecoveryBusy = false;
         if (done == FarmAction.CheckFull) copy.FullCheckDue = false;
-        return copy;
+        { var returnedAt62 = copy; if (RuleLog.Due("FarmGateInput.Without:62", 2d)) RuleLog.Every("FarmGateInput.Without:62", 2d, $"FarmGateInput.Without: returns {returnedAt62} (line 62)"); return returnedAt62; }
     }
 
     public override string ToString()
     {
+        if (RuleLog.Due("FarmGateInput.ToString", 2d)) RuleLog.Every("FarmGateInput.ToString", 2d, $"FarmGateInput.ToString: entered (tick {System.Environment.TickCount})");
         return "alive " + Alive + ", owner " + IsOwner + ", follow " + FollowOrder + ", unloading " + Unloading +
                ", fighting " + Fighting + ", recovery " + RecoveryBusy + ", full check " + FullCheckDue
                + ", home " + Home + ", weapon " + HasWeapon;
@@ -74,42 +77,44 @@ internal static class FarmGateRules
     /// Expected outcome: the first action in priority order whose condition holds; Work when none does.
     internal static FarmAction Decide(FarmGateInput i)
     {
+        if (RuleLog.Due("FarmGateRules.Decide", 2d)) RuleLog.Every("FarmGateRules.Decide", 2d, $"FarmGateRules.Decide(i={i})");
         if (!i.Alive)
         {
-            return FarmAction.Stop;
+            { var returnedAt83 = FarmAction.Stop; if (RuleLog.Due("FarmGateRules.Decide:83", 2d)) RuleLog.Every("FarmGateRules.Decide:83", 2d, $"FarmGateRules.Decide: returns {returnedAt83} (line 83)"); return returnedAt83; }
         }
 
         if (i.FollowOrder && !i.Unloading)
         {
-            return FarmAction.StopFollow;
+            { var returnedAt88 = FarmAction.StopFollow; if (RuleLog.Due("FarmGateRules.Decide:88", 2d)) RuleLog.Every("FarmGateRules.Decide:88", 2d, $"FarmGateRules.Decide: returns {returnedAt88} (line 88)"); return returnedAt88; }
         }
 
         if (i.Fighting)
         {
-            return FarmAction.YieldToFight;
+            { var returnedAt93 = FarmAction.YieldToFight; if (RuleLog.Due("FarmGateRules.Decide:93", 2d)) RuleLog.Every("FarmGateRules.Decide:93", 2d, $"FarmGateRules.Decide: returns {returnedAt93} (line 93)"); return returnedAt93; }
         }
 
         if (i.RecoveryBusy)
         {
-            return FarmAction.RecoveryDrives;
+            { var returnedAt98 = FarmAction.RecoveryDrives; if (RuleLog.Due("FarmGateRules.Decide:98", 2d)) RuleLog.Every("FarmGateRules.Decide:98", 2d, $"FarmGateRules.Decide: returns {returnedAt98} (line 98)"); return returnedAt98; }
         }
 
         if (i.FullCheckDue)
         {
-            return FarmAction.CheckFull;
+            { var returnedAt103 = FarmAction.CheckFull; if (RuleLog.Due("FarmGateRules.Decide:103", 2d)) RuleLog.Every("FarmGateRules.Decide:103", 2d, $"FarmGateRules.Decide: returns {returnedAt103} (line 103)"); return returnedAt103; }
         }
 
         if (i.Home)
         {
-            return FarmAction.GoHome;
+            { var returnedAt108 = FarmAction.GoHome; if (RuleLog.Due("FarmGateRules.Decide:108", 2d)) RuleLog.Every("FarmGateRules.Decide:108", 2d, $"FarmGateRules.Decide: returns {returnedAt108} (line 108)"); return returnedAt108; }
         }
 
-        return i.HasWeapon ? FarmAction.Work : FarmAction.NoWeapon;
+        { var returnedAt111 = i.HasWeapon ? FarmAction.Work : FarmAction.NoWeapon; if (RuleLog.Due("FarmGateRules.Decide:111", 2d)) RuleLog.Every("FarmGateRules.Decide:111", 2d, $"FarmGateRules.Decide: returns {returnedAt111} (line 111)"); return returnedAt111; }
     }
 
     /// RecoveryDrives and CheckFull may not drive (no manoeuvre ran / not full): the gate is asked again without them.
     internal static bool MayFallThrough(FarmAction a)
     {
-        return a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull;
+        if (RuleLog.Due("FarmGateRules.MayFallThrough", 2d)) RuleLog.Every("FarmGateRules.MayFallThrough", 2d, $"FarmGateRules.MayFallThrough(a={a})");
+        { var returnedAt118 = a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull; if (RuleLog.Due("FarmGateRules.MayFallThrough:118", 2d)) RuleLog.Every("FarmGateRules.MayFallThrough:118", 2d, $"FarmGateRules.MayFallThrough: returns {returnedAt118} (line 118)"); return returnedAt118; }
     }
 }

@@ -85,8 +85,12 @@
             },
             "expect":  -1,
             "label":  "the override is switched off again"
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
         {
             "check":  "noErrors",

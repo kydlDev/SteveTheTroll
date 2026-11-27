@@ -1,5 +1,7 @@
 using HarmonyLib;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the TrollsBackpack feature, declared here; each one only forwards to the feature's own method
@@ -11,6 +13,7 @@ internal static class BackpackDeathHook
 {
     private static void Prefix(Tameable __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeathHook.Prefix", 2d)) ModLog.Every("BackpackDeathHook.Prefix", 2d, $"BackpackDeathHook.Prefix(__instance={__instance})");
         BackpackDeath.Prefix(__instance);
     }
 }
@@ -21,7 +24,8 @@ internal static class BackpackStore_LoadPatch
 {
     private static bool Prefix(Container __instance, ref bool __result)
     {
-        return BackpackStore.LoadPatch.Prefix(__instance, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore_LoadPatch.Prefix", 2d)) ModLog.Every("BackpackStore_LoadPatch.Prefix", 2d, $"BackpackStore_LoadPatch.Prefix(__instance={__instance}, __result={__result})");
+        { var returnedAt28 = BackpackStore.LoadPatch.Prefix(__instance, ref __result); if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore_LoadPatch.Prefix:28", 2d)) ModLog.Every("BackpackStore_LoadPatch.Prefix:28", 2d, $"BackpackStore_LoadPatch.Prefix: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 }
 
@@ -31,7 +35,8 @@ internal static class BackpackStore_SavePatch
 {
     private static bool Prefix(Container __instance)
     {
-        return BackpackStore.SavePatch.Prefix(__instance);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore_SavePatch.Prefix", 2d)) ModLog.Every("BackpackStore_SavePatch.Prefix", 2d, $"BackpackStore_SavePatch.Prefix(__instance={__instance})");
+        { var returnedAt39 = BackpackStore.SavePatch.Prefix(__instance); if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore_SavePatch.Prefix:39", 2d)) ModLog.Every("BackpackStore_SavePatch.Prefix:39", 2d, $"BackpackStore_SavePatch.Prefix: returns {returnedAt39} (line 39)"); return returnedAt39; }
     }
 }
 
@@ -41,6 +46,7 @@ internal static class TrollDepot_EmptyCheck
 {
     private static void Postfix(Container __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot_EmptyCheck.Postfix", 2d)) ModLog.Every("TrollDepot_EmptyCheck.Postfix", 2d, $"TrollDepot_EmptyCheck.Postfix(__instance={__instance})");
         TrollDepot.EmptyCheck.Postfix(__instance);
     }
 }
@@ -51,6 +57,7 @@ internal static class TrollDepot_CloseCheck
 {
     private static void Postfix(Container __instance, bool inUse)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot_CloseCheck.Postfix", 2d)) ModLog.Every("TrollDepot_CloseCheck.Postfix", 2d, $"TrollDepot_CloseCheck.Postfix(__instance={__instance}, inUse={inUse})");
         TrollDepot.CloseCheck.Postfix(__instance, inUse);
     }
 }
@@ -61,6 +68,30 @@ internal static class TrollDepot_ChestFlags
 {
     private static void Postfix(WearNTear __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot_ChestFlags.Postfix", 2d)) ModLog.Every("TrollDepot_ChestFlags.Postfix", 2d, $"TrollDepot_ChestFlags.Postfix(__instance={__instance})");
         TrollDepot.ChestFlags.Postfix(__instance);
+    }
+}
+
+// DepotGround.RegisterOwn (Features/Trolls/Backpack/Infrastructure/DepotGround.cs): ObjectDB is made anew for the world (Awake) and copied for the main menu;
+// the mod's own level ops go into its terrain op list each time (was Jotunn's ItemManager.OnItemsRegistered)
+[HarmonyPatch(typeof(ObjectDB), "Awake")]
+internal static class DepotGround_RegisterOwn_Awake
+{
+    private static void Postfix()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround_RegisterOwn_Awake.Postfix", 2d)) ModLog.Every("DepotGround_RegisterOwn_Awake.Postfix", 2d, $"DepotGround_RegisterOwn_Awake.Postfix: entered (tick {System.Environment.TickCount})");
+        DepotGround.RegisterOwn();
+    }
+}
+
+// DepotGround.RegisterOwn, the menu's ObjectDB copy
+[HarmonyPatch(typeof(ObjectDB), nameof(ObjectDB.CopyOtherDB))]
+internal static class DepotGround_RegisterOwn_Copy
+{
+    private static void Postfix()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround_RegisterOwn_Copy.Postfix", 2d)) ModLog.Every("DepotGround_RegisterOwn_Copy.Postfix", 2d, $"DepotGround_RegisterOwn_Copy.Postfix: entered (tick {System.Environment.TickCount})");
+        DepotGround.RegisterOwn();
     }
 }

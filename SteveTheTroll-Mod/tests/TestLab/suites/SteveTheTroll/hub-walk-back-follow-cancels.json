@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "hub-walk-back-follow-cancels",
     "description":  "A new follow order stops the walk back to the hub; inside the zone nothing walks back (D-162)",
     "timeout":  60,
@@ -103,8 +103,12 @@
                                },
                       "expect":  0,
                       "label":  "924 m from a hub: inside the zone, no walk"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

@@ -8,7 +8,7 @@
     },
     {
       "guid": "com.kydldev.KydlCore",
-      "minVersion": "1.1.1"
+      "minVersion": "1.2.0"
     },
     {
       "guid": "com.drakemods.testlab",
@@ -200,6 +200,7 @@
     "ride-busy-mount",
     "meta-ride-shove-fails",
     "perf-working-trolls",
+    "perf-20-trolls-tick-budget",
     "costume-after-slippers",
     "ride-relog-recovery",
     "meta-ride-relog-fails"

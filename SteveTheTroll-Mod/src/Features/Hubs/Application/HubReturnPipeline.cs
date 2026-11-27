@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Features.Hubs.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Application;
 
@@ -36,6 +37,7 @@ internal sealed class HubReturnPipeline
 
     internal HubReturnPipeline(Action<string> trace = null)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"HubReturnPipeline.HubReturnPipeline(trace={trace})");
         _start = new OperationPipeline<HubReturnInput, bool>("HubReturnPipeline.Start",
                 i => OperationResponse<bool>.Success(HubRules.ShouldStartReturn(i.HasHub, i.Distance, i.FollowOrder,
                     i.Arriving, i.OwnerWears, i.Fighting, i.Unloading)))
@@ -52,12 +54,14 @@ internal sealed class HubReturnPipeline
     /// Expected outcome: Success(true) = start walking back now.
     internal OperationResponse<bool> Start(HubReturnInput input)
     {
-        return _start.Run(input);
+        if (RuleLog.Due("HubReturnPipeline.Start", 2d)) RuleLog.Every("HubReturnPipeline.Start", 2d, $"HubReturnPipeline.Start(input={input})");
+        { var returnedAt58 = _start.Run(input); if (RuleLog.Due("HubReturnPipeline.Start:58", 2d)) RuleLog.Every("HubReturnPipeline.Start:58", 2d, $"HubReturnPipeline.Start: returns {returnedAt58} (line 58)"); return returnedAt58; }
     }
 
     /// Expected outcome: Success with Walk / Yield / Done / Cancel.
     internal OperationResponse<HubRules.ReturnStep> Step(HubReturnInput input)
     {
-        return _step.Run(input);
+        if (RuleLog.Due("HubReturnPipeline.Step", 2d)) RuleLog.Every("HubReturnPipeline.Step", 2d, $"HubReturnPipeline.Step(input={input})");
+        { var returnedAt65 = _step.Run(input); if (RuleLog.Due("HubReturnPipeline.Step:65", 2d)) RuleLog.Every("HubReturnPipeline.Step:65", 2d, $"HubReturnPipeline.Step: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 }

@@ -134,8 +134,12 @@
                                     "max":  999
                                 },
                       "timeout":  2
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "expect":  true,

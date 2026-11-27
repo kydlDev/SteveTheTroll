@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "farm-one-troll-per-tree",
     "description":  "D-151 / D-177: two farming trolls and one tree on cleared ground - never both on the same source (FarmReservations; the user: \"not have 2 that go for the same tree and one waits behind the first\")",
     "timeout":  120,
@@ -109,8 +109,12 @@
             },
             "timeout":  20,
             "label":  "watched for 12 s, every frame"
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
         {
             "label":  "never 2 trolls on one source",

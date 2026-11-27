@@ -4,6 +4,7 @@ using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Integrations.Unity;
 
@@ -52,7 +53,8 @@ internal static class BundleAssets
 
     private static KeyValuePair<string, Type> Of<T>(string name)
     {
-        return new KeyValuePair<string, Type>(name, typeof(T));
+        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of", 2d)) ModLog.Every("BundleAssets.Of", 2d, $"BundleAssets.Of(name={name})");
+        { var returnedAt57 = new KeyValuePair<string, Type>(name, typeof(T)); if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of:57", 2d)) ModLog.Every("BundleAssets.Of:57", 2d, $"BundleAssets.Of: returns {returnedAt57} (line 57)"); return returnedAt57; }
     }
 
     /// The asset, or null (warned) when the bundle is not loaded or does not have it.
@@ -66,6 +68,6 @@ internal static class BundleAssets
                         (bundle == null ? "- no bundle loaded" : "not in the bundle"));
         }
 
-        return a;
+        { var returnedAt71 = a; if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Load:71", 2d)) ModLog.Every("BundleAssets.Load:71", 2d, $"BundleAssets.Load: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 }

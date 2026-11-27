@@ -6,6 +6,7 @@ using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Presentation.Hub.Registration;
 using SteveTheTroll.Presentation.Hub.ViewModels;
 using SteveTheTroll.Ui;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
@@ -19,9 +20,10 @@ internal static class ModelKyPages
 {
     private static void Details(KyPage page, IList<DetailGroup> groups, string q1, string qMax, StringBuilder state)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details", 2d)) ModLog.Every("ModelKyPages.Details", 2d, $"ModelKyPages.Details(page={page}, groups={groups}, q1={q1}, qMax={qMax}, state={state})");
         if (groups == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details:26", 2d)) ModLog.Every("ModelKyPages.Details:26", 2d, $"ModelKyPages.Details: returns (line 26) - inputs (page={page}, groups={groups}, q1={q1}, qMax={qMax}, state={state})"); return; }
         }
 
         foreach (DetailGroup g in groups)
@@ -57,6 +59,7 @@ internal static class ModelKyPages
     /// </summary>
     internal static KyPage Slippers()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModelKyPages.Slippers: entered (tick {System.Environment.TickCount})");
         Func<string, string> text = k => Loc.T(k);
         ViewerSettings viewer = HubTabs.Viewer();
         SlipperData d = SlipperMenuData.Read();
@@ -71,7 +74,7 @@ internal static class ModelKyPages
         {
             top.Note(text("stevethetroll_details_unavailable"));
             page.State = "none";
-            return page;
+            { var returnedAt77 = page; if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:77", 2d)) ModLog.Every("ModelKyPages.Slippers:77", 2d, $"ModelKyPages.Slippers: returns {returnedAt77} (line 77)"); return returnedAt77; }
         }
 
         KySection head = page.Section(d.Name);
@@ -80,7 +83,7 @@ internal static class ModelKyPages
         Details(page, SlipperDetailsBuilder.Build(d, text), text("stevethetroll_details_q1"),
             text("stevethetroll_details_qmax") + " " + d.MaxQuality, state);
         page.State = state.ToString();
-        return page;
+        { var returnedAt86 = page; if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:86", 2d)) ModLog.Every("ModelKyPages.Slippers:86", 2d, $"ModelKyPages.Slippers: returns {returnedAt86} (line 86)"); return returnedAt86; }
     }
 
     /// <summary>
@@ -89,6 +92,7 @@ internal static class ModelKyPages
     /// </summary>
     internal static KyPage Costume()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModelKyPages.Costume: entered (tick {System.Environment.TickCount})");
         Func<string, string> text = k => Loc.T(k);
         ViewerSettings viewer = HubTabs.Viewer();
         CostumeData d = CostumeMenuData.Read();
@@ -99,7 +103,7 @@ internal static class ModelKyPages
             bool inWorld = Player.m_localPlayer != null && ObjectDB.instance != null;
             page.Section("").Note(text(inWorld ? "stevethetroll_costume_locked" : "stevethetroll_details_unavailable"));
             page.State = inWorld ? "locked" : "none";
-            return page;
+            { var returnedAt106 = page; if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:106", 2d)) ModLog.Every("ModelKyPages.Costume:106", 2d, $"ModelKyPages.Costume: returns {returnedAt106} (line 106)"); return returnedAt106; }
         }
 
         var state = new StringBuilder("costume|");
@@ -112,6 +116,6 @@ internal static class ModelKyPages
         Details(page, CostumeDetailsBuilder.Build(d, text), text("stevethetroll_details_q1"),
             text("stevethetroll_details_qmax") + " 4", state);
         page.State = state.ToString();
-        return page;
+        { var returnedAt119 = page; if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:119", 2d)) ModLog.Every("ModelKyPages.Costume:119", 2d, $"ModelKyPages.Costume: returns {returnedAt119} (line 119)"); return returnedAt119; }
     }
 }

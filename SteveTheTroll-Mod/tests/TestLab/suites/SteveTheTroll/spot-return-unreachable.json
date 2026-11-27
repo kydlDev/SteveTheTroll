@@ -122,8 +122,12 @@
                       "name":  "stt.followedFarming",
                       "expect":  true,
                       "label":  "it farms again from where it stands"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

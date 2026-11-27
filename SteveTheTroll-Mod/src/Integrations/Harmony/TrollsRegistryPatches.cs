@@ -1,5 +1,7 @@
 using HarmonyLib;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the TrollsRegistry feature, declared here; each one only forwards to the feature's own method
@@ -11,6 +13,7 @@ internal static class TrollRegistry_Death
 {
     private static void Postfix(Tameable __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry_Death.Postfix", 2d)) ModLog.Every("TrollRegistry_Death.Postfix", 2d, $"TrollRegistry_Death.Postfix(__instance={__instance})");
         TrollRegistry.Death.Postfix(__instance);
     }
 }

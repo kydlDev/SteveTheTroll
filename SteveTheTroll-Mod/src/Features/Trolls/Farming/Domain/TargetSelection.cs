@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Core;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
@@ -12,13 +13,15 @@ internal readonly struct SelectionHit
 
     internal SelectionHit(int rangeIndex, int goalIndex)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"SelectionHit.SelectionHit(rangeIndex={rangeIndex}, goalIndex={goalIndex})");
         RangeIndex = rangeIndex;
         GoalIndex = goalIndex;
     }
 
     public override string ToString()
     {
-        return "range #" + RangeIndex + ", goal #" + GoalIndex;
+        if (RuleLog.Due("SelectionHit.ToString", 2d)) RuleLog.Every("SelectionHit.ToString", 2d, $"SelectionHit.ToString: entered (tick {System.Environment.TickCount})");
+        { var returnedAt24 = "range #" + RangeIndex + ", goal #" + GoalIndex; if (RuleLog.Due("SelectionHit.ToString:24", 2d)) RuleLog.Every("SelectionHit.ToString:24", 2d, $"SelectionHit.ToString: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 }
 

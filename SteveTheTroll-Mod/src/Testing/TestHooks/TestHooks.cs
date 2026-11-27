@@ -158,6 +158,7 @@ internal static partial class TestHooks
     [TestHook("stt.spawnTrollNear")]
     private static GameObject SpawnTrollNear(float dx, float dz)
     {
+        TestProximityWatch.Expected = true;
         return Spawn(dx, dz, 0f);
     }
 

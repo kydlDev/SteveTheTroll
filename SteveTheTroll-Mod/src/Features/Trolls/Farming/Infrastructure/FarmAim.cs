@@ -1,5 +1,7 @@
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -16,6 +18,7 @@ internal static class FarmAim
     /// Expected outcome: the aim point; `hit` becomes the source's nearest live hit area when it has one (a vein / big rock).
     internal static Vector3 Point(GameObject target, ref Collider hit, Vector3 me)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point", 2d)) ModLog.Every("FarmAim.Point", 2d, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
         Collider area = TrollFarming.LiveArea(target, me); // D-082
         if (area != null && area != hit)
         {
@@ -43,12 +46,13 @@ internal static class FarmAim
         }
 
         p.y = Mathf.Clamp(me.y + 1.5f, b.min.y, b.max.y);
-        return p;
+        { var returnedAt49 = p; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:49", 2d)) ModLog.Every("FarmAim.Point:49", 2d, $"FarmAim.Point: returns {returnedAt49} (line 49)"); return returnedAt49; }
     }
 
     // The long axis of an elongated collider (box / capsule / mesh), as two world points. Expected outcome: false when it is not clearly longer in one direction (then the bounds are used).
     private static bool LongAxis(Collider c, out Vector3 a, out Vector3 b)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis", 2d)) ModLog.Every("FarmAim.LongAxis", 2d, $"FarmAim.LongAxis(c={c})");
         a = b = Vector3.zero;
         Vector3 centre, size;
         var box = c as BoxCollider;
@@ -72,7 +76,7 @@ internal static class FarmAim
         }
         else
         {
-            return c == null;
+            { var returnedAt79 = c == null; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:79", 2d)) ModLog.Every("FarmAim.LongAxis:79", 2d, $"FarmAim.LongAxis: returns {returnedAt79} (line 79)"); return returnedAt79; }
         }
 
         Vector3 ls = c.transform.lossyScale;
@@ -81,13 +85,13 @@ internal static class FarmAim
         float longest = world[k], other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
         if (longest < 1.5f * other)
         {
-            return longest >= 1.5f * other;
+            { var returnedAt88 = longest >= 1.5f * other; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:88", 2d)) ModLog.Every("FarmAim.LongAxis:88", 2d, $"FarmAim.LongAxis: returns {returnedAt88} (line 88)"); return returnedAt88; }
         }
 
         Vector3 dir = Vector3.zero;
         dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * 0.5f;
         a = c.transform.TransformPoint(centre - dir);
         b = c.transform.TransformPoint(centre + dir);
-        return longest >= 1.5f * other;
+        { var returnedAt95 = longest >= 1.5f * other; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:95", 2d)) ModLog.Every("FarmAim.LongAxis:95", 2d, $"FarmAim.LongAxis: returns {returnedAt95} (line 95)"); return returnedAt95; }
     }
 }

@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "depot-not-empty-stays",
     "description":  "One chest still holds an item: nothing is removed, however long we wait",
     "timeout":  60,
@@ -53,8 +53,12 @@
                   {
                       "do":  "wait",
                       "seconds":  12
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

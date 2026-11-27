@@ -6,6 +6,7 @@ using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -26,15 +27,16 @@ internal static class TrollNoHit
     /// The local player's bed (false when none is set).
     internal static bool Bed(out Vector3 bed)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Bed", 2d)) ModLog.Every("TrollNoHit.Bed", 2d, $"TrollNoHit.Bed: entered (tick {System.Environment.TickCount})");
         bed = Vector3.zero;
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (profile == null || !profile.HaveCustomSpawnPoint())
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Bed:35", 2d)) ModLog.Every("TrollNoHit.Bed:35", 2d, $"TrollNoHit.Bed: returns false (line 35) (tick {System.Environment.TickCount})"); return false; }
         }
 
         bed = profile.GetCustomSpawnPoint();
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Bed:39", 2d)) ModLog.Every("TrollNoHit.Bed:39", 2d, $"TrollNoHit.Bed: returns true (line 39) (tick {System.Environment.TickCount})"); return true; }
     }
 
     private static readonly List<NoHitCircle> CircleBuffer = new();
@@ -47,11 +49,12 @@ internal static class TrollNoHit
     /// The list is shared (rebuilt on every call): read it at once, copy it to keep it.
     internal static List<NoHitCircle> Circles()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles", 2d)) ModLog.Every("TrollNoHit.Circles", 2d, $"TrollNoHit.Circles: entered (tick {System.Environment.TickCount})");
         CircleBuffer.Clear();
         float ring = ModSettings.NoHitRadius.Value;
         if (!ModSettings.On || ring <= 0f)
         {
-            return CircleBuffer;
+            { var returnedAt57 = CircleBuffer; if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles:57", 2d)) ModLog.Every("TrollNoHit.Circles:57", 2d, $"TrollNoHit.Circles: returns {returnedAt57} (line 57)"); return returnedAt57; }
         }
 
         Vector3 bed;
@@ -62,7 +65,7 @@ internal static class TrollNoHit
 
         if (HubRingsOffForTests)
         {
-            return CircleBuffer;
+            { var returnedAt68 = CircleBuffer; if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles:68", 2d)) ModLog.Every("TrollNoHit.Circles:68", 2d, $"TrollNoHit.Circles: returns {returnedAt68} (line 68)"); return returnedAt68; }
         }
 
         float hubRadius = NoHitRules.HubCircleRadius(ring, HubData.OuterRadius);
@@ -71,25 +74,28 @@ internal static class TrollNoHit
             CircleBuffer.Add(new NoHitCircle(hub.Pos.x, hub.Pos.z, hubRadius));
         }
 
-        return CircleBuffer;
+        { var returnedAt77 = CircleBuffer; if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles:77", 2d)) ModLog.Every("TrollNoHit.Circles:77", 2d, $"TrollNoHit.Circles: returns {returnedAt77} (line 77)"); return returnedAt77; }
     }
 
     /// D-214: the position lies inside one of `circles` (see Circles).
     internal static bool InsideAny(IReadOnlyList<NoHitCircle> circles, Vector3 pos)
     {
-        return NoHitRules.InsideAny(circles, pos.x, pos.z);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InsideAny", 2d)) ModLog.Every("TrollNoHit.InsideAny", 2d, $"TrollNoHit.InsideAny(circles={circles}, pos={pos})");
+        { var returnedAt84 = NoHitRules.InsideAny(circles, pos.x, pos.z); if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InsideAny:84", 2d)) ModLog.Every("TrollNoHit.InsideAny:84", 2d, $"TrollNoHit.InsideAny: returns {returnedAt84} (line 84)"); return returnedAt84; }
     }
 
     /// Pure: inside the no-hit circle around the bed (flat, inclusive). Expected outcome: false for radius 0 (off).
     internal static bool Inside(Vector3 bed, Vector3 pos, float radius)
     {
-        return NoHitRules.Inside(bed.x, bed.z, pos.x, pos.z, radius); // D-171: the rule is game-free
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Inside", 2d)) ModLog.Every("TrollNoHit.Inside", 2d, $"TrollNoHit.Inside(bed={bed}, pos={pos}, radius={radius})");
+        { var returnedAt91 = NoHitRules.Inside(bed.x, bed.z, pos.x, pos.z, radius); if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Inside:91", 2d)) ModLog.Every("TrollNoHit.Inside:91", 2d, $"TrollNoHit.Inside: returns {returnedAt91} (line 91)"); return returnedAt91; } // D-171: the rule is game-free
     }
 
     /// The position lies in one of the local player's no-hit circles (bed or any Troll Hub, D-214).
     internal static bool InZone(Vector3 pos)
     {
-        return InsideAny(Circles(), pos);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InZone", 2d)) ModLog.Every("TrollNoHit.InZone", 2d, $"TrollNoHit.InZone(pos={pos})");
+        { var returnedAt98 = InsideAny(Circles(), pos); if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InZone:98", 2d)) ModLog.Every("TrollNoHit.InZone:98", 2d, $"TrollNoHit.InZone: returns {returnedAt98} (line 98)"); return returnedAt98; }
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsCombatPatches.cs, TrollNoHit_NoSwing (MIGRATION_DECISIONS A5)
@@ -99,13 +105,13 @@ internal static class TrollNoHit
         {
             if (__instance == null || !__instance.IsTamed() || !TrollTaming.IsTroll(__instance))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("NoSwing.Prefix:108", 2d)) ModLog.Every("NoSwing.Prefix:108", 2d, $"NoSwing.Prefix: returns true (line 108) - inputs (__instance={__instance}, __result={__result})"); return true; }
             }
 
             Player p = Player.m_localPlayer;
             if (p == null || TrollTaming.Owner(__instance) != p.GetPlayerID() || !InZone(__instance.transform.position))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("NoSwing.Prefix:114", 2d)) ModLog.Every("NoSwing.Prefix:114", 2d, $"NoSwing.Prefix: returns true (line 114) - inputs (__instance={__instance}, __result={__result})"); return true; }
             }
 
             __result = false;
@@ -118,7 +124,7 @@ internal static class TrollNoHit
                                " swing(s) stopped so far)");
             }
 
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("NoSwing.Prefix:127", 2d)) ModLog.Every("NoSwing.Prefix:127", 2d, $"NoSwing.Prefix: returns false (line 127) - inputs (__instance={__instance}, __result={__result})"); return false; }
         }
     }
 }

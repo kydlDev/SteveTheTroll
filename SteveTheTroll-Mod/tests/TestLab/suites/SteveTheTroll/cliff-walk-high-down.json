@@ -27,6 +27,10 @@
         "down": true,
         "forced": false
       }
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

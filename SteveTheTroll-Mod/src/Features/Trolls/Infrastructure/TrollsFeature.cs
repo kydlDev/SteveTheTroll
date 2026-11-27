@@ -2,6 +2,7 @@ using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Presentation.Hub.Registration;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Infrastructure;
 
@@ -21,6 +22,7 @@ internal sealed class TrollsFeature : IFeature
 
     internal TrollsFeature(bool installedAtStart)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.TrollsFeature", 2d)) ModLog.Every("TrollsFeature.TrollsFeature", 2d, $"TrollsFeature.TrollsFeature(installedAtStart={installedAtStart})");
         _installed = installedAtStart;
     }
 
@@ -31,7 +33,8 @@ internal sealed class TrollsFeature : IFeature
 
     public bool IsEnabled()
     {
-        return ModSettings.TrollsOn;
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollsFeature.IsEnabled: entered (tick {System.Environment.TickCount})");
+        { var returnedAt37 = ModSettings.TrollsOn; if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.IsEnabled:37", 2d)) ModLog.Every("TrollsFeature.IsEnabled:37", 2d, $"TrollsFeature.IsEnabled: returns {returnedAt37} (line 37)"); return returnedAt37; }
     }
 
     public bool Start()
@@ -39,8 +42,8 @@ internal sealed class TrollsFeature : IFeature
         if (!_installed)
         {
             ModLog.Warn(
-                "TrollsFeature: switched on, but the trolls were not set up at start - restart the game to get them");
-            return _installed;
+                $"TrollsFeature: switched on, but the trolls were not set up at start - restart the game to get them (tick {System.Environment.TickCount})");
+            { var returnedAt46 = _installed; if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.Start:46", 2d)) ModLog.Every("TrollsFeature.Start:46", 2d, $"TrollsFeature.Start: returns {returnedAt46} (line 46)"); return returnedAt46; }
         }
 
         bool tabs = HubTabs.AddTrolls();

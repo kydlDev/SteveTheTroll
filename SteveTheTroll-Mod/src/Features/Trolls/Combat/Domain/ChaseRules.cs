@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
 /// <summary>
@@ -16,7 +17,8 @@ internal static class ChaseRules
     /// The distance the troll walks up to: its reach, or half of it once DrySwingsBeforeClosing swings in a row did not hurt the target.
     internal static float ApproachDistance(float reach, int drySwings)
     {
-        return drySwings >= DrySwingsBeforeClosing ? reach * CloseFactor : reach;
+        if (RuleLog.Due("ChaseRules.ApproachDistance", 2d)) RuleLog.Every("ChaseRules.ApproachDistance", 2d, $"ChaseRules.ApproachDistance(reach={reach}, drySwings={drySwings})");
+        { var returnedAt21 = drySwings >= DrySwingsBeforeClosing ? reach * CloseFactor : reach; if (RuleLog.Due("ChaseRules.ApproachDistance:21", 2d)) RuleLog.Every("ChaseRules.ApproachDistance:21", 2d, $"ChaseRules.ApproachDistance: returns {returnedAt21} (line 21)"); return returnedAt21; }
     }
 
     /// A target at least this far below the troll's feet gets the downward swing at once (D-180: a frozen creature 4 m below was swung over, 7 swings, no damage).
@@ -30,17 +32,19 @@ internal static class ChaseRules
     /// gets it after an odd number of dry swings, so a missing swing type is switched, and switched back if the other one misses too.
     internal static bool UseDownwardSwing(float heightDifference, int drySwings)
     {
+        if (RuleLog.Due("ChaseRules.UseDownwardSwing", 2d)) RuleLog.Every("ChaseRules.UseDownwardSwing", 2d, $"ChaseRules.UseDownwardSwing(heightDifference={heightDifference}, drySwings={drySwings})");
         if (heightDifference < LowTargetMetres)
         {
-            return true;
+            { if (RuleLog.Due("ChaseRules.UseDownwardSwing:38", 2d)) RuleLog.Every("ChaseRules.UseDownwardSwing:38", 2d, $"ChaseRules.UseDownwardSwing: returns true (line 38) - inputs (heightDifference={heightDifference}, drySwings={drySwings})"); return true; }
         }
 
-        return heightDifference < SlightlyLowTargetMetres && drySwings % 2 == 1;
+        { var returnedAt41 = heightDifference < SlightlyLowTargetMetres && drySwings % 2 == 1; if (RuleLog.Due("ChaseRules.UseDownwardSwing:41", 2d)) RuleLog.Every("ChaseRules.UseDownwardSwing:41", 2d, $"ChaseRules.UseDownwardSwing: returns {returnedAt41} (line 41)"); return returnedAt41; }
     }
 
     /// Whether a finished swing counts as dry: the target's health did not drop since the swing started (a hit resets the count).
     internal static bool IsDry(float healthBefore, float healthAfter)
     {
-        return healthAfter >= healthBefore - 0.01f;
+        if (RuleLog.Due("ChaseRules.IsDry", 2d)) RuleLog.Every("ChaseRules.IsDry", 2d, $"ChaseRules.IsDry(healthBefore={healthBefore}, healthAfter={healthAfter})");
+        { var returnedAt48 = healthAfter >= healthBefore - 0.01f; if (RuleLog.Due("ChaseRules.IsDry:48", 2d)) RuleLog.Every("ChaseRules.IsDry:48", 2d, $"ChaseRules.IsDry: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 }

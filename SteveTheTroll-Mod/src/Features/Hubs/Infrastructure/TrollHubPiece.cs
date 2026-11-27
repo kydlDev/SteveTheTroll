@@ -4,6 +4,7 @@ using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
@@ -22,6 +23,7 @@ internal class TrollHubPiece : MonoBehaviour
 
     private void Awake()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Awake", 2d)) ModLog.Every("TrollHubPiece.Awake", 2d, $"TrollHubPiece.Awake: entered (tick {System.Environment.TickCount})");
         _nview = GetComponent<ZNetView>();
         _piece = GetComponent<Piece>();
     }
@@ -35,14 +37,14 @@ internal class TrollHubPiece : MonoBehaviour
 
         if (_nview == null || !_nview.IsValid() || !_nview.IsOwner())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:40", 2d)) ModLog.Every("TrollHubPiece.Update:40", 2d, $"TrollHubPiece.Update: returns (line 40) (tick {System.Environment.TickCount})"); return; }
         }
 
         ZDO zdo = _nview.GetZDO();
         if (zdo.GetInt(HubRegistry.NumberKey) > 0)
         {
             enabled = false;
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:47", 2d)) ModLog.Every("TrollHubPiece.Update:47", 2d, $"TrollHubPiece.Update: returns (line 47) (tick {System.Environment.TickCount})"); return; }
         }
 
         long creator = _piece != null ? _piece.GetCreator() : 0L;
@@ -54,7 +56,7 @@ internal class TrollHubPiece : MonoBehaviour
                 enabled = false;
             }
 
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:59", 2d)) ModLog.Every("TrollHubPiece.Update:59", 2d, $"TrollHubPiece.Update: returns (line 59) (tick {System.Environment.TickCount})"); return; }
         } // a hub the game spawned without a builder: not ours to number
 
         var used = new List<int>();

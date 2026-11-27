@@ -7,6 +7,7 @@ using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.ViewModels;
 
@@ -28,7 +29,7 @@ internal static class SlipperMenuData
         {
             ModLog.Verbose("SlipperMenuData: no ObjectDB / item yet (db " + (db != null) + ", prefab " +
                            (prefab != null) + ") - no details");
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Read:32", 2d)) ModLog.Every("SlipperMenuData.Read:32", 2d, $"SlipperMenuData.Read: returns null (line 32) (tick {System.Environment.TickCount})"); return null; }
         }
 
         ItemDrop.ItemData.SharedData s = drop.m_itemData.m_shared;
@@ -82,7 +83,7 @@ internal static class SlipperMenuData
         {
             ModLog.Warn("SlipperMenuData: no ground model 'attach' on " + SlipperItem.PrefabName + " (prefab " +
                         (prefab != null) + ")");
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:86", 2d)) ModLog.Every("SlipperMenuData.MakeModel:86", 2d, $"SlipperMenuData.MakeModel: returns null (line 86) - inputs (id={id})"); return null; }
         }
 
         if (TamedOnce())
@@ -97,10 +98,10 @@ internal static class SlipperMenuData
                 worn.SetActive(true);
                 ModLog.Verbose("SlipperMenuData: viewer model = the baked slipper skin (first troll tamed), " +
                                worn.GetComponentsInChildren<Renderer>(true).Length + " renderer(s)");
-                return worn;
+                { var returnedAt101 = worn; if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:101", 2d)) ModLog.Every("SlipperMenuData.MakeModel:101", 2d, $"SlipperMenuData.MakeModel: returns {returnedAt101} (line 101)"); return returnedAt101; }
             }
 
-            ModLog.Warn("SlipperMenuData: the baked slipper skin is missing - the viewer shows the slippers only");
+            ModLog.Warn($"SlipperMenuData: the baked slipper skin is missing - the viewer shows the slippers only (tick {System.Environment.TickCount})");
         }
 
         GameObject copy = Object.Instantiate(attach.gameObject);
@@ -116,19 +117,20 @@ internal static class SlipperMenuData
         ModLog.Verbose("SlipperMenuData: viewer model from '" + attach.name + "', " +
                        copy.GetComponentsInChildren<Renderer>(true).Length + " renderer(s), " + behaviours +
                        " behaviour(s) off");
-        return copy;
+        { var returnedAt120 = copy; if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:120", 2d)) ModLog.Every("SlipperMenuData.MakeModel:120", 2d, $"SlipperMenuData.MakeModel: returns {returnedAt120} (line 120)"); return returnedAt120; }
     }
 
     /// D-068: the mini trolls show on the slippers in the F6 view once this character has tamed a troll.
     private static bool TamedOnce()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"SlipperMenuData.TamedOnce: entered (tick {System.Environment.TickCount})");
         Player p = Player.m_localPlayer;
         if (p != null && p.m_customData.ContainsKey(TrollTamingPatch.FirstTameKey))
         {
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:130", 2d)) ModLog.Every("SlipperMenuData.TamedOnce:130", 2d, $"SlipperMenuData.TamedOnce: returns true (line 130) (tick {System.Environment.TickCount})"); return true; }
         }
 
-        return TrollRegistry.Trolls().Count > 0;
+        { var returnedAt133 = TrollRegistry.Trolls().Count > 0; if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:133", 2d)) ModLog.Every("SlipperMenuData.TamedOnce:133", 2d, $"SlipperMenuData.TamedOnce: returns {returnedAt133} (line 133)"); return returnedAt133; }
     }
 
     /// D-044 "Go farm": the troll leaves follow / stay and farms its focus (or the D-038 priority). Only a troll that is near and simulated
@@ -159,6 +161,7 @@ internal static class SlipperMenuData
 
     private static void Tell(string msg, Notify.Kind kind = Notify.Kind.Info)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Tell", 2d)) ModLog.Every("SlipperMenuData.Tell", 2d, $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
         Notify.Show(msg, kind);
     }
 
@@ -175,7 +178,7 @@ internal static class SlipperMenuData
                        (troll != null ? "loaded, following " + following : "not loaded") + ", focus '" + v + "'");
         if (!following || v.Length == 0)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:181", 2d)) ModLog.Every("SlipperMenuData.FocusChosen:181", 2d, $"SlipperMenuData.FocusChosen: returns false (line 181) - inputs (id={id}, value={value})"); return false; }
         }
 
         string msg = Loc.T("stevethetroll_focus_following", Loc.T(TrollFocus.KeyOf(v)));

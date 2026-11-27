@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Features.Hubs.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Application;
 
@@ -50,6 +51,7 @@ internal sealed class HubAssignmentPipeline
 
     internal HubAssignmentPipeline(Action<string> trace = null)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"HubAssignmentPipeline.HubAssignmentPipeline(trace={trace})");
         _pipeline = new OperationPipeline<HubAssignmentInput, int>("HubAssignmentPipeline",
                 i => OperationResponse<int>.Success(HubRules.Pick(i.Manual, i.ManualDistance, i.NearestNumber,
                     i.NearestDistance, i.Auto)))
@@ -61,6 +63,7 @@ internal sealed class HubAssignmentPipeline
     /// Expected outcome: Success with the hub number (0 = no hub: the bed), Ignored when hubs are off or the troll has no owner.
     internal OperationResponse<int> Evaluate(HubAssignmentInput input)
     {
-        return _pipeline.Run(input);
+        if (RuleLog.Due("HubAssignmentPipeline.Evaluate", 2d)) RuleLog.Every("HubAssignmentPipeline.Evaluate", 2d, $"HubAssignmentPipeline.Evaluate(input={input})");
+        { var returnedAt67 = _pipeline.Run(input); if (RuleLog.Due("HubAssignmentPipeline.Evaluate:67", 2d)) RuleLog.Every("HubAssignmentPipeline.Evaluate:67", 2d, $"HubAssignmentPipeline.Evaluate: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 }

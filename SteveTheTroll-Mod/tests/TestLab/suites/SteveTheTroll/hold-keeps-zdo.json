@@ -22,8 +22,12 @@
                   { "do":  "wait", "seconds":  8 },
                   { "do":  "face", "target":  "troll" },
                   { "do":  "wait", "seconds":  8 },
-                  { "do":  "hook", "name":  "stt.forceTravelling", "args":  { "on":  false }, "expect":  false, "label":  "back to the real travelling rule" }
-              ],
+                  { "do":  "hook", "name":  "stt.forceTravelling", "args":  { "on":  false }, "expect":  false, "label":  "back to the real travelling rule" },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     { "check":  "hook", "name":  "stt.moved", "args":  { "troll":  "troll" }, "max":  1, "label":  "it stood still for 40 s (the hold engaged, so the test measures the hold)" },
                     { "check":  "hook", "name":  "stt.followedZdoAlive", "expect":  true, "label":  "the ZDO is still there after more than 30 s held" },

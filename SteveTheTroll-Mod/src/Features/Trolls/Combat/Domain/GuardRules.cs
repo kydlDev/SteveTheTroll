@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
@@ -31,12 +32,14 @@ internal static class GuardRules
     /// its farmer instead of being pinned to a creature it cannot hit. Expected outcome: true = release the target.
     internal static bool ReleaseStuckTarget(bool cannotChase, float stuckSeconds, float limitSeconds)
     {
-        return cannotChase && stuckSeconds >= limitSeconds;
+        if (RuleLog.Due("GuardRules.ReleaseStuckTarget", 2d)) RuleLog.Every("GuardRules.ReleaseStuckTarget", 2d, $"GuardRules.ReleaseStuckTarget(cannotChase={cannotChase}, stuckSeconds={stuckSeconds}, limitSeconds={limitSeconds})");
+        { var returnedAt36 = cannotChase && stuckSeconds >= limitSeconds; if (RuleLog.Due("GuardRules.ReleaseStuckTarget:36", 2d)) RuleLog.Every("GuardRules.ReleaseStuckTarget:36", 2d, $"GuardRules.ReleaseStuckTarget: returns {returnedAt36} (line 36)"); return returnedAt36; }
     }
 
     /// The index of the nearest distance (-1 for none). Expected outcome: the smallest value's index, the first one on a tie.
     internal static int Nearest(IList<float> distances)
     {
+        if (RuleLog.Due("GuardRules.Nearest", 2d)) RuleLog.Every("GuardRules.Nearest", 2d, $"GuardRules.Nearest(distances={distances})");
         int best = -1;
         for (int i = 0; i < (distances != null ? distances.Count : 0); i++)
         {
@@ -46,6 +49,6 @@ internal static class GuardRules
             }
         }
 
-        return best;
+        { var returnedAt52 = best; if (RuleLog.Due("GuardRules.Nearest:52", 2d)) RuleLog.Every("GuardRules.Nearest:52", 2d, $"GuardRules.Nearest: returns {returnedAt52} (line 52)"); return returnedAt52; }
     }
 }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Infrastructure;
 
@@ -19,18 +20,19 @@ internal static class ColliderPoints
 
     internal static ColliderShape ShapeOf(Collider c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf", 2d)) ModLog.Every("ColliderPoints.ShapeOf", 2d, $"ColliderPoints.ShapeOf(c={c})");
         switch (c)
         {
             case BoxCollider:
-                return ColliderShape.Box;
+                { var returnedAt27 = ColliderShape.Box; if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:27", 2d)) ModLog.Every("ColliderPoints.ShapeOf:27", 2d, $"ColliderPoints.ShapeOf: returns {returnedAt27} (line 27)"); return returnedAt27; }
             case SphereCollider:
-                return ColliderShape.Sphere;
+                { var returnedAt29 = ColliderShape.Sphere; if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:29", 2d)) ModLog.Every("ColliderPoints.ShapeOf:29", 2d, $"ColliderPoints.ShapeOf: returns {returnedAt29} (line 29)"); return returnedAt29; }
             case CapsuleCollider:
-                return ColliderShape.Capsule;
+                { var returnedAt31 = ColliderShape.Capsule; if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:31", 2d)) ModLog.Every("ColliderPoints.ShapeOf:31", 2d, $"ColliderPoints.ShapeOf: returns {returnedAt31} (line 31)"); return returnedAt31; }
             case MeshCollider mesh:
-                return mesh.convex ? ColliderShape.ConvexMesh : ColliderShape.ConcaveMesh;
+                { var returnedAt33 = mesh.convex ? ColliderShape.ConvexMesh : ColliderShape.ConcaveMesh; if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:33", 2d)) ModLog.Every("ColliderPoints.ShapeOf:33", 2d, $"ColliderPoints.ShapeOf: returns {returnedAt33} (line 33)"); return returnedAt33; }
             default:
-                return ColliderShape.Other;
+                { var returnedAt35 = ColliderShape.Other; if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:35", 2d)) ModLog.Every("ColliderPoints.ShapeOf:35", 2d, $"ColliderPoints.ShapeOf: returns {returnedAt35} (line 35)"); return returnedAt35; }
         }
     }
 
@@ -41,7 +43,7 @@ internal static class ColliderPoints
         ColliderShape shape = ShapeOf(c);
         if (ClosestPointRules.ExactSupported(shape))
         {
-            return c.ClosestPoint(from);
+            { var returnedAt46 = c.ClosestPoint(from); if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:46", 2d)) ModLog.Every("ColliderPoints.Closest:46", 2d, $"ColliderPoints.Closest: returns {returnedAt46} (line 46)"); return returnedAt46; }
         }
 
         BoundsFallbacks++;
@@ -51,6 +53,6 @@ internal static class ColliderPoints
             ModLog.Verbose($"ColliderPoints: {c.name} ({shape}, bounds {c.bounds.size:F1} m) cannot give an exact closest point - its bounds are used ({Vector3.Distance(from, onBounds):F1} m from the asked point), asked by {asker}; {BoundsFallbacks} fallback(s) so far");
         }
 
-        return onBounds;
+        { var returnedAt56 = onBounds; if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:56", 2d)) ModLog.Every("ColliderPoints.Closest:56", 2d, $"ColliderPoints.Closest: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 }

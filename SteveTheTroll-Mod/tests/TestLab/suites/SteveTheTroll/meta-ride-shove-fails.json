@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "meta-ride-shove-fails",
     "description": "T-217 R2 negative test (DrakesTestLab expectFailure): the ridden troll's root is moved 3 m by a direct transform / Rigidbody write while its rider asks for nothing - exactly what TrollRecovery.LedgeStep did in the manual test. The drift assertion of ride-stop MUST fail on it; passes only when it fails (a drift check that cannot see a root write proves nothing).",
     "expectFailure": "root drift",
@@ -76,8 +76,12 @@
         {
             "do": "wait",
             "seconds": 2
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

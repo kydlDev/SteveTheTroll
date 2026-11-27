@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
 /// <summary>
@@ -23,6 +24,7 @@ internal readonly struct DefenceInput
 
     internal DefenceInput(bool trollOwner, bool ownerWears, bool raid, float toOwner, float range)
     {
+        if (RuleLog.Due("DefenceInput.DefenceInput", 2d)) RuleLog.Every("DefenceInput.DefenceInput", 2d, $"DefenceInput.DefenceInput(trollOwner={trollOwner}, ownerWears={ownerWears}, raid={raid}, toOwner={toOwner}, range={range})");
         TrollOwner = trollOwner;
         OwnerWears = ownerWears;
         Raid = raid;
@@ -44,21 +46,22 @@ internal static class DefencePolicy
     /// Expected outcome: "" = it attacks, else why not (one of the constants above).
     internal static string WhyNot(DefenceInput i)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot(i={i})");
         if (!(i.OwnerWears || i.Raid))
         {
-            return NoSlippers;
+            { var returnedAt52 = NoSlippers; if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns {returnedAt52} (line 52)"); return returnedAt52; }
         }
 
         if (!(i.ToOwner <= i.Range))
         {
-            return TooFar;
+            { var returnedAt57 = TooFar; if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns {returnedAt57} (line 57)"); return returnedAt57; }
         }
 
         if (!i.TrollOwner)
         {
-            return NotOwner;
+            { var returnedAt62 = NotOwner; if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns {returnedAt62} (line 62)"); return returnedAt62; }
         }
 
-        return "";
+        { if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns \"\" (line 65) - inputs (i={i})"); return ""; }
     }
 }

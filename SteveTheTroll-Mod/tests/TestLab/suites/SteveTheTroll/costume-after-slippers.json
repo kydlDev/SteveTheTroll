@@ -20,7 +20,11 @@
     { "do": "wait", "seconds": 3 },
     { "do": "hook", "name": "stt.slippersWornOnce", "expect": true, "label": "the mark survives a relog" },
     { "do": "hook", "name": "stt.costumeRecipesKnown", "expect": 4, "label": "the costume recipes survive a relog" },
-    { "do": "hook", "name": "stt.slippers", "args": { "on": false }, "expect": false, "label": "slippers off again (no spawn boost in later tests)" }
+    { "do": "hook", "name": "stt.slippers", "args": { "on": false }, "expect": false, "label": "slippers off again (no spawn boost in later tests)" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
     { "check": "noErrors", "source": "SteveTheTroll" }

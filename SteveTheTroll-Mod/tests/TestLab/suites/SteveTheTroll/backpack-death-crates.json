@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "backpack-death-crates",
     "description":  "D-171 P6: a tamed troll with items in its backpack dies - the items drop in cargo crates (BackpackDeath, T-008c)",
     "timeout":  60,
@@ -44,8 +44,12 @@
                   {
                       "do":  "wait",
                       "seconds":  3
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

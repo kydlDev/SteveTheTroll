@@ -1,5 +1,7 @@
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
@@ -29,18 +31,20 @@ internal sealed class RideTiltProbe
 
     internal float Reset()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset", 2d)) ModLog.Every("RideTiltProbe.Reset", 2d, $"RideTiltProbe.Reset: entered (tick {System.Environment.TickCount})");
         GapDegMax = 0f;
         GapDegAllMax = 0f;
         AnchorTiltDegMax = 0f;
         RiderTiltDegMax = 0f;
         _hasRef = false;
         _wasAttacking = false;
-        return GapDegMax;
+        { var returnedAt41 = GapDegMax; if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset:41", 2d)) ModLog.Every("RideTiltProbe.Reset:41", 2d, $"RideTiltProbe.Reset: returns {returnedAt41} (line 41)"); return returnedAt41; }
     }
 
     /// One sampled frame (after the rider was pinned for the frame). Expected outcome: the maxima grow only while `attacking`.
     internal void Frame(Transform troll, Transform rider, Transform anchor, bool attacking, float now)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame", 2d)) ModLog.Every("RideTiltProbe.Frame", 2d, $"RideTiltProbe.Frame(troll={troll}, rider={rider}, anchor={anchor}, attacking={attacking}, now={now})");
         Quaternion toTroll = Quaternion.Inverse(troll.rotation);
         Quaternion riderNow = toTroll * rider.rotation, anchorNow = toTroll * anchor.rotation;
         // lab run a26-t2 (gap 9.4 deg at a seat lean of 95 deg; a26-t1: 4.8 deg): the reference poses were taken again at the start of EVERY swing, in the middle of the
@@ -64,7 +68,7 @@ internal sealed class RideTiltProbe
         GapDegAllMax = Mathf.Max(GapDegAllMax, Quaternion.Angle(riderLean, anchorLean));
         if (!attacking)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame:71", 2d)) ModLog.Every("RideTiltProbe.Frame:71", 2d, $"RideTiltProbe.Frame: returns (line 71) - inputs (troll={troll}, rider={rider}, anchor={anchor}, attacking={attacking}, now={now})"); return; }
         }
 
         AnchorTiltDegMax = Mathf.Max(AnchorTiltDegMax, Quaternion.Angle(Quaternion.identity, anchorLean));

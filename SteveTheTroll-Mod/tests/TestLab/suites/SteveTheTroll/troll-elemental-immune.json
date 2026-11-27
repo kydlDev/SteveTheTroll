@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "troll-elemental-immune",
     "timeout":  30,
     "description":  "D-174 (review: World_TrollElementalImmune skips without a tamed troll): a tamed troll is immune to fire, frost, lightning, poison and spirit.",
@@ -41,8 +41,12 @@
                                },
                       "expect":  5,
                       "label":  "5 elements immune"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

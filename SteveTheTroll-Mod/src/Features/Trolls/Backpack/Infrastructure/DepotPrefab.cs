@@ -1,8 +1,7 @@
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -29,17 +28,18 @@ internal static class DepotPrefab
 
     internal static void Install()
     {
-        PrefabManager.OnVanillaPrefabsAvailable += Build;
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Install", 2d)) ModLog.Every("DepotPrefab.Install", 2d, $"DepotPrefab.Install: entered (tick {System.Environment.TickCount})");
+        KyPrefabs.WhenVanillaAvailable(Build);
     }
 
     /// How far the floors go up so the chest lids (chest on y 0) stay below the floors' underside. 0 when they already do.
     private static float FloorLift()
     {
-        GameObject chest = PrefabManager.Instance.GetPrefab(DepotData.ChestPrefab);
-        GameObject floor = PrefabManager.Instance.GetPrefab(FloorPrefab);
+        GameObject chest = KyPrefabs.Get(DepotData.ChestPrefab);
+        GameObject floor = KyPrefabs.Get(FloorPrefab);
         if (chest == null || floor == null)
         {
-            ModLog.Warn("DepotPrefab: chest / floor prefab missing - floors not lifted");
+            ModLog.Warn($"DepotPrefab: chest / floor prefab missing - floors not lifted (tick {System.Environment.TickCount})");
             return 0f;
         }
 
@@ -69,12 +69,13 @@ internal static class DepotPrefab
         ModLog.Info("DepotPrefab: chest lid at " + chestTop.ToString("F3") + " m, floor top at " +
                     (floorY + floorTop).ToString("F3") + " m (underside " + (floorY + floorBottom).ToString("F3") +
                     ") -> floors lifted " + lift.ToString("F3") + " m");
-        return lift;
+        { var returnedAt72 = lift; if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.FloorLift:72", 2d)) ModLog.Every("DepotPrefab.FloorLift:72", 2d, $"DepotPrefab.FloorLift: returns {returnedAt72} (line 72)"); return returnedAt72; }
     }
 
     /// Lowest / highest mesh point of a prefab in its own space (inactive prefabs have no renderer bounds).
     private static void MeshSpan(GameObject prefab, out float bottom, out float top)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.MeshSpan", 2d)) ModLog.Every("DepotPrefab.MeshSpan", 2d, $"DepotPrefab.MeshSpan(prefab={prefab})");
         bottom = float.MaxValue;
         top = float.MinValue;
         foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>(true))
@@ -117,26 +118,26 @@ internal static class DepotPrefab
     // Every part between the mesh and the prefab root is switched on (worn / broken / open variants are off in the prefab).
     private static bool Drawn(Transform t, Transform root)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn", 2d)) ModLog.Every("DepotPrefab.Drawn", 2d, $"DepotPrefab.Drawn(t={t}, root={root})");
         for (Transform c = t; c != null && c != root; c = c.parent)
         {
             if (!c.gameObject.activeSelf)
             {
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:126", 2d)) ModLog.Every("DepotPrefab.Drawn:126", 2d, $"DepotPrefab.Drawn: returns false (line 126) - inputs (t={t}, root={root})"); return false; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:130", 2d)) ModLog.Every("DepotPrefab.Drawn:130", 2d, $"DepotPrefab.Drawn: returns true (line 130) - inputs (t={t}, root={root})"); return true; }
     }
 
     private static void Build()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= Build;
-        if (PrefabManager.Instance.GetPrefab(Name) != null)
+        if (KyPrefabs.Get(Name) != null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:137", 2d)) ModLog.Every("DepotPrefab.Build:137", 2d, $"DepotPrefab.Build: returns (line 137) (tick {System.Environment.TickCount})"); return; }
         }
 
-        GameObject go = PrefabManager.Instance.CreateEmptyPrefab(Name, false);
+        GameObject go = KyPrefabs.CreateEmpty(Name, false);
         foreach (Collider c in go.GetComponents<Collider>())
         {
             Object.DestroyImmediate(c);
@@ -167,7 +168,7 @@ internal static class DepotPrefab
         Lift = lift;
         foreach (DepotData.Part p in DepotData.Frame)
         {
-            GameObject prefab = PrefabManager.Instance.GetPrefab(p.Prefab);
+            GameObject prefab = KyPrefabs.Get(p.Prefab);
             if (prefab == null)
             {
                 missing++;
@@ -223,7 +224,7 @@ internal static class DepotPrefab
         piece.m_description = "Where a tamed troll empties its full backpack.";
         piece.m_canBeRemoved = true;
         piece.m_resources = new Piece.Requirement[0];
-        PrefabManager.Instance.AddPrefab(new CustomPrefab(go, false));
+        KyPrefabs.Add(go);
         ModLog.Info("DepotPrefab: " + Name + " built: " + parts + " part(s), " + cols + " collider(s), " + missing +
                     " missing, level height " + Height.ToString("F2") + " m");
         ModLog.Check("DepotPrefab: frame parts", parts, DepotData.Frame.Length, 0, "");

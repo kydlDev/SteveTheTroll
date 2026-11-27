@@ -6,9 +6,6 @@ using System.Reflection;
 using System.Text;
 using BepInEx;
 using HarmonyLib;
-using Jotunn;
-using Jotunn.Managers;
-using Jotunn.Utils;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -30,6 +27,7 @@ using SteveTheTroll.Presentation.Map;
 using SteveTheTroll.Testing;
 using SteveTheTroll.Testing.Commands;
 using SteveTheTroll.Ui;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace SteveTheTroll.Bootstrap;
@@ -41,11 +39,9 @@ namespace SteveTheTroll.Bootstrap;
 ///     uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(Main.ModGuid)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
 [BepInDependency(KydlToolsGuid, BepInDependency.DependencyFlags.SoftDependency)] // the stt_ console commands exist only with the developer's KydlTools
-// shared world state (tamed trolls, ZDOs, items, pieces, RPCs): everyone needs the mod, the exact same version (MIGRATION_DECISIONS network rule)
-[NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
+// Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave; no Jotunn - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
@@ -85,9 +81,14 @@ public class Plugin : BaseUnityPlugin
                     File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
 
+        SteveTheTroll.Core.RuleLog.Sink = RuleSink;   // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103), one line per rule call site every 2 s so the debug log stays readable (the lab keeps only the last 1500 lines)
+        SteveTheTroll.Core.RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
+
         // the UI kit, the input lock and the hub come from KydlCore (it logs through its own log)
 
         ModSettings.Bind(Config);
+
+        int adminShared = ModSync.ShareAdminOnly(Config);     // network check + server-decided settings (KydlCore KyNetwork)
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
         Loc.Register(HubText.En); // D-135: Troll Hub + its sign menu
@@ -97,7 +98,7 @@ public class Plugin : BaseUnityPlugin
         Bundle = LoadBundle();
         bool slippers =
             ModSettings.SlippersOn &&
-            SlipperItem.Install(); // T-007: needs the bundle (icon) and the vanilla prefabs (added later by Jotunn)
+            SlipperItem.Install(); // T-007: needs the bundle (icon) and the vanilla prefabs (added later by KydlCore)
         bool costume =
             ModSettings.CostumeOn &&
             CostumeItems
@@ -107,7 +108,7 @@ public class Plugin : BaseUnityPlugin
         {
             DepotPrefab.Install(); // D-064: troll depot frame prefab (vanilla prefabs)
             DepotGround.Install(); // D-103: own level-ground terrain op for the depot spots
-            TrollTaming.Install(); // T-008a: the game's Troll becomes tameable (vanilla prefabs, added later by Jotunn)
+            TrollTaming.Install(); // T-008a: the game's Troll becomes tameable (vanilla prefabs, added later by KydlCore)
             if (ModSettings.RidingOn)
             {
                 riding = RideItem.Install(); // T-213: the Troll Halter and Seat item
@@ -139,24 +140,33 @@ public class Plugin : BaseUnityPlugin
         // 2026-11-15 (user): the stt_ console commands (test / debug helpers) exist only while the developer's KydlTools is loaded - no unlock word.
         if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlToolsGuid))
         {
-            CommandManager.Instance.AddConsoleCommand(new BuildDumpCommand()); // T-008b: stt_dumpbuild (backpack model)
-            CommandManager.Instance.AddConsoleCommand(new ClearCommand()); // D-093: stt_clear (clean test area)
-            CommandManager.Instance.AddConsoleCommand(new ClearDepotsCommand()); // D-104: stt_cleardepots (start clean)
-            CommandManager.Instance.AddConsoleCommand(new LevelGroundCommand()); // D-105: stt_levelground (repair)
-            CommandManager.Instance.AddConsoleCommand(new ComingPreviewCommand()); // D-058 preview: stt_coming [name]
-            CommandManager.Instance.AddConsoleCommand(new FillBackpackCommand()); // D-064 test: stt_fillbackpack [item]
-            ModLog.Verbose("Plugin: KydlTools is loaded - console commands stt_dumpbuild, stt_clear, stt_cleardepots, stt_levelground, stt_coming, stt_fillbackpack registered");
+            KyCommands.Add(new BuildDumpCommand()); // T-008b: stt_dumpbuild (backpack model)
+            KyCommands.Add(new ClearCommand()); // D-093: stt_clear (clean test area)
+            KyCommands.Add(new ClearDepotsCommand()); // D-104: stt_cleardepots (start clean)
+            KyCommands.Add(new LevelGroundCommand()); // D-105: stt_levelground (repair)
+            KyCommands.Add(new ComingPreviewCommand()); // D-058 preview: stt_coming [name]
+            KyCommands.Add(new FillBackpackCommand()); // D-064 test: stt_fillbackpack [item]
+            ModLog.Verbose($"Plugin: KydlTools is loaded - console commands stt_dumpbuild, stt_clear, stt_cleardepots, stt_levelground, stt_coming, stt_fillbackpack registered (tick {System.Environment.TickCount})");
         }
         else
         {
-            ModLog.Verbose("Plugin: KydlTools is not loaded - no stt_ console commands");
+            ModLog.Verbose($"Plugin: KydlTools is not loaded - no stt_ console commands (tick {System.Environment.TickCount})");
         }
 
-        ModLog.Verbose("Plugin: Awake finished (Harmony patches applied)");
+        ModLog.Verbose($"Plugin: Awake finished (Harmony patches applied) (tick {System.Environment.TickCount})");
+    }
+
+    private static void RuleSink(string message)
+    {
+        int ret = message.IndexOf(": returns", StringComparison.Ordinal);
+        int open = message.IndexOf('(');
+        string key = "rule:" + (ret > 0 ? message.Substring(0, ret) + ":returns" : open > 0 ? message.Substring(0, open) : message);
+        ModLog.Every(key, 2d, message);
     }
 
     private void Update()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", 2d)) ModLog.Every("Plugin.Update", 2d, $"Plugin.Update: entered (tick {System.Environment.TickCount})");
         if (_cfgWatcher != null)
         {
             _cfgWatcher.Tick();
@@ -164,12 +174,12 @@ public class Plugin : BaseUnityPlugin
 
         if (!ModSettings.On)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:168", 2d)) ModLog.Every("Plugin.Update:168", 2d, $"Plugin.Update: returns (line 168) (tick {System.Environment.TickCount})"); return; }
         }
 
         if (!TrollsFeature.Running)
         {
-            return; // every tick below belongs to the trolls feature (taming, farming, backpack, orders, map pins, hubs)
+            { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:173", 2d)) ModLog.Every("Plugin.Update:173", 2d, $"Plugin.Update: returns (line 173) (tick {System.Environment.TickCount})"); return; } // every tick below belongs to the trolls feature (taming, farming, backpack, orders, map pins, hubs)
         }
 
         Run("TrollRegistry", () => TrollRegistry.Tick());
@@ -211,7 +221,7 @@ public class Plugin : BaseUnityPlugin
             _installer = null;
         }
 
-        ModLog.Verbose("Plugin: destroyed");
+        ModLog.Verbose($"Plugin: destroyed (tick {System.Environment.TickCount})");
     }
 
     // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks once the stream
@@ -239,7 +249,7 @@ public class Plugin : BaseUnityPlugin
                 {
                     ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
                                    b.GetAllAssetNames().Length + " asset(s))");
-                    return b;
+                    { var returnedAt243 = b; if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:243", 2d)) ModLog.Every("Plugin.LoadBundle:243", 2d, $"Plugin.LoadBundle: returns {returnedAt243} (line 243)"); return returnedAt243; }
                 }
 
                 ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
@@ -251,7 +261,7 @@ public class Plugin : BaseUnityPlugin
         {
             ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
                            ") - fine until the mod has assets");
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:255", 2d)) ModLog.Every("Plugin.LoadBundle:255", 2d, $"Plugin.LoadBundle: returns null (line 255) (tick {System.Environment.TickCount})"); return null; }
         }
 
         var fromFile = AssetBundle.LoadFromFile(path);
@@ -264,7 +274,7 @@ public class Plugin : BaseUnityPlugin
             ModLog.Verbose("Plugin: bundle loaded from " + path);
         }
 
-        return fromFile;
+        { var returnedAt268 = fromFile; if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:268", 2d)) ModLog.Every("Plugin.LoadBundle:268", 2d, $"Plugin.LoadBundle: returns {returnedAt268} (line 268)"); return returnedAt268; }
     }
 
     private static void Meter(string name, double ms)
@@ -285,7 +295,7 @@ public class Plugin : BaseUnityPlugin
 
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Meter:289", 2d)) ModLog.Every("Plugin.Meter:289", 2d, $"Plugin.Meter: returns (line 289) - inputs (name={name}, ms={ms})"); return; }
         }
 
         _nextTickStats = Time.time + 5f;
@@ -310,23 +320,53 @@ public class Plugin : BaseUnityPlugin
         TickWorst.Clear();
     }
 
+    private static readonly Dictionary<string, ProfilerMarker> Markers = new();
+
+    private static ProfilerMarker MarkerFor(string name)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.MarkerFor", 2d)) ModLog.Every("Plugin.MarkerFor", 2d, $"Plugin.MarkerFor(name={name}, {Markers.Count} marker(s) made)");
+        ProfilerMarker m;
+        if (!Markers.TryGetValue(name, out m))
+        {
+            m = new ProfilerMarker("SteveTheTroll." + name);
+            Markers[name] = m;
+        }
+
+        { var returnedAtMarker = m; if (RuleLog.IsOn() && ModLog.IsDue("Plugin.MarkerFor:ret", 2d)) ModLog.Every("Plugin.MarkerFor:ret", 2d, $"Plugin.MarkerFor: returns {returnedAtMarker} (name={name})"); return returnedAtMarker; }
+    }
+
     private static void Run(string name, Action tick)
     {
+        // 2026-11-27: the tick is a ProfilerMarker (visible when a Unity profiler is attached to a development player; a no-op in the release game) and, while the lab
+        // asked for it (TickStatsBook.Enabled, stt.tickStatsStart), one sample of TickStats (time, allocated bytes, whether a GC ran). Off: one bool test.
+        ProfilerMarker marker = MarkerFor(name);
+        bool record = TickStatsBook.Enabled;
+        long heapBefore = record ? GC.GetTotalMemory(false) : 0L;
+        int collectionsBefore = record ? GC.CollectionCount(0) : 0;
         TickClock.Reset();
         TickClock.Start();
+        marker.Begin();
         try
         {
             tick();
             TickClock.Stop();
-            Meter(name, TickClock.Elapsed.TotalMilliseconds);
+            marker.End();
+            double ms = TickClock.Elapsed.TotalMilliseconds;
+            if (record)
+            {
+                TickStatsBook.Record(name, ms, GC.GetTotalMemory(false) - heapBefore, GC.CollectionCount(0) != collectionsBefore);
+            }
+
+            Meter(name, ms);
         }
         catch (Exception e)
         {
             TickClock.Stop();
+            marker.End();
             float last;
             if (TickErrorAt.TryGetValue(name, out last) && Time.time - last < 60f)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Run:330", 2d)) ModLog.Every("Plugin.Run:330", 2d, $"Plugin.Run: returns (line 330) - inputs (name={name}, tick={tick})"); return; }
             }
 
             TickErrorAt[name] = Time.time;

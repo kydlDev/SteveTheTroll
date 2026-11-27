@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "counter-slam",
     "description":  "D-171 P5: a creature hits the troll - first answer is 3 ground slams (D-084, CounterRules)",
     "timeout":  60,
@@ -48,8 +48,12 @@
                   {
                       "do":  "wait",
                       "seconds":  0.5
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

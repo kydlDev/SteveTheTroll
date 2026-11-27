@@ -6,6 +6,7 @@ using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
@@ -46,12 +47,13 @@ internal static class HubRegistry
 
     internal static IList<HubInfo> All(bool force = false)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.All", 2d)) ModLog.Every("HubRegistry.All", 2d, $"HubRegistry.All(force={force})");
         if (force || Time.time >= _next)
         {
             Refresh();
         }
 
-        return Hubs;
+        { var returnedAt56 = Hubs; if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.All:56", 2d)) ModLog.Every("HubRegistry.All:56", 2d, $"HubRegistry.All: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     private static void Refresh()
@@ -61,7 +63,7 @@ internal static class HubRegistry
         ZDOMan zm = ZDOMan.instance;
         if (zm == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Refresh:66", 2d)) ModLog.Every("HubRegistry.Refresh:66", 2d, $"HubRegistry.Refresh: returns (line 66) (tick {System.Environment.TickCount})"); return; }
         }
 
         Scratch.Clear();
@@ -98,12 +100,14 @@ internal static class HubRegistry
 
     internal static string NameOf(ZDO z, int number)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.NameOf", 2d)) ModLog.Every("HubRegistry.NameOf", 2d, $"HubRegistry.NameOf(z={z}, number={number})");
         string n = z != null ? z.GetString(NameKey) : "";
-        return n.Length > 0 ? n : HubRules.DefaultName(number);
+        { var returnedAt105 = n.Length > 0 ? n : HubRules.DefaultName(number); if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.NameOf:105", 2d)) ModLog.Every("HubRegistry.NameOf:105", 2d, $"HubRegistry.NameOf: returns {returnedAt105} (line 105)"); return returnedAt105; }
     }
 
     internal static List<HubInfo> Own(long owner)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Own", 2d)) ModLog.Every("HubRegistry.Own", 2d, $"HubRegistry.Own(owner={owner})");
         var list = new List<HubInfo>();
         foreach (HubInfo h in All())
         {
@@ -114,25 +118,27 @@ internal static class HubRegistry
         }
 
         list.Sort((a, b) => a.Number.CompareTo(b.Number));
-        return list;
+        { var returnedAt121 = list; if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Own:121", 2d)) ModLog.Every("HubRegistry.Own:121", 2d, $"HubRegistry.Own: returns {returnedAt121} (line 121)"); return returnedAt121; }
     }
 
     internal static HubInfo Find(long owner, int number)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Find", 2d)) ModLog.Every("HubRegistry.Find", 2d, $"HubRegistry.Find(owner={owner}, number={number})");
         foreach (HubInfo h in All())
         {
             if (h.Owner == owner && h.Number == number)
             {
-                return h;
+                { var returnedAt131 = h; if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Find:131", 2d)) ModLog.Every("HubRegistry.Find:131", 2d, $"HubRegistry.Find: returns {returnedAt131} (line 131)"); return returnedAt131; }
             }
         }
 
-        return null;
+        { if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Find:135", 2d)) ModLog.Every("HubRegistry.Find:135", 2d, $"HubRegistry.Find: returns null (line 135) - inputs (owner={owner}, number={number})"); return null; }
     }
 
     /// The owner's hub nearest to `pos` (null = none); `distance` = flat metres from that hub's OUTER edge (D-217; 0 inside the building, -1 = none).
     internal static HubInfo Nearest(long owner, Vector3 pos, out float distance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Nearest", 2d)) ModLog.Every("HubRegistry.Nearest", 2d, $"HubRegistry.Nearest(owner={owner}, pos={pos})");
         IList<HubInfo> all = All();
         long[] owners = new long[all.Count];
         float[] dists = new float[all.Count];
@@ -143,13 +149,14 @@ internal static class HubRegistry
         }
 
         int at = HubRules.NearestOwned(owner, owners, dists, out distance); // D-160: the choice is the unit-tested rule
-        return at >= 0 ? all[at] : null;
+        { var returnedAt152 = at >= 0 ? all[at] : null; if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Nearest:152", 2d)) ModLog.Every("HubRegistry.Nearest:152", 2d, $"HubRegistry.Nearest: returns {returnedAt152} (line 152)"); return returnedAt152; }
     }
 
     /// Placement check for a new hub at `pos` by `owner`. Expected outcome: Ok, or why not; `nearest` = flat metres between the new hub's outer edge and the outer edge of the
     /// nearest hub of anyone (D-217: edge to edge; -1 = none).
     internal static HubRules.Verdict CanBuild(long owner, Vector3 pos, out float nearest)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.CanBuild", 2d)) ModLog.Every("HubRegistry.CanBuild", 2d, $"HubRegistry.CanBuild(owner={owner}, pos={pos})");
         nearest = -1f;
         foreach (HubInfo h in All(true))
         {
@@ -160,16 +167,17 @@ internal static class HubRegistry
             }
         }
 
-        return HubRules.Check(Own(owner).Count, nearest);
+        { var returnedAt170 = HubRules.Check(Own(owner).Count, nearest); if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.CanBuild:170", 2d)) ModLog.Every("HubRegistry.CanBuild:170", 2d, $"HubRegistry.CanBuild: returns {returnedAt170} (line 170)"); return returnedAt170; }
     }
 
     /// The hub a troll uses, or null (use the bed): `owner`'s hub chosen by hand while it is within reach, else the nearest when AutoAssign is on.
     internal static HubInfo For(long owner, Vector3 trollPos, int manual)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.For", 2d)) ModLog.Every("HubRegistry.For", 2d, $"HubRegistry.For(owner={owner}, trollPos={trollPos}, manual={manual})");
         // D-173 (Architecture V2, P7): HubAssignmentPipeline decides (hubs on / owner, then HubRules.Pick); this reads the registry
         if (!ModSettings.HubsOn || owner == 0L)
         {
-            return null; // cheap exit before the registry scan; the pipeline repeats it for the record
+            { if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.For:180", 2d)) ModLog.Every("HubRegistry.For:180", 2d, $"HubRegistry.For: returns null (line 180) - inputs (owner={owner}, trollPos={trollPos}, manual={manual})"); return null; } // cheap exit before the registry scan; the pipeline repeats it for the record
         }
 
         float nearestDist;
@@ -178,27 +186,30 @@ internal static class HubRegistry
         OperationResponse<int> pick = Assignment.Evaluate(new HubAssignmentInput(ModSettings.HubsOn, owner, manual,
             chosen != null ? HubGeometry.FromEdge(chosen.Pos, trollPos) : -1f, nearest != null ? nearest.Number : 0,
             nearestDist, ModSettings.HubAuto));
-        return pick.IsSuccess && pick.Value > 0 ? Find(owner, pick.Value) : null;
+        { var returnedAt189 = pick.IsSuccess && pick.Value > 0 ? Find(owner, pick.Value) : null; if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.For:189", 2d)) ModLog.Every("HubRegistry.For:189", 2d, $"HubRegistry.For: returns {returnedAt189} (line 189)"); return returnedAt189; }
     }
 
     internal static HubInfo For(Character troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.For", 2d)) ModLog.Every("HubRegistry.For", 2d, $"HubRegistry.For(troll={troll})");
         ZDO z = TrollTaming.Zdo(troll);
-        return z == null ? null : For(TrollTaming.Owner(troll), troll.transform.position, z.GetInt(AssignKey));
+        { var returnedAt196 = z == null ? null : For(TrollTaming.Owner(troll), troll.transform.position, z.GetInt(AssignKey)); if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.For:196", 2d)) ModLog.Every("HubRegistry.For:196", 2d, $"HubRegistry.For: returns {returnedAt196} (line 196)"); return returnedAt196; }
     }
 
     /// D-159: what the messages call the troll's destination: its hub's name, else "your bed" (Loc key stevethetroll_dest_bed).
     internal static string DestinationName(Character troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.DestinationName", 2d)) ModLog.Every("HubRegistry.DestinationName", 2d, $"HubRegistry.DestinationName(troll={troll})");
         HubInfo h = For(troll);
-        return h != null ? h.Name : Loc.T("stevethetroll_dest_bed");
+        { var returnedAt204 = h != null ? h.Name : Loc.T("stevethetroll_dest_bed"); if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.DestinationName:204", 2d)) ModLog.Every("HubRegistry.DestinationName:204", 2d, $"HubRegistry.DestinationName: returns {returnedAt204} (line 204)"); return returnedAt204; }
     }
 
     /// Where an own troll goes: its hub, else the bed. Expected outcome: the hub's position (true) or `bed` (false).
     internal static bool Anchor(Character troll, Vector3 bed, out Vector3 at)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Anchor", 2d)) ModLog.Every("HubRegistry.Anchor", 2d, $"HubRegistry.Anchor(troll={troll}, bed={bed})");
         HubInfo h = For(troll);
         at = h != null ? h.Pos : bed;
-        return h != null;
+        { var returnedAt213 = h != null; if (RuleLog.IsOn() && ModLog.IsDue("HubRegistry.Anchor:213", 2d)) ModLog.Every("HubRegistry.Anchor:213", 2d, $"HubRegistry.Anchor: returns {returnedAt213} (line 213)"); return returnedAt213; }
     }
 }

@@ -1,4 +1,6 @@
 using KydlCore.Core;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
@@ -7,6 +9,7 @@ internal sealed class SendHomeCommand : ICommand<bool>
 {
     internal SendHomeCommand(Character troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SendHomeCommand.SendHomeCommand", 2d)) ModLog.Every("SendHomeCommand.SendHomeCommand", 2d, $"SendHomeCommand.SendHomeCommand(troll={troll})");
         Troll = troll;
     }
 

@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "depot-empty-removes",
     "description":  "A troll-built depot disappears as soon as its last item is taken out",
     "timeout":  60,
@@ -65,8 +65,12 @@
                                     "expect":  0
                                 },
                       "timeout":  15
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

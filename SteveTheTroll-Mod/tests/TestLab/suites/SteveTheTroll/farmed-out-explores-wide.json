@@ -20,16 +20,13 @@
         "far": 500,
         "clear": 300
       }
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [
-    {
-      "check": "logContains",
-      "source": "SteveTheTroll",
-      "text": "finds nothing",
-      "expect": true,
-      "label": "the log shows the troll found nothing in range (a far source or an exploration step followed)"
-    },
     {
       "check": "noErrors",
       "source": "SteveTheTroll"

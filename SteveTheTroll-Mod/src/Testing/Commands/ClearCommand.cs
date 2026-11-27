@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
-using Jotunn.Entities;
 using KydlCore.Common;
 using UnityEngine;
 

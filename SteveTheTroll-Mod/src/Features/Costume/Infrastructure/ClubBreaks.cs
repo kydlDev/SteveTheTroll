@@ -7,6 +7,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -48,14 +49,15 @@ internal static class ClubBreaks
     /// The local / remote player's current weapon is the Troll Club. Expected outcome: true only for STT_TrollClub.
     internal static bool HoldsClub(Character attacker)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub", 2d)) ModLog.Every("ClubBreaks.HoldsClub", 2d, $"ClubBreaks.HoldsClub(attacker={attacker})");
         var p = attacker as Humanoid;
         if (p == null || !(attacker is Player))
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:56", 2d)) ModLog.Every("ClubBreaks.HoldsClub:56", 2d, $"ClubBreaks.HoldsClub: returns false (line 56) - inputs (attacker={attacker})"); return false; }
         }
 
         ItemDrop.ItemData w = p.GetCurrentWeapon();
-        return w != null && w.m_dropPrefab != null && w.m_dropPrefab.name == CostumeItems.ClubName;
+        { var returnedAt60 = w != null && w.m_dropPrefab != null && w.m_dropPrefab.name == CostumeItems.ClubName; if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:60", 2d)) ModLog.Every("ClubBreaks.HoldsClub:60", 2d, $"ClubBreaks.HoldsClub: returns {returnedAt60} (line 60)"); return returnedAt60; }
     }
 
     /// The object (a tree, its log pieces) drops a timber material, 4 levels deep; cached per prefab name.
@@ -63,14 +65,14 @@ internal static class ClubBreaks
     {
         if (g == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:68", 2d)) ModLog.Every("ClubBreaks.DropsTimber:68", 2d, $"ClubBreaks.DropsTimber: returns false (line 68) - inputs (g={g})"); return false; }
         }
 
         string key = BreakRules.PrefabName(g.name);
         bool v;
         if (Timber.TryGetValue(key, out v))
         {
-            return v;
+            { var returnedAt75 = v; if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:75", 2d)) ModLog.Every("ClubBreaks.DropsTimber:75", 2d, $"ClubBreaks.DropsTimber: returns {returnedAt75} (line 75)"); return returnedAt75; }
         }
 
         v = Walk(g, 0);
@@ -80,72 +82,74 @@ internal static class ClubBreaks
             ModLog.Info("ClubBreaks: " + key + " drops timber - the Troll Club breaks it");
         }
 
-        return v;
+        { var returnedAt85 = v; if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:85", 2d)) ModLog.Every("ClubBreaks.DropsTimber:85", 2d, $"ClubBreaks.DropsTimber: returns {returnedAt85} (line 85)"); return returnedAt85; }
     }
 
     private static bool Walk(GameObject g, int depth)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk", 2d)) ModLog.Every("ClubBreaks.Walk", 2d, $"ClubBreaks.Walk(g={g}, depth={depth})");
         if (g == null || depth > 4)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:93", 2d)) ModLog.Every("ClubBreaks.Walk:93", 2d, $"ClubBreaks.Walk: returns false (line 93) - inputs (g={g}, depth={depth})"); return false; }
         }
 
         TreeBase tree = g.GetComponent<TreeBase>();
         if (tree != null)
         {
-            return Has(tree.m_dropWhenDestroyed) || Walk(tree.m_logPrefab, depth + 1);
+            { var returnedAt99 = Has(tree.m_dropWhenDestroyed) || Walk(tree.m_logPrefab, depth + 1); if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:99", 2d)) ModLog.Every("ClubBreaks.Walk:99", 2d, $"ClubBreaks.Walk: returns {returnedAt99} (line 99)"); return returnedAt99; }
         }
 
         TreeLog log = g.GetComponent<TreeLog>();
         if (log != null)
         {
-            return Has(log.m_dropWhenDestroyed) || Walk(log.m_subLogPrefab, depth + 1);
+            { var returnedAt105 = Has(log.m_dropWhenDestroyed) || Walk(log.m_subLogPrefab, depth + 1); if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:105", 2d)) ModLog.Every("ClubBreaks.Walk:105", 2d, $"ClubBreaks.Walk: returns {returnedAt105} (line 105)"); return returnedAt105; }
         }
 
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:108", 2d)) ModLog.Every("ClubBreaks.Walk:108", 2d, $"ClubBreaks.Walk: returns false (line 108) - inputs (g={g}, depth={depth})"); return false; }
     }
 
     private static bool Has(DropTable t)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has", 2d)) ModLog.Every("ClubBreaks.Has", 2d, $"ClubBreaks.Has(t={t})");
         if (t == null || t.m_drops == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:116", 2d)) ModLog.Every("ClubBreaks.Has:116", 2d, $"ClubBreaks.Has: returns false (line 116) - inputs (t={t})"); return false; }
         }
 
         foreach (DropTable.DropData d in t.m_drops)
         {
             if (d.m_item != null && BreakRules.TimberDrop(d.m_item.name))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:123", 2d)) ModLog.Every("ClubBreaks.Has:123", 2d, $"ClubBreaks.Has: returns true (line 123) - inputs (t={t})"); return true; }
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:127", 2d)) ModLog.Every("ClubBreaks.Has:127", 2d, $"ClubBreaks.Has: returns false (line 127) - inputs (t={t})"); return false; }
     }
 
     internal static void Prefix(object __instance, HitData hit)
     {
         if (hit == null || !ModSettings.On)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:134", 2d)) ModLog.Every("ClubBreaks.Prefix:134", 2d, $"ClubBreaks.Prefix: returns (line 134) - inputs (__instance={__instance}, hit={hit})"); return; }
         }
 
         Character attacker = hit.GetAttacker();
         if (attacker == null || !HoldsClub(attacker))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:140", 2d)) ModLog.Every("ClubBreaks.Prefix:140", 2d, $"ClubBreaks.Prefix: returns (line 140) - inputs (__instance={__instance}, hit={hit})"); return; }
         }
 
         var c = __instance as Component;
         if (c == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:146", 2d)) ModLog.Every("ClubBreaks.Prefix:146", 2d, $"ClubBreaks.Prefix: returns (line 146) - inputs (__instance={__instance}, hit={hit})"); return; }
         }
 
         bool timber = (c is TreeBase || c is TreeLog) && DropsTimber(c.gameObject);
         if (!BreakRules.ClubTarget(c.name, timber))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:152", 2d)) ModLog.Every("ClubBreaks.Prefix:152", 2d, $"ClubBreaks.Prefix: returns (line 152) - inputs (__instance={__instance}, hit={hit})"); return; }
         }
 
         short before = hit.m_toolTier;

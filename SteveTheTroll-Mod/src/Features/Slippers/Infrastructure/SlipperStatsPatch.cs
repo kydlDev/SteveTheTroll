@@ -1,6 +1,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Slippers.Infrastructure;
 
@@ -23,20 +24,23 @@ internal static class SlipperStatsPatch
     /// The slippers when the player wears them in the utility slot, else null.
     internal static ItemDrop.ItemData Worn(Humanoid h)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch.Worn", 2d)) ModLog.Every("SlipperStatsPatch.Worn", 2d, $"SlipperStatsPatch.Worn(h={h})");
         ItemDrop.ItemData item = h != null ? UtilityItem(h) : null;
-        return IsSlippers(item) ? item : null;
+        { var returnedAt29 = IsSlippers(item) ? item : null; if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch.Worn:29", 2d)) ModLog.Every("SlipperStatsPatch.Worn:29", 2d, $"SlipperStatsPatch.Worn: returns {returnedAt29} (line 29)"); return returnedAt29; }
     }
 
     /// The item's damage modifiers make it frost resistant.
     internal static bool FrostResistant(ItemDrop.ItemData.SharedData s)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch.FrostResistant", 2d)) ModLog.Every("SlipperStatsPatch.FrostResistant", 2d, $"SlipperStatsPatch.FrostResistant(s={s})");
         return s != null && s.m_damageModifiers != null && s.m_damageModifiers.Exists(m =>
             m.m_type == HitData.DamageType.Frost && m.m_modifier == HitData.DamageModifier.Resistant);
     }
 
     internal static bool IsSlippers(ItemDrop.ItemData item)
     {
-        return item != null && item.m_shared != null && item.m_shared.m_name == SlipperItem.TokenName;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch.IsSlippers", 2d)) ModLog.Every("SlipperStatsPatch.IsSlippers", 2d, $"SlipperStatsPatch.IsSlippers(item={item})");
+        { var returnedAt43 = item != null && item.m_shared != null && item.m_shared.m_name == SlipperItem.TokenName; if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch.IsSlippers:43", 2d)) ModLog.Every("SlipperStatsPatch.IsSlippers:43", 2d, $"SlipperStatsPatch.IsSlippers: returns {returnedAt43} (line 43)"); return returnedAt43; }
     }
 
     // Harmony hook: src/Integrations/Harmony/SlippersPatches.cs, SlipperStatsPatch_BodyArmor (MIGRATION_DECISIONS A5)
@@ -47,7 +51,7 @@ internal static class SlipperStatsPatch
             ItemDrop.ItemData s = Worn(__instance);
             if (s == null || !ModSettings.On)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("BodyArmor.Postfix:54", 2d)) ModLog.Every("BodyArmor.Postfix:54", 2d, $"BodyArmor.Postfix: returns (line 54) - inputs (__instance={__instance}, __result={__result})"); return; }
             }
 
             float add = s.GetArmor();
@@ -69,7 +73,7 @@ internal static class SlipperStatsPatch
             ItemDrop.ItemData s = Worn(__instance);
             if (s == null || !ModSettings.On)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("ArmorDamageMods.Postfix:76", 2d)) ModLog.Every("ArmorDamageMods.Postfix:76", 2d, $"ArmorDamageMods.Postfix: returns (line 76) - inputs (__instance={__instance}, mods={mods})"); return; }
             }
 
             mods.Apply(s.m_shared.m_damageModifiers);
@@ -84,7 +88,7 @@ internal static class SlipperStatsPatch
         {
             if (!IsSlippers(item) || !ModSettings.On)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Tooltip.Postfix:91", 2d)) ModLog.Every("Tooltip.Postfix:91", 2d, $"Tooltip.Postfix: returns (line 91) - inputs (item={item}, qualityLevel={qualityLevel}, worldLevel={worldLevel}, __result={__result})"); return; }
             }
 
             float armor = item.GetArmor(qualityLevel, worldLevel);

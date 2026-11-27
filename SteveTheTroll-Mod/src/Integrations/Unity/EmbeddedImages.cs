@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using KydlCore.Common;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Integrations.Unity;
 
@@ -27,12 +28,12 @@ internal static class EmbeddedImages
         if (_loadImage == null)
         {
             ModLog.Warn(
-                "EmbeddedImages: ImageConversion.LoadImage(Texture2D, byte[], bool) not found in this game version");
-            return false;
+                $"EmbeddedImages: ImageConversion.LoadImage(Texture2D, byte[], bool) not found in this game version (tick {System.Environment.TickCount})");
+            { if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:32", 2d)) ModLog.Every("EmbeddedImages.Load:32", 2d, $"EmbeddedImages.Load: returns false (line 32) - inputs (tex={tex}, data={data}, markNonReadable={markNonReadable})"); return false; }
         }
 
         bool loaded = (bool)_loadImage.Invoke(null, new object[] { tex, data, markNonReadable });
-        return loaded;
+        { var returnedAt36 = loaded; if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:36", 2d)) ModLog.Every("EmbeddedImages.Load:36", 2d, $"EmbeddedImages.Load: returns {returnedAt36} (line 36)"); return returnedAt36; }
     }
 
     /// The sprite of the PNG resource `logicalName`, or null (logged) when it is missing or not a PNG. Expected outcome: a sprite of the image's size.
@@ -54,7 +55,7 @@ internal static class EmbeddedImages
             {
                 ModLog.Warn("EmbeddedImages: '" + logicalName + "' could not be read as an image (" + read + " of " +
                             bytes.Length + " bytes)");
-                return null;
+                { if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Sprite:58", 2d)) ModLog.Every("EmbeddedImages.Sprite:58", 2d, $"EmbeddedImages.Sprite: returns null (line 58) - inputs (logicalName={logicalName})"); return null; }
             }
 
             var sprite = UnityEngine.Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height),

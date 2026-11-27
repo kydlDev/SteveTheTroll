@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Riding.Domain;
 
 /// <summary>What pressing the alternative interact key on a troll does (T-213, user decisions 2026-11-06).</summary>
@@ -36,27 +37,28 @@ internal static class RideRules
     /// with the halter in the inventory and the recipe unlocked.
     internal static MountVerdict Decide(bool unlocked, bool hasHalter, bool tamed, bool mine, bool dead, bool hasOtherRider, int ridingTroll, int thisTroll)
     {
+        if (RuleLog.Due("RideRules.Decide", 2d)) RuleLog.Every("RideRules.Decide", 2d, $"RideRules.Decide(unlocked={unlocked}, hasHalter={hasHalter}, tamed={tamed}, mine={mine}, dead={dead}, hasOtherRider={hasOtherRider}, ridingTroll={ridingTroll}, thisTroll={thisTroll})");
         if (ridingTroll != 0)
         {
-            return ridingTroll == thisTroll ? MountVerdict.Dismount : MountVerdict.RidingAnother;
+            { var returnedAt43 = ridingTroll == thisTroll ? MountVerdict.Dismount : MountVerdict.RidingAnother; if (RuleLog.Due("RideRules.Decide:43", 2d)) RuleLog.Every("RideRules.Decide:43", 2d, $"RideRules.Decide: returns {returnedAt43} (line 43)"); return returnedAt43; }
         }
 
         if (!tamed || !mine || dead)
         {
-            return MountVerdict.NotRideable;
+            { var returnedAt48 = MountVerdict.NotRideable; if (RuleLog.Due("RideRules.Decide:48", 2d)) RuleLog.Every("RideRules.Decide:48", 2d, $"RideRules.Decide: returns {returnedAt48} (line 48)"); return returnedAt48; }
         }
 
         if (hasOtherRider)
         {
-            return MountVerdict.Occupied;
+            { var returnedAt53 = MountVerdict.Occupied; if (RuleLog.Due("RideRules.Decide:53", 2d)) RuleLog.Every("RideRules.Decide:53", 2d, $"RideRules.Decide: returns {returnedAt53} (line 53)"); return returnedAt53; }
         }
 
         if (!unlocked)
         {
-            return MountVerdict.Locked;
+            { var returnedAt58 = MountVerdict.Locked; if (RuleLog.Due("RideRules.Decide:58", 2d)) RuleLog.Every("RideRules.Decide:58", 2d, $"RideRules.Decide: returns {returnedAt58} (line 58)"); return returnedAt58; }
         }
 
-        return hasHalter ? MountVerdict.Mount : MountVerdict.NoHalter;
+        { var returnedAt61 = hasHalter ? MountVerdict.Mount : MountVerdict.NoHalter; if (RuleLog.Due("RideRules.Decide:61", 2d)) RuleLog.Every("RideRules.Decide:61", 2d, $"RideRules.Decide: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     /// The hover prompt is shown only when the key would do something. Expected outcome: true for Mount and Dismount.
@@ -74,7 +76,8 @@ internal static class RideRules
     /// A second tamed troll guards the rider (and the ridden troll) when either is attacked. Expected outcome: true = this troll engages the attacker.
     internal static bool GuardsTheRider(bool thisTrollRidden, bool riderOrMountAttacked, float distanceToRider, float guardRange)
     {
-        return !thisTrollRidden && riderOrMountAttacked && distanceToRider <= guardRange;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"RideRules.GuardsTheRider(thisTrollRidden={thisTrollRidden}, riderOrMountAttacked={riderOrMountAttacked}, distanceToRider={distanceToRider}, guardRange={guardRange})");
+        { var returnedAt80 = !thisTrollRidden && riderOrMountAttacked && distanceToRider <= guardRange; if (RuleLog.IsOn()) RuleLog.Verbose($"RideRules.GuardsTheRider: returns {returnedAt80} (line 80)"); return returnedAt80; }
     }
 
     /// Damage while ridden: a hit that reaches the player hurts the player (normally), a hit that only reaches the troll hurts only the troll. The player is never knocked off.
@@ -91,17 +94,18 @@ internal static class RideRules
     /// goes back to its own work at its hub). Expected outcome: the step to take now.
     internal static LoginRecovery OnLogin(bool fileNamesTroll, bool trollLoaded, long riderOnTroll, long me)
     {
+        if (RuleLog.Due("RideRules.OnLogin", 2d)) RuleLog.Every("RideRules.OnLogin", 2d, $"RideRules.OnLogin(fileNamesTroll={fileNamesTroll}, trollLoaded={trollLoaded}, riderOnTroll={riderOnTroll}, me={me})");
         if (!fileNamesTroll)
         {
-            return LoginRecovery.None;
+            { var returnedAt100 = LoginRecovery.None; if (RuleLog.Due("RideRules.OnLogin:100", 2d)) RuleLog.Every("RideRules.OnLogin:100", 2d, $"RideRules.OnLogin: returns {returnedAt100} (line 100)"); return returnedAt100; }
         }
 
         if (!trollLoaded)
         {
-            return LoginRecovery.WaitForTroll;
+            { var returnedAt105 = LoginRecovery.WaitForTroll; if (RuleLog.Due("RideRules.OnLogin:105", 2d)) RuleLog.Every("RideRules.OnLogin:105", 2d, $"RideRules.OnLogin: returns {returnedAt105} (line 105)"); return returnedAt105; }
         }
 
-        return riderOnTroll != 0L && riderOnTroll != me ? LoginRecovery.LeaveToOtherRider : LoginRecovery.ReleaseTroll;
+        { var returnedAt108 = riderOnTroll != 0L && riderOnTroll != me ? LoginRecovery.LeaveToOtherRider : LoginRecovery.ReleaseTroll; if (RuleLog.Due("RideRules.OnLogin:108", 2d)) RuleLog.Every("RideRules.OnLogin:108", 2d, $"RideRules.OnLogin: returns {returnedAt108} (line 108)"); return returnedAt108; }
     }
 
     /// The same with a ride already running: a new ride started before the stored troll was loaded -> YieldToNewRide (bug fixed 2026-11-17, lab run
@@ -109,7 +113,8 @@ internal static class RideRules
     /// Expected outcome: the step to take now.
     internal static LoginRecovery OnLogin(bool fileNamesTroll, bool newRide, bool trollLoaded, long riderOnTroll, long me)
     {
-        return fileNamesTroll && newRide ? LoginRecovery.YieldToNewRide : OnLogin(fileNamesTroll, trollLoaded, riderOnTroll, me);
+        if (RuleLog.Due("RideRules.OnLogin", 2d)) RuleLog.Every("RideRules.OnLogin", 2d, $"RideRules.OnLogin(fileNamesTroll={fileNamesTroll}, newRide={newRide}, trollLoaded={trollLoaded}, riderOnTroll={riderOnTroll}, me={me})");
+        { var returnedAt117 = fileNamesTroll && newRide ? LoginRecovery.YieldToNewRide : OnLogin(fileNamesTroll, trollLoaded, riderOnTroll, me); if (RuleLog.Due("RideRules.OnLogin:117", 2d)) RuleLog.Every("RideRules.OnLogin:117", 2d, $"RideRules.OnLogin: returns {returnedAt117} (line 117)"); return returnedAt117; }
     }
 
     /// Whether the step empties the mount file. Expected outcome: true once the stored ride is settled (freed, ridden by another player, nothing stored);

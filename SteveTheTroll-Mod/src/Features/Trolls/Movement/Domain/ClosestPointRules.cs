@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Movement.Domain;
 
 /// <summary>The kinds of collider the mod asks for a closest point (T-217 O3).</summary>
@@ -23,6 +24,7 @@ internal static class ClosestPointRules
     /// Expected outcome: true for Box, Sphere, Capsule and ConvexMesh (Collider.ClosestPoint is exact), false for ConcaveMesh and Other (the bounds are used).
     internal static bool ExactSupported(ColliderShape shape)
     {
-        return shape == ColliderShape.Box || shape == ColliderShape.Sphere || shape == ColliderShape.Capsule || shape == ColliderShape.ConvexMesh;
+        if (RuleLog.Due("ClosestPointRules.ExactSupported", 2d)) RuleLog.Every("ClosestPointRules.ExactSupported", 2d, $"ClosestPointRules.ExactSupported(shape={shape})");
+        { var returnedAt28 = shape == ColliderShape.Box || shape == ColliderShape.Sphere || shape == ColliderShape.Capsule || shape == ColliderShape.ConvexMesh; if (RuleLog.Due("ClosestPointRules.ExactSupported:28", 2d)) RuleLog.Every("ClosestPointRules.ExactSupported:28", 2d, $"ClosestPointRules.ExactSupported: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 }

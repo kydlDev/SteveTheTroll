@@ -5,6 +5,7 @@ using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -33,7 +34,7 @@ internal sealed partial class TrollFarmer
         if (_target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds || Time.time < _nextStepStallLog ||
             GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null || GetComponent<TrollReturn>() != null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:37", 2d)) ModLog.Every("TrollFarmer.Update:37", 2d, $"TrollFarmer.Update: returns (line 37) (tick {System.Environment.TickCount})"); return; }
         }
 
         _nextStepStallLog = Time.time + StepStallLogSeconds;
