@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "feature-toggle",
     "description":  "MIGRATION_DECISIONS A4: a feature switched off in the config stops at once and leaves no stale hub tab or KY-Items entry; switched on it starts again. Slippers alone, then Trolls (the Troll Hub needs the trolls, so it stops too).",
     "timeout":  90,
@@ -200,8 +200,12 @@
                                },
                       "expect":  false,
                       "label":  "Troll Hub tab stays closed until the first hub is built"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

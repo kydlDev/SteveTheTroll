@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Orders.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Application;
 
@@ -22,6 +23,7 @@ internal sealed class OrderPipeline
 
     internal OrderPipeline(Action<string> trace = null)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"OrderPipeline.OrderPipeline(trace={trace})");
         _pipeline = new OperationPipeline<OrderInput, OrderKind>("OrderPipeline",
                 i => OperationResponse<OrderKind>.Success(OrderRules.Decide(i)))
             .Validate("key", i => ValidationResult.IgnoreUnless(i.KeyPressed, NoKey))
@@ -35,6 +37,7 @@ internal sealed class OrderPipeline
     /// Expected outcome: Success with the order; Ignored without a key press / player / with a menu open; Rejected without a steerable own troll.
     internal OperationResponse<OrderKind> Evaluate(OrderInput input)
     {
-        return _pipeline.Run(input);
+        if (RuleLog.Due("OrderPipeline.Evaluate", 2d)) RuleLog.Every("OrderPipeline.Evaluate", 2d, $"OrderPipeline.Evaluate(input={input})");
+        { var returnedAt41 = _pipeline.Run(input); if (RuleLog.Due("OrderPipeline.Evaluate:41", 2d)) RuleLog.Every("OrderPipeline.Evaluate:41", 2d, $"OrderPipeline.Evaluate: returns {returnedAt41} (line 41)"); return returnedAt41; }
     }
 }

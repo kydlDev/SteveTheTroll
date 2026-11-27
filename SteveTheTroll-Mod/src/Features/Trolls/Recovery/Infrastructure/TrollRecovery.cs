@@ -14,6 +14,7 @@ using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 
@@ -116,41 +117,45 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
     internal static TrollRecovery Of(Component c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Of", 2d)) ModLog.Every("TrollRecovery.Of", 2d, $"TrollRecovery.Of(c={c})");
         TrollRecovery r = c.GetComponent<TrollRecovery>();
-        return r != null ? r : c.gameObject.AddComponent<TrollRecovery>();
+        { var returnedAt122 = r != null ? r : c.gameObject.AddComponent<TrollRecovery>(); if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Of:122", 2d)) ModLog.Every("TrollRecovery.Of:122", 2d, $"TrollRecovery.Of: returns {returnedAt122} (line 122)"); return returnedAt122; }
     }
 
     /// The last Tick ended a cycle with the resource blacklisted: the caller gives it up (read once). Expected outcome: true once per blacklisting.
     internal bool TakeAbandon()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollRecovery.TakeAbandon: entered (tick {System.Environment.TickCount})");
         bool a = _abandon;
         _abandon = false;
-        return a;
+        { var returnedAt131 = a; if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.TakeAbandon:131", 2d)) ModLog.Every("TrollRecovery.TakeAbandon:131", 2d, $"TrollRecovery.TakeAbandon: returns {returnedAt131} (line 131)"); return returnedAt131; }
     }
 
     /// The resource is blacklisted for this troll (farm search skips it). Expected outcome: false for a resource the troll never failed on.
     internal static bool IsBlacklisted(Character troll, GameObject resource)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.IsBlacklisted", 2d)) ModLog.Every("TrollRecovery.IsBlacklisted", 2d, $"TrollRecovery.IsBlacklisted(troll={troll}, resource={resource})");
         if (troll == null || resource == null || Book.Count == 0)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.IsBlacklisted:140", 2d)) ModLog.Every("TrollRecovery.IsBlacklisted:140", 2d, $"TrollRecovery.IsBlacklisted: returns false (line 140) - inputs (troll={troll}, resource={resource})"); return false; }
         }
 
         long a, b;
         KeyOf(resource, out a, out b);
-        return Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time);
+        { var returnedAt145 = Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time); if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.IsBlacklisted:145", 2d)) ModLog.Every("TrollRecovery.IsBlacklisted:145", 2d, $"TrollRecovery.IsBlacklisted: returns {returnedAt145} (line 145)"); return returnedAt145; }
     }
 
     /// The network identity of a resource (its ZDO id), never its prefab: failing on one beech tree must not block the next one. Objects without a ZDO use their instance id.
     internal static void KeyOf(GameObject g, out long a, out long b)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOf", 2d)) ModLog.Every("TrollRecovery.KeyOf", 2d, $"TrollRecovery.KeyOf(g={g})");
         ZNetView v = g != null ? g.GetComponentInParent<ZNetView>() : null;
         ZDO z = v != null && v.IsValid() ? v.GetZDO() : null;
         if (z != null)
         {
             a = z.m_uid.UserID;
             b = z.m_uid.ID;
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOf:158", 2d)) ModLog.Every("TrollRecovery.KeyOf:158", 2d, $"TrollRecovery.KeyOf: returns (line 158) - inputs (g={g})"); return; }
         }
 
         a = -1L;
@@ -160,6 +165,7 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// A far place (no object yet): kind -3, 10 m cell.
     internal static void KeyOfPlace(Vector3 p, out long a, out long b)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOfPlace", 2d)) ModLog.Every("TrollRecovery.KeyOfPlace", 2d, $"TrollRecovery.KeyOfPlace(p={p})");
         a = -3L;
         b = Mathf.RoundToInt(p.x / 10f) * 100000L + Mathf.RoundToInt(p.z / 10f);
     }
@@ -167,6 +173,7 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// The hub: kind -2, 10 m cell. A hub is never abandoned.
     internal static void KeyOfHub(Vector3 p, out long a, out long b)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.KeyOfHub", 2d)) ModLog.Every("TrollRecovery.KeyOfHub", 2d, $"TrollRecovery.KeyOfHub(p={p})");
         a = -2L;
         b = Mathf.RoundToInt(p.x / 10f) * 100000L + Mathf.RoundToInt(p.z / 10f);
     }
@@ -174,20 +181,22 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// The troll reached what it walked to: its failure counter starts again (spec). Expected outcome: 0 failed cycles.
     internal int Reached()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached", 2d)) ModLog.Every("TrollRecovery.Reached", 2d, $"TrollRecovery.Reached: entered (tick {System.Environment.TickCount})");
         EndLedgeReached();
         if (!_hasCtx || (!M.Dirty && Book.Failed(_troll, _ka, _kb) == 0))
         {
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached:188", 2d)) ModLog.Every("TrollRecovery.Reached:188", 2d, $"TrollRecovery.Reached: returns 0 (line 188) (tick {System.Environment.TickCount})"); return 0; }
         }
 
         Book.Recovered(_troll, _ka, _kb);
         _pipeline.BeginCycle(0);
-        return Book.Failed(_troll, _ka, _kb);
+        { var returnedAt193 = Book.Failed(_troll, _ka, _kb); if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached:193", 2d)) ModLog.Every("TrollRecovery.Reached:193", 2d, $"TrollRecovery.Reached: returns {returnedAt193} (line 193)"); return returnedAt193; }
     }
 
     /// The walk is over (the caller destroyed its target / switched jobs): forget the context so the next walk starts clean. A running manoeuvre is cut short.
     internal void Forget()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Forget", 2d)) ModLog.Every("TrollRecovery.Forget", 2d, $"TrollRecovery.Forget: entered (tick {System.Environment.TickCount})");
         _hasCtx = false;
         _pipeline.Abort();
     }
@@ -324,7 +333,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// Hands the frame to a running manoeuvre (the caller checks Busy first). Expected outcome: true = it drove the troll.
     internal bool Continue(float dt)
     {
-        return _hasCtx && Tick(dt, _goal, _ka, _kb, _canAbandon, false, _goalObject);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Continue", 2d)) ModLog.Every("TrollRecovery.Continue", 2d, $"TrollRecovery.Continue(dt={dt})");
+        { var returnedAt337 = _hasCtx && Tick(dt, _goal, _ka, _kb, _canAbandon, false, _goalObject); if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Continue:337", 2d)) ModLog.Every("TrollRecovery.Continue:337", 2d, $"TrollRecovery.Continue: returns {returnedAt337} (line 337)"); return returnedAt337; }
     }
 
     private void EnterContext(long ka, long kb, float d, string enterReason)
@@ -346,9 +356,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
     private float Flat(Vector3 goal)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat", 2d)) ModLog.Every("TrollRecovery.Flat", 2d, $"TrollRecovery.Flat(goal={goal})");
         Vector3 f = goal - transform.position;
         f.y = 0f;
-        return f.magnitude;
+        { var returnedAt362 = f.magnitude; if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat:362", 2d)) ModLog.Every("TrollRecovery.Flat:362", 2d, $"TrollRecovery.Flat: returns {returnedAt362} (line 362)"); return returnedAt362; }
     }
 
     // ---- the executor's actions (D-169: bound once in Awake; _d = the distance of the frame being executed) ----
@@ -373,6 +384,7 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
     private void OnStartLeg(RecoveryDecision decision)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.OnStartLeg", 2d)) ModLog.Every("TrollRecovery.OnStartLeg", 2d, $"TrollRecovery.OnStartLeg(decision={decision})");
         StartLeg(decision);
     }
 
@@ -386,6 +398,7 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
     private void OnCycleFailed()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollRecovery.OnCycleFailed: entered (tick {System.Environment.TickCount})");
         CycleFailed(_d);
     }
 
@@ -400,15 +413,17 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
     private float Flat2(Vector3 from)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat2", 2d)) ModLog.Every("TrollRecovery.Flat2", 2d, $"TrollRecovery.Flat2(from={from})");
         Vector3 f = transform.position - from;
         f.y = 0f;
-        return f.magnitude;
+        { var returnedAt419 = f.magnitude; if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat2:419", 2d)) ModLog.Every("TrollRecovery.Flat2:419", 2d, $"TrollRecovery.Flat2: returns {returnedAt419} (line 419)"); return returnedAt419; }
     }
 
     /// D-176 (diagnostics): everything about a troll that is not getting anywhere, in one line - where it is and where it goes, how fast it really moves, the stage, the last obstruction
     /// the probe found, detours done, whether it is in an attack / staggered, and whether TrollHold is stopping it. Expected outcome: the text.
     private string Snapshot(float d)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Snapshot", 2d)) ModLog.Every("TrollRecovery.Snapshot", 2d, $"TrollRecovery.Snapshot(d={d})");
         Character body = GetComponent<Character>();
         Vector3 p = transform.position;
         return "at " + p.ToString("F0") + ", goal " + _goal.ToString("F0") + ", " + d.ToString("F1") + " m to go, real speed " +

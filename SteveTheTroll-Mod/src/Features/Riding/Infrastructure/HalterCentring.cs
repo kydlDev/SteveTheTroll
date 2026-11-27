@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
@@ -22,6 +23,7 @@ internal sealed class HalterCentring
 
     internal HalterCentring(Transform troll, Transform rider, Transform body, Transform seatAnchor)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.HalterCentring", 2d)) ModLog.Every("HalterCentring.HalterCentring", 2d, $"HalterCentring.HalterCentring(troll={troll}, rider={rider}, body={body}, seatAnchor={seatAnchor})");
         _troll = troll;
         _rider = rider;
         _body = body;
@@ -42,27 +44,29 @@ internal sealed class HalterCentring
     /// Lab: the rider's hips off the chair's middle line, in cm (+ = to the troll's right); 0 when there is no hips bone yet.
     internal float SideCm()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"HalterCentring.SideCm: entered (tick {System.Environment.TickCount})");
         if (!FindHips())
         {
-            return 0f;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:50", 2d)) ModLog.Every("HalterCentring.SideCm:50", 2d, $"HalterCentring.SideCm: returns 0f (line 50) (tick {System.Environment.TickCount})"); return 0f; }
         }
 
         float ex, ez, into;
         Measure(out ex, out ez, out into);
-        return ex * 100f;
+        { var returnedAt55 = ex * 100f; if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:55", 2d)) ModLog.Every("HalterCentring.SideCm:55", 2d, $"HalterCentring.SideCm: returns {returnedAt55} (line 55)"); return returnedAt55; }
     }
 
     /// Lab: how far (cm) the rider's back is INSIDE the chair back (behind its inside face); 0 when it is in front of it.
     internal float IntoBackCm()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"HalterCentring.IntoBackCm: entered (tick {System.Environment.TickCount})");
         if (!FindHips())
         {
-            return 0f;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:64", 2d)) ModLog.Every("HalterCentring.IntoBackCm:64", 2d, $"HalterCentring.IntoBackCm: returns 0f (line 64) (tick {System.Environment.TickCount})"); return 0f; }
         }
 
         float ex, ez, into;
         Measure(out ex, out ez, out into);
-        return into * 100f;
+        { var returnedAt69 = into * 100f; if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:69", 2d)) ModLog.Every("HalterCentring.IntoBackCm:69", 2d, $"HalterCentring.IntoBackCm: returns {returnedAt69} (line 69)"); return returnedAt69; }
     }
 
     /// One frame of the correction (moves the seat point once, smoothly, until the hips are on the middle line and in front of the chair back). `since` = seconds since the
@@ -71,19 +75,19 @@ internal sealed class HalterCentring
     {
         if (since < 0f || _rider == null || since < CentreFrom)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:78", 2d)) ModLog.Every("HalterCentring.Step:78", 2d, $"HalterCentring.Step: returns (line 78) - inputs (since={since})"); return; }
         }
 
         if (Done)
         {
             Watch(since);
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:84", 2d)) ModLog.Every("HalterCentring.Step:84", 2d, $"HalterCentring.Step: returns (line 84) - inputs (since={since})"); return; }
         }
 
         if (!FindHips())
         {
             Done = true;
-            ModLog.Warn("HalterVisual: no Hips bone on the rider - not centred on the chair");
+            ModLog.Warn($"HalterVisual: no Hips bone on the rider - not centred on the chair (tick {System.Environment.TickCount})");
             return;
         }
 
@@ -112,7 +116,7 @@ internal sealed class HalterCentring
     {
         if (_hips == null || since < _nextWatch)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Watch:119", 2d)) ModLog.Every("HalterCentring.Watch:119", 2d, $"HalterCentring.Watch: returns (line 119) - inputs (since={since})"); return; }
         }
 
         _nextWatch = since + ChairFitRules.WatchEverySeconds;
@@ -126,7 +130,7 @@ internal sealed class HalterCentring
                 ModLog.Verbose($"HalterVisual: the rider's back is {into * 100f:F1} cm inside the chair back - check {_insideInARow} of {ChairFitRules.RecentreAfterChecks} in a row before a new centring");
             }
 
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Watch:133", 2d)) ModLog.Every("HalterCentring.Watch:133", 2d, $"HalterCentring.Watch: returns (line 133) - inputs (since={since})"); return; }
         }
 
         _insideInARow = 0;
@@ -139,23 +143,25 @@ internal sealed class HalterCentring
 
     private bool FindHips()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips", 2d)) ModLog.Every("HalterCentring.FindHips", 2d, $"HalterCentring.FindHips: entered (tick {System.Environment.TickCount})");
         if (_hips == null && _rider != null)
         {
             _hips = HalterVisual.FindDeep(_rider, "Hips");
         }
 
-        return _hips != null;
+        { var returnedAt152 = _hips != null; if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips:152", 2d)) ModLog.Every("HalterCentring.FindHips:152", 2d, $"HalterCentring.FindHips: returns {returnedAt152} (line 152)"); return returnedAt152; }
     }
 
     // The extent (m) of a renderer along the troll's forward axis, and its centre, in the troll's frame.
     private bool PartZ(string part, out float centreZ, out float halfDepth, out float centreX)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ", 2d)) ModLog.Every("HalterCentring.PartZ", 2d, $"HalterCentring.PartZ(part={part})");
         Transform part_ = _body.Find(part);
         Renderer r = part_ != null ? part_.GetComponent<Renderer>() : null;
         centreZ = halfDepth = centreX = 0f;
         if (r == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ:164", 2d)) ModLog.Every("HalterCentring.PartZ:164", 2d, $"HalterCentring.PartZ: returns false (line 164) - inputs (part={part})"); return false; }
         }
 
         Vector3 c = _troll.InverseTransformPoint(r.bounds.center);
@@ -163,13 +169,14 @@ internal sealed class HalterCentring
         centreZ = c.z;
         centreX = c.x;
         halfDepth = Mathf.Abs(f.x) * e.x + Mathf.Abs(f.y) * e.y + Mathf.Abs(f.z) * e.z;
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ:172", 2d)) ModLog.Every("HalterCentring.PartZ:172", 2d, $"HalterCentring.PartZ: returns true (line 172) - inputs (part={part})"); return true; }
     }
 
     // How far (m, in the troll's axes) the rider's hips are from the chair's middle line (ex), the forward correction still needed to glue the back to its place
     // in front of the chair back (ez, both ways), and how far the back is INSIDE the chair back (into, 0 = in front of its inside face).
     private void Measure(out float ex, out float ez, out float into)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Measure", 2d)) ModLog.Every("HalterCentring.Measure", 2d, $"HalterCentring.Measure: entered (tick {System.Environment.TickCount})");
         Vector3 h = _troll.InverseTransformPoint(_hips.position);
         float seatX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : h.x;
         float sz, sHalf, sx;

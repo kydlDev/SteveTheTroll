@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Application;
 
@@ -16,6 +17,7 @@ internal sealed class DefencePipeline
 
     internal DefencePipeline(Action<string> trace = null)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePipeline.DefencePipeline(trace={trace})");
         _pipeline = new OperationPipeline<DefenceInput, bool>("DefencePipeline",
                 i => OperationResponse<bool>.Success(true))
             .Validate("slippers or raid",
@@ -27,6 +29,7 @@ internal sealed class DefencePipeline
 
     internal OperationResponse<bool> Evaluate(DefenceInput input)
     {
-        return _pipeline.Run(input);
+        if (RuleLog.Due("DefencePipeline.Evaluate", 2d)) RuleLog.Every("DefencePipeline.Evaluate", 2d, $"DefencePipeline.Evaluate(input={input})");
+        { var returnedAt33 = _pipeline.Run(input); if (RuleLog.Due("DefencePipeline.Evaluate:33", 2d)) RuleLog.Every("DefencePipeline.Evaluate:33", 2d, $"DefencePipeline.Evaluate: returns {returnedAt33} (line 33)"); return returnedAt33; }
     }
 }

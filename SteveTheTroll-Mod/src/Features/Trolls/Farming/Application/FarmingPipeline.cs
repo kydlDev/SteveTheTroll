@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Application;
 
@@ -17,6 +18,7 @@ internal sealed class FarmingPipeline
 
     internal FarmingPipeline(Action<string> trace = null)
     {
+        if (RuleLog.Due("FarmingPipeline.FarmingPipeline", 2d)) RuleLog.Every("FarmingPipeline.FarmingPipeline", 2d, $"FarmingPipeline.FarmingPipeline(trace={trace})");
         _pipeline = new OperationPipeline<FarmGateInput, FarmAction>("FarmingPipeline",
                 i => OperationResponse<FarmAction>.Success(FarmGateRules.Decide(i)))
             .Validate("owner", i => ValidationResult.RejectUnless(i.IsOwner, NotOwner));
@@ -26,6 +28,7 @@ internal sealed class FarmingPipeline
     /// Expected outcome: Success with the gate's action, Rejected when another client owns the troll.
     internal OperationResponse<FarmAction> Evaluate(FarmGateInput input)
     {
-        return _pipeline.Run(input);
+        if (RuleLog.Due("FarmingPipeline.Evaluate", 2d)) RuleLog.Every("FarmingPipeline.Evaluate", 2d, $"FarmingPipeline.Evaluate(input={input})");
+        { var returnedAt32 = _pipeline.Run(input); if (RuleLog.Due("FarmingPipeline.Evaluate:32", 2d)) RuleLog.Every("FarmingPipeline.Evaluate:32", 2d, $"FarmingPipeline.Evaluate: returns {returnedAt32} (line 32)"); return returnedAt32; }
     }
 }

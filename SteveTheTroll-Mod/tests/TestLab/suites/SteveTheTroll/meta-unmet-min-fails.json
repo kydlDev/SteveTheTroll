@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "meta-unmet-min-fails",
     "description":  "D-180 negative test (DrakesTestLab expectFailure): a wait on a hook whose min can never be met MUST fail - proves the min comparison is enforced (the unenforced do:hook min hid stale tests for weeks). Passes only when the wait fails.",
     "expectFailure":  "never happened",
@@ -41,8 +41,12 @@
                                 },
                       "timeout":  1,
                       "label":  "impossible: 9999 m closer in 1 s"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

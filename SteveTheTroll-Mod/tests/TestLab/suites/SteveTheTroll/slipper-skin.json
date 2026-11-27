@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "slipper-skin",
     "description":  "D-166: slippers on, run and turn: the slippers carry their trolls as ONE baked skinned mesh (attach_skin): present, bones intact, on the feet, not under them",
     "timeout":  90,
@@ -68,8 +68,12 @@
                   {
                       "do":  "hook",
                       "name":  "stt.slipperSkins"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

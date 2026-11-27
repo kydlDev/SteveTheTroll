@@ -2,6 +2,8 @@ using System;
 using HarmonyLib;
 using SteveTheTroll.Features.Trolls.Contracts;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 
@@ -27,6 +29,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     internal ValheimTrollMovement(Character body, MonsterAI ai)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.ValheimTrollMovement", 2d)) ModLog.Every("ValheimTrollMovement.ValheimTrollMovement", 2d, $"ValheimTrollMovement.ValheimTrollMovement(body={body}, ai={ai})");
         _body = body;
         _ai = ai;
     }
@@ -37,25 +40,29 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public bool MoveTo(float dt, Vector3 destination, float arriveMetres, bool run)
     {
-        return MoveToFn(_ai, dt, destination, arriveMetres, run);
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.MoveTo", 2d)) ModLog.Every("ValheimTrollMovement.MoveTo", 2d, $"ValheimTrollMovement.MoveTo(dt={dt}, destination={destination}, arriveMetres={arriveMetres}, run={run})");
+        { var returnedAt44 = MoveToFn(_ai, dt, destination, arriveMetres, run); if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.MoveTo:44", 2d)) ModLog.Every("ValheimTrollMovement.MoveTo:44", 2d, $"ValheimTrollMovement.MoveTo: returns {returnedAt44} (line 44)"); return returnedAt44; }
     }
 
     public void LookAt(Vector3 point)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.LookAt", 2d)) ModLog.Every("ValheimTrollMovement.LookAt", 2d, $"ValheimTrollMovement.LookAt(point={point})");
         LookAtFn(_ai, point);
     }
 
     public bool IsLookingAt(Vector3 point, float maxDegrees)
     {
-        return _ai.IsLookingAt(point, maxDegrees);
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.IsLookingAt", 2d)) ModLog.Every("ValheimTrollMovement.IsLookingAt", 2d, $"ValheimTrollMovement.IsLookingAt(point={point}, maxDegrees={maxDegrees})");
+        { var returnedAt56 = _ai.IsLookingAt(point, maxDegrees); if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.IsLookingAt:56", 2d)) ModLog.Every("ValheimTrollMovement.IsLookingAt:56", 2d, $"ValheimTrollMovement.IsLookingAt: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     public void Stop()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.Stop", 2d)) ModLog.Every("ValheimTrollMovement.Stop", 2d, $"ValheimTrollMovement.Stop: entered (tick {System.Environment.TickCount})");
         // D-216: a ridden troll is steered only by the saddle; nothing of the mod's own brains may zero its move direction or its run flag (the rider's Shift)
         if (TrollRiding.Is(_body))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.Stop:65", 2d)) ModLog.Every("ValheimTrollMovement.Stop:65", 2d, $"ValheimTrollMovement.Stop: returns (line 65) (tick {System.Environment.TickCount})"); return; }
         }
 
         _ai.StopMoving();
@@ -70,6 +77,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
     /// Both private game methods were found (in-game test Startup_TamingReflection checks the same pair through TrollFarming).
     internal static bool SelfCheck()
     {
-        return MoveToFn != null && LookAtFn != null;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ValheimTrollMovement.SelfCheck: entered (tick {System.Environment.TickCount})");
+        { var returnedAt81 = MoveToFn != null && LookAtFn != null; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.SelfCheck:81", 2d)) ModLog.Every("ValheimTrollMovement.SelfCheck:81", 2d, $"ValheimTrollMovement.SelfCheck: returns {returnedAt81} (line 81)"); return returnedAt81; }
     }
 }

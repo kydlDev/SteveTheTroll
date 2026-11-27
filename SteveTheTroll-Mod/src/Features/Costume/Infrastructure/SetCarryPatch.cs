@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -20,7 +21,8 @@ internal static class SetCarryPatch
     /// Pure: the carry limit with the set. Expected outcome: limit x (1 + percent); a percent of 0 or less leaves it as it is.
     internal static float WithSet(float limit, float percent)
     {
-        return percent > 0f ? limit * (1f + percent) : limit;
+        if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet", 2d)) ModLog.Every("SetCarryPatch.WithSet", 2d, $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
+        { var returnedAt25 = percent > 0f ? limit * (1f + percent) : limit; if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet:25", 2d)) ModLog.Every("SetCarryPatch.WithSet:25", 2d, $"SetCarryPatch.WithSet: returns {returnedAt25} (line 25)"); return returnedAt25; }
     }
 
     internal static void Postfix(Player __instance, ref float __result)
@@ -28,13 +30,13 @@ internal static class SetCarryPatch
         int hash = CostumeItems.SetEffectHash;
         if (__instance == null || hash == 0 || !ModSettings.On)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:33", 2d)) ModLog.Every("SetCarryPatch.Postfix:33", 2d, $"SetCarryPatch.Postfix: returns (line 33) - inputs (__instance={__instance}, __result={__result})"); return; }
         }
 
         SEMan se = __instance.GetSEMan();
         if (se == null || !se.HaveStatusEffect(hash))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:39", 2d)) ModLog.Every("SetCarryPatch.Postfix:39", 2d, $"SetCarryPatch.Postfix: returns (line 39) - inputs (__instance={__instance}, __result={__result})"); return; }
         }
 
         float before = __result;

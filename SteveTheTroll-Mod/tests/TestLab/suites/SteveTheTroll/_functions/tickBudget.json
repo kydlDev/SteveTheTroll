@@ -1,0 +1,53 @@
+{
+  "description": "2026-11-27 (user: assert limits on the p95 and p99 tick time and on the allocation per tick): the recorded Plugin.Run ticks of `tick` (stt.tickStatsStart ... ) stay inside the budget. p95 / p99 in MICROSECONDS, alloc = mean bytes per tick. The lab runs with the debug log ON (it adds to every number), so the limits hold for the worst case.",
+  "params": [
+    "tick",
+    "p95",
+    "p99",
+    "alloc"
+  ],
+  "actions": [
+    {
+      "do": "log",
+      "message": "tick budget of {{tick}}: p95 <= {{p95}} us, p99 <= {{p99}} us, mean allocation <= {{alloc}} B per tick"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "stt.tickCount",
+      "args": {
+        "tick": "{{tick}}"
+      },
+      "min": 1,
+      "label": "{{tick}} ticked while the trolls worked"
+    },
+    {
+      "check": "hook",
+      "name": "stt.tickP95Us",
+      "args": {
+        "tick": "{{tick}}"
+      },
+      "max": "{{p95}}",
+      "label": "{{tick}}: p95 tick time within {{p95}} us"
+    },
+    {
+      "check": "hook",
+      "name": "stt.tickP99Us",
+      "args": {
+        "tick": "{{tick}}"
+      },
+      "max": "{{p99}}",
+      "label": "{{tick}}: p99 tick time within {{p99}} us"
+    },
+    {
+      "check": "hook",
+      "name": "stt.tickAllocMeanBytes",
+      "args": {
+        "tick": "{{tick}}"
+      },
+      "max": "{{alloc}}",
+      "label": "{{tick}}: mean allocation within {{alloc}} B per tick"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
@@ -39,15 +40,16 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
     /// Lab only: what the troll's animator plays (clip, normalised time, transition), whether it attacks and how fast it moves - for the big-step log.
     private string AnimState()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState", 2d)) ModLog.Every("TrollSaddle.AnimState", 2d, $"TrollSaddle.AnimState: entered (tick {System.Environment.TickCount})");
         Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
         if (an == null)
         {
-            return "no animator";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:47", 2d)) ModLog.Every("TrollSaddle.AnimState:47", 2d, $"TrollSaddle.AnimState: returns \"no animator\" (line 47) (tick {System.Environment.TickCount})"); return "no animator"; }
         }
 
         AnimatorClipInfo[] clips = an.GetCurrentAnimatorClipInfo(0);
         string clip = clips.Length > 0 && clips[0].clip != null ? clips[0].clip.name : "-";
-        return $"{clip} {an.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}{(an.IsInTransition(0) ? " (in transition)" : "")}{(_human != null && _human.InAttack() ? ", attacking" : "")}, speed {_troll.GetVelocity().magnitude:F2} m/s";
+        { var returnedAt52 = $"{clip} {an.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}{(an.IsInTransition(0) ? " (in transition)" : "")}{(_human != null && _human.InAttack() ? ", attacking" : "")}, speed {_troll.GetVelocity().magnitude:F2} m/s"; if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:52", 2d)) ModLog.Every("TrollSaddle.AnimState:52", 2d, $"TrollSaddle.AnimState: returns {returnedAt52} (line 52)"); return returnedAt52; }
     }
     private readonly System.Text.StringBuilder _big = new System.Text.StringBuilder();
     private int _bigCount;
@@ -91,6 +93,7 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
     /// Lab only: start / stop collecting (LateUpdate, after the rider was pinned to the seat).
     internal void Sample(bool on)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Sample", 2d)) ModLog.Every("TrollSaddle.Sample", 2d, $"TrollSaddle.Sample(on={on})");
         _sampling = on;
         _samples = 0;
         _camFrames = 0;
@@ -123,6 +126,7 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
 
     internal string SampleReport()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollSaddle.SampleReport: entered (tick {System.Environment.TickCount})");
         _camFrames = _camSteps.Count;
         var sorted = new System.Collections.Generic.List<float>(_camSteps);
         sorted.Sort();
@@ -152,15 +156,18 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
         Rigidbody rb = _troll != null ? _troll.GetComponent<Rigidbody>() : null;
         Rigidbody pb = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<Rigidbody>() : null;
         string cam = $" | camera moved {(median * 100f):F2} cm per frame (median; standard deviation {(sd * 100f):F2} cm over {counted} frames, biggest {(_camMax * 100f):F2} cm), stutter frames (under a quarter or over 2.5x the median) {_camStutter} of {_camFrames}; troll body interpolation {(rb != null ? rb.interpolation.ToString() : "none")}, player body interpolation {(pb != null ? pb.interpolation.ToString() : "none")}, fixed step {(Time.fixedDeltaTime * 1000f):F0} ms, vsync {QualitySettings.vSyncCount}";
-        return $"rider off the seat by at most {GapCm:F1} cm, seat off the bone by at most {AnchorGapCm:F1} cm (while attacking {AnchorGapAttackCm:F1} cm in {_attackFrames} frames), rider lean off the seat's lean by at most {Tilt.GapDegAllMax:F1} deg in any frame and {Tilt.GapDegMax:F1} deg while attacking (seat leaned up to {Tilt.AnchorTiltDegMax:F1} deg, rider up to {Tilt.RiderTiltDegMax:F1} deg), root drift with no input {Still.DriftCm:F0} cm ({Still.Last}), biggest jump between two frames {StepCm:F1} cm (in the troll frame), {_samples} frames; jumps over 4 cm: {_bigCount}{_big}{cam}";
+        string report = $"rider off the seat by at most {GapCm:F1} cm, seat off the bone by at most {AnchorGapCm:F1} cm (while attacking {AnchorGapAttackCm:F1} cm in {_attackFrames} frames), rider lean off the seat's lean by at most {Tilt.GapDegAllMax:F1} deg in any frame and {Tilt.GapDegMax:F1} deg while attacking (seat leaned up to {Tilt.AnchorTiltDegMax:F1} deg, rider up to {Tilt.RiderTiltDegMax:F1} deg), root drift with no input {Still.DriftCm:F0} cm ({Still.Last}), biggest jump between two frames {StepCm:F1} cm (in the troll frame), {_samples} frames; jumps over 4 cm: {_bigCount}{_big}{cam}";
+        if (ModLog.DebugOn) ModLog.Every("TrollSaddle.SampleReport:160", 2d, $"TrollSaddle.SampleReport: returns report of {report.Length} characters over {_samples} frame(s)");
+        return report;
     }
 
     private void LateUpdate()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.LateUpdate", 2d)) ModLog.Every("TrollSaddle.LateUpdate", 2d, $"TrollSaddle.LateUpdate: entered (tick {System.Environment.TickCount})");
         Player p = Player.m_localPlayer;
         if (!_sampling || p == null || _troll == null || _seat == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.LateUpdate:168", 2d)) ModLog.Every("TrollSaddle.LateUpdate:168", 2d, $"TrollSaddle.LateUpdate: returns (line 168) (tick {System.Environment.TickCount})"); return; }
         }
 
         Vector3 local = _troll.transform.InverseTransformPoint(p.transform.position);
@@ -198,9 +205,10 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
     // Lab only (user 2026-11-06 "there is some jitter still"): how smoothly the CAMERA moves while riding - sampled after the game camera has been placed for the frame.
     private void CameraFrame()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame", 2d)) ModLog.Every("TrollSaddle.CameraFrame", 2d, $"TrollSaddle.CameraFrame: entered (tick {System.Environment.TickCount})");
         if (!_sampling || GameCamera.instance == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:209", 2d)) ModLog.Every("TrollSaddle.CameraFrame:209", 2d, $"TrollSaddle.CameraFrame: returns (line 209) (tick {System.Environment.TickCount})"); return; }
         }
 
         Vector3 c = GameCamera.instance.transform.position;
@@ -220,6 +228,7 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
 
         private void LateUpdate()
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.LateUpdate", 2d)) ModLog.Every("CameraProbe.LateUpdate", 2d, $"CameraProbe.LateUpdate: entered (tick {System.Environment.TickCount})");
             if (Owner != null)
             {
                 Owner.CameraFrame();
@@ -260,6 +269,7 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
 
     private static bool InputFree()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.InputFree", 2d)) ModLog.Every("CameraProbe.InputFree", 2d, $"CameraProbe.InputFree: entered (tick {System.Environment.TickCount})");
         return !(Chat.instance != null && Chat.instance.HasFocus()) && !Console.IsVisible() && !Menu.IsVisible() &&
                !(InventoryGui.instance != null && InventoryGui.IsVisible()) && !TextInput.IsVisible();
     }
@@ -273,7 +283,7 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
     {
         if (Time.time < _nextSuspend || _troll == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:284", 2d)) ModLog.Every("CameraProbe.SuspendBehaviours:284", 2d, $"CameraProbe.SuspendBehaviours: returns (line 284) (tick {System.Environment.TickCount})"); return; }
         }
 
         _nextSuspend = Time.time + 0.5f;
@@ -327,7 +337,7 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
         SuspendBehaviours();
         if (_human == null || _troll == null || !InputFree())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.Update:338", 2d)) ModLog.Every("CameraProbe.Update:338", 2d, $"CameraProbe.Update: returns (line 338) (tick {System.Environment.TickCount})"); return; }
         }
 
         // T-217 R2 / R5: the root is watched while nothing is asked of the troll (a zero move direction does not prove it stands)
@@ -369,9 +379,10 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
     /// The rider's controls: walk, look, run. The troll's attacks come from the mouse buttons (Update), not from here.
     public void ApplyControlls(Vector3 moveDir, Vector3 lookDir, bool run, bool autoRun, bool block)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls", 2d)) ModLog.Every("CameraProbe.ApplyControlls", 2d, $"CameraProbe.ApplyControlls(moveDir={moveDir}, lookDir={lookDir}, run={run}, autoRun={autoRun}, block={block})");
         if (_troll == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls:385", 2d)) ModLog.Every("CameraProbe.ApplyControlls:385", 2d, $"CameraProbe.ApplyControlls: returns (line 383) - inputs (moveDir={moveDir}, lookDir={lookDir}, run={run}, autoRun={autoRun}, block={block})"); return; }
         }
 
         if (TestDrive)
@@ -433,8 +444,9 @@ internal sealed class TrollSaddle : MonoBehaviour, IDoodadController
 
     public Vector3 GetPosition()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition", 2d)) ModLog.Every("CameraProbe.GetPosition", 2d, $"CameraProbe.GetPosition: entered (tick {System.Environment.TickCount})");
         // the game stops doodad control when the rider is further than the interact distance from this point: the seat is where the rider is, the troll's feet are 6 m below
-        return _seat != null ? _seat.position : _troll != null ? _troll.transform.position : transform.position;
+        { var returnedAt447 = _seat != null ? _seat.position : _troll != null ? _troll.transform.position : transform.position; if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:447", 2d)) ModLog.Every("CameraProbe.GetPosition:447", 2d, $"CameraProbe.GetPosition: returns {returnedAt447} (line 447)"); return returnedAt447; }
     }
 
     public bool IsValid() => _troll != null && !_troll.IsDead();

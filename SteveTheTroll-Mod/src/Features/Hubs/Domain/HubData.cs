@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 // quality: data-table - about 350 pieces of measured coordinates, tuned in game; there is no logic to mutate. HubRulesTests checks the
 // rules built on it (counts, radius, floors). Kept out of quality.json "testable" (update-quality.ps1 skips files with this marker).
 namespace SteveTheTroll.Features.Hubs.Domain;
@@ -406,6 +407,7 @@ internal static class HubData
 
         internal Part(string prefab, float x, float y, float z, float yaw, float scale)
         {
+            if (RuleLog.Due("Part.Part", 2d)) RuleLog.Every("Part.Part", 2d, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw}, scale={scale})");
             Prefab = prefab;
             X = x;
             Y = y;
@@ -422,6 +424,7 @@ internal static class HubData
 
         internal Cost(string item, int amount)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"Cost.Cost(item={item}, amount={amount})");
             Item = item;
             Amount = amount;
         }

@@ -2,6 +2,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -15,6 +16,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
 
     internal ValheimTrollCombat(Humanoid me)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.ValheimTrollCombat", 2d)) ModLog.Every("ValheimTrollCombat.ValheimTrollCombat", 2d, $"ValheimTrollCombat.ValheimTrollCombat(me={me})");
         _me = me;
     }
 
@@ -27,7 +29,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
     {
         if (target == null)
         {
-            return target != null;
+            { var returnedAt32 = target != null; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:32", 2d)) ModLog.Every("ValheimTrollCombat.SwingAt:32", 2d, $"ValheimTrollCombat.SwingAt: returns {returnedAt32} (line 32)"); return returnedAt32; }
         }
 
         ItemDrop.ItemData weapon =
@@ -37,7 +39,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         {
             ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " has no weapon for a " +
                            (low ? "low" : "high") + " swing at " + target.name);
-            return weapon != null;
+            { var returnedAt42 = weapon != null; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:42", 2d)) ModLog.Every("ValheimTrollCombat.SwingAt:42", 2d, $"ValheimTrollCombat.SwingAt: returns {returnedAt42} (line 42)"); return returnedAt42; }
         }
 
         if (!_me.IsItemEquiped(weapon))
@@ -48,6 +50,6 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         bool started = _me.StartAttack(target.GetComponentInParent<Character>(), false);
         ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " swings (" + (low ? "low" : "high") + ") at " +
                        target.name + " - started " + started);
-        return started;
+        { var returnedAt53 = started; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:53", 2d)) ModLog.Every("ValheimTrollCombat.SwingAt:53", 2d, $"ValheimTrollCombat.SwingAt: returns {returnedAt53} (line 53)"); return returnedAt53; }
     }
 }

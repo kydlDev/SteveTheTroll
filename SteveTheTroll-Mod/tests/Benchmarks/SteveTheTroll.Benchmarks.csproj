@@ -11,6 +11,8 @@
     <!-- Kydl.Core (shared pure contracts): the mod's pure files use it -->
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\**\*.cs" Link="Kydl\Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Features\Trolls\Backpack\Domain\DepotPlanner.cs" Link="Mod\DepotPlanner.cs" />
+    <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\RuleLog.cs" />
+    <Compile Include="..\..\src\Core\ScanBudget.cs" Link="Mod\ScanBudget.cs" />
     <Compile Include="..\..\src\Features\Trolls\Farming\Domain\ExploreRules.cs" Link="Mod\ExploreRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\Farming\Domain\TargetSelection.cs" Link="Mod\TargetSelection.cs" />
     <Compile Include="..\..\src\Features\Trolls\Farming\Domain\GroundPoint.cs" Link="Mod\GroundPoint.cs" />

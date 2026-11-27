@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "ownership-handover",
     "description":  "A second player takes the network ownership of the troll (the mod claims it back near its owner): its backpack data survives both ways",
     "timeout":  90,
@@ -83,8 +83,12 @@
                   },
                   {
                       "do":  "peerLeave"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

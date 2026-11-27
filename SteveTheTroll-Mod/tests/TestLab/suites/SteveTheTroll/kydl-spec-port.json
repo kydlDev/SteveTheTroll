@@ -234,8 +234,12 @@
                   {
                       "do":  "hook",
                       "name":  "kc.hubClose"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

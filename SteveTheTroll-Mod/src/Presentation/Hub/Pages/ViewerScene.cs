@@ -3,6 +3,7 @@ using KydlCore.Common;
 using KydlCore.Ui;
 using SteveTheTroll.Ui;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
@@ -44,12 +45,12 @@ internal static class ViewerScene
         {
             if (string.IsNullOrEmpty(LayerMask.LayerToName(i)))
             {
-                return i;
+                { var returnedAt48 = i; if (RuleLog.IsOn() && ModLog.IsDue("ViewerScene.PickLayer:48", 2d)) ModLog.Every("ViewerScene.PickLayer:48", 2d, $"ViewerScene.PickLayer: returns {returnedAt48} (line 48)"); return returnedAt48; }
             }
         }
 
         ModLog.Warn("ViewerScene: layers " + LastLayer + ".." + FirstLayer + " all have names in the game - using " +
                     FirstLayer + " ('" + LayerMask.LayerToName(FirstLayer) + "'); the view may show other objects");
-        return FirstLayer;
+        { var returnedAt54 = FirstLayer; if (RuleLog.IsOn() && ModLog.IsDue("ViewerScene.PickLayer:54", 2d)) ModLog.Every("ViewerScene.PickLayer:54", 2d, $"ViewerScene.PickLayer: returns {returnedAt54} (line 54)"); return returnedAt54; }
     }
 }

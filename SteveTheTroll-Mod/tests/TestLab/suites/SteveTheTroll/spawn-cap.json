@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "spawn-cap",
     "description":  "D-042 / D-084 / D-085 / D-177: the spawn boost around the bed (500 m) - boosted (max 2) for a slipper wearer with no trolls around, FULL once 2 trolls stand within the radius, vanilla without the slippers. The mod\u0027s real decision runs on the nearest spawn system\u0027s Troll entry, which is put back after each check.",
     "timeout":  90,
@@ -90,8 +90,12 @@
                       "args":  {
                                    "radius":  520
                                }
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

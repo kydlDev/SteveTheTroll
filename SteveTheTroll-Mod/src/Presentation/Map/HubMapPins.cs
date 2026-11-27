@@ -6,6 +6,7 @@ using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Map;
 
@@ -31,7 +32,8 @@ internal static class HubMapPins
     /// Is this pin a hub pin (the patch refuses the player's removal)? Expected outcome: true for a pin made here.
     internal static bool IsHubPin(Minimap.PinData pin)
     {
-        return pin != null && Pins.ContainsValue(pin);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin", 2d)) ModLog.Every("HubMapPins.IsHubPin", 2d, $"HubMapPins.IsHubPin(pin={pin})");
+        { var returnedAt36 = pin != null && Pins.ContainsValue(pin); if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin:36", 2d)) ModLog.Every("HubMapPins.IsHubPin:36", 2d, $"HubMapPins.IsHubPin: returns {returnedAt36} (line 36)"); return returnedAt36; }
     }
 
     /// Plugin.Update. Expected outcome: how many hub pins exist after this refresh (-1 = nothing done this frame).
@@ -39,7 +41,7 @@ internal static class HubMapPins
     {
         if (Time.time < _next)
         {
-            return -1;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:44", 2d)) ModLog.Every("HubMapPins.Tick:44", 2d, $"HubMapPins.Tick: returns -1 (line 44) (tick {System.Environment.TickCount})"); return -1; }
         }
 
         _next = Time.time + RefreshSeconds;
@@ -52,7 +54,7 @@ internal static class HubMapPins
 
         if (map == null || Player.m_localPlayer == null || !ModSettings.On)
         {
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:57", 2d)) ModLog.Every("HubMapPins.Tick:57", 2d, $"HubMapPins.Tick: returns 0 (line 57) (tick {System.Environment.TickCount})"); return 0; }
         }
 
         Sprite icon = Icon();
@@ -121,31 +123,31 @@ internal static class HubMapPins
             ModLog.Info("HubMapPins: the hub of pin " + key + " is gone - its pin is removed");
         }
 
-        return Pins.Count;
+        { var returnedAt126 = Pins.Count; if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:126", 2d)) ModLog.Every("HubMapPins.Tick:126", 2d, $"HubMapPins.Tick: returns {returnedAt126} (line 126)"); return returnedAt126; }
     }
 
     private static Sprite Icon()
     {
         if (_iconLooked)
         {
-            return _icon;
+            { var returnedAt133 = _icon; if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:133", 2d)) ModLog.Every("HubMapPins.Icon:133", 2d, $"HubMapPins.Icon: returns {returnedAt133} (line 133)"); return returnedAt133; }
         }
 
         _iconLooked = true;
         _icon = SteveTheTroll.Integrations.Unity.EmbeddedImages.Sprite(HubPrefab.IconResource);
         if (_icon == null)
         {
-            ModLog.Warn("HubMapPins: the hub icon is not embedded - the game's pin icon is used");
+            ModLog.Warn($"HubMapPins: the hub icon is not embedded - the game's pin icon is used (tick {System.Environment.TickCount})");
         }
 
-        return _icon;
+        { var returnedAt143 = _icon; if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:143", 2d)) ModLog.Every("HubMapPins.Icon:143", 2d, $"HubMapPins.Icon: returns {returnedAt143} (line 143)"); return returnedAt143; }
     }
 
     private static Minimap.PinData Add(Minimap map, Vector3 pos, string name)
     {
         if (AddPinMethod == null)
         {
-            ModLog.Warn("HubMapPins: Minimap.AddPin not found");
+            ModLog.Warn($"HubMapPins: Minimap.AddPin not found (tick {System.Environment.TickCount})");
             return null;
         }
 
@@ -162,6 +164,6 @@ internal static class HubMapPins
                 ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null;
         }
 
-        return AddPinMethod.Invoke(map, args) as Minimap.PinData;
+        { var returnedAt167 = AddPinMethod.Invoke(map, args) as Minimap.PinData; if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:167", 2d)) ModLog.Every("HubMapPins.Add:167", 2d, $"HubMapPins.Add: returns {returnedAt167} (line 167)"); return returnedAt167; }
     }
 }

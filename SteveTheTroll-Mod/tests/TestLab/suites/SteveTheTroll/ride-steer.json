@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-steer",
     "description": "T-213: the rider's W (input in the rider's own frame) sends the troll along the camera direction; S alone stops it.",
     "timeout": 60,
@@ -29,8 +29,12 @@
         {
             "do": "use",
             "block": "rideMount"
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

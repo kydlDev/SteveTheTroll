@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "nohit-zone",
     "description":  "D-171 P5: own tamed trolls never swing within the no-hit radius of the bed (D-097, NoHitRules); outside they do",
     "timeout":  60,
@@ -33,8 +33,12 @@
                   {
                       "do":  "wait",
                       "seconds":  2
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

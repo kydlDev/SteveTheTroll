@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "depot-reserved-waits",
     "description":  "A troll is on its way to a chest (reservation, 90 s): the emptied depot waits, then goes by itself",
     "timeout":  180,
@@ -74,8 +74,12 @@
                                 },
                       "timeout":  45,
                       "label":  "gone soon after the 90 s reservation ends"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

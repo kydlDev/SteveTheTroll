@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Slippers.Domain;
 
 /// <summary>
@@ -16,13 +17,14 @@ internal static class UpgradeCost
     /// every upgrade = perLevel (+ the base amount when the requirement is an upgrader resource, as vanilla).
     public static int Amount(int quality, int baseAmount, int perLevel, bool upgraderResource)
     {
+        if (RuleLog.Due("UpgradeCost.Amount", 2d)) RuleLog.Every("UpgradeCost.Amount", 2d, $"UpgradeCost.Amount(quality={quality}, baseAmount={baseAmount}, perLevel={perLevel}, upgraderResource={upgraderResource})");
         if (quality <= 1)
         {
-            return baseAmount;
+            { var returnedAt23 = baseAmount; if (RuleLog.Due("UpgradeCost.Amount:23", 2d)) RuleLog.Every("UpgradeCost.Amount:23", 2d, $"UpgradeCost.Amount: returns {returnedAt23} (line 23)"); return returnedAt23; }
         }
 
         int amount = perLevel + (upgraderResource ? baseAmount : 0);
-        return amount < 0 ? 0 : amount;
+        { var returnedAt27 = amount < 0 ? 0 : amount; if (RuleLog.Due("UpgradeCost.Amount:27", 2d)) RuleLog.Every("UpgradeCost.Amount:27", 2d, $"UpgradeCost.Amount: returns {returnedAt27} (line 27)"); return returnedAt27; }
     }
 
     /// How many recipe requirements the constant-cost list must find: the requirement counts of the tracked items that are
@@ -31,9 +33,10 @@ internal static class UpgradeCost
     /// CHECK OFF "requirements 0, expected 3"). Arrays of different length or null count only the pairs both have.
     public static int ExpectedRequirements(int[] requirementCounts, bool[] registered)
     {
+        if (RuleLog.Due("UpgradeCost.ExpectedRequirements", 2d)) RuleLog.Every("UpgradeCost.ExpectedRequirements", 2d, $"UpgradeCost.ExpectedRequirements(requirementCounts={requirementCounts}, registered={registered})");
         if (requirementCounts == null || registered == null)
         {
-            return 0;
+            { if (RuleLog.Due("UpgradeCost.ExpectedRequirements:39", 2d)) RuleLog.Every("UpgradeCost.ExpectedRequirements:39", 2d, $"UpgradeCost.ExpectedRequirements: returns 0 (line 39) - inputs (requirementCounts={requirementCounts}, registered={registered})"); return 0; }
         }
 
         int sum = 0;
@@ -45,6 +48,6 @@ internal static class UpgradeCost
             }
         }
 
-        return sum;
+        { var returnedAt51 = sum; if (RuleLog.Due("UpgradeCost.ExpectedRequirements:51", 2d)) RuleLog.Every("UpgradeCost.ExpectedRequirements:51", 2d, $"UpgradeCost.ExpectedRequirements: returns {returnedAt51} (line 51)"); return returnedAt51; }
     }
 }

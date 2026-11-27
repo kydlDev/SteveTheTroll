@@ -1,4 +1,6 @@
 using SteveTheTroll.Features.Trolls.Contracts;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Core;
 
@@ -11,6 +13,7 @@ internal sealed class TrollCapabilities
 {
     internal TrollCapabilities(ITrollMovement movement, ITrollCombat combat, ITrollInventory inventory)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCapabilities.TrollCapabilities", 2d)) ModLog.Every("TrollCapabilities.TrollCapabilities", 2d, $"TrollCapabilities.TrollCapabilities(movement={movement}, combat={combat}, inventory={inventory})");
         Movement = movement;
         Combat = combat;
         Inventory = inventory;

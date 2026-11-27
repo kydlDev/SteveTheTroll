@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-busy-troll",
     "description": "T-213: a troll that the mod itself is driving (farming / recovery tick every frame) still walks where the rider steers it; clicks swing it.",
     "timeout": 90,
@@ -82,8 +82,12 @@
         {
             "do": "wait",
             "seconds": 4
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

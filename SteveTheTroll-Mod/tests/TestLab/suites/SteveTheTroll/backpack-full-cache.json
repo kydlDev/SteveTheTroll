@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "backpack-full-cache",
     "description":  "D-144 full-backpack cache: filled, it is full and the cache says so, every slot is used, and a write through the real store drops the cache. D-173: the cycle runs in ONE frame (stt.backpackCacheCycle) - a full troll near home now unloads there by design, so separate steps raced the troll\u0027s own AI.",
     "timeout":  90,
@@ -41,8 +41,12 @@
                                },
                       "expect":  "ok",
                       "label":  "fill -\u003e full -\u003e cached full -\u003e every slot used -\u003e write -\u003e cache dropped, all in one frame (D-173)"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

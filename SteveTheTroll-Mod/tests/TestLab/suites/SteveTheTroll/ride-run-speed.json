@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-run-speed",
     "description": "D-214/D-216 (user 2026-11-10: a ridden troll feels slow, Shift did nothing - the mod's own farming brain kept calling Stop(), which zeroed the move direction and the run flag): a tree stands 8 m beyond the troll so its farming brain is busy when the rider mounts; while the rider holds the run key the ridden troll reaches its RUN speed (x1.25 = 7.5 m/s or x1.5 = 9 m/s), not only the jog (3.8 / 4.5 m/s); 100 m out of the bed / hub no-hit ring on open ground.",
     "timeout": 60,
@@ -86,8 +86,12 @@
         {
             "do": "wait",
             "seconds": 4
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

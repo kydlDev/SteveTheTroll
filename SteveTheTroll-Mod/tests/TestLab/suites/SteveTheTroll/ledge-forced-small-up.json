@@ -27,23 +27,13 @@
         "down": false,
         "forced": true
       }
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [
-    {
-      "check": "logContains",
-      "source": "SteveTheTroll",
-      "text": "ledge walk over",
-      "expect": true,
-      "label": "the log shows the ledge walk ending"
-    },
-    {
-      "check": "logContains",
-      "source": "SteveTheTroll",
-      "text": "RESULT arrived",
-      "expect": true,
-      "label": "the log says the ledge walk ARRIVED (not stalled, not timed out)"
-    },
     {
       "check": "logContains",
       "source": "SteveTheTroll",

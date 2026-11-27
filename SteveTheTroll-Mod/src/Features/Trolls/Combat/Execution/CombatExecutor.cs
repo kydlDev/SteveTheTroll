@@ -1,6 +1,7 @@
-using System;
-using KydlCore.Core;
+﻿using System;
 using SteveTheTroll.Features.Trolls.Contracts;
+using KydlCore.Core;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Execution;
 
@@ -22,6 +23,7 @@ internal sealed class CombatExecutor
 
     internal CombatExecutor(Func<bool> forceTarget, Action setTarget)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"CombatExecutor.CombatExecutor(forceTarget={forceTarget}, setTarget={setTarget})");
         _forceTarget = forceTarget;
         _setTarget = setTarget;
     }
@@ -29,14 +31,15 @@ internal sealed class CombatExecutor
     /// Expected outcome: Success("forced target" / "target set") when issued, Rejected when this client does not own the troll (nothing ran).
     internal OperationResponse<string> Attack(ITrollOwnership troll)
     {
+        if (RuleLog.Due("CombatExecutor.Attack", 2d)) RuleLog.Every("CombatExecutor.Attack", 2d, $"CombatExecutor.Attack(troll={troll})");
         if (troll == null || !troll.IsOwner)
         {
-            return OperationResponse<string>.Rejected(NotOwner);
+            { var returnedAt38 = OperationResponse<string>.Rejected(NotOwner); if (RuleLog.Due("CombatExecutor.Attack:38", 2d)) RuleLog.Every("CombatExecutor.Attack:38", 2d, $"CombatExecutor.Attack: returns {returnedAt38} (line 38)"); return returnedAt38; }
         }
 
         if (_forceTarget != null && _forceTarget())
         {
-            return OperationResponse<string>.Success(Forced);
+            { var returnedAt43 = OperationResponse<string>.Success(Forced); if (RuleLog.Due("CombatExecutor.Attack:43", 2d)) RuleLog.Every("CombatExecutor.Attack:43", 2d, $"CombatExecutor.Attack: returns {returnedAt43} (line 43)"); return returnedAt43; }
         }
 
         if (_setTarget != null)
@@ -44,6 +47,6 @@ internal sealed class CombatExecutor
             _setTarget();
         }
 
-        return OperationResponse<string>.Success(Plain);
+        { var returnedAt51 = OperationResponse<string>.Success(Plain); if (RuleLog.Due("CombatExecutor.Attack:51", 2d)) RuleLog.Every("CombatExecutor.Attack:51", 2d, $"CombatExecutor.Attack: returns {returnedAt51} (line 51)"); return returnedAt51; }
     }
 }

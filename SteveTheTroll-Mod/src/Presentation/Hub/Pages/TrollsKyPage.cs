@@ -4,6 +4,7 @@ using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Ui;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
@@ -23,6 +24,7 @@ internal static class TrollsKyPage
     /// </summary>
     internal static KyPage Build()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build", 2d)) ModLog.Every("TrollsKyPage.Build", 2d, $"TrollsKyPage.Build: entered (tick {System.Environment.TickCount})");
         var page = new KyPage();
         List<TrollInfo> trolls = TrollRegistry.Trolls();
         bool any = false;
@@ -42,7 +44,7 @@ internal static class TrollsKyPage
         {
             page.Section("").Note(Loc.T("stevethetroll_troll_none"));
             page.State = "none";
-            return page;
+            { var returnedAt47 = page; if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:47", 2d)) ModLog.Every("TrollsKyPage.Build:47", 2d, $"TrollsKyPage.Build: returns {returnedAt47} (line 47)"); return returnedAt47; }
         }
 
         Func<string, string> text = k => Loc.T(k);
@@ -74,6 +76,6 @@ internal static class TrollsKyPage
         }
 
         page.State = pick.Id + "|" + pick.Encode() + pick.Loaded + "|" + choices.Count;
-        return page;
+        { var returnedAt79 = page; if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:79", 2d)) ModLog.Every("TrollsKyPage.Build:79", 2d, $"TrollsKyPage.Build: returns {returnedAt79} (line 79)"); return returnedAt79; }
     }
 }

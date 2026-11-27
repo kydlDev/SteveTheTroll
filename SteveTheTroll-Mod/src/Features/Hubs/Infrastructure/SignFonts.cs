@@ -4,6 +4,7 @@ using KydlCore.Common;
 using SteveTheTroll.Ui;
 using TMPro;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
@@ -55,12 +56,13 @@ internal static class SignFonts
 
     internal static IList<string> All()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.All", 2d)) ModLog.Every("SignFonts.All", 2d, $"SignFonts.All: entered (tick {System.Environment.TickCount})");
         if (Names.Count == 0)
         {
             Refresh();
         }
 
-        return Names;
+        { var returnedAt65 = Names; if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.All:65", 2d)) ModLog.Every("SignFonts.All:65", 2d, $"SignFonts.All: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 
     internal static int Refresh()
@@ -85,9 +87,10 @@ internal static class SignFonts
 
     internal static string Apply(TMP_Text text, SignStyle style, TMP_FontAsset defFont, float size)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply", 2d)) ModLog.Every("SignFonts.Apply", 2d, $"SignFonts.Apply(text={text}, style={style}, defFont={defFont}, size={size})");
         if (text == null)
         {
-            return "no text object";
+            { if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply:93", 2d)) ModLog.Every("SignFonts.Apply:93", 2d, $"SignFonts.Apply: returns \"no text object\" (line 93) - inputs (text={text}, style={style}, defFont={defFont}, size={size})"); return "no text object"; }
         }
 
         TMP_FontAsset f = null;
@@ -110,6 +113,6 @@ internal static class SignFonts
         }
 
         text.color = Color.white;
-        return "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0") + ", one line";
+        { var returnedAt116 = "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0") + ", one line"; if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply:116", 2d)) ModLog.Every("SignFonts.Apply:116", 2d, $"SignFonts.Apply: returns {returnedAt116} (line 116)"); return returnedAt116; }
     }
 }

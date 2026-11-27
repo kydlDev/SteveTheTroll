@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -20,6 +21,7 @@ internal static class FarmReservations
     /// Another farmer than `me` holds `g` and refreshed it lately. Expected outcome: false for a free source or my own.
     internal static bool HeldByOther(GameObject g, int me)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.HeldByOther", 2d)) ModLog.Every("FarmReservations.HeldByOther", 2d, $"FarmReservations.HeldByOther(g={g}, me={me})");
         KeyValuePair<int, float> h;
         return g != null && Held.TryGetValue(g.GetInstanceID(), out h) &&
                TargetRules.HeldByOther(h.Key, h.Value, me, Time.time, TargetRules.HoldSeconds);
@@ -30,7 +32,7 @@ internal static class FarmReservations
     {
         if (g == null)
         {
-            return g != null;
+            { var returnedAt35 = g != null; if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Hold:35", 2d)) ModLog.Every("FarmReservations.Hold:35", 2d, $"FarmReservations.Hold: returns {returnedAt35} (line 35)"); return returnedAt35; }
         }
 
         if (Held.Count > MaxEntries)
@@ -41,15 +43,16 @@ internal static class FarmReservations
         }
 
         Held[g.GetInstanceID()] = new KeyValuePair<int, float>(me, Time.time);
-        return Held.ContainsKey(g.GetInstanceID());
+        { var returnedAt46 = Held.ContainsKey(g.GetInstanceID()); if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Hold:46", 2d)) ModLog.Every("FarmReservations.Hold:46", 2d, $"FarmReservations.Hold: returns {returnedAt46} (line 46)"); return returnedAt46; }
     }
 
     /// Drops my reservation of `g`. Expected outcome: g is not held by me.
     internal static bool Release(GameObject g, int me)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Release", 2d)) ModLog.Every("FarmReservations.Release", 2d, $"FarmReservations.Release(g={g}, me={me})");
         if (g == null)
         {
-            return g == null;
+            { var returnedAt55 = g == null; if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Release:55", 2d)) ModLog.Every("FarmReservations.Release:55", 2d, $"FarmReservations.Release: returns {returnedAt55} (line 55)"); return returnedAt55; }
         }
 
         KeyValuePair<int, float> h;
@@ -58,6 +61,6 @@ internal static class FarmReservations
             Held.Remove(g.GetInstanceID());
         }
 
-        return !Held.TryGetValue(g.GetInstanceID(), out h) || h.Key != me;
+        { var returnedAt64 = !Held.TryGetValue(g.GetInstanceID(), out h) || h.Key != me; if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Release:64", 2d)) ModLog.Every("FarmReservations.Release:64", 2d, $"FarmReservations.Release: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 }

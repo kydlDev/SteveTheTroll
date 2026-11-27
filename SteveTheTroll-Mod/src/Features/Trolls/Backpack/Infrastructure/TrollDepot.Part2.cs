@@ -9,6 +9,7 @@ using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -17,6 +18,7 @@ internal static partial class TrollDepot
 {
     private static void Mark(GameObject chest, long owner)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Mark", 2d)) ModLog.Every("TrollDepot.Mark", 2d, $"TrollDepot.Mark(chest={chest}, owner={owner})");
         ZDO z = chest.GetComponent<ZNetView>().GetZDO();
         z.Set(FlagKey, true);
         z.Set(OwnerKey, owner);
@@ -27,6 +29,7 @@ internal static partial class TrollDepot
     /// A depot chest needs no support and cannot be removed for its materials.
     internal static void Apply(GameObject chest)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Apply", 2d)) ModLog.Every("TrollDepot.Apply", 2d, $"TrollDepot.Apply(chest={chest})");
         WearNTear w = chest.GetComponent<WearNTear>();
         if (w != null)
         {
@@ -57,7 +60,7 @@ internal static partial class TrollDepot
 
         if (frames.Count == 0)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:63", 2d)) ModLog.Every("TrollDepot.OnStack:63", 2d, $"TrollDepot.OnStack: returns false (line 63) - inputs (bed={bed}, owner={owner}, avoidFor={avoidFor})"); return false; }
         }
 
         frames.Sort((a, b) => Flat(a.transform.position - bed).CompareTo(Flat(b.transform.position - bed)));
@@ -101,16 +104,17 @@ internal static partial class TrollDepot
             rot = top.rotation;
             ModLog.Info("TrollDepot: stacks level " + (levels + 1) + " of " + DepotData.MaxStack + " at " +
                         at.ToString("F1"));
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:107", 2d)) ModLog.Every("TrollDepot.OnStack:107", 2d, $"TrollDepot.OnStack: returns true (line 107) - inputs (bed={bed}, owner={owner}, avoidFor={avoidFor})"); return true; }
         }
 
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:110", 2d)) ModLog.Every("TrollDepot.OnStack:110", 2d, $"TrollDepot.OnStack: returns false (line 110) - inputs (bed={bed}, owner={owner}, avoidFor={avoidFor})"); return false; }
     }
 
     internal static float Flat(Vector3 v)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat", 2d)) ModLog.Every("TrollDepot.Flat", 2d, $"TrollDepot.Flat(v={v})");
         v.y = 0f;
-        return v.magnitude;
+        { var returnedAt117 = v.magnitude; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat:117", 2d)) ModLog.Every("TrollDepot.Flat:117", 2d, $"TrollDepot.Flat: returns {returnedAt117} (line 117)"); return returnedAt117; }
     }
 
     // D-155: a troll-built structure (frame + its 4 flagged chests) is removed as soon as the last item leaves it. Checked whenever a flagged chest saves its contents
@@ -119,13 +123,13 @@ internal static partial class TrollDepot
     {
         if (!ModSettings.DepotRemoveEmpty.Value || saved == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:126", 2d)) ModLog.Every("TrollDepot.RemoveIfEmpty:126", 2d, $"TrollDepot.RemoveIfEmpty: returns (line 126) - inputs (saved={saved})"); return; }
         }
 
         ZNetView sv = saved.GetComponent<ZNetView>();
         if (sv == null || !sv.IsValid() || !sv.GetZDO().GetBool(FlagKey) || !sv.IsOwner())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:132", 2d)) ModLog.Every("TrollDepot.RemoveIfEmpty:132", 2d, $"TrollDepot.RemoveIfEmpty: returns (line 132) - inputs (saved={saved})"); return; }
         }
 
         long owner = sv.GetZDO().GetLong(OwnerKey);
@@ -216,7 +220,7 @@ internal static partial class TrollDepot
                 ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1") + " kept (chests " +
                                mine.Count + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
                                ", frameAbove " + above + ")");
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:223", 2d)) ModLog.Every("TrollDepot.RemoveIfEmpty:223", 2d, $"TrollDepot.RemoveIfEmpty: returns (line 223) - inputs (saved={saved})"); return; }
             }
 
             ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1") + " is empty - removed (" +
@@ -227,13 +231,14 @@ internal static partial class TrollDepot
             }
 
             Remove(f.gameObject);
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:234", 2d)) ModLog.Every("TrollDepot.RemoveIfEmpty:234", 2d, $"TrollDepot.RemoveIfEmpty: returns (line 234) - inputs (saved={saved})"); return; }
         }
     }
 
     /// D-160 (RuntimeHealth): how long the longest-waiting empty structure has been blocked (0 = none).
     internal static float LongestWait()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollDepot.LongestWait: entered (tick {System.Environment.TickCount})");
         float worst = 0f;
         var gone = new List<int>();
         foreach (KeyValuePair<int, KeyValuePair<Container, float>> kv in WaitingSince)
@@ -252,7 +257,7 @@ internal static partial class TrollDepot
             WaitingSince.Remove(k);
         }
 
-        return worst;
+        { var returnedAt260 = worst; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:260", 2d)) ModLog.Every("TrollDepot.LongestWait:260", 2d, $"TrollDepot.LongestWait: returns {returnedAt260} (line 260)"); return returnedAt260; }
     }
 
     /// D-159: an empty structure that could not be removed yet (window open, troll reservation, another frame above) is checked again every 5 s until it can go.
@@ -266,7 +271,7 @@ internal static partial class TrollDepot
 
         if (Retry.Count == 0 || Time.time < _nextRetry)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:274", 2d)) ModLog.Every("TrollDepot.Tick:274", 2d, $"TrollDepot.Tick: returns (line 274) (tick {System.Environment.TickCount})"); return; }
         }
 
         _nextRetry = Time.time + 5f;
@@ -297,10 +302,11 @@ internal static partial class TrollDepot
 
     private static void Remove(GameObject go)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove", 2d)) ModLog.Every("TrollDepot.Remove", 2d, $"TrollDepot.Remove(go={go})");
         ZNetView v = go.GetComponent<ZNetView>();
         if (v == null || !v.IsValid())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:309", 2d)) ModLog.Every("TrollDepot.Remove:309", 2d, $"TrollDepot.Remove: returns (line 309) - inputs (go={go})"); return; }
         }
 
         v.ClaimOwnership();
@@ -331,7 +337,7 @@ internal static partial class TrollDepot
         {
             if (inUse)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:340", 2d)) ModLog.Every("CloseCheck.Postfix:340", 2d, $"CloseCheck.Postfix: returns (line 340) - inputs (__instance={__instance}, inUse={inUse})"); return; }
             }
 
             try
@@ -350,10 +356,11 @@ internal static partial class TrollDepot
     {
         internal static void Postfix(WearNTear __instance)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix", 2d)) ModLog.Every("ChestFlags.Postfix", 2d, $"ChestFlags.Postfix(__instance={__instance})");
             ZNetView v = __instance.GetComponent<ZNetView>();
             if (v == null || !v.IsValid() || !v.GetZDO().GetBool(FlagKey))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:363", 2d)) ModLog.Every("ChestFlags.Postfix:363", 2d, $"ChestFlags.Postfix: returns (line 363) - inputs (__instance={__instance})"); return; }
             }
 
             Apply(__instance.gameObject);

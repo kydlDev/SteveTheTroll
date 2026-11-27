@@ -5,6 +5,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
 
@@ -338,6 +339,7 @@ internal static class ModSettings
     /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.Old", 2d)) ModLog.Every("ModSettings.Old", 2d, $"ModSettings.Old(c={c})");
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         var dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
@@ -347,11 +349,11 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                return b;
+                { var returnedAt352 = b; if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.Old:352", 2d)) ModLog.Every("ModSettings.Old:352", 2d, $"ModSettings.Old: returns {returnedAt352} (line 352)"); return returnedAt352; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.Old:356", 2d)) ModLog.Every("ModSettings.Old:356", 2d, $"ModSettings.Old: returns true (line 356) - inputs (c={c})"); return true; }
     }
 
     /// Expected outcome: every player entry is bound (returns that check).

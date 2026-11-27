@@ -4,6 +4,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Costume.Domain;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -42,31 +43,33 @@ internal static class RecipeUnlockPatch
 
     private static HashSet<string> Known(Player p)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Known", 2d)) ModLog.Every("RecipeUnlockPatch.Known", 2d, $"RecipeUnlockPatch.Known(p={p})");
         if (_known == null)
         {
             _known = AccessTools.FieldRefAccess<Player, HashSet<string>>("m_knownMaterial");
         }
 
-        return _known(p);
+        { var returnedAt52 = _known(p); if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Known:52", 2d)) ModLog.Every("RecipeUnlockPatch.Known:52", 2d, $"RecipeUnlockPatch.Known: returns {returnedAt52} (line 52)"); return returnedAt52; }
     }
 
     /// D-088 pure rule: every one of `items` is known (an empty / null list counts as not all known). Expected outcome: true only when all are.
     internal static bool AllKnown(ICollection<string> items, ICollection<string> known)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown", 2d)) ModLog.Every("RecipeUnlockPatch.AllKnown", 2d, $"RecipeUnlockPatch.AllKnown(items={items}, known={known})");
         if (items == null || known == null || items.Count == 0)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:61", 2d)) ModLog.Every("RecipeUnlockPatch.AllKnown:61", 2d, $"RecipeUnlockPatch.AllKnown: returns false (line 61) - inputs (items={items}, known={known})"); return false; }
         }
 
         foreach (string m in items)
         {
             if (m == null || !known.Contains(m))
             {
-                return false;
+                { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:68", 2d)) ModLog.Every("RecipeUnlockPatch.AllKnown:68", 2d, $"RecipeUnlockPatch.AllKnown: returns false (line 68) - inputs (items={items}, known={known})"); return false; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:72", 2d)) ModLog.Every("RecipeUnlockPatch.AllKnown:72", 2d, $"RecipeUnlockPatch.AllKnown: returns true (line 72) - inputs (items={items}, known={known})"); return true; }
     }
 
     /// D-088 (user: "the costume tab should only be visible after all parts of the costume are crafted"): the player has had all four
@@ -76,7 +79,7 @@ internal static class RecipeUnlockPatch
     {
         if (p == null || db == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:82", 2d)) ModLog.Every("RecipeUnlockPatch.CostumeComplete:82", 2d, $"RecipeUnlockPatch.CostumeComplete: returns false (line 82) - inputs (p={p}, db={db})"); return false; }
         }
 
         var names = new List<string>();
@@ -102,26 +105,27 @@ internal static class RecipeUnlockPatch
                            p.GetPlayerName() + (all ? "" : " - not known yet: " + missing));
         }
 
-        return all;
+        { var returnedAt108 = all; if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:108", 2d)) ModLog.Every("RecipeUnlockPatch.CostumeComplete:108", 2d, $"RecipeUnlockPatch.CostumeComplete: returns {returnedAt108} (line 108)"); return returnedAt108; }
     }
 
     /// Pure rule: a recipe is discovered when any of its materials is known. Expected outcome: true for one known material.
     internal static bool AnyKnown(IEnumerable<string> materials, ICollection<string> known)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown", 2d)) ModLog.Every("RecipeUnlockPatch.AnyKnown", 2d, $"RecipeUnlockPatch.AnyKnown(materials={materials}, known={known})");
         if (materials == null || known == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:117", 2d)) ModLog.Every("RecipeUnlockPatch.AnyKnown:117", 2d, $"RecipeUnlockPatch.AnyKnown: returns false (line 117) - inputs (materials={materials}, known={known})"); return false; }
         }
 
         foreach (string m in materials)
         {
             if (m != null && known.Contains(m))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:124", 2d)) ModLog.Every("RecipeUnlockPatch.AnyKnown:124", 2d, $"RecipeUnlockPatch.AnyKnown: returns true (line 124) - inputs (materials={materials}, known={known})"); return true; }
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:128", 2d)) ModLog.Every("RecipeUnlockPatch.AnyKnown:128", 2d, $"RecipeUnlockPatch.AnyKnown: returns false (line 128) - inputs (materials={materials}, known={known})"); return false; }
     }
 
     internal static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
@@ -129,13 +133,13 @@ internal static class RecipeUnlockPatch
         if (!discover || piece == null || piece.m_item == null || !Ours.Contains(piece.m_item.name) ||
             piece.m_resources == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:136", 2d)) ModLog.Every("RecipeUnlockPatch.Postfix:136", 2d, $"RecipeUnlockPatch.Postfix: returns (line 136) - inputs (__instance={__instance}, piece={piece}, discover={discover}, __result={__result})"); return; }
         }
 
         bool costume = CostumePieces.Contains(piece.m_item.name);
         if (__result && !costume)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:142", 2d)) ModLog.Every("RecipeUnlockPatch.Postfix:142", 2d, $"RecipeUnlockPatch.Postfix: returns (line 142) - inputs (__instance={__instance}, piece={piece}, discover={discover}, __result={__result})"); return; }
         }
 
         HashSet<string> known = Known(__instance);

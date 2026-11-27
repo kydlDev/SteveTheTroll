@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using Jotunn.Managers;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Bootstrap;
@@ -70,7 +69,7 @@ internal static class FeatureTestHooks
     [TestHook("stt.hubIcon")]
     private static string HubIcon()
     {
-        GameObject go = PrefabManager.Instance.GetPrefab(HubData.PrefabName);
+        GameObject go = KyPrefabs.Get(HubData.PrefabName);
         Piece piece = go != null ? go.GetComponent<Piece>() : null;
         return piece == null ? "no hub piece" : piece.m_icon == null ? "no icon" : piece.m_icon.name;
     }

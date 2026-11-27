@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 
 /// <summary>
@@ -23,13 +24,15 @@ internal static class HomeRules
     /// unloads at the home depot, and with no slippers stays home instead of walking back to its farm spot. Expected outcome: Stop when items are left over.
     internal static AfterUnload AfterUnloading(int left, bool ownerWears)
     {
-        return left > 0 ? AfterUnload.Stop : ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"HomeRules.AfterUnloading(left={left}, ownerWears={ownerWears})");
+        { var returnedAt28 = left > 0 ? AfterUnload.Stop : ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome; if (RuleLog.IsOn()) RuleLog.Verbose($"HomeRules.AfterUnloading: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 
     /// A point (flat offset dx, dz from the bed or a hub) is inside the heal range (squared, m^2).
     internal static bool InHealRange(float dx, float dz, float range2)
     {
-        return dx * dx + dz * dz <= range2;
+        if (RuleLog.Due("HomeRules.InHealRange", 2d)) RuleLog.Every("HomeRules.InHealRange", 2d, $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
+        { var returnedAt35 = dx * dx + dz * dz <= range2; if (RuleLog.Due("HomeRules.InHealRange:35", 2d)) RuleLog.Every("HomeRules.InHealRange:35", 2d, $"HomeRules.InHealRange: returns {returnedAt35} (line 35)"); return returnedAt35; }
     }
 
     /// D-077: a tamed troll without a follow order and without a fight stands still while the local player within `range` looked at it (or its backpack) less than `grace`

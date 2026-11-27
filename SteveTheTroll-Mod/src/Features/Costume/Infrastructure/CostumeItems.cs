@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
+using SteveTheTroll.Integrations.KydlCore;
+using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -97,20 +97,27 @@ internal static partial class CostumeItems
     public static int LegsHash { get; private set; }
 
     /// Expected outcome: the items are queued for when the vanilla prefabs exist (returns true once subscribed).
+    private static bool _added;
+
     public static bool Install()
     {
-        PrefabManager.OnVanillaPrefabsAvailable += Add;
+        KyPrefabs.WhenVanillaAvailable(Add);
         ModLog.Verbose(
-            "CostumeItems: waiting for vanilla prefabs (HelmetTrollLeather, ArmorTrollLeatherChest, ArmorTrollLeatherLegs, SledgeIron)");
-        return true;
+            $"CostumeItems: waiting for vanilla prefabs (HelmetTrollLeather, ArmorTrollLeatherChest, ArmorTrollLeatherLegs, SledgeIron) (tick {System.Environment.TickCount})");
+        { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Install:107", 2d)) ModLog.Every("CostumeItems.Install:107", 2d, $"CostumeItems.Install: returns true (line 107) (tick {System.Environment.TickCount})"); return true; }
     }
 
     private static void Add()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= Add;
+        if (_added)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:114", 2d)) ModLog.Every("CostumeItems.Add:114", 2d, $"CostumeItems.Add: returns (line 114) (tick {System.Environment.TickCount})"); return; }
+        }
+
+        _added = true;
         if (Plugin.Bundle == null)
         {
-            ModLog.Error("CostumeItems: no asset bundle - no costume items");
+            ModLog.Error($"CostumeItems: no asset bundle - no costume items (tick {System.Environment.TickCount})");
             return;
         }
 
@@ -151,7 +158,7 @@ internal static partial class CostumeItems
         }
         else
         {
-            ModLog.Warn("CostumeItems: slippers not added yet - they are not part of the set");
+            ModLog.Warn($"CostumeItems: slippers not added yet - they are not part of the set (tick {System.Environment.TickCount})");
         }
 
         ModLog.Info("CostumeItems: " + ok + "/4 items added (helmet, chest, legs, club), set '" + SetName + "' of " +
@@ -161,12 +168,13 @@ internal static partial class CostumeItems
 
     private static string IconOf(ItemDrop.ItemData.ItemType type)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf", 2d)) ModLog.Every("CostumeItems.IconOf", 2d, $"CostumeItems.IconOf(type={type})");
         return type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon :
             type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestIcon : BundleAssets.CostumeLegsIcon;
     }
 
     /// Our icon from the bundle (rendered by scripts/costume_icon.py); the vanilla icon stays when it is missing.
-    private static void Icon(ItemConfig cfg, string name)
+    private static void Icon(ItemSpec cfg, string name)
     {
         Sprite icon = BundleAssets.Load<Sprite>(name);
         if (icon != null)
@@ -180,7 +188,7 @@ internal static partial class CostumeItems
     }
 
     /// D-076: "Steve The Troll" - the set effect (all 3 costume pieces + the Fluffy Slippers): run 50 % faster, carry 25 % more (D-112, SetCarryPatch),
-    /// up to SetTrollLimit tamed trolls (TrollTaming.TrollLimit). Registered with Jotunn; shown with its own icon.
+    /// up to SetTrollLimit tamed trolls (TrollTaming.TrollLimit). Registered with KydlCore (KyStatusEffects); shown with its own icon.
     private static StatusEffect SetEffect()
     {
         SE_Stats se = ScriptableObject.CreateInstance<SE_Stats>();
@@ -201,7 +209,7 @@ internal static partial class CostumeItems
         se.m_homeItemStaminaUseModifier = SetStamina;
         se.m_staggerModifier =
             -SetStaggerResistance; // D-125 (user: "stagger resistance 75%"): the game adds damage x modifier (SEMan.ModifyStagger) and shows the tooltip line
-        bool added = ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(se, false));
+        bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("CostumeItems: set effect " + SetEffectName + " added " + added + " (icon " +
                        (se.m_icon != null) + ", speed +" + SetSpeed * 100f + " %, carry +" + SetCarryPercent * 100f +
                        " %, stamina use " + SetStamina * 100f + " %, trolls " + SetTrollLimit + ", stagger " +
@@ -221,7 +229,7 @@ internal static partial class CostumeItems
                          (p != null) + ")");
         }
 
-        return c != null ? c.gameObject : null;
+        { var returnedAt232 = c != null ? c.gameObject : null; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:232", 2d)) ModLog.Every("CostumeItems.Part:232", 2d, $"CostumeItems.Part: returns {returnedAt232} (line 232)"); return returnedAt232; }
     }
 
     private static bool AddArmor(string name, string basePrefab, string token, string partsPrefab, string partChild,
@@ -233,20 +241,20 @@ internal static partial class CostumeItems
             return false;
         }
 
-        var cfg = new ItemConfig
+        string key = token.Replace("stevethetroll_", "").Replace('_', '-');
+        var cfg = new ItemSpec
         {
             Name = "$" + token,
             Description = "$" + token + "_desc",
-            CraftingStation = CraftingStations.Workbench,
+            CraftingStation = "piece_workbench",
             MinStationLevel = 1
         };
         // D-070: the slipper recipe (SlipperItem) for every piece
-        cfg.AddRequirement(
-            new RequirementConfig("TrollHide", SlipperItem.TrollHideCost, SlipperItem.UpgradeCostPerItem));
-        cfg.AddRequirement(new RequirementConfig("DeerHide", 4));
-        cfg.AddRequirement(new RequirementConfig("Blueberries", 6, SlipperItem.UpgradeCostPerItem, false));
+        cfg.AddRequirement("TrollHide", SlipperItem.TrollHideCost, SlipperItem.UpgradeCostPerItem);
+        cfg.AddRequirement("DeerHide", 4);
+        cfg.AddRequirement("Blueberries", 6, SlipperItem.UpgradeCostPerItem, false);
         Icon(cfg, IconOf(type));
-        var item = new CustomItem(name, basePrefab, cfg);
+        ClonedItem item = ItemKit.Clone(name, basePrefab, cfg);
         if (item.ItemPrefab == null || item.ItemDrop == null)
         {
             ModLog.Error("CostumeItems: could not clone " + basePrefab + " for " + name);
@@ -319,7 +327,7 @@ internal static partial class CostumeItems
             s.m_helmetHideBeard = ItemDrop.ItemData.HelmetHairType.Hidden;
         }
 
-        bool added = ItemManager.Instance.AddItem(item);
+        bool added = ItemKit.Publish(key, item, cfg, KyKind.Item);
         SlipperUpgradeCostPatch.Track(name, 3);
         int renderers = mine.GetComponentsInChildren<Renderer>(true).Length;
         ModLog.Verbose("CostumeItems: " + name + " (" + type + ", from " + basePrefab + ") added " + added +
@@ -340,9 +348,10 @@ internal static partial class CostumeItems
     /// instantiated, so renderer bounds are empty). Expected outcome: a short description of the new box ("no collider" when no mesh).
     private static string FitCollider(GameObject item, GameObject look)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider", 2d)) ModLog.Every("CostumeItems.FitCollider", 2d, $"CostumeItems.FitCollider(item={item}, look={look})");
         if (look == null)
         {
-            return "no collider (no ground look)";
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:354", 2d)) ModLog.Every("CostumeItems.FitCollider:354", 2d, $"CostumeItems.FitCollider: returns \"no collider (no ground look)\" (line 354) - inputs (item={item}, look={look})"); return "no collider (no ground look)"; }
         }
 
         Transform root = item.transform;
@@ -376,7 +385,7 @@ internal static partial class CostumeItems
 
         if (!any)
         {
-            return "no collider (no mesh)";
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:388", 2d)) ModLog.Every("CostumeItems.FitCollider:388", 2d, $"CostumeItems.FitCollider: returns \"no collider (no mesh)\" (line 388) - inputs (item={item}, look={look})"); return "no collider (no mesh)"; }
         }
 
         int removed = 0;
@@ -411,7 +420,7 @@ internal static partial class CostumeItems
             Object.DestroyImmediate(go, true);
         }
 
-        return doomed.Count;
+        { var returnedAt423 = doomed.Count; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:423", 2d)) ModLog.Every("CostumeItems.StripWorn:423", 2d, $"CostumeItems.StripWorn: returns {returnedAt423} (line 423)"); return returnedAt423; }
     }
 }
 
@@ -436,6 +445,7 @@ internal sealed class ClubPose : MonoBehaviour
 
     private void Awake()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.Awake", 2d)) ModLog.Every("ClubPose.Awake", 2d, $"ClubPose.Awake: entered (tick {System.Environment.TickCount})");
         _rest = transform.localRotation;
         _restPos = transform.localPosition;
     }
@@ -454,7 +464,7 @@ internal sealed class ClubPose : MonoBehaviour
             sl = ModSettings.ClubSlide.Value;
         if (Mathf.Approximately(o, _o) && Mathf.Approximately(u, _u) && Mathf.Approximately(t, _t) && Mathf.Approximately(sl, _s))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:467", 2d)) ModLog.Every("ClubPose.LateUpdate:467", 2d, $"ClubPose.LateUpdate: returns (line 467) (tick {System.Environment.TickCount})"); return; }
         }
 
         _o = o;

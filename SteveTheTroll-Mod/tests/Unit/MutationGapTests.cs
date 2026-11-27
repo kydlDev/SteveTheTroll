@@ -403,4 +403,41 @@ public class MutationGapTests
         Assert.That(book.Prune(until), Is.EqualTo(1), "the blacklist ends exactly at `until`");
         Assert.That(book.Count, Is.EqualTo(0));
     }
+
+    [Test]
+    public void SwingLadder_Swung_ReturnsTheSwingsOfThisTry()
+    {
+        var l = new SwingLadder();
+        Assert.That(l.Swung(), Is.EqualTo(1));
+        Assert.That(l.Swung(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void SwingLadder_Reset_ReturnsTryOneAndClearsTheTry()
+    {
+        var l = new SwingLadder();
+        l.Next(1u); l.Swung(); l.Next(1u); l.Swung(); l.Next(1u);      // two dry swings: the ladder steps to try 2
+        Assert.That(l.Try, Is.EqualTo(2), "precondition: the ladder moved on");
+        Assert.That(l.Reset(), Is.EqualTo(1));
+        Assert.That(l.Try, Is.EqualTo(1));
+        Assert.That(l.Dry, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void SwingLadder_ToString_NamesTryTriesSwingsAndDry()
+    {
+        var l = new SwingLadder();
+        Assert.That(l.ToString(), Is.EqualTo("try 1/4 (0 swing(s), 0 dry)"));
+        l.Swung(); l.Swung();
+        Assert.That(l.ToString(), Is.EqualTo("try 1/4 (2 swing(s), 0 dry)"));
+    }
+
+    [Test]
+    public void RecoveryPipeline_BeginCycleAndAbort_ReturnTheStage()
+    {
+        var p = new RecoveryPipeline();
+        Assert.That(p.BeginCycle(0), Is.EqualTo(RecoveryStage.Travel));
+        Assert.That(p.Abort(), Is.EqualTo(RecoveryStage.Travel));
+        Assert.That(p.Stage, Is.EqualTo(RecoveryStage.Travel));
+    }
 }

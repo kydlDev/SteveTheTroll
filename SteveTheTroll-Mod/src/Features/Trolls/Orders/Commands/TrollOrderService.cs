@@ -1,5 +1,6 @@
 using KydlCore.Common;
 using KydlCore.Core;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
@@ -42,6 +43,6 @@ internal static class TrollOrderService
                         r.Reason);
         }
 
-        return r.IsSuccess && r.Value;
+        { var returnedAt46 = r.IsSuccess && r.Value; if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderService.Send:46", 2d)) ModLog.Every("TrollOrderService.Send:46", 2d, $"TrollOrderService.Send: returns {returnedAt46} (line 46)"); return returnedAt46; }
     }
 }

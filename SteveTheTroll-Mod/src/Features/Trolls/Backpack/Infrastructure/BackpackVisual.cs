@@ -5,6 +5,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -86,7 +87,7 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         if (_root == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LateUpdate:90", 2d)) ModLog.Every("BackpackVisual.LateUpdate:90", 2d, $"BackpackVisual.LateUpdate: returns (line 90) (tick {System.Environment.TickCount})"); return; }
         }
 
         Place();
@@ -94,6 +95,7 @@ internal sealed class BackpackVisual : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BackpackVisual.OnDestroy: entered (tick {System.Environment.TickCount})");
         if (_root != null)
         {
             Destroy(_root.gameObject);
@@ -106,7 +108,7 @@ internal sealed class BackpackVisual : MonoBehaviour
     {
         if (Time.time < _nextScan || !ModSettings.On)
         {
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:111", 2d)) ModLog.Every("BackpackVisual.Tick:111", 2d, $"BackpackVisual.Tick: returns 0 (line 111) (tick {System.Environment.TickCount})"); return 0; }
         }
 
         _nextScan = Time.time + ScanSeconds;
@@ -136,7 +138,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        return added;
+        { var returnedAt141 = added; if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:141", 2d)) ModLog.Every("BackpackVisual.Tick:141", 2d, $"BackpackVisual.Tick: returns {returnedAt141} (line 141)"); return returnedAt141; }
     }
 
     // A renderer-only copy of a piece: the WearNTear "new" look (or the whole prefab), no lower LODs. Nothing networked is instantiated.
@@ -145,6 +147,7 @@ internal sealed class BackpackVisual : MonoBehaviour
     // that still ends up empty falls back to the whole prefab.
     internal static GameObject VisualCopy(GameObject prefab, out int renderers)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy", 2d)) ModLog.Every("BackpackVisual.VisualCopy", 2d, $"BackpackVisual.VisualCopy(prefab={prefab})");
         Transform src = prefab.transform;
         WearNTear wnt = prefab.GetComponent<WearNTear>();
         var go = new GameObject(prefab.name);
@@ -159,12 +162,13 @@ internal sealed class BackpackVisual : MonoBehaviour
             renderers = CopyRenderers(src, src, go.transform);
         }
 
-        return go;
+        { var returnedAt165 = go; if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy:165", 2d)) ModLog.Every("BackpackVisual.VisualCopy:165", 2d, $"BackpackVisual.VisualCopy: returns {returnedAt165} (line 165)"); return returnedAt165; }
     }
 
     /// Expected outcome: copies every mesh of `from` (MeshRenderer + SkinnedMeshRenderer, LOD 0 only) under `to`; returns how many.
     private static int CopyRenderers(Transform from, Transform src, Transform to)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers", 2d)) ModLog.Every("BackpackVisual.CopyRenderers", 2d, $"BackpackVisual.CopyRenderers(from={from}, src={src}, to={to})");
         var lowerLods = new HashSet<Renderer>();
         foreach (LODGroup lod in src.GetComponentsInChildren<LODGroup>(true))
         {
@@ -220,7 +224,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             n++;
         }
 
-        return n;
+        { var returnedAt227 = n; if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:227", 2d)) ModLog.Every("BackpackVisual.CopyRenderers:227", 2d, $"BackpackVisual.CopyRenderers: returns {returnedAt227} (line 227)"); return returnedAt227; }
     }
 
     // Behind Spine2 in the troll's own frame (forward / up of the troll root); world scale = TrollBackpack Scale.

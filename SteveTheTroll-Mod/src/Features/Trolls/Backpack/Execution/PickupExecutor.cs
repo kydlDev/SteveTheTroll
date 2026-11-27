@@ -1,7 +1,8 @@
-using System;
-using KydlCore.Core;
+﻿using System;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Contracts;
+using KydlCore.Core;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Execution;
 
@@ -23,6 +24,7 @@ internal sealed class PickupExecutor
     /// `take` puts the current drop into the backpack and removes it from the world; false = no chest had room.
     internal PickupExecutor(Action requestOwnership, Func<bool> take)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"PickupExecutor.PickupExecutor(requestOwnership={requestOwnership}, take={take})");
         _requestOwnership = requestOwnership;
         _take = take;
     }
@@ -31,14 +33,15 @@ internal sealed class PickupExecutor
     /// Ignored for Skip, Rejected(NotOwner) when this client does not own the troll (nothing ran).
     internal OperationResponse<PickupAction> Execute(ITrollOwnership troll, PickupAction action)
     {
+        if (RuleLog.Due("PickupExecutor.Execute", 2d)) RuleLog.Every("PickupExecutor.Execute", 2d, $"PickupExecutor.Execute(troll={troll}, action={action})");
         if (action == PickupAction.Skip)
         {
-            return OperationResponse<PickupAction>.Ignored(Skipped);
+            { var returnedAt40 = OperationResponse<PickupAction>.Ignored(Skipped); if (RuleLog.Due("PickupExecutor.Execute:40", 2d)) RuleLog.Every("PickupExecutor.Execute:40", 2d, $"PickupExecutor.Execute: returns {returnedAt40} (line 40)"); return returnedAt40; }
         }
 
         if (troll == null || !troll.IsOwner)
         {
-            return OperationResponse<PickupAction>.Rejected(NotOwner);
+            { var returnedAt45 = OperationResponse<PickupAction>.Rejected(NotOwner); if (RuleLog.Due("PickupExecutor.Execute:45", 2d)) RuleLog.Every("PickupExecutor.Execute:45", 2d, $"PickupExecutor.Execute: returns {returnedAt45} (line 45)"); return returnedAt45; }
         }
 
         if (action == PickupAction.RequestOwnership)
@@ -48,7 +51,7 @@ internal sealed class PickupExecutor
                 _requestOwnership();
             }
 
-            return OperationResponse<PickupAction>.Success(action);
+            { var returnedAt55 = OperationResponse<PickupAction>.Success(action); if (RuleLog.Due("PickupExecutor.Execute:55", 2d)) RuleLog.Every("PickupExecutor.Execute:55", 2d, $"PickupExecutor.Execute: returns {returnedAt55} (line 55)"); return returnedAt55; }
         }
 
         bool taken = _take != null && _take();

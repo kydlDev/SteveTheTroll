@@ -1,4 +1,5 @@
 using System;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
@@ -16,6 +17,7 @@ internal static class ExploreRules
     /// Expected outcome: true with the point and the heading that worked; false when every direction is spent (the troll waits).
     internal static bool Next(float px, float pz, float hx, float hz, float headingDeg, float leash, Func<float, float, bool> blocked, out float tx, out float tz, out float usedHeading)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.Next(px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
         tx = px;
         tz = pz;
         usedHeading = headingDeg;
@@ -48,16 +50,17 @@ internal static class ExploreRules
             tx = x;
             tz = z;
             usedHeading = h;
-            return true;
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.Next: returns true (line 53) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, blocked={blocked})"); return true; }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.Next: returns false (line 56) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, blocked={blocked})"); return false; }
     }
 
     /// The heading (degrees, 0 = +x, 90 = +z) a troll at (px, pz) starts exploring in: away from the hub; standing on the hub (within 5 m) it takes `forwardDeg`. Expected outcome: any angle.
     internal static float StartHeading(float px, float pz, float hx, float hz, float forwardDeg)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.StartHeading(px={px}, pz={pz}, hx={hx}, hz={hz}, forwardDeg={forwardDeg})");
         float dx = px - hx, dz = pz - hz;
-        return dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
+        { var returnedAt64 = dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI; if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.StartHeading: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 }

@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Riding.Domain;
 
 /// <summary>What a ridden troll does while its rider asks for nothing (T-217 R2 / R5).</summary>
@@ -34,16 +35,17 @@ internal static class RideStill
     /// from the settled place and Drifting beyond it.
     internal static StillVerdict Judge(bool movementExpected, float secondsSinceExpected, float driftMetres)
     {
+        if (RuleLog.Due("RideStill.Judge", 2d)) RuleLog.Every("RideStill.Judge", 2d, $"RideStill.Judge(movementExpected={movementExpected}, secondsSinceExpected={secondsSinceExpected}, driftMetres={driftMetres})");
         if (movementExpected)
         {
-            return StillVerdict.Driven;
+            { var returnedAt41 = StillVerdict.Driven; if (RuleLog.Due("RideStill.Judge:41", 2d)) RuleLog.Every("RideStill.Judge:41", 2d, $"RideStill.Judge: returns {returnedAt41} (line 41)"); return returnedAt41; }
         }
 
         if (secondsSinceExpected < SettleSeconds)
         {
-            return StillVerdict.Settling;
+            { var returnedAt46 = StillVerdict.Settling; if (RuleLog.Due("RideStill.Judge:46", 2d)) RuleLog.Every("RideStill.Judge:46", 2d, $"RideStill.Judge: returns {returnedAt46} (line 46)"); return returnedAt46; }
         }
 
-        return driftMetres > DriftLimitMetres ? StillVerdict.Drifting : StillVerdict.Still;
+        { var returnedAt49 = driftMetres > DriftLimitMetres ? StillVerdict.Drifting : StillVerdict.Still; if (RuleLog.Due("RideStill.Judge:49", 2d)) RuleLog.Every("RideStill.Judge:49", 2d, $"RideStill.Judge: returns {returnedAt49} (line 49)"); return returnedAt49; }
     }
 }

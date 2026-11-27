@@ -1,6 +1,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
@@ -25,7 +26,7 @@ internal static class TrollHover
         if (__instance == null || string.IsNullOrEmpty(__result) || !TrollTaming.IsTroll(__instance) ||
             !__instance.IsTamed())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHover.Postfix:29", 2d)) ModLog.Every("TrollHover.Postfix:29", 2d, $"TrollHover.Postfix: returns (line 29) - inputs (__instance={__instance}, __result={__result})"); return; }
         }
 
         string[] lines = __result.Split('\n');

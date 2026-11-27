@@ -1,4 +1,5 @@
 using System;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Domain;
 
@@ -31,22 +32,25 @@ internal static class FrozenRules
     /// Did the troll move? Expected outcome: true when `flatMetres` reaches MoveEpsilon.
     internal static bool Moved(float flatMetres)
     {
-        return flatMetres >= MoveEpsilon;
+        if (RuleLog.Due("FrozenRules.Moved", 2d)) RuleLog.Every("FrozenRules.Moved", 2d, $"FrozenRules.Moved(flatMetres={flatMetres})");
+        { var returnedAt36 = flatMetres >= MoveEpsilon; if (RuleLog.Due("FrozenRules.Moved:36", 2d)) RuleLog.Every("FrozenRules.Moved:36", 2d, $"FrozenRules.Moved: returns {returnedAt36} (line 36)"); return returnedAt36; }
     }
 
     /// 2026-11-06 (T-214 B1, cliff-walk-high-down): a troll that is HELD (TrollHold: the player looks at it), in an attack or staggering stands still on purpose - it is not frozen, whatever it is travelling to.
     /// Expected outcome: true only for a travelling troll that is none of those.
     internal static bool ExpectsMovement(bool travelling, bool held, bool inAttack, bool staggering)
     {
-        return travelling && !held && !inAttack && !staggering;
+        if (RuleLog.Due("FrozenRules.ExpectsMovement", 2d)) RuleLog.Every("FrozenRules.ExpectsMovement", 2d, $"FrozenRules.ExpectsMovement(travelling={travelling}, held={held}, inAttack={inAttack}, staggering={staggering})");
+        { var returnedAt44 = travelling && !held && !inAttack && !staggering; if (RuleLog.Due("FrozenRules.ExpectsMovement:44", 2d)) RuleLog.Every("FrozenRules.ExpectsMovement:44", 2d, $"FrozenRules.ExpectsMovement: returns {returnedAt44} (line 44)"); return returnedAt44; }
     }
 
     /// The rung for a troll that has not moved for `stillSeconds`. A troll that is not meant to travel is never frozen. Expected outcome: None below 10 s.
     internal static FrozenStage StageFor(bool travelling, float stillSeconds)
     {
+        if (RuleLog.Due("FrozenRules.StageFor", 2d)) RuleLog.Every("FrozenRules.StageFor", 2d, $"FrozenRules.StageFor(travelling={travelling}, stillSeconds={stillSeconds})");
         if (!travelling || stillSeconds < ReclaimSeconds)
         {
-            return FrozenStage.None;
+            { var returnedAt53 = FrozenStage.None; if (RuleLog.Due("FrozenRules.StageFor:53", 2d)) RuleLog.Every("FrozenRules.StageFor:53", 2d, $"FrozenRules.StageFor: returns {returnedAt53} (line 53)"); return returnedAt53; }
         }
 
         return stillSeconds >= CatchUpSeconds ? FrozenStage.CatchUp :
@@ -56,13 +60,15 @@ internal static class FrozenRules
     /// How far the catch-up moves the troll along its route: CatchUpMetres, never past the destination. Expected outcome: 0 .. CatchUpMetres.
     internal static float CatchUpStep(float distanceToDestination)
     {
-        return Math.Max(0f, Math.Min(CatchUpMetres, distanceToDestination));
+        if (RuleLog.Due("FrozenRules.CatchUpStep", 2d)) RuleLog.Every("FrozenRules.CatchUpStep", 2d, $"FrozenRules.CatchUpStep(distanceToDestination={distanceToDestination})");
+        { var returnedAt64 = Math.Max(0f, Math.Min(CatchUpMetres, distanceToDestination)); if (RuleLog.Due("FrozenRules.CatchUpStep:64", 2d)) RuleLog.Every("FrozenRules.CatchUpStep:64", 2d, $"FrozenRules.CatchUpStep: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 
     /// 2026-11-06 (farm-friend-detour): a loaded own troll that NOBODY owns (owner id 0) is claimed by this client - the farming step, the walk home and the guard all need the owner, so nothing drives it otherwise.
     /// Expected outcome: true only for owner id 0 (another peer's troll is left alone).
     internal static bool ShouldClaim(long ownerId)
     {
-        return ownerId == 0L;
+        if (RuleLog.Due("FrozenRules.ShouldClaim", 2d)) RuleLog.Every("FrozenRules.ShouldClaim", 2d, $"FrozenRules.ShouldClaim(ownerId={ownerId})");
+        { var returnedAt72 = ownerId == 0L; if (RuleLog.Due("FrozenRules.ShouldClaim:72", 2d)) RuleLog.Every("FrozenRules.ShouldClaim:72", 2d, $"FrozenRules.ShouldClaim: returns {returnedAt72} (line 72)"); return returnedAt72; }
     }
 }

@@ -9,6 +9,7 @@ using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -28,21 +29,23 @@ internal sealed class FarmSpotMemory
 
     internal FarmSpotMemory(Component troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.FarmSpotMemory", 2d)) ModLog.Every("FarmSpotMemory.FarmSpotMemory", 2d, $"FarmSpotMemory.FarmSpotMemory(troll={troll})");
         _troll = troll;
     }
 
     /// The place of the last source this troll worked on (its ZDO). Expected outcome: false when it has none.
     internal bool Spot(out Vector3 spot)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot", 2d)) ModLog.Every("FarmSpotMemory.Spot", 2d, $"FarmSpotMemory.Spot: entered (tick {System.Environment.TickCount})");
         spot = Vector3.zero;
         ZNetView view = _troll.GetComponent<ZNetView>();
         if (view == null || !view.IsValid())
         {
-            return spot != Vector3.zero;
+            { var returnedAt44 = spot != Vector3.zero; if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot:44", 2d)) ModLog.Every("FarmSpotMemory.Spot:44", 2d, $"FarmSpotMemory.Spot: returns {returnedAt44} (line 44)"); return returnedAt44; }
         }
 
         spot = view.GetZDO().GetVec3(SpotKey, Vector3.zero);
-        return spot != Vector3.zero;
+        { var returnedAt48 = spot != Vector3.zero; if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot:48", 2d)) ModLog.Every("FarmSpotMemory.Spot:48", 2d, $"FarmSpotMemory.Spot: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     /// Remembers `at` (owner only - never a network write on another client). Expected outcome: whether it was written.
@@ -67,12 +70,13 @@ internal sealed class FarmSpotMemory
                            " not written (not the owner)");
         }
 
-        return mine;
+        { var returnedAt73 = mine; if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Remember:73", 2d)) ModLog.Every("FarmSpotMemory.Remember:73", 2d, $"FarmSpotMemory.Remember: returns {returnedAt73} (line 73)"); return returnedAt73; }
     }
 
     /// `p` is within FarBadRadius of a far place given up less than FarBadSeconds ago. Expected outcome: false for a fresh place.
     internal bool IsBad(Vector3 p)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad", 2d)) ModLog.Every("FarmSpotMemory.IsBad", 2d, $"FarmSpotMemory.IsBad(p={p})");
         for (int i = _badFar.Count - 1; i >= 0; i--)
         {
             if (Time.time >= _badFar[i].Value)
@@ -85,11 +89,11 @@ internal sealed class FarmSpotMemory
             d.y = 0f;
             if (d.sqrMagnitude <= FarBadRadius * FarBadRadius)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad:92", 2d)) ModLog.Every("FarmSpotMemory.IsBad:92", 2d, $"FarmSpotMemory.IsBad: returns true (line 92) - inputs (p={p})"); return true; }
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad:96", 2d)) ModLog.Every("FarmSpotMemory.IsBad:96", 2d, $"FarmSpotMemory.IsBad: returns false (line 96) - inputs (p={p})"); return false; }
     }
 
     /// D-163: the nearest source beyond FarmMaxRange (up to FarmLongRange) the game knows of, outside the bed's no-hit ring, inside the hub's farm leash, not a given-up place.
@@ -114,6 +118,6 @@ internal sealed class FarmSpotMemory
         _badFar.Add(new KeyValuePair<Vector3, float>(p, Time.time + FarBadSeconds));
         ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips " + p.ToString("F0") + " for " +
                        FarBadSeconds.ToString("0") + " s (" + _badFar.Count + " bad far place(s))");
-        return _badFar.Count;
+        { var returnedAt121 = _badFar.Count; if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.GiveUp:121", 2d)) ModLog.Every("FarmSpotMemory.GiveUp:121", 2d, $"FarmSpotMemory.GiveUp: returns {returnedAt121} (line 121)"); return returnedAt121; }
     }
 }

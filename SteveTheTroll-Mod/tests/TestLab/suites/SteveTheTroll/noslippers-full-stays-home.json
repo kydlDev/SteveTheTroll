@@ -77,8 +77,12 @@
             },
             "expect": true,
             "label": "slippers back on for the next tests"
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts": [
         {
             "check": "logContains",

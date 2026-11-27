@@ -12,7 +12,11 @@
     { "do": "give", "prefab": "STT_TrollSlippers" },
     { "do": "hook", "name": "stt.slippers", "args": { "on": true }, "expect": true },
     { "do": "checkpoint", "message": "Did a message say the troll costume can now be crafted, and does the workbench list the costume pieces and the Troll Club now?" },
-    { "do": "hook", "name": "stt.slippers", "args": { "on": false }, "expect": false }
+    { "do": "hook", "name": "stt.slippers", "args": { "on": false }, "expect": false },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
     { "check": "noErrors", "source": "SteveTheTroll" }

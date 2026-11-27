@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "recovery-walled-tree",
     "description":  "D-167: a tree inside a closed ring of player-built walls. The troll gets stuck, never attacks a wall, walks around (detours), fails two complete recovery cycles and blacklists THAT tree for itself (D-171: troll beside the player and the player looks away - after hold-look the player faced the troll\u0027s path and TrollHold froze it for the whole test)",
     "timeout":  420,
@@ -110,8 +110,12 @@
                       "do":  "hook",
                       "name":  "stt.walledTreeHealth",
                       "label":  "tree health at the end (diagnosis)"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

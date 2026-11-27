@@ -1,0 +1,454 @@
+{
+  "name": "perf-20-trolls-tick-budget",
+  "description": "2026-11-27 (user: 20 trolls on the flat world for N ticks, assert p95 / p99 tick time and allocations per tick): 20 tamed trolls fell 20 planted trees for 40 s with the debug log OFF (setConfig, this test only) while every Plugin.Run tick is recorded (TickStats: time, allocated bytes, GC flag). The numbers per tick name are logged (stt.tickStatsLog); the budgets are asserted per tick (function tickBudget). Limits (2026-11-27, from run t124-perf4, debug log off, 20 trolls): p95 500 us; p99 1 ms (BackpackPickup 4 ms: its 1 s pass, measured p99 1.9 ms); mean allocation 4 KB per tick (measured max 1.1 KB).",
+  "timeout": 180,
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "DebugLog/Enable": false
+      },
+      "label": "a normal game runs with the debug log OFF (the lab switches it on for every run): the tick numbers below are the production ones"
+    },
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true
+      }
+    },
+    {
+      "do": "perfWorker",
+      "i": 1,
+      "dx": -95
+    },
+    {
+      "do": "perfWorker",
+      "i": 2,
+      "dx": -85
+    },
+    {
+      "do": "perfWorker",
+      "i": 3,
+      "dx": -75
+    },
+    {
+      "do": "perfWorker",
+      "i": 4,
+      "dx": -65
+    },
+    {
+      "do": "perfWorker",
+      "i": 5,
+      "dx": -55
+    },
+    {
+      "do": "perfWorker",
+      "i": 6,
+      "dx": -45
+    },
+    {
+      "do": "perfWorker",
+      "i": 7,
+      "dx": -35
+    },
+    {
+      "do": "perfWorker",
+      "i": 8,
+      "dx": -25
+    },
+    {
+      "do": "perfWorker",
+      "i": 9,
+      "dx": -15
+    },
+    {
+      "do": "perfWorker",
+      "i": 10,
+      "dx": -5
+    },
+    {
+      "do": "perfWorker",
+      "i": 11,
+      "dx": 5
+    },
+    {
+      "do": "perfWorker",
+      "i": 12,
+      "dx": 15
+    },
+    {
+      "do": "perfWorker",
+      "i": 13,
+      "dx": 25
+    },
+    {
+      "do": "perfWorker",
+      "i": 14,
+      "dx": 35
+    },
+    {
+      "do": "perfWorker",
+      "i": 15,
+      "dx": 45
+    },
+    {
+      "do": "perfWorker",
+      "i": 16,
+      "dx": 55
+    },
+    {
+      "do": "perfWorker",
+      "i": 17,
+      "dx": 65
+    },
+    {
+      "do": "perfWorker",
+      "i": 18,
+      "dx": 75
+    },
+    {
+      "do": "perfWorker",
+      "i": 19,
+      "dx": 85
+    },
+    {
+      "do": "perfWorker",
+      "i": 20,
+      "dx": 95
+    },
+    {
+      "do": "wait",
+      "seconds": 4,
+      "label": "the 20 new trolls get their network owner (a farm order sent right after the spawn is rejected: \"not the owner\")"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t1",
+        "source": "tree1"
+      },
+      "expect": true,
+      "label": "troll 1 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t2",
+        "source": "tree2"
+      },
+      "expect": true,
+      "label": "troll 2 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t3",
+        "source": "tree3"
+      },
+      "expect": true,
+      "label": "troll 3 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t4",
+        "source": "tree4"
+      },
+      "expect": true,
+      "label": "troll 4 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t5",
+        "source": "tree5"
+      },
+      "expect": true,
+      "label": "troll 5 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t6",
+        "source": "tree6"
+      },
+      "expect": true,
+      "label": "troll 6 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t7",
+        "source": "tree7"
+      },
+      "expect": true,
+      "label": "troll 7 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t8",
+        "source": "tree8"
+      },
+      "expect": true,
+      "label": "troll 8 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t9",
+        "source": "tree9"
+      },
+      "expect": true,
+      "label": "troll 9 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t10",
+        "source": "tree10"
+      },
+      "expect": true,
+      "label": "troll 10 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t11",
+        "source": "tree11"
+      },
+      "expect": true,
+      "label": "troll 11 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t12",
+        "source": "tree12"
+      },
+      "expect": true,
+      "label": "troll 12 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t13",
+        "source": "tree13"
+      },
+      "expect": true,
+      "label": "troll 13 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t14",
+        "source": "tree14"
+      },
+      "expect": true,
+      "label": "troll 14 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t15",
+        "source": "tree15"
+      },
+      "expect": true,
+      "label": "troll 15 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t16",
+        "source": "tree16"
+      },
+      "expect": true,
+      "label": "troll 16 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t17",
+        "source": "tree17"
+      },
+      "expect": true,
+      "label": "troll 17 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t18",
+        "source": "tree18"
+      },
+      "expect": true,
+      "label": "troll 18 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t19",
+        "source": "tree19"
+      },
+      "expect": true,
+      "label": "troll 19 takes its tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.farmOn",
+      "args": {
+        "troll": "t20",
+        "source": "tree20"
+      },
+      "expect": true,
+      "label": "troll 20 takes its tree"
+    },
+    {
+      "do": "wait",
+      "seconds": 5,
+      "label": "the trolls are under way before the measuring starts"
+    },
+    {
+      "do": "hook",
+      "name": "stt.tickStatsStart"
+    },
+    {
+      "do": "wait",
+      "seconds": 40,
+      "label": "20 working trolls for 40 s: every Plugin.Run tick is recorded"
+    },
+    {
+      "do": "hook",
+      "name": "stt.tickStatsLog",
+      "args": {
+        "what": "20 trolls walking to and felling 20 trees"
+      }
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollRegistry",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "BackpackPickup",
+      "p95": 500,
+      "p99": 4000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollIdle",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollOrders",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollGuard",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollHome",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollDepot",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollZones",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollCensus",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "TrollBedHeal",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "BackpackVisual",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "tickBudget",
+      "tick": "RuntimeHealth",
+      "p95": 500,
+      "p99": 1000,
+      "alloc": 4096
+    },
+    {
+      "do": "hook",
+      "name": "stt.tickStatsStop",
+      "expect": true
+    },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "stt.tickStatsStop",
+      "expect": true,
+      "label": "the recording is off again"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

@@ -44,7 +44,11 @@
     { "do": "check", "check": "screenText", "notContains": "$stevethetroll", "label": "no raw localisation token on screen (club)" },
     { "do": "uiRelease" },
 
-    { "do": "closeUi" }
+    { "do": "closeUi" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
     { "check": "noErrors", "source": "SteveTheTroll" },

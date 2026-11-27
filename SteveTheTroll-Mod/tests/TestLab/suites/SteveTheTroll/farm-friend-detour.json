@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "farm-friend-detour",
     "description":  "D-151 / D-177 / D-181: a tamed troll stands still on the line between a farming troll and its tree - the farmer gets past it (FarmFriendDetour steps around when it is in the way, or the farmer\u0027s own way already passes it) without pushing it, and hits the tree",
     "timeout":  120,
@@ -167,8 +167,12 @@
                       "do":  "hook",
                       "name":  "stt.ownTrollClaims",
                       "label":  "diagnosis: own trolls without an owner claimed this run"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

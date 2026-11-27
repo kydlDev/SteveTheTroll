@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "health-clean",
     "description":  "With a tame troll, a hub and slippers, the runtime health monitor finds nothing wrong",
     "timeout":  60,
@@ -32,8 +32,12 @@
                   {
                       "do":  "wait",
                       "seconds":  8
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

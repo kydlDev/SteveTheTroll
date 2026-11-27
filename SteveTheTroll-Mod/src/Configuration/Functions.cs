@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Configuration;
 
 /// <summary>
@@ -14,6 +15,7 @@ internal static class Functions
     /// Expected outcome: true only when both switches are on.
     internal static bool IsOn(bool enableAll, bool own)
     {
-        return enableAll && own;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn(enableAll={enableAll}, own={own})");
+        { var returnedAt20 = enableAll && own; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.IsOn: returns {returnedAt20} (line 20)"); return returnedAt20; }
     }
 }

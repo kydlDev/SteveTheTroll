@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -47,7 +48,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (_feet == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.LateUpdate:51", 2d)) ModLog.Every("CostumeBareFeet.LateUpdate:51", 2d, $"CostumeBareFeet.LateUpdate: returns (line 51) (tick {System.Environment.TickCount})"); return; }
         }
 
         if (_feet.enabled != show)
@@ -65,7 +66,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (!show)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.LateUpdate:69", 2d)) ModLog.Every("CostumeBareFeet.LateUpdate:69", 2d, $"CostumeBareFeet.LateUpdate: returns (line 69) (tick {System.Environment.TickCount})"); return; }
         }
 
         Material[] mats = _body.sharedMaterials; // the game may swap the body material (skin colour instance)
@@ -85,6 +86,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"CostumeBareFeet.OnDestroy: entered (tick {System.Environment.TickCount})");
         if (_feet != null)
         {
             Destroy(_feet.gameObject);
@@ -105,7 +107,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             _failed = true;
             ModLog.Warn("CostumeBareFeet: " + name + " body mesh " +
                         (src == null ? "missing" : "'" + src.name + "' not readable") + " - no feet under the costume");
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:110", 2d)) ModLog.Every("CostumeBareFeet.Build:110", 2d, $"CostumeBareFeet.Build: returns (line 110) (tick {System.Environment.TickCount})"); return; }
         }
 
         Transform[] bones = _body.bones;
@@ -137,7 +139,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             _failed = true;
             ModLog.Warn("CostumeBareFeet: " + name + " no foot bones / vertices in '" + src.name + "' (" + footBones +
                         " bone(s), " + kept + " vertex(es)) - no feet under the costume");
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:142", 2d)) ModLog.Every("CostumeBareFeet.Build:142", 2d, $"CostumeBareFeet.Build: returns (line 142) (tick {System.Environment.TickCount})"); return; }
         }
 
         if (_mesh != null)
@@ -202,6 +204,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     /// The player's foot and toe bones (LeftFoot, LeftToeBase, RightFoot, RightToeBase, ...).
     internal static bool IsFootBone(string bone)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.IsFootBone", 2d)) ModLog.Every("CostumeBareFeet.IsFootBone", 2d, $"CostumeBareFeet.IsFootBone(bone={bone})");
         return !string.IsNullOrEmpty(bone) && (bone.IndexOf("Foot", StringComparison.OrdinalIgnoreCase) >= 0 ||
                                                bone.IndexOf("Toe", StringComparison.OrdinalIgnoreCase) >= 0);
     }
@@ -209,12 +212,14 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     /// The bones of the visible part under the trousers: the feet (IsFootBone) and the shins (LeftLeg / RightLeg, not the upper legs). The trousers enclose the whole body, so shin parts inside them are never seen.
     internal static bool IsLowerLegBone(string bone)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.IsLowerLegBone", 2d)) ModLog.Every("CostumeBareFeet.IsLowerLegBone", 2d, $"CostumeBareFeet.IsLowerLegBone(bone={bone})");
         return IsFootBone(bone) || (!string.IsNullOrEmpty(bone) && bone.EndsWith("Leg", StringComparison.OrdinalIgnoreCase) &&
                                     bone.IndexOf("Up", StringComparison.OrdinalIgnoreCase) < 0);
     }
 
     private static float FootWeight(BoneWeight w, bool[] foot)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootWeight", 2d)) ModLog.Every("CostumeBareFeet.FootWeight", 2d, $"CostumeBareFeet.FootWeight(w={w}, foot={foot})");
         float s = 0f;
         if (In(w.boneIndex0, foot))
         {
@@ -236,11 +241,12 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             s += w.weight3;
         }
 
-        return s;
+        { var returnedAt244 = s; if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootWeight:244", 2d)) ModLog.Every("CostumeBareFeet.FootWeight:244", 2d, $"CostumeBareFeet.FootWeight: returns {returnedAt244} (line 244)"); return returnedAt244; }
     }
 
     private static bool In(int i, bool[] foot)
     {
-        return i >= 0 && i < foot.Length && foot[i];
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.In", 2d)) ModLog.Every("CostumeBareFeet.In", 2d, $"CostumeBareFeet.In(i={i}, foot={foot})");
+        { var returnedAt250 = i >= 0 && i < foot.Length && foot[i]; if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.In:250", 2d)) ModLog.Every("CostumeBareFeet.In:250", 2d, $"CostumeBareFeet.In: returns {returnedAt250} (line 250)"); return returnedAt250; }
     }
 }

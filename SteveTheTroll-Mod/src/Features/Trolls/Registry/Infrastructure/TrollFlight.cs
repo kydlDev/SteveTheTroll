@@ -4,6 +4,7 @@ using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
@@ -39,9 +40,10 @@ internal static class TrollFlight
     /// </summary>
     internal static string Facts(Character troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts", 2d)) ModLog.Every("TrollFlight.Facts", 2d, $"TrollFlight.Facts(troll={troll})");
         if (troll == null)
         {
-            return "gone";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts:46", 2d)) ModLog.Every("TrollFlight.Facts:46", 2d, $"TrollFlight.Facts: returns \"gone\" (line 46) - inputs (troll={troll})"); return "gone"; }
         }
 
         string farm = TrollFarming.Farming(troll);

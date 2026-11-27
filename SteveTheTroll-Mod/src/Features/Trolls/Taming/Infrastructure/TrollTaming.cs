@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
-using Jotunn.Managers;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
@@ -54,11 +54,11 @@ internal static class TrollTaming
         }
         catch (NullReferenceException e)
         {
-            ModLog.VerboseWarn($"TrollTaming: Tameable.GetText threw {e.GetType().FullName}: {e.Message} (the troll is still in Awake) - using an empty name");
+            ModLog.Warn($"TrollTaming: Tameable.GetText threw {e.GetType().FullName}: {e.Message} (the troll is still in Awake) - using an empty name");
             n = "";
         }
 
-        return string.IsNullOrEmpty(n) ? any != null ? any.gameObject.name : "?" : n;
+        { var returnedAt61 = string.IsNullOrEmpty(n) ? any != null ? any.gameObject.name : "?" : n; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.ShownName:61", 2d)) ModLog.Every("TrollTaming.ShownName:61", 2d, $"TrollTaming.ShownName: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     /// D-145: how a troll is named in every log line: "Steve 1 [00c789c2d10d]" - its shown name and its permanent id (given at taming, TrollRegistry.IdOf), so two trolls
@@ -67,14 +67,14 @@ internal static class TrollTaming
     {
         if (any == null)
         {
-            return "?";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:70", 2d)) ModLog.Every("TrollTaming.Tag:70", 2d, $"TrollTaming.Tag: returns \"?\" (line 70) - inputs (any={any})"); return "?"; }
         }
 
         int key = any.gameObject.GetInstanceID();
         KeyValuePair<float, string> e;
         if (Tags.TryGetValue(key, out e) && Time.time - e.Key < 5f)
         {
-            return e.Value;
+            { var returnedAt77 = e.Value; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:77", 2d)) ModLog.Every("TrollTaming.Tag:77", 2d, $"TrollTaming.Tag: returns {returnedAt77} (line 77)"); return returnedAt77; }
         }
 
         string tag = any.gameObject.name;
@@ -86,7 +86,7 @@ internal static class TrollTaming
         catch (NullReferenceException ex)
         {
             // D-148: not ready yet (Awake)
-            ModLog.VerboseWarn($"TrollTaming: Zdo lookup threw {ex.GetType().FullName}: {ex.Message} (the troll is not ready yet) - no id in the tag");
+            ModLog.Warn($"TrollTaming: Zdo lookup threw {ex.GetType().FullName}: {ex.Message} (the troll is not ready yet) - no id in the tag");
         }
 
         string shown = ShownName(any);
@@ -107,22 +107,29 @@ internal static class TrollTaming
                 tag); // D-148: an unready troll (no id yet) is not cached
         }
 
-        return tag;
+        { var returnedAt110 = tag; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:110", 2d)) ModLog.Every("TrollTaming.Tag:110", 2d, $"TrollTaming.Tag: returns {returnedAt110} (line 110)"); return returnedAt110; }
     }
 
     /// Expected outcome: subscribed to the vanilla prefab event (returns that the handler is queued).
+    private static bool _tameableDone;
+
     public static bool Install()
     {
-        PrefabManager.OnVanillaPrefabsAvailable += AddTameable;
+        KyPrefabs.WhenVanillaAvailable(AddTameable);
         ModLog.Verbose("TrollTaming: waiting for vanilla prefabs to make '" + TrollPrefab + "' tameable");
         return true;
     }
 
     private static void AddTameable()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= AddTameable;
-        GameObject troll = PrefabManager.Instance.GetPrefab(TrollPrefab);
-        GameObject donorGo = PrefabManager.Instance.GetPrefab(DonorPrefab);
+        if (_tameableDone)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.AddTameable:127", 2d)) ModLog.Every("TrollTaming.AddTameable:127", 2d, $"TrollTaming.AddTameable: returns (line 127) (tick {System.Environment.TickCount})"); return; }
+        }
+
+        _tameableDone = true;
+        GameObject troll = KyPrefabs.Get(TrollPrefab);
+        GameObject donorGo = KyPrefabs.Get(DonorPrefab);
         Tameable donor = donorGo != null ? donorGo.GetComponent<Tameable>() : null;
         ModLog.Verbose("TrollTaming: prefabs troll " + (troll != null) + ", donor " + DonorPrefab + " " +
                        (donorGo != null) + " (Tameable " + (donor != null) + ")");
@@ -212,7 +219,7 @@ internal static class TrollTaming
             ModLog.CheckRange("TrollTaming: troll growl parts in the " + what + " effect", added, 1, 100, "");
         }
 
-        return new EffectList { m_effectPrefabs = list.ToArray() };
+        { var returnedAt222 = new EffectList { m_effectPrefabs = list.ToArray() }; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollSounds:222", 2d)) ModLog.Every("TrollTaming.TrollSounds:222", 2d, $"TrollTaming.TrollSounds: returns {returnedAt222} (line 222)"); return returnedAt222; }
     }
 
     /// The troll's prefab is Troll (not Troll_Summoned or other mods' trolls).
@@ -220,7 +227,7 @@ internal static class TrollTaming
     {
         if (c == null)
         {
-            return c != null;
+            { var returnedAt230 = c != null; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.IsTroll:230", 2d)) ModLog.Every("TrollTaming.IsTroll:230", 2d, $"TrollTaming.IsTroll: returns {returnedAt230} (line 230)"); return returnedAt230; }
         }
 
         // Performance (user 2026-11-10, fps goal): Utils.GetPrefabName builds a new string on every call, and this question is asked for every tamed character in several
@@ -240,7 +247,7 @@ internal static class TrollTaming
             TrollById[id] = troll;
         }
 
-        return troll;
+        { var returnedAt250 = troll; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.IsTroll:250", 2d)) ModLog.Every("TrollTaming.IsTroll:250", 2d, $"TrollTaming.IsTroll: returns {returnedAt250} (line 250)"); return returnedAt250; }
     }
 
     private const int TrollCacheLimit = 4096;
@@ -250,9 +257,10 @@ internal static class TrollTaming
     /// in the ZDO too (s_follow, the player's name) and puts it back; clearing it means clearing both. Owner of the ZDO only.
     public static void StopFollow(MonsterAI ai)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.StopFollow", 2d)) ModLog.Every("TrollTaming.StopFollow", 2d, $"TrollTaming.StopFollow(ai={ai})");
         if (ai == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.StopFollow:263", 2d)) ModLog.Every("TrollTaming.StopFollow:263", 2d, $"TrollTaming.StopFollow: returns (line 263) - inputs (ai={ai})"); return; }
         }
 
         ai.SetFollowTarget(null);
@@ -266,15 +274,17 @@ internal static class TrollTaming
     /// The character's ZDO (null when not networked yet).
     public static ZDO Zdo(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Zdo", 2d)) ModLog.Every("TrollTaming.Zdo", 2d, $"TrollTaming.Zdo(c={c})");
         ZNetView nview = c != null ? CharView(c) : null;
-        return nview != null && nview.IsValid() ? nview.GetZDO() : null;
+        { var returnedAt279 = nview != null && nview.IsValid() ? nview.GetZDO() : null; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Zdo:279", 2d)) ModLog.Every("TrollTaming.Zdo:279", 2d, $"TrollTaming.Zdo: returns {returnedAt279} (line 279)"); return returnedAt279; }
     }
 
     /// Player id of the troll's owner (0 = none).
     public static long Owner(Character troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Owner", 2d)) ModLog.Every("TrollTaming.Owner", 2d, $"TrollTaming.Owner(troll={troll})");
         ZDO zdo = Zdo(troll);
-        return zdo != null ? zdo.GetLong(OwnerKey) : 0L;
+        { var returnedAt287 = zdo != null ? zdo.GetLong(OwnerKey) : 0L; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Owner:287", 2d)) ModLog.Every("TrollTaming.Owner:287", 2d, $"TrollTaming.Owner: returns {returnedAt287} (line 287)"); return returnedAt287; }
     }
 
     /// Expected outcome: the troll's ZDO names the player as owner (returns that check).
@@ -285,32 +295,34 @@ internal static class TrollTaming
         {
             ModLog.Warn(
                 "TrollTaming: cannot set the owner (zdo " + (zdo != null) + ", player " + (player != null) + ")");
-            return zdo != null && player != null;
+            { var returnedAt298 = zdo != null && player != null; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.SetOwner:298", 2d)) ModLog.Every("TrollTaming.SetOwner:298", 2d, $"TrollTaming.SetOwner: returns {returnedAt298} (line 298)"); return returnedAt298; }
         }
 
         zdo.Set(OwnerKey, player.GetPlayerID());
         zdo.Set(OwnerNameKey, player.GetPlayerName());
         ModLog.Verbose("TrollTaming: " + Tag(troll) + " owner = " + player.GetPlayerName() + " (" +
                        player.GetPlayerID() + ")");
-        return zdo.GetLong(OwnerKey) == player.GetPlayerID();
+        { var returnedAt305 = zdo.GetLong(OwnerKey) == player.GetPlayerID(); if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.SetOwner:305", 2d)) ModLog.Every("TrollTaming.SetOwner:305", 2d, $"TrollTaming.SetOwner: returns {returnedAt305} (line 305)"); return returnedAt305; }
     }
 
     /// The player wears the slippers (any player: VisEquipment carries the synced utility hash).
     public static bool Wears(Player p)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears", 2d)) ModLog.Every("TrollTaming.Wears", 2d, $"TrollTaming.Wears(p={p})");
         bool ready = p != null && SlipperItem.Hash != 0 && ModSettings.On;
         if (!ready)
         {
-            return ready;
+            { var returnedAt315 = ready; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears:315", 2d)) ModLog.Every("TrollTaming.Wears:315", 2d, $"TrollTaming.Wears: returns {returnedAt315} (line 315)"); return returnedAt315; }
         }
 
         VisEquipment vis = p.GetComponent<VisEquipment>();
-        return vis != null && UtilityHash(vis) == SlipperItem.Hash;
+        { var returnedAt319 = vis != null && UtilityHash(vis) == SlipperItem.Hash; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears:319", 2d)) ModLog.Every("TrollTaming.Wears:319", 2d, $"TrollTaming.Wears: returns {returnedAt319} (line 319)"); return returnedAt319; }
     }
 
     /// Nearest slipper wearer to pos (any distance; null if none) and its distance in metres (-1 if none).
     public static Player NearestWearer(Vector3 pos, out float distance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer", 2d)) ModLog.Every("TrollTaming.NearestWearer", 2d, $"TrollTaming.NearestWearer(pos={pos})");
         Player best = null;
         distance = -1f;
         foreach (Player p in Player.GetAllPlayers())
@@ -328,15 +340,16 @@ internal static class TrollTaming
             }
         }
 
-        return best;
+        { var returnedAt343 = best; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer:343", 2d)) ModLog.Every("TrollTaming.NearestWearer:343", 2d, $"TrollTaming.NearestWearer: returns {returnedAt343} (line 343)"); return returnedAt343; }
     }
 
     /// D-076: how many of the player's own tamed trolls are loaded within range metres of the player.
     public static int OwnTrollCount(Player p, float range)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount", 2d)) ModLog.Every("TrollTaming.OwnTrollCount", 2d, $"TrollTaming.OwnTrollCount(p={p}, range={range})");
         if (p == null)
         {
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:352", 2d)) ModLog.Every("TrollTaming.OwnTrollCount:352", 2d, $"TrollTaming.OwnTrollCount: returns 0 (line 352) - inputs (p={p}, range={range})"); return 0; }
         }
 
         long id = p.GetPlayerID();
@@ -350,12 +363,13 @@ internal static class TrollTaming
             }
         }
 
-        return n;
+        { var returnedAt366 = n; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:366", 2d)) ModLog.Every("TrollTaming.OwnTrollCount:366", 2d, $"TrollTaming.OwnTrollCount: returns {returnedAt366} (line 366)"); return returnedAt366; }
     }
 
     /// D-076: own tamed trolls a wearer may have: 1, or CostumeItems.SetTrollLimit (5) while the set effect "Steve The Troll" is on.
     public static int TrollLimit(Player p)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollLimit", 2d)) ModLog.Every("TrollTaming.TrollLimit", 2d, $"TrollTaming.TrollLimit(p={p})");
         int h = CostumeItems.SetEffectHash;
         return p != null && h != 0 && p.GetSEMan() != null && p.GetSEMan().HaveStatusEffect(h)
             ? CostumeItems.SetTrollLimit
@@ -365,11 +379,12 @@ internal static class TrollTaming
     /// The player's own tamed troll among the loaded characters, nearest to the player (null if none loaded); distance in metres (-1).
     public static Character OwnTroll(Player p, out float distance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll", 2d)) ModLog.Every("TrollTaming.OwnTroll", 2d, $"TrollTaming.OwnTroll(p={p})");
         Character best = null;
         distance = -1f;
         if (p == null)
         {
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll:387", 2d)) ModLog.Every("TrollTaming.OwnTroll:387", 2d, $"TrollTaming.OwnTroll: returns null (line 387) - inputs (p={p})"); return null; }
         }
 
         long id = p.GetPlayerID();
@@ -392,6 +407,6 @@ internal static class TrollTaming
             }
         }
 
-        return best;
+        { var returnedAt410 = best; if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll:410", 2d)) ModLog.Every("TrollTaming.OwnTroll:410", 2d, $"TrollTaming.OwnTroll: returns {returnedAt410} (line 410)"); return returnedAt410; }
     }
 }

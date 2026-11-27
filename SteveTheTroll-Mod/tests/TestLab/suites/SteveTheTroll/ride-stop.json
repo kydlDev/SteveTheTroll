@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-stop",
     "description": "T-217 R5 (manual test 20261110-015153: 'input stopped' was never checked against 'the troll stands'): the ridden troll runs for 4 s, the rider lets go of everything (autorun off); after the 2 s the game needs to brake it the troll's ROOT stays where it settled for 4 more seconds - flat speed about 0, root drift under 50 cm, nothing but the saddle set its move direction; 100 m out of the bed / hub no-hit ring on open ground.",
     "timeout": 60,
@@ -120,8 +120,12 @@
         {
             "do": "wait",
             "seconds": 4
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

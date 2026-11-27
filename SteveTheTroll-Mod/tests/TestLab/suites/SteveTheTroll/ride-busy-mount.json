@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-busy-mount",
     "description": "T-217 R1 / R6 (manual test 20261110-015153: the mod's own farming / recovery brain walked a ridden troll 6.5 m): the troll is BUSY when it is mounted - a tree stands 8 m beyond it and it was ordered to fell it. Under the rider (no input for 8 s) its brains are refused by the ridden gate, nothing but the saddle sets its move direction, its root does not leave the place where it settled and the tree is not hit. After the dismount it takes up its work again and hits the tree; 100 m out of the bed / hub no-hit ring on open ground.",
     "timeout": 120,
@@ -190,8 +190,12 @@
             },
             "timeout": 60,
             "label": "after the dismount the troll works again: the tree is hit"
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

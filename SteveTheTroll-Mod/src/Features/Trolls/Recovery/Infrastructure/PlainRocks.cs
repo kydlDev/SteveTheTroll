@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 
@@ -13,10 +15,11 @@ internal static class PlainRocks
     /// Expected outcome: true when the collider belongs to a rock that gives only Stone / Flint (never attacked by the stuck rage); `what` names it for the log.
     internal static bool Is(Collider c, out string what)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is", 2d)) ModLog.Every("PlainRocks.Is", 2d, $"PlainRocks.Is(c={c})");
         what = "";
         if (c == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:22", 2d)) ModLog.Every("PlainRocks.Is:22", 2d, $"PlainRocks.Is: returns false (line 22) - inputs (c={c})"); return false; }
         }
 
         MineRock5 r5 = c.GetComponentInParent<MineRock5>();
@@ -25,7 +28,7 @@ internal static class PlainRocks
         GameObject root = r5 != null ? r5.gameObject : r != null ? r.gameObject : des != null ? des.gameObject : null;
         if (root == null)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:31", 2d)) ModLog.Every("PlainRocks.Is:31", 2d, $"PlainRocks.Is: returns false (line 31) - inputs (c={c})"); return false; }
         }
 
         var drops = new List<string>();
@@ -47,14 +50,15 @@ internal static class PlainRocks
         string prefab = Utils.GetPrefabName(root);
         bool plain = StuckRules.IsPlainRock(prefab, r5 != null || r != null, drops);
         what = prefab + (drops.Count > 0 ? " (drops " + string.Join(", ", drops.ToArray()) + ")" : " (no drops known)");
-        return plain;
+        { var returnedAt53 = plain; if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:53", 2d)) ModLog.Every("PlainRocks.Is:53", 2d, $"PlainRocks.Is: returns {returnedAt53} (line 53)"); return returnedAt53; }
     }
 
     private static void Collect(DropTable table, List<string> into)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect", 2d)) ModLog.Every("PlainRocks.Collect", 2d, $"PlainRocks.Collect(table={table}, into={into})");
         if (table == null || table.m_drops == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:61", 2d)) ModLog.Every("PlainRocks.Collect:61", 2d, $"PlainRocks.Collect: returns (line 61) - inputs (table={table}, into={into})"); return; }
         }
 
         foreach (DropTable.DropData d in table.m_drops)

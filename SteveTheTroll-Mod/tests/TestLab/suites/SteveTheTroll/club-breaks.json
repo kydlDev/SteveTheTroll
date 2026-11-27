@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "club-breaks",
     "description":  "D-120 / D-177: a hit of the Troll Club on a Yggdrasil shoot counts as tool tier 100 and damages it; the same hit with a stone axe does nothing; on a plain beech the club keeps its own tool tier",
     "timeout":  60,
@@ -110,8 +110,12 @@
                                },
                       "label":  "a plain tree: the club keeps its own tool tier",
                       "notContains":  "-\u003e 100"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "expect":  true,

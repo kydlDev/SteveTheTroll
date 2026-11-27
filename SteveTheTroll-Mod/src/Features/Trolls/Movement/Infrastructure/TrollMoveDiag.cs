@@ -1,4 +1,6 @@
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 
@@ -18,9 +20,10 @@ internal static class TrollMoveDiag
     /// One line of facts about the troll's movement towards `goal`. Expected outcome: the text (never throws).
     internal static string Describe(Character body, Vector3 goal)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Describe", 2d)) ModLog.Every("TrollMoveDiag.Describe", 2d, $"TrollMoveDiag.Describe(body={body}, goal={goal})");
         if (body == null)
         {
-            return "movement unknown (no character)";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Describe:26", 2d)) ModLog.Every("TrollMoveDiag.Describe:26", 2d, $"TrollMoveDiag.Describe: returns \"movement unknown (no character)\" (line 26) - inputs (body={body}, goal={goal})"); return "movement unknown (no character)"; }
         }
 
         string owner = "no network view";

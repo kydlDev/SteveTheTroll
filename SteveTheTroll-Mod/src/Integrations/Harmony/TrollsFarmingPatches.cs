@@ -1,5 +1,7 @@
 using HarmonyLib;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the TrollsFarming feature, declared here; each one only forwards to the feature's own method
@@ -11,6 +13,7 @@ internal static class TrollFarming_Steer
 {
     private static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
     {
-        return TrollFarming.Steer.Prefix(__instance, dt, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix", 2d)) ModLog.Every("TrollFarming_Steer.Prefix", 2d, $"TrollFarming_Steer.Prefix(__instance={__instance}, dt={dt}, __result={__result})");
+        { var returnedAt17 = TrollFarming.Steer.Prefix(__instance, dt, ref __result); if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix:17", 2d)) ModLog.Every("TrollFarming_Steer.Prefix:17", 2d, $"TrollFarming_Steer.Prefix: returns {returnedAt17} (line 17)"); return returnedAt17; }
     }
 }

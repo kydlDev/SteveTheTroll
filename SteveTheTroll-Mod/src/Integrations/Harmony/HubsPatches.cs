@@ -2,6 +2,8 @@ using HarmonyLib;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Presentation.Map;
 using UnityEngine;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the Hubs feature, declared here; each one only forwards to the feature's own method
@@ -13,6 +15,7 @@ internal static class HubPlacement_Visible
 {
     private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Visible.Postfix", 2d)) ModLog.Every("HubPlacement_Visible.Postfix", 2d, $"HubPlacement_Visible.Postfix(__instance={__instance}, piece={piece}, mode={mode}, __result={__result})");
         HubPlacement.Visible.Postfix(__instance, piece, mode, ref __result);
     }
 }
@@ -23,7 +26,8 @@ internal static class HubPlacement_Place
 {
     private static bool Prefix(Player __instance, Piece piece, Vector3 pos)
     {
-        return HubPlacement.Place.Prefix(__instance, piece, pos);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix", 2d)) ModLog.Every("HubPlacement_Place.Prefix", 2d, $"HubPlacement_Place.Prefix(__instance={__instance}, piece={piece}, pos={pos})");
+        { var returnedAt30 = HubPlacement.Place.Prefix(__instance, piece, pos); if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix:30", 2d)) ModLog.Every("HubPlacement_Place.Prefix:30", 2d, $"HubPlacement_Place.Prefix: returns {returnedAt30} (line 30)"); return returnedAt30; }
     }
 }
 
@@ -33,6 +37,7 @@ internal static class HubsPatch_KeepHubPins
 {
     private static bool Prefix(Minimap.PinData pin)
     {
-        return HubMapPins.Removing || !HubMapPins.IsHubPin(pin);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix", 2d)) ModLog.Every("HubsPatch_KeepHubPins.Prefix", 2d, $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
+        { var returnedAt41 = HubMapPins.Removing || !HubMapPins.IsHubPin(pin); if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix:41", 2d)) ModLog.Every("HubsPatch_KeepHubPins.Prefix:41", 2d, $"HubsPatch_KeepHubPins.Prefix: returns {returnedAt41} (line 41)"); return returnedAt41; }
     }
 }

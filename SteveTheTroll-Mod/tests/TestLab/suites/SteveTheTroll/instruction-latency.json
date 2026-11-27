@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "instruction-latency",
     "description":  "D-176 / D-180: the home order takes effect at once (the farmer is in its home mode within 1 s), the troll starts towards its hub within 5 s and is 10 m closer within 12 s. Latency is checked as a state; the distances are separate checks. 2026-11-05: on cleared open ground (the old far spot measured terrain and, before the spawn fixes, a swim) - the 10 m / 12 s rate is to be re-confirmed on this ground.",
     "timeout":  90,
@@ -184,8 +184,12 @@
                       "args":  {
                                    "troll":  "troll"
                                }
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

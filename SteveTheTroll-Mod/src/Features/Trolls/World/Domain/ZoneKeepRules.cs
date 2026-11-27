@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.World.Domain;
 
 /// <summary>
@@ -13,7 +14,8 @@ internal static class ZoneKeepRules
     /// </summary>
     internal static bool GameRunsZone(bool inActiveArea, bool inNearBand)
     {
-        return inActiveArea && inNearBand;
+        if (RuleLog.Due("ZoneKeepRules.GameRunsZone", 2d)) RuleLog.Every("ZoneKeepRules.GameRunsZone", 2d, $"ZoneKeepRules.GameRunsZone(inActiveArea={inActiveArea}, inNearBand={inNearBand})");
+        { var returnedAt18 = inActiveArea && inNearBand; if (RuleLog.Due("ZoneKeepRules.GameRunsZone:18", 2d)) RuleLog.Every("ZoneKeepRules.GameRunsZone:18", 2d, $"ZoneKeepRules.GameRunsZone: returns {returnedAt18} (line 18)"); return returnedAt18; }
     }
 
     /// <summary>
@@ -22,7 +24,8 @@ internal static class ZoneKeepRules
     /// </summary>
     internal static bool ShouldClaimOwnTroll(bool persistent, bool hasOwner)
     {
-        return persistent && !hasOwner;
+        if (RuleLog.Due("ZoneKeepRules.ShouldClaimOwnTroll", 2d)) RuleLog.Every("ZoneKeepRules.ShouldClaimOwnTroll", 2d, $"ZoneKeepRules.ShouldClaimOwnTroll(persistent={persistent}, hasOwner={hasOwner})");
+        { var returnedAt28 = persistent && !hasOwner; if (RuleLog.Due("ZoneKeepRules.ShouldClaimOwnTroll:28", 2d)) RuleLog.Every("ZoneKeepRules.ShouldClaimOwnTroll:28", 2d, $"ZoneKeepRules.ShouldClaimOwnTroll: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 
     /// <summary>
@@ -31,6 +34,7 @@ internal static class ZoneKeepRules
     /// </summary>
     internal static bool InClassicBand(int dx, int dz, int radius)
     {
-        return System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz)) <= radius;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ZoneKeepRules.InClassicBand(dx={dx}, dz={dz}, radius={radius})");
+        { var returnedAt38 = System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz)) <= radius; if (RuleLog.IsOn()) RuleLog.Verbose($"ZoneKeepRules.InClassicBand: returns {returnedAt38} (line 38)"); return returnedAt38; }
     }
 }

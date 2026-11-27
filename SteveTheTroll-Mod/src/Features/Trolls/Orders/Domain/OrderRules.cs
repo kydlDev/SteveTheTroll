@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Orders.Domain;
 
 /// <summary>D-170: what the attack key means (T-008d / D-065 / D-124).</summary>
@@ -38,6 +39,7 @@ internal struct OrderInput
 
     public override string ToString()
     {
+        if (RuleLog.Due("OrderInput.ToString", 2d)) RuleLog.Every("OrderInput.ToString", 2d, $"OrderInput.ToString: entered (tick {System.Environment.TickCount})");
         return "key " + KeyPressed + ", alive " + PlayerAlive + ", ui blocked " + UiBlocked + ", troll " + HasTroll +
                ", steer " + CanSteer + ", creature " + HasCreature + ", source " + HasSource + ", wall " + SourceIsWall;
     }
@@ -49,16 +51,17 @@ internal static class OrderRules
     /// Expected outcome: Attack for a creature (it beats a source behind it), BreakWall / BreakSource for a source, else FarmFocus.
     internal static OrderKind Decide(OrderInput i)
     {
+        if (RuleLog.Due("OrderRules.Decide", 2d)) RuleLog.Every("OrderRules.Decide", 2d, $"OrderRules.Decide(i={i})");
         if (i.HasCreature)
         {
-            return OrderKind.Attack;
+            { var returnedAt57 = OrderKind.Attack; if (RuleLog.Due("OrderRules.Decide:57", 2d)) RuleLog.Every("OrderRules.Decide:57", 2d, $"OrderRules.Decide: returns {returnedAt57} (line 57)"); return returnedAt57; }
         }
 
         if (i.HasSource)
         {
-            return i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource;
+            { var returnedAt62 = i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource; if (RuleLog.Due("OrderRules.Decide:62", 2d)) RuleLog.Every("OrderRules.Decide:62", 2d, $"OrderRules.Decide: returns {returnedAt62} (line 62)"); return returnedAt62; }
         }
 
-        return OrderKind.FarmFocus;
+        { var returnedAt65 = OrderKind.FarmFocus; if (RuleLog.Due("OrderRules.Decide:65", 2d)) RuleLog.Every("OrderRules.Decide:65", 2d, $"OrderRules.Decide: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 }

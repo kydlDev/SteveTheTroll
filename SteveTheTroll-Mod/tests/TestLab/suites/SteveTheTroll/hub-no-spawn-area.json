@@ -13,8 +13,12 @@
                   },
                   { "do":  "hook", "name":  "stt.baseAreaAt", "args":  { "dx":  0, "dz":  70 }, "expect":  true, "label":  "45 m beyond the hub: inside the 50 m area" },
                   { "do":  "hook", "name":  "stt.baseAreaAt", "args":  { "dx":  0, "dz":  85 }, "expect":  true, "label":  "60 m beyond the hub middle (44.5 m beyond its edge): inside" },
-                  { "do":  "hook", "name":  "stt.baseAreaAt", "args":  { "dx":  0, "dz":  95 }, "expect":  false, "label":  "70 m beyond the hub middle (more than the 65.5 m sphere): outside" }
-              ],
+                  { "do":  "hook", "name":  "stt.baseAreaAt", "args":  { "dx":  0, "dz":  95 }, "expect":  false, "label":  "70 m beyond the hub middle (more than the 65.5 m sphere): outside" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     { "check":  "noErrors", "source":  "SteveTheTroll" }
                 ]

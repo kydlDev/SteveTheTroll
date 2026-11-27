@@ -1,5 +1,7 @@
 using HarmonyLib;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the TrollsTaming feature, declared here; each one only forwards to the feature's own method
@@ -11,6 +13,7 @@ internal static class TamedTrollSpeed_SwimUpdate
 {
     private static void Prefix(Character __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed_SwimUpdate.Prefix", 2d)) ModLog.Every("TamedTrollSpeed_SwimUpdate.Prefix", 2d, $"TamedTrollSpeed_SwimUpdate.Prefix(__instance={__instance})");
         TamedTrollSpeed.SwimUpdate.Prefix(__instance);
     }
 }
@@ -21,6 +24,7 @@ internal static class TamedTrollSpeed_Free
 {
     private static void Postfix(CharacterAnimEvent __instance)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed_Free.Postfix", 2d)) ModLog.Every("TamedTrollSpeed_Free.Postfix", 2d, $"TamedTrollSpeed_Free.Postfix(__instance={__instance})");
         TamedTrollSpeed.Free.Postfix(__instance);
     }
 }
@@ -31,6 +35,7 @@ internal static class TamedTrollSpeed_AttackClip
 {
     private static void Postfix(CharacterAnimEvent __instance, float speedScale)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed_AttackClip.Postfix", 2d)) ModLog.Every("TamedTrollSpeed_AttackClip.Postfix", 2d, $"TamedTrollSpeed_AttackClip.Postfix(__instance={__instance}, speedScale={speedScale})");
         TamedTrollSpeed.AttackClip.Postfix(__instance, speedScale);
     }
 }
@@ -41,6 +46,7 @@ internal static class TamedTrollStats_MaxHealthBase
 {
     private static void Postfix(Character __instance, ref float __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_MaxHealthBase.Postfix", 2d)) ModLog.Every("TamedTrollStats_MaxHealthBase.Postfix", 2d, $"TamedTrollStats_MaxHealthBase.Postfix(__instance={__instance}, __result={__result})");
         TamedTrollStats.MaxHealthBase.Postfix(__instance, ref __result);
     }
 }
@@ -51,7 +57,8 @@ internal static class TamedTrollStats_NoLava
 {
     private static bool Prefix(Character __instance)
     {
-        return TamedTrollStats.NoLava.Prefix(__instance);
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_NoLava.Prefix", 2d)) ModLog.Every("TamedTrollStats_NoLava.Prefix", 2d, $"TamedTrollStats_NoLava.Prefix(__instance={__instance})");
+        { var returnedAt61 = TamedTrollStats.NoLava.Prefix(__instance); if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_NoLava.Prefix:61", 2d)) ModLog.Every("TamedTrollStats_NoLava.Prefix:61", 2d, $"TamedTrollStats_NoLava.Prefix: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 }
 
@@ -61,6 +68,7 @@ internal static class TamedTrollStats_HitLog
 {
     private static void Postfix(Character __instance, HitData hit)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_HitLog.Postfix", 2d)) ModLog.Every("TamedTrollStats_HitLog.Postfix", 2d, $"TamedTrollStats_HitLog.Postfix(__instance={__instance}, hit={hit})");
         TamedTrollStats.HitLog.Postfix(__instance, hit);
     }
 }
@@ -71,6 +79,7 @@ internal static class TamedTrollStats_DamageFactor
 {
     private static void Postfix(Attack __instance, ref float __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_DamageFactor.Postfix", 2d)) ModLog.Every("TamedTrollStats_DamageFactor.Postfix", 2d, $"TamedTrollStats_DamageFactor.Postfix(__instance={__instance}, __result={__result})");
         TamedTrollStats.DamageFactor.Postfix(__instance, ref __result);
     }
 }
@@ -81,6 +90,7 @@ internal static class TamedTrollStats_Resistances
 {
     private static void Postfix(Character __instance, ref HitData.DamageModifiers __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_Resistances.Postfix", 2d)) ModLog.Every("TamedTrollStats_Resistances.Postfix", 2d, $"TamedTrollStats_Resistances.Postfix(__instance={__instance}, __result={__result})");
         TamedTrollStats.Resistances.Postfix(__instance, ref __result);
     }
 }
@@ -91,7 +101,8 @@ internal static class TamedTrollStats_NoStagger
 {
     private static bool Prefix(Character __instance, float damage, ref bool __result)
     {
-        return TamedTrollStats.NoStagger.Prefix(__instance, damage, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_NoStagger.Prefix", 2d)) ModLog.Every("TamedTrollStats_NoStagger.Prefix", 2d, $"TamedTrollStats_NoStagger.Prefix(__instance={__instance}, damage={damage}, __result={__result})");
+        { var returnedAt105 = TamedTrollStats.NoStagger.Prefix(__instance, damage, ref __result); if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_NoStagger.Prefix:105", 2d)) ModLog.Every("TamedTrollStats_NoStagger.Prefix:105", 2d, $"TamedTrollStats_NoStagger.Prefix: returns {returnedAt105} (line 105)"); return returnedAt105; }
     }
 }
 
@@ -101,6 +112,7 @@ internal static class TrollHoverHook
 {
     private static void Postfix(Tameable __instance, ref string __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHoverHook.Postfix", 2d)) ModLog.Every("TrollHoverHook.Postfix", 2d, $"TrollHoverHook.Postfix(__instance={__instance}, __result={__result})");
         TrollHover.Postfix(__instance, ref __result);
     }
 }
@@ -111,7 +123,8 @@ internal static class TrollTamingPatch_TamingUpdate
 {
     private static bool Prefix(Tameable __instance)
     {
-        return TrollTamingPatch.TamingUpdate.Prefix(__instance);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch_TamingUpdate.Prefix", 2d)) ModLog.Every("TrollTamingPatch_TamingUpdate.Prefix", 2d, $"TrollTamingPatch_TamingUpdate.Prefix(__instance={__instance})");
+        { var returnedAt127 = TrollTamingPatch.TamingUpdate.Prefix(__instance); if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch_TamingUpdate.Prefix:127", 2d)) ModLog.Every("TrollTamingPatch_TamingUpdate.Prefix:127", 2d, $"TrollTamingPatch_TamingUpdate.Prefix: returns {returnedAt127} (line 127)"); return returnedAt127; }
     }
 }
 
@@ -121,6 +134,7 @@ internal static class TrollTamingPatch_StatusString
 {
     private static void Postfix(Tameable __instance, ref string __result)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch_StatusString.Postfix", 2d)) ModLog.Every("TrollTamingPatch_StatusString.Postfix", 2d, $"TrollTamingPatch_StatusString.Postfix(__instance={__instance}, __result={__result})");
         TrollTamingPatch.StatusString.Postfix(__instance, ref __result);
     }
 }

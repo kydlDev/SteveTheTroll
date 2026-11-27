@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>D-170: how the troll gets to its target this frame.</summary>
@@ -32,18 +33,19 @@ internal static class ApproachRules
     /// Expected outcome: Stepping while a step runs; Walk while out of reach (unless right at it and stuck longer than CloseWaitSeconds); else AtTarget.
     internal static ApproachAction Decide(bool stepping, float distance, float reach, float stuckSeconds)
     {
+        if (RuleLog.Due("ApproachRules.Decide", 2d)) RuleLog.Every("ApproachRules.Decide", 2d, $"ApproachRules.Decide(stepping={stepping}, distance={distance}, reach={reach}, stuckSeconds={stuckSeconds})");
         if (stepping)
         {
-            return ApproachAction.Stepping;
+            { var returnedAt39 = ApproachAction.Stepping; if (RuleLog.Due("ApproachRules.Decide:39", 2d)) RuleLog.Every("ApproachRules.Decide:39", 2d, $"ApproachRules.Decide: returns {returnedAt39} (line 39)"); return returnedAt39; }
         }
 
         if (distance <= reach)
         {
-            return ApproachAction.AtTarget;
+            { var returnedAt44 = ApproachAction.AtTarget; if (RuleLog.Due("ApproachRules.Decide:44", 2d)) RuleLog.Every("ApproachRules.Decide:44", 2d, $"ApproachRules.Decide: returns {returnedAt44} (line 44)"); return returnedAt44; }
         }
 
         bool atIt = distance <= reach + AtItSlack;
-        return !atIt || stuckSeconds <= CloseWaitSeconds ? ApproachAction.Walk : ApproachAction.AtTarget;
+        { var returnedAt48 = !atIt || stuckSeconds <= CloseWaitSeconds ? ApproachAction.Walk : ApproachAction.AtTarget; if (RuleLog.Due("ApproachRules.Decide:48", 2d)) RuleLog.Every("ApproachRules.Decide:48", 2d, $"ApproachRules.Decide: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 }
 
@@ -59,6 +61,7 @@ internal sealed class ApproachMeter
     /// One frame out of reach. Expected outcome: StuckSeconds 0 after a gain of more than CloserBy, else grown by dt.
     internal float Update(float distance, float dt)
     {
+        if (RuleLog.Due("ApproachMeter.Update", 2d)) RuleLog.Every("ApproachMeter.Update", 2d, $"ApproachMeter.Update(distance={distance}, dt={dt})");
         if (distance < LastDistance - ApproachRules.CloserBy)
         {
             LastDistance = distance;
@@ -69,14 +72,15 @@ internal sealed class ApproachMeter
             StuckSeconds += dt;
         }
 
-        return StuckSeconds;
+        { var returnedAt75 = StuckSeconds; if (RuleLog.Due("ApproachMeter.Update:75", 2d)) RuleLog.Every("ApproachMeter.Update:75", 2d, $"ApproachMeter.Update: returns {returnedAt75} (line 75)"); return returnedAt75; }
     }
 
     /// At the target / a new target. Expected outcome: StuckSeconds 0, no best distance.
     internal float Reset()
     {
+        if (RuleLog.Due("ApproachMeter.Reset", 2d)) RuleLog.Every("ApproachMeter.Reset", 2d, $"ApproachMeter.Reset: entered (tick {System.Environment.TickCount})");
         StuckSeconds = 0f;
         LastDistance = float.MaxValue;
-        return StuckSeconds;
+        { var returnedAt84 = StuckSeconds; if (RuleLog.Due("ApproachMeter.Reset:84", 2d)) RuleLog.Every("ApproachMeter.Reset:84", 2d, $"ApproachMeter.Reset: returns {returnedAt84} (line 84)"); return returnedAt84; }
     }
 }

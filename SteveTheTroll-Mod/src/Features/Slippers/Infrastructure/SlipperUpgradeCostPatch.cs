@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Slippers.Domain;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Slippers.Infrastructure;
 
@@ -28,6 +29,7 @@ internal static class SlipperUpgradeCostPatch
     /// Adds an item (its prefab name and how many requirements its recipe has) to the constant-upgrade-cost list.
     internal static void Track(string prefabName, int requirements)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Track", 2d)) ModLog.Every("SlipperUpgradeCostPatch.Track", 2d, $"SlipperUpgradeCostPatch.Track(prefabName={prefabName}, requirements={requirements})");
         if (!Items.ContainsKey(prefabName))
         {
             Items.Add(prefabName, requirements);
@@ -42,7 +44,7 @@ internal static class SlipperUpgradeCostPatch
         int count = db != null && db.m_recipes != null ? db.m_recipes.Count : -1;
         if (db == _db && count == _recipeCount)
         {
-            return Ours.Count;
+            { var returnedAt47 = Ours.Count; if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:47", 2d)) ModLog.Every("SlipperUpgradeCostPatch.Refresh:47", 2d, $"SlipperUpgradeCostPatch.Refresh: returns {returnedAt47} (line 47)"); return returnedAt47; }
         }
 
         _db = db;
@@ -50,7 +52,7 @@ internal static class SlipperUpgradeCostPatch
         Ours.Clear();
         if (db == null || db.m_recipes == null)
         {
-            ModLog.Verbose("SlipperUpgradeCostPatch: no ObjectDB recipes yet");
+            ModLog.Verbose($"SlipperUpgradeCostPatch: no ObjectDB recipes yet (tick {System.Environment.TickCount})");
             return Ours.Count;
         }
 
@@ -91,7 +93,7 @@ internal static class SlipperUpgradeCostPatch
             ModLog.Check("SlipperUpgradeCostPatch: constant-cost requirements", Ours.Count, expected, 0, "");
         }
 
-        return Ours.Count;
+        { var returnedAt96 = Ours.Count; if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:96", 2d)) ModLog.Every("SlipperUpgradeCostPatch.Refresh:96", 2d, $"SlipperUpgradeCostPatch.Refresh: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     // Harmony hook: src/Integrations/Harmony/SlippersPatches.cs, SlipperUpgradeCostPatch_GetAmount (MIGRATION_DECISIONS A5)
@@ -101,12 +103,12 @@ internal static class SlipperUpgradeCostPatch
         {
             if (qualityLevel <= 1 || __instance == null)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:106", 2d)) ModLog.Every("GetAmount.Postfix:106", 2d, $"GetAmount.Postfix: returns (line 106) - inputs (__instance={__instance}, qualityLevel={qualityLevel}, __result={__result})"); return; }
             }
 
             if (Refresh() == 0 || !Ours.Contains(__instance))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:111", 2d)) ModLog.Every("GetAmount.Postfix:111", 2d, $"GetAmount.Postfix: returns (line 111) - inputs (__instance={__instance}, qualityLevel={qualityLevel}, __result={__result})"); return; }
             }
 
             int vanilla = __result;

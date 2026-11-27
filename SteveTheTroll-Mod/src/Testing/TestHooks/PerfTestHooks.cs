@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
@@ -104,5 +105,79 @@ internal static class PerfTestHooks
         }
 
         return _meter == null;
+    }
+
+    // ---- 2026-11-27 (user: p95 / p99 tick time and allocations per tick asserted by a lab suite): the per-tick statistics Plugin.Run records while this is on ----
+
+    /// Starts recording every Plugin.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book. Expected outcome: 0 names recorded.
+    [TestHook("stt.tickStatsStart")]
+    private static int TickStatsStart()
+    {
+        TickStatsBook.Reset();
+        TickStatsBook.Enabled = true;
+        ModLog.Info($"PerfTestHooks: tick statistics started - every Plugin.Run tick is recorded now (ring of {TickStats.Capacity} per tick name)");
+        return TickStatsBook.Names().Count;
+    }
+
+    /// Stops recording (the numbers stay readable). Expected outcome: true.
+    [TestHook("stt.tickStatsStop")]
+    private static bool TickStatsStop()
+    {
+        TickStatsBook.Enabled = false;
+        return !TickStatsBook.Enabled;
+    }
+
+    /// Writes one line per recorded tick name (count, mean, p50 / p95 / p99, worst, allocation per tick) to the log. `what` names the scene. Expected outcome: the number of names.
+    [TestHook("stt.tickStatsLog")]
+    private static int TickStatsLog(string what = "")
+    {
+        var names = TickStatsBook.Names();
+        ModLog.Info($"PerfTestHooks: tick statistics - {(what.Length > 0 ? what : "measurement")} ({names.Count} tick name(s), {Mathf.RoundToInt(1f / Mathf.Max(0.0001f, Time.smoothDeltaTime))} fps now)");
+        foreach (string n in names)
+        {
+            ModLog.Info($"PerfTestHooks: tick {n}: {TickStatsBook.Get(n)}");
+        }
+
+        return names.Count;
+    }
+
+    /// Ticks recorded for `tick` (0 when it never ran). Expected outcome: above 0 for a tick the mod runs.
+    [TestHook("stt.tickCount")]
+    private static int TickCount(string tick)
+    {
+        TickStats s = TickStatsBook.Get(tick);
+        return s == null ? 0 : s.Count;
+    }
+
+    /// The 95th percentile tick time of `tick` in MICROSECONDS (-1 when it never ran).
+    [TestHook("stt.tickP95Us")]
+    private static int TickP95Us(string tick)
+    {
+        TickStats s = TickStatsBook.Get(tick);
+        return s == null ? -1 : (int)(s.Percentile(95d) * 1000d);
+    }
+
+    /// The 99th percentile tick time of `tick` in MICROSECONDS (-1 when it never ran).
+    [TestHook("stt.tickP99Us")]
+    private static int TickP99Us(string tick)
+    {
+        TickStats s = TickStatsBook.Get(tick);
+        return s == null ? -1 : (int)(s.Percentile(99d) * 1000d);
+    }
+
+    /// The slowest recorded tick of `tick` in MICROSECONDS (-1 when it never ran).
+    [TestHook("stt.tickMaxUs")]
+    private static int TickMaxUs(string tick)
+    {
+        TickStats s = TickStatsBook.Get(tick);
+        return s == null ? -1 : (int)(s.Max * 1000d);
+    }
+
+    /// The mean bytes `tick` allocated per tick (-1 when it never ran). A tick during which the GC ran can show less, never more.
+    [TestHook("stt.tickAllocMeanBytes")]
+    private static int TickAllocMeanBytes(string tick)
+    {
+        TickStats s = TickStatsBook.Get(tick);
+        return s == null ? -1 : (int)s.MeanBytes;
     }
 }

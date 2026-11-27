@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "hold-look",
     "description":  "D-171 P7: a troll walking off stands still while the player within 4 m looks at it (D-063 / D-077, HomeRules.Holds)",
     "timeout":  40,
@@ -54,8 +54,12 @@
                   {
                       "do":  "wait",
                       "seconds":  2
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

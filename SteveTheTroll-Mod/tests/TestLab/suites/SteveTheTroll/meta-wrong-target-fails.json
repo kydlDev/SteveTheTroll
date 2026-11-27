@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "meta-wrong-target-fails",
     "description":  "D-180 negative test (DrakesTestLab expectFailure): with no creature at all, a check that the troll\u0027s forced target is a Greydwarf MUST fail - proves the forced-target check cannot pass by accident. Passes only when the check fails.",
     "expectFailure":  true,
@@ -34,8 +34,12 @@
                                },
                       "expect":  "Greydwarf",
                       "label":  "no creature exists: this must fail"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

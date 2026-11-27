@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "hub-speed",
     "description":  "D-135 / D-177: with the set bonus, a tamed troll with no hub within 1250 m works at half its tamed speed (x1.25 -\u003e x0.625) and the player is told; inside a hub\u0027s 500 m circle it is x1.5. Checked on the factor HubSpeed gives AND on the run speed TamedTrollSpeed applied to the troll.",
     "timeout":  90,
@@ -127,8 +127,12 @@
                       "do":  "hook",
                       "name":  "stt.takeOffCostume",
                       "expect":  3
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "label":  "the player is told about the half speed",

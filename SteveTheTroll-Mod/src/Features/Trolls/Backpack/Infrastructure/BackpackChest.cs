@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -18,13 +19,15 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
     public string GetHoverName()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName", 2d)) ModLog.Every("BackpackChest.GetHoverName", 2d, $"BackpackChest.GetHoverName: entered (tick {System.Environment.TickCount})");
         Tameable t = Troll != null ? Troll.GetComponent<Tameable>() : null;
         string n = t != null ? t.GetHoverName() : "Troll";
-        return Loc.T("stevethetroll_backpack_hover", n, (Index + 1).ToString());
+        { var returnedAt25 = Loc.T("stevethetroll_backpack_hover", n, (Index + 1).ToString()); if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName:25", 2d)) ModLog.Every("BackpackChest.GetHoverName:25", 2d, $"BackpackChest.GetHoverName: returns {returnedAt25} (line 25)"); return returnedAt25; }
     }
 
     public string GetHoverText()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BackpackChest.GetHoverText: entered (tick {System.Environment.TickCount})");
         return GetHoverName() +
                Localization.instance.Localize("\n[<color=yellow><b>$KEY_Use</b></color>] $piece_container_open");
     }
@@ -32,22 +35,25 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
     /// The backpack sits high on the troll: the player may hover it from a bit further away than usual.
     public float GetHoverOffset()
     {
-        return 3f;
+        if (RuleLog.IsOn()) ModLog.Verbose($"BackpackChest.GetHoverOffset: entered (tick {System.Environment.TickCount})");
+        { if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverOffset:39", 2d)) ModLog.Every("BackpackChest.GetHoverOffset:39", 2d, $"BackpackChest.GetHoverOffset: returns 3f (line 39) (tick {System.Environment.TickCount})"); return 3f; }
     }
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact", 2d)) ModLog.Every("BackpackChest.Interact", 2d, $"BackpackChest.Interact(user={user}, hold={hold}, alt={alt})");
         if (hold)
         {
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:47", 2d)) ModLog.Every("BackpackChest.Interact:47", 2d, $"BackpackChest.Interact: returns false (line 47) - inputs (user={user}, hold={hold}, alt={alt})"); return false; }
         }
 
-        return BackpackStore.Open(Troll, Index, user);
+        { var returnedAt50 = BackpackStore.Open(Troll, Index, user); if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:50", 2d)) ModLog.Every("BackpackChest.Interact:50", 2d, $"BackpackChest.Interact: returns {returnedAt50} (line 50)"); return returnedAt50; }
     }
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        return false;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.UseItem", 2d)) ModLog.Every("BackpackChest.UseItem", 2d, $"BackpackChest.UseItem(user={user}, item={item})");
+        { if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.UseItem:56", 2d)) ModLog.Every("BackpackChest.UseItem:56", 2d, $"BackpackChest.UseItem: returns false (line 56) - inputs (user={user}, item={item})"); return false; }
     }
 
     /// Adds the collider + chest component to a chest's visual copy. Expected outcome: the BackpackChest.
@@ -113,6 +119,6 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         ModLog.Verbose("BackpackChest: " + TrollTaming.Tag(troll) + " chest " + (index + 1) + " collider " +
                        b.size.ToString("F2") + " m (local), layer " + layer + ", ignores " + ignored +
                        " troll collider(s)");
-        return c;
+        { var returnedAt122 = c; if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Make:122", 2d)) ModLog.Every("BackpackChest.Make:122", 2d, $"BackpackChest.Make: returns {returnedAt122} (line 122)"); return returnedAt122; }
     }
 }

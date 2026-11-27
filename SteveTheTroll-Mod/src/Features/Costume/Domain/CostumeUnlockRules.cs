@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Costume.Domain;
 
 /// <summary>
@@ -17,15 +18,17 @@ internal static class CostumeUnlockRules
     /// game's own rule said yes, or one of its materials is known - D-076).
     internal static bool Discoverable(bool gameSays, bool anyMaterialKnown, bool slippersWornOnce)
     {
+        if (RuleLog.Due("CostumeUnlockRules.Discoverable", 2d)) RuleLog.Every("CostumeUnlockRules.Discoverable", 2d, $"CostumeUnlockRules.Discoverable(gameSays={gameSays}, anyMaterialKnown={anyMaterialKnown}, slippersWornOnce={slippersWornOnce})");
         bool materials = gameSays || anyMaterialKnown;
         bool shown = slippersWornOnce && materials;
-        return shown;
+        { var returnedAt24 = shown; if (RuleLog.Due("CostumeUnlockRules.Discoverable:24", 2d)) RuleLog.Every("CostumeUnlockRules.Discoverable:24", 2d, $"CostumeUnlockRules.Discoverable: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 
     /// Should this equip mark the character? Expected outcome: true for the local player putting on the slippers (the equip succeeded) the first time.
     internal static bool ShouldMark(bool localPlayer, bool isSlippers, bool equipped, bool alreadyMarked)
     {
+        if (RuleLog.Due("CostumeUnlockRules.ShouldMark", 2d)) RuleLog.Every("CostumeUnlockRules.ShouldMark", 2d, $"CostumeUnlockRules.ShouldMark(localPlayer={localPlayer}, isSlippers={isSlippers}, equipped={equipped}, alreadyMarked={alreadyMarked})");
         bool mark = localPlayer && isSlippers && equipped && !alreadyMarked;
-        return mark;
+        { var returnedAt32 = mark; if (RuleLog.Due("CostumeUnlockRules.ShouldMark:32", 2d)) RuleLog.Every("CostumeUnlockRules.ShouldMark:32", 2d, $"CostumeUnlockRules.ShouldMark: returns {returnedAt32} (line 32)"); return returnedAt32; }
     }
 }

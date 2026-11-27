@@ -1,4 +1,3 @@
-using Jotunn.Entities;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using UnityEngine;

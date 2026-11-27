@@ -4,6 +4,7 @@ using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: Harmony patches live in Integrations/Harmony (moved here from Features/Costume/Infrastructure/CostumeItems.cs).
@@ -38,7 +39,7 @@ internal static class CostumeBodyPatch
         SkinnedMeshRenderer body = __instance.m_bodyModel;
         if (body == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:42", 2d)) ModLog.Every("CostumeBodyPatch.Postfix:42", 2d, $"CostumeBodyPatch.Postfix: returns (line 42) - inputs (__instance={__instance})"); return; }
         }
 
         bool full = ModSettings.On && Helmet(__instance) == H && Chest(__instance) == C && Legs(__instance) == L;

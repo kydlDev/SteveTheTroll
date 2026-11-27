@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "far-search",
     "description":  "Long-range farm search (FarmLongRange, 500 m): the search runs without an error, never returns a source beyond the long range, and finds a tree known only as a ZDO 300 m away (user request 2026-10-31)",
     "timeout":  90,
@@ -55,8 +55,12 @@
                                 },
                       "timeout":  1,
                       "label":  "the synthetic 300 m tree itself is found (every other source skipped)"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

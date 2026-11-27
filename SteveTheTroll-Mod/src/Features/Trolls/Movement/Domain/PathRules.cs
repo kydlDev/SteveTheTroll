@@ -1,4 +1,5 @@
 using System;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Domain;
 
@@ -21,26 +22,27 @@ internal static class PathRules
     /// prefab name says small. Big trees and rocks are not pushed through (a detour is cheaper). Expected outcome: true only for small natural things.
     internal static bool PushThrough(string prefab, bool destructible, bool isPiece, bool isCreature, bool isRock, bool isTreeLog)
     {
+        if (RuleLog.Due("PathRules.PushThrough", 2d)) RuleLog.Every("PathRules.PushThrough", 2d, $"PathRules.PushThrough(prefab={prefab}, destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, isRock={isRock}, isTreeLog={isTreeLog})");
         if (!destructible || isPiece || isCreature || isRock || string.IsNullOrEmpty(prefab))
         {
-            return false;
+            { if (RuleLog.Due("PathRules.PushThrough:28", 2d)) RuleLog.Every("PathRules.PushThrough:28", 2d, $"PathRules.PushThrough: returns false (line 28) - inputs (prefab={prefab}, destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, isRock={isRock}, isTreeLog={isTreeLog})"); return false; }
         }
 
         if (isTreeLog)
         {
-            return true;
+            { if (RuleLog.Due("PathRules.PushThrough:33", 2d)) RuleLog.Every("PathRules.PushThrough:33", 2d, $"PathRules.PushThrough: returns true (line 33) - inputs (prefab={prefab}, destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, isRock={isRock}, isTreeLog={isTreeLog})"); return true; }
         }
 
-        string n = prefab.ToLowerInvariant();
+        // 2026-11-27 (advanced benchmark: 9 B allocated per call): ToLowerInvariant made a new string on every call; the case-insensitive search needs none
         foreach (string w in SmallWords)
         {
-            if (n.Contains(w))
+            if (prefab.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return true;
+                { if (RuleLog.Due("PathRules.PushThrough:41", 2d)) RuleLog.Every("PathRules.PushThrough:41", 2d, $"PathRules.PushThrough: returns true (line 41) - inputs (prefab={prefab}, destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, isRock={isRock}, isTreeLog={isTreeLog})"); return true; }
             }
         }
 
-        return false;
+        { if (RuleLog.Due("PathRules.PushThrough:45", 2d)) RuleLog.Every("PathRules.PushThrough:45", 2d, $"PathRules.PushThrough: returns false (line 45) - inputs (prefab={prefab}, destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, isRock={isRock}, isTreeLog={isTreeLog})"); return false; }
     }
 
     /// 2: the score of one feeler heading - how far the troll can walk that way (capped at FeelerLength) times how much of it leads to the goal (cosine of the
@@ -48,19 +50,21 @@ internal static class PathRules
     /// MinUsefulRun scores nothing. Expected outcome: higher = better; float.MinValue = useless.
     internal static float FeelerScore(float freeMetres, float angleDegrees, bool passesBadSpot)
     {
+        if (RuleLog.Due("PathRules.FeelerScore", 2d)) RuleLog.Every("PathRules.FeelerScore", 2d, $"PathRules.FeelerScore(freeMetres={freeMetres}, angleDegrees={angleDegrees}, passesBadSpot={passesBadSpot})");
         float free = Math.Min(Math.Max(freeMetres, 0f), FeelerLength);
         if (free < MinUsefulRun)
         {
-            return float.MinValue;
+            { var returnedAt57 = float.MinValue; if (RuleLog.Due("PathRules.FeelerScore:57", 2d)) RuleLog.Every("PathRules.FeelerScore:57", 2d, $"PathRules.FeelerScore: returns {returnedAt57} (line 57)"); return returnedAt57; }
         }
 
         double progress = Math.Cos(angleDegrees * Math.PI / 180.0);
-        return (float)(free * Math.Max(progress, 0.15)) - (passesBadSpot ? BadSpotPenalty : 0f);
+        { var returnedAt61 = (float)(free * Math.Max(progress, 0.15)) - (passesBadSpot ? BadSpotPenalty : 0f); if (RuleLog.Due("PathRules.FeelerScore:61", 2d)) RuleLog.Every("PathRules.FeelerScore:61", 2d, $"PathRules.FeelerScore: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     /// 4: a remembered bad spot still counts. Expected outcome: true for BadSpotSeconds after it was recorded.
     internal static bool StillBad(float recordedAt, float now)
     {
-        return now - recordedAt < BadSpotSeconds;
+        if (RuleLog.Due("PathRules.StillBad", 2d)) RuleLog.Every("PathRules.StillBad", 2d, $"PathRules.StillBad(recordedAt={recordedAt}, now={now})");
+        { var returnedAt68 = now - recordedAt < BadSpotSeconds; if (RuleLog.Due("PathRules.StillBad:68", 2d)) RuleLog.Every("PathRules.StillBad:68", 2d, $"PathRules.StillBad: returns {returnedAt68} (line 68)"); return returnedAt68; }
     }
 }

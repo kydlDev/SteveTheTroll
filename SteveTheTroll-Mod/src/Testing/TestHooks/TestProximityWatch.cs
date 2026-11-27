@@ -24,8 +24,12 @@ internal sealed class TestProximityWatch : MonoBehaviour
     /// Closest troll distance since the last stt.reset (float.MaxValue = none came near).
     internal static float Closest { get; private set; } = float.MaxValue;
 
+    /// A test that put a troll next to the player on purpose (stt.spawnTrollNear: hold-look, defend-rage, nohit-zone) expects contacts: they are counted but logged as info, not warnings. Cleared by stt.reset.
+    internal static bool Expected { get; set; }
+
     internal static void ResetCounts()
     {
+        Expected = false;
         Contacts = 0;
         Closest = float.MaxValue;
         LastLog.Clear();
@@ -66,8 +70,16 @@ internal sealed class TestProximityWatch : MonoBehaviour
 
             LastLog[id] = Time.time;
             Contacts++;
-            ModLog.Warn("TestProximityWatch: " + TrollTaming.Tag(c) + " is " + m.ToString("F1") + " m from the player (contact " + Contacts + " since stt.reset) at " +
-                        c.transform.position.ToString("F0"));
+            string contact = "TestProximityWatch: " + TrollTaming.Tag(c) + " is " + m.ToString("F1") + " m from the player (contact " + Contacts + " since stt.reset) at " +
+                             c.transform.position.ToString("F0");
+            if (Expected)
+            {
+                ModLog.Info(contact + " (expected: the test put it there)");
+            }
+            else
+            {
+                ModLog.Warn(contact);
+            }
         }
     }
 }

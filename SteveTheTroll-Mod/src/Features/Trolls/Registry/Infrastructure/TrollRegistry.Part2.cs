@@ -12,6 +12,7 @@ using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
@@ -20,38 +21,40 @@ internal static partial class TrollRegistry
 {
     private static string StatusOf(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf", 2d)) ModLog.Every("TrollRegistry.StatusOf", 2d, $"TrollRegistry.StatusOf(c={c})");
         if (c.IsDead())
         {
-            return "stevethetroll_status_dead";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:27", 2d)) ModLog.Every("TrollRegistry.StatusOf:27", 2d, $"TrollRegistry.StatusOf: returns \"stevethetroll_status_dead\" (line 27) - inputs (c={c})"); return "stevethetroll_status_dead"; }
         }
 
         MonsterAI ai = c.GetComponent<MonsterAI>();
         if (ai == null)
         {
-            return "stevethetroll_status_unknown";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:33", 2d)) ModLog.Every("TrollRegistry.StatusOf:33", 2d, $"TrollRegistry.StatusOf: returns \"stevethetroll_status_unknown\" (line 33) - inputs (c={c})"); return "stevethetroll_status_unknown"; }
         }
 
         if (ai.GetTargetCreature() != null)
         {
-            return "stevethetroll_status_fighting";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:38", 2d)) ModLog.Every("TrollRegistry.StatusOf:38", 2d, $"TrollRegistry.StatusOf: returns \"stevethetroll_status_fighting\" (line 38) - inputs (c={c})"); return "stevethetroll_status_fighting"; }
         }
 
         if (c.GetComponent<TrollArrival>() != null)
         {
-            return "stevethetroll_status_coming";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:43", 2d)) ModLog.Every("TrollRegistry.StatusOf:43", 2d, $"TrollRegistry.StatusOf: returns \"stevethetroll_status_coming\" (line 43) - inputs (c={c})"); return "stevethetroll_status_coming"; }
         }
 
         if (c.GetComponent<TrollFarmer>() != null)
         {
-            return "stevethetroll_status_farming";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:48", 2d)) ModLog.Every("TrollRegistry.StatusOf:48", 2d, $"TrollRegistry.StatusOf: returns \"stevethetroll_status_farming\" (line 48) - inputs (c={c})"); return "stevethetroll_status_farming"; }
         }
 
-        return ai.GetFollowTarget() != null ? "stevethetroll_status_following" : "stevethetroll_status_staying";
+        { var returnedAt51 = ai.GetFollowTarget() != null ? "stevethetroll_status_following" : "stevethetroll_status_staying"; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:51", 2d)) ModLog.Every("TrollRegistry.StatusOf:51", 2d, $"TrollRegistry.StatusOf: returns {returnedAt51} (line 51)"); return returnedAt51; }
     }
 
     /// D-162 (user: "in the page where it says troll distance to bed, say hub when there are hubs"): the distance is to the troll's hub (named) when it has one, else to the bed.
     private static void SetDestination(TrollInfo t, Vector3 pos, HubInfo hub)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.SetDestination", 2d)) ModLog.Every("TrollRegistry.SetDestination", 2d, $"TrollRegistry.SetDestination(t={t}, pos={pos}, hub={hub})");
         if (hub == null && ModSettings.HubsOn && Player.m_localPlayer != null)
         {
             // user 2026-11-04: once the first hub is built the Trolls tab says "from hub", never "from your bed" - also for a troll the
@@ -75,13 +78,14 @@ internal static partial class TrollRegistry
     /// Metres from the local player's bed (spawn point), -1 without one.
     internal static float BedDistance(Vector3 pos)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BedDistance", 2d)) ModLog.Every("TrollRegistry.BedDistance", 2d, $"TrollRegistry.BedDistance(pos={pos})");
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (profile == null || !profile.HaveCustomSpawnPoint())
         {
-            return -1f;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BedDistance:85", 2d)) ModLog.Every("TrollRegistry.BedDistance:85", 2d, $"TrollRegistry.BedDistance: returns -1f (line 85) - inputs (pos={pos})"); return -1f; }
         }
 
-        return Vector3.Distance(pos, profile.GetCustomSpawnPoint());
+        { var returnedAt88 = Vector3.Distance(pos, profile.GetCustomSpawnPoint()); if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BedDistance:88", 2d)) ModLog.Every("TrollRegistry.BedDistance:88", 2d, $"TrollRegistry.BedDistance: returns {returnedAt88} (line 88)"); return returnedAt88; }
     }
 
     /// D-044: the owner is told, the entry stays DeadKeepSeconds (status Dead), then it is removed everywhere (list, pending focus) and its
@@ -92,7 +96,7 @@ internal static partial class TrollRegistry
         TrollInfo t = Known.Find(k => k.Id == id);
         if (t == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MarkDead:99", 2d)) ModLog.Every("TrollRegistry.MarkDead:99", 2d, $"TrollRegistry.MarkDead: returns (line 99) - inputs (id={id})"); return; }
         }
 
         t.Status = "stevethetroll_status_dead";
@@ -111,6 +115,7 @@ internal static partial class TrollRegistry
     /// "living" ghosts. Not used in play: a multiplayer client does not know every ZDO and would drop real trolls. Expected outcome: how many entries were dropped.
     internal static int ForgetMissingForTests()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollRegistry.ForgetMissingForTests: entered (tick {System.Environment.TickCount})");
         Load();
         var all = new List<ZDO>();
         int index = 0;
@@ -134,7 +139,7 @@ internal static partial class TrollRegistry
             Save();
         }
 
-        return n;
+        { var returnedAt142 = n; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ForgetMissingForTests:142", 2d)) ModLog.Every("TrollRegistry.ForgetMissingForTests:142", 2d, $"TrollRegistry.ForgetMissingForTests: returns {returnedAt142} (line 142)"); return returnedAt142; }
     }
 
     private static int RemoveDead()
@@ -157,7 +162,7 @@ internal static partial class TrollRegistry
                         ModSettings.DeadKeepSeconds.Value + " s), name '" + t.Name + "' is free");
         }
 
-        return removed;
+        { var returnedAt165 = removed; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.RemoveDead:165", 2d)) ModLog.Every("TrollRegistry.RemoveDead:165", 2d, $"TrollRegistry.RemoveDead: returns {returnedAt165} (line 165)"); return returnedAt165; }
     }
 
     /// D-044: the name a newly tamed troll gets: "Steve N" with a club (log), "Spencer N" without; N = lowest free among living trolls.
@@ -189,16 +194,17 @@ internal static partial class TrollRegistry
         string name = TamingRules.NextName(club ? "Steve" : "Spencer", names);
         ModLog.Verbose("TrollRegistry: name for " + TrollTaming.Tag(troll) + ": club " + club + ", taken [" +
                        string.Join(", ", names.ToArray()) + "] -> " + name);
-        return name;
+        { var returnedAt197 = name; if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.NameFor:197", 2d)) ModLog.Every("TrollRegistry.NameFor:197", 2d, $"TrollRegistry.NameFor: returns {returnedAt197} (line 197)"); return returnedAt197; }
     }
 
     // "name~Blunt=180,Chop=300~4;..." for the Trolls tab: each attack item's damage x the level and tamed factors, and its AI interval.
     private static string AttacksOf(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.AttacksOf", 2d)) ModLog.Every("TrollRegistry.AttacksOf", 2d, $"TrollRegistry.AttacksOf(c={c})");
         var h = c as Humanoid;
         if (h == null)
         {
-            return "";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.AttacksOf:207", 2d)) ModLog.Every("TrollRegistry.AttacksOf:207", 2d, $"TrollRegistry.AttacksOf: returns \"\" (line 207) - inputs (c={c})"); return ""; }
         }
 
         float factor = (1f + Math.Max(0, c.GetLevel() - 1) * 0.5f) * ModSettings.TamedDamageFactor.Value;
@@ -232,11 +238,14 @@ internal static partial class TrollRegistry
                       it.m_shared.m_aiAttackInterval.ToString("0.#", CultureInfo.InvariantCulture));
         }
 
-        return string.Join(";", parts.ToArray());
+        string joined = string.Join(";", parts.ToArray());
+        if (ModLog.DebugOn) ModLog.Every("TrollRegistry.AttacksOf:242", 2d, $"TrollRegistry.AttacksOf: returns {joined} from {parts.Count} attack(s)");
+        return joined;
     }
 
     private static string ResistsOf(Character c)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ResistsOf", 2d)) ModLog.Every("TrollRegistry.ResistsOf", 2d, $"TrollRegistry.ResistsOf(c={c})");
         HitData.DamageModifiers m = c.GetDamageModifiers();
         HitData.DamageModifier[] v =
         {
@@ -249,7 +258,7 @@ internal static partial class TrollRegistry
             parts.Add(DamageNames[i] + "=" + v[i]);
         }
 
-        return string.Join(",", parts.ToArray());
+        { var returnedAt259 = string.Join(",", parts.ToArray()); if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ResistsOf:259", 2d)) ModLog.Every("TrollRegistry.ResistsOf:259", 2d, $"TrollRegistry.ResistsOf: returns {returnedAt259} (line 259)"); return returnedAt259; }
     }
 
     // The list belongs to the local player: (re)read it when the player changed (character switch).
@@ -258,7 +267,7 @@ internal static partial class TrollRegistry
         Player p = Player.m_localPlayer;
         if (p == null || _loadedFor == p.GetPlayerID())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Load:268", 2d)) ModLog.Every("TrollRegistry.Load:268", 2d, $"TrollRegistry.Load: returns (line 268) (tick {System.Environment.TickCount})"); return; }
         }
 
         _loadedFor = p.GetPlayerID();
@@ -302,10 +311,11 @@ internal static partial class TrollRegistry
 
     private static void Save()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Save", 2d)) ModLog.Every("TrollRegistry.Save", 2d, $"TrollRegistry.Save: entered (tick {System.Environment.TickCount})");
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Save:316", 2d)) ModLog.Every("TrollRegistry.Save:316", 2d, $"TrollRegistry.Save: returns (line 316) (tick {System.Environment.TickCount})"); return; }
         }
 
         var lines = new List<string>(Known.Count);
@@ -322,11 +332,12 @@ internal static partial class TrollRegistry
     {
         internal static void Postfix(Tameable __instance)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Death.Postfix", 2d)) ModLog.Every("Death.Postfix", 2d, $"Death.Postfix(__instance={__instance})");
             Character c = __instance != null ? __instance.GetComponent<Character>() : null;
             if (c == null || !TrollTaming.IsTroll(c) || Player.m_localPlayer == null ||
                 TrollTaming.Owner(c) != Player.m_localPlayer.GetPlayerID())
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("Death.Postfix:338", 2d)) ModLog.Every("Death.Postfix:338", 2d, $"Death.Postfix: returns (line 338) - inputs (__instance={__instance})"); return; }
             }
 
             ZDO zdo = TrollTaming.Zdo(c);

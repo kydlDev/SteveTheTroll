@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "hub-no-hit-ring",
     "description":  "D-214 (user 2026-11-10: Steve 3 farmed a log 15 m from HUB 1): own tamed trolls never swing within the no-hit radius (15 m) beyond the walls of a Troll Hub (15.5 m outer edge from its middle, so 30.5 m from the middle; the bed has the same 15 m circle, D-097); a troll further out swings. stt.reset switches the hub circles off for the other tests (HUB 1 is only their walking target), this test switches them on.",
     "timeout":  60,
@@ -40,8 +40,12 @@
                   {
                       "do":  "wait",
                       "seconds":  2
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

@@ -3,6 +3,7 @@ using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -25,21 +26,21 @@ internal static class PlayerPieceGuard
         {
             if (hit == null || __instance == null || !ModSettings.On)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:29", 2d)) ModLog.Every("GuardDamage.Prefix:29", 2d, $"GuardDamage.Prefix: returns true (line 29) - inputs (__instance={__instance}, hit={hit})"); return true; }
             }
 
             Character attacker = hit.GetAttacker();
             bool troll = attacker != null && attacker.IsTamed() && TrollTaming.IsTroll(attacker);
             if (!troll)
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:36", 2d)) ModLog.Every("GuardDamage.Prefix:36", 2d, $"GuardDamage.Prefix: returns true (line 36) - inputs (__instance={__instance}, hit={hit})"); return true; }
             }
 
             Piece piece = __instance.GetComponent<Piece>();
             bool playerBuilt = piece != null && piece.IsPlacedByPlayer();
             if (BreakRules.TrollHitDamagesPiece(troll, playerBuilt))
             {
-                return true;
+                { if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:43", 2d)) ModLog.Every("GuardDamage.Prefix:43", 2d, $"GuardDamage.Prefix: returns true (line 43) - inputs (__instance={__instance}, hit={hit})"); return true; }
             }
 
             if (Said.Count > 500)
@@ -53,7 +54,7 @@ internal static class PlayerPieceGuard
                             __instance.name + " - no damage (D-172)");
             }
 
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:57", 2d)) ModLog.Every("GuardDamage.Prefix:57", 2d, $"GuardDamage.Prefix: returns false (line 57) - inputs (__instance={__instance}, hit={hit})"); return false; }
         }
     }
 }

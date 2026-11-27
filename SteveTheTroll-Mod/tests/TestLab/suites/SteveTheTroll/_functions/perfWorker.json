@@ -1,0 +1,28 @@
+{
+  "description": "2026-11-27: one working troll for the tick budget test - spawned 18 m in front of the player at dx (LabSuiteGeometryTests reads a literal dz), a tree planted 22 m behind it (dz 40). Tags t<i> / tree<i>.",
+  "params": [
+    "i",
+    "dx"
+  ],
+  "actions": [
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": "{{dx}}",
+        "dz": 18
+      },
+      "as": "t{{i}}"
+    },
+    {
+      "do": "hook",
+      "name": "stt.plantTree",
+      "args": {
+        "dx": "{{dx}}",
+        "dz": 40
+      },
+      "as": "tree{{i}}"
+    }
+  ],
+  "asserts": []
+}

@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "ride-needs-halter",
     "description":  "T-213: without the halter and seat in the inventory the alt key does not mount (verdict NoHalter, the game\u0027s own handling runs).",
     "timeout":  60,
@@ -24,8 +24,12 @@
                   {
                       "do":  "wait",
                       "seconds":  1
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "hook",

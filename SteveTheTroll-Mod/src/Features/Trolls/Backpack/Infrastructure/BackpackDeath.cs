@@ -3,6 +3,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
@@ -22,13 +23,13 @@ internal static class BackpackDeath
         Character troll = __instance != null ? __instance.GetComponent<Character>() : null;
         if (troll == null || !troll.IsTamed() || !TrollTaming.IsTroll(troll))
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:26", 2d)) ModLog.Every("BackpackDeath.Prefix:26", 2d, $"BackpackDeath.Prefix: returns (line 26) - inputs (__instance={__instance})"); return; }
         }
 
         ZNetView view = troll.GetComponent<ZNetView>();
         if (view == null || !view.IsValid() || !view.IsOwner())
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:32", 2d)) ModLog.Every("BackpackDeath.Prefix:32", 2d, $"BackpackDeath.Prefix: returns (line 32) - inputs (__instance={__instance})"); return; }
         }
 
         ZDO zdo = view.GetZDO();
@@ -68,7 +69,7 @@ internal static class BackpackDeath
                 ItemDrop.DropItem(it, it.m_stack, at + Random.insideUnitSphere, Quaternion.identity);
             }
 
-            return 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:72", 2d)) ModLog.Every("BackpackDeath.Drop:72", 2d, $"BackpackDeath.Drop: returns 0 (line 72) - inputs (items={items}, at={at})"); return 0; }
         }
 
         int crates = 0;
@@ -93,6 +94,6 @@ internal static class BackpackDeath
             inv.AddItem(it);
         }
 
-        return crates;
+        { var returnedAt97 = crates; if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:97", 2d)) ModLog.Every("BackpackDeath.Drop:97", 2d, $"BackpackDeath.Drop: returns {returnedAt97} (line 97)"); return returnedAt97; }
     }
 }

@@ -7,6 +7,7 @@ using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Presentation.Hub.Commands;
 using SteveTheTroll.Presentation.Hub.ViewModels;
 using SteveTheTroll.Ui;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
@@ -22,25 +23,27 @@ internal static class TrollListKyPages
 {
     private static bool AnyLiving(IList<TrollInfo> trolls)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving", 2d)) ModLog.Every("TrollListKyPages.AnyLiving", 2d, $"TrollListKyPages.AnyLiving(trolls={trolls})");
         if (trolls != null)
         {
             foreach (TrollInfo t in trolls)
             {
                 if (t.DiedTicks <= 0)
                 {
-                    return true;
+                    { if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving:33", 2d)) ModLog.Every("TrollListKyPages.AnyLiving:33", 2d, $"TrollListKyPages.AnyLiving: returns true (line 33) - inputs (trolls={trolls})"); return true; }
                 }
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving:38", 2d)) ModLog.Every("TrollListKyPages.AnyLiving:38", 2d, $"TrollListKyPages.AnyLiving: returns false (line 38) - inputs (trolls={trolls})"); return false; }
     }
 
     private static KyPage None(Func<string, string> text)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.None", 2d)) ModLog.Every("TrollListKyPages.None", 2d, $"TrollListKyPages.None(text={text})");
         var p = new KyPage { State = "none" };
         p.Section("").Note(text("stevethetroll_troll_none"));
-        return p;
+        { var returnedAt46 = p; if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.None:46", 2d)) ModLog.Every("TrollListKyPages.None:46", 2d, $"TrollListKyPages.None: returns {returnedAt46} (line 46)"); return returnedAt46; }
     }
 
     /// <summary>
@@ -49,11 +52,12 @@ internal static class TrollListKyPages
     /// </summary>
     internal static KyPage MyTrolls()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollListKyPages.MyTrolls: entered (tick {System.Environment.TickCount})");
         Func<string, string> text = k => Loc.T(k);
         List<TrollInfo> trolls = TrollRegistry.Trolls();
         if (!AnyLiving(trolls))
         {
-            return None(text);
+            { var returnedAt60 = None(text); if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.MyTrolls:60", 2d)) ModLog.Every("TrollListKyPages.MyTrolls:60", 2d, $"TrollListKyPages.MyTrolls: returns {returnedAt60} (line 60)"); return returnedAt60; }
         }
 
         TrollActions actions = TrollCommands.Actions();
@@ -99,17 +103,18 @@ internal static class TrollListKyPages
 
         s.Table(new[] { text("stevethetroll_troll_name"), text("stevethetroll_troll_distance") }, rows);
         page.State = state.ToString();
-        return page;
+        { var returnedAt106 = page; if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.MyTrolls:106", 2d)) ModLog.Every("TrollListKyPages.MyTrolls:106", 2d, $"TrollListKyPages.MyTrolls: returns {returnedAt106} (line 106)"); return returnedAt106; }
     }
 
     /// <summary>Expected outcome: name | doing | focus drop-down | Go farm | farming per troll.</summary>
     internal static KyPage Work()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollListKyPages.Work: entered (tick {System.Environment.TickCount})");
         Func<string, string> text = k => Loc.T(k);
         List<TrollInfo> trolls = TrollRegistry.Trolls();
         if (!AnyLiving(trolls))
         {
-            return None(text);
+            { var returnedAt117 = None(text); if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Work:117", 2d)) ModLog.Every("TrollListKyPages.Work:117", 2d, $"TrollListKyPages.Work: returns {returnedAt117} (line 117)"); return returnedAt117; }
         }
 
         var page = new KyPage();
@@ -147,6 +152,6 @@ internal static class TrollListKyPages
             }, rows);
         s.Note(text("stevethetroll_troll_lastseen_note"));
         page.State = state.ToString();
-        return page;
+        { var returnedAt155 = page; if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Work:155", 2d)) ModLog.Every("TrollListKyPages.Work:155", 2d, $"TrollListKyPages.Work: returns {returnedAt155} (line 155)"); return returnedAt155; }
     }
 }

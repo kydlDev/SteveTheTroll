@@ -2,6 +2,7 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -53,7 +54,7 @@ internal sealed class FarmFriendDetour
             }
 
             around = _detourTo;
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:57", 2d)) ModLog.Every("FarmFriendDetour.Check:57", 2d, $"FarmFriendDetour.Check: returns true (line 57) - inputs (self={self}, goal={goal}, targetName={targetName})"); return true; }
         }
 
         if (_onFirstLeg)
@@ -63,12 +64,12 @@ internal sealed class FarmFriendDetour
             _detourTo = _secondLeg;
             _detourUntil = Time.time + LegTime(self.transform.position, _detourTo);
             around = _detourTo;
-            return true;
+            { if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:67", 2d)) ModLog.Every("FarmFriendDetour.Check:67", 2d, $"FarmFriendDetour.Check: returns true (line 67) - inputs (self={self}, goal={goal}, targetName={targetName})"); return true; }
         }
 
         if (Time.time < _nextCheck)
         {
-            return Time.time >= _nextCheck;
+            { var returnedAt72 = Time.time >= _nextCheck; if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:72", 2d)) ModLog.Every("FarmFriendDetour.Check:72", 2d, $"FarmFriendDetour.Check: returns {returnedAt72} (line 72)"); return returnedAt72; }
         }
 
         _nextCheck = Time.time + DetourCheckSeconds;
@@ -111,18 +112,19 @@ internal sealed class FarmFriendDetour
             }
 
             around = _detourTo;
-            return around == _detourTo;
+            { var returnedAt115 = around == _detourTo; if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:115", 2d)) ModLog.Every("FarmFriendDetour.Check:115", 2d, $"FarmFriendDetour.Check: returns {returnedAt115} (line 115)"); return returnedAt115; }
         }
 
-        return around != goal;
+        { var returnedAt118 = around != goal; if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:118", 2d)) ModLog.Every("FarmFriendDetour.Check:118", 2d, $"FarmFriendDetour.Check: returns {returnedAt118} (line 118)"); return returnedAt118; }
     }
 
     /// Seconds the leg from `from` to `to` may take (flat distance, see TargetRules.LegSeconds).
     private static float LegTime(Vector3 from, Vector3 to)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.LegTime", 2d)) ModLog.Every("FarmFriendDetour.LegTime", 2d, $"FarmFriendDetour.LegTime(from={from}, to={to})");
         Vector3 d = to - from;
         d.y = 0f;
-        return TargetRules.LegSeconds(d.magnitude);
+        { var returnedAt127 = TargetRules.LegSeconds(d.magnitude); if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.LegTime:127", 2d)) ModLog.Every("FarmFriendDetour.LegTime:127", 2d, $"FarmFriendDetour.LegTime: returns {returnedAt127} (line 127)"); return returnedAt127; }
     }
 
     /// D-178 (fix11 farm-friend-detour: the farmer passed a friend standing on its line 7 m wide and this never fired - nothing said where the friend was): once a second,
@@ -133,7 +135,7 @@ internal sealed class FarmFriendDetour
         rel.y = 0f;
         if (rel.magnitude > 6f || Time.time < _nextNearLog)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Near:138", 2d)) ModLog.Every("FarmFriendDetour.Near:138", 2d, $"FarmFriendDetour.Near: returns (line 138) - inputs (self={self}, c={c}, p={p}, goal={goal}, o={o}, blocked={blocked})"); return; }
         }
 
         _nextNearLog = Time.time + 1f;

@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "troll-arrival",
     "description":  "D-043 / D-177: a wild troll tamed by the mod\u0027s own countdown (TrollTamingPatch) walks to its tamer and, within 5 m, stays and waits for orders (follow off, patrol point here)",
     "timeout":  120,
@@ -62,8 +62,12 @@
                                 },
                       "timeout":  60,
                       "label":  "it walks to the player and stays within 5 m with no follow order"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "label":  "TrollTamingPatch tamed it",

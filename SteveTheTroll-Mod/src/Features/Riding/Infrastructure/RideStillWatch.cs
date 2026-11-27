@@ -2,6 +2,7 @@ using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
@@ -27,10 +28,11 @@ internal sealed class RideStillWatch
     /// Lab: forget the biggest drift (a new measurement starts).
     internal float Reset()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset", 2d)) ModLog.Every("RideStillWatch.Reset", 2d, $"RideStillWatch.Reset: entered (tick {System.Environment.TickCount})");
         DriftCm = 0f;
         _hasSettled = false;
         _dumped = false;
-        return DriftCm;
+        { var returnedAt35 = DriftCm; if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset:35", 2d)) ModLog.Every("RideStillWatch.Reset:35", 2d, $"RideStillWatch.Reset: returns {returnedAt35} (line 35)"); return returnedAt35; }
     }
 
     /// One frame. `movementExpected` = the rider drives (or autorun), or the troll attacks / staggers / is off the ground / swims. Expected outcome: the verdict of this frame;
@@ -83,6 +85,6 @@ internal sealed class RideStillWatch
             FlightRecorder.Dump(what);
         }
 
-        return verdict;
+        { var returnedAt88 = verdict; if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Tick:88", 2d)) ModLog.Every("RideStillWatch.Tick:88", 2d, $"RideStillWatch.Tick: returns {returnedAt88} (line 88)"); return returnedAt88; }
     }
 }

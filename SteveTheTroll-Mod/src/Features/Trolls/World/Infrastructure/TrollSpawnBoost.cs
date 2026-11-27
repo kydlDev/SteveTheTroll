@@ -8,6 +8,7 @@ using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
@@ -43,6 +44,7 @@ internal static class TrollSpawnBoost
 
     private static Heightmap.Biome LandBiomes()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TrollSpawnBoost.LandBiomes: entered (tick {System.Environment.TickCount})");
         int mask = 0;
         foreach (Heightmap.Biome b in Enum.GetValues(typeof(Heightmap.Biome)))
         {
@@ -52,7 +54,7 @@ internal static class TrollSpawnBoost
             }
         }
 
-        return (Heightmap.Biome)mask;
+        { var returnedAt57 = (Heightmap.Biome)mask; if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.LandBiomes:57", 2d)) ModLog.Every("TrollSpawnBoost.LandBiomes:57", 2d, $"TrollSpawnBoost.LandBiomes: returns {returnedAt57} (line 57)"); return returnedAt57; }
     }
 
     /// D-084 (user: 500 m around the bed - 2 with the slippers and 0 or 1 tamed troll, 6 with the whole set and up to 5 tamed trolls,
@@ -61,20 +63,21 @@ internal static class TrollSpawnBoost
     /// player's own client boosts the zones it runs).
     private static Player BoostingWearer(Vector3 zone, out int cap, out string why)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.BoostingWearer", 2d)) ModLog.Every("TrollSpawnBoost.BoostingWearer", 2d, $"TrollSpawnBoost.BoostingWearer(zone={zone})");
         cap = 0;
         why = "";
         Player p = Player.m_localPlayer;
         if (p == null || p.IsDead() || !TrollTaming.Wears(p))
         {
             why = "no local slipper wearer";
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.BoostingWearer:73", 2d)) ModLog.Every("TrollSpawnBoost.BoostingWearer:73", 2d, $"TrollSpawnBoost.BoostingWearer: returns null (line 73) - inputs (zone={zone})"); return null; }
         }
 
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (profile == null || !profile.HaveCustomSpawnPoint())
         {
             why = "no bed";
-            return null;
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.BoostingWearer:80", 2d)) ModLog.Every("TrollSpawnBoost.BoostingWearer:80", 2d, $"TrollSpawnBoost.BoostingWearer: returns null (line 80) - inputs (zone={zone})"); return null; }
         }
 
         Vector3 bed = profile.GetCustomSpawnPoint();
@@ -86,17 +89,18 @@ internal static class TrollSpawnBoost
         cap = TamingRules.SpawnCap(true, set, tamed, flat.magnitude, ModSettings.SpawnBedRadius.Value);
         why = "bed " + flat.magnitude.ToString("0") + " m (radius " + ModSettings.SpawnBedRadius.Value + "), set " +
               set + ", tamed " + tamed;
-        return cap > 0 ? p : null;
+        { var returnedAt92 = cap > 0 ? p : null; if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.BoostingWearer:92", 2d)) ModLog.Every("TrollSpawnBoost.BoostingWearer:92", 2d, $"TrollSpawnBoost.BoostingWearer: returns {returnedAt92} (line 92)"); return returnedAt92; }
     }
 
     /// At taming: remember the troll's set (a troll_log item -> "Log"). Expected outcome: the stored set name ("" = nothing stored).
     internal static string Remember(Character troll)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.Remember", 2d)) ModLog.Every("TrollSpawnBoost.Remember", 2d, $"TrollSpawnBoost.Remember(troll={troll})");
         var h = troll as Humanoid;
         ZDO zdo = TrollTaming.Zdo(troll);
         if (h == null || zdo == null)
         {
-            return "";
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.Remember:103", 2d)) ModLog.Every("TrollSpawnBoost.Remember:103", 2d, $"TrollSpawnBoost.Remember: returns \"\" (line 103) - inputs (troll={troll})"); return ""; }
         }
 
         bool log = false;
@@ -113,7 +117,7 @@ internal static class TrollSpawnBoost
             zdo.Set(SetKey, LogSet);
         }
 
-        return log ? LogSet : "";
+        { var returnedAt120 = log ? LogSet : ""; if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost.Remember:120", 2d)) ModLog.Every("TrollSpawnBoost.Remember:120", 2d, $"TrollSpawnBoost.Remember: returns {returnedAt120} (line 120)"); return returnedAt120; }
     }
 
     // The game's values of one boosted entry, put back in the finalizer.
@@ -136,7 +140,7 @@ internal static class TrollSpawnBoost
             _active = false;
             if (!ModSettings.On || eventSpawners || spawners == null || ModSettings.SpawnBoostSeconds.Value <= 0f)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.Prefix:143", 2d)) ModLog.Every("SpawnList.Prefix:143", 2d, $"SpawnList.Prefix: returns (line 143) - inputs (__instance={__instance}, spawners={spawners}, eventSpawners={eventSpawners})"); return; }
             }
 
             bool hasTroll = false;
@@ -151,7 +155,7 @@ internal static class TrollSpawnBoost
 
             if (!hasTroll)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.Prefix:158", 2d)) ModLog.Every("SpawnList.Prefix:158", 2d, $"SpawnList.Prefix: returns (line 158) - inputs (__instance={__instance}, spawners={spawners}, eventSpawners={eventSpawners})"); return; }
             }
 
             int cap;
@@ -159,7 +163,7 @@ internal static class TrollSpawnBoost
             Player wearer = BoostingWearer(__instance.transform.position, out cap, out why);
             if (wearer == null)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.Prefix:166", 2d)) ModLog.Every("SpawnList.Prefix:166", 2d, $"SpawnList.Prefix: returns (line 166) - inputs (__instance={__instance}, spawners={spawners}, eventSpawners={eventSpawners})"); return; }
             }
 
             float f = ModSettings.SpawnBoostSeconds.Value;
@@ -167,7 +171,7 @@ internal static class TrollSpawnBoost
             int count = TrollCensus.Count;
             if (count < 0)
             {
-                return; // not counted yet: the game's own rates
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.Prefix:174", 2d)) ModLog.Every("SpawnList.Prefix:174", 2d, $"SpawnList.Prefix: returns (line 174) - inputs (__instance={__instance}, spawners={spawners}, eventSpawners={eventSpawners})"); return; } // not counted yet: the game's own rates
             }
 
             bool full = !TamingRules.SpawnAllowed(count, cap);
@@ -235,6 +239,7 @@ internal static class TrollSpawnBoost
 
         internal static void Finalizer()
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"SpawnList.Finalizer: entered (tick {System.Environment.TickCount})");
             foreach (Saved c in Changed)
             {
                 c.Data.m_spawnInterval = c.Interval;
@@ -262,7 +267,7 @@ internal static class TrollSpawnBoost
             if (!__result || !_active || spawn == null || spawn.m_prefab == null ||
                 spawn.m_prefab.name != TrollTaming.TrollPrefab)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnRing.Postfix:270", 2d)) ModLog.Every("SpawnRing.Postfix:270", 2d, $"SpawnRing.Postfix: returns (line 270) - inputs (spawn={spawn}, spawnPoint={spawnPoint}, __result={__result})"); return; }
             }
 
             Vector3 flat = spawnPoint - _bed;
@@ -271,7 +276,7 @@ internal static class TrollSpawnBoost
                     ModSettings.SpawnBedRadius.Value))
             {
                 _ringOk++;
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnRing.Postfix:279", 2d)) ModLog.Every("SpawnRing.Postfix:279", 2d, $"SpawnRing.Postfix: returns (line 279) - inputs (spawn={spawn}, spawnPoint={spawnPoint}, __result={__result})"); return; }
             }
 
             __result = false;
@@ -295,7 +300,7 @@ internal static class TrollSpawnBoost
             if (!_active || critter == null || critter.m_prefab == null ||
                 critter.m_prefab.name != TrollTaming.TrollPrefab)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SpawnOne.Prefix:303", 2d)) ModLog.Every("SpawnOne.Prefix:303", 2d, $"SpawnOne.Prefix: returns (line 303) - inputs (critter={critter}, spawnPoint={spawnPoint})"); return; }
             }
 
             Pending.Add(new KeyValuePair<Vector3, float>(spawnPoint, Time.time));
@@ -314,7 +319,7 @@ internal static class TrollSpawnBoost
         {
             if (!TrollTaming.IsTroll(__instance))
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:322", 2d)) ModLog.Every("LogForBoosted.Prefix:322", 2d, $"LogForBoosted.Prefix: returns (line 322) - inputs (__instance={__instance})"); return; }
             }
 
             ZDO zdo = TrollTaming.Zdo(__instance);
@@ -344,7 +349,7 @@ internal static class TrollSpawnBoost
 
             if (want.Length == 0)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:352", 2d)) ModLog.Every("LogForBoosted.Prefix:352", 2d, $"LogForBoosted.Prefix: returns (line 352) - inputs (__instance={__instance})"); return; }
             }
 
             Humanoid.ItemSet[] sets = __instance.m_randomSets;
@@ -355,7 +360,7 @@ internal static class TrollSpawnBoost
             {
                 ModLog.Warn("TrollSpawnBoost: " + TrollTaming.Tag(__instance) + " has no '" + want + "' item set (" +
                             (sets != null ? sets.Length : 0) + " set(s)) - spawns as usual");
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:363", 2d)) ModLog.Every("LogForBoosted.Prefix:363", 2d, $"LogForBoosted.Prefix: returns (line 363) - inputs (__instance={__instance})"); return; }
             }
 
             __instance.m_randomSets = keep; // this instance only (the prefab keeps its array)

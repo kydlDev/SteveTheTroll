@@ -1,5 +1,7 @@
 using HarmonyLib;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
+using SteveTheTroll.Core;
+using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the TrollsHome feature, declared here; each one only forwards to the feature's own method
@@ -11,6 +13,7 @@ internal static class TrollHome_Logout
 {
     private static void Prefix()
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome_Logout.Prefix", 2d)) ModLog.Every("TrollHome_Logout.Prefix", 2d, $"TrollHome_Logout.Prefix: entered (tick {System.Environment.TickCount})");
         TrollHome.Logout.Prefix();
     }
 }

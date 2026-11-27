@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Domain;
 
@@ -16,16 +17,17 @@ internal static class ReadableName
     /// "SwampTree1_log" -> "Swamp log", an unknown name -> its words split at "_" and capitals, lower case with a capital first letter ("SomeThing_x2" -> "Some thing x"); "" -> "".
     internal static string FromPrefab(string prefab)
     {
+        if (RuleLog.Due("ReadableName.FromPrefab", 2d)) RuleLog.Every("ReadableName.FromPrefab", 2d, $"ReadableName.FromPrefab(prefab={prefab})");
         if (string.IsNullOrEmpty(prefab))
         {
-            return "";
+            { if (RuleLog.Due("ReadableName.FromPrefab:23", 2d)) RuleLog.Every("ReadableName.FromPrefab:23", 2d, $"ReadableName.FromPrefab: returns \"\" (line 23) - inputs (prefab={prefab})"); return ""; }
         }
 
         string p = prefab.Replace("(Clone)", "").Trim();
         string lower = p.ToLowerInvariant();
         if (lower.StartsWith("stubbe") || lower.Contains("stump"))
         {
-            return "Stump";
+            { if (RuleLog.Due("ReadableName.FromPrefab:30", 2d)) RuleLog.Every("ReadableName.FromPrefab:30", 2d, $"ReadableName.FromPrefab: returns \"Stump\" (line 30) - inputs (prefab={prefab})"); return "Stump"; }
         }
 
         if (lower.Contains("rock") || lower.Contains("boulder"))
@@ -34,17 +36,17 @@ internal static class ReadableName
             {
                 if (lower.Contains(ore))
                 {
-                    return Upper(ore) + " rock";
+                    { var returnedAt39 = Upper(ore) + " rock"; if (RuleLog.Due("ReadableName.FromPrefab:39", 2d)) RuleLog.Every("ReadableName.FromPrefab:39", 2d, $"ReadableName.FromPrefab: returns {returnedAt39} (line 39)"); return returnedAt39; }
                 }
             }
 
-            return "Rock";
+            { if (RuleLog.Due("ReadableName.FromPrefab:43", 2d)) RuleLog.Every("ReadableName.FromPrefab:43", 2d, $"ReadableName.FromPrefab: returns \"Rock\" (line 43) - inputs (prefab={prefab})"); return "Rock"; }
         }
 
         List<string> words = Split(p);
         if (words.Count == 0)
         {
-            return p;
+            { var returnedAt49 = p; if (RuleLog.Due("ReadableName.FromPrefab:49", 2d)) RuleLog.Every("ReadableName.FromPrefab:49", 2d, $"ReadableName.FromPrefab: returns {returnedAt49} (line 49)"); return returnedAt49; }
         }
 
         var lead = new List<string>();
@@ -67,11 +69,12 @@ internal static class ReadableName
         }
 
         lead.AddRange(rest);
-        return Upper(string.Join(" ", lead.ToArray()));
+        { var returnedAt72 = Upper(string.Join(" ", lead.ToArray())); if (RuleLog.Due("ReadableName.FromPrefab:72", 2d)) RuleLog.Every("ReadableName.FromPrefab:72", 2d, $"ReadableName.FromPrefab: returns {returnedAt72} (line 72)"); return returnedAt72; }
     }
 
     private static List<string> Split(string p)
     {
+        if (RuleLog.Due("ReadableName.Split", 2d)) RuleLog.Every("ReadableName.Split", 2d, $"ReadableName.Split(p={p})");
         var words = new List<string>();
         var cur = new System.Text.StringBuilder();
         for (int i = 0; i < p.Length; i++)
@@ -101,7 +104,7 @@ internal static class ReadableName
             words.Add(cur.ToString().ToLowerInvariant());
         }
 
-        return words;
+        { var returnedAt107 = words; if (RuleLog.Due("ReadableName.Split:107", 2d)) RuleLog.Every("ReadableName.Split:107", 2d, $"ReadableName.Split: returns {returnedAt107} (line 107)"); return returnedAt107; }
     }
 
     private static string Upper(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);

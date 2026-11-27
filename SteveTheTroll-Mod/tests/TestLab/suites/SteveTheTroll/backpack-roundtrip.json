@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "backpack-roundtrip",
     "description":  "Items put into the troll\u0027s backpack come back from its ZDO unchanged; unpacking twice does not duplicate",
     "timeout":  60,
@@ -111,8 +111,12 @@
                                    "prefab":  "Wood"
                                },
                       "expect":  0
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

@@ -1,3 +1,4 @@
+using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>
@@ -45,8 +46,9 @@ internal static class DepotData
     /// depot's ground; a lid inside the floor slab is hidden). Expected outcome: 0 when they already clear it, else the missing height.
     internal static float FloorLift(float chestTop, float floorTop, float clearance)
     {
+        if (RuleLog.Due("DepotData.FloorLift", 2d)) RuleLog.Every("DepotData.FloorLift", 2d, $"DepotData.FloorLift(chestTop={chestTop}, floorTop={floorTop}, clearance={clearance})");
         float need = chestTop + clearance - floorTop;
-        return need > 0f ? need : 0f;
+        { var returnedAt51 = need > 0f ? need : 0f; if (RuleLog.Due("DepotData.FloorLift:51", 2d)) RuleLog.Every("DepotData.FloorLift:51", 2d, $"DepotData.FloorLift: returns {returnedAt51} (line 51)"); return returnedAt51; }
     }
 
     internal struct Part
@@ -56,6 +58,7 @@ internal static class DepotData
 
         internal Part(string prefab, float x, float y, float z, float yaw)
         {
+            if (RuleLog.Due("Part.Part", 2d)) RuleLog.Every("Part.Part", 2d, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
             Prefab = prefab;
             X = x;
             Y = y;

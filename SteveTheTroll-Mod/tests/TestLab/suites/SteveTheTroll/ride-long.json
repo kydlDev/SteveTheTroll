@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "ride-long",
     "description": "T-213: a ride longer than the frozen-troll watchdog (30 s) is not interrupted: the troll stands under the rider for 40 s with the AI off, nobody rebuilds it, the player is still on the seat.",
     "timeout": 120,
@@ -44,8 +44,12 @@
         {
             "do": "wait",
             "seconds": 40
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts": [
         {
             "check": "hook",

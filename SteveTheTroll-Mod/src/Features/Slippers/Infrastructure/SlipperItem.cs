@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
+using SteveTheTroll.Integrations.KydlCore;
+using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Slippers.Infrastructure;
 
@@ -47,30 +47,37 @@ internal static class SlipperItem
     public static int Hash { get; private set; }
 
     /// Expected outcome: the item is queued for when the vanilla prefabs exist (returns true once subscribed).
+    private static bool _added;
+
     public static bool Install()
     {
-        PrefabManager.OnVanillaPrefabsAvailable += Add;
+        KyPrefabs.WhenVanillaAvailable(Add);
         ModLog.Verbose("SlipperItem: waiting for vanilla prefabs to clone " + BasePrefab + " as " + PrefabName);
         return true;
     }
 
     private static void Add()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= Add;
-        var cfg = new ItemConfig
+        if (_added)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Add:63", 2d)) ModLog.Every("SlipperItem.Add:63", 2d, $"SlipperItem.Add: returns (line 63) (tick {System.Environment.TickCount})"); return; }
+        }
+
+        _added = true;
+        var cfg = new ItemSpec
         {
             Name = TokenName,
             Description = "$stevethetroll_slippers_desc",
-            CraftingStation = CraftingStations.Workbench,
+            CraftingStation = "piece_workbench",
             MinStationLevel = 1
         };
-        cfg.AddRequirement(new RequirementConfig("TrollHide", TrollHideCost, UpgradeCostPerItem));
-        cfg.AddRequirement(new RequirementConfig("DeerHide", 4));
-        cfg.AddRequirement(new RequirementConfig("Blueberries", 6, UpgradeCostPerItem, false));
+        cfg.AddRequirement("TrollHide", TrollHideCost, UpgradeCostPerItem);
+        cfg.AddRequirement("DeerHide", 4);
+        cfg.AddRequirement("Blueberries", 6, UpgradeCostPerItem, false);
         ModLog.Verbose("SlipperItem: recipe TrollHide x" + TrollHideCost + " (" + UpgradeCostPerItem +
                        " per upgrade, every quality), DeerHide x4, Blueberries x6 (" + UpgradeCostPerItem +
                        " per upgrade), workbench level " + cfg.MinStationLevel);
-        ModLog.Check("SlipperItem: recipe TrollHide", cfg.Requirements[0].Amount, TrollHideCost, 0, "");
+        ModLog.Check("SlipperItem: recipe TrollHide", cfg.Resources[0].Amount, TrollHideCost, 0, "");
         Sprite icon = BundleAssets.Load<Sprite>(IconName);
         if (icon != null)
         {
@@ -82,7 +89,7 @@ internal static class SlipperItem
                         (Plugin.Bundle != null) + ") - the belt icon stays");
         }
 
-        var item = new CustomItem(PrefabName, BasePrefab, cfg);
+        ClonedItem item = ItemKit.Clone(PrefabName, BasePrefab, cfg);
         if (item.ItemPrefab == null || item.ItemDrop == null)
         {
             ModLog.Error("SlipperItem: could not clone " + BasePrefab + " - no slipper item");
@@ -106,7 +113,7 @@ internal static class SlipperItem
             new() { m_type = HitData.DamageType.Frost, m_modifier = HitData.DamageModifier.Resistant }
         };
         Shared = shared;
-        bool added = ItemManager.Instance.AddItem(item);
+        bool added = ItemKit.Publish("slippers", item, cfg, KyKind.Item);
         Hash = PrefabName.GetStableHashCode();
         ModLog.Info("SlipperItem: " + PrefabName + " added " + added + " (armor " + shared.m_armor + " +" +
                     shared.m_armorPerLevel + "/quality, max quality " + shared.m_maxQuality +
@@ -117,7 +124,7 @@ internal static class SlipperItem
     }
 
     /// D-033 (now, with T-008): a status effect while the slippers are worn: frost Resistant, the slipper icon, shown in Compendium >
-    /// Active effects. Registered with Jotunn. Expected outcome: the effect (null if it could not be made, logged).
+    /// Active effects. Registered with KydlCore (KyStatusEffects). Expected outcome: the effect (null if it could not be made, logged).
     private static StatusEffect FrostEffect(Sprite icon)
     {
         SE_Stats se = ScriptableObject.CreateInstance<SE_Stats>();
@@ -127,7 +134,7 @@ internal static class SlipperItem
         se.m_icon = icon;
         se.m_mods = new List<HitData.DamageModPair>
             { new() { m_type = HitData.DamageType.Frost, m_modifier = HitData.DamageModifier.Resistant } };
-        bool added = ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(se, false));
+        bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("SlipperItem: status effect " + FrostEffectName + " added " + added + " (icon " +
                        (icon != null) + ", frost Resistant)");
         ModLog.Check("SlipperItem: frost status effect registered", added ? 1 : 0, 1, 0, "");
@@ -144,7 +151,7 @@ internal static class SlipperItem
         {
             ModLog.Error("SlipperItem: bundle part " + BundleAssets.SlipperSkinParts + "/attach_skin missing (prefab " +
                          (parts != null) + ") - the slippers have no worn look");
-            return false;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:154", 2d)) ModLog.Every("SlipperItem.AddSkin:154", 2d, $"SlipperItem.AddSkin: returns false (line 154) - inputs (prefab={prefab})"); return false; }
         }
 
         GameObject mine = Object.Instantiate(skin.gameObject, prefab.transform, false);
@@ -155,7 +162,7 @@ internal static class SlipperItem
             ? smr.sharedMesh.vertexCount + " verts, " + smr.sharedMaterials.Length + " materials, " + smr.bones.Length +
               " bones"
             : "NO skinned mesh"));
-        return smr != null && smr.sharedMesh != null;
+        { var returnedAt165 = smr != null && smr.sharedMesh != null; if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:165", 2d)) ModLog.Every("SlipperItem.AddSkin:165", 2d, $"SlipperItem.AddSkin: returns {returnedAt165} (line 165)"); return returnedAt165; }
     }
 
     /// Removes the belt's worn visual (children named attach_*, e.g. attach_skin); the ground model "attach" stays and gets the
@@ -177,7 +184,7 @@ internal static class SlipperItem
             Object.DestroyImmediate(go, true);
         }
 
-        return doomed.Count;
+        { var returnedAt187 = doomed.Count; if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Strip:187", 2d)) ModLog.Every("SlipperItem.Strip:187", 2d, $"SlipperItem.Strip: returns {returnedAt187} (line 187)"); return returnedAt187; }
     }
 }
 
@@ -188,9 +195,10 @@ internal static class SlipperVisualPatch
 {
     internal static void Postfix(VisEquipment __instance, int hash)
     {
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix", 2d)) ModLog.Every("SlipperVisualPatch.Postfix", 2d, $"SlipperVisualPatch.Postfix(__instance={__instance}, hash={hash})");
         if (__instance == null || SlipperItem.Hash == 0)
         {
-            return;
+            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:201", 2d)) ModLog.Every("SlipperVisualPatch.Postfix:201", 2d, $"SlipperVisualPatch.Postfix: returns (line 201) - inputs (__instance={__instance}, hash={hash})"); return; }
         }
 
         bool wear = hash == SlipperItem.Hash && ModSettings.On;
@@ -199,7 +207,7 @@ internal static class SlipperVisualPatch
         {
             if (!wear)
             {
-                return;
+                { if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:210", 2d)) ModLog.Every("SlipperVisualPatch.Postfix:210", 2d, $"SlipperVisualPatch.Postfix: returns (line 210) - inputs (__instance={__instance}, hash={hash})"); return; }
             }
 
             w = __instance.gameObject.AddComponent<SlipperWearer>();

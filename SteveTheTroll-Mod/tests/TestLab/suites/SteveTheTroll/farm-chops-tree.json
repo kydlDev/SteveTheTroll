@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "farm-chops-tree",
     "description":  "D-170: the farming slice end to end - the troll walks to a tree (approach), swings (swing ladder through FarmingExecutor) and fells it",
     "timeout":  90,
@@ -64,8 +64,12 @@
                 "expect":  0
             },
             "timeout":  60
-        }
-    ],
+        },
+    {
+      "do": "console",
+      "command": "killenemies"
+    }
+  ],
     "asserts":  [
         {
             "check":  "hook",
