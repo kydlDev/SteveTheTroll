@@ -28,6 +28,22 @@ internal sealed class HalterCentring
         _rider = rider;
         _body = body;
         _seatAnchor = seatAnchor;
+        _character = troll != null ? troll.GetComponent<Character>() : null;
+    }
+
+    private readonly Character _character;
+
+    // The troll's speed on the ground (m/s); 0 when there is no character (the centring then measures as before).
+    private float FlatSpeedMps()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps", 2d)) ModLog.Every("HalterCentring.FlatSpeedMps", 2d, $"HalterCentring.FlatSpeedMps: entered (tick {System.Environment.TickCount})");
+        if (_character == null)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps:none", 2d)) ModLog.Every("HalterCentring.FlatSpeedMps:none", 2d, $"HalterCentring.FlatSpeedMps: returns 0f (no character) (tick {System.Environment.TickCount})"); return 0f; }
+        }
+
+        Vector3 v = _character.GetVelocity();
+        { var returnedSpeed = new Vector2(v.x, v.z).magnitude; if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps:speed", 2d)) ModLog.Every("HalterCentring.FlatSpeedMps:speed", 2d, $"HalterCentring.FlatSpeedMps: returns {returnedSpeed} (line speed)"); return returnedSpeed; }
     }
 
     /// The correction (troll axes, m) that centres the rider on the chair; zero until measured.
@@ -89,6 +105,17 @@ internal sealed class HalterCentring
             Done = true;
             ModLog.Warn($"HalterVisual: no Hips bone on the rider - not centred on the chair (tick {System.Environment.TickCount})");
             return;
+        }
+
+        // user 2026-11-28 (lab run q1stev1): the hips are only measured while the troll stands - a walking troll made them read 12 cm off and the frozen correction left the rider 13 cm sideways.
+        // The window (CentreUntil) starts when the troll stands; after ChairFitRules.MeasureWaitMaxSeconds the centring measures anyway.
+        float speed = FlatSpeedMps();
+        if (!ChairFitRules.MayMeasure(speed, since))
+        {
+            _runStart = -1f;
+            _settled = 0;
+            ModLog.Every("HalterCentring.waitStand", 1d, $"HalterVisual: the troll walks ({speed:F2} m/s) - the rider is centred once it stands (measures anyway {ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:wait", 2d)) ModLog.Every("HalterCentring.Step:wait", 2d, $"HalterCentring.Step: returns (waits for the troll to stand) - inputs (since={since}, speed={speed})"); return; }
         }
 
         if (_runStart < 0f)

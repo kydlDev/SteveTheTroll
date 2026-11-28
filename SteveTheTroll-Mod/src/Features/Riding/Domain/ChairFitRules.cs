@@ -48,6 +48,17 @@ internal static class ChairFitRules
     /// sideways error the centring may act on - 0 for a re-run.
     internal static float SideErrorFor(bool rerun, float sideErrorM) => rerun ? 0f : sideErrorM;
 
+    /// The troll must walk slower than this (flat, m/s) for the centring to measure the rider's hips (user 2026-11-28, lab run q1stev1: a troll that was still walking at the mount
+    /// made the hips read 12 cm off, a -12.2 cm correction was frozen and the rider sat 13.4 cm sideways once the pose settled; a standing troll gives about 1 cm).
+    internal const float MeasureBelowSpeedMps = 0.3f;
+
+    /// The centring waits at most this long (s since the mount) for the troll to stand; after that it measures anyway (a rider who walks on at once still gets centred).
+    internal const float MeasureWaitMaxSeconds = 8f;
+
+    /// May the centring measure now? `flatSpeedMps` = the troll's speed on the ground, `sinceMountSeconds` = time since the mount. Expected outcome: true when the troll stands
+    /// (below MeasureBelowSpeedMps) or the wait is over (MeasureWaitMaxSeconds or more).
+    internal static bool MayMeasure(float flatSpeedMps, float sinceMountSeconds) => flatSpeedMps < MeasureBelowSpeedMps || sinceMountSeconds >= MeasureWaitMaxSeconds;
+
     /// Is the centring done? Expected outcome: true when both errors (sideways, forward) are below SettledM.
     internal static bool Settled(float sideErrorM, float forwardErrorM) => Math.Abs(sideErrorM) < SettledM && Math.Abs(forwardErrorM) < SettledM;
 }

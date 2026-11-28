@@ -1,0 +1,30 @@
+{
+  "name": "ride-mount-stops-troll",
+  "description": "User 2026-11-28 (lab run q1stev1: ride-mount-dismount read the rider 13 cm sideways because the troll was still walking to its hub when it was mounted, and the chair centring measured the hips while it moved): a troll that WALKS when the player mounts it (it follows the player from 16 m, jog speed) stops at once - its speed on the ground is near zero right after the alt key, it stays where it is until the rider steers it, the rider is centred on the chair's middle line, and W moves it again.",
+  "timeout": 90,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": true, "slippers": true, "hub": true, "hubDz": -45 } },
+    { "do": "hook", "name": "stt.spawnTroll", "args": { "dx": 0, "dz": 16 }, "as": "troll" },
+    { "do": "hook", "name": "stt.follow", "args": { "troll": "troll", "on": true } },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.trollSpeedCm", "args": { "troll": "troll" }, "min": 150 }, "timeout": 12, "label": "the troll walks towards the player (follow order, jog speed)" },
+    { "do": "use", "block": "rideMount", "args": { "settle": 0.2 } },
+    { "do": "check", "check": "hook", "name": "stt.trollSpeedCm", "args": { "troll": "troll" }, "max": 60, "label": "the troll stopped at once on the mount: its speed on the ground (cm/s, it walked at 150 or more a moment ago)" },
+    { "do": "hook", "name": "stt.mark", "args": { "troll": "troll" } },
+    { "do": "wait", "seconds": 3 },
+    { "do": "check", "check": "hook", "name": "stt.moved", "args": { "troll": "troll" }, "max": 0.5, "label": "with no input the ridden troll stays where it is (m in 3 s)" },
+    { "do": "hook", "name": "stt.mark", "args": { "troll": "troll" } },
+    { "do": "hook", "name": "stt.rideDrive", "args": { "troll": "troll", "forward": 1 } },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "stt.rideDrive", "args": { "troll": "troll", "forward": 0 } },
+    { "do": "console", "command": "killenemies" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "hook", "name": "stt.rideRidden", "args": { "troll": "troll" }, "expect": true, "label": "the player rides the troll after the alt key" },
+    { "check": "hook", "name": "stt.rideCentred", "args": { "troll": "troll" }, "expect": true, "label": "the rider was centred on the chair" },
+    { "check": "hook", "name": "stt.rideSideCm", "args": { "troll": "troll" }, "max": 6, "label": "the rider sits on the chair middle line, not sideways (cm) - the walking troll made it 13" },
+    { "check": "hook", "name": "stt.rideIntoBackCm", "args": { "troll": "troll" }, "max": 1, "label": "the rider back is not inside the chair back (cm)" },
+    { "check": "hook", "name": "stt.moved", "args": { "troll": "troll" }, "min": 3, "label": "the rider's W moves the troll again (m in 2 s)" },
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}

@@ -189,6 +189,7 @@
     "meta-wrong-target-fails",
     "ride-needs-halter",
     "ride-mount-dismount",
+    "ride-mount-stops-troll",
     "ride-dismount",
     "ride-long",
     "ride-shake-still",
