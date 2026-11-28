@@ -305,6 +305,20 @@ internal static class RidingTestHooks
         return s == null ? -1 : Mathf.CeilToInt(s.Still.DriftCm);
     }
 
+    /// User 2026-11-28 (lab run q1stev1): the troll's speed on the ground in cm/s with or without a saddle (rideSpeedXZ only exists while it is ridden). Expected outcome: -1 when there is no troll.
+    [TestHook("stt.trollSpeedCm")]
+    private static int TrollSpeedCm(GameObject troll)
+    {
+        Character c = troll != null ? troll.GetComponent<Character>() : null;
+        if (c == null)
+        {
+            return -1;
+        }
+
+        Vector3 v = c.GetVelocity();
+        return Mathf.RoundToInt(new Vector2(v.x, v.z).magnitude * 100f);
+    }
+
     /// T-217 R5: the ridden troll's flat (XZ) speed now, cm/s.
     [TestHook("stt.rideSpeedXZ")]
     private static int SpeedXZ(GameObject troll)

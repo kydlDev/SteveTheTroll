@@ -94,6 +94,9 @@ internal static class RideSession
             view.GetZDO().Set(RiderKey, p.GetPlayerID());
         }
 
+        // user 2026-11-28: the troll stops the moment it is mounted (after the ownership is ours) and only moves when the rider steers it
+        saddle.StopNow();
+
         _troll = troll;
         _visual = visual;
         p.AttachStart(visual.SeatPoint, troll.gameObject, true, false, false, SteveTheTroll.Configuration.ModSettings.RideAnimations[Mathf.Clamp(SteveTheTroll.Configuration.ModSettings.RideAnimation.Value, 0, 3)], new Vector3(0f, 0.5f, 0f), null);

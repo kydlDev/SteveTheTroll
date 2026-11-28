@@ -68,6 +68,26 @@ public class ChairFitRulesTests
         Assert.That(ChairFitRules.NeedsRecentre(ChairFitRules.IntoBack(gap, Hips), ChairFitRules.RecentreAfterChecks), Is.True);
     }
 
+    [TestCase(0f, 0f, true)]            // standing
+    [TestCase(0.29f, 0f, true)]         // just below the limit
+    [TestCase(0.3f, 0f, false)]         // the limit itself walks
+    [TestCase(1.05f, 1f, false)]        // lab run q1stev1: 105 cm/s 1 s after the mount - the hips read 12 cm off
+    [TestCase(1.05f, 7.9f, false)]      // still waiting
+    [TestCase(1.05f, 8f, true)]         // the wait is over: a rider who walks on at once is centred anyway
+    [TestCase(3f, 20f, true)]
+    public void MayMeasure_OnlyWhenTheTrollStandsOrTheWaitIsOver(float speed, float since, bool may)
+    { Assert.That(ChairFitRules.MayMeasure(speed, since), Is.EqualTo(may)); }
+
+    [Test]
+    public void MayMeasure_LimitsAreSane()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ChairFitRules.MeasureBelowSpeedMps, Is.GreaterThan(0f).And.LessThan(1f), "a troll that walks 1 m/s must not count as standing");
+            Assert.That(ChairFitRules.MeasureWaitMaxSeconds, Is.GreaterThan(2.5f), "longer than the 0.3 - 2.5 s centring window, or the wait would never matter");
+        }
+    }
+
     [TestCase(0f, 0f, true)]
     [TestCase(0.009f, -0.009f, true)]
     [TestCase(0.01f, 0f, false)]
