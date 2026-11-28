@@ -12,6 +12,7 @@
     }
   ],
   "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
     { "check": "hook", "name": "stt.architecture", "expect": 2, "label": "architecture V2 is loaded" },
     { "check": "hook", "name": "stt.architectureMarker", "expect": "STT-ARCH-V2", "label": "V2 marker" },
     { "check": "logContains", "source": "SteveTheTroll", "text": "running DLL is architecture V2", "expect": true, "label": "the hook ran in the loaded DLL" },

@@ -31,6 +31,7 @@
     }
   ],
     "asserts":  [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
                     {
                         "check":  "hook",
                         "name":  "stt.rideVerdict",

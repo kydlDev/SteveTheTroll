@@ -98,6 +98,7 @@
     }
   ],
     "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
         {
             "check": "logContains",
             "source": "SteveTheTroll",

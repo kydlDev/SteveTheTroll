@@ -29,6 +29,7 @@
     }
   ],
     "asserts":  [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
                     { "check":  "logContains", "source":  "SteveTheTroll", "text":  "has not moved for", "expect":  true, "label":  "the evidence was dumped (FlightRecorder.Dump) with the reason" },
                     { "check":  "noErrors", "source":  "SteveTheTroll" }
                 ]

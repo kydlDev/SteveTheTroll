@@ -23,6 +23,7 @@
     }
   ],
     "asserts":  [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
                     { "check":  "hook", "name":  "stt.backpackCount", "args":  { "troll":  "troll", "prefab":  "Wood" }, "min":  1, "label":  "Wood was picked up (the pickup works)" },
                     { "check":  "hook", "name":  "stt.backpackCount", "args":  { "troll":  "troll", "prefab":  "Stone" }, "max":  0, "label":  "no Stone in the backpack" },
                     { "check":  "hook", "name":  "stt.backpackCount", "args":  { "troll":  "troll", "prefab":  "Grausten" }, "max":  0, "label":  "no Grausten in the backpack" },
