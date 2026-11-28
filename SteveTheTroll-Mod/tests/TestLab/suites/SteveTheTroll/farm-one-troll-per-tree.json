@@ -116,6 +116,7 @@
     }
   ],
     "asserts":  [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
         {
             "label":  "never 2 trolls on one source",
             "name":  "stt.farmersOnOneSourceMax",

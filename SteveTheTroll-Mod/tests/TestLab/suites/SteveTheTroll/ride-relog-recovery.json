@@ -13,5 +13,6 @@
       "command": "killall"
     }
   ],
-  "asserts": [ { "check": "noErrors", "source": "SteveTheTroll" } ]
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" }, { "check": "noErrors", "source": "SteveTheTroll" } ]
 }

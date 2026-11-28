@@ -29,6 +29,7 @@
     }
   ],
     "asserts":  [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
                     { "check":  "hook", "name":  "stt.moved", "args":  { "troll":  "troll" }, "max":  1, "label":  "it stood still for 40 s (the hold engaged, so the test measures the hold)" },
                     { "check":  "hook", "name":  "stt.followedZdoAlive", "expect":  true, "label":  "the ZDO is still there after more than 30 s held" },
                     { "check":  "hook", "name":  "stt.followedPackCount", "args":  { "prefab":  "Wood" }, "min":  7, "label":  "the backpack is intact: the 7 Wood put in are still there (read from the ZDO); more is fine - a troll within 50 m picks up loose Wood while it is held, which depends on the simulation range" },

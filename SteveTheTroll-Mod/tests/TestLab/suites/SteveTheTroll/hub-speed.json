@@ -134,6 +134,7 @@
     }
   ],
     "asserts":  [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
                     {
                         "label":  "the player is told about the half speed",
                         "expect":  true,
