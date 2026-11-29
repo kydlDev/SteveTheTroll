@@ -29,6 +29,8 @@ internal static class ModSettings
 
     // [Trolls]: the attack key and two switches for what tamed trolls may break / mine (user 2026-11-15)
     public static ConfigEntry<KeyCode> AttackKey;
+    /// D-236 / KydlCore D-177: the attack order on a gamepad (hold LT + LB and press Y by default).
+    public static KyPadCombo AttackPad;
     public static ConfigEntry<bool> BreakWalls, MineGammeltroll;
 
     // [DebugLog]
@@ -379,6 +381,7 @@ internal static class ModSettings
             "The Troll Halter and Seat: craft it (workbench level 3), keep it in your inventory and use the alternative interact key on a tamed troll to ride it. Off: riding stops at once; the item is added when the game starts, so switching this on needs a game restart.");
         AttackKey = c.Bind("Trolls", "AttackKey", KeyCode.Mouse3,
             "Look at a creature, tree, log or rock and press this: your nearest tamed troll attacks / breaks it (Mouse3 = the mouse's back button, Mouse 4). Looking at nothing: it goes farming. None = off.");
+        AttackPad = KyPadCombo.Bind(c, "Trolls", "AttackPad", "JoyLTrigger+JoyLBumper+JoyButtonY", "Look at a creature, tree, log or rock and press this combo: your nearest tamed troll attacks / breaks it (the same as the AttackKey)");
         BreakWalls = c.Bind("Trolls", "Two star trolls break fortress walls", true,
             "On: your tamed trolls with two stars break Ashlands fortress walls (on your order, or when a wall is in the way to an enemy). Off: no troll damages them.");
         MineGammeltroll = c.Bind("Trolls", "Trolls mine Petrified Gammeltroll", true,

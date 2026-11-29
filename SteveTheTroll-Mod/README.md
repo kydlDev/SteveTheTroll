@@ -79,6 +79,7 @@ Ashlands, Mistlands or Deep North, the Troll work list also offers Blackwood, Bl
 ### Orders
 
 Press **Mouse 4** (config `[Trolls] AttackKey`) while looking at:
+On a gamepad hold LT and LB and press Y (config `[Trolls] AttackPad`, `None` = off). Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
 
 - a creature: your nearest troll attacks it,
 - a tree, rock or ore vein: it breaks it,

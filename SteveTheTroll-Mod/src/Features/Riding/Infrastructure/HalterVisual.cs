@@ -58,6 +58,9 @@ internal sealed class HalterVisual : MonoBehaviour
     /// Lab / log: the centring is finished.
     internal bool Centred => _centring.Done;
 
+    /// Lab: the chair has stopped swaying (see HalterCentring.Calm).
+    internal bool Calm => _centring.Calm;
+
     /// How often the centring ran again during this ride (lab, diagnosis).
     internal int Recentres => _centring.Recentres;
 

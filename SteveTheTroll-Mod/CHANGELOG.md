@@ -2,18 +2,34 @@
 
 ## 2.0.4
 
-- Fixed: a false CHECK OFF warning in the log, `SlipperUpgradeCostPatch: constant-cost requirements = 0 (expected 3)`, when the slippers were not registered (main menu, or SteveTheTroll / the slippers switched off). The check now only expects the items that are really in the game; the constant upgrade cost itself was never affected.
-- Fixed: the hub sign no longer grows with the number of letters. The sign and its letters have one size whatever name is written; a short name sits centred on the same board.
-- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed. Everyone on a server still needs the mod in the same version (the check now comes from KydlCore).
-- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
-- Fixed: a hitch of 12 to 32 ms every 30 seconds with many trolls (every troll's attack and resistance texts were rebuilt in the same frame). The costly reads now share a 2 ms budget per refresh and spread over a few refreshes (worst tick with 20 trolls: 32 ms before, under 4 ms now).
-- Fixed: the troll backpack pick-up no longer does all trolls' collecting in one frame; it goes on in the next frame after 3 ms (p99 5.3 ms before, 1.9 ms now), and a pick-up no longer builds a text for the log when the debug log is off.
-- Docs: the FAQ has 12 questions.
+### New
+- Gamepad support
+  - Hold LT + LB and press Y to order your nearest troll (`[Trolls] AttackPad`, changeable, `None` = off).
+  - B closes the hub sign menu.
+  - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+
+### Changed
+- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+
+### Fixed
+- Mounting a troll: the troll stops where it is, its walk animation is stilled while you sit, it keeps its heading, and the seat is centred on its back once the troll stands calm (at most 1.8 seconds of waiting).
+- The hub sign no longer grows with the number of letters. The sign and its letters have one size whatever name is written; a short name sits centred on the same board.
+- A false CHECK OFF warning in the log, `SlipperUpgradeCostPatch: constant-cost requirements = 0 (expected 3)`, when the slippers were not registered (main menu, or SteveTheTroll / the slippers switched off). The check now only expects the items that are really in the game; the constant upgrade cost itself was never affected.
+- Hitches with many trolls
+  - A hitch of 12 to 32 ms every 30 seconds (every troll's attack and resistance texts were rebuilt in the same frame). The costly reads now share a 2 ms budget per refresh and spread over a few refreshes (worst tick with 20 trolls: 32 ms before, under 4 ms now).
+  - The troll backpack pick-up no longer does all trolls' collecting in one frame; it goes on in the next frame after 3 ms (p99 5.3 ms before, 1.9 ms now), and a pick-up no longer builds a text for the log when the debug log is off.
+
+### Docs
+- The FAQ has 13 questions (new: gamepad).
 
 ### Testing
-- Unit tests: the new rule for the expected count is covered (registered / not registered / bad input); full unit and integration runs green.
-- Unit tests 1543 passed, integration tests 82 passed. Mutation testing (Stryker) 91.8 %, every testable file at 80 % or more (new: `ScanBudget`, `TickStats`).
-- In game with DrakesTestLab: the full suite of 107 tests, all green on this build (2026-11-27, run t126-stt-full), with all KydlDev mods loaded; no errors and no warnings from SteveTheTroll. A new performance test (20 trolls, debug log off) keeps every tick of the mod under 0.5 ms (p95) and 1 ms (p99), the backpack scan under 4 ms.
+- Unit tests: 1567 passed. Integration tests: 82 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 99.6%. Mutation testing (Stryker): 91.8% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 10.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 110 tests per run (1 of them visual tests that check screenshots), run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.0.3
 
@@ -37,7 +53,6 @@
 
 - Changed: all the **Enable** switches are now together in `[General]` and have new names: `Enable Mod` (was `[General] EnableAll`), `Enable slippers`, `Enable costume`, `Enable trolls`, `Enable trollHub` and `Enable riding`. The values you had set are taken over; the old entries are removed from your config file. `[TrollHub] AutoAssign` stays in `[TrollHub]`.
 - New: `[Trolls] Two star trolls break fortress walls` (on by default) and `[Trolls] Trolls mine Petrified Gammeltroll` (on by default). Off: your trolls leave the Ashlands fortress walls / the Petrified Gammeltroll alone.
-- Changed: the developer console commands (`stt_...`) exist only when the developer's own KydlTools mod is loaded. The `[General] UnlockWord` setting and the `stt_unlock` command are gone; players do not see any of these commands.
 - Fixed: the name tag of the troll you ride stays on top of the troll instead of drifting around it.
 - Fixed: when you get on a troll, you are moved to the middle of the chair and in front of its back, so you no longer sit sideways or with your back inside the chair.
 - Fixed: a farming troll that steps around a friendly troll standing in its way is no longer sent on a 20 m detour of its own a second later (the sideways step counted as being stuck), so it passes the friend and goes on to the tree.
@@ -58,7 +73,6 @@
 - A troll you are looking at (standing still on purpose) is no longer treated as stuck.
 - A troll no longer stands guard over a creature it cannot hit inside the bed no-hit zone; it goes back to farming after 5 s.
 - Added a flight recorder to the diagnostics: when a troll stalls, the facts of every troll are saved to a file next to the log (needs KydlCore 1.1.0).
-- The developer console commands (`stt_...`, test helpers) now stay locked until you type `stt_unlock <word>`; the word is the new setting `[General] UnlockWord` in your config (empty = they stay locked). The `stt_freeze` / `stt_unfreeze` commands are gone.
 - Changed: every Troll Hub distance (the 500 m circle a hub serves, the 950 m farm limit, the 1000 m reach, the 1250 m half-speed limit and the 1000 m between two hubs) now counts from the hub's outer edge instead of its middle. Each one reaches about 15 m further out; two hubs need about 1031 m between their middles. The depot ring of a hub (new depots 15 - 50 m away) counts from the hub's outer edge as well; depots that already stand nearer to a hub are still used.
 - The "trolls from your last visit are missing" message is shown once for each missing troll, not again at every login.
 - Fixed: a full troll that gets within 10 m of its depot now unloads at once, also while it is still walking down a cliff towards it (before, a depot built at the foot of a cliff could keep the troll standing next to it for up to 40 s).

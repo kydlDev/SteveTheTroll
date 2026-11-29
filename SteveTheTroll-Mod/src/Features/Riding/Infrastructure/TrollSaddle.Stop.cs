@@ -14,6 +14,14 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 internal sealed partial class TrollSaddle
 {
     // The game keeps the walking speed it blends towards in Character.m_currentVel; the body's own velocity is rebuilt from it every fixed step, so both are zeroed.
+    // The game turns the body with its own turn speed (Character.m_currentTurnVel and its change); a troll mounted while it turned kept turning for 2.5 s (repeat run a38sttfix3: 100 deg/s fading out)
+    // and swung the rider sideways, so the turn is stopped with the walking.
+    private static readonly System.Reflection.FieldInfo[] TurnFields =
+    {
+        HarmonyLib.AccessTools.Field(typeof(Character), "m_currentTurnVel"),
+        HarmonyLib.AccessTools.Field(typeof(Character), "m_currentTurnVelChange"),
+    };
+
     private static readonly System.Reflection.FieldInfo CurrentVelField = HarmonyLib.AccessTools.Field(typeof(Character), "m_currentVel");
 
     /// Stops the troll for the ride (called by RideSession.Mount right after the saddle is set up). Expected outcome: the troll's flat speed before the stop (m/s) is returned,
@@ -38,8 +46,86 @@ internal sealed partial class TrollSaddle
         _lastRun = false;
         _autoOn = false;
         bool gameSpeed = ZeroHorizontalSpeed();
-        ModLog.Info($"TrollSaddle: {_troll.name} stopped at once for the ride - flat speed {flatBefore:F2} m/s -> 0 (the game's walking speed zeroed {gameSpeed}, {_suspended.Count} behaviour(s) paused)");
+        int turnZeroed = ZeroTurn();
+        string animation = ZeroAnimation();
+        ModLog.Info($"TrollSaddle: {_troll.name} stopped at once for the ride - flat speed {flatBefore:F2} m/s -> 0 (the game's walking speed zeroed {gameSpeed}, {turnZeroed} turn field(s) zeroed, animation {animation}, {_suspended.Count} behaviour(s) paused)");
         { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow:end", 2d)) ModLog.Every("TrollSaddle.StopNow:end", 2d, $"TrollSaddle.StopNow: returns {flatBefore} (line end)"); return flatBefore; }
+    }
+
+    // Expected outcome: the game's turn speed fields that exist on this game version are 0; the number of fields zeroed is returned.
+    private int ZeroTurn()
+    {
+        int n = 0;
+        foreach (System.Reflection.FieldInfo f in TurnFields)
+        {
+            if (f != null && f.FieldType == typeof(float))
+            {
+                f.SetValue(_troll, 0f);
+                n++;
+            }
+        }
+
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroTurn", 2d)) ModLog.Every("TrollSaddle.ZeroTurn", 2d, $"TrollSaddle.ZeroTurn: returns {n} (turn fields zeroed on {(_troll == null ? "none" : _troll.name)})"); return n; }
+    }
+
+    // The game's walking animation reads the animator's speed parameters, and the game stops refreshing them for the ridden troll (RidingPatches), so a troll mounted while it walked kept
+    // PLAYING its Walk clip on the spot for seconds (repeat run a38sttfix: clip 'Walk' at flat speed 0, the chair swaying 25 cm). The parameters go to zero with the walking.
+    // Expected outcome: the names of the animator's speed parameters that were set to 0 (text), "none" when there are none.
+    private string ZeroAnimation()
+    {
+        Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
+        if (an == null)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:none", 2d)) ModLog.Every("TrollSaddle.ZeroAnimation:none", 2d, $"TrollSaddle.ZeroAnimation: returns none (no animator on {(_troll == null ? "none" : _troll.name)})"); return "none"; }
+        }
+
+        var done = new System.Collections.Generic.List<string>();
+        var all = new System.Collections.Generic.List<string>();
+        foreach (AnimatorControllerParameter prm in an.parameters)
+        {
+            all.Add(prm.name);
+            if (prm.type == AnimatorControllerParameterType.Float && (prm.name == "forward_speed" || prm.name == "sideway_speed" || prm.name == "turn_speed"))
+            {
+                an.SetFloat(prm.name, 0f);
+                done.Add(prm.name);
+            }
+        }
+
+        string result = done.Count == 0 ? "none" : string.Join("+", done);
+        ModLog.Info($"TrollSaddle: {_troll.name} animation speed parameters zeroed: {result} (animator parameters: {string.Join(", ", all)})");
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:end", 2d)) ModLog.Every("TrollSaddle.ZeroAnimation:end", 2d, $"TrollSaddle.ZeroAnimation: returns {result}"); return result; }
+    }
+
+    // The troll's idle clip is picked at random by the game (RandomIdle.OnStateEnter / at every loop: animator.SetFloat(valueName, Random.Range(...))); some variants (Idle_Smelling_Something)
+    // sway the chair 25 cm for 10 s. The ridden troll stands in the plain idle (variant 0) while the rider gives no input (repeat runs a38sttfix: the sway read as a centring error, and a
+    // rider leaning with a chair that sways like that is not what the user wants either).
+    private Animator _idleAnimator;
+    private bool _idleLooked, _hasIdleFloat;
+
+    // Expected outcome: the animator's 'idle' variant value is 0 for the rest of this frame; true when the animator has such a float.
+    private bool CalmIdle()
+    {
+        if (!_idleLooked && _troll != null)
+        {
+            _idleLooked = true;
+            _idleAnimator = _troll.GetComponentInChildren<Animator>();
+            if (_idleAnimator != null)
+            {
+                foreach (AnimatorControllerParameter prm in _idleAnimator.parameters)
+                {
+                    _hasIdleFloat |= prm.name == "idle" && prm.type == AnimatorControllerParameterType.Float;
+                }
+            }
+
+            ModLog.Info($"TrollSaddle: {(_troll == null ? "none" : _troll.name)} idle variant is held at 0 while ridden and not steered: {_hasIdleFloat}");
+        }
+
+        if (_hasIdleFloat && _idleAnimator != null)
+        {
+            _idleAnimator.SetFloat("idle", 0f);
+        }
+
+        { if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CalmIdle", 2d)) ModLog.Every("TrollSaddle.CalmIdle", 2d, $"TrollSaddle.CalmIdle: returns {_hasIdleFloat}"); return _hasIdleFloat; }
     }
 
     // Expected outcome: x and z of the game's walking speed and of the body's velocity are 0, y stays (gravity). True when the game's own speed field was found and zeroed.

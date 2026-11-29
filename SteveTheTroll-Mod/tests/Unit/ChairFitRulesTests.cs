@@ -78,6 +78,34 @@ public class ChairFitRulesTests
     public void MayMeasure_OnlyWhenTheTrollStandsOrTheWaitIsOver(float speed, float since, bool may)
     { Assert.That(ChairFitRules.MayMeasure(speed, since), Is.EqualTo(may)); }
 
+    [TestCase(0.29f, true)]
+    [TestCase(0.3f, false)]
+    [TestCase(3f, false)]
+    public void Stands_BelowTheMeasureSpeed(float speed, bool stands)
+    { Assert.That(ChairFitRules.Stands(speed), Is.EqualTo(stands)); }
+
+    [TestCase(0.014f, false)]
+    [TestCase(0.015f, true)]
+    [TestCase(-0.11f, true)]
+    public void SideTooFar_At15mmEitherSide(float side, bool far)
+    { Assert.That(ChairFitRules.SideTooFar(side), Is.EqualTo(far)); }
+
+    [TestCase(0.11f, 3, true, true)]
+    [TestCase(0.11f, 2, true, false)]    // not yet: one passing pose
+    [TestCase(0.11f, 9, false, false)]   // the troll walks: the pose is not the chair
+    [TestCase(0.01f, 9, true, false)]    // on the middle line
+    public void SideRecentre_OnlyWhenItLastsAndTheTrollStands(float side, int inARow, bool stands, bool again)
+    { Assert.That(ChairFitRules.NeedsSideRecentre(side, inARow, stands), Is.EqualTo(again)); }
+
+    [TestCase(0f, 100f, 1f, false)]     // stopped but still turning
+    [TestCase(0f, -100f, 1f, false)]
+    [TestCase(0f, 14f, 1f, true)]
+    [TestCase(0f, 15f, 1f, false)]
+    [TestCase(1f, 0f, 1f, false)]       // walks
+    [TestCase(0f, 100f, 8f, true)]      // the wait is over
+    public void MayMeasureTurning_OnlyWhenStandingAndNotTurning(float speed, float turn, float since, bool may)
+    { Assert.That(ChairFitRules.MayMeasureTurning(speed, turn, since), Is.EqualTo(may)); }
+
     [Test]
     public void MayMeasure_LimitsAreSane()
     {
@@ -85,6 +113,7 @@ public class ChairFitRulesTests
         {
             Assert.That(ChairFitRules.MeasureBelowSpeedMps, Is.GreaterThan(0f).And.LessThan(1f), "a troll that walks 1 m/s must not count as standing");
             Assert.That(ChairFitRules.MeasureWaitMaxSeconds, Is.GreaterThan(2.5f), "longer than the 0.3 - 2.5 s centring window, or the wait would never matter");
+            Assert.That(ChairFitRules.MeasureCalmWaitMaxSeconds, Is.LessThan(2f).And.LessThan(ChairFitRules.MeasureWaitMaxSeconds), "a rider who rides off 2 s after the mount is centred first");
         }
     }
 

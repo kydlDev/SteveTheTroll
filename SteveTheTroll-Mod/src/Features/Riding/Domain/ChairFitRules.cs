@@ -55,9 +55,34 @@ internal static class ChairFitRules
     /// The centring waits at most this long (s since the mount) for the troll to stand; after that it measures anyway (a rider who walks on at once still gets centred).
     internal const float MeasureWaitMaxSeconds = 8f;
 
+    /// The centring waits at most this long (s since the mount) for the chair to go calm (the walk animation blending out, the idle fidget): after that it measures when the troll stands
+    /// (user 2026-11-29, run padste2: ride-mount-dismount mounts, waits 2 s and rides off; the chair was calm only after 2.5 s, so the centring waited for the whole walk and the rider was not centred in time).
+    /// The sideways re-centre (NeedsSideRecentre) corrects what a not yet calm chair gets wrong.
+    internal const float MeasureCalmWaitMaxSeconds = 1.8f;
+
     /// May the centring measure now? `flatSpeedMps` = the troll's speed on the ground, `sinceMountSeconds` = time since the mount. Expected outcome: true when the troll stands
     /// (below MeasureBelowSpeedMps) or the wait is over (MeasureWaitMaxSeconds or more).
     internal static bool MayMeasure(float flatSpeedMps, float sinceMountSeconds) => flatSpeedMps < MeasureBelowSpeedMps || sinceMountSeconds >= MeasureWaitMaxSeconds;
+
+    /// Does the troll stand (flat speed below MeasureBelowSpeedMps)? Expected outcome: true below the limit.
+    internal static bool Stands(float flatSpeedMps) => flatSpeedMps < MeasureBelowSpeedMps;
+
+    /// The rider's hips this far (m) off the chair's middle line, on RecentreAfterChecks checks in a row while the troll stands, start the centring again WITH the sideways
+    /// correction (user 2026-11-28, repeat runs a38stt2-5: a troll mounted while it walked had the walking pose blend out after the centring froze, the hips ended 11 cm sideways).
+    internal const float SideRecentreAtM = 0.015f;
+
+    /// Is the rider too far off the middle line to leave it? Expected outcome: true at SideRecentreAtM or more (either side).
+    internal static bool SideTooFar(float sideM) => Math.Abs(sideM) >= SideRecentreAtM - 0.0001f;
+
+    /// After the centring finished: start it again, sideways included? Expected outcome: true when the troll stands and the sideways error lasted RecentreAfterChecks checks in a row.
+    internal static bool NeedsSideRecentre(float sideM, int checksInARow, bool trollStands) => trollStands && SideTooFar(sideM) && checksInARow >= RecentreAfterChecks;
+
+    /// The troll must turn slower than this (deg/s) for the centring to measure: a troll mounted while it turned swung the rider's hips +-5 cm for 2.5 s (repeat run a38sttfix3).
+    internal const float MeasureBelowTurnDegPerSec = 15f;
+
+    /// May the centring measure now, with the turning checked too? Expected outcome: true when the troll stands and does not turn, or the wait is over (MeasureWaitMaxSeconds).
+    internal static bool MayMeasureTurning(float flatSpeedMps, float turnDegPerSec, float sinceMountSeconds) =>
+        MayMeasure(flatSpeedMps, sinceMountSeconds) && (Math.Abs(turnDegPerSec) < MeasureBelowTurnDegPerSec || sinceMountSeconds >= MeasureWaitMaxSeconds);
 
     /// Is the centring done? Expected outcome: true when both errors (sideways, forward) are below SettledM.
     internal static bool Settled(float sideErrorM, float forwardErrorM) => Math.Abs(sideErrorM) < SettledM && Math.Abs(forwardErrorM) < SettledM;

@@ -186,6 +186,10 @@ internal sealed class HubSignMenu : ISignMenuHost
         {
             m.Close("Escape");
         }
+        else if (ZInput.IsGamepadActive() && ZInput.GetButtonDown("JoyButtonB"))
+        {
+            m.Close("gamepad B");
+        }
     }
 
     private void Closed()
