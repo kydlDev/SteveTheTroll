@@ -66,14 +66,14 @@ internal static class TrollOrders
     /// accepted, and what the troll holds right afterwards (AI target / forced target / chase).
     private sealed class KeyRecord
     {
-        internal bool Pressed, Fake, Alive, Blocked, Camera, Steer, Sent, SentKnown;
+        internal bool Pressed, Fake, Pad, Alive, Blocked, Camera, Steer, Sent, SentKnown;
         internal string Troll = "none", Owner = "-", Candidate = "none", Decision = "-", Now = "-";
 
         /// Back to the start values (one record is reused every frame instead of a new object per frame - performance 2026-11-17).
         internal void Reset()
         {
             if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Reset", 2d)) ModLog.Every("KeyRecord.Reset", 2d, $"KeyRecord.Reset: entered (tick {System.Environment.TickCount})");
-            Pressed = Fake = Alive = Blocked = Camera = Steer = Sent = SentKnown = false;
+            Pressed = Fake = Pad = Alive = Blocked = Camera = Steer = Sent = SentKnown = false;
             Troll = "none"; Owner = "-"; Candidate = "none"; Decision = "-"; Now = "-";
         }
     }
@@ -95,7 +95,7 @@ internal static class TrollOrders
         bool result = TickCore(r);
         if (r.Pressed)
         {
-            ModLog.Info("TrollOrders: key record - press " + (r.Fake ? "by a test" : "real") + ", player alive " + r.Alive + ", UI blocked " + r.Blocked + ", nearest troll " + r.Troll +
+            ModLog.Info("TrollOrders: key record - press " + (r.Fake ? "by a test" : r.Pad ? "by the gamepad combo" : "real") + ", player alive " + r.Alive + ", UI blocked " + r.Blocked + ", nearest troll " + r.Troll +
                         ", owner here " + r.Owner + ", steerable " + r.Steer + ", camera " + r.Camera + ", ray: " + (_lastRay.Length > 0 ? _lastRay : "not cast") + ", creature " + r.Candidate +
                         ", decision " + r.Decision + ", command accepted " + (r.SentKnown ? r.Sent.ToString() : "n/a") + ", troll now: " + r.Now + ", gave an order " + result);
         }
@@ -130,9 +130,11 @@ internal static class TrollOrders
         KeyCode key = ModSettings.AttackKey != null ? ModSettings.AttackKey.Value : KeyCode.None;
         _fakeThisFrame = false;
         _lastRay = "";
-        bool pressed = key != KeyCode.None && Pressed(key);
+        bool padDown = ModSettings.AttackPad != null && ModSettings.AttackPad.Down();
+        bool pressed = (key != KeyCode.None && Pressed(key)) || padDown;
         rec.Pressed = pressed;
         rec.Fake = _fakeThisFrame;
+        rec.Pad = padDown;
         Player p = Player.m_localPlayer;
         bool alive = pressed && p != null && !p.IsDead();
         rec.Alive = alive;

@@ -9,6 +9,7 @@
     { "do": "wait", "until": { "check": "hook", "name": "stt.trollSpeedCm", "args": { "troll": "troll" }, "min": 150 }, "timeout": 12, "label": "the troll walks towards the player (follow order, jog speed)" },
     { "do": "use", "block": "rideMount", "args": { "settle": 0.2 } },
     { "do": "check", "check": "hook", "name": "stt.trollSpeedCm", "args": { "troll": "troll" }, "max": 60, "label": "the troll stopped at once on the mount: its speed on the ground (cm/s, it walked at 150 or more a moment ago)" },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.rideSettled", "args": { "troll": "troll" }, "expect": true }, "timeout": 15, "label": "the walk animation has blended out: the rider is centred and the chair stands still (a repeat run showed the chair swaying +-25 cm for 3 s)" },
     { "do": "hook", "name": "stt.mark", "args": { "troll": "troll" } },
     { "do": "wait", "seconds": 3 },
     { "do": "check", "check": "hook", "name": "stt.moved", "args": { "troll": "troll" }, "max": 0.5, "label": "with no input the ridden troll stays where it is (m in 3 s)" },

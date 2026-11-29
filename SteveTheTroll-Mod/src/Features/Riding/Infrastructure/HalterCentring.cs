@@ -20,6 +20,13 @@ internal sealed class HalterCentring
     private int _settled;
     private float _runStart = -1f, _nextWatch;
     private int _insideInARow;
+    private int _sideInARow;
+    private Vector2 _calmAnchor;
+    private float _calmSince = -1f;
+    private float _dbgHipsX, _dbgSeatX, _dbgAnchorX;
+    private string _dbgSeatKind = "?";
+    private float _lastYaw, _lastSampleAt = -1f, _turnDegPerSec, _lastTurnAt = -1f, _turnYaw;
+    private bool _sideRerun;
 
     internal HalterCentring(Transform troll, Transform rider, Transform body, Transform seatAnchor)
     {
@@ -89,6 +96,8 @@ internal sealed class HalterCentring
     /// first frame of the ride, negative = not started. Does nothing once Done.
     internal void Step(float since)
     {
+        TrackTurn();
+        TrackCalm();
         if (since < 0f || _rider == null || since < CentreFrom)
         {
             { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:78", 2d)) ModLog.Every("HalterCentring.Step:78", 2d, $"HalterCentring.Step: returns (line 78) - inputs (since={since})"); return; }
@@ -110,11 +119,11 @@ internal sealed class HalterCentring
         // user 2026-11-28 (lab run q1stev1): the hips are only measured while the troll stands - a walking troll made them read 12 cm off and the frozen correction left the rider 13 cm sideways.
         // The window (CentreUntil) starts when the troll stands; after ChairFitRules.MeasureWaitMaxSeconds the centring measures anyway.
         float speed = FlatSpeedMps();
-        if (!ChairFitRules.MayMeasure(speed, since))
+        if (!ChairFitRules.MayMeasureTurning(speed, _turnDegPerSec, since) || !(Calm || since >= ChairFitRules.MeasureCalmWaitMaxSeconds))
         {
             _runStart = -1f;
             _settled = 0;
-            ModLog.Every("HalterCentring.waitStand", 1d, $"HalterVisual: the troll walks ({speed:F2} m/s) - the rider is centred once it stands (measures anyway {ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
+            ModLog.Every("HalterCentring.waitStand", 1d, $"HalterVisual: the troll walks ({speed:F2} m/s), turns ({_turnDegPerSec:F0} deg/s) or its chair sways (calm {Calm}) - the rider is centred once it stands (measures anyway {ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
             { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:wait", 2d)) ModLog.Every("HalterCentring.Step:wait", 2d, $"HalterCentring.Step: returns (waits for the troll to stand) - inputs (since={since}, speed={speed})"); return; }
         }
 
@@ -125,16 +134,85 @@ internal sealed class HalterCentring
 
         float ex, ez, into;
         Measure(out ex, out ez, out into);
-        ex = ChairFitRules.SideErrorFor(Recentres > 0, ex); // a re-run keeps the sideways place found when mounting
+        Sample(since, ex, ez, speed);
+        ex = ChairFitRules.SideErrorFor(Recentres > 0 && !_sideRerun, ex); // a re-run keeps the sideways place found when mounting
         _settled = ChairFitRules.Settled(ex, ez) ? _settled + 1 : 0;
         FixX -= ex * 0.4f;
         FixZ -= ez * 0.4f;
         if (_settled >= 5 || since - _runStart > CentreUntil - CentreFrom)
         {
             Done = true;
+            _sideRerun = false;
             _nextWatch = since + ChairFitRules.WatchEverySeconds;
             string what = Recentres == 0 ? "centred on the chair" : $"centred again (re-run {Recentres})";
             ModLog.Info($"HalterVisual: rider {what} after {since - _runStart:F1} s - correction side {FixX * 100f:F1} cm, back/forward {FixZ * 100f:F1} cm (left over {ex * 100f:F1} / {ez * 100f:F1} cm, back {into * 100f:F1} cm inside the chair back, aim {ChairFitRules.ForwardMarginM * 100f:F1} cm in front of it)");
+        }
+    }
+
+    /// Lab: the chair has stopped swaying (the walk animation of a troll that was mounted while it walked blends out for seconds): its seat anchor stayed within 1 cm sideways for 0.5 s.
+    internal bool Calm => _calmSince >= 0f && Time.time - _calmSince >= 0.5f;
+
+    private void TrackCalm()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackCalm", 2d)) ModLog.Every("HalterCentring.TrackCalm", 2d, $"HalterCentring.TrackCalm: entered (calm since {_calmSince:F2}, tick {System.Environment.TickCount})");
+        if (_seatAnchor == null)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackCalm:none", 2d)) ModLog.Every("HalterCentring.TrackCalm:none", 2d, $"HalterCentring.TrackCalm: returns (no seat anchor: {_seatAnchor == null})"); return; }
+        }
+
+        Vector3 a = _troll.InverseTransformPoint(_seatAnchor.position);
+        Vector2 flat = new Vector2(a.x, 0f); // only the sideways sway counts: the breathing of the plain idle moves the chair back and forward by a few cm and is not a centring error
+        if (_calmSince < 0f || (flat - _calmAnchor).magnitude > 0.01f)
+        {
+            _calmAnchor = flat;
+            _calmSince = Time.time;
+        }
+    }
+
+    // The troll's turn speed (deg/s, smoothed over the last frames), from its yaw between two Steps.
+    private void TrackTurn()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackTurn", 2d)) ModLog.Every("HalterCentring.TrackTurn", 2d, $"HalterCentring.TrackTurn: entered (turn {_turnDegPerSec:F1} deg/s, tick {System.Environment.TickCount})");
+        float now = Time.time, yaw = _troll.eulerAngles.y;
+        if (_lastTurnAt >= 0f && now > _lastTurnAt)
+        {
+            float rate = Mathf.DeltaAngle(_turnYaw, yaw) / (now - _lastTurnAt);
+            _turnDegPerSec = Mathf.Lerp(_turnDegPerSec, rate, 0.3f);
+        }
+
+        _lastTurnAt = now;
+        _turnYaw = yaw;
+    }
+
+    private string ClipName()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.ClipName", 2d)) ModLog.Every("HalterCentring.ClipName", 2d, $"HalterCentring.ClipName: entered (tick {System.Environment.TickCount})");
+        Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
+        string name = "no animator";
+        if (an != null)
+        {
+            AnimatorClipInfo[] clips = an.GetCurrentAnimatorClipInfo(0);
+            name = clips.Length == 0 ? "no clip" : clips[0].clip.name + " (+" + (clips.Length - 1) + " blended)";
+        }
+
+        { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.ClipName:end", 2d)) ModLog.Every("HalterCentring.ClipName:end", 2d, $"HalterCentring.ClipName: returns {name}"); return name; }
+    }
+
+    // Diagnosis (repeat runs a38sttfix2/5 2026-11-28: the hips kept moving for seconds after the troll stopped): every 0.25 s of a centring run, how the hips, the troll's turning and its speed
+    // behave, so a red run shows what moves them.
+    private void Sample(float since, float ex, float ez, float speed)
+    {
+        float yaw = _troll.eulerAngles.y;
+        if (_lastSampleAt >= 0f && since - _lastSampleAt >= 0.25f)
+        {
+            float turn = Mathf.DeltaAngle(_lastYaw, yaw) / (since - _lastSampleAt);
+            ModLog.Info($"HalterVisual: centring sample at {since:F2} s - hips {ex * 100f:F1} cm side / {ez * 100f:F1} cm back-forward off, the troll turns {turn:F0} deg/s, flat speed {speed:F2} m/s, correction {FixX * 100f:F1} / {FixZ * 100f:F1} cm; hips x {_dbgHipsX * 100f:F1}, seat part x {_dbgSeatX * 100f:F1} ({_dbgSeatKind}), seat anchor x {_dbgAnchorX * 100f:F1} cm (troll frame), troll animation: {ClipName()}");
+        }
+
+        if (_lastSampleAt < 0f || since - _lastSampleAt >= 0.25f)
+        {
+            _lastSampleAt = since;
+            _lastYaw = yaw;
         }
     }
 
@@ -147,8 +225,31 @@ internal sealed class HalterCentring
         }
 
         _nextWatch = since + ChairFitRules.WatchEverySeconds;
+        // the troll's own idle fidgets (Idle_Smelling_Something sways the chair 25 cm) are not a centring error: the hips lag the chair while it moves, so Watch only judges a calm chair
+        bool stands = ChairFitRules.Stands(FlatSpeedMps()) && Calm;
         float ex, ez, into;
         Measure(out ex, out ez, out into);
+        Sample(since, ex, ez, FlatSpeedMps());
+        _sideInARow = stands && ChairFitRules.SideTooFar(ex) ? _sideInARow + 1 : 0;
+        if (ChairFitRules.NeedsSideRecentre(ex, _sideInARow, stands))
+        {
+            _sideInARow = 0;
+            _insideInARow = 0;
+            _sideRerun = true;
+            Recentres++;
+            ModLog.Info($"HalterVisual: the rider's hips are {ex * 100f:F1} cm off the chair's middle line (limit {ChairFitRules.SideRecentreAtM * 100f:F0} cm, {ChairFitRules.RecentreAfterChecks} checks in a row, the troll stands) - centring again, sideways too (re-run {Recentres} this ride, tick {System.Environment.TickCount})");
+            Done = false;
+            _settled = 0;
+            _runStart = -1f;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Watch:side", 2d)) ModLog.Every("HalterCentring.Watch:side", 2d, $"HalterCentring.Watch: returns (side re-run started) - inputs (since={since}, side={ex})"); return; }
+        }
+
+        if (!stands)
+        {
+            _insideInARow = 0;
+            { if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Watch:walks", 2d)) ModLog.Every("HalterCentring.Watch:walks", 2d, $"HalterCentring.Watch: returns (the troll walks) - inputs (since={since})"); return; }
+        }
+
         _insideInARow = ChairFitRules.TooFarInside(into) ? _insideInARow + 1 : 0;
         if (!ChairFitRules.NeedsRecentre(into, _insideInARow))
         {
@@ -212,6 +313,12 @@ internal sealed class HalterCentring
             seatX = sx;
         }
 
+        _dbgHipsX = h.x;
+        _dbgSeatX = seatX;
+        _dbgAnchorX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : 0f;
+        Transform seatPart = _body != null ? _body.Find("Seat") : null;
+        Renderer seatRenderer = seatPart != null ? seatPart.GetComponent<Renderer>() : null;
+        _dbgSeatKind = seatRenderer == null ? "none" : seatRenderer.GetType().Name;
         ex = h.x - seatX;
         ez = 0f;
         into = 0f;

@@ -1,0 +1,154 @@
+{
+  "name": "attack-pad-creature",
+  "description": "D-236 / KydlCore D-177: the same as attack-key-creature, but the order comes from the gamepad combo (hold LT + LB, press Y; AttackPad setting) - the nearest own troll attacks the creature the player looks at. Controller support is offered, not tested with a real controller.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true
+      }
+    },
+    {
+      "do": "use",
+      "block": "openGround",
+      "args": {
+        "metres": 100,
+        "radius": 30
+      }
+    },
+    {
+      "do": "use",
+      "block": "frozenMobScene",
+      "args": {
+        "farming": false
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.aimAt",
+      "args": {
+        "target": "mob"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.aimedAt",
+      "contains": "Greydwarf",
+      "label": "the combo ray resolves Greydwarf (aimedAt uses up the one-shot aim)"
+    },
+    {
+      "do": "hook",
+      "name": "stt.aimAt",
+      "args": {
+        "target": "mob"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubIsOpen",
+      "expect": false,
+      "label": "no blocking window is open when the combo is pressed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "Trolls/AttackPad"
+      },
+      "contains": "Trolls/AttackPad",
+      "label": "the gamepad attack combo (LT + LB + Y) is pressed by the test"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.forcedTargetOf",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "Greydwarf"
+      },
+      "timeout": 5,
+      "label": "the key gave the troll the forced target"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.targetOf",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "Greydwarf"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.lastMobHurt",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": true
+      },
+      "timeout": 20,
+      "label": "D-182: the idle troll walks to the creature and hurts it (the order ends in a fight, not only a target)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.guardKillLast",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "dead"
+      },
+      "timeout": 25,
+      "label": "the creature is dead"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "hook",
+      "name": "kc.padCombos",
+      "contains": "Trolls/AttackPad",
+      "label": "the combo is bound and listed"
+    },
+    {
+      "check": "logContains",
+      "source": "SteveTheTroll",
+      "text": "key record - press by the gamepad combo",
+      "expect": true,
+      "label": "the combo press was recorded"
+    },
+    {
+      "check": "logContains",
+      "source": "SteveTheTroll",
+      "text": "done (enemy dead",
+      "expect": true,
+      "label": "the troll itself killed it (TrollChase)"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

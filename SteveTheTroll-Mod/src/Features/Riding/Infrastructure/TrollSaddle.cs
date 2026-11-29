@@ -359,7 +359,14 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         Setting = false;
         _lastRun = (run || _autoOn || TestRun) && world != Vector3.zero;
         _troll.SetRun(_lastRun);
-        _troll.SetLookDir(world != Vector3.zero && !(_human != null && _human.InAttack()) ? world : flat);
+        // 2026-11-28 (repeat runs a38sttfix1-5: a troll that was mounted while it walked kept turning towards the camera for 2.5 s and swung the rider's hips +-5 cm): with no input the
+        // troll keeps its own heading; only the rider's steering (and an attack, which aims where the camera looks) turns it.
+        bool attacking = _human != null && _human.InAttack();
+        _troll.SetLookDir(attacking ? flat : (world != Vector3.zero ? world : _troll.transform.forward));
+        if (world == Vector3.zero)
+        {
+            CalmIdle();
+        }
     }
 
     /// The game calls this when the rider lets go of the control (the Use key): the ride ends like a normal dismount.

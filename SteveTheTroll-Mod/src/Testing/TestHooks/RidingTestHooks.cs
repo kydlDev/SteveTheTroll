@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>T-213: TestLab hooks of the rideable troll (suite ride-mount-dismount). They drive the REAL alt-key path (RideInteract.Prefix) and read the real session.</summary>
-internal static class RidingTestHooks
+internal static partial class RidingTestHooks
 {
     /// Puts the halter and seat into the player's inventory. Expected outcome: true when it is there afterwards.
     [TestHook("stt.rideGiveHalter")]
@@ -419,55 +419,5 @@ internal static class RidingTestHooks
 
         s.TestAttack = on != 0;
         return $"attack {s.TestAttack}";
-    }
-
-    /// The biggest jump of the rider inside the troll's frame between two frames, in cm (a shaking rider jumps).
-    [TestHook("stt.rideStep")]
-    private static int Step(GameObject troll)
-    {
-        var s = troll.GetComponent<TrollSaddle>();
-        return s == null ? -1 : Mathf.RoundToInt(s.StepCm);
-    }
-    /// The rider presses W (local input 0,0,1) while the camera looks along +X (east): the saddle must send the troll east. Returns the troll's move direction as text.
-    [TestHook("stt.rideSteerW")]
-    private static string SteerW(GameObject troll, int lookEast)
-    {
-        var s = troll.GetComponent<TrollSaddle>();
-        if (s == null)
-        {
-            return "no saddle";
-        }
-
-        s.ApplyControlls(new Vector3(0f, 0f, 1f), lookEast != 0 ? Vector3.right : Vector3.back, false, false, false);
-        return s.LastMove.ToString("F2");
-    }
-
-    /// S alone (local 0,0,-1): the troll stops instead of walking backwards. Returns the move direction as text.
-    [TestHook("stt.rideSteerS")]
-    private static string SteerS(GameObject troll)
-    {
-        var s = troll.GetComponent<TrollSaddle>();
-        if (s == null)
-        {
-            return "no saddle";
-        }
-
-        s.ApplyControlls(new Vector3(0f, 0f, -1f), Vector3.right, false, false, false);
-        return s.LastMove.ToString("F2");
-    }
-    /// Steers the ridden troll by itself: 0 = off, 1 = forward (what W does). Expected outcome: the saddle drives the troll while on.
-    [TestHook("stt.rideDrive")]
-    private static string Drive(GameObject troll, int forward)
-    {
-        var s = troll.GetComponent<TrollSaddle>();
-        if (s == null)
-        {
-            return "no saddle";
-        }
-
-        s.TestDrive = forward != 0;
-        s.TestRun = forward == 2;
-        TrollSaddle.ForeignMoveSets = 0;
-        return $"drive {s.TestDrive}, run {s.TestRun}";
     }
 }
