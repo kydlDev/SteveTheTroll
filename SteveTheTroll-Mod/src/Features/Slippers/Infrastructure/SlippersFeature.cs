@@ -11,7 +11,7 @@ namespace SteveTheTroll.Features.Slippers.Infrastructure;
 /// <summary>
 ///     The Fluffy Slippers (MIGRATION_DECISIONS A4). Gate: [General] EnableMod AND [Slippers] Enable, read live. The item
 ///     itself is added to the game at start
-///     (Jotunn clones the prefab once, Plugin.Awake), so it exists only when the feature was on then; Start / Stop switch
+///     (KyPrefabs clones the prefab once, Plugin.Awake), so it exists only when the feature was on then; Start / Stop switch
 ///     what the feature contributes live:
 ///     the Slippers tab of the KY hub and the KY-Items entry "stevethetroll:slippers".
 /// </summary>

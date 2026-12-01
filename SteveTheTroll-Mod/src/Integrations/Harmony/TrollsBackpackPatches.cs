@@ -74,7 +74,7 @@ internal static class TrollDepot_ChestFlags
 }
 
 // DepotGround.RegisterOwn (Features/Trolls/Backpack/Infrastructure/DepotGround.cs): ObjectDB is made anew for the world (Awake) and copied for the main menu;
-// the mod's own level ops go into its terrain op list each time (was Jotunn's ItemManager.OnItemsRegistered)
+// the mod's own level ops go into its terrain op list each time
 [HarmonyPatch(typeof(ObjectDB), "Awake")]
 internal static class DepotGround_RegisterOwn_Awake
 {

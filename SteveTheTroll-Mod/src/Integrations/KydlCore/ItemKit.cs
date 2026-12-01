@@ -8,7 +8,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Integrations.KydlCore;
 
 /// <summary>
-///     What a craftable item needs (KydlCore 1.2.0 replacement for Jotunn's ItemConfig + RequirementConfig): the shown name and description
+///     What a craftable item needs (KydlCore 1.2.0): the shown name and description
 ///     (localisation tokens), the crafting station and level, the icons and the recipe lines.
 /// </summary>
 internal sealed class ItemSpec
@@ -27,7 +27,7 @@ internal sealed class ItemSpec
     }
 }
 
-/// <summary>An item prefab cloned from a vanilla item (what Jotunn's CustomItem gave: the clone and its ItemDrop; both null when the base was missing).</summary>
+/// <summary>An item prefab cloned from a vanilla item (the clone and its ItemDrop; both null when the base was missing).</summary>
 internal sealed class ClonedItem
 {
     internal GameObject ItemPrefab;
@@ -35,7 +35,7 @@ internal sealed class ClonedItem
 }
 
 /// <summary>
-///     Adds the mod's items and pieces to the game through KydlCore 1.2.0 (no Jotunn): a clone of a vanilla prefab with the mod's name, description and
+///     Adds the mod's items and pieces to the game through KydlCore 1.2.0 : a clone of a vanilla prefab with the mod's name, description and
 ///     icons, then one KY-Items contribution with RegisterInGame (KydlCore puts the prefab in the network scene, the item and its recipe in every
 ///     ObjectDB, a piece in the hammer's KY-Items category). The id is "stevethetroll:&lt;key&gt;" (KyItemsContributions.IdOf).
 /// </summary>

@@ -14,7 +14,7 @@ namespace SteveTheTroll.Integrations.KydlCore;
 ///     (ItemKit, KydlCore RegisterInGame); this only
 ///     tells the registry about them. A feature asks with <see cref="Want" /> in Start and <see cref="Drop" /> in Stop;
 ///     the contribution is made as soon as the
-///     prefab exists (at once, or when Jotunn has registered the prefabs) and only once (KyItems rejects duplicates with a
+///     prefab exists (at once, or when KyPrefabs has registered the prefabs) and only once (KyItems rejects duplicates with a
 ///     warning).
 /// </summary>
 internal static class KyItemsContributions
