@@ -90,7 +90,7 @@ public class ModContentTests
         var used = UsedKeys(out where);
         var all = new HashSet<string>();
         foreach (var f in CodeFiles()) if (Path.GetFileName(f) != "UiText.cs" && Path.GetFileName(f) != "HubText.cs") all.UnionWith(Regex.Matches(File.ReadAllText(f), "stevethetroll_[a-z0-9_]+").Cast<Match>().Select(m => m.Value));
-        // item descriptions are built as token + "_desc" (Jotunn ItemConfig)
+        // item descriptions are built as token + "_desc"
         var unused = Texts().Keys.Where(k => !used.Contains(k) && !all.Any(p => p.EndsWith("_") && k.StartsWith(p))
             && !(k.EndsWith("_desc") && used.Contains(k.Substring(0, k.Length - 5)))).ToList();
         if (unused.Count > 0) Assert.Warn("texts no code uses (dead or built from a prefix): " + string.Join(", ", unused));

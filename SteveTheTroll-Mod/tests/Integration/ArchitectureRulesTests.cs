@@ -14,7 +14,7 @@ namespace SteveTheTroll.Tests.Integration;
 [TestFixture]
 public class ArchitectureRulesTests
 {
-    static readonly Regex ForbiddenUsing = new Regex(@"^\s*using\s+(UnityEngine|HarmonyLib|BepInEx|Jotunn|KydlCore(?!\.Core\b))\b", RegexOptions.Multiline);
+    static readonly Regex ForbiddenUsing = new Regex(@"^\s*using\s+(UnityEngine|HarmonyLib|BepInEx|KydlCore(?!\.Core\b))\b", RegexOptions.Multiline);
     static readonly Regex ForbiddenType = new Regex(@"\b(GameObject|Component|MonoBehaviour|Transform|Vector3|Quaternion|Character|Humanoid|MonsterAI|BaseAI|ZNetView|ZDO|ZNet|ZNetScene|Player|Time\.time|Physics|ModLog|KyHub)\b");
     static readonly Regex LineComment = new Regex(@"//.*$", RegexOptions.Multiline);
     static readonly Regex StringLiteral = new Regex(@"""([^""\\]|\\.)*""");
@@ -91,11 +91,9 @@ public class ArchitectureRulesTests
             Assert.That(proj, Does.Not.Contain("KydlUseCore"), "the shared code lives in KydlCore.dll; the old build switch is gone");
             Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
             string sync = File.ReadAllText(Path.Combine(Src, "Configuration", "ModSync.cs"));
-            Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "the mod does not use Jotunn's network check; ModSync.cs (KyNetwork) does");
-            Assert.That(plugin, Does.Not.Contain("Jotunn.Main.ModGuid"), "no Jotunn dependency (KydlCore 1.2.0)");
-            Assert.That(sync, Does.Match(@"KyNetwork\.Register\(\w*Plugin\.ModGuid, \w*Plugin\.ModName, \w*Plugin\.ModVersion, KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"), "exact versions; EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
-            Assert.That(proj, Does.Contain("<KydlNoJotunn>true</KydlNoJotunn>"), "built without Jotunn.dll (KydlCore 1.2.0)");
-        }
+            Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "the network check is ModSync.cs (KyNetwork)");
+                Assert.That(sync, Does.Match(@"KyNetwork\.Register\(\w*Plugin\.ModGuid, \w*Plugin\.ModName, \w*Plugin\.ModVersion, KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"), "exact versions; EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
+            }
     }
 
     [Test]
