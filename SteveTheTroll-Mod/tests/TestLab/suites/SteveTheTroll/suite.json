@@ -8,7 +8,7 @@
     },
     {
       "guid": "com.kydldev.KydlCore",
-      "minVersion": "1.2.0"
+      "minVersion": "1.2.1"
     },
     {
       "guid": "com.drakemods.testlab",
@@ -93,6 +93,18 @@
       "section": "General",
       "key": "UnlockWord",
       "value": ""
+    },
+    {
+      "guid": "server_devcommands",
+      "section": "1. General",
+      "key": "Disable unlock messages",
+      "value": "false"
+    },
+    {
+      "guid": "com.drakemods.testlab",
+      "section": "Rules",
+      "key": "HideUnlockPopups",
+      "value": "false"
     }
   ],
   "resetBetweenTests": true,
