@@ -8,12 +8,26 @@ namespace SteveTheTroll.Features.Hubs.Domain;
 /// </summary>
 internal static class LandingRules
 {
-    /// <summary>The hub's platform surface above its lowest stairs (metres): the stone floors reach y 1.5 in the hub data; used when no ray hit one.</summary>
-    internal const float PlatformTopFallback = 1.6f;
+    /// <summary>A hub surface this much or more above the feet means the troll is under / in the platform; more than MaxUnder is a roof or beam, not the floor.</summary>
+    internal const float MinUnder = 0.5f, MaxUnder = 2.5f;
+
+    /// <summary>
+    ///     Is a troll with its feet at `feetY` inside the hub's platform: a ray from above found a hub surface (`hit`) at `surfaceY` that is MinUnder .. MaxUnder above the feet.
+    ///     Expected outcome: true for a surface 0.5 .. 2.5 m over the feet; false without a hit, for a surface at the feet (standing on it) and for one higher up (a roof, a beam).
+    /// </summary>
+    internal static bool NeedsLift(bool hit, float surfaceY, float feetY)
+    {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"LandingRules.NeedsLift(hit={hit}, surfaceY={surfaceY}, feetY={feetY})");
+        float over = surfaceY - feetY;
+        bool lift = hit && over >= MinUnder && over <= MaxUnder;
+        { if (RuleLog.IsOn()) RuleLog.Verbose($"LandingRules.NeedsLift: returns {lift} - surface {over} m over the feet (hit {hit})"); return lift; }
+    }
+    /// <summary>The hub's platform surface above its lowest stairs (metres): measured in the lab (hub-landing): 2.0 m, the stone floors in the hub data reach 1.5; used when no ray hit one.</summary>
+    internal const float PlatformTopFallback = 2.0f;
 
     /// <summary>
     ///     Where a troll found inside the hub's stone is put: on the platform surface a ray from above found at its x / z (`hit`, `topY`), else
-    ///     PlatformTopFallback above the hub's base `hubY`; 0.3 m above the surface. Expected outcome: topY + 0.3, or hubY + 1.6 + 0.3 without a hit.
+    ///     PlatformTopFallback above the hub's base `hubY`; 0.3 m above the surface. Expected outcome: topY + 0.3, or hubY + 2.0 + 0.3 without a hit.
     /// </summary>
     internal static float PlatformY(bool hit, float topY, float hubY)
     {

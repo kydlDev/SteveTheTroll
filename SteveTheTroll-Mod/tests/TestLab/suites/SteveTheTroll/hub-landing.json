@@ -1,0 +1,27 @@
+{
+  "name": "hub-landing",
+  "description": "User 2026-12-11: trolls cannot walk into the hub's stone - a troll found INSIDE a real Troll Hub (put 4 m from its middle at 0.3 m above the lowest stairs, under the stone floors) is moved onto the top stone platform (about 2 m above the lowest stairs) by HubKeepOut, and stays there.",
+  "timeout": 60,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": true, "slippers": true, "hub": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.worldReady", "expect": true }, "timeout": 30, "label": "the world around the player is loaded and its ground has settled", "stop": true },
+    { "do": "hook", "name": "stt.buildHub", "args": { "dx": 0, "dz": 30 }, "as": "hub" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "stt.spawnTrollInHub", "args": { "hub": "hub", "east": 4 }, "as": "troll" },
+    {
+      "do": "wait",
+      "until": { "check": "hook", "name": "stt.heightOverHubCm", "args": { "troll": "troll", "hub": "hub" }, "min": 140 },
+      "timeout": 10,
+      "label": "the troll was lifted out of the stone onto the platform (at least 1.4 m over the lowest stairs)"
+    },
+    { "do": "wait", "seconds": 4 },
+    { "do": "check", "check": "hook", "name": "stt.heightOverHubCm", "args": { "troll": "troll", "hub": "hub" }, "min": 140, "label": "4 s later it still stands on the platform (did not fall back into the hub)" },
+    { "do": "hook", "name": "stt.removeBuiltHub", "args": { "hub": "hub" } },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "hook", "name": "stt.hubKeepOutLifts", "min": 1, "label": "HubKeepOut lifted the troll (not the physics)" },
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}

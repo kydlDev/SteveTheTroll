@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
@@ -31,6 +31,15 @@ public class LandingRulesTests
     public void PlatformY_RayHit_StandsOnTheFloor_ElseTheHubDataHeight()
     {
         Assert.That(LandingRules.PlatformY(true, 101.5f, 100f), Is.EqualTo(101.8f).Within(0.001f));
-        Assert.That(LandingRules.PlatformY(false, 0f, 100f), Is.EqualTo(101.9f).Within(0.001f));
+        Assert.That(LandingRules.PlatformY(false, 0f, 100f), Is.EqualTo(102.3f).Within(0.001f));
+    }
+
+    [Test]
+    public void NeedsLift_OnlyForAFloorJustOverTheFeet()
+    {
+        Assert.That(LandingRules.NeedsLift(true, 101.5f, 100.2f), Is.True, "under the platform");
+        Assert.That(LandingRules.NeedsLift(true, 100.05f, 100f), Is.False, "standing on it");
+        Assert.That(LandingRules.NeedsLift(true, 104f, 100f), Is.False, "a roof or beam far above");
+        Assert.That(LandingRules.NeedsLift(false, 101.5f, 100f), Is.False, "no hit");
     }
 }

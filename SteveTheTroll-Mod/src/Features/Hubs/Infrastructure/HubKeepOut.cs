@@ -8,15 +8,17 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
 /// <summary>
 ///     User 2026-12-11: trolls cannot walk into the hub's stone, they take the stairs. A troll that is inside it anyway (teleported, dropped by a zone
-///     load, pushed) is put on the hub's top platform. Once a second, own loaded trolls only: a small sphere just above the feet that overlaps a piece of a
-///     hub means the feet are in stone (a troll that stands on a floor or stair clears it by a few centimetres).
+///     load, pushed) is put on the hub's top platform. Once a second, own loaded trolls only: a ray down from 3 m above the feet that hits a hub
+///     surface 0.5 .. 2.5 m over them (LandingRules.NeedsLift); a troll on a floor or stair has the surface at its feet.
 /// </summary>
 internal static class HubKeepOut
 {
-    private const float TickSeconds = 1f, ProbeLift = 0.3f, ProbeRadius = 0.25f, RayAbove = 5f, RayLength = 8f;
-    private static readonly Collider[] Buffer = new Collider[16];
+    private const float TickSeconds = 1f, RayAbove = 3f, RayBelow = 1f;
     private static readonly int PieceMask = LayerMask.GetMask("piece", "static_solid", "Default");
     private static float _next;
+
+    /// Trolls lifted since the game started (the lab test reads it).
+    internal static int Lifts { get; private set; }
 
     /// <summary>Expected outcome: the number of trolls lifted out of a hub this tick.</summary>
     internal static int Tick()
@@ -60,23 +62,16 @@ internal static class HubKeepOut
         }
 
         Vector3 feet = troll.transform.position;
-        int n = Physics.OverlapSphereNonAlloc(feet + Vector3.up * ProbeLift, ProbeRadius, Buffer, PieceMask);
-        TrollHubPiece hub = null;
-        for (int i = 0; i < n && hub == null; i++)
+        // a hub surface (a stone floor / stair top) 0.5 .. 2.5 m ABOVE the feet: the troll is under or in the platform (the space under the floors is hollow, so a probe of the stone itself finds nothing)
+        bool hit = Physics.Raycast(feet + Vector3.up * RayAbove, Vector3.down, out RaycastHit top, RayAbove + RayBelow, PieceMask) &&
+                   top.collider.GetComponentInParent<TrollHubPiece>() != null;
+        float surface = hit ? top.point.y : 0f;
+        if (!LandingRules.NeedsLift(hit, surface, feet.y))
         {
-            hub = Buffer[i].GetComponentInParent<TrollHubPiece>();
-        }
-
-        if (hub == null)
-        {
-            if (RuleLog.IsOn()) ModLog.Verbose($"HubKeepOut.Lift: returns false - {troll} is not in a hub ({n} collider(s) at its feet)");
+            if (RuleLog.IsOn()) ModLog.Verbose($"HubKeepOut.Lift: returns false - {troll} is not under a hub platform (hit {hit}, surface {surface}, feet {feet.y})");
             return false;
         }
-
-        float hubY = hub.transform.position.y;
-        bool hit = Physics.Raycast(new Vector3(feet.x, hubY + RayAbove, feet.z), Vector3.down, out RaycastHit top, RayLength, PieceMask) &&
-                   top.collider.GetComponentInParent<TrollHubPiece>() != null;
-        var to = new Vector3(feet.x, LandingRules.PlatformY(hit, hit ? top.point.y : 0f, hubY), feet.z);
+        var to = new Vector3(feet.x, LandingRules.PlatformY(true, surface, 0f), feet.z);
         troll.transform.position = to;
         Rigidbody body = troll.GetComponent<Rigidbody>();
         if (body != null)
@@ -86,6 +81,7 @@ internal static class HubKeepOut
         }
 
         view.GetZDO().SetPosition(to);
+        Lifts++;
         ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at " + feet.ToString("F1") + " - put on its platform at " + to.ToString("F1"));
         { if (RuleLog.IsOn()) ModLog.Verbose($"HubKeepOut.Lift: returns true - {troll} moved to {to}"); return true; }
     }
