@@ -44,6 +44,7 @@ internal sealed class TrollRage : MonoBehaviour
     private float _next, _nextLog, _nextScan;
     private long _owner;
     private float _startedAt;
+    private int _secondarySwings;
     private int _swings;
     private Character _target;
 
@@ -117,6 +118,46 @@ internal sealed class TrollRage : MonoBehaviour
     {
         if (RuleLog.IsOn()) ModLog.Every("TrollRage.IsRaging", 2d, $"TrollRage.IsRaging(troll={troll})");
         { var isRaging = troll != null && RagingIds.Contains(troll.gameObject.GetInstanceID()); if (RuleLog.IsOn()) ModLog.Every("TrollRage.IsRaging:102", 2d, $"TrollRage.IsRaging: returns {isRaging} (line 102)"); return isRaging; }
+    }
+
+    /// D-238 tests (stt.rageState): "raging" while a TrollRage is on the troll, "locked" while it is calm and the
+    /// lock after the hard limit still runs, else "calm". Expected outcome: "calm" for a troll that never raged.
+    internal static string StateOf(Character troll)
+    {
+        string state = "calm";
+        if (IsRaging(troll))
+        {
+            state = "raging";
+        }
+        else if (troll != null && States.TryGetValue(troll.gameObject.GetInstanceID(), out RageState clock) &&
+                 Time.time < clock.LockedUntil)
+        {
+            state = "locked";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollRage.StateOf: {troll} is {state} (time {Time.time})");
+        }
+
+        return state;
+    }
+
+    /// D-238 tests (stt.rageTarget / stt.rageSwings): the creature the rage goes for and its swings so far (primary
+    /// and secondary together, secondary on its own). Expected outcome: null target and 0 swings when not raging.
+    internal static Character TargetOf(Character troll, out int swings, out int secondary)
+    {
+        TrollRage rage = troll != null ? troll.GetComponent<TrollRage>() : null;
+        swings = rage != null ? rage._swings : 0;
+        secondary = rage != null ? rage._secondarySwings : 0;
+        Character target = rage != null ? rage._target : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollRage.TargetOf: {troll} -> {RuleLog.Shown(target)}, swings {swings}, " +
+                           $"secondary {secondary}");
+        }
+
+        return target;
     }
 
     /// TrollGuard.Tick, once per own troll: starts the rage when it may and a hostile creature is within range of the
@@ -291,7 +332,7 @@ internal sealed class TrollRage : MonoBehaviour
             if (me != null)
             {
                 ModLog.Info("TrollRage: " + TrollOrders.Shown(me) + " calms down after " +
-                            (Time.time - _startedAt).ToString("F0") + " s, " + _swings + " swing(s)" +
+                            (Time.time - _startedAt).ToString("F0") + " s, " + _swings + " swing(s), " + _secondarySwings + " secondary" +
                             (Time.time < state.LockedUntil
                                 ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0") + " s"
                                 : ""));
@@ -358,9 +399,15 @@ internal sealed class TrollRage : MonoBehaviour
         }
 
         // user 2026-12-11: the rage uses the secondary attack; a weapon without one swings its primary
-        if (me.StartAttack(target, true) || me.StartAttack(target, false))
+        bool secondary = me.StartAttack(target, true);
+        if (secondary || me.StartAttack(target, false))
         {
             _swings++;
+            if (secondary)
+            {
+                _secondarySwings++;
+            }
+
             _next = Time.time + Gap;
         }
 

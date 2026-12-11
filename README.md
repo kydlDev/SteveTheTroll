@@ -62,7 +62,7 @@ trolls never damage a ship.
 
 ### More trolls near home
 
-If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep about 3 m from you and from each other. A troll also takes on a hostile creature that stands within 6 m of it, even when the creature has not gone for anyone yet (slippers on, troll near you).
+If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep about 3 m from you and from each other. A troll also takes on a hostile creature that comes within 15 m of it or of you, even when the creature has not gone for anyone yet (see Rage below).
 
 With the slippers on, wild trolls spawn 200 - 500 m from your bed in any land biome (never closer to the house), up to 2
 at a time; with
@@ -121,9 +121,12 @@ way out:
 
 ### Protection
 
-Trolls defend you within 50 m. When you are hit with a troll within 15 m of you, it goes into a rage and swings at
-everything around
-you until you are left alone. A troll that is hit answers with ground slams, then goes back to work.
+Trolls defend you within 50 m. A troll that is hit answers with ground slams, then goes back to work.
+
+**Rage.** When any hostile creature (bosses too) comes within 15 m of a troll or of you, the troll goes into a rage: it
+runs and swings 1.5 times as fast, uses its secondary attack, does not follow you and glows red. The rage lasts 10
+seconds, 5 more while an enemy is still near or a new one comes near, at most 30 seconds; after that the troll stays
+calm for 30 seconds (it still defends you at its normal speed). With no enemy left the rage ends at once.
 
 ### Fortress walls
 

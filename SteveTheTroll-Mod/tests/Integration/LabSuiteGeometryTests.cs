@@ -20,7 +20,7 @@ public class LabSuiteGeometryTests
     private const float MinFromPlayer = 16f;
 
     private static readonly string[] NearAllowed =
-        { "defend-rage", "hold-look", "hold-keeps-zdo", "nohit-zone", "close-creature-attack", "backpack-one-window" };
+        { "hold-look", "hold-keeps-zdo", "nohit-zone", "backpack-one-window" };
 
     private static readonly Regex Spawn =
         new(

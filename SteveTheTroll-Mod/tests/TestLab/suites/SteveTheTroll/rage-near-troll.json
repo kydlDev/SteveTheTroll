@@ -1,0 +1,172 @@
+{
+  "name": "rage-near-troll",
+  "description": "D-238 (user 2026-12-11), replaces close-creature-attack (the 6 m rule of D-237): a hostile creature within 15 m of an own troll sends it into rage although the creature is 40 m from the player and ignores him (frozen: AI off, no target). While it rages the troll has the red glow, runs at RageSpeedFactor (x1.5) of a calm tamed troll, goes for the creature and swings. With no creature left the rage ends at once, without the 30 s lock. The hub stands 45 m behind the player (hubDz -45) so neither the troll nor the creature is inside it.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 30
+      },
+      "as": "troll"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageState",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "calm",
+      "label": "precondition: the new troll is calm while no creature is near",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnMob",
+      "args": {
+        "prefab": "Greydwarf",
+        "dx": 0,
+        "dz": 40
+      },
+      "as": "mob"
+    },
+    {
+      "do": "hook",
+      "name": "stt.freezeMob",
+      "args": {
+        "mob": "mob"
+      },
+      "expect": true,
+      "label": "the Greydwarf ignores the player (AI off, no target)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "raging"
+      },
+      "timeout": 5,
+      "label": "a creature 10 m from the troll and 40 m from the player starts the rage",
+      "stop": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageAura",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "ok",
+      "label": "the raging troll carries the red glow"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageTarget",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "Greydwarf",
+      "label": "the rage goes for the Greydwarf"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageSpeed",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "ok"
+      },
+      "timeout": 3,
+      "label": "the applied run speed is RageSpeedFactor x the calm tamed speed"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageSwung",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "ok"
+      },
+      "timeout": 15,
+      "label": "the raging troll swings at the creature"
+    },
+    {
+      "do": "console",
+      "command": "killenemies"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "calm"
+      },
+      "timeout": 5,
+      "label": "no creature left: the rage ends at once and WITHOUT the lock (not 'locked')"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageSpeed",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "ok"
+      },
+      "timeout": 3,
+      "label": "calm again: the run speed is back to the calm tamed speed"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageAura",
+      "args": {
+        "troll": "troll"
+      },
+      "contains": "no aura",
+      "label": "calm again: the glow is gone"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}
