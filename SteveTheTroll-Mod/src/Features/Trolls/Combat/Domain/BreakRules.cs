@@ -27,7 +27,10 @@ public static class BreakRules
     public const float WaterKeepDistance = 15f, WaterKeepBand = 1.5f, InWaterDepth = 0.4f;
 
     public static readonly string[] ClubPrefixes =
-        { "YggaShoot", "yggashoot_log", "AshlandsTree", "giant_skull", "giant_ribs", "DN_gammeltroll" };
+    {
+        "YggaShoot", "yggashoot_log", "AshlandsTree", "giant_skull", "giant_ribs", "DN_gammeltroll",
+        "TrollFrost_Dead"
+    }; // T-220: the Petrified Gammeltroll prefab is TrollFrost_Dead (DN_gammeltroll* are location names)
 
     /// D-124: Ashlands fortress wall pieces a 2-star tamed troll may break (WearNTear). The Troll Club never damages
     /// them.
@@ -214,7 +217,7 @@ public static class BreakRules
     }
 
     /// User 2026-11-15 ("Trolls mine Petrified Gammeltroll" switch): the object is a Petrified Gammeltroll. Expected
-    /// outcome: true for "DN_gammeltroll(Clone)".
+    /// outcome: true for "TrollFrost_Dead(Clone)" (the real prefab) and the older "DN_gammeltroll(Clone)".
     public static bool PetrifiedGammeltroll(string name)
     {
         if (RuleLog.Due("BreakRules.PetrifiedGammeltroll", 2d))
@@ -223,7 +226,7 @@ public static class BreakRules
         }
 
         {
-            bool startsWithAny = StartsWithAny(name, new[] { "DN_gammeltroll" });
+            bool startsWithAny = StartsWithAny(name, new[] { "DN_gammeltroll", "TrollFrost_Dead", "TrollFrost_Frac" });
             if (RuleLog.Due("BreakRules.PetrifiedGammeltroll:110", 2d))
             {
                 RuleLog.Every("BreakRules.PetrifiedGammeltroll:110", 2d,

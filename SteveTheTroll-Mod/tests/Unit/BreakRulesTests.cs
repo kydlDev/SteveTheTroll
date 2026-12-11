@@ -34,6 +34,7 @@ public class BreakRulesTests
     [TestCase("giant_skull_frac(Clone)", true)]
     [TestCase("giant_ribs_frac", true)]
     [TestCase("DN_gammeltrollFrac01", true)]
+    [TestCase("TrollFrost_Dead(Clone)", true)]
     [TestCase("dn_GAMMELTROLL02", true)]
     [TestCase("Beech1", false)]
     [TestCase("Ashlands_Wall_2x2", false)]
@@ -88,6 +89,9 @@ public class BreakRulesTests
     }
 
     [TestCase("DN_gammeltroll(Clone)", true)]
+    [TestCase("TrollFrost_Dead(Clone)", true)]
+    [TestCase("TrollFrost_Frac(Clone)", true)]
+    [TestCase("TrollFrost_Dead", true)]
     [TestCase("DN_gammeltroll_pile", true)]
     [TestCase("giant_ribs", false)]
     [TestCase("Troll", false)]

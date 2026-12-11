@@ -1,0 +1,128 @@
+{
+  "name": "attack-key-gammeltroll",
+  "description": "T-220 (user 2026-12-11: mouse4 forces the closest troll to attack something - the Petrified Gammeltroll TrollFrost_Dead): the player stands 4 m from one of its legs, looks at it and presses the REAL attack key (pressKey Mouse3, real camera ray); the nearest troll must be ordered to break it and hit it.",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true
+      }
+    },
+    {
+      "do": "use",
+      "block": "openGround",
+      "args": {
+        "metres": 100,
+        "radius": 30
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnPrefab",
+      "args": {
+        "prefab": "TrollFrost_Dead",
+        "dx": 0,
+        "dz": 40
+      },
+      "as": "giant"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "stt.standNearLeg",
+      "args": {
+        "target": "giant",
+        "metres": 1.2,
+        "height": 1.2
+      },
+      "label": "the player stands 4 m from a leg of the Petrified Gammeltroll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": -12,
+        "dz": 12
+      },
+      "as": "troll"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAtLeg",
+      "label": "the player looks at the leg"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "stt.aimedAt",
+      "contains": "TrollFrost_Dead",
+      "label": "the real camera ray (what the attack key uses) is on the Gammeltroll's leg"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubIsOpen",
+      "expect": false,
+      "label": "no blocking window is open when the key is pressed"
+    },
+    {
+      "do": "pressKey",
+      "key": "Mouse3"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "ordered to break TrollFrost_Dead",
+        "expect": true
+      },
+      "timeout": 15,
+      "label": "the real key press ordered the troll to break the Petrified Gammeltroll"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "hits TrollFrost_Dead",
+        "expect": true
+      },
+      "timeout": 40,
+      "label": "the troll hit the Petrified Gammeltroll",
+      "stop": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}
