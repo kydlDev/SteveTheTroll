@@ -10,11 +10,6 @@ namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 /// </summary>
 internal static class GuardRules
 {
-    /// D-237 (user: "trolls do not attack creatures that are right in front of them"): a hostile creature this close to
-    /// a troll is taken on although it goes for nobody yet (it has not noticed the player, or it aims at another
-    /// troll). Metres.
-    internal const float CloseRange = 6f;
-
     /// A creature after the owner counts for this troll: the troll defends at all (slippers on or a raid), the troll is
     /// near its owner (D-078), the creature is within the guard range and the keep range of the troll (D-081), and
     /// within the defend range of the troll or of the owner.
@@ -32,28 +27,6 @@ internal static class GuardRules
         }
 
         return toTroll2 <= range2 || toOwner2 <= range2;
-    }
-
-    /// Does the troll take on a hostile creature that stands right in front of it? Only while the troll defends at all
-    /// (slippers on or a raid) and is near its owner. Squared flat distance in m^2. Expected outcome: true when it
-    /// defends, is near its owner and the creature is within CloseRange.
-    internal static bool CloseEligible(bool defends, bool ownerNear, float toTroll2)
-    {
-        if (RuleLog.Due("GuardRules.CloseEligible", 2d))
-        {
-            RuleLog.Every("GuardRules.CloseEligible", 2d,
-                $"GuardRules.CloseEligible(defends={defends}, ownerNear={ownerNear}, toTroll2={toTroll2})");
-        }
-
-        {
-            bool returnedAtClose = defends && ownerNear && toTroll2 <= CloseRange * CloseRange;
-            if (RuleLog.Due("GuardRules.CloseEligible:r", 2d))
-            {
-                RuleLog.Every("GuardRules.CloseEligible:r", 2d, $"GuardRules.CloseEligible: returns {returnedAtClose}");
-            }
-
-            return returnedAtClose;
-        }
     }
 
     /// A forced target the troll cannot chase (it or the creature stands in the bed no-hit zone) is given up once that

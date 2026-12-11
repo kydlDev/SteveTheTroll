@@ -27,7 +27,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 ///     - a hit after that window: TrollChase - to the attacker, swinging until it is dead (or gone / too far /
 ///     CounterChaseSeconds), then back. After every response the ignore window starts again. CalmSeconds without hits
 ///     -> the next response is the slams again. "Back to work": a farming troll searches again from where it stands
-///     (the nearest tree / vein), a following / staying troll goes on. Player defence (TrollRage within 10 m,
+///     (the nearest tree / vein), a following / staying troll goes on. Player defence (TrollRage within 15 m,
 ///     TrollDefend within 50 m) is separate and wins over this.
 /// </summary>
 internal static class TrollCounter

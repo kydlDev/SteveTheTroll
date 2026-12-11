@@ -14,171 +14,299 @@ using UnityEngine;
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
-///     D-082 enrage (user: "if I am within 10m of them and attacked then they should go in enrage mode and hit
-///     everything and anything in their path until I am no longer attacked (no ... finding target, attack continuously
-///     until I am no longer attacked)"): when the player is hit, every own tamed troll within RageRange of the player
-///     (steered by this client) swings without pause - wide horizontal swings at the nearest hostile creature around it
-///     (running to it when out of reach; at the player's side when none is left) - until the player has not been hit
-///     for RageCalmSeconds. The game's AI is skipped meanwhile (MonsterAI.UpdateAI prefix, TrollFarming.Steer).
+///     D-238 (user 2026-12-11), replaces the rage of D-082 and the close-creature rule of D-237: a hostile creature
+///     (bosses too) within RageRange of an own troll or of its owner sends the troll into RAGE. A raging troll runs
+///     and swings at RageSpeedFactor x the speed of a calm tamed troll, uses its secondary attack, ignores a follow
+///     command and carries a red glow. RageRules holds the clock: RageSeconds at first, RageExtendSeconds more while
+///     an enemy is still near or another one comes near, at most RageMaxSeconds, then RageLockSeconds of calm. The
+///     troll calms down at once when no enemy is near any more. The game's AI is skipped while it rages
+///     (MonsterAI.UpdateAI prefix, TrollFarming.Steer); in calm mode the guard and counter code still defend at the
+///     normal speed.
 /// </summary>
 internal sealed class TrollRage : MonoBehaviour
 {
-    private const float SeekRange = 15f, Gap = 0.05f, LookAngle = 40f, LogSeconds = 2f, WeaponReach = 2.5f;
-    private static readonly Dictionary<long, float> HitAt = new();
-    private static readonly Dictionary<long, Character> Attacker = new();
+    private const float Gap = 0.05f, LookAngle = 40f, LogSeconds = 2f, ScanSeconds = 0.2f, AuraHeight = 2f,
+        AuraRange = 5f;
 
-    /// One AI step. Expected outcome: true = the rage drove the troll (the game's AI is skipped); false = it calmed
-    /// down.
-    // D-175 (Architecture V2): walking and turning go through the troll's movement capability (TrollContext), built
-    // once
+    private const int PruneFromCount = 32;
+
+    /// The hostile creatures near the owner, filled by TrollGuard.Tick (4 times a second, one pass over all
+    /// characters).
+    internal static readonly List<Character> Enemies = new();
+
+    private static readonly Dictionary<int, RageState> States = new();
+    private static readonly HashSet<int> RagingIds = new();
+    private readonly HashSet<int> _engaged = new();
+
+    private GameObject _aura;
     private TrollContext _ctx;
-
+    private Light _light;
+    private float _next, _nextLog, _nextScan;
     private long _owner;
-    private float _start, _next, _nextLog;
+    private float _startedAt;
     private int _swings;
+    private Character _target;
 
-    /// The player was hit (TrollDefend.PlayerHit, the player's client). Expected outcome: how many trolls are enraged
-    /// now.
-    internal static int OwnerHit(Player owner, Character attacker)
+    private void Awake()
     {
-        if (owner == null || !ModSettings.On || ModSettings.RageRange.Value <= 0f)
+        if (RuleLog.IsOn())
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.OwnerHit:46", 2d))
-                {
-                    ModLog.Every("TrollRage.OwnerHit:46", 2d,
-                        $"TrollRage.OwnerHit: returns 0 (line 46) - inputs (owner={owner}, attacker={attacker})");
-                }
+            ModLog.Verbose($"TrollRage.Awake: {gameObject.name} rages, {RagingIds.Count} raging before it");
+        }
 
-                return 0;
+        RagingIds.Add(gameObject.GetInstanceID());
+        _startedAt = Time.time;
+        BuildAura();
+    }
+
+    private void Update()
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Update", 2d))
+        {
+            ModLog.Every("TrollRage.Update", 2d, $"TrollRage.Update: aura light {_light}, swings {_swings}");
+        }
+
+        if (_light != null)
+        {
+            _light.intensity = ModSettings.RageAuraIntensity.Value * (0.85f + 0.15f * Mathf.Sin(Time.time * 6f));
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollRage.OnDestroy: {gameObject.name} calm, {RagingIds.Count} raging before it");
+        }
+
+        RagingIds.Remove(gameObject.GetInstanceID());
+        if (_aura != null)
+        {
+            Destroy(_aura);
+        }
+    }
+
+    /// A small red light at the troll's chest: enough to show the rage, nothing big or shiny.
+    private void BuildAura()
+    {
+        if (ModSettings.RageAuraIntensity.Value <= 0f)
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.BuildAura:off", 2d))
+            {
+                ModLog.Every("TrollRage.BuildAura:off", 2d,
+                    $"TrollRage.BuildAura: no glow - intensity {ModSettings.RageAuraIntensity.Value}");
+            }
+
+            return;
+        }
+
+        _aura = new GameObject("StT_RageAura");
+        _aura.transform.SetParent(transform, false);
+        _aura.transform.localPosition = new Vector3(0f, AuraHeight, 0f);
+        _light = _aura.AddComponent<Light>();
+        _light.type = LightType.Point;
+        _light.range = AuraRange;
+        _light.shadows = LightShadows.None;
+        _light.color = new Color(ModSettings.RageAuraRed.Value / 255f, ModSettings.RageAuraGreen.Value / 255f,
+            ModSettings.RageAuraBlue.Value / 255f);
+        _light.intensity = ModSettings.RageAuraIntensity.Value;
+    }
+
+    /// Is this troll raging now (the speed code asks it). Expected outcome: true while a TrollRage is on it.
+    internal static bool IsRaging(Character troll)
+    {
+        if (RuleLog.IsOn()) ModLog.Every("TrollRage.IsRaging", 2d, $"TrollRage.IsRaging(troll={troll})");
+        { var isRaging = troll != null && RagingIds.Contains(troll.gameObject.GetInstanceID()); if (RuleLog.IsOn()) ModLog.Every("TrollRage.IsRaging:102", 2d, $"TrollRage.IsRaging: returns {isRaging} (line 102)"); return isRaging; }
+    }
+
+    /// TrollGuard.Tick, once per own troll: starts the rage when it may and a hostile creature is within range of the
+    /// troll or of its owner. Expected outcome: true when the troll goes into rage now.
+    internal static bool Watch(Character troll, Player owner)
+    {
+        if (!ModSettings.On || ModSettings.RageRange.Value <= 0f || troll == null || owner == null)
+        {
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Watch:111", 2d, $"TrollRage.Watch: returns false (line 111) - inputs (troll={troll}, owner={owner})"); return false; }
+        }
+
+        if (troll.GetComponent<TrollRage>() != null)
+        {
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Watch:116", 2d, $"TrollRage.Watch: returns false (line 116) - inputs (troll={troll}, owner={owner})"); return false; }
+        }
+
+        int id = troll.gameObject.GetInstanceID();
+        States.TryGetValue(id, out RageState state);
+        if (!RageRules.CanBegin(state, Time.time))
+        {
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Watch:123", 2d, $"TrollRage.Watch: returns false (line 123) - inputs (troll={troll}, owner={owner})"); return false; }
+        }
+
+        var seen = new HashSet<int>();
+        Character first = Nearest(troll, owner, seen, out _);
+        if (first == null)
+        {
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Watch:130", 2d, $"TrollRage.Watch: returns false (line 130) - inputs (troll={troll}, owner={owner})"); return false; }
+        }
+
+        Prune();
+        States[id] = RageRules.Begin(state, Time.time, ModSettings.RageSeconds.Value);
+        TrollRage rage = troll.gameObject.AddComponent<TrollRage>();
+        rage._owner = owner.GetPlayerID();
+        rage._engaged.UnionWith(seen);
+        ModLog.Info("TrollRage: " + TrollOrders.Shown(troll) + " is ENRAGED - " + first.name + " is " +
+                    Vector3.Distance(troll.transform.position, first.transform.position).ToString("F1") +
+                    " m from it, " + Vector3.Distance(owner.transform.position, first.transform.position)
+                        .ToString("F1") + " m from " + owner.GetPlayerName());
+        return true;
+    }
+
+    /// Entries of calm trolls whose lock is over carry no information: they are dropped from time to time.
+    private static void Prune()
+    {
+        if (States.Count < PruneFromCount)
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Prune:small", 2d))
+            {
+                ModLog.Every("TrollRage.Prune:small", 2d, $"TrollRage.Prune: nothing to drop, {States.Count} kept");
+            }
+
+            return;
+        }
+
+        var drop = new List<int>();
+        foreach (KeyValuePair<int, RageState> pair in States)
+        {
+            if (!pair.Value.Raging && Time.time >= pair.Value.LockedUntil)
+            {
+                drop.Add(pair.Key);
             }
         }
 
-        long id = owner.GetPlayerID();
-        HitAt[id] = Time.time;
-        if (attacker != null)
+        foreach (int id in drop)
         {
-            Attacker[id] = attacker;
+            States.Remove(id);
         }
+    }
 
-        int n = 0;
-        foreach (Character c in Character.GetAllCharacters())
+    /// The nearest hostile creature within range of the troll or its owner. `seen` collects the instance ids of all
+    /// that are in range; `newEnemy` tells that one of them was not in `seen` before. Expected outcome: null when none
+    /// is in range.
+    private static Character Nearest(Character me, Player owner, HashSet<int> seen, out bool newEnemy)
+    {
+        if (RuleLog.IsOn()) ModLog.Every("TrollRage.Nearest", 2d, $"TrollRage.Nearest(me={me}, owner={owner}, seen={seen})");
+        newEnemy = false;
+        Character best = null;
+        float bestD = float.MaxValue;
+        float range = ModSettings.RageRange.Value;
+        Vector3 mine = me.transform.position;
+        bool ownerThere = owner != null;
+        Vector3 theirs = ownerThere ? owner.transform.position : mine;
+        foreach (Character c in Enemies)
         {
-            if (c == null || c.IsDead() || !TamedTrollStats.IsTamedTroll(c) || TrollTaming.Owner(c) != id)
+            if (c == null || c == me || c.IsDead() || c.IsTamed())
             {
                 continue;
             }
 
-            if (!RageRules.Enrages(Vector3.Distance(c.transform.position, owner.transform.position),
-                    ModSettings.RageRange.Value))
+            Vector3 at = c.transform.position;
+            float toTroll = Vector3.Distance(mine, at);
+            float toOwner = ownerThere ? Vector3.Distance(theirs, at) : -1f;
+            if (!RageRules.InRange(toTroll, toOwner, range))
             {
                 continue;
             }
 
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid() || !view.IsOwner())
+            if (seen.Add(c.GetInstanceID()))
             {
-                continue;
+                newEnemy = true;
             }
 
-            TrollRage r = c.GetComponent<TrollRage>();
-            if (r == null)
+            if (toTroll < bestD)
             {
-                r = c.gameObject.AddComponent<TrollRage>();
-                r._owner = id;
-                r._start = Time.time;
-                ModLog.Info("TrollRage: " + TrollOrders.Shown(c) + " is ENRAGED - " + owner.GetPlayerName() +
-                            " was hit by " + (attacker != null ? attacker.name : "?") + " " +
-                            Vector3.Distance(c.transform.position, owner.transform.position).ToString("F1") +
-                            " m away");
+                bestD = toTroll;
+                best = c;
             }
-
-            n++;
         }
 
+        { var nearestResult = best; if (RuleLog.IsOn()) ModLog.Every("TrollRage.Nearest:209", 2d, $"TrollRage.Nearest: returns {nearestResult} (line 209)"); return nearestResult; }
+    }
+
+    private Player OwnerPlayer()
+    {
+        foreach (Player p in Player.GetAllPlayers())
         {
-            int ownerHit = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.OwnerHit:91", 2d))
+            if (p != null && p.GetPlayerID() == _owner)
             {
-                ModLog.Every("TrollRage.OwnerHit:91", 2d, $"TrollRage.OwnerHit: returns {ownerHit} (line 91)");
+                { var ownerPlayer = p; if (RuleLog.IsOn()) ModLog.Every("TrollRage.OwnerPlayer:219", 2d, $"TrollRage.OwnerPlayer: returns {ownerPlayer} (line 219)"); return ownerPlayer; }
             }
-
-            return ownerHit;
         }
+
+        { if (RuleLog.IsOn()) ModLog.Every("TrollRage.OwnerPlayer:223", 2d, $"TrollRage.OwnerPlayer: returns null (line 223) - inputs (owner={_owner})"); return null; }
     }
 
     private ITrollMovement Mv()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Mv", 2d))
-        {
-            ModLog.Every("TrollRage.Mv", 2d, $"TrollRage.Mv: entered (tick {Environment.TickCount})");
-        }
-
         if (_ctx == null)
         {
             _ctx = new TrollContext(GetComponent<Character>());
         }
 
-        {
-            ITrollMovement mvResult = _ctx.Capabilities.Movement;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Mv:102", 2d))
-            {
-                ModLog.Every("TrollRage.Mv:102", 2d, $"TrollRage.Mv: returns {mvResult} (line 102)");
-            }
-
-            return mvResult;
-        }
+        { var mvResult = _ctx.Capabilities.Movement; if (RuleLog.IsOn()) ModLog.Every("TrollRage.Mv:234", 2d, $"TrollRage.Mv: returns {mvResult} (line 234)"); return mvResult; }
     }
 
+    /// One AI step. Expected outcome: true = the rage drove the troll (the game's AI is skipped); false = it calmed
+    /// down.
     internal bool Step(MonsterAI ai, float dt)
     {
         Humanoid me = GetComponent<Humanoid>();
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
         if (RiddenGate.Refuses(me, "TrollRage.Step"))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:111", 2d))
-                {
-                    ModLog.Every("TrollRage.Step:111", 2d,
-                        $"TrollRage.Step: returns false (line 111) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return false;
-            }
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Step:245", 2d, $"TrollRage.Step: returns false (line 245) - inputs (ai={ai}, dt={dt})"); return false; }
         }
 
-        float hit;
-        bool wasHit = HitAt.TryGetValue(_owner, out hit);
-        if (RageRules.CalmsDown(me != null && !me.IsDead(), wasHit, Time.time - hit, ModSettings.RageCalmSeconds.Value))
+        int id = gameObject.GetInstanceID();
+        States.TryGetValue(id, out RageState state);
+        Player owner = OwnerPlayer();
+        bool alive = me != null && !me.IsDead();
+        bool newEnemy = false;
+        if (alive && (Time.time >= _nextScan || _target == null || _target.IsDead()))
+        {
+            _nextScan = Time.time + ScanSeconds;
+            _target = Nearest(me, owner, _engaged, out newEnemy);
+        }
+
+        if (alive)
+        {
+            state = RageRules.Advance(state, Time.time, _target != null, newEnemy, ModSettings.RageExtendSeconds.Value,
+                ModSettings.RageMaxSeconds.Value, ModSettings.RageLockSeconds.Value);
+        }
+        else
+        {
+            state.Raging = false;
+        }
+
+        States[id] = state;
+        if (!state.Raging)
         {
             if (me != null)
             {
                 ModLog.Info("TrollRage: " + TrollOrders.Shown(me) + " calms down after " +
-                            (Time.time - _start).ToString("F0") + " s, " + _swings + " swing(s)");
+                            (Time.time - _startedAt).ToString("F0") + " s, " + _swings + " swing(s)" +
+                            (Time.time < state.LockedUntil
+                                ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0") + " s"
+                                : ""));
             }
 
             Destroy(this);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:calm", 2d))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:125", 2d))
-                {
-                    ModLog.Every("TrollRage.Step:125", 2d,
-                        $"TrollRage.Step: returns false (line 125) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return false;
+                ModLog.Every("TrollRage.Step:calm", 2d, $"TrollRage.Step: calm - raging {state.Raging}, locked until {state.LockedUntil}");
             }
+
+            return false;
         }
 
-        Player owner = null;
-        foreach (Player p in Player.GetAllPlayers())
-        {
-            if (p != null && p.GetPlayerID() == _owner)
-            {
-                owner = p;
-            }
-        }
-
-        Character target = Nearest(me, owner);
+        Character target = _target;
         Vector3 point = target != null ? target.transform.position :
             owner != null ? owner.transform.position : transform.position + transform.forward;
         Vector3 flat = point - transform.position;
@@ -190,7 +318,8 @@ internal sealed class TrollRage : MonoBehaviour
             ModLog.Verbose("TrollRage: " + TrollTaming.Tag(this) + " -> " +
                            (target != null
                                ? target.name + " " + d.ToString("F1") + " m"
-                               : "no creature near - stays by the player, swinging") + ", " + _swings + " swing(s)");
+                               : "no creature near - stays by the player") + ", " + _swings + " swing(s), ends in " +
+                           (state.EndsAt - Time.time).ToString("F1") + " s");
         }
 
         // D-084 (TEST-036: 0 swings - a wild troll's centre stays 5-9 m away, the old 3.5 m reach was never met): reach
@@ -208,43 +337,19 @@ internal sealed class TrollRage : MonoBehaviour
         Mv().LookAt(point);
         if (me.InAttack() || Time.time < _next || d > reach + 1f)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:166", 2d))
-                {
-                    ModLog.Every("TrollRage.Step:166", 2d,
-                        $"TrollRage.Step: returns true (line 166) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Step:316", 2d, $"TrollRage.Step: returns true (line 316) - inputs (ai={ai}, dt={dt})"); return true; }
         }
 
         if (target != null && !ai.IsLookingAt(point, LookAngle))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:171", 2d))
-                {
-                    ModLog.Every("TrollRage.Step:171", 2d,
-                        $"TrollRage.Step: returns true (line 171) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Step:321", 2d, $"TrollRage.Step: returns true (line 321) - inputs (ai={ai}, dt={dt})"); return true; }
         }
 
         ItemDrop.ItemData weapon = TrollWeapons.Pick(me, Attack.AttackType.Horizontal, false) ??
                                    TrollWeapons.Pick(me, Attack.AttackType.Vertical, false);
         if (weapon == null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:178", 2d))
-                {
-                    ModLog.Every("TrollRage.Step:178", 2d,
-                        $"TrollRage.Step: returns true (line 178) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
+            { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Step:328", 2d, $"TrollRage.Step: returns true (line 328) - inputs (ai={ai}, dt={dt})"); return true; }
         }
 
         if (!me.IsItemEquiped(weapon))
@@ -252,91 +357,21 @@ internal sealed class TrollRage : MonoBehaviour
             me.EquipItem(weapon, false);
         }
 
-        if (me.StartAttack(target, false))
+        // user 2026-12-11: the rage uses the secondary attack; a weapon without one swings its primary
+        if (me.StartAttack(target, true) || me.StartAttack(target, false))
         {
             _swings++;
             _next = Time.time + Gap;
         }
 
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:192", 2d))
-            {
-                ModLog.Every("TrollRage.Step:192", 2d,
-                    $"TrollRage.Step: returns true (line 192) - inputs (ai={ai}, dt={dt})");
-            }
-
-            return true;
-        }
+        { if (RuleLog.IsOn()) ModLog.Every("TrollRage.Step:343", 2d, $"TrollRage.Step: returns true (line 343) - inputs (ai={ai}, dt={dt})"); return true; }
     }
 
     /// D-084: centre-to-centre distance from which the troll's swing reaches the other creature (both body radii +
     /// WeaponReach).
     internal static float ReachTo(Character me, Character other)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.ReachTo", 2d))
-        {
-            ModLog.Every("TrollRage.ReachTo", 2d, $"TrollRage.ReachTo(me={me}, other={other})");
-        }
-
-        {
-            float reachTo =
-                RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.ReachTo:199", 2d))
-            {
-                ModLog.Every("TrollRage.ReachTo:199", 2d, $"TrollRage.ReachTo: returns {reachTo} (line 199)");
-            }
-
-            return reachTo;
-        }
-    }
-
-    // The nearest living hostile creature within SeekRange of the troll; the player's last attacker when nothing else
-    // is near.
-    private Character Nearest(Character me, Player owner)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Nearest", 2d))
-        {
-            ModLog.Every("TrollRage.Nearest", 2d, $"TrollRage.Nearest(me={me}, owner={owner})");
-        }
-
-        Character best = null;
-        float bestD = SeekRange * SeekRange;
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (c == null || c == me || c.IsDead() || c.IsPlayer() || c.IsTamed())
-            {
-                continue;
-            }
-
-            if (!BaseAI.IsEnemy(me, c) && (c.GetComponent<MonsterAI>() == null ||
-                                           (c.GetComponent<MonsterAI>().GetTargetCreature() != owner &&
-                                            c.GetComponent<MonsterAI>().GetTargetCreature() != me)))
-            {
-                continue;
-            }
-
-            float d = (c.transform.position - me.transform.position).sqrMagnitude;
-            if (d < bestD)
-            {
-                bestD = d;
-                best = c;
-            }
-        }
-
-        Character last;
-        if (best == null && Attacker.TryGetValue(_owner, out last) && last != null && !last.IsDead())
-        {
-            best = last;
-        }
-
-        {
-            Character nearestResult = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Nearest:236", 2d))
-            {
-                ModLog.Every("TrollRage.Nearest:236", 2d, $"TrollRage.Nearest: returns {nearestResult} (line 236)");
-            }
-
-            return nearestResult;
-        }
+        if (RuleLog.IsOn()) ModLog.Every("TrollRage.ReachTo", 2d, $"TrollRage.ReachTo(me={me}, other={other})");
+        { var reachTo = RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f); if (RuleLog.IsOn()) ModLog.Every("TrollRage.ReachTo:351", 2d, $"TrollRage.ReachTo: returns {reachTo} (line 351)"); return reachTo; }
     }
 }

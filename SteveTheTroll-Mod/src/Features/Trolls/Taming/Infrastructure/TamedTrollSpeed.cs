@@ -6,6 +6,7 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
+using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Water.Infrastructure;
 using UnityEngine;
@@ -74,7 +75,8 @@ internal static class TamedTrollSpeed
         }
 
         {
-            float factorOf = HubSpeed.Factor(c, Factor);
+            float factorOf = RageRules.SpeedFactor(HubSpeed.Factor(c, Factor), TrollRage.IsRaging(c),
+                ModSettings.RageSpeedFactor.Value);
             if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf:58", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.FactorOf:58", 2d,
