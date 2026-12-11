@@ -264,14 +264,14 @@ public sealed class UiColorPicker
 
         SetColor(c, true, false);
         {
-            bool returnedAt131 = ColorUtility.ToHtmlStringRGB(_c) ==
+            bool toHtmlStringRGB = ColorUtility.ToHtmlStringRGB(_c) ==
                                  ColorUtility.ToHtmlStringRGB(new Color(c.r, c.g, c.b, 1f));
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiColorPicker.Set: returns {UiLog.Shown(returnedAt131)} (line 131)");
+                UiLog.Verbose($"UiColorPicker.Set: returns {UiLog.Shown(toHtmlStringRGB)} (line 131)");
             }
 
-            return returnedAt131;
+            return toHtmlStringRGB;
         }
     }
 }
