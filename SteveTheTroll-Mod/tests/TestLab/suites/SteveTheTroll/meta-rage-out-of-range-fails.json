@@ -1,0 +1,76 @@
+{
+  "name": "meta-rage-out-of-range-fails",
+  "description": "Negative test of rage-near-owner (D-238): the same scene, but the player stays 16 m from the creature, so the wait for the rage MUST fail with the rage state still 'calm'. Passes only when it fails for exactly that reason (expectFailure names the hook answer).",
+  "timeout": 45,
+  "expectFailure": "hook returned 'calm'",
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 40,
+        "dz": 16
+      },
+      "as": "troll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnMob",
+      "args": {
+        "prefab": "Greydwarf",
+        "dx": 0,
+        "dz": 16
+      },
+      "as": "mob"
+    },
+    {
+      "do": "hook",
+      "name": "stt.freezeMob",
+      "args": {
+        "mob": "mob"
+      },
+      "expect": true,
+      "label": "the Greydwarf ignores the player (AI off, no target)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "raging"
+      },
+      "timeout": 4,
+      "label": "META: a creature 16 m from the player and 40 m from the troll must NOT start the rage",
+      "stop": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

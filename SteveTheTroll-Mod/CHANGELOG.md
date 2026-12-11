@@ -11,12 +11,13 @@
 ### Changed
 - Needs KydlCore 1.2.4 or newer (see Fixed).
 - Troll Hub ranges are 1000 m larger: a hub serves a 2000 m circle (was 500 m) and reaches 2000 m (was 1000 m), two hubs must be at least 2000 m apart (was 1000 m), trolls with no hub within 2250 m work at half speed (was 1250 m) and a troll with a hub farms up to 1950 m from it (was 950 m). All still count from the hub's outer edge.
-- The rage radius is 15 m (was 10 m): a troll within 15 m of you goes into a rage when you are hit.
+- New rage mode (replaces the old rage, which only started when you were hit). A troll goes into a rage when any hostile creature (bosses too) comes within 15 m of the troll or of you, even if the creature has not attacked anyone. A raging troll runs and swings 1.5 times as fast, uses its secondary attack, does not follow you, and glows red. The rage lasts 10 seconds and gets 5 more while an enemy is still near or a new one comes near, up to 30 seconds. After 30 seconds the troll stays calm for 30 seconds and still defends you at its normal speed. If no enemy is left, the rage ends at once and there is no calm time.
 
 ### Fixed
 - The troll history file (`trolls.json`) lives in `config/SteveTheTroll/trolls-history/<world>/`. A file from an older version is moved there the first time that world is loaded.
 - A troll that ends up under or inside a Troll Hub's stone platform (for example when you bring it to you while you stand on the hub) is put on top of the platform, so it can walk down the stairs again. Brought trolls land on the platform when you stand on it.
-- Trolls did not attack a creature right in front of them unless it had gone for you. A troll now takes on any hostile creature within 6 m of it (slippers on or a raid, troll near you).
+- Trolls did not attack a creature right in front of them unless it had gone for you. With the new rage mode (see Changed) a troll takes on any hostile creature within 15 m of it or of you.
+- With the debug log on, the first-troll check and the Troll Hub stone check wrote three lines to the log every frame (about a quarter of the whole log). They now write at most one line every 2 seconds while they wait.
 - Some players saw the bare names of buttons, tabs and items (for example `[stevethetroll_tab_name]`) instead of the English text. Cause found: after a language change the game had only part of the mod's texts, because the mod's two text tables replaced each other. Fixed in KydlCore 1.2.4; a language the mod has no translation for now shows English everywhere. Checked in game with all 36 game languages.
 
 ### Testing

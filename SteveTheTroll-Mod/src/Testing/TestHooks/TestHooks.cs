@@ -176,7 +176,7 @@ internal static partial class TestHooks
     }
 
     /// Like stt.spawnTroll but as close as asked (only for tests about a troll right next to the player: hold-look,
-    /// defend-rage, nohit-zone) - still in front.
+    /// nohit-zone) - still in front.
     [TestHook("stt.spawnTrollNear")]
     private static GameObject SpawnTrollNear(float dx, float dz)
     {

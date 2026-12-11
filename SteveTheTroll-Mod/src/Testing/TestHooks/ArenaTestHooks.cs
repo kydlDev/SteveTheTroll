@@ -373,7 +373,8 @@ internal static class ArenaTestHooks
     }
 
     /// D-172 (user: god mode + the player died at stt.arenaFurther): god mode for the test player, on or off
-    /// (defend-rage switches it off around stt.hitPlayer). Expected outcome: the god mode afterwards.
+    /// (a test that needs a real hit on the player switches it off around stt.hitPlayer; defend-rage did until
+    /// D-238). Expected outcome: the god mode afterwards.
     [TestHook("stt.godMode")]
     private static bool GodMode(bool on)
     {
