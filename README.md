@@ -170,6 +170,7 @@ With the **Troll Halter and Seat** in your inventory, press the alternative inte
 - Left mouse button: a swing with the troll's weapon. Right mouse button: the overhead chop.
 - You sit on the seat the whole time: it moves with the troll's back when it breathes, walks or swings, and you move and lean with it.
 - A ridden troll does only what its rider says: no farming, no guard duty, no walk back to its hub. Your other trolls still guard you. When you get off it goes back to work.
+- The camera stays level and steady while you ride, also when the troll swings its club (`[TrollRiding] CameraSteady`, on by default).
 - One rider per troll, and you can only ride your own trolls. The item stays in your inventory (after a death it is in your tombstone).
 - Other players do not see the halter and the seat yet (they see you on the troll's back).
 
