@@ -24,19 +24,21 @@ internal static class HubKeepOut
     /// <summary>Expected outcome: the number of trolls lifted out of a hub this tick.</summary>
     internal static int Tick()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"HubKeepOut.Tick: entered (time {Time.time}, next {_next})");
-        }
-
+        // Called every frame from Plugin.Update: the not-due path logs only through the 2 s throttle (rule 38).
         if (Time.time < _next)
         {
-            if (RuleLog.IsOn())
+            if (RuleLog.IsOn() && ModLog.IsDue("HubKeepOut.Tick:wait", 2d))
             {
-                ModLog.Verbose($"HubKeepOut.Tick: returns 0 - next check in {_next - Time.time} s");
+                ModLog.Every("HubKeepOut.Tick:wait", 2d,
+                    $"HubKeepOut.Tick: returns 0 - next check in {_next - Time.time} s (time {Time.time})");
             }
 
             return 0;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"HubKeepOut.Tick: entered (time {Time.time}, next {_next})");
         }
 
         _next = Time.time + TickSeconds;

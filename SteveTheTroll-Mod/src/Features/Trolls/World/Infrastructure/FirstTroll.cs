@@ -32,11 +32,13 @@ internal static class FirstTroll
             ModLog.Every("FirstTroll.Tick", 2d, $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
         }
 
+        // Called every frame from Plugin.Update: the not-due path logs only through the 2 s throttle (rule 38).
         if (Time.time < _next)
         {
-            if (RuleLog.IsOn())
+            if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick:wait", 2d))
             {
-                ModLog.Verbose($"FirstTroll.Tick: returns false - next check in {_next - Time.time} s");
+                ModLog.Every("FirstTroll.Tick:wait", 2d,
+                    $"FirstTroll.Tick: returns false - next check in {_next - Time.time} s");
             }
 
             return false;
