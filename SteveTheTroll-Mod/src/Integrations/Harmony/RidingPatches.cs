@@ -3,6 +3,7 @@ using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Core;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // T-213: the Harmony patches of the Riding feature; each only forwards to the feature.
@@ -215,5 +216,21 @@ internal static class RidingPatch_NameTag
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_NameTag.Postfix", 2d)) ModLog.Every("RidingPatch_NameTag.Postfix", 2d, $"RidingPatch_NameTag.Postfix(__instance={__instance}, __result={__result})");
         RideSession.NameTag(__instance, ref __result);
+    }
+}
+
+// User 2026-12-11: a steady camera while riding (RideCamera): no roll with the leaning rider, the head anchor eased in the troll's space.
+[HarmonyPatch(typeof(GameCamera), "GetCameraPosition")]
+internal static class RidingPatch_Camera
+{
+    private static void Postfix(float dt, ref Vector3 pos, ref Quaternion rot)
+    {
+        if (RideSession.Troll == null)
+        {
+            { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Camera.Postfix:6", 2d)) ModLog.Every("RidingPatch_Camera.Postfix:6", 2d, $"RidingPatch_Camera.Postfix: returns - nobody rides (dt={dt})"); return; }
+        }
+
+        bool steadied = RideCamera.Steady(dt, ref pos, ref rot);
+        { if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Camera.Postfix:11", 2d)) ModLog.Every("RidingPatch_Camera.Postfix:11", 2d, $"RidingPatch_Camera.Postfix: returns - steadied {steadied}, camera at {pos}"); return; }
     }
 }
