@@ -48,7 +48,7 @@ internal sealed partial class TrollFarmer
             goals = TrollFocus.SearchOrder(_focus); // D-058: focus item first, then the default priority
         TrollFarming.Gather(transform.position, ModSettings.FarmMaxRange.Value,
             _cands); // D-084: one pass over the scene per search
-        // D-159: a troll with a hub does not farm further than HubRules.FarmLeash (950 m) from it
+        // D-159: a troll with a hub does not farm further than HubRules.FarmLeash (1950 m) from it
         HubInfo hub = HubRegistry.For(GetComponent<Character>());
         Func<GameObject, bool> skip = hub == null
             ? (Func<GameObject, bool>)IsBad
@@ -130,7 +130,7 @@ internal sealed partial class TrollFarmer
                         NothingWaitSeconds.ToString("0") + " s");
         }
 
-        // D-189 (user: the message says 950 m and suggests planting trees / moving the hub): once per farmed-out period, for ordered and automatic trolls alike
+        // D-189 (user: the message says 1950 m and suggests planting trees / moving the hub): once per farmed-out period, for ordered and automatic trolls alike
         if (IsMine() && !_saidNothing)
         {
             _saidNothing = true;
@@ -139,7 +139,7 @@ internal sealed partial class TrollFarmer
         }
     }
 
-    // D-189 (user 2026-11-06): nothing within the near and long range -> the troll walks on (150 m at a time along its heading, turning at the 950 m leash round its hub), the zones load around it
+    // D-189 (user 2026-11-06): nothing within the near and long range -> the troll walks on (150 m at a time along its heading, turning at the 1950 m leash round its hub), the zones load around it
     // (TrollZones keeps them), and the near search on the way takes over as soon as a source is in range. Only with a hub. Expected outcome: true = it walks to the next exploration point.
     private bool ExploreStep(HubInfo hub)
     {

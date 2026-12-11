@@ -13,7 +13,7 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 ///     The Troll" set bonus
 ///     active (stored on the character, so it stays). Placement: refused with a message when the player has 10 hubs,
 ///     another hub (anyone's) is
-///     closer than 1000 m, or the ground under it is too uneven for the level op (more than 8 m between the highest and
+///     closer than 2000 m, or the ground under it is too uneven for the level op (more than 8 m between the highest and
 ///     lowest point).
 /// </summary>
 internal static class HubPlacement

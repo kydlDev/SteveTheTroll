@@ -40,7 +40,7 @@ public class HubsV2Tests
     }
     [Test] public void Assign_NoOwner_Ignored() { Assert.That(new HubAssignmentPipeline().Evaluate(A(owner: 0L)).Reason, Is.EqualTo(HubAssignmentPipeline.NoOwner)); }
 
-    static HubReturnInput R(bool owner = true, bool hub = true, float d = 1100f, bool follow = false, bool arriving = false, bool wears = true, bool fighting = false, bool unloading = false)
+    static HubReturnInput R(bool owner = true, bool hub = true, float d = 2100f, bool follow = false, bool arriving = false, bool wears = true, bool fighting = false, bool unloading = false)
     {
         return new HubReturnInput
         {
@@ -56,7 +56,7 @@ public class HubsV2Tests
     }
 
     [Test] public void Start_FarFromHub_Starts() { var r = new HubReturnPipeline().Start(R()); Assert.That(r.IsSuccess && r.Value, Is.True); }
-    [Test] public void Start_InsideReach_DoesNot() { Assert.That(new HubReturnPipeline().Start(R(d: 900f)).Value, Is.False); }
+    [Test] public void Start_InsideReach_DoesNot() { Assert.That(new HubReturnPipeline().Start(R(d: 1900f)).Value, Is.False); }
     [TestCase(true, false, true, false, false)]
     [TestCase(false, true, true, false, false)]
     [TestCase(false, false, false, false, false)]
@@ -76,7 +76,7 @@ public class HubsV2Tests
             Assert.That(p.Step(R(follow: true)).Value, Is.EqualTo(HubRules.ReturnStep.Cancel));
             Assert.That(p.Step(R(fighting: true)).Value, Is.EqualTo(HubRules.ReturnStep.Yield));
             Assert.That(p.Step(R(d: HubRules.FarmLeash)).Value, Is.EqualTo(HubRules.ReturnStep.Done));
-            Assert.That(p.Step(R(d: 1000f)).Value, Is.EqualTo(HubRules.ReturnStep.Walk));
+            Assert.That(p.Step(R(d: 2000f)).Value, Is.EqualTo(HubRules.ReturnStep.Walk));
         }
     }
     [Test]

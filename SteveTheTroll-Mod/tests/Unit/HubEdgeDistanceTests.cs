@@ -5,7 +5,7 @@ namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
 ///     D-217 (user 2026-11-10: "yes, everything should be from the outer limit"): every hub distance counts from the hub's outer edge (HubData.OuterRadius 15.5 m
-///     from its middle), also the long ones (500 / 950 / 1000 / 1250 m) and the spacing between two hubs (edge to edge).
+///     from its middle), also the long ones (2000 / 1950 / 2000 / 2250 m) and the spacing between two hubs (edge to edge).
 /// </summary>
 [TestFixture]
 public class HubEdgeDistanceTests
@@ -23,7 +23,7 @@ public class HubEdgeDistanceTests
     [TestCase(10f, 0f)]
     [TestCase(15.5f, 0f)]
     [TestCase(16.5f, 1f)]
-    [TestCase(515.5f, 500f)]
+    [TestCase(2015.5f, 2000f)]
     public void EdgeDistance_IsMiddleDistanceMinusTheOuterRadius(float fromMiddle, float expected)
     {
         Assert.That(HubRules.EdgeDistance(fromMiddle), Is.EqualTo(expected).Within(0.001f));
@@ -41,9 +41,9 @@ public class HubEdgeDistanceTests
     [Test]
     public void Serves_AtExactly500mFromTheEdge_NotOneMetreBeyond()
     {
-        Assert.That(HubRules.Serves(HubRules.EdgeDistance(HubRules.ServeRadius + Outer), HubRules.ServeRadius), Is.True, "515.5 m from the middle = 500 m from the edge");
+        Assert.That(HubRules.Serves(HubRules.EdgeDistance(HubRules.ServeRadius + Outer), HubRules.ServeRadius), Is.True, "2015.5 m from the middle = 2000 m from the edge");
         Assert.That(HubRules.Serves(HubRules.EdgeDistance(HubRules.ServeRadius + Outer + 1f), HubRules.ServeRadius), Is.False);
-        Assert.That(HubRules.Serves(HubRules.EdgeDistance(HubRules.ServeRadius + 1f), HubRules.ServeRadius), Is.True, "501 m from the middle was outside before D-217, it is inside now");
+        Assert.That(HubRules.Serves(HubRules.EdgeDistance(HubRules.ServeRadius + 1f), HubRules.ServeRadius), Is.True, "2001 m from the middle was outside before D-217, it is inside now");
     }
 
     [Test]
@@ -60,13 +60,13 @@ public class HubEdgeDistanceTests
     {
         Assert.That(HubRules.FarmAllowed(true, HubRules.EdgeDistance(HubRules.FarmLeash + Outer)), Is.True);
         Assert.That(HubRules.FarmAllowed(true, HubRules.EdgeDistance(HubRules.FarmLeash + Outer + 0.5f)), Is.False);
-        Assert.That(HubRules.RadiusFromMiddle(HubRules.FarmLeash), Is.EqualTo(965.5f), "the explore ring around the hub's middle");
+        Assert.That(HubRules.RadiusFromMiddle(HubRules.FarmLeash), Is.EqualTo(1965.5f), "the explore ring around the hub's middle");
     }
 
     [Test]
     public void WalkBack_StartsBeyond1000mFromTheEdge_EndsInside950m()
     {
-        Assert.That(HubRules.ShouldReturn(true, HubRules.EdgeDistance(HubRules.AutoReach + Outer), false), Is.False, "exactly 1000 m from the edge: stays");
+        Assert.That(HubRules.ShouldReturn(true, HubRules.EdgeDistance(HubRules.AutoReach + Outer), false), Is.False, "exactly 2000 m from the edge: stays");
         Assert.That(HubRules.ShouldReturn(true, HubRules.EdgeDistance(HubRules.AutoReach + Outer + 1f), false), Is.True);
         Assert.That(HubRules.ShouldReturn(true, HubRules.EdgeDistance(HubRules.FarmLeash + Outer + 1f), true), Is.True, "still walking back");
         Assert.That(HubRules.ShouldReturn(true, HubRules.EdgeDistance(HubRules.FarmLeash + Outer), true), Is.False);
@@ -96,7 +96,7 @@ public class HubEdgeDistanceTests
     {
         Assert.That(HubRules.Check(1, HubRules.EdgeToEdge(HubRules.MinSpacing + 2f * Outer)), Is.EqualTo(HubRules.Verdict.Ok), "middles 1031 m apart");
         Assert.That(HubRules.Check(1, HubRules.EdgeToEdge(HubRules.MinSpacing + 2f * Outer - 1f)), Is.EqualTo(HubRules.Verdict.TooClose));
-        Assert.That(HubRules.Check(1, HubRules.EdgeToEdge(HubRules.MinSpacing + 1f)), Is.EqualTo(HubRules.Verdict.TooClose), "1001 m between the middles was allowed before D-217");
+        Assert.That(HubRules.Check(1, HubRules.EdgeToEdge(HubRules.MinSpacing + 1f)), Is.EqualTo(HubRules.Verdict.TooClose), "2001 m between the middles was allowed before D-217");
         Assert.That(HubRules.Check(1, HubRules.EdgeToEdge(-1f)), Is.EqualTo(HubRules.Verdict.Ok), "no other hub");
     }
 }

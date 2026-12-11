@@ -4,7 +4,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>
-///     D-189 (user 2026-11-06 14:10: when everything within the hub's farm range is farmed, the troll "continues walking forward, loads zones as it goes, and is stopped only at 950 m from the hub"):
+///     D-189 (user 2026-11-06 14:10: when everything within the hub's farm range is farmed, the troll "continues walking forward, loads zones as it goes, and is stopped only at 1950 m from the hub"):
 ///     the game-free choice of the next exploration point. The troll walks StepMetres along its heading; at the leash circle it turns (60 degrees, alternating sides) until every direction is spent.
 /// </summary>
 internal static class ExploreRules

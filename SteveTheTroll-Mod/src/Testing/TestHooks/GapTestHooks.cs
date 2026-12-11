@@ -298,7 +298,7 @@ internal static partial class GapTestHooks
         return CostumeItems.SetEffectHash != 0 && p.GetSEMan().HaveStatusEffect(CostumeItems.SetEffectHash);
     }
 
-    /// The speed factor HubSpeed gives this troll now, in per mille (1250 = the usual tamed x1.25). Expected outcome: 625 with no hub within 1250 m, 1500 in a hub circle.
+    /// The speed factor HubSpeed gives this troll now, in per mille (1250 = the usual tamed x1.25). Expected outcome: 625 with no hub within 2250 m, 1500 in a hub circle.
     [TestHook("stt.hubSpeedPermille")]
     private static int HubSpeedPermille(GameObject troll)
     {

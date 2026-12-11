@@ -5,11 +5,11 @@ namespace SteveTheTroll.Features.Hubs.Domain;
 
 /// <summary>
 ///     D-135 (user 2026-10-30): the pure rules of the Troll Hubs, unit-tested (HubRulesTests). Distances are flat metres.
-///     Max 10 hubs per player; hubs at least 1000 m apart; a hub serves a 500 m circle; inside a served circle tamed
+///     Max 10 hubs per player; hubs at least 2000 m apart; a hub serves a 2000 m circle; inside a served circle tamed
 ///     trolls are 50 % faster than vanilla
-///     (instead of 25 %). D-159 (user 2026-10-31): a troll auto-assigns to and goes to any hub within AutoReach (1000 m);
-///     with no hub within FarRadius (1250 m)
-///     it works at half speed; it does not go further than FarmLeash (950 m) from its hub to farm (only following the
+///     (instead of 25 %). D-159 (user 2026-10-31): a troll auto-assigns to and goes to any hub within AutoReach (2000 m);
+///     with no hub within FarRadius (2250 m)
+///     it works at half speed; it does not go further than FarmLeash (1950 m) from its hub to farm (only following the
 ///     player, or the F6 teleport, takes it further).
 /// </summary>
 internal static class HubRules
@@ -34,12 +34,12 @@ internal static class HubRules
 
     internal const int MaxHubs = 10;
 
-    internal const float MinSpacing = 1000f,
-        ServeRadius = 500f,
-        FarRadius = 1250f,
-        ManualReach = 1000f,
-        AutoReach = 1000f,
-        FarmLeash = 950f;
+    internal const float MinSpacing = 2000f,
+        ServeRadius = 2000f,
+        FarRadius = 2250f,
+        ManualReach = 2000f,
+        AutoReach = 2000f,
+        FarmLeash = 1950f;
 
     internal const float FarSpeedShare = 0.5f, HubSpeedFactor = 1.5f;
 
@@ -79,7 +79,7 @@ internal static class HubRules
     }
 
     /// May the player build another hub? `own` = hubs the player has, `nearest` = flat distance between the new hub's outer edge and the outer edge of the nearest hub of ANY
-    /// player (EdgeToEdge; -1 = none). Expected outcome: TooMany at 10, TooClose below 1000 m (exactly 1000 m is fine), else Ok.
+    /// player (EdgeToEdge; -1 = none). Expected outcome: TooMany at 10, TooClose below 2000 m (exactly 2000 m is fine), else Ok.
     internal static Verdict Check(int own, float nearest)
     {
         if (RuleLog.Due("HubRules.Check", 2d)) RuleLog.Every("HubRules.Check", 2d, $"HubRules.Check(own={own}, nearest={nearest})");
@@ -166,7 +166,7 @@ internal static class HubRules
     }
 
     /// May a troll whose hub is `hubDistance` (flat metres from the hub, -1 = it has no hub) farm at a spot `spotToHub` metres from that hub? A troll without a hub is not
-    /// limited; with one, never beyond FarmLeash (exactly 950 m is fine). Expected outcome: true when allowed.
+    /// limited; with one, never beyond FarmLeash (exactly 1950 m is fine). Expected outcome: true when allowed.
     /// D-160: the index of `owner`'s hub nearest to the troll (hubs of other owners and negative distances are ignored; ties: the first); -1 = none. `distance` = its distance (-1).
     internal static int NearestOwned(long owner, long[] owners, float[] distances, out float distance)
     {
@@ -190,8 +190,8 @@ internal static class HubRules
         { var returnedAt190 = best; if (RuleLog.Due("HubRules.NearestOwned:190", 2d)) RuleLog.Every("HubRules.NearestOwned:190", 2d, $"HubRules.NearestOwned: returns {returnedAt190} (line 190)"); return returnedAt190; }
     }
 
-    /// D-162 (user 2026-10-31): should a troll without a follow order walk back to its hub? It starts when it is further than AutoReach (1000 m) from the hub and keeps going
-    /// (`returning`) until it is inside FarmLeash (950 m) - the gap stops it from turning round at the line. Expected outcome: false without a hub (`distance` -1).
+    /// D-162 (user 2026-10-31): should a troll without a follow order walk back to its hub? It starts when it is further than AutoReach (2000 m) from the hub and keeps going
+    /// (`returning`) until it is inside FarmLeash (1950 m) - the gap stops it from turning round at the line. Expected outcome: false without a hub (`distance` -1).
     internal static bool ShouldReturn(bool hasHub, float distance, bool returning)
     {
         if (RuleLog.Due("HubRules.ShouldReturn", 2d)) RuleLog.Every("HubRules.ShouldReturn", 2d, $"HubRules.ShouldReturn(hasHub={hasHub}, distance={distance}, returning={returning})");
