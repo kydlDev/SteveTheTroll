@@ -317,47 +317,6 @@ internal static partial class TrollGuard
         { if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:306", 2d)) ModLog.Every("TrollGuard.Keep:306", 2d, $"TrollGuard.Keep: returns true (line 306) - inputs (ai={ai})"); return true; }
     }
 
-    private static readonly Dictionary<int, float> NotTakenLog = new();
-
-    /// D-180 (fix12 chase-push-through: 2 creatures went for the player, the guard took on none, and nothing said why): once every 5 s per troll, why the creatures after the
-    /// owner are not this troll's fight - the troll's distance to the owner against DefendRange and the nearest creature's distance to the troll and to the owner.
-    private static void NotTaken(Character troll, Player owner, bool ownerNear, bool defends, float range, Vector3 trollPos, Vector3 ownerPos)
-    {
-        if (Hunters.Count == 0)
-        {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.NotTaken:317", 2d)) ModLog.Every("TrollGuard.NotTaken:317", 2d, $"TrollGuard.NotTaken: returns (line 317) - inputs (troll={troll}, owner={owner}, ownerNear={ownerNear}, defends={defends}, range={range}, trollPos={trollPos}, ownerPos={ownerPos})"); return; }
-        }
-
-        int id = troll.GetInstanceID();
-        float next;
-        if (NotTakenLog.TryGetValue(id, out next) && Time.time < next)
-        {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.NotTaken:324", 2d)) ModLog.Every("TrollGuard.NotTaken:324", 2d, $"TrollGuard.NotTaken: returns (line 324) - inputs (troll={troll}, owner={owner}, ownerNear={ownerNear}, defends={defends}, range={range}, trollPos={trollPos}, ownerPos={ownerPos})"); return; }
-        }
-
-        NotTakenLog[id] = Time.time + 5f;
-        if (NotTakenLog.Count > 100)
-        {
-            NotTakenLog.Clear();
-        }
-
-        Character near = null;
-        float best = float.MaxValue;
-        foreach (Character m in Hunters)
-        {
-            if (m != null && Vector3.Distance(m.transform.position, trollPos) < best)
-            {
-                best = Vector3.Distance(m.transform.position, trollPos);
-                near = m;
-            }
-        }
-
-        ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " does not take on " + Hunters.Count + " creature(s) after " + owner.GetPlayerName() + " - troll " +
-                    Vector3.Distance(trollPos, ownerPos).ToString("F1") + " m from the owner (defend range " + range.ToString("F0") + ", near " + ownerNear + "), defends " + defends +
-                    (near != null ? ", nearest " + near.name + " " + best.ToString("F1") + " m from the troll and " + Vector3.Distance(near.transform.position, ownerPos).ToString("F1") +
-                                    " m from the owner (guard range " + ModSettings.GuardOwnerRange.Value.ToString("F0") + ", keep range " + KeepRange.ToString("F0") + ")" : ""));
-    }
-
     private static bool Guard(Character troll, MonsterAI ai, Player owner)
     {
         float range = ModSettings.DefendRange.Value;
