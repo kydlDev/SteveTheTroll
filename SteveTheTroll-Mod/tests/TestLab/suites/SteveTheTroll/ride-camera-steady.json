@@ -1,0 +1,34 @@
+{
+  "name": "ride-camera-steady",
+  "description": "User 2026-12-11: riding a club troll and attacking, the camera moved weirdly to the side (dizzy). With the steady camera (TrollRiding/CameraSteady, on) the camera never rolls (under 1 degree) and moves little in the troll's own space between two frames while the troll attacks. Screenshots during the swings.",
+  "timeout": 90,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": true, "slippers": true, "hub": true, "hubDz": -45 } },
+    { "do": "use", "block": "openGround", "args": { "metres": 100, "radius": 30 } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "stt.spawnTroll", "args": { "dx": 0, "dz": 16 }, "as": "troll" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "rideMount" },
+    { "do": "hook", "name": "stt.cameraSample", "args": { "troll": "troll", "on": 1 } },
+    { "do": "hook", "name": "stt.rideAttack", "args": { "troll": "troll", "on": 1 } },
+    { "do": "wait", "seconds": 1.2 },
+    { "do": "screenshot", "name": "camera-swing-1" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "screenshot", "name": "camera-swing-2" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "screenshot", "name": "camera-swing-3" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "screenshot", "name": "camera-swing-4" },
+    { "do": "wait", "seconds": 5 },
+    { "do": "hook", "name": "stt.rideAttack", "args": { "troll": "troll", "on": 0 } },
+    { "do": "hook", "name": "stt.cameraSample", "args": { "troll": "troll", "on": 0 } },
+    { "do": "console", "command": "killenemies" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "hook", "name": "stt.rideRidden", "args": { "troll": "troll" }, "expect": true, "label": "still riding" },
+    { "check": "hook", "name": "stt.cameraFrames", "min": 200, "label": "the camera was sampled for a long enough time" },
+    { "check": "hook", "name": "stt.cameraMaxRollTenths", "max": 10, "label": "the camera never rolled more than 1 degree during the attacks" },
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}

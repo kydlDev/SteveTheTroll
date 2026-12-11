@@ -1,0 +1,26 @@
+{
+  "name": "first-troll",
+  "description": "D-237 (user 2026-12-11): a player with no tamed troll gets ONE wild troll 50 m in front of him (even without the slippers) when he crosses 200 m from his bed; once per crossing (re-armed inside the circle); never when he has a tamed troll.",
+  "timeout": 120,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": true, "slippers": false, "hub": false, "clearMobs": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.worldReady", "expect": true }, "timeout": 30, "label": "the world around the player is loaded and its ground has settled", "stop": true },
+    { "do": "check", "check": "hook", "name": "stt.wildTrollCount", "expect": 0, "label": "no wild troll near the bed at the start" },
+    { "do": "hook", "name": "stt.arenaFurther", "args": { "metres": 230 } },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.wildTrollAhead", "expect": 1 }, "timeout": 25, "label": "230 m from the bed with no tamed troll: a wild troll stands 45 .. 56 m ahead" },
+    { "do": "wait", "seconds": 4 },
+    { "do": "check", "check": "hook", "name": "stt.wildTrollCount", "expect": 1, "label": "still exactly one (once per crossing)" },
+    { "do": "hook", "name": "stt.removeWildTrolls" },
+    { "do": "hook", "name": "stt.arenaFurther", "args": { "metres": 20 } },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "stt.spawnTroll", "args": { "dx": 0, "dz": 16 }, "as": "own" },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.livingTrolls", "min": 1 }, "timeout": 15, "label": "the registry knows the tamed troll" },
+    { "do": "hook", "name": "stt.arenaFurther", "args": { "metres": 230 } },
+    { "do": "wait", "seconds": 8 },
+    { "do": "check", "check": "hook", "name": "stt.wildTrollCount", "expect": 0, "label": "with a tamed troll of his own no first troll comes" },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}
