@@ -28,30 +28,67 @@ internal static class RageRules
     /// The weapon part of the rage reach (m), on top of both body radii.
     internal const float WeaponReach = 2.5f;
 
-    /// Is a creature close enough to start or keep a rage: within `range` of the troll or of its owner (0 = rage off,
-    /// a negative owner distance = the owner is not around). Expected outcome: false for rage off.
+    /// Is a creature close enough to start or keep a rage: within `range` of the troll or of its owner (0 = rage off, a
+    /// negative owner distance = the owner is not around). Expected outcome: false for rage off.
     internal static bool InRange(float toTroll, float toOwner, float range)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("RageRules.InRange", 2d, $"RageRules.InRange(toTroll={toTroll}, toOwner={toOwner}, range={range})");
-        { var inRange = range > 0f && (toTroll <= range || (toOwner >= 0f && toOwner <= range)); if (RuleLog.IsOn()) RuleLog.Every("RageRules.InRange:36", 2d, $"RageRules.InRange: returns {inRange} (line 36)"); return inRange; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RageRules.InRange", 2d,
+                $"RageRules.InRange(toTroll={toTroll}, toOwner={toOwner}, range={range})");
+        }
+
+        {
+            bool inRange = range > 0f && (toTroll <= range || (toOwner >= 0f && toOwner <= range));
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("RageRules.InRange:36", 2d, $"RageRules.InRange: returns {inRange} (line 36)");
+            }
+
+            return inRange;
+        }
     }
 
     /// May a rage begin now: it is not raging and the lock after the last hard limit is over. Expected outcome: false
     /// while raging or locked.
     internal static bool CanBegin(RageState state, float now)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("RageRules.CanBegin", 2d, $"RageRules.CanBegin(state={state}, now={now})");
-        { var canBegin = !state.Raging && now >= state.LockedUntil; if (RuleLog.IsOn()) RuleLog.Every("RageRules.CanBegin:44", 2d, $"RageRules.CanBegin: returns {canBegin} (line 44)"); return canBegin; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RageRules.CanBegin", 2d, $"RageRules.CanBegin(state={state}, now={now})");
+        }
+
+        {
+            bool canBegin = !state.Raging && now >= state.LockedUntil;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("RageRules.CanBegin:44", 2d, $"RageRules.CanBegin: returns {canBegin} (line 44)");
+            }
+
+            return canBegin;
+        }
     }
 
     /// The rage starts: it lasts `seconds`. Expected outcome: Raging with EndsAt = now + seconds.
     internal static RageState Begin(RageState state, float now, float seconds)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("RageRules.Begin", 2d, $"RageRules.Begin(state={state}, now={now}, seconds={seconds})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RageRules.Begin", 2d, $"RageRules.Begin(state={state}, now={now}, seconds={seconds})");
+        }
+
         state.Raging = true;
         state.StartedAt = now;
         state.EndsAt = now + seconds;
-        { var beginResult = state; if (RuleLog.IsOn()) RuleLog.Every("RageRules.Begin:54", 2d, $"RageRules.Begin: returns {beginResult} (line 54)"); return beginResult; }
+        {
+            RageState beginResult = state;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("RageRules.Begin:54", 2d, $"RageRules.Begin: returns {beginResult} (line 54)");
+            }
+
+            return beginResult;
+        }
     }
 
     /// One look at the rage. `enemiesNear`: an enemy is within range. `newEnemy`: one came within range that was not
@@ -97,14 +134,40 @@ internal static class RageRules
     /// `factor` when calm.
     internal static float SpeedFactor(float factor, bool raging, float rageFactor)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("RageRules.SpeedFactor", 2d, $"RageRules.SpeedFactor(factor={factor}, raging={raging}, rageFactor={rageFactor})");
-        { var speedFactor = raging ? factor * rageFactor : factor; if (RuleLog.IsOn()) RuleLog.Every("RageRules.SpeedFactor:101", 2d, $"RageRules.SpeedFactor: returns {speedFactor} (line 101)"); return speedFactor; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RageRules.SpeedFactor", 2d,
+                $"RageRules.SpeedFactor(factor={factor}, raging={raging}, rageFactor={rageFactor})");
+        }
+
+        {
+            float speedFactor = raging ? factor * rageFactor : factor;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("RageRules.SpeedFactor:101", 2d,
+                    $"RageRules.SpeedFactor: returns {speedFactor} (line 101)");
+            }
+
+            return speedFactor;
+        }
     }
 
     /// D-084 (TEST-036: a wild troll's centre stays 5-9 m away): reach = both body radii + the weapon.
     internal static float Reach(float myRadius, float otherRadius)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("RageRules.Reach", 2d, $"RageRules.Reach(myRadius={myRadius}, otherRadius={otherRadius})");
-        { var reachResult = myRadius + otherRadius + WeaponReach; if (RuleLog.IsOn()) RuleLog.Every("RageRules.Reach:108", 2d, $"RageRules.Reach: returns {reachResult} (line 108)"); return reachResult; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RageRules.Reach", 2d, $"RageRules.Reach(myRadius={myRadius}, otherRadius={otherRadius})");
+        }
+
+        {
+            float reachResult = myRadius + otherRadius + WeaponReach;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("RageRules.Reach:108", 2d, $"RageRules.Reach: returns {reachResult} (line 108)");
+            }
+
+            return reachResult;
+        }
     }
 }

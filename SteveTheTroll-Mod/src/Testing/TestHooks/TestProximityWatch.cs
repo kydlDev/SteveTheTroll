@@ -25,8 +25,8 @@ internal sealed class TestProximityWatch : MonoBehaviour
     /// Closest troll distance since the last stt.reset (float.MaxValue = none came near).
     internal static float Closest { get; private set; } = float.MaxValue;
 
-    /// A test that put a troll next to the player on purpose (stt.spawnTrollNear: hold-look, nohit-zone)
-    /// expects contacts: they are counted but logged as info, not warnings. Cleared by stt.reset.
+    /// A test that put a troll next to the player on purpose (stt.spawnTrollNear: hold-look, nohit-zone) expects
+    /// contacts: they are counted but logged as info, not warnings. Cleared by stt.reset.
     internal static bool Expected { get; set; }
 
     private void Update()

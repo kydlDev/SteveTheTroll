@@ -10,9 +10,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
 ///     D-238 (user 2026-12-11): hooks of the rage tests (rage-near-troll, rage-near-owner,
-///     meta-rage-out-of-range-fails).
-///     They only READ the real rage (TrollRage) and the speed the game applied (TamedTrollSpeed): nothing here starts
-///     or ends a rage.
+///     meta-rage-out-of-range-fails). They only READ the real rage (TrollRage) and the speed the game applied
+///     (TamedTrollSpeed): nothing here starts or ends a rage.
 /// </summary>
 internal static class RageTestHooks
 {
@@ -53,7 +52,7 @@ internal static class RageTestHooks
         if (ModLog.IsDue("RageTestHooks.RageSwung", 2d))
         {
             ModLog.Every("RageTestHooks.RageSwung", 2d, $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - " +
-                                                         $"{swings} ({secondary} secondary) -> {verdict}");
+                                                        $"{swings} ({secondary} secondary) -> {verdict}");
         }
 
         return verdict;
