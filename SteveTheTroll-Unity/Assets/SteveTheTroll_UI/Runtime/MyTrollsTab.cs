@@ -7,13 +7,11 @@ using UnityEngine.UIElements;
 namespace SteveTheTroll.Ui;
 
 /// <summary>
-///     D-119 (user 2026-10-28: "another tab ... list of trolls, next to each a button for follow / kill and show distance
-///     from player"; answers:
-///     Kill asks first, Follow brings a far troll to you, the button always says Follow, tab "My trolls" before the other
-///     troll tabs):
-///     one row per tamed troll - name | distance | Follow | Kill. Kill turns the row's buttons into "Kill Steve 3? Yes /
-///     No". Distances follow
-///     the live values every second. Built in the Unity project (MenuPreview shows it) and compiled into the mod.
+///     D-119 (user 2026-10-28: "another tab ... list of trolls, next to each a button for follow / kill and show
+///     distance from player"; answers: Kill asks first, Follow brings a far troll to you, the button always says
+///     Follow, tab "My trolls" before the other troll tabs): one row per tamed troll - name | distance | Follow | Kill.
+///     Kill turns the row's buttons into "Kill Steve 3? Yes / No". Distances follow the live values every second. Built
+///     in the Unity project (MenuPreview shows it) and compiled into the mod.
 /// </summary>
 internal static class MyTrollsTab
 {
@@ -122,7 +120,8 @@ internal static class MyTrollsTab
         return actions != null && actions.Distance != null ? actions.Distance(t.Id) : -1f;
     }
 
-    /// Pure: "-" when unknown (negative / NaN), else whole metres ("0 m", "153 m"); 1000 m and more in km with one decimal. Expected outcome: the text.
+    /// Pure: "-" when unknown (negative / NaN), else whole metres ("0 m", "153 m"); 1000 m and more in km with one
+    /// decimal. Expected outcome: the text.
     internal static string DistanceText(float metres)
     {
         if (float.IsNaN(metres) || metres < 0f)

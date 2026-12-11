@@ -13,30 +13,48 @@ internal readonly struct SelectionHit
 
     internal SelectionHit(int rangeIndex, int goalIndex)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"SelectionHit.SelectionHit(rangeIndex={rangeIndex}, goalIndex={goalIndex})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"SelectionHit.SelectionHit(rangeIndex={rangeIndex}, goalIndex={goalIndex})");
+        }
+
         RangeIndex = rangeIndex;
         GoalIndex = goalIndex;
     }
 
     public override string ToString()
     {
-        if (RuleLog.Due("SelectionHit.ToString", 2d)) RuleLog.Every("SelectionHit.ToString", 2d, $"SelectionHit.ToString: entered (tick {System.Environment.TickCount})");
-        { var returnedAt24 = "range #" + RangeIndex + ", goal #" + GoalIndex; if (RuleLog.Due("SelectionHit.ToString:24", 2d)) RuleLog.Every("SelectionHit.ToString:24", 2d, $"SelectionHit.ToString: returns {returnedAt24} (line 24)"); return returnedAt24; }
+        if (RuleLog.Due("SelectionHit.ToString", 2d))
+        {
+            RuleLog.Every("SelectionHit.ToString", 2d,
+                $"SelectionHit.ToString: entered (tick {Environment.TickCount})");
+        }
+
+        {
+            string toString = "range #" + RangeIndex + ", goal #" + GoalIndex;
+            if (RuleLog.Due("SelectionHit.ToString:24", 2d))
+            {
+                RuleLog.Every("SelectionHit.ToString:24", 2d,
+                    $"SelectionHit.ToString: returns {toString} (line 24)");
+            }
+
+            return toString;
+        }
     }
 }
 
 /// <summary>
 ///     D-051 / D-058 / D-170: the search ORDER of a farming troll, game-free - every range from the smallest (quick ->
-///     farm -> max range), and in each range every goal in the
-///     focus order (focus first, then the default priority). The first range / goal for which `tryFind` finds a source
-///     wins, so a focus source within the quick range beats
-///     a closer other item only within the same range. `tryFind` does the game work (and keeps what it found).
+///     farm -> max range), and in each range every goal in the focus order (focus first, then the default priority).
+///     The first range / goal for which `tryFind` finds a source wins, so a focus source within the quick range beats a
+///     closer other item only within the same range. `tryFind` does the game work (and keeps what it found).
 /// </summary>
 internal static class TargetSelection
 {
     internal const string NothingFound = "nothing in any range";
 
-    /// Expected outcome: Success with the first hit in range-then-goal order; Ignored when nothing was found (Failed for missing arguments).
+    /// Expected outcome: Success with the first hit in range-then-goal order; Ignored when nothing was found (Failed
+    /// for missing arguments).
     internal static OperationResponse<SelectionHit> FirstHit<TGoal>(IList<float> ranges, IList<TGoal> goals,
         Func<float, TGoal, bool> tryFind)
     {

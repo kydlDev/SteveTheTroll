@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Contracts;
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
-///     D-178 (user 2026-11-05 01:29: "the problem with trolls walking into my character during testing is back"; fix11 depot-full-builds-new: after unloading the troll
-///     went back to farming next to the player and TrollHold froze it 3 m away): TEST ONLY. Added to the local player by stt.reset; four times a second it logs (warning)
-///     every tamed troll that comes within ContactMetres of the player, once per troll per 5 s, and counts them for stt.trollContacts. A troll walking into the player
-///     while the player does not look at it logged nothing before.
+///     D-178 (user 2026-11-05 01:29: "the problem with trolls walking into my character during testing is back"; fix11
+///     depot-full-builds-new: after unloading the troll went back to farming next to the player and TrollHold froze it
+///     3 m away): TEST ONLY. Added to the local player by stt.reset; four times a second it logs (warning) every tamed
+///     troll that comes within ContactMetres of the player, once per troll per 5 s, and counts them for
+///     stt.trollContacts. A troll walking into the player while the player does not look at it logged nothing before.
 /// </summary>
 internal sealed class TestProximityWatch : MonoBehaviour
 {
@@ -24,16 +25,9 @@ internal sealed class TestProximityWatch : MonoBehaviour
     /// Closest troll distance since the last stt.reset (float.MaxValue = none came near).
     internal static float Closest { get; private set; } = float.MaxValue;
 
-    /// A test that put a troll next to the player on purpose (stt.spawnTrollNear: hold-look, defend-rage, nohit-zone) expects contacts: they are counted but logged as info, not warnings. Cleared by stt.reset.
+    /// A test that put a troll next to the player on purpose (stt.spawnTrollNear: hold-look, defend-rage, nohit-zone)
+    /// expects contacts: they are counted but logged as info, not warnings. Cleared by stt.reset.
     internal static bool Expected { get; set; }
-
-    internal static void ResetCounts()
-    {
-        Expected = false;
-        Contacts = 0;
-        Closest = float.MaxValue;
-        LastLog.Clear();
-    }
 
     private void Update()
     {
@@ -46,7 +40,8 @@ internal sealed class TestProximityWatch : MonoBehaviour
         Vector3 me = transform.position;
         foreach (Character c in Character.GetAllCharacters())
         {
-            // T-217 O6 (manual test 00:50:02: 9 false "contact" warnings after the mount): the rider sits ON the ridden troll, that is no contact
+            // T-217 O6 (manual test 00:50:02: 9 false "contact" warnings after the mount): the rider sits ON the ridden
+            // troll, that is no contact
             if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c) || TrollRiding.Is(c))
             {
                 continue;
@@ -70,7 +65,8 @@ internal sealed class TestProximityWatch : MonoBehaviour
 
             LastLog[id] = Time.time;
             Contacts++;
-            string contact = "TestProximityWatch: " + TrollTaming.Tag(c) + " is " + m.ToString("F1") + " m from the player (contact " + Contacts + " since stt.reset) at " +
+            string contact = "TestProximityWatch: " + TrollTaming.Tag(c) + " is " + m.ToString("F1") +
+                             " m from the player (contact " + Contacts + " since stt.reset) at " +
                              c.transform.position.ToString("F0");
             if (Expected)
             {
@@ -81,5 +77,13 @@ internal sealed class TestProximityWatch : MonoBehaviour
                 ModLog.Warn(contact);
             }
         }
+    }
+
+    internal static void ResetCounts()
+    {
+        Expected = false;
+        Contacts = 0;
+        Closest = float.MaxValue;
+        LastLog.Clear();
     }
 }

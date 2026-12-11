@@ -11,23 +11,17 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Testing.Commands;
 
 /// <summary>
-///     T-008b step 1 (D-037, reworked D-137 after the user's 22:55 review: two dumps of the same building gave different
-///     piece counts):
-///     console command stt_dumpbuild.
-///     stt_dumpbuild anchor        remembers where you stand as the fixed capture centre (world position, kept until the
-///     game ends)
-///     stt_dumpbuild clear         forgets the anchor again
-///     stt_dumpbuild [radius m]    writes every building piece AND every dropped item (lanterns) within that HORIZONTAL
-///     radius of the anchor
-///     (or of you when no anchor is set) and within VerticalWindow m above / below it. Default 12, max 40.
-///     The capture centre is never the player's position unless no anchor was set, and it is written to the file, so two
-///     runs are comparable:
-///     every offset is relative to the capture centre in WORLD axes (not rotated into a construction frame: rotations are
-///     world euler angles).
-///     Lines are sorted (prefab, x, y, z). Every capture goes to its own file build_dump_yyyyMMdd_HHmmss.txt in
-///     BepInEx/cache/SteveTheTroll
-///     (ModCache) plus the same text as build_dump.txt (the latest). The log names the player's coordinates, the centre,
-///     the radius, the count and every piece.
+///     T-008b step 1 (D-037, reworked D-137 after the user's 22:55 review: two dumps of the same building gave
+///     different piece counts): console command stt_dumpbuild. stt_dumpbuild anchor remembers where you stand as the
+///     fixed capture centre (world position, kept until the game ends) stt_dumpbuild clear forgets the anchor again
+///     stt_dumpbuild [radius m] writes every building piece AND every dropped item (lanterns) within that HORIZONTAL
+///     radius of the anchor (or of you when no anchor is set) and within VerticalWindow m above / below it. Default 12,
+///     max 40. The capture centre is never the player's position unless no anchor was set, and it is written to the
+///     file, so two runs are comparable: every offset is relative to the capture centre in WORLD axes (not rotated into
+///     a construction frame: rotations are world euler angles). Lines are sorted (prefab, x, y, z). Every capture goes
+///     to its own file build_dump_yyyyMMdd_HHmmss.txt in BepInEx/cache/SteveTheTroll (ModCache) plus the same text as
+///     build_dump.txt (the latest). The log names the player's coordinates, the centre, the radius, the count and every
+///     piece.
 /// </summary>
 internal sealed class BuildDumpCommand : SttCommand
 {
@@ -37,7 +31,8 @@ internal sealed class BuildDumpCommand : SttCommand
     public override string Name => "stt_dumpbuild";
 
     public override string Help =>
-        "SteveTheTroll: 'anchor' = remember this spot as capture centre, 'clear' = forget it, [radius m] = write the pieces and dropped items around the anchor (or you) to a new file";
+        "SteveTheTroll: 'anchor' = remember this spot as capture centre, 'clear' = forget it, [radius m] = write the " +
+        "pieces and dropped items around the anchor (or you) to a new file";
 
     protected override void Execute(string[] args)
     {
@@ -72,11 +67,16 @@ internal sealed class BuildDumpCommand : SttCommand
         }
 
         radius = Mathf.Clamp(radius, 0.5f, MaxRadius);
-        Console.instance.Print($"stt_dumpbuild: {Dump(_anchor ?? p.transform.position, _anchor.HasValue, p.transform.position, radius)}");
+        Console.instance.Print(
+            $"stt_dumpbuild: {Dump(_anchor ?? p.transform.position, _anchor.HasValue, p.transform.position, radius)}");
     }
 
-    /// The sort order of the file: prefab name, then x, y, z of the offset (strings of the written numbers, so equal text sorts equal).
-    internal static int Order(string a, string b) => string.CompareOrdinal(a, b);
+    /// The sort order of the file: prefab name, then x, y, z of the offset (strings of the written numbers, so equal
+    /// text sorts equal).
+    internal static int Order(string a, string b)
+    {
+        return string.CompareOrdinal(a, b);
+    }
 
     /// Expected outcome: a text naming the file and the piece count (or why nothing was written).
     internal static string Dump(Vector3 centre, bool anchored, Vector3 player, float radius)
@@ -100,7 +100,11 @@ internal sealed class BuildDumpCommand : SttCommand
             }
         }
 
-        ModLog.Info($"BuildDump: player at {player:F2}, centre {centre:F2}{(anchored ? " (anchor)" : " (the player, no anchor set)")}, radius {radius.ToString("F1", CultureInfo.InvariantCulture)} m (+-{VerticalWindow} m high): {pieces} piece(s), {found.Count - pieces} dropped item(s)");
+        ModLog.Info(
+            $"BuildDump: player at {player:F2}, " +
+            $"centre {centre:F2}{(anchored ? " (anchor)" : " (the player, no anchor set)")}, " +
+            $"radius {radius.ToString("F1", CultureInfo.InvariantCulture)} m (+-{VerticalWindow} m " +
+            $"high): {pieces} piece(s), {found.Count - pieces} dropped item(s)");
         if (found.Count == 0)
         {
             return $"nothing within {radius} m of {centre:F1}";
@@ -118,18 +122,32 @@ internal sealed class BuildDumpCommand : SttCommand
             Vector3 s = t.lossyScale;
             sum += t.position;
             minY = Mathf.Min(minY, t.position.y);
-            lines.Add($"{f.Key} | {lp.x.ToString("0.###", c)} {lp.y.ToString("0.###", c)} {lp.z.ToString("0.###", c)} | {e.x.ToString("0.#", c)} {e.y.ToString("0.#", c)} {e.z.ToString("0.#", c)} | {s.x.ToString("0.###", c)} {s.y.ToString("0.###", c)} {s.z.ToString("0.###", c)} | world {t.position.x.ToString("0.###", c)} {t.position.y.ToString("0.###", c)} {t.position.z.ToString("0.###", c)}");
+            lines.Add(
+                $"{f.Key} | {lp.x.ToString("0.###", c)} {lp.y.ToString("0.###", c)} {lp.z.ToString("0.###", c)} " +
+                $"| {e.x.ToString("0.#", c)} {e.y.ToString("0.#", c)} {e.z.ToString("0.#", c)} " +
+                $"| {s.x.ToString("0.###", c)} {s.y.ToString("0.###", c)} {s.z.ToString("0.###", c)} | " +
+                $"world" +
+                $" {t.position.x.ToString("0.###", c)} {t.position.y.ToString("0.###", c)} " +
+                $"{t.position.z.ToString("0.###", c)}");
         }
 
         lines.Sort(Order);
         Vector3 centreOfAll = sum / found.Count;
         centreOfAll.y = minY;
         var sb = new StringBuilder();
-        sb.AppendLine($"# stt_dumpbuild {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", c)}, {found.Count} object(s): {pieces} piece(s), {found.Count - pieces} dropped item(s)");
-        sb.AppendLine($"# player at {player:F3}; capture centre {centre:F3}{(anchored ? " (anchor)" : " (the player: no anchor set)")}; radius {radius.ToString("F1", c)} m horizontal, +-{VerticalWindow} m vertical");
-        sb.AppendLine($"# centre of the objects, lowest y (for a construction base): {centreOfAll:F3} = offset {(centreOfAll - centre):F3} from the capture centre");
         sb.AppendLine(
-            "# prefab | offset x y z from the capture centre, WORLD axes | rotation euler x y z, WORLD | lossy scale x y z | world position x y z");
+            $"# stt_dumpbuild {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", c)}, {found.Count} object(s): {pieces} " +
+            $"piece(s), {found.Count - pieces} dropped item(s)");
+        sb.AppendLine(
+            $"# player at {player:F3}; capture " +
+            $"centre {centre:F3}{(anchored ? " (anchor)" : " (the player: no anchor set)")}; " +
+            $"radius {radius.ToString("F1", c)} m horizontal, +-{VerticalWindow} m vertical");
+        sb.AppendLine(
+            $"# centre of the objects, lowest y (for a construction base): {centreOfAll:F3} = " +
+            $"offset {centreOfAll - centre:F3} from the capture centre");
+        sb.AppendLine(
+            "# prefab | offset x y z from the capture centre, WORLD axes | rotation euler x y z, WORLD | lossy scale " +
+            "x y z | world position x y z");
         foreach (string l in lines)
         {
             sb.AppendLine(l);

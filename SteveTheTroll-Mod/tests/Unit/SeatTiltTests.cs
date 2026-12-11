@@ -1,9 +1,11 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>T-217 R3: the rider leans with the seat while the troll attacks or staggers, and sits at the fixed rotation otherwise.</summary>
+/// <summary>
+///     T-217 R3: the rider leans with the seat while the troll attacks or staggers, and sits at the fixed rotation
+///     otherwise.
+/// </summary>
 [TestFixture]
 public class SeatTiltTests
 {
@@ -72,13 +74,17 @@ public class SeatTiltTests
     [Test]
     public void GluedRider_LearnsTheChairsRestPose_OnlyRightAfterTheMount()
     {
-        // D-222: after GlueSettleSeconds the rider keeps ONE fixed pose relative to the chair (a rest pose that kept following the sway would let the chair leave the rider again)
-        // lab run a26rep: any learning time is time in which the rider is not glued - the settle time is 0, the first frame's pose is kept
+        // D-222: after GlueSettleSeconds the rider keeps ONE fixed pose relative to the chair (a rest pose that kept
+        // following the sway would let the chair leave the rider again) lab run a26rep: any learning time is time in
+        // which the rider is not glued - the settle time is 0, the first frame's pose is kept
         Assert.That(SeatTilt.GlueSettleSeconds, Is.EqualTo(0f));
         Assert.That(SeatTilt.GluedRestShare(0f, false, 0.016f), Is.EqualTo(0f));
-        Assert.That(SeatTilt.GluedRestShare(-0.01f, false, 0.016f), Is.EqualTo(SeatTilt.RestShare(false, 0.016f)), "before the settle time has passed the eased share applies (only reachable when the constant is raised again)");
+        Assert.That(SeatTilt.GluedRestShare(-0.01f, false, 0.016f), Is.EqualTo(SeatTilt.RestShare(false, 0.016f)),
+            "before the settle time has passed the eased share applies (only reachable when the constant is raised " +
+            "again)");
         Assert.That(SeatTilt.GluedRestShare(60f, false, 0.016f), Is.EqualTo(0f));
-        Assert.That(SeatTilt.GluedRestShare(0.5f, true, 0.016f), Is.EqualTo(0f), "a swing right after the mount is not a rest pose");
+        Assert.That(SeatTilt.GluedRestShare(0.5f, true, 0.016f), Is.EqualTo(0f),
+            "a swing right after the mount is not a rest pose");
         Assert.That(SeatTilt.GluedRestShare(0.5f, false, 0f), Is.EqualTo(0f));
     }
 

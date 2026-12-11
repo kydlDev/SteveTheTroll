@@ -14,11 +14,10 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
-///     D-167: TestLab hooks for the stuck detection and recovery (suite recovery-walled-tree): a tree inside a closed ring
-///     of player-built walls. Nothing a troll may attack stands in
-///     its way, and the game's path search finds no way in, so the troll walks into the ring, gets stuck, must walk
-///     around, fail two complete cycles and give the tree up for 120 s.
-///     The hooks call the real mod code; they only build the scene and read results.
+///     D-167: TestLab hooks for the stuck detection and recovery (suite recovery-walled-tree): a tree inside a closed
+///     ring of player-built walls. Nothing a troll may attack stands in its way, and the game's path search finds no
+///     way in, so the troll walks into the ring, gets stuck, must walk around, fail two complete cycles and give the
+///     tree up for 120 s. The hooks call the real mod code; they only build the scene and read results.
 /// </summary>
 internal static class RecoveryTestHooks
 {
@@ -29,19 +28,22 @@ internal static class RecoveryTestHooks
 
     private static float _radius;
 
-    // D-172: Piece.IsPlacedByPlayer() reads the creator the Piece cached in Awake (m_creator), not the ZDO - writing only the ZDO left the ring walls "not player-built",
-    // the troll raged at them and felled the walled tree (recovery-walled-tree, 2026-11-02). Both are set now.
+    // D-172: Piece.IsPlacedByPlayer() reads the creator the Piece cached in Awake (m_creator), not the ZDO - writing
+    // only the ZDO left the ring walls "not player-built", the troll raged at them and felled the walled tree
+    // (recovery-walled-tree, 2026-11-02). Both are set now.
     private static readonly AccessTools.FieldRef<Piece, long> CreatorField =
         AccessTools.FieldRefAccess<Piece, long>("m_creator");
 
-    // D-173 (user 2026-11-02, falling logs: "Logs may damage" - only the troll's own swings must never damage a player's piece): every hit that reaches a ring wall's
-    // RPC_Damage (where the damage is applied) is counted by its source; PlayerPieceGuard drops troll hits before that, so a troll count above 0 means a hit got through.
+    // D-173 (user 2026-11-02, falling logs: "Logs may damage" - only the troll's own swings must never damage a
+    // player's piece): every hit that reaches a ring wall's RPC_Damage (where the damage is applied) is counted by its
+    // source; PlayerPieceGuard drops troll hits before that, so a troll count above 0 means a hit got through.
     private static readonly HashSet<int> WallIds = new();
     private static int _trollHits, _otherHits;
     private static string _lastTrollHit = "";
     private static long Me => Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : 0L;
 
-    /// A Beech tree `dx`,`dz` metres from the player inside a closed ring of player-built stone walls of the given radius. Expected outcome: the tree (bind it with "as").
+    /// A Beech tree `dx`,`dz` metres from the player inside a closed ring of player-built stone walls of the given
+    /// radius. Expected outcome: the tree (bind it with "as").
     [TestHook("stt.walledTree")]
     private static GameObject WalledTree(float dx, float dz, float radius)
     {
@@ -62,9 +64,13 @@ internal static class RecoveryTestHooks
         _centre = centre;
         _radius = radius;
         int n = Mathf.CeilToInt(2f * Mathf.PI * radius /
-                                3.2f); // the wall is 4 m long along its local X: forward = radial puts that axis along the tangent
-        // D-172 (run 141510: the walls stood, none was hit, yet the troll reached the tree - it got over / under the ring where the ground slopes): each wall sits at the
-        // LOWEST ground of its 4 m length (no gap under the downhill end) and the ring is TWO walls high (4 m), so the walled tree cannot be reached without breaking a wall.
+                                // the wall is 4 m long along its local X: forward = radial puts that axis along the
+                                // tangent
+                                3.2f);
+        // D-172 (run 141510: the walls stood, none was hit, yet the troll reached the tree - it got over / under the
+        // ring where the ground slopes): each wall sits at the LOWEST ground of its 4 m length (no gap under the
+        // downhill end) and the ring is TWO walls high (4 m), so the walled tree cannot be reached without breaking a
+        // wall.
         for (int k = 0; k < 2 * n; k++)
         {
             int i = k % n, layer = k / n;
@@ -94,8 +100,9 @@ internal static class RecoveryTestHooks
                 CreatorField(piece) = creator;
             }
 
-            // D-172 (run 143014: 5 of 24 walls lost health with no troll swing at a wall in the log - the second layer wore for lack of support): the ring tests the
-            // troll, not the game's building physics, so the test walls do not wear from missing support / rain
+            // D-172 (run 143014: 5 of 24 walls lost health with no troll swing at a wall in the log - the second layer
+            // wore for lack of support): the ring tests the troll, not the game's building physics, so the test walls
+            // do not wear from missing support / rain
             WearNTear wnt = wall.GetComponent<WearNTear>();
             if (wnt != null)
             {
@@ -129,7 +136,8 @@ internal static class RecoveryTestHooks
         return tree;
     }
 
-    /// D-171: how many walls of the ring still stand (diagnosis of the flaky runs where the troll walked straight through the ring). Expected outcome: 12 right after walledTree.
+    /// D-171: how many walls of the ring still stand (diagnosis of the flaky runs where the troll walked straight
+    /// through the ring). Expected outcome: 12 right after walledTree.
     [TestHook("stt.wallsAlive")]
     private static int WallsAlive()
     {
@@ -189,7 +197,8 @@ internal static class RecoveryTestHooks
         return TrollOrderService.Send(new BreakSourceCommand(troll.GetComponent<Character>(), source, ""));
     }
 
-    /// 2026-11-05: whether the troll's farmer works on exactly this source right now (after a fight it must go back to an ORDERED source). Expected outcome: true / false.
+    /// 2026-11-05: whether the troll's farmer works on exactly this source right now (after a fight it must go back to
+    /// an ORDERED source). Expected outcome: true / false.
     [TestHook("stt.farmTargetIs")]
     private static bool FarmTargetIs(GameObject troll, GameObject source)
     {
@@ -212,7 +221,8 @@ internal static class RecoveryTestHooks
         return r == null ? "none" : r.Stage.ToString();
     }
 
-    /// How many of the ring walls are damaged or gone (a troll must never attack anything a player built). Expected outcome: 0.
+    /// How many of the ring walls are damaged or gone (a troll must never attack anything a player built). Expected
+    /// outcome: 0.
     [TestHook("stt.wallsHit")]
     private static int WallsHit()
     {
@@ -254,7 +264,8 @@ internal static class RecoveryTestHooks
         return hit;
     }
 
-    /// D-172 (review: log the target tree's ZDO health and max health after creation and after the recovery): "health H of M (ZDO value / prefab m_health)".
+    /// D-172 (review: log the target tree's ZDO health and max health after creation and after the recovery): "health H
+    /// of M (ZDO value / prefab m_health)".
     private static string TreeHealth(GameObject tree)
     {
         if (tree == null || !tree.activeInHierarchy)
@@ -284,8 +295,9 @@ internal static class RecoveryTestHooks
         return h;
     }
 
-    /// D-174 (review: far-troll-goes-home-obstacle-route): a line of player-built stone walls (two high, `length` m long) across the troll's straight way to its hub,
-    /// `ahead` m in front of the troll - nothing a troll may break, so it must find a way round (D-174 candidate search). Expected outcome: how many walls.
+    /// D-174 (review: far-troll-goes-home-obstacle-route): a line of player-built stone walls (two high, `length` m
+    /// long) across the troll's straight way to its hub, `ahead` m in front of the troll - nothing a troll may break,
+    /// so it must find a way round (D-174 candidate search). Expected outcome: how many walls.
     [TestHook("stt.wallAcross")]
     private static int WallAcross(GameObject troll, float ahead, float length)
     {
@@ -305,6 +317,7 @@ internal static class RecoveryTestHooks
         int n = Mathf.CeilToInt(length / 4f), made = 0;
         long creator = Me != 0L ? Me : 4711L;
         for (int layer = 0; layer < 2; layer++)
+        {
             for (int i = 0; i < n; i++)
             {
                 Vector3 at = centre + side * ((i - (n - 1) * 0.5f) * 4f);
@@ -337,6 +350,7 @@ internal static class RecoveryTestHooks
                 WallIds.Add(wall.GetInstanceID());
                 made++;
             }
+        }
 
         ModLog.Info("RecoveryTestHooks: wall line of " + n + " x 2 player-built walls (" + length.ToString("F0") +
                     " m) " + ahead.ToString("F0") + " m in front of " +
@@ -344,15 +358,17 @@ internal static class RecoveryTestHooks
         return made;
     }
 
-    /// D-172: true once the walled-tree scenario has an outcome - the troll blacklisted the tree (the expected end) OR the tree is gone (felled: the troll broke in). Lets the
-    /// test stop at once instead of waiting out 360 s on a tree that no longer exists. Reads the tree walledTree built (the lab's 'tree' binding dies with the tree).
+    /// D-172: true once the walled-tree scenario has an outcome - the troll blacklisted the tree (the expected end) OR
+    /// the tree is gone (felled: the troll broke in). Lets the test stop at once instead of waiting out 360 s on a tree
+    /// that no longer exists. Reads the tree walledTree built (the lab's 'tree' binding dies with the tree).
     [TestHook("stt.walledDone")]
     private static bool WalledDone(GameObject troll)
     {
         return WalledOutcome(troll) != "waiting";
     }
 
-    /// D-172: "blacklisted" (expected), "waiting", or what went wrong: "tree felled, walls standing N of M, walls hit K, stage S".
+    /// D-172: "blacklisted" (expected), "waiting", or what went wrong: "tree felled, walls standing N of M, walls hit
+    /// K, stage S".
     [TestHook("stt.walledOutcome")]
     private static string WalledOutcome(GameObject troll)
     {
@@ -390,7 +406,8 @@ internal static class RecoveryTestHooks
         return why;
     }
 
-    /// D-173: ring-wall hits that reached the wall from a tamed troll (must stay 0: PlayerPieceGuard). Other sources (a felled tree's log) are only logged.
+    /// D-173: ring-wall hits that reached the wall from a tamed troll (must stay 0: PlayerPieceGuard). Other sources (a
+    /// felled tree's log) are only logged.
     [TestHook("stt.wallsHitByTroll")]
     private static int WallsHitByTroll()
     {
@@ -419,15 +436,19 @@ internal static class RecoveryTestHooks
         ZNetView v = tree.GetComponent<ZNetView>();
         if (t == null || v == null || !v.IsValid())
         {
-            // A measurement hook never passes when it cannot measure (PLAN D3): -1 is neither "stands" (1) nor "hit" (0).
-            ModLog.Warn($"RecoveryTestHooks: treeStands cannot read the tree (TreeBase {t != null}, ZNetView {v != null}, valid {v != null && v.IsValid()}) - unknown (-1)");
+            // A measurement hook never passes when it cannot measure (PLAN D3): -1 is neither "stands" (1) nor "hit"
+            // (0).
+            ModLog.Warn(
+                $"RecoveryTestHooks: treeStands cannot read the tree (TreeBase {t != null}, ZNetView {v != null}, " +
+                $"valid {v != null && v.IsValid()}) - unknown (-1)");
             return -1;
         }
 
         return v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health) >= t.m_health - 0.01f ? 1 : 0;
     }
 
-    // Harmony hook: src/Integrations/Harmony/TestingPatches.cs, RecoveryTestHooks_CountWallHits (MIGRATION_DECISIONS A5)
+    // Harmony hook: src/Integrations/Harmony/TestingPatches.cs, RecoveryTestHooks_CountWallHits (MIGRATION_DECISIONS
+    // A5)
     internal static class CountWallHits
     {
         internal static void Prefix(WearNTear __instance, HitData hit)

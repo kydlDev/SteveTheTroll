@@ -1,38 +1,41 @@
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Integrations.KydlCore;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
+using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;
 using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
 /// <summary>
 ///     D-135: the Troll Hub as our own networked prefab "STT_TrollHub" and as a hammer piece (category KY-Items, recipe
-///     HubData.Recipe, every item
-///     recoverable: removing it gives back exactly the recipe). Built from the game's own pieces once their prefabs exist
-///     (meshes + solid colliders,
-///     nothing that wears: no WearNTear, so nothing in the world can damage it) plus the sign (the game's sign board with
-///     HubSign instead of Sign).
+///     HubData.Recipe, every item recoverable: removing it gives back exactly the recipe). Built from the game's own
+///     pieces once their prefabs exist (meshes + solid colliders, nothing that wears: no WearNTear, so nothing in the
+///     world can damage it) plus the sign (the game's sign board with HubSign instead of Sign).
 /// </summary>
 internal static class HubPrefab
 {
     internal const string IconResource = "stevethetroll_hub_icon.png";
 
-    /// The user's model has four lanterns (prefab Lantern_DN, a dropped item - the build dump only lists pieces) hanging in the air.
+    /// The user's model has four lanterns (prefab Lantern_DN, a dropped item - the build dump only lists pieces)
+    /// hanging in the air.
     private const string LanternPrefab = "Lantern_DN";
 
     private static bool _built;
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Install", 2d)) ModLog.Every("HubPrefab.Install", 2d, $"HubPrefab.Install: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Install", 2d))
+        {
+            ModLog.Every("HubPrefab.Install", 2d, $"HubPrefab.Install: entered (tick {Environment.TickCount})");
+        }
+
         KyPrefabs.WhenVanillaAvailable(Build);
     }
 
@@ -40,7 +43,15 @@ internal static class HubPrefab
     {
         if (_built)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Build:43", 2d)) ModLog.Every("HubPrefab.Build:43", 2d, $"HubPrefab.Build: returns (line 43) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Build:43", 2d))
+                {
+                    ModLog.Every("HubPrefab.Build:43", 2d,
+                        $"HubPrefab.Build: returns (line 43) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         _built = true;
@@ -50,7 +61,9 @@ internal static class HubPrefab
         }
         catch (Exception e)
         {
-            ModLog.Error($"HubPrefab: building the Troll Hub failed with {e.GetType().FullName}: {e.Message}{Environment.NewLine}{e.StackTrace}");
+            ModLog.Error(
+                $"HubPrefab: building the Troll Hub failed " +
+                $"with {e.GetType().FullName}: {e.Message}{Environment.NewLine}{e.StackTrace}");
         }
     }
 
@@ -109,13 +122,14 @@ internal static class HubPrefab
         piece.m_canBeRemoved = true;
         piece.m_groundOnly = true;
         piece.m_canRotate = true;
-        // T-200 (user 2026-11-03: "a better hub icon ... or simply the word HUB"): the word HUB on a wooden plaque, embedded in the DLL; the stone floor icon only as a fallback
+        // T-200 (user 2026-11-03: "a better hub icon ... or simply the word HUB"): the word HUB on a wooden plaque,
+        // embedded in the DLL; the stone floor icon only as a fallback
         Sprite icon = EmbeddedImages.Sprite(IconResource);
         piece.m_icon = icon != null ? icon : IconOf("stone_floor_2x2");
         piece.m_name = Loc.Token("stevethetroll_hub_piece");
         piece.m_description = Loc.Token("stevethetroll_hub_piece_desc");
         var spec = new ItemSpec { Name = piece.m_name, Description = piece.m_description };
-        foreach (var line in HubData.Recipe)
+        foreach (HubData.Cost line in HubData.Recipe)
         {
             spec.AddRequirement(line.Item, line.Amount);
         }
@@ -147,16 +161,27 @@ internal static class HubPrefab
             n++;
         }
 
-        { var returnedAt150 = n; if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddLanterns:150", 2d)) ModLog.Every("HubPrefab.AddLanterns:150", 2d, $"HubPrefab.AddLanterns: returns {returnedAt150} (line 150)"); return returnedAt150; }
+        {
+            int addLanterns = n;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddLanterns:150", 2d))
+            {
+                ModLog.Every("HubPrefab.AddLanterns:150", 2d,
+                    $"HubPrefab.AddLanterns: returns {addLanterns} (line 150)");
+            }
+
+            return addLanterns;
+        }
     }
 
-    /// User 2026-11-06 ("similar to workbench, can literally copy the workbench method, just set this range"): the game's workbench keeps wild creatures from spawning around it with an
-    /// EffectArea of type PlayerBase (a trigger sphere child). That child is copied under the hub and its sphere set to `radius` metres. Expected outcome: true when the area exists.
+    /// User 2026-11-06 ("similar to workbench, can literally copy the workbench method, just set this range"): the
+    /// game's workbench keeps wild creatures from spawning around it with an EffectArea of type PlayerBase (a trigger
+    /// sphere child). That child is copied under the hub and its sphere set to `radius` metres. Expected outcome: true
+    /// when the area exists.
     private static bool AddNoSpawnArea(GameObject hub, float radius)
     {
         if (radius <= 0f)
         {
-            ModLog.Info($"HubPrefab: NoSpawnRadius 0 - no no-spawn area around the hub (tick {System.Environment.TickCount})");
+            ModLog.Info($"HubPrefab: NoSpawnRadius 0 - no no-spawn area around the hub (tick {Environment.TickCount})");
             return false;
         }
 
@@ -176,7 +201,9 @@ internal static class HubPrefab
 
         if (source == null)
         {
-            ModLog.Warn($"HubPrefab: the workbench's PlayerBase effect area was not found - no no-spawn area on the hub (tick {System.Environment.TickCount})");
+            ModLog.Warn(
+                $"HubPrefab: the workbench's PlayerBase effect area was not found - no no-spawn area on the hub " +
+                $"(tick {Environment.TickCount})");
             return false;
         }
 
@@ -185,8 +212,9 @@ internal static class HubPrefab
         copy.transform.localPosition = Vector3.zero;
         copy.transform.localRotation = Quaternion.identity;
         copy.transform.localScale = Vector3.one;
-        // The workbench's area is a trigger of some shape (test run 20261106-112543: no SphereCollider on it). EffectArea only needs A trigger collider on its object,
-        // so whatever the copy came with is replaced by one sphere of the wanted radius.
+        // The workbench's area is a trigger of some shape (test run 20261106-112543: no SphereCollider on it).
+        // EffectArea only needs A trigger collider on its object, so whatever the copy came with is replaced by one
+        // sphere of the wanted radius.
         string had = "";
         foreach (Collider old in copy.GetComponents<Collider>())
         {
@@ -194,29 +222,55 @@ internal static class HubPrefab
             Object.DestroyImmediate(old);
         }
 
-        var sphere = copy.AddComponent<SphereCollider>();
+        SphereCollider sphere = copy.AddComponent<SphereCollider>();
         sphere.isTrigger = true;
         sphere.radius = radius;
-        ModLog.Info("HubPrefab: no-spawn area " + radius.ToString("F1") + " m from the middle = " + (radius - HubData.OuterRadius).ToString("F0") + " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type + ", its own collider: " +
+        ModLog.Info("HubPrefab: no-spawn area " + radius.ToString("F1") + " m from the middle = " +
+                    (radius - HubData.OuterRadius).ToString("F0") +
+                    " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type +
+                    ", its own collider: " +
                     (had.Length > 0 ? had.Trim() : "none") + ", layer " + LayerMask.LayerToName(copy.layer) + ")");
-        { if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddNoSpawnArea:202", 2d)) ModLog.Every("HubPrefab.AddNoSpawnArea:202", 2d, $"HubPrefab.AddNoSpawnArea: returns true (line 202) - inputs (hub={hub}, radius={radius})"); return true; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddNoSpawnArea:202", 2d))
+            {
+                ModLog.Every("HubPrefab.AddNoSpawnArea:202", 2d,
+                    $"HubPrefab.AddNoSpawnArea: returns true (line 202) - inputs (hub={hub}, radius={radius})");
+            }
+
+            return true;
+        }
     }
 
     private static Sprite IconOf(string pieceName)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf", 2d)) ModLog.Every("HubPrefab.IconOf", 2d, $"HubPrefab.IconOf(pieceName={pieceName})");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf", 2d))
+        {
+            ModLog.Every("HubPrefab.IconOf", 2d, $"HubPrefab.IconOf(pieceName={pieceName})");
+        }
+
         GameObject p = KyPrefabs.Get(pieceName);
         Piece piece = p != null ? p.GetComponent<Piece>() : null;
-        { var returnedAt210 = piece != null ? piece.m_icon : null; if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf:210", 2d)) ModLog.Every("HubPrefab.IconOf:210", 2d, $"HubPrefab.IconOf: returns {returnedAt210} (line 210)"); return returnedAt210; }
+        {
+            Sprite iconOf = piece != null ? piece.m_icon : null;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf:210", 2d))
+            {
+                ModLog.Every("HubPrefab.IconOf:210", 2d, $"HubPrefab.IconOf: returns {iconOf} (line 210)");
+            }
+
+            return iconOf;
+        }
     }
 
-    // The game's sign, copied under the hub: networking / piece / wear parts out, HubSign in. Its post is not needed: it hangs on the roof beam.
+    // The game's sign, copied under the hub: networking / piece / wear parts out, HubSign in. Its post is not needed:
+    // it hangs on the roof beam.
     private static bool AddSign(GameObject hub)
     {
         GameObject src = KyPrefabs.Get("sign");
         if (src == null)
         {
-            ModLog.Warn($"HubPrefab: the game's 'sign' prefab was not found - no sign on the hub (tick {System.Environment.TickCount})");
+            ModLog.Warn(
+                $"HubPrefab: the game's 'sign' prefab was not found - no sign on the hub " +
+                $"(tick {Environment.TickCount})");
             return false;
         }
 
@@ -233,6 +287,14 @@ internal static class HubPrefab
         copy.transform.localPosition = new Vector3(HubData.SignX, HubData.SignY, HubData.SignZ);
         copy.transform.localRotation = Quaternion.Euler(0f, HubData.SignYaw, 0f);
         copy.AddComponent<HubSign>();
-        { var returnedAt236 = copy.GetComponentInChildren<TMP_Text>(true) != null; if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddSign:236", 2d)) ModLog.Every("HubPrefab.AddSign:236", 2d, $"HubPrefab.AddSign: returns {returnedAt236} (line 236)"); return returnedAt236; }
+        {
+            bool addSign = copy.GetComponentInChildren<TMP_Text>(true) != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddSign:236", 2d))
+            {
+                ModLog.Every("HubPrefab.AddSign:236", 2d, $"HubPrefab.AddSign: returns {addSign} (line 236)");
+            }
+
+            return addSign;
+        }
     }
 }

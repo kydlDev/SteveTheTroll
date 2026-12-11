@@ -3,24 +3,26 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Water.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
+
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>D-177 (class size): GapTestHooks continued - the water ring and ships (D-131) and the Troll Club (D-120).</summary>
+/// <summary>
+///     D-177 (class size): GapTestHooks continued - the water ring and ships (D-131) and the Troll Club (D-120).
+/// </summary>
 internal static partial class GapTestHooks
 {
-    // ---- water ring and ships (D-131) -------------------------------------------------------------------------------------------------------------------
+    private static GameObject _lastHit;
 
-    /// The nearest open water at least `depth` m deep (world-generator heights, ring search out to `maxMetres` from the player), with deep water all around for
-    /// `around` m; the player is teleported onto its surface. Expected outcome: a description; throws when there is none.
+    private static int _lastHitFull;
+    // ---- water ring and ships (D-131)
+    // -----------------------------------------------------------------------------------------------------------------
+
+    /// The nearest open water at least `depth` m deep (world-generator heights, ring search out to `maxMetres` from the
+    /// player), with deep water all around for `around` m; the player is teleported onto its surface. Expected outcome:
+    /// a description; throws when there is none.
     [TestHook("stt.toWater")]
     private static string ToWater(float depth, float around, float maxMetres)
     {
@@ -35,15 +37,18 @@ internal static partial class GapTestHooks
             {
                 float a = k * Mathf.PI * 2f / steps;
                 Vector3 q = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                if (!Deep(wg, q, water, depth) || !Deep(wg, q + Vector3.right * around, water, depth) || !Deep(wg, q - Vector3.right * around, water, depth) ||
-                    !Deep(wg, q + Vector3.forward * around, water, depth) || !Deep(wg, q - Vector3.forward * around, water, depth))
+                if (!Deep(wg, q, water, depth) || !Deep(wg, q + Vector3.right * around, water, depth) ||
+                    !Deep(wg, q - Vector3.right * around, water, depth) ||
+                    !Deep(wg, q + Vector3.forward * around, water, depth) ||
+                    !Deep(wg, q - Vector3.forward * around, water, depth))
                 {
                     continue;
                 }
 
                 q.y = water + 0.5f;
                 p.TeleportTo(q, Quaternion.identity, true);
-                string info = "open water " + r.ToString("F0") + " m away at " + q.ToString("F0") + ", ground " + (wg.GetHeight(q.x, q.z) - water).ToString("F1") + " m under the surface";
+                string info = "open water " + r.ToString("F0") + " m away at " + q.ToString("F0") + ", ground " +
+                              (wg.GetHeight(q.x, q.z) - water).ToString("F1") + " m under the surface";
                 ModLog.Info("GapTestHooks: " + info);
                 return info;
             }
@@ -57,7 +62,8 @@ internal static partial class GapTestHooks
         return wg.GetHeight(q.x, q.z) < water - depth;
     }
 
-    /// A tamed troll `dx`,`dz` m from the player at the water surface (not on the lake bottom). Expected outcome: the troll.
+    /// A tamed troll `dx`,`dz` m from the player at the water surface (not on the lake bottom). Expected outcome: the
+    /// troll.
     [TestHook("stt.spawnTrollInWater")]
     private static GameObject SpawnTrollInWater(float dx, float dz)
     {
@@ -67,7 +73,8 @@ internal static partial class GapTestHooks
         return TestHooks.SpawnTrollAt(at);
     }
 
-    /// D-131: flat metres from the troll to the player, and whether TrollWaterKeep says the troll keeps its distance (is in water). Expected outcome: e.g. "15.2 m, keeps True".
+    /// D-131: flat metres from the troll to the player, and whether TrollWaterKeep says the troll keeps its distance
+    /// (is in water). Expected outcome: e.g. "15.2 m, keeps True".
     [TestHook("stt.waterRing")]
     private static string WaterRing(GameObject troll)
     {
@@ -100,7 +107,8 @@ internal static partial class GapTestHooks
         return go;
     }
 
-    /// One 300-blunt hit on the ship through the game's WearNTear.Damage - from `troll` when given, else from nobody. Expected outcome: the ship's health in per mille after the hit.
+    /// One 300-blunt hit on the ship through the game's WearNTear.Damage - from `troll` when given, else from nobody.
+    /// Expected outcome: the ship's health in per mille after the hit.
     [TestHook("stt.hitShip")]
     private static int HitShip(GameObject ship, GameObject troll = null)
     {
@@ -116,7 +124,8 @@ internal static partial class GapTestHooks
 
         w.Damage(hit);
         int left = ShipHealth(ship);
-        ModLog.Info("GapTestHooks: ship hit by " + (troll != null ? "a tamed troll" : "nobody") + " - health " + left + " per mille");
+        ModLog.Info("GapTestHooks: ship hit by " + (troll != null ? "a tamed troll" : "nobody") + " - health " + left +
+                    " per mille");
         return left;
     }
 
@@ -127,7 +136,8 @@ internal static partial class GapTestHooks
         return Mathf.RoundToInt(w.GetHealthPercentage() * 1000f);
     }
 
-    // ---- Troll Club (D-120) ------------------------------------------------------------------------------------------------------------------------------
+    // ---- Troll Club (D-120)
+    // -----------------------------------------------------------------------------------------------------------------
 
     /// Any prefab of the game `dx`,`dz` m from the player on the ground. Expected outcome: the object.
     [TestHook("stt.spawnPrefab")]
@@ -147,8 +157,9 @@ internal static partial class GapTestHooks
         return go;
     }
 
-    /// One hit of the player's CURRENT weapon on `target` through the game's Damage (the path ClubBreaks patches): its damage and tool tier, the player as attacker.
-    /// Expected outcome: "tool tier A -> B" (B = what the hit carried after the mod's prefix).
+    /// One hit of the player's CURRENT weapon on `target` through the game's Damage (the path ClubBreaks patches): its
+    /// damage and tool tier, the player as attacker. Expected outcome: "tool tier A -> B" (B = what the hit carried
+    /// after the mod's prefix).
     [TestHook("stt.hitWithWeapon")]
     private static string HitWithWeapon(GameObject target)
     {
@@ -170,16 +181,15 @@ internal static partial class GapTestHooks
         _lastHit = target;
         _lastHitFull = ObjectHealth(target);
         d.Damage(hit);
-        string s = "tool tier " + before + " -> " + hit.m_toolTier + " (" + (w.m_dropPrefab != null ? w.m_dropPrefab.name : w.m_shared.m_name) + ")";
+        string s = "tool tier " + before + " -> " + hit.m_toolTier + " (" +
+                   (w.m_dropPrefab != null ? w.m_dropPrefab.name : w.m_shared.m_name) + ")";
         ModLog.Info("GapTestHooks: hit " + target.name + " - " + s);
         return s;
     }
 
-    private static GameObject _lastHit;
-    private static int _lastHitFull;
-
-    /// D-178 (fix11 club-breaks: the club broke the shoot in ONE hit, and a destroyed object cannot be named as a hook parameter): the object stt.hitWithWeapon hit last
-    /// lost health or is gone. Expected outcome: true after a hit that counted.
+    /// D-178 (fix11 club-breaks: the club broke the shoot in ONE hit, and a destroyed object cannot be named as a hook
+    /// parameter): the object stt.hitWithWeapon hit last lost health or is gone. Expected outcome: true after a hit
+    /// that counted.
     [TestHook("stt.lastHitHurt")]
     private static bool LastHitHurt()
     {
@@ -194,7 +204,8 @@ internal static partial class GapTestHooks
         return now < _lastHitFull;
     }
 
-    /// True once `target` lost health (or is gone - destroyed by the hit). Expected outcome: true after a hit that counts.
+    /// True once `target` lost health (or is gone - destroyed by the hit). Expected outcome: true after a hit that
+    /// counts.
     [TestHook("stt.objectHurt")]
     private static bool ObjectHurt(GameObject target)
     {
@@ -209,7 +220,8 @@ internal static partial class GapTestHooks
         return ObjectHealth(target) < Mathf.RoundToInt(full);
     }
 
-    /// The three costume pieces (helmet, chest, legs) come off and out of the inventory - the set bonus ends. The slippers stay. Expected outcome: how many pieces were removed.
+    /// The three costume pieces (helmet, chest, legs) come off and out of the inventory - the set bonus ends. The
+    /// slippers stay. Expected outcome: how many pieces were removed.
     [TestHook("stt.takeOffCostume")]
     internal static int TakeOffCostume()
     {
@@ -240,7 +252,8 @@ internal static partial class GapTestHooks
         return n;
     }
 
-    /// The health stored for `target` (ZDO "health"; the prefab's when never hit), rounded. Expected outcome: falls after a hit that counts.
+    /// The health stored for `target` (ZDO "health"; the prefab's when never hit), rounded. Expected outcome: falls
+    /// after a hit that counts.
     [TestHook("stt.objectHealth")]
     private static int ObjectHealth(GameObject target)
     {
@@ -250,8 +263,11 @@ internal static partial class GapTestHooks
         float full = t != null ? t.m_health : ds != null ? ds.m_health : 0f;
         if (v == null || !v.IsValid())
         {
-            // A measurement hook never passes when it cannot measure (PLAN D3): -1 = unknown, not "the prefab's full health".
-            ModLog.Warn($"GapTestHooks: objectHealth cannot read {target.name} (ZNetView {v != null}, valid {v != null && v.IsValid()}) - unknown (-1)");
+            // A measurement hook never passes when it cannot measure (PLAN D3): -1 = unknown, not "the prefab's full
+            // health".
+            ModLog.Warn(
+                $"GapTestHooks: objectHealth cannot read {target.name} (ZNetView {v != null}, " +
+                $"valid {v != null && v.IsValid()}) - unknown (-1)");
             return -1;
         }
 

@@ -14,6 +14,7 @@ internal interface ITrollCombat
     bool IsStaggering { get; }
     bool IsDead { get; }
 
-    /// One swing at `target` with the troll's own weapon (log / fists), a downward swing for a `low` target. Expected outcome: whether the game started the attack.
+    /// One swing at `target` with the troll's own weapon (log / fists), a downward swing for a `low` target. Expected
+    /// outcome: whether the game started the attack.
     bool SwingAt(GameObject target, bool low);
 }

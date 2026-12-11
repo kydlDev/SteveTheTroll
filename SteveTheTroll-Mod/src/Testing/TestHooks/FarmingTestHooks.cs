@@ -8,16 +8,17 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
-///     D-170: TestLab hooks for the farming slice (suite test farm-chops-tree): a free-standing tree near the player, and
-///     how many swings the troll's farmer made. Until now no
-///     lab test reached the swing ladder (every farming test ended before the troll swung: "attacks 0" in all logs of
-///     2026-11-02).
+///     D-170: TestLab hooks for the farming slice (suite test farm-chops-tree): a free-standing tree near the player,
+///     and how many swings the troll's farmer made. Until now no lab test reached the swing ladder (every farming test
+///     ended before the troll swung: "attacks 0" in all logs of 2026-11-02).
 /// </summary>
 internal static class FarmingTestHooks
 {
+    private const float DebrisRadius = 4f;
     private static readonly List<GameObject> Planted = new();
     private static readonly List<Vector3> PlantedAt = new();
-    private const float DebrisRadius = 4f;
+
+    private static float _nextPathMissLog;
 
     /// A Beech tree `dx`,`dz` metres from the player, on the ground. Expected outcome: the tree (bind it with "as").
     [TestHook("stt.plantTree")]
@@ -40,7 +41,11 @@ internal static class FarmingTestHooks
         return tree;
     }
 
-    /// 2026-11-07 (farm-friend-detour): the game has a troll-sized navmesh path between two ground points `dx`,`dz` metres from the player (same offsets as stt.plantTree). Asking also makes the game build the missing navmesh cells. Without a path the game's own movement stops the troll in place, the stuck rule then sends it 20 m sideways, and a test that needs the troll to walk its straight line never sees it, so such a test waits for this before it spawns the troll. Expected outcome: true once the navmesh is there.
+    /// 2026-11-07 (farm-friend-detour): the game has a troll-sized navmesh path between two ground points `dx`,`dz`
+    /// metres from the player (same offsets as stt.plantTree). Asking also makes the game build the missing navmesh
+    /// cells. Without a path the game's own movement stops the troll in place, the stuck rule then sends it 20 m
+    /// sideways, and a test that needs the troll to walk its straight line never sees it, so such a test waits for this
+    /// before it spawns the troll. Expected outcome: true once the navmesh is there.
     [TestHook("stt.pathReady")]
     private static bool PathReady(float fromDx, float fromDz, float toDx, float toDz)
     {
@@ -63,11 +68,12 @@ internal static class FarmingTestHooks
         return have;
     }
 
-    private static float _nextPathMissLog;
-
-    /// 2026-11-09 (il-mob1..3: stt.pathReady stayed false for the whole 30 s in most repeats of instruction-latency): which END of the leg has no navmesh and what stands there. Once per 3 s while the hook says false,
-    /// so a lab log shows whether the troll's spawn point, the end point, or both are missing. It found the cause: the old end point (4 m from the hub's middle) was INSIDE the hub's own floor, which is 355 pieces
-    /// up to 13.5 m wide - once the hub object exists the navmesh there is gone for good, so the test passed only when the navmesh answered before the hub object appeared (a race). Test hook only.
+    /// 2026-11-09 (il-mob1..3: stt.pathReady stayed false for the whole 30 s in most repeats of instruction-latency):
+    /// which END of the leg has no navmesh and what stands there. Once per 3 s while the hook says false, so a lab log
+    /// shows whether the troll's spawn point, the end point, or both are missing. It found the cause: the old end point
+    /// (4 m from the hub's middle) was INSIDE the hub's own floor, which is 355 pieces up to 13.5 m wide - once the hub
+    /// object exists the navmesh there is gone for good, so the test passed only when the navmesh answered before the
+    /// hub object appeared (a race). Test hook only.
     private static void LogPathMiss(Vector3 player, Vector3 from, Vector3 to)
     {
         if (Time.time < _nextPathMissLog)
@@ -88,14 +94,20 @@ internal static class FarmingTestHooks
         {
             if (around.Count < 3)
             {
-                around.Add($"{c.name} (root {c.transform.root.name}, layer {LayerMask.LayerToName(c.gameObject.layer)})");
+                around.Add(
+                    $"{c.name} (root {c.transform.root.name}, layer {LayerMask.LayerToName(c.gameObject.layer)})");
             }
         }
 
-        ModLog.Info($"FarmingTestHooks: pathReady false - player {player:F0}, from {from:F0}, to {to:F0}; navmesh at 'from' (1 m step) {fromAlone}, at 'to' (1 m step) {toAlone}, player -> from {playerFrom}, player -> to {playerTo}; {hits.Length} collider(s) within 3 m of 'to', first: {(around.Count == 0 ? "none" : string.Join("; ", around))}");
+        ModLog.Info(
+            $"FarmingTestHooks: pathReady false - player {player:F0}, from {from:F0}, to {to:F0}; navmesh at 'from' " +
+            $"(1 m step) {fromAlone}, at 'to' (1 m step) {toAlone}, player -> from {playerFrom}, player -> " +
+            $"to {playerTo}; {hits.Length} collider(s) within 3 m of 'to', " +
+            $"first: {(around.Count == 0 ? "none" : string.Join("; ", around))}");
     }
 
-    /// Planted trees still standing untouched (a felled tree is destroyed, so the lab cannot name it any more - this hook needs no tree argument). Expected outcome: 0 once hit.
+    /// Planted trees still standing untouched (a felled tree is destroyed, so the lab cannot name it any more - this
+    /// hook needs no tree argument). Expected outcome: 0 once hit.
     [TestHook("stt.plantedUntouched")]
     private static int PlantedUntouched()
     {
@@ -111,8 +123,12 @@ internal static class FarmingTestHooks
             ZNetView v = g.GetComponent<ZNetView>();
             if (t == null || v == null || !v.IsValid())
             {
-                // A measurement hook never passes when it cannot measure (PLAN D3): -1 matches no expected value, so the test fails with this reason in the log.
-                ModLog.Warn($"FarmingTestHooks: plantedUntouched cannot read a planted tree (TreeBase {t != null}, ZNetView {v != null}, valid {v != null && v.IsValid()}) - unknown (-1); the hit counter stt.plantedHitAtLeast is the other measure");
+                // A measurement hook never passes when it cannot measure (PLAN D3): -1 matches no expected value, so
+                // the test fails with this reason in the log.
+                ModLog.Warn(
+                    $"FarmingTestHooks: plantedUntouched cannot read a planted tree (TreeBase {t != null}, " +
+                    $"ZNetView {v != null}, valid {v != null && v.IsValid()}) - unknown (-1); the hit counter " +
+                    $"stt.plantedHitAtLeast is the other measure");
                 return -1;
             }
 
@@ -138,7 +154,8 @@ internal static class FarmingTestHooks
         return TreeDamageLog.TrollHitsOnPlanted;
     }
 
-    /// T-214 A6: did a tamed creature hit the planted trees at least `min` times since stt.reset (counted by the hit patch, independent of the tree's own ZDO health)? Expected outcome: true once.
+    /// T-214 A6: did a tamed creature hit the planted trees at least `min` times since stt.reset (counted by the hit
+    /// patch, independent of the tree's own ZDO health)? Expected outcome: true once.
     [TestHook("stt.plantedHitAtLeast")]
     private static bool PlantedHitAtLeast(int min)
     {
@@ -153,7 +170,8 @@ internal static class FarmingTestHooks
         return f != null ? f.Attacks : -1;
     }
 
-    /// Has the troll's farmer started at least `min` swings (also the one that makes it remember the spot of its source)? Expected outcome: true once.
+    /// Has the troll's farmer started at least `min` swings (also the one that makes it remember the spot of its
+    /// source)? Expected outcome: true once.
     [TestHook("stt.farmAttacksAtLeast")]
     private static bool FarmAttacksAtLeast(GameObject troll, int min)
     {
@@ -186,8 +204,10 @@ internal static class FarmingTestHooks
             n++;
         }
 
-        // D-176 (noweapon-farm, run 222441: the previous test's felled tree left a stump 2.5 m from the same planting spot; it blocked the next troll, recovery raged at it and the rage swing hit the tree):
-        // what a planted tree leaves behind (stump, logs) goes with it - only within a few metres of where the test planted, never the world around
+        // D-176 (noweapon-farm, run 222441: the previous test's felled tree left a stump 2.5 m from the same planting
+        // spot; it blocked the next troll, recovery raged at it and the rage swing hit the tree): what a planted tree
+        // leaves behind (stump, logs) goes with it - only within a few metres of where the test planted, never the
+        // world around
         int debris = 0;
         foreach (Vector3 at in PlantedAt)
         {
@@ -207,7 +227,8 @@ internal static class FarmingTestHooks
                 }
 
                 bool leftover = g.GetComponent<TreeLog>() != null || g.GetComponent<TreeBase>() != null ||
-                                (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null && g.GetComponent<Character>() == null);
+                                (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
+                                 g.GetComponent<Character>() == null);
                 if (!leftover)
                 {
                     continue;
@@ -221,7 +242,9 @@ internal static class FarmingTestHooks
 
         if (PlantedAt.Count > 0)
         {
-            ModLog.Info("FarmingTestHooks: " + n + " planted tree(s) removed, " + debris + " stump / log / debris object(s) within " + DebrisRadius.ToString("F0") + " m of the planting spots removed");
+            ModLog.Info("FarmingTestHooks: " + n + " planted tree(s) removed, " + debris +
+                        " stump / log / debris object(s) within " + DebrisRadius.ToString("F0") +
+                        " m of the planting spots removed");
         }
 
         PlantedAt.Clear();

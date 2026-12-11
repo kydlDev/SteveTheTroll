@@ -8,15 +8,14 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     A fixed-size viewport with one model in 3D (IModelScene renders it into a texture; from WhipItUp's
-///     WeaponViewportView, shared through the
-///     mod template). Left-drag turns it, right-drag moves it inside the view, the mouse wheel and [+] / [-] zoom, [Reset]
-///     returns to the default
-///     view. Zoomed in, the model simply runs past the edges. Without a scene (null) the frame only shows the title and
-///     the `unavailable` note.
+///     WeaponViewportView, shared through the mod template). Left-drag turns it, right-drag moves it inside the view,
+///     the mouse wheel and [+] / [-] zoom, [Reset] returns to the default view. Zoomed in, the model simply runs past
+///     the edges. Without a scene (null) the frame only shows the title and the `unavailable` note.
 /// </summary>
 internal static class ModelViewportView
 {
-    /// `title` = shown top-left, `modelId` = what makeScene's rig shows, `hint` / `reset` / `unavailable` = the texts (the caller localizes).
+    /// `title` = shown top-left, `modelId` = what makeScene's rig shows, `hint` / `reset` / `unavailable` = the texts
+    /// (the caller localizes).
     internal static VisualElement Build(string title, string modelId, Func<IModelScene> makeScene,
         ViewerSettings settings, string hint, string reset, string unavailable)
     {

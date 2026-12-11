@@ -4,8 +4,8 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     What the Slippers tab shows about the item (D-039). Plain data, no Unity / Valheim types: the game fills it from
-///     the item and its recipe
-///     (src/Ui/MainMenu.cs), the Unity preview uses Sample. SlipperDetailsBuilder turns it into detail blocks.
+///     the item and its recipe (src/Ui/MainMenu.cs), the Unity preview uses Sample. SlipperDetailsBuilder turns it into
+///     detail blocks.
 /// </summary>
 internal sealed class SlipperData
 {

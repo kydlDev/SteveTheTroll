@@ -1,17 +1,17 @@
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
 /// <summary>
-///     NEXT_STEPS item 0 / D-181 (PROJECT_RULES 28): every own tamed troll the registry sees is tracked by KydlCore's flight
-///     recorder, so a frozen far troll or a pinned guard target leaves the last two minutes of its position, owner, zone and OUR
-///     state in <c>flight\*.txt</c> without anybody having switched the debug log on.
+///     NEXT_STEPS item 0 / D-181 (PROJECT_RULES 28): every own tamed troll the registry sees is tracked by KydlCore's
+///     flight recorder, so a frozen far troll or a pinned guard target leaves the last two minutes of its position,
+///     owner, zone and OUR state in <c>flight\*.txt</c> without anybody having switched the debug log on.
 /// </summary>
 internal static class TrollFlight
 {
@@ -22,7 +22,9 @@ internal static class TrollFlight
     internal static bool Track(Character troll, string label)
     {
         bool tracked = FlightRecorder.Track(troll, label, () => Facts(troll));
-        ModLog.Every("TrollFlight.track", 60d, "TrollFlight: tracking " + label + " -> " + tracked + " (" + FlightRecorder.TrackedCount + " object(s) tracked)");
+        ModLog.Every("TrollFlight.track", 60d,
+            "TrollFlight: tracking " + label + " -> " + tracked + " (" + FlightRecorder.TrackedCount +
+            " object(s) tracked)");
         return tracked;
     }
 
@@ -30,20 +32,33 @@ internal static class TrollFlight
     internal static bool Untrack(Character troll)
     {
         bool was = troll != null && FlightRecorder.Untrack(troll);
-        ModLog.Decision("TrollFlight.untrack", was ? "untracked" : "not tracked", "troll " + (troll != null ? TrollTaming.Tag(troll) : "gone"));
+        ModLog.Decision("TrollFlight.untrack", was ? "untracked" : "not tracked",
+            "troll " + (troll != null ? TrollTaming.Tag(troll) : "gone"));
         return was;
     }
 
     /// <summary>
-    ///     The mod's own facts for one sample (runs once per sample, so it only reads): guard / AI / forced target, the farmed item,
-    ///     and which job component holds the troll now. Expected outcome: a short single-line text.
+    ///     The mod's own facts for one sample (runs once per sample, so it only reads): guard / AI / forced target, the
+    ///     farmed item, and which job component holds the troll now. Expected outcome: a short single-line text.
     /// </summary>
     internal static string Facts(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts", 2d)) ModLog.Every("TrollFlight.Facts", 2d, $"TrollFlight.Facts(troll={troll})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts", 2d))
+        {
+            ModLog.Every("TrollFlight.Facts", 2d, $"TrollFlight.Facts(troll={troll})");
+        }
+
         if (troll == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts:46", 2d)) ModLog.Every("TrollFlight.Facts:46", 2d, $"TrollFlight.Facts: returns \"gone\" (line 46) - inputs (troll={troll})"); return "gone"; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts:46", 2d))
+                {
+                    ModLog.Every("TrollFlight.Facts:46", 2d,
+                        $"TrollFlight.Facts: returns \"gone\" (line 46) - inputs (troll={troll})");
+                }
+
+                return "gone";
+            }
         }
 
         string farm = TrollFarming.Farming(troll);

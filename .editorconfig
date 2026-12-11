@@ -27,6 +27,25 @@ dotnet_style_qualification_for_field = false:suggestion
 dotnet_style_qualification_for_method = false:suggestion
 dotnet_style_qualification_for_property = false:suggestion
 
+# --- JetBrains Rider / ReSharper (Full Cleanup, _agent\tools\cleanup.ps1): keep its output identical to dotnet format ---
+# dotnet format aligns the clauses of a LINQ query under the first 'from'
+resharper_align_linq_query = true
+
+# target-typed new() when the declaration already names the type (PROJECT_RULES 45; ObjectCreationRulesTests)
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+resharper_object_creation_when_type_evident = target_typed
+resharper_object_creation_when_type_not_evident = explicitly_typed
+
+# keep the final "else { // why nothing happens }" of an if / else-if chain that Sonar S126 asks for (GrabAndClimbIt
+# D-031): the Full Cleanup would otherwise remove it as a redundant 'else' block
+resharper_redundant_if_else_block_highlighting = none
+# dotnet format indents a loop nested in a loop without braces one level deeper (CargoToGo PackPlanTests, LoggingRulesTests)
+resharper_indent_nested_for_stmt = true
+resharper_indent_nested_foreach_stmt = true
+resharper_indent_nested_while_stmt = true
+resharper_indent_nested_usings_stmt = true
+resharper_indent_nested_fixed_stmt = true
+
 # --- naming ---
 dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
 dotnet_naming_rule.interfaces_start_with_i.style = begins_with_i
@@ -49,3 +68,6 @@ dotnet_naming_rule.public_members_pascal.severity = suggestion
 dotnet_naming_symbols.public_members.applicable_kinds = class, struct, enum, property, method, event, field, delegate
 dotnet_naming_symbols.public_members.applicable_accessibilities = public, protected, internal, protected_internal
 dotnet_naming_style.pascal.capitalization = pascal_case
+
+# Rider keeps the braces of a case block on the case label; dotnet format must agree
+csharp_indent_case_contents_when_block = false

@@ -5,9 +5,10 @@ using UnityEngine;
 namespace SteveTheTroll.Fit.Tests
 {
     /// <summary>
-    /// TEST-007 with the real engine: SkinTransfer reads a skinned "player" body in its current pose (BakeMesh), keeps only one leg's
-    /// shin / foot / toe vertices, gives points the player's weights; SkinPoint follows the bones; a slipper built with it bends with the
-    /// toe AND the ankle; three skinned points give a frame that tilts with the toe (the troll's glue).
+    /// TEST-007 with the real engine: SkinTransfer reads a skinned "player" body in its current pose (BakeMesh), keeps
+    /// only one leg's shin / foot / toe vertices, gives points the player's weights; SkinPoint follows the bones; a
+    /// slipper built with it bends with the toe AND the ankle; three skinned points give a frame that tilts with the
+    /// toe (the troll's glue).
     /// </summary>
     public class SkinTransferEngineTests : EngineTestBase
     {
@@ -43,7 +44,8 @@ namespace SteveTheTroll.Fit.Tests
             mesh.boneWeights = w.ToArray();
             var bodyGo = Go("Body", _root);
             var binds = new Matrix4x4[bones.Length];
-            for (int b = 0; b < bones.Length; b++) binds[b] = bones[b].worldToLocalMatrix * bodyGo.transform.localToWorldMatrix;
+            for (int b = 0; b < bones.Length; b++) binds[b] =
+                bones[b].worldToLocalMatrix * bodyGo.transform.localToWorldMatrix;
             mesh.bindposes = binds;
             _body = bodyGo.AddComponent<SkinnedMeshRenderer>();
             _body.sharedMesh = mesh;
@@ -58,7 +60,8 @@ namespace SteveTheTroll.Fit.Tests
                 for (int y = 0; y < 4; y++)
                     for (int z = 0; z < 4; z++)
                     {
-                        v.Add(new Vector3(Mathf.Lerp(min.x, max.x, x / 3f), Mathf.Lerp(min.y, max.y, y / 3f), Mathf.Lerp(min.z, max.z, z / 3f)));
+                        v.Add(new Vector3(Mathf.Lerp(min.x, max.x, x / 3f), Mathf.Lerp(min.y, max.y, y / 3f),
+                            Mathf.Lerp(min.z, max.z, z / 3f)));
                         w.Add(new BoneWeight { boneIndex0 = bone, weight0 = 1f });
                     }
         }
@@ -97,11 +100,13 @@ namespace SteveTheTroll.Fit.Tests
             var skin = Skin();
             var b = new Transform[4];
             var w = new float[4];
-            var high = new Vector3(0f, 0.2f, 0.15f);                            // above the toe joint: the foot's top is nearest at rest
+            // above the toe joint: the foot's top is nearest at rest
+            var high = new Vector3(0f, 0.2f, 0.15f);
             skin.Refresh();
             skin.WeightsAt(high, b, w);
             Assert.That(b[0], Is.SameAs(_foot), "rest pose");
-            _toe.localRotation = Quaternion.Euler(-90f, 0f, 0f);                // toes point up: the toe skin is now nearest
+            // toes point up: the toe skin is now nearest
+            _toe.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             skin.WeightsAt(high, b, w);
             Assert.That(b[0], Is.SameAs(_foot), "not refreshed: still the old pose");
             skin.Refresh();
@@ -121,7 +126,8 @@ namespace SteveTheTroll.Fit.Tests
             Near(at, p.Position, 1e-5f, "bound where it was made");
             var before = _toe.localToWorldMatrix;
             _toe.localRotation = Quaternion.Euler(40f, 0f, 0f);
-            Near((_toe.localToWorldMatrix * before.inverse).MultiplyPoint3x4(at), p.Position, 1e-5f, "moved with the toe");
+            Near((_toe.localToWorldMatrix * before.inverse).MultiplyPoint3x4(at), p.Position, 1e-5f, "moved with the " +
+                "toe");
             var mixed = new SkinPoint(at, new[] { _foot, null, _toe }, new[] { 0.25f, 0.5f, 0.25f }, 3);
             Assert.That(mixed.BoneCount, Is.EqualTo(2), "a missing bone is dropped");
             skin.Dispose();
@@ -154,10 +160,12 @@ namespace SteveTheTroll.Fit.Tests
             skin.Refresh();
             var prefab = Go("SlipperParts");
             var part = Go("SlipperUpper", prefab.transform);
-            part.AddComponent<MeshFilter>().sharedMesh = BoxMesh(new Vector3(-0.05f, 0f, -0.15f), new Vector3(0.05f, 0.08f, 0.15f));
+            part.AddComponent<MeshFilter>().sharedMesh = BoxMesh(new Vector3(-0.05f, 0f, -0.15f), new Vector3(0.05f,
+                0.08f, 0.15f));
             part.AddComponent<MeshRenderer>();
             Transform root;
-            var parts = SlipperFit.Build(prefab, _root, _foot, _toe, Vector3.forward, true, 0.05f, 0f, -0.1f, 0f, 1f, 0.8f, skin, out root);
+            var parts = SlipperFit.Build(prefab, _root, _foot, _toe, Vector3.forward, true, 0.05f, 0f, -0.1f, 0f, 1f,
+                0.8f, skin, out root);
             Track(root.gameObject);
             Assert.That(parts.Count, Is.EqualTo(1));
             Near(new Vector3(0.8f, 1f, 1f), root.localScale, 1e-5f, "width only across the foot");
@@ -166,12 +174,14 @@ namespace SteveTheTroll.Fit.Tests
             Assert.That(Uses(smr.bones, _toe), Is.True, "toe used");
             Assert.That(Uses(smr.bones, _otherFoot), Is.False, "never the other foot");
             Assert.That(parts[0].ToeWeighted, Is.GreaterThan(0));
-            foreach (var bw in smr.sharedMesh.boneWeights) Assert.That(bw.weight0 + bw.weight1 + bw.weight2 + bw.weight3, Is.EqualTo(1f).Within(1e-4f));
+            foreach (var bw in smr.sharedMesh.boneWeights) Assert.That(bw.weight0 + bw.weight1 + bw.weight2
+                + bw.weight3, Is.EqualTo(1f).Within(1e-4f));
 
             var rest = World(smr);
             var verts = smr.sharedMesh.vertices;
             var toWorld = smr.transform.localToWorldMatrix;
-            for (int i = 0; i < verts.Length; i++) Near(toWorld.MultiplyPoint3x4(verts[i]), rest[i], 1e-4f, "bind pose vertex " + i);
+            for (int i = 0; i < verts.Length; i++) Near(toWorld.MultiplyPoint3x4(verts[i]), rest[i], 1e-4f, "bind " +
+                "pose vertex " + i);
 
             _foot.localRotation = Quaternion.Euler(-25f, 0f, 0f);              // ankle: toes up
             var moved = World(smr);
@@ -188,10 +198,12 @@ namespace SteveTheTroll.Fit.Tests
             skin.Refresh();
             var prefab = Go("SlipperParts");
             var part = Go("SlipperUpper", prefab.transform);
-            part.AddComponent<MeshFilter>().sharedMesh = BoxMesh(new Vector3(-0.05f, 0f, -0.15f), new Vector3(0.05f, 0.08f, 0.15f));
+            part.AddComponent<MeshFilter>().sharedMesh = BoxMesh(new Vector3(-0.05f, 0f, -0.15f), new Vector3(0.05f,
+                0.08f, 0.15f));
             part.AddComponent<MeshRenderer>();
             Transform root;
-            var parts = SlipperFit.Build(prefab, _root, _foot, _toe, Vector3.forward, true, 0.05f, 0f, -0.1f, 0f, 1f, 1f, skin, out root);
+            var parts = SlipperFit.Build(prefab, _root, _foot, _toe, Vector3.forward, true, 0.05f, 0f, -0.1f, 0f, 1f,
+                1f, skin, out root);
             Track(root.gameObject);
             Track(parts[0].Renderer.sharedMesh);
             SameBones(new[] { _foot, _toe }, parts[0].Renderer.bones);

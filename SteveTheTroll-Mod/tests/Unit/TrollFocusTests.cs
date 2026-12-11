@@ -1,11 +1,14 @@
+using System;
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Ui;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>Troll work tab (D-039, D-058): 9 focus items + no focus in the default priority order; unknown stored values fall back to
-/// no focus; the default priority with its sources (user 2026-10-27).</summary>
+/// <summary>
+///     Troll work tab (D-039, D-058): 9 focus items + no focus in the default priority order; unknown stored values
+///     fall back to no focus; the default priority with its sources (user 2026-10-27).
+/// </summary>
 [TestFixture]
 public class TrollFocusTests
 {
@@ -15,8 +18,17 @@ public class TrollFocusTests
         Assert.That(TrollFocus.Choices.Count, Is.EqualTo(10));
         Assert.That(TrollFocus.Choices[0].Key, Is.EqualTo(TrollFocus.None));
         var order = new List<string>();
-        for (int i = 1; i < TrollFocus.Choices.Count; i++) order.Add(TrollFocus.Choices[i].Key);
-        Assert.That(order, Is.EqualTo(new[] { "YggdrasilWood", "ElderBark", "IronScrap", "FineWood", "SilverOre", "CopperOre", "RoundLog", "TinOre", "Wood" }));
+        for (int i = 1; i < TrollFocus.Choices.Count; i++)
+        {
+            order.Add(TrollFocus.Choices[i].Key);
+        }
+
+        Assert.That(order,
+            Is.EqualTo(new[]
+            {
+                "YggdrasilWood", "ElderBark", "IronScrap", "FineWood", "SilverOre", "CopperOre", "RoundLog", "TinOre",
+                "Wood"
+            }));
     }
 
     [TestCase("Wood")]
@@ -28,22 +40,40 @@ public class TrollFocusTests
     [TestCase("IronScrap")]
     [TestCase("ElderBark")]
     [TestCase("YggdrasilWood")]
-    public void KnownItems_Kept(string v) { Assert.That(TrollFocus.Normalize(v), Is.EqualTo(v)); }
+    public void KnownItems_Kept(string v)
+    {
+        Assert.That(TrollFocus.Normalize(v), Is.EqualTo(v));
+    }
 
     [TestCase(null)]
     [TestCase("IronOre")]
     [TestCase("wood")]
-    public void Unknown_BecomesNone(string v) { Assert.That(TrollFocus.Normalize(v), Is.EqualTo(TrollFocus.None)); }
+    public void Unknown_BecomesNone(string v)
+    {
+        Assert.That(TrollFocus.Normalize(v), Is.EqualTo(TrollFocus.None));
+    }
 
     [Test]
-    public void KeyOf_UnknownGivesNoneKey() { Assert.That(TrollFocus.KeyOf("Stone"), Is.EqualTo("stevethetroll_focus_none")); }
+    public void KeyOf_UnknownGivesNoneKey()
+    {
+        Assert.That(TrollFocus.KeyOf("Stone"), Is.EqualTo("stevethetroll_focus_none"));
+    }
 
     [Test]
     public void DefaultOrder_IsTheUsersList()
     {
         var items = new List<string>();
-        foreach (var g in TrollFocus.DefaultOrder) items.Add(g.Item);
-        Assert.That(items, Is.EqualTo(new[] { "YggdrasilWood", "ElderBark", "IronScrap", "FineWood", "SilverOre", "CopperOre", "RoundLog", "FineWood", "TinOre", "Wood" }));
+        foreach (TrollFocus.Goal g in TrollFocus.DefaultOrder)
+        {
+            items.Add(g.Item);
+        }
+
+        Assert.That(items,
+            Is.EqualTo(new[]
+            {
+                "YggdrasilWood", "ElderBark", "IronScrap", "FineWood", "SilverOre", "CopperOre", "RoundLog", "FineWood",
+                "TinOre", "Wood"
+            }));
     }
 
     [TestCase(3, "mudpile_beacon", true)]
@@ -69,17 +99,24 @@ public class TrollFocusTests
     public void EveryFarmedItem_IsPickedUp()
     {
         var pick = new List<string>(TrollFocus.PickupItems);
-        foreach (var g in TrollFocus.DefaultOrder) Assert.That(pick, Does.Contain(g.Item));
+        foreach (TrollFocus.Goal g in TrollFocus.DefaultOrder)
+        {
+            Assert.That(pick, Does.Contain(g.Item));
+        }
+
         Assert.That(pick, Does.Contain("BlackMetalScrap"));
         Assert.That(pick, Does.Not.Contain("Stone"), "only wood, ores and scrap");
         Assert.That(pick, Does.Not.Contain("Grausten"), "too abundant, never in a backpack (D-186)");
-        foreach (string item in pick) Assert.That(BackpackRules.Accepts(item), Is.True, item + " is picked up, so the backpack must take it");
+        foreach (string item in pick)
+        {
+            Assert.That(BackpackRules.Accepts(item), Is.True, item + " is picked up, so the backpack must take it");
+        }
     }
 
     [Test]
     public void SearchOrder_FocusFirstThenDefault()
     {
-        var order = TrollFocus.SearchOrder("TinOre");
+        List<TrollFocus.Goal> order = TrollFocus.SearchOrder("TinOre");
         Assert.That(order.Count, Is.EqualTo(11));
         using (Assert.EnterMultipleScope())
         {
@@ -93,7 +130,7 @@ public class TrollFocusTests
     [Test]
     public void Shown_EnglishName()
     {
-        System.Func<string, string> text = k => k == "stevethetroll_focus_corewood" ? "Core wood" : k;
+        Func<string, string> text = k => k == "stevethetroll_focus_corewood" ? "Core wood" : k;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(TrollFocus.Shown("RoundLog", text), Is.EqualTo("Core wood"));

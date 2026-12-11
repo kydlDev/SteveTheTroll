@@ -1,16 +1,14 @@
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>
-///     D-064: the user's troll depot (stt_dumpbuild 6, 2026-10-27 23:07, 14 pieces; the 2 stone_floor_2x2 support floors
-///     left out): a
-///     4 x 2 m frame of 6 wood poles (1 m) under 2 wood floors (2 x 2 m) with 4 reinforced chests below, back to back. The
-///     dump was turned
-///     by -45 degrees (it was built diagonally), lowered by the 0.5 m of the stone floors and centred; the chests are
-///     snapped to the middle of
-///     their 2 x 2 cell (x +-1, z +-0.52). +Y up, y 0 = the ground. Depots stack up to MaxStack high (the next one stands
-///     on the floors).
-///     Pure data (unit-tested: DepotDataTests).
+///     D-064: the user's troll depot (stt_dumpbuild 6, 2026-10-27 23:07, 14 pieces; the 2 stone_floor_2x2 support
+///     floors left out): a 4 x 2 m frame of 6 wood poles (1 m) under 2 wood floors (2 x 2 m) with 4 reinforced chests
+///     below, back to back. The dump was turned by -45 degrees (it was built diagonally), lowered by the 0.5 m of the
+///     stone floors and centred; the chests are snapped to the middle of their 2 x 2 cell (x +-1, z +-0.52). +Y up, y 0
+///     = the ground. Depots stack up to MaxStack high (the next one stands on the floors). Pure data (unit-tested:
+///     DepotDataTests).
 /// </summary>
 internal static class DepotData
 {
@@ -42,13 +40,27 @@ internal static class DepotData
         new(ChestPrefab, 1f, 0f, 0.52f, 0f)
     };
 
-    /// D-090 / D-095: how far the floors go up so the chest lids stay `clearance` below the floors' top face (both heights in m above the
-    /// depot's ground; a lid inside the floor slab is hidden). Expected outcome: 0 when they already clear it, else the missing height.
+    /// D-090 / D-095: how far the floors go up so the chest lids stay `clearance` below the floors' top face (both
+    /// heights in m above the depot's ground; a lid inside the floor slab is hidden). Expected outcome: 0 when they
+    /// already clear it, else the missing height.
     internal static float FloorLift(float chestTop, float floorTop, float clearance)
     {
-        if (RuleLog.Due("DepotData.FloorLift", 2d)) RuleLog.Every("DepotData.FloorLift", 2d, $"DepotData.FloorLift(chestTop={chestTop}, floorTop={floorTop}, clearance={clearance})");
+        if (RuleLog.Due("DepotData.FloorLift", 2d))
+        {
+            RuleLog.Every("DepotData.FloorLift", 2d,
+                $"DepotData.FloorLift(chestTop={chestTop}, floorTop={floorTop}, clearance={clearance})");
+        }
+
         float need = chestTop + clearance - floorTop;
-        { var returnedAt51 = need > 0f ? need : 0f; if (RuleLog.Due("DepotData.FloorLift:51", 2d)) RuleLog.Every("DepotData.FloorLift:51", 2d, $"DepotData.FloorLift: returns {returnedAt51} (line 51)"); return returnedAt51; }
+        {
+            float floorLift = need > 0f ? need : 0f;
+            if (RuleLog.Due("DepotData.FloorLift:51", 2d))
+            {
+                RuleLog.Every("DepotData.FloorLift:51", 2d, $"DepotData.FloorLift: returns {floorLift} (line 51)");
+            }
+
+            return floorLift;
+        }
     }
 
     internal struct Part
@@ -58,7 +70,11 @@ internal static class DepotData
 
         internal Part(string prefab, float x, float y, float z, float yaw)
         {
-            if (RuleLog.Due("Part.Part", 2d)) RuleLog.Every("Part.Part", 2d, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
+            if (RuleLog.Due("Part.Part", 2d))
+            {
+                RuleLog.Every("Part.Part", 2d, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
+            }
+
             Prefab = prefab;
             X = x;
             Y = y;

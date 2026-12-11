@@ -8,10 +8,9 @@ using UnityEngine;
 namespace SteveTheTroll.Testing.Commands;
 
 /// <summary>
-///     Test help (D-064): console command stt_fillbackpack [item] fills the backpack of your nearest tamed troll (within
-///     30 m) with that
-///     item (default Wood) until it is full, then sends it farming - it notices the full backpack and walks to your bed /
-///     the troll depot.
+///     Test help (D-064): console command stt_fillbackpack [item] fills the backpack of your nearest tamed troll
+///     (within 30 m) with that item (default Wood) until it is full, then sends it farming - it notices the full
+///     backpack and walks to your bed / the troll depot.
 /// </summary>
 internal sealed class FillBackpackCommand : SttCommand
 {

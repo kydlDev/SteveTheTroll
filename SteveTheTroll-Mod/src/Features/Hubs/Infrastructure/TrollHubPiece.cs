@@ -1,19 +1,19 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
 /// <summary>
 ///     D-135: on the hub prefab. The first frame after the player placed it (its creator is set by then) the owner's
-///     client numbers it
-///     (HUB 1, 2, 3 ...: the smallest free number of that player), stores owner and name in the ZDO and levels the ground
-///     around it.
-///     The rules (10 per player, 2000 m apart) are checked before it is placed (HubPlacement).
+///     client numbers it (HUB 1, 2, 3 ...: the smallest free number of that player), stores owner and name in the ZDO
+///     and levels the ground around it. The rules (10 per player, 2000 m apart) are checked before it is placed
+///     (HubPlacement).
 /// </summary>
 internal class TrollHubPiece : MonoBehaviour
 {
@@ -23,7 +23,11 @@ internal class TrollHubPiece : MonoBehaviour
 
     private void Awake()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Awake", 2d)) ModLog.Every("TrollHubPiece.Awake", 2d, $"TrollHubPiece.Awake: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Awake", 2d))
+        {
+            ModLog.Every("TrollHubPiece.Awake", 2d, $"TrollHubPiece.Awake: entered (tick {Environment.TickCount})");
+        }
+
         _nview = GetComponent<ZNetView>();
         _piece = GetComponent<Piece>();
     }
@@ -32,19 +36,36 @@ internal class TrollHubPiece : MonoBehaviour
     {
         if (ModLog.IsDue("TrollHubPiece.status", 10d))
         {
-            ModLog.Every("TrollHubPiece.status", 10d, "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1") + " s");
+            ModLog.Every("TrollHubPiece.status", 10d,
+                "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1") + " s");
         }
 
         if (_nview == null || !_nview.IsValid() || !_nview.IsOwner())
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:40", 2d)) ModLog.Every("TrollHubPiece.Update:40", 2d, $"TrollHubPiece.Update: returns (line 40) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:40", 2d))
+                {
+                    ModLog.Every("TrollHubPiece.Update:40", 2d,
+                        $"TrollHubPiece.Update: returns (line 40) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         ZDO zdo = _nview.GetZDO();
         if (zdo.GetInt(HubRegistry.NumberKey) > 0)
         {
             enabled = false;
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:47", 2d)) ModLog.Every("TrollHubPiece.Update:47", 2d, $"TrollHubPiece.Update: returns (line 47) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:47", 2d))
+                {
+                    ModLog.Every("TrollHubPiece.Update:47", 2d,
+                        $"TrollHubPiece.Update: returns (line 47) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         long creator = _piece != null ? _piece.GetCreator() : 0L;
@@ -56,7 +77,15 @@ internal class TrollHubPiece : MonoBehaviour
                 enabled = false;
             }
 
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:59", 2d)) ModLog.Every("TrollHubPiece.Update:59", 2d, $"TrollHubPiece.Update: returns (line 59) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:59", 2d))
+                {
+                    ModLog.Every("TrollHubPiece.Update:59", 2d,
+                        $"TrollHubPiece.Update: returns (line 59) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         } // a hub the game spawned without a builder: not ours to number
 
         var used = new List<int>();

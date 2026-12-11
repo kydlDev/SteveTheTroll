@@ -1,14 +1,19 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>2026-11-08 (full11 obstacle-route): a delivery into depots is recorded as an event per troll, so a later pickup of loose items cannot undo "it unloaded".</summary>
+/// <summary>
+///     2026-11-08 (full11 obstacle-route): a delivery into depots is recorded as an event per troll, so a later pickup
+///     of loose items cannot undo "it unloaded".
+/// </summary>
 [TestFixture]
 public class UnloadLedgerTests
 {
     [SetUp]
-    public void Fresh() { FarmUnloadLedger.Clear(); }
+    public void Fresh()
+    {
+        FarmUnloadLedger.Clear();
+    }
 
     [Test]
     public void ATrollThatNeverUnloadedHasNoRecord()

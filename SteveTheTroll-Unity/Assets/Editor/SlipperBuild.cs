@@ -8,13 +8,16 @@ using UnityEngine;
 namespace SteveTheTroll.EditorTools
 {
     /// <summary>
-    /// D-166 (user 2026-11-01): the slippers WITH the troll on them, made once here instead of at runtime. Inputs: the new Blender slipper (Assets/SteveTheTroll_Slipper/Slipper3.fbx,
-    /// scripts/slipper_model3.py: one slipper in its own frame, toe +Z, symmetric), the player in its rest pose (RipReference Player.prefab), the game's own Troll and its log
-    /// (RipReference, shipped inside our bundle now: the user overrode D-013). The mini troll is posed with the saved fit (TrollFitData, the same TrollFitMath the game used at
-    /// runtime), sized, placed on each foot, BAKED (BakeMesh) and written, together with the slippers, into ONE skinned mesh with the player's bone list: prefab SlipperSkinParts,
-    /// child "attach_skin" - exactly how the costume pieces and every vanilla armour piece are made (VisEquipment swaps in the wearer's bones). Slipper vertices take their
-    /// weights from the player's own body (foot, toe and shin of that side), the troll and its log are rigid on the foot bone. No runtime figure, no glue, no timing.
-    /// Menu: SteveTheTroll > Slipper > Build slipper skin parts.
+    /// D-166 (user 2026-11-01): the slippers WITH the troll on them, made once here instead of at runtime. Inputs: the
+    /// new Blender slipper (Assets/SteveTheTroll_Slipper/Slipper3.fbx, scripts/slipper_model3.py: one slipper in its
+    /// own frame, toe +Z, symmetric), the player in its rest pose (RipReference Player.prefab), the game's own Troll
+    /// and its log (RipReference, shipped inside our bundle now: the user overrode D-013). The mini troll is posed with
+    /// the saved fit (TrollFitData, the same TrollFitMath the game used at runtime), sized, placed on each foot, BAKED
+    /// (BakeMesh) and written, together with the slippers, into ONE skinned mesh with the player's bone list: prefab
+    /// SlipperSkinParts, child "attach_skin" - exactly how the costume pieces and every vanilla armour piece are made
+    /// (VisEquipment swaps in the wearer's bones). Slipper vertices take their weights from the player's own body
+    /// (foot, toe and shin of that side), the troll and its log are rigid on the foot bone. No runtime figure, no glue,
+    /// no timing. Menu: SteveTheTroll > Slipper > Build slipper skin parts.
     /// </summary>
     public static class SlipperBuild
     {
@@ -27,7 +30,8 @@ namespace SteveTheTroll.EditorTools
         const string FurShader = "Assets/SteveTheTroll_Fur/ShellFur.shader";
         const string Bundle = "stevethetroll";
         const int K = 6;
-        // the plush look the user settled on (ModSettings Plush*): colour 204 / 245 / 255 x brightness 1.25, smoothness 0.0727
+        // the plush look the user settled on (ModSettings Plush*): colour 204 / 245 / 255 x brightness 1.25, smoothness
+        // 0.0727
         static readonly Color PlushTint = new Color(204f / 255f * 1.25f, 245f / 255f * 1.25f, 255f / 255f * 1.25f, 1f);
         const float PlushSmoothness = 0.0727f;
         static readonly Matrix4x4 Fix = Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f));
@@ -59,7 +63,8 @@ namespace SteveTheTroll.EditorTools
                 foreach (var t in tris) foreach (var i in t) list.Add(i + offset);
             }
 
-            public void Add(string mat, Vector3[] v, Vector3[] n, Vector2[] uv, IEnumerable<int[]> tris, BoneWeight[] w) { TrisOf(mat, Verts(v, n, uv, w), tris); }
+            public void Add(string mat, Vector3[] v, Vector3[] n, Vector2[] uv, IEnumerable<int[]> tris,
+                BoneWeight[] w) { TrisOf(mat, Verts(v, n, uv, w), tris); }
         }
 
         [MenuItem("SteveTheTroll/Slipper/Build slipper skin parts")]
@@ -72,9 +77,12 @@ namespace SteveTheTroll.EditorTools
             var trollAsset = AssetDatabase.LoadAssetAtPath<GameObject>(TrollPrefab);
             var logItem = AssetDatabase.LoadAssetAtPath<GameObject>(LogItemPrefab);
             var slipperFbx = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Slipper3.fbx");
-            if (playerAsset == null || trollAsset == null || logItem == null) return Done("FAIL: rip reference missing (Player / Troll / troll_log_swing_v under Assets/RipReference)");
-            if (slipperFbx == null) return Done("FAIL: " + Root + "/Slipper3.fbx not imported (run SteveTheTroll-Blender/scripts/slipper_model3.py, copy exports/Slipper3.fbx)");
-            foreach (var f in new[] { Gen, TexDir }) if (!AssetDatabase.IsValidFolder(f)) AssetDatabase.CreateFolder(Root, f.Substring(Root.Length + 1));
+            if (playerAsset == null || trollAsset == null || logItem == null) return Done("FAIL: rip reference " +
+                "missing (Player / Troll / troll_log_swing_v under Assets/RipReference)");
+            if (slipperFbx == null) return Done("FAIL: " + Root + "/Slipper3.fbx not imported (run " +
+                "SteveTheTroll-Blender/scripts/slipper_model3.py, copy exports/Slipper3.fbx)");
+            foreach (var f in new[] { Gen, TexDir
+                }) if (!AssetDatabase.IsValidFolder(f)) AssetDatabase.CreateFolder(Root, f.Substring(Root.Length + 1));
             Readable(Root + "/Slipper3.fbx");
 
             var player = (GameObject)Object.Instantiate(playerAsset);
@@ -82,21 +90,27 @@ namespace SteveTheTroll.EditorTools
             var temp = new List<Object>();
             try
             {
-                var body = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.sharedMesh != null && r.sharedMesh.name == "body");
+                var body = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.sharedMesh != null
+                    && r.sharedMesh.name == "body");
                 var visual = body.transform.parent;
                 var armature = body.rootBone; while (armature.parent != visual) armature = armature.parent;
                 var bm = body.sharedMesh; var bv = bm.vertices; var bw = bm.boneWeights; var bones = body.bones;
                 var src = new Vector3[bv.Length]; var strong = new string[bv.Length];
-                for (int i = 0; i < bv.Length; i++) { src[i] = body.transform.TransformPoint(bv[i]); strong[i] = bones[bw[i].boneIndex0].name; }
+                for (int i = 0; i < bv.Length; i++) { src[i] = body.transform.TransformPoint(bv[i]);
+                strong[i] = bones[bw[i].boneIndex0].name; }
                 var toBody = body.transform.worldToLocalMatrix;
                 Log("player body " + bm.vertexCount + " verts, " + bones.Length + " bones");
 
                 var albedo = CopyTexture("Assets/RipReference/Texture2D/troll_diffuse.png", "troll_diffuse.png");
-                var logTex = CopyTexture("Assets/RipReference/Texture2D/Pine_tree_log_texture_0.png", "Pine_tree_log_texture_0.png");
+                var logTex = CopyTexture("Assets/RipReference/Texture2D/Pine_tree_log_texture_0.png", "Pine_tree_log_" +
+                    "texture_0.png");
                 var mats = new Dictionary<string, Material>
                 {
-                    // the user's tint choices (Slipper Brightness 0.84, RimBrightness 0.88; TEST-005) baked into "Worn" copies of the slipper materials
-                    { "SlipperPlush", Worn("SlipperPlush", 0.84f) }, { "SlipperLining", Worn("SlipperLining", 0.84f) }, { "SlipperRim", Worn("SlipperRim", 0.88f) }, { "SlipperSole", Existing("SlipperSole") },
+                    // the user's tint choices (Slipper Brightness 0.84, RimBrightness 0.88; TEST-005) baked into "Worn"
+                    // copies of the slipper materials
+                    { "SlipperPlush", Worn("SlipperPlush", 0.84f) }, { "SlipperLining", Worn("SlipperLinin" +
+                        "g", 0.84f) }, { "SlipperRim", Worn("SlipperRim", 0.88f) }, { "SlipperSole", Existing("Slippe" +
+                            "rSole") },
                     { "TrollPlush", TrollMat("TrollPlush", albedo, PlushTint, PlushSmoothness) },
                     { "TrollHair", TrollMat("TrollHair", albedo, Color.white, 0.03f, 0.5f) },
                     { "TrollLog", TrollMat("TrollLog", logTex, Color.white, 0.03f) },
@@ -107,15 +121,20 @@ namespace SteveTheTroll.EditorTools
                 foreach (bool left in new[] { true, false })
                 {
                     string side = left ? "Left" : "Right";
-                    var foot = Find(player.transform, side + "Foot"); var toe = Find(player.transform, side + "ToeBase");
+                    var foot = Find(player.transform, side + "Foot"); var toe = Find(player.transform, side + "ToeBas" +
+                        "e");
                     if (foot == null || toe == null) return Done("FAIL: " + side + " foot / toe bone missing");
                     var fwd = TrollFitMath.FootForward(foot, toe, Vector3.forward);
                     int footIdx = System.Array.FindIndex(bones, b => b.name == side + "Foot");
-                    Log(side + ": foot " + foot.position.ToString("F3") + ", forward " + fwd.ToString("F3") + ", foot bone " + footIdx);
+                    Log(side + ": foot " + foot.position.ToString("F3") + ", forward " + fwd.ToString("F3") + ", " +
+                        "foot bone " + footIdx);
 
-                    // --- the slipper: placed with the fit numbers (slipper model = slipper frame, toe +Z), skinned from the player's body
-                    var spos = FitGeometry.FootFramePosition(foot.position, fwd, left, TrollFitData.SlipperForward, TrollFitData.SlipperSide, TrollFitData.SlipperUp, 0f);
-                    var place = Matrix4x4.TRS(spos, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(fwd, TrollFitData.SlipperYaw), 0f), Vector3.one);
+                    // --- the slipper: placed with the fit numbers (slipper model = slipper frame, toe +Z), skinned
+                    // from the player's body
+                    var spos = FitGeometry.FootFramePosition(foot.position, fwd, left, TrollFitData.SlipperForward,
+                        TrollFitData.SlipperSide, TrollFitData.SlipperUp, 0f);
+                    var place = Matrix4x4.TRS(spos, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(fwd,
+                        TrollFitData.SlipperYaw), 0f), Vector3.one);
                     string key = side;
                     if (!filterCache.TryGetValue(key, out var cand))
                     {
@@ -131,7 +150,8 @@ namespace SteveTheTroll.EditorTools
                         var m = mf.sharedMesh;
                         var toWorld = place * Fix * mf.transform.localToWorldMatrix;
                         var v = m.vertices; var n = m.normals;
-                        var wv = new Vector3[v.Length]; var wn = new Vector3[v.Length]; var ww = new BoneWeight[v.Length];
+                        var wv = new Vector3[v.Length]; var wn = new Vector3[v.Length];
+                        var ww = new BoneWeight[v.Length];
                         for (int i = 0; i < v.Length; i++)
                         {
                             var p = toWorld.MultiplyPoint3x4(v[i]);
@@ -142,56 +162,75 @@ namespace SteveTheTroll.EditorTools
                         int off = geo.Verts(wv, wn, m.uv, ww);
                         for (int s = 0; s < m.subMeshCount; s++)
                         {
-                            string matKey = BaseName(mr.sharedMaterials[Mathf.Min(s, mr.sharedMaterials.Length - 1)].name);
-                            if (!mats.ContainsKey(matKey)) { Log("  WARNING: slipper material '" + matKey + "' unknown (SlipperPlush used)"); matKey = "SlipperPlush"; }
+                            string matKey = BaseName(mr.sharedMaterials[Mathf.Min(s,
+                                mr.sharedMaterials.Length - 1)].name);
+                            if (!mats.ContainsKey(matKey)) { Log("  WARNING: slipper material '" + matKey + "' " +
+                                "unknown (SlipperPlush used)"); matKey = "SlipperPlush"; }
                             geo.TrisOf(matKey, off, new[] { m.GetTriangles(s) });
                         }
                         slipperVerts += v.Length;
                     }
                     Log("  " + side + " slipper: " + slipperVerts + " vertices written");
 
-                    // --- the troll: posed with the fit, sized, placed on the foot (what TrollFigure did every frame), baked, rigid on the foot bone
+                    // --- the troll: posed with the fit, sized, placed on the foot (what TrollFigure did every frame),
+                    // baked, rigid on the foot bone
                     var holder = new GameObject("TrollHolder_" + side); temp.Add(holder);
                     var visualSrc = trollAsset.transform.Find("Visual");
                     var copy = (GameObject)Object.Instantiate(visualSrc.gameObject, holder.transform, false);
-                    copy.name = "TrollVisual"; copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
+                    copy.name = "TrollVisua" +
+                        "l"; copy.transform.localPosition = Vector3.zero;
+                        copy.transform.localRotation = Quaternion.identity;
                     Strip(copy);
                     var logAttach = logItem.transform.Find("attach");
                     var logGo = (GameObject)Object.Instantiate(logAttach.gameObject, holder.transform, false);
-                    logGo.name = "TrollLog"; logGo.transform.localPosition = Vector3.zero; logGo.transform.localRotation = Quaternion.identity; Strip(logGo);
+                    logGo.name = "TrollLo" +
+                        "g"; logGo.transform.localPosition = Vector3.zero;
+                        logGo.transform.localRotation = Quaternion.identity; Strip(logGo);
                     var tbody = TrollFitMath.FindBody(copy.transform);
                     int n2 = TrollFitMath.PosedBones.Length;
                     var tb = new Transform[n2]; var rest = new Quaternion[n2]; var delta = new Quaternion[n2];
                     var d = TrollFitData.Delta; int found = 0;
                     for (int i = 0; i < n2; i++)
                     {
-                        delta[i] = d.Length >= (i + 1) * 4 ? new Quaternion(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]) : Quaternion.identity;
+                        delta[i] = d.Length >= (i + 1) * 4 ? new Quaternion(d[i * 4], d[i * 4 + 1], d[i * 4 + 2],
+                            d[i * 4 + 3]) : Quaternion.identity;
                         tb[i] = TrollFitMath.FindDeep(copy.transform, TrollFitMath.PosedBones[i]);
-                        if (tb[i] == null) { Log("  WARNING: troll bone " + TrollFitMath.PosedBones[i] + " not found"); continue; }
+                        if (tb[i] == null) { Log("  WARNING: troll bone " + TrollFitMath.PosedBones[i] + " not " +
+                            "found"); continue; }
                         rest[i] = tb[i].localRotation; found++;
                     }
                     TrollFitMath.ApplyPose(tb, rest, delta, null);
-                    var hand = TrollFitMath.FindDeep(copy.transform, TrollFitMath.PosedBones.First(x => x == "RightHand"));
+                    var hand = TrollFitMath.FindDeep(copy.transform, TrollFitMath.PosedBones.First(x => x == "RightHa" +
+                        "nd"));
                     var scratch = new Mesh(); temp.Add(scratch);
                     float side0 = TrollFitData.Side;
                     Vector3 tpos; Quaternion trot;
-                    TrollFitMath.Place(foot.position, fwd, left, TrollFitData.Forward, side0, TrollFitData.Up, TrollFitData.Yaw, 0f, out tpos, out trot);
+                    TrollFitMath.Place(foot.position, fwd, left, TrollFitData.Forward, side0, TrollFitData.Up,
+                        TrollFitData.Yaw, 0f, out tpos, out trot);
                     holder.transform.SetPositionAndRotation(tpos, trot);
                     float min, max;
-                    if (!TrollFitMath.MeasureY(tbody, scratch, out min, out max)) return Done("FAIL: the troll body baked no vertices");
+                    if (!TrollFitMath.MeasureY(tbody, scratch, out min, out max)) return Done("FAIL: the troll body " +
+                        "baked no vertices");
                     float before = max - min;
                     holder.transform.localScale *= TrollFitData.Height / before;
                     TrollFitMath.MeasureY(tbody, scratch, out min, out max);
                     float bottomBelowPivot = holder.transform.position.y - min;
-                    TrollFitMath.Place(foot.position, fwd, left, TrollFitData.Forward, side0, TrollFitData.Up, TrollFitData.Yaw, bottomBelowPivot, out tpos, out trot);
+                    TrollFitMath.Place(foot.position, fwd, left, TrollFitData.Forward, side0, TrollFitData.Up,
+                        TrollFitData.Yaw, bottomBelowPivot, out tpos, out trot);
                     holder.transform.SetPositionAndRotation(tpos, trot);
                     var logMesh = logGo.GetComponentInChildren<MeshFilter>(true);
-                    float logLen = TrollFitMath.PlaceLog(logGo.transform, logMesh, holder.transform, hand, TrollFitData.Height, TrollFitData.LogLength,
+                    float logLen = TrollFitMath.PlaceLog(logGo.transform, logMesh, holder.transform, hand,
+                        TrollFitData.Height, TrollFitData.LogLength,
                         new Vector3(TrollFitData.LogOffset[0], TrollFitData.LogOffset[1], TrollFitData.LogOffset[2]),
-                        new Vector3(TrollFitData.LogEuler[0], TrollFitData.LogEuler[1], TrollFitData.LogEuler[2]), Vector3.zero, Quaternion.identity);
+                        new Vector3(TrollFitData.LogEuler[0], TrollFitData.LogEuler[1],
+                            TrollFitData.LogEuler[2]), Vector3.zero, Quaternion.identity);
                     TrollFitMath.MeasureY(tbody, scratch, out min, out max);
-                    Log("  " + side + " troll: " + found + "/" + n2 + " bones posed, was " + before.ToString("F3") + " m tall -> " + (max - min).ToString("F3") + " m (want " + TrollFitData.Height.ToString("F3") + "), lowest vertex " + (min - foot.position.y).ToString("F3")
-                        + " m from the foot bone (fit " + TrollFitData.Up.ToString("F3") + "), log " + logLen.ToString("F3") + " m");
+                    Log("  " + side + " troll: " + found + "/" + n2 + " bones posed, " +
+                        "was " + before.ToString("F3") + " m tall -> " + (max - min).ToString("F3") + " m " +
+                            "(want " + TrollFitData.Height.ToString("F3") + "), lowest " +
+                                "vertex " + (min - foot.position.y).ToString("F3")
+                        + " m from the foot bone (fit " + TrollFitData.Up.ToString("F3") + "), " +
+                            "log " + logLen.ToString("F3") + " m");
 
                     var rigid = new BoneWeight { boneIndex0 = footIdx, weight0 = 1f };
                     int trollVerts = 0;
@@ -199,10 +238,12 @@ namespace SteveTheTroll.EditorTools
                     {
                         if (smr.sharedMesh == null) continue;
                         var baked = new Mesh(); temp.Add(baked);
-                        smr.BakeMesh(baked);                                                     // world size, un-rotated / un-translated into the renderer's frame (TrollFitMath.MeasureY)
+                        // world size, un-rotated / un-translated into the renderer's frame (TrollFitMath.MeasureY)
+                        smr.BakeMesh(baked);
                         var tm = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
                         var v = baked.vertices; var n = baked.normals;
-                        var wv = new Vector3[v.Length]; var wn = new Vector3[v.Length]; var ww = new BoneWeight[v.Length];
+                        var wv = new Vector3[v.Length]; var wn = new Vector3[v.Length];
+                        var ww = new BoneWeight[v.Length];
                         for (int i = 0; i < v.Length; i++)
                         {
                             wv[i] = toBody.MultiplyPoint3x4(tm.MultiplyPoint3x4(v[i]));
@@ -218,14 +259,17 @@ namespace SteveTheTroll.EditorTools
                     {
                         var lm = logMesh.sharedMesh; var lw = logMesh.transform.localToWorldMatrix;
                         var v = lm.vertices; var n = lm.normals;
-                        var wv = new Vector3[v.Length]; var wn = new Vector3[v.Length]; var ww = new BoneWeight[v.Length];
+                        var wv = new Vector3[v.Length]; var wn = new Vector3[v.Length];
+                        var ww = new BoneWeight[v.Length];
                         for (int i = 0; i < v.Length; i++)
                         {
                             wv[i] = toBody.MultiplyPoint3x4(lw.MultiplyPoint3x4(v[i]));
                             wn[i] = toBody.MultiplyVector(lw.MultiplyVector(n[i])).normalized;
                             ww[i] = rigid;
                         }
-                        geo.Add("TrollLog", wv, wn, lm.uv, Enumerable.Range(0, lm.subMeshCount).Select(s => lm.GetTriangles(s)).ToArray(), ww);
+                        geo.Add("TrollLo" +
+                            "g", wv, wn, lm.uv, Enumerable.Range(0,
+                                lm.subMeshCount).Select(s => lm.GetTriangles(s)).ToArray(), ww);
                         trollVerts += v.Length;
                     }
                     Log("  " + side + " troll + log: " + trollVerts + " vertices written (rigid on " + side + "Foot)");
@@ -233,13 +277,17 @@ namespace SteveTheTroll.EditorTools
                 }
 
                 // --- one skinned mesh, one submesh per material
-                var mesh = new Mesh { name = "SlipperSkin", indexFormat = geo.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                var mesh = new Mesh { name = "SlipperSki" +
+                    "n", indexFormat = geo.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32
+                        : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.vertices = geo.V.ToArray(); mesh.normals = geo.N.ToArray(); mesh.uv = geo.UV.ToArray();
                 mesh.subMeshCount = geo.Order.Count;
                 for (int s = 0; s < geo.Order.Count; s++) mesh.SetTriangles(geo.Tris[geo.Order[s]], s);
                 mesh.boneWeights = geo.W.ToArray(); mesh.bindposes = bm.bindposes;
                 mesh.RecalculateBounds();
-                Log("SlipperSkin: " + geo.V.Count + " verts, submeshes " + string.Join(", ", geo.Order.Select((k, i) => k + "=" + geo.Tris[k].Count / 3 + " tris")));
+                Log("SlipperSkin: " + geo.V.Count + " verts, " +
+                    "submeshes " + string.Join(", ", geo.Order.Select((k, i) => k + "=" + geo.Tris[k].Count / 3 + " t" +
+                        "ris")));
                 mesh = Save(mesh, "SlipperSkin");
                 SkinPrefab("SlipperSkinParts", visual, armature, body, mesh, geo.Order.Select(k => mats[k]).ToArray());
             }
@@ -252,14 +300,17 @@ namespace SteveTheTroll.EditorTools
             return Done("OK");
         }
 
-        static string BaseName(string n) { int i = n.IndexOf(' '); if (i > 0) n = n.Substring(0, i); i = n.IndexOf('.'); return i > 0 ? n.Substring(0, i) : n; }
+        static string BaseName(string n) { int i = n.IndexOf(' '); if (i > 0) n = n.Substring(0, i); i = n.IndexOf('.');
+        return i > 0 ? n.Substring(0, i) : n; }
 
         static void Readable(string path)
         {
             var imp = (ModelImporter)AssetImporter.GetAtPath(path);
             if (imp == null) return;
-            bool dirty = !imp.isReadable || imp.importAnimation || imp.animationType != ModelImporterAnimationType.None || imp.meshCompression != ModelImporterMeshCompression.Off;
-            imp.isReadable = true; imp.importAnimation = false; imp.animationType = ModelImporterAnimationType.None; imp.meshCompression = ModelImporterMeshCompression.Off;
+            bool dirty = !imp.isReadable || imp.importAnimation || imp.animationType != ModelImporterAnimationType.None
+                || imp.meshCompression != ModelImporterMeshCompression.Off;
+            imp.isReadable = true; imp.importAnimation = false; imp.animationType = ModelImporterAnimationType.None;
+            imp.meshCompression = ModelImporterMeshCompression.Off;
             if (dirty) imp.SaveAndReimport();
         }
 
@@ -269,7 +320,8 @@ namespace SteveTheTroll.EditorTools
             string to = TexDir + "/" + name;
             if (AssetDatabase.LoadAssetAtPath<Texture2D>(to) == null)
             {
-                if (!AssetDatabase.CopyAsset(from, to)) { Log("WARNING: could not copy " + from + " -> " + to); return null; }
+                if (!AssetDatabase.CopyAsset(from, to)) { Log("WARNING: could not copy " + from + " ->" +
+                    " " + to); return null; }
                 AssetDatabase.ImportAsset(to);
             }
             var imp = AssetImporter.GetAtPath(to);
@@ -285,7 +337,8 @@ namespace SteveTheTroll.EditorTools
             return m;
         }
 
-        /// A copy of a slipper material with its colour scaled (the worn look; the ground look keeps tinting at runtime).
+        /// A copy of a slipper material with its colour scaled (the worn look; the ground look keeps tinting at
+        /// runtime).
         static Material Worn(string name, float k)
         {
             var src = Existing(name);
@@ -305,16 +358,19 @@ namespace SteveTheTroll.EditorTools
         {
             string path = Root + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null) { m = new Material(AssetDatabase.LoadAssetAtPath<Shader>(FurShader)); AssetDatabase.CreateAsset(m, path); }
+            if (m == null) { m = new Material(AssetDatabase.LoadAssetAtPath<Shader>(FurShader));
+            AssetDatabase.CreateAsset(m, path); }
             m.shader = AssetDatabase.LoadAssetAtPath<Shader>(FurShader);
             m.SetTexture("_MainTex", tex); m.SetColor("_Color", tint); m.SetColor("_TipColor", Color.white);
-            m.SetFloat("_Shell", 0f); m.SetFloat("_Occlusion", 0f); m.SetFloat("_FurLength", 0f); m.SetFloat("_Glossiness", gloss); m.SetFloat("_Cutoff", cutoff);
+            m.SetFloat("_Shell", 0f); m.SetFloat("_Occlusion", 0f); m.SetFloat("_FurLength", 0f); m.SetFloat("_Glossi" +
+                "ness", gloss); m.SetFloat("_Cutoff", cutoff);
             EditorUtility.SetDirty(m);
             Tag(m);
             return m;
         }
 
-        static void Tag(Object o) { var imp = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(o)); if (imp != null && imp.assetBundleName != Bundle) imp.assetBundleName = Bundle; }
+        static void Tag(Object o) { var imp = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(o));
+        if (imp != null && imp.assetBundleName != Bundle) imp.assetBundleName = Bundle; }
 
         static Mesh Save(Mesh m, string name)
         {
@@ -333,10 +389,13 @@ namespace SteveTheTroll.EditorTools
             return null;
         }
 
-        /// Removes everything but transforms and renderers from a copy (no animator re-posing the bones, no LOD switching).
+        /// Removes everything but transforms and renderers from a copy (no animator re-posing the bones, no LOD
+        /// switching).
         static void Strip(GameObject root)
         {
-            foreach (var type in new[] { typeof(MonoBehaviour), typeof(Animator), typeof(LODGroup), typeof(Collider), typeof(Rigidbody), typeof(ParticleSystem), typeof(AudioSource), typeof(Light) })
+            foreach (var type in new[] {
+                typeof(MonoBehaviour), typeof(Animator), typeof(LODGroup), typeof(Collider), typeof(Rigidbody),
+                typeof(ParticleSystem), typeof(AudioSource), typeof(Light) })
                 foreach (var c in root.GetComponentsInChildren(type, true)) Object.DestroyImmediate(c);
         }
 
@@ -358,7 +417,8 @@ namespace SteveTheTroll.EditorTools
                 if (bestI[k] < 0) continue;
                 float w = 1f / (Mathf.Sqrt(bestD[k]) + 0.02f);
                 var b = bw[bestI[k]];
-                Add(acc, b.boneIndex0, b.weight0 * w); Add(acc, b.boneIndex1, b.weight1 * w); Add(acc, b.boneIndex2, b.weight2 * w); Add(acc, b.boneIndex3, b.weight3 * w);
+                Add(acc, b.boneIndex0, b.weight0 * w); Add(acc, b.boneIndex1, b.weight1 * w);
+                Add(acc, b.boneIndex2, b.weight2 * w); Add(acc, b.boneIndex3, b.weight3 * w);
             }
             var top = acc.OrderByDescending(x => x.Value).Take(4).ToArray();
             float sum = top.Sum(x => x.Value);
@@ -369,7 +429,8 @@ namespace SteveTheTroll.EditorTools
             if (top.Length > 3) { r.boneIndex3 = top[3].Key; r.weight3 = top[3].Value / sum; }
             return r;
         }
-        static void Add(Dictionary<int, float> d, int i, float w) { if (w <= 0f) return; d.TryGetValue(i, out var o); d[i] = o + w; }
+        static void Add(Dictionary<int, float> d, int i, float w) { if (w <= 0f) return; d.TryGetValue(i, out var o);
+        d[i] = o + w; }
 
         static Transform CopyTree(Transform t, Transform parent)
         {
@@ -380,16 +441,20 @@ namespace SteveTheTroll.EditorTools
             return c;
         }
 
-        static void SkinPrefab(string prefabName, Transform visual, Transform armature, SkinnedMeshRenderer body, Mesh mesh, Material[] mats)
+        static void SkinPrefab(string prefabName, Transform visual, Transform armature, SkinnedMeshRenderer body,
+            Mesh mesh, Material[] mats)
         {
             var root = new GameObject(prefabName);
             var skin = new GameObject("attach_skin").transform; skin.SetParent(root.transform, false);
             var arm = CopyTree(armature, skin);
-            var map = arm.GetComponentsInChildren<Transform>(true).GroupBy(x => x.name).ToDictionary(g => g.Key, g => g.First());
+            var map = arm.GetComponentsInChildren<Transform>(true).GroupBy(x => x.name).ToDictionary(g => g.Key,
+                g => g.First());
             var bones = body.bones.Select(b => map.TryGetValue(b.name, out var c) ? c : null).ToArray();
             int missing = bones.Count(b => b == null);
             var go = new GameObject("SlipperSkin"); go.transform.SetParent(skin, false);
-            go.transform.localPosition = body.transform.localPosition; go.transform.localRotation = body.transform.localRotation; go.transform.localScale = body.transform.localScale;
+            go.transform.localPosition = body.transform.localPosition;
+            go.transform.localRotation = body.transform.localRotation;
+            go.transform.localScale = body.transform.localScale;
             var r = go.AddComponent<SkinnedMeshRenderer>();
             r.sharedMesh = mesh; r.sharedMaterials = mats; r.bones = bones; r.rootBone = map[body.rootBone.name];
             r.updateWhenOffscreen = false; r.localBounds = mesh.bounds;
@@ -397,9 +462,12 @@ namespace SteveTheTroll.EditorTools
             var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             Tag(saved);
-            Log(prefabName + ": attach_skin with armature '" + armature.name + "' (" + map.Count + " transforms, " + missing + " body bone(s) missing) + SlipperSkin with " + mats.Length + " material(s) -> " + path);
+            Log(prefabName + ": attach_skin with armature '" + armature.name + "' (" + map.Count + " transforms," +
+                " " + missing + " body bone(s) missing) + SlipperSkin with " + mats.Length + " material(s) -> " + path);
         }
 
-        static string Done(string s) { _log.AppendLine(s); var t = _log.ToString(); Debug.Log(t); try { System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath, "../Logs/slipper_build.txt"), t); } catch (System.Exception) { } return t; }
+        static string Done(string s) { _log.AppendLine(s); var t = _log.ToString(); Debug.Log(t);
+        try { System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath, "../Logs/slipper_build.txt"), t);
+        } catch (System.Exception) { } return t; }
     }
 }

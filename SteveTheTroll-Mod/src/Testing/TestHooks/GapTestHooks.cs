@@ -6,9 +6,9 @@ using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
+using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Water.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -16,13 +16,23 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
-///     D-177 (fix10 review, user: "add tests first"): hooks for the features that had no in-game test - a newly tamed troll walks to its tamer (D-043), the spawn boost
-///     cap around the bed (D-042 / D-085), half / 1.5x speed by hub distance (D-135), one troll per tree and the friend detour (D-151), the 15 m ring in water and no
-///     ship damage (D-131), the Troll Club breaking special trees (D-120). Every hook calls the mod's real code on real game objects; none decides an outcome itself.
+///     D-177 (fix10 review, user: "add tests first"): hooks for the features that had no in-game test - a newly tamed
+///     troll walks to its tamer (D-043), the spawn boost cap around the bed (D-042 / D-085), half / 1.5x speed by hub
+///     distance (D-135), one troll per tree and the friend detour (D-151), the 15 m ring in water and no ship damage
+///     (D-131), the Troll Club breaking special trees (D-120). Every hook calls the mod's real code on real game
+///     objects; none decides an outcome itself.
 /// </summary>
 internal static partial class GapTestHooks
 {
-    // ---- the player out of the trolls' way (D-178) ------------------------------------------------------------------------------------------------------
+    // ---- one troll per tree, friend detour (D-151)
+    // ------------------------------------------------------------------------------------------------------
+
+    private static int _maxOnOne = -1;
+    private static float _watchStart = -1f;
+
+    private static string _maxWhere = "";
+    // ---- the player out of the trolls' way (D-178)
+    // ------------------------------------------------------------------------------------------------------
 
     /// D-178: tamed trolls that came within 4 m of the player since stt.reset (TestProximityWatch).
     [TestHook("stt.trollContacts")]
@@ -31,8 +41,9 @@ internal static partial class GapTestHooks
         return TestProximityWatch.Contacts;
     }
 
-    /// D-178 (fix11 instruction-latency: the troll was boxed in by clutter at its start 70 m away and the latency check measured the terrain): trees, logs, bushes and rocks
-    /// (not pieces, not creatures) within `radius` m of the troll are removed. Expected outcome: how many.
+    /// D-178 (fix11 instruction-latency: the troll was boxed in by clutter at its start 70 m away and the latency check
+    /// measured the terrain): trees, logs, bushes and rocks (not pieces, not creatures) within `radius` m of the troll
+    /// are removed. Expected outcome: how many.
     [TestHook("stt.clearAroundTroll")]
     private static int ClearAroundTroll(GameObject troll, float radius)
     {
@@ -63,19 +74,23 @@ internal static partial class GapTestHooks
             n++;
         }
 
-        ModLog.Info("GapTestHooks: " + n + " tree(s) / log(s) / bush(es) / rock(s) removed within " + radius.ToString("F0") + " m of the troll");
+        ModLog.Info("GapTestHooks: " + n + " tree(s) / log(s) / bush(es) / rock(s) removed within " +
+                    radius.ToString("F0") + " m of the troll");
         return n;
     }
 
     /// A tree, log, rock or bush (natural clutter) - never a build piece or a creature.
     internal static bool IsNatural(GameObject g)
     {
-        return g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null || g.GetComponent<MineRock>() != null || g.GetComponent<MineRock5>() != null ||
-               (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null && g.GetComponent<Character>() == null);
+        return g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null ||
+               g.GetComponent<MineRock>() != null || g.GetComponent<MineRock5>() != null ||
+               (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
+                g.GetComponent<Character>() == null);
     }
 
-    /// D-178: the player steps `back` m backwards (still facing +z, the scene in view) once the test has placed everything - trolls that farm, unload or go to the bed
-    /// (which stt.reset put on the player's spot) no longer walk into the player. Call it AFTER every player-relative step. Expected outcome: the new position.
+    /// D-178: the player steps `back` m backwards (still facing +z, the scene in view) once the test has placed
+    /// everything - trolls that farm, unload or go to the bed (which stt.reset put on the player's spot) no longer walk
+    /// into the player. Call it AFTER every player-relative step. Expected outcome: the new position.
     [TestHook("stt.observe")]
     private static string Observe(float back = 15f)
     {
@@ -84,11 +99,13 @@ internal static partial class GapTestHooks
         to.y = ZoneSystem.instance.GetGroundHeight(to) + 0.2f;
         ArenaTestHooks.Place(p, to, Quaternion.identity);
 
-        ModLog.Info("GapTestHooks: the player watches from " + to.ToString("F0") + " (" + back.ToString("F0") + " m back, out of the trolls' way)");
+        ModLog.Info("GapTestHooks: the player watches from " + to.ToString("F0") + " (" + back.ToString("F0") +
+                    " m back, out of the trolls' way)");
         return to.ToString("F0");
     }
 
-    /// D-180 (instruction-latency, analysis option A: the order's latency is a STATE, not a distance): the troll's farmer is in its home mode.
+    /// D-180 (instruction-latency, analysis option A: the order's latency is a STATE, not a distance): the troll's
+    /// farmer is in its home mode.
     [TestHook("stt.goingHome")]
     private static bool GoingHome(GameObject troll)
     {
@@ -96,9 +113,11 @@ internal static partial class GapTestHooks
         return f != null && f.GoingHome;
     }
 
-    /// 2026-11-09 (analysis of instruction-latency: separate "order accepted / home mode set" from "the troll is allowed to walk"): true when the farming gate would now choose GoHome for this
-    /// troll (TrollFarmer.PeekGate, read-only). False when a fight target, a follow order or a running recovery manoeuvre comes first - the reason is logged (once per second) so a failed
-    /// test says which one it was. Expected outcome: true after a home order on a troll that is not fighting, following or recovering.
+    /// 2026-11-09 (analysis of instruction-latency: separate "order accepted / home mode set" from "the troll is
+    /// allowed to walk"): true when the farming gate would now choose GoHome for this troll (TrollFarmer.PeekGate,
+    /// read-only). False when a fight target, a follow order or a running recovery manoeuvre comes first - the reason
+    /// is logged (once per second) so a failed test says which one it was. Expected outcome: true after a home order on
+    /// a troll that is not fighting, following or recovering.
     [TestHook("stt.gateGoesHome")]
     private static bool GateGoesHome(GameObject troll)
     {
@@ -109,7 +128,7 @@ internal static partial class GapTestHooks
         }
 
         string gate = f.PeekGate();
-        bool goes = gate.StartsWith("GoHome", System.StringComparison.Ordinal);
+        bool goes = gate.StartsWith("GoHome", StringComparison.Ordinal);
         if (!goes && ModLog.IsDue("stt.gateGoesHome", 1d))
         {
             ModLog.Info("GapTestHooks: the farming gate would not walk the troll home: " + gate);
@@ -122,30 +141,35 @@ internal static partial class GapTestHooks
     [TestHook("stt.badSpots")]
     private static int BadSpots()
     {
-        return SteveTheTroll.Features.Trolls.Movement.Infrastructure.TrollPath.BadSpotCount;
+        return TrollPath.BadSpotCount;
     }
 
-    // ---- taming / arrival (D-043) ---------------------------------------------------------------------------------------------------------------------
+    // ---- taming / arrival (D-043)
+    // -----------------------------------------------------------------------------------------------------------------
 
-    /// A WILD troll `dx`,`dz` m from the player (in front), remembered as test-made so stt.clearTrolls / stt.clearTrollZdos remove it. Expected outcome: the troll.
+    /// A WILD troll `dx`,`dz` m from the player (in front), remembered as test-made so stt.clearTrolls /
+    /// stt.clearTrollZdos remove it. Expected outcome: the troll.
     [TestHook("stt.spawnWildTroll")]
     private static GameObject SpawnWildTroll(float dx, float dz)
     {
         Player p = Player.m_localPlayer;
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
         at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
-        GameObject go = Object.Instantiate(ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab), at, Quaternion.identity);
+        GameObject go = Object.Instantiate(ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab), at,
+            Quaternion.identity);
         ZNetView v = go.GetComponent<ZNetView>();
         if (v != null && v.IsValid())
         {
             TestHooks.MarkMade(v.GetZDO().m_uid);
         }
 
-        ModLog.Info("GapTestHooks: wild troll spawned at " + at.ToString("F0") + " (" + new Vector2(dx, dz).magnitude.ToString("F1") + " m from the player)");
+        ModLog.Info("GapTestHooks: wild troll spawned at " + at.ToString("F0") + " (" +
+                    new Vector2(dx, dz).magnitude.ToString("F1") + " m from the player)");
         return go;
     }
 
-    /// The game's taming countdown of a wild troll is set to its last `seconds` - the mod's own TrollTamingPatch finishes the taming (owner, name, arrival). Expected outcome: the time left.
+    /// The game's taming countdown of a wild troll is set to its last `seconds` - the mod's own TrollTamingPatch
+    /// finishes the taming (owner, name, arrival). Expected outcome: the time left.
     [TestHook("stt.tameSoon")]
     private static float TameSoon(GameObject troll, float seconds = 0.5f)
     {
@@ -162,7 +186,8 @@ internal static partial class GapTestHooks
         return c != null && c.IsTamed();
     }
 
-    /// D-043: "walking" while TrollArrival runs, "arrived" once it is gone with the troll within 6 m of the player and no follow order, else what is wrong.
+    /// D-043: "walking" while TrollArrival runs, "arrived" once it is gone with the troll within 6 m of the player and
+    /// no follow order, else what is wrong.
     [TestHook("stt.arrival")]
     private static string Arrival(GameObject troll)
     {
@@ -177,10 +202,12 @@ internal static partial class GapTestHooks
         return d <= 6f && !follows ? "arrived" : "not arrived (" + d.ToString("F1") + " m, follows " + follows + ")";
     }
 
-    // ---- spawn boost cap (D-042 / D-085) ----------------------------------------------------------------------------------------------------------------
+    // ---- spawn boost cap (D-042 / D-085)
+    // ----------------------------------------------------------------------------------------------------------------
 
-    /// Removes every troll ZDO within `radius` of the bed (custom spawn point) that is wild or test-made - loaded or not (the census counts unloaded ones too).
-    /// Tamed trolls a test did not make are kept. Expected outcome: how many were removed.
+    /// Removes every troll ZDO within `radius` of the bed (custom spawn point) that is wild or test-made - loaded or
+    /// not (the census counts unloaded ones too). Tamed trolls a test did not make are kept. Expected outcome: how many
+    /// were removed.
     [TestHook("stt.clearTrollZdos")]
     private static int ClearTrollZdos(float radius)
     {
@@ -222,7 +249,8 @@ internal static partial class GapTestHooks
             n++;
         }
 
-        ModLog.Info("GapTestHooks: " + n + " troll ZDO(s) within " + radius.ToString("F0") + " m of the bed removed, " + kept + " tamed troll(s) of the player kept");
+        ModLog.Info("GapTestHooks: " + n + " troll ZDO(s) within " + radius.ToString("F0") + " m of the bed removed, " +
+                    kept + " tamed troll(s) of the player kept");
         return n;
     }
 
@@ -233,8 +261,9 @@ internal static partial class GapTestHooks
         return TrollCensus.Count;
     }
 
-    /// Runs the mod's real spawn decision (TrollSpawnBoost.SpawnList prefix) on the nearest loaded SpawnSystem's lists, reads what it did to the game's Troll entry
-    /// and puts the entry back (the finalizer). Expected outcome: "vanilla" (no boost), "boosted max N" or "full (census N)".
+    /// Runs the mod's real spawn decision (TrollSpawnBoost.SpawnList prefix) on the nearest loaded SpawnSystem's lists,
+    /// reads what it did to the game's Troll entry and puts the entry back (the finalizer). Expected outcome: "vanilla"
+    /// (no boost), "boosted max N" or "full (census N)".
     [TestHook("stt.spawnBoostDecision")]
     private static string SpawnBoostDecision()
     {
@@ -262,7 +291,8 @@ internal static partial class GapTestHooks
             spawners.AddRange(l.m_spawners);
         }
 
-        SpawnSystem.SpawnData troll = spawners.Find(s => s != null && s.m_enabled && s.m_prefab != null && s.m_prefab.name == TrollTaming.TrollPrefab);
+        SpawnSystem.SpawnData troll = spawners.Find(s =>
+            s != null && s.m_enabled && s.m_prefab != null && s.m_prefab.name == TrollTaming.TrollPrefab);
         if (troll == null)
         {
             return "no troll entry";
@@ -274,8 +304,11 @@ internal static partial class GapTestHooks
         try
         {
             TrollSpawnBoost.SpawnList.Prefix(best, spawners, false);
-            result = troll.m_spawnChance <= 0f && chance > 0f ? "full (census " + TrollCensus.Count + ")" :
-                troll.m_maxSpawned != max || !Mathf.Approximately(troll.m_spawnChance, chance) ? "boosted max " + troll.m_maxSpawned + " (census " + TrollCensus.Count + ")" : "vanilla";
+            result = troll.m_spawnChance <= 0f && chance > 0f
+                ? "full (census " + TrollCensus.Count + ")"
+                : troll.m_maxSpawned != max || !Mathf.Approximately(troll.m_spawnChance, chance)
+                    ? "boosted max " + troll.m_maxSpawned + " (census " + TrollCensus.Count + ")"
+                    : "vanilla";
         }
         finally
         {
@@ -283,12 +316,14 @@ internal static partial class GapTestHooks
         }
 
         bool restored = Mathf.Approximately(troll.m_spawnChance, chance) && troll.m_maxSpawned == max;
-        ModLog.Info("GapTestHooks: spawn decision of the zone at " + best.transform.position.ToString("F0") + " - " + result + ", living tamed trolls " + TrollRegistry.LivingCount() +
+        ModLog.Info("GapTestHooks: spawn decision of the zone at " + best.transform.position.ToString("F0") + " - " +
+                    result + ", living tamed trolls " + TrollRegistry.LivingCount() +
                     ", game values restored " + restored);
         return restored ? result : result + " - NOT RESTORED";
     }
 
-    // ---- hub speed (D-135) ----------------------------------------------------------------------------------------------------------------------------
+    // ---- hub speed (D-135)
+    // -----------------------------------------------------------------------------------------------------------------
 
     /// The owner's set bonus (SE_STT_SteveTheTroll) is active.
     [TestHook("stt.setActive")]
@@ -298,11 +333,13 @@ internal static partial class GapTestHooks
         return CostumeItems.SetEffectHash != 0 && p.GetSEMan().HaveStatusEffect(CostumeItems.SetEffectHash);
     }
 
-    /// The speed factor HubSpeed gives this troll now, in per mille (1250 = the usual tamed x1.25). Expected outcome: 625 with no hub within 2250 m, 1500 in a hub circle.
+    /// The speed factor HubSpeed gives this troll now, in per mille (1250 = the usual tamed x1.25). Expected outcome:
+    /// 625 with no hub within 2250 m, 1500 in a hub circle.
     [TestHook("stt.hubSpeedPermille")]
     private static int HubSpeedPermille(GameObject troll)
     {
-        return Mathf.RoundToInt(HubSpeed.Factor(troll.GetComponent<Character>(), ModSettings.TamedSpeedFactor.Value) * 1000f);
+        return Mathf.RoundToInt(HubSpeed.Factor(troll.GetComponent<Character>(), ModSettings.TamedSpeedFactor.Value) *
+                                1000f);
     }
 
     /// The troll's APPLIED run speed against the prefab's, in per mille (what TamedTrollSpeed set on the instance).
@@ -312,17 +349,13 @@ internal static partial class GapTestHooks
         Character c = troll.GetComponent<Character>();
         Character prefab = ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab).GetComponent<Character>();
         int v = Mathf.RoundToInt(c.m_runSpeed / prefab.m_runSpeed * 1000f);
-        ModLog.Info("GapTestHooks: run speed " + c.m_runSpeed.ToString("F2") + " m/s (prefab " + prefab.m_runSpeed.ToString("F2") + ") = " + v + " per mille");
+        ModLog.Info("GapTestHooks: run speed " + c.m_runSpeed.ToString("F2") + " m/s (prefab " +
+                    prefab.m_runSpeed.ToString("F2") + ") = " + v + " per mille");
         return v;
     }
 
-    // ---- one troll per tree, friend detour (D-151) ------------------------------------------------------------------------------------------------------
-
-    private static int _maxOnOne = -1;
-    private static float _watchStart = -1f;
-    private static string _maxWhere = "";
-
-    /// The most own farmers working on ONE source right now (0 = none farms anything). Logs which source when 2 or more share one.
+    /// The most own farmers working on ONE source right now (0 = none farms anything). Logs which source when 2 or more
+    /// share one.
     [TestHook("stt.farmersOnOneSource")]
     private static int FarmersOnOneSource()
     {
@@ -364,7 +397,8 @@ internal static partial class GapTestHooks
         return most;
     }
 
-    /// Polls stt.farmersOnOneSource every frame of a `wait until` for `seconds` (the highest is kept for stt.farmersOnOneSourceMax), then answers true.
+    /// Polls stt.farmersOnOneSource every frame of a `wait until` for `seconds` (the highest is kept for
+    /// stt.farmersOnOneSourceMax), then answers true.
     [TestHook("stt.watchFarmers")]
     private static bool WatchFarmers(float seconds)
     {

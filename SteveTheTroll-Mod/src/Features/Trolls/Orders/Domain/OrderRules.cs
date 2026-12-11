@@ -1,4 +1,6 @@
+using System;
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Orders.Domain;
 
 /// <summary>D-170: what the attack key means (T-008d / D-065 / D-124).</summary>
@@ -17,7 +19,9 @@ internal enum OrderKind
     FarmFocus
 }
 
-/// <summary>D-170: the facts of one attack-key frame, read by TrollOrders. Readonly struct (read every frame), game-free.</summary>
+/// <summary>
+///     D-170: the facts of one attack-key frame, read by TrollOrders. Readonly struct (read every frame), game-free.
+/// </summary>
 internal struct OrderInput
 {
     internal bool KeyPressed { get; set; }
@@ -39,7 +43,11 @@ internal struct OrderInput
 
     public override string ToString()
     {
-        if (RuleLog.Due("OrderInput.ToString", 2d)) RuleLog.Every("OrderInput.ToString", 2d, $"OrderInput.ToString: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.Due("OrderInput.ToString", 2d))
+        {
+            RuleLog.Every("OrderInput.ToString", 2d, $"OrderInput.ToString: entered (tick {Environment.TickCount})");
+        }
+
         return "key " + KeyPressed + ", alive " + PlayerAlive + ", ui blocked " + UiBlocked + ", troll " + HasTroll +
                ", steer " + CanSteer + ", creature " + HasCreature + ", source " + HasSource + ", wall " + SourceIsWall;
     }
@@ -48,20 +56,49 @@ internal struct OrderInput
 /// <summary>D-170: the order a valid attack-key press gives. Game-free, unit-tested.</summary>
 internal static class OrderRules
 {
-    /// Expected outcome: Attack for a creature (it beats a source behind it), BreakWall / BreakSource for a source, else FarmFocus.
+    /// Expected outcome: Attack for a creature (it beats a source behind it), BreakWall / BreakSource for a source,
+    /// else FarmFocus.
     internal static OrderKind Decide(OrderInput i)
     {
-        if (RuleLog.Due("OrderRules.Decide", 2d)) RuleLog.Every("OrderRules.Decide", 2d, $"OrderRules.Decide(i={i})");
+        if (RuleLog.Due("OrderRules.Decide", 2d))
+        {
+            RuleLog.Every("OrderRules.Decide", 2d, $"OrderRules.Decide(i={i})");
+        }
+
         if (i.HasCreature)
         {
-            { var returnedAt57 = OrderKind.Attack; if (RuleLog.Due("OrderRules.Decide:57", 2d)) RuleLog.Every("OrderRules.Decide:57", 2d, $"OrderRules.Decide: returns {returnedAt57} (line 57)"); return returnedAt57; }
+            {
+                OrderKind decide = OrderKind.Attack;
+                if (RuleLog.Due("OrderRules.Decide:57", 2d))
+                {
+                    RuleLog.Every("OrderRules.Decide:57", 2d, $"OrderRules.Decide: returns {decide} (line 57)");
+                }
+
+                return decide;
+            }
         }
 
         if (i.HasSource)
         {
-            { var returnedAt62 = i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource; if (RuleLog.Due("OrderRules.Decide:62", 2d)) RuleLog.Every("OrderRules.Decide:62", 2d, $"OrderRules.Decide: returns {returnedAt62} (line 62)"); return returnedAt62; }
+            {
+                OrderKind decideResult = i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource;
+                if (RuleLog.Due("OrderRules.Decide:62", 2d))
+                {
+                    RuleLog.Every("OrderRules.Decide:62", 2d, $"OrderRules.Decide: returns {decideResult} (line 62)");
+                }
+
+                return decideResult;
+            }
         }
 
-        { var returnedAt65 = OrderKind.FarmFocus; if (RuleLog.Due("OrderRules.Decide:65", 2d)) RuleLog.Every("OrderRules.Decide:65", 2d, $"OrderRules.Decide: returns {returnedAt65} (line 65)"); return returnedAt65; }
+        {
+            OrderKind farmFocus = OrderKind.FarmFocus;
+            if (RuleLog.Due("OrderRules.Decide:65", 2d))
+            {
+                RuleLog.Every("OrderRules.Decide:65", 2d, $"OrderRules.Decide: returns {farmFocus} (line 65)");
+            }
+
+            return farmFocus;
+        }
     }
 }

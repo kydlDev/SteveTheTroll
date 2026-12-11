@@ -1,33 +1,30 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
 /// <summary>
 ///     T-008d step 1 (D-038 / D-044, "Go farm"): a tamed troll gathers its focus item. It looks for the nearest source
-///     within FarmRange of
-///     where it was sent (then of the owner's bed): standing trees / logs (TreeBase -> m_logPrefab -> TreeLog ->
-///     m_subLogPrefab ... drops),
-///     rocks (MineRock5 / MineRock) and other destructibles (DropOnDestroyed) whose drop tables contain the item. No focus
+///     within FarmRange of where it was sent (then of the owner's bed): standing trees / logs (TreeBase -> m_logPrefab
+///     -> TreeLog -> m_subLogPrefab ... drops), rocks (MineRock5 / MineRock) and other destructibles (DropOnDestroyed)
+///     whose drop tables contain the item. No focus
 ///     = the D-038
-///     priority (D-058: TrollFocus.DefaultOrder - Yggdrasil wood, ancient bark, iron scrap, birch, silver, copper, pine,
-///     oak, tin, wood). Steering: postfix on MonsterAI.UpdateAI (the last MoveTo of the frame
-///     wins -> since D-048 a prefix that replaces the AI step while farming); a fight (target creature) or a follow order
-///     ends / pauses farming. Drops stay on the ground until the backpack (T-008c) exists.
+///     priority (D-058: TrollFocus.DefaultOrder - Yggdrasil wood, ancient bark, iron scrap, birch, silver, copper,
+///     pine, oak, tin, wood). Steering: postfix on MonsterAI.UpdateAI (the last MoveTo of the frame wins -> since D-048
+///     a prefix that replaces the AI step while farming); a fight (target creature) or a follow order ends / pauses
+///     farming. Drops stay on the ground until the backpack (T-008c) exists.
 /// </summary>
 internal static partial class TrollFarming
 {
@@ -38,16 +35,16 @@ internal static partial class TrollFarming
 
     private static readonly Action<BaseAI, Vector3> LookAt = ValheimTrollMovement.LookAtFn;
 
-    // D-051: the search walks the game's list of loaded networked objects (ZNetScene) instead of a physics overlap: no buffer to fill up
-    // (TEST-021), any radius up to the loaded area (150 m)
+    // D-051: the search walks the game's list of loaded networked objects (ZNetScene) instead of a physics overlap: no
+    // buffer to fill up (TEST-021), any radius up to the loaded area (150 m)
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
 
     private static readonly Dictionary<int, FarmSourceCache> Known = new();
 
 
-    /// Nearest source of `item` within range of `center` the troll's weapon tier can damage. Expected outcome: the source or null.
-    /// The last search, for the in-game test World_FarmScan.
+    /// Nearest source of `item` within range of `center` the troll's weapon tier can damage. Expected outcome: the
+    /// source or null. The last search, for the in-game test World_FarmScan.
     internal static string LastScan = "";
 
     internal static bool LastScanFull;
@@ -62,7 +59,8 @@ internal static partial class TrollFarming
 
     internal static string LastFar = "";
 
-    // ZDOMan.FindObjects(sector, list, visitedSectorIndices) is private in the game: the ZDOs of ONE zone (loaded or not), whatever this session knows of it
+    // ZDOMan.FindObjects(sector, list, visitedSectorIndices) is private in the game: the ZDOs of ONE zone (loaded or
+    // not), whatever this session knows of it
     private static readonly MethodInfo FindObjectsMethod = AccessTools.Method(typeof(ZDOMan), "FindObjects");
 
     private static bool _farWarned;
@@ -72,135 +70,344 @@ internal static partial class TrollFarming
     /// In-game test Startup_TamingReflection. Expected outcome: whether both delegates were found.
     internal static bool SelfCheck()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"TrollFarming.SelfCheck: entered (tick {System.Environment.TickCount})");
-        { var returnedAt76 = MoveTo != null && LookAt != null; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.SelfCheck:76", 2d)) ModLog.Every("TrollFarming.SelfCheck:76", 2d, $"TrollFarming.SelfCheck: returns {returnedAt76} (line 76)"); return returnedAt76; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollFarming.SelfCheck: entered (tick {Environment.TickCount})");
+        }
+
+        {
+            bool selfCheck = MoveTo != null && LookAt != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.SelfCheck:76", 2d))
+            {
+                ModLog.Every("TrollFarming.SelfCheck:76", 2d,
+                    $"TrollFarming.SelfCheck: returns {selfCheck} (line 83)");
+            }
+
+            return selfCheck;
+        }
     }
 
     /// The item the troll farms now ("" = not farming).
     internal static string Farming(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Farming", 2d)) ModLog.Every("TrollFarming.Farming", 2d, $"TrollFarming.Farming(troll={troll})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Farming", 2d))
+        {
+            ModLog.Every("TrollFarming.Farming", 2d, $"TrollFarming.Farming(troll={troll})");
+        }
+
         TrollFarmer f = troll != null ? troll.GetComponent<TrollFarmer>() : null;
-        { var returnedAt84 = f != null ? f.CurrentItem : ""; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Farming:84", 2d)) ModLog.Every("TrollFarming.Farming:84", 2d, $"TrollFarming.Farming: returns {returnedAt84} (line 84)"); return returnedAt84; }
+        {
+            string farmingResult = f != null ? f.CurrentItem : "";
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Farming:84", 2d))
+            {
+                ModLog.Every("TrollFarming.Farming:103", 2d,
+                    $"TrollFarming.Farming: returns {farmingResult} (line 103)");
+            }
+
+            return farmingResult;
+        }
     }
 
-    /// The source's drop table contains `item` (through felled trees and their log pieces and what a destructible turns into, 4 levels deep).
+    /// The source's drop table contains `item` (through felled trees and their log pieces and what a destructible turns
+    /// into, 4 levels deep).
     internal static bool Yields(GameObject source, string item, int depth = 0)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields", 2d)) ModLog.Every("TrollFarming.Yields", 2d, $"TrollFarming.Yields(source={source}, item={item}, depth={depth})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields", 2d))
+        {
+            ModLog.Every("TrollFarming.Yields", 2d,
+                $"TrollFarming.Yields(source={source}, item={item}, depth={depth})");
+        }
+
         if (source == null || depth > 4)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:93", 2d)) ModLog.Every("TrollFarming.Yields:93", 2d, $"TrollFarming.Yields: returns false (line 93) - inputs (source={source}, item={item}, depth={depth})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:93", 2d))
+                {
+                    ModLog.Every("TrollFarming.Yields:93", 2d,
+                        $"TrollFarming.Yields: returns false (line 126) - inputs (source={source}, item={item}, " +
+                        $"depth={depth})");
+                }
+
+                return false;
+            }
         }
 
         TreeBase tree = source.GetComponent<TreeBase>();
         if (tree != null)
         {
-            { var returnedAt99 = Has(tree.m_dropWhenDestroyed, item) || Yields(tree.m_logPrefab, item, depth + 1); if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:99", 2d)) ModLog.Every("TrollFarming.Yields:99", 2d, $"TrollFarming.Yields: returns {returnedAt99} (line 99)"); return returnedAt99; }
+            {
+                bool has = Has(tree.m_dropWhenDestroyed, item) || Yields(tree.m_logPrefab, item, depth + 1);
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:99", 2d))
+                {
+                    ModLog.Every("TrollFarming.Yields:99", 2d,
+                        $"TrollFarming.Yields: returns {has} (line 142)");
+                }
+
+                return has;
+            }
         }
 
         TreeLog log = source.GetComponent<TreeLog>();
         if (log != null)
         {
-            { var returnedAt105 = Has(log.m_dropWhenDestroyed, item) || Yields(log.m_subLogPrefab, item, depth + 1); if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:105", 2d)) ModLog.Every("TrollFarming.Yields:105", 2d, $"TrollFarming.Yields: returns {returnedAt105} (line 105)"); return returnedAt105; }
+            {
+                bool yieldsResult = Has(log.m_dropWhenDestroyed, item) || Yields(log.m_subLogPrefab, item, depth + 1);
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:105", 2d))
+                {
+                    ModLog.Every("TrollFarming.Yields:105", 2d,
+                        $"TrollFarming.Yields: returns {yieldsResult} (line 157)");
+                }
+
+                return yieldsResult;
+            }
         }
 
         MineRock5 rock5 = source.GetComponent<MineRock5>();
         if (rock5 != null)
         {
-            { var returnedAt111 = Has(rock5.m_dropItems, item); if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:111", 2d)) ModLog.Every("TrollFarming.Yields:111", 2d, $"TrollFarming.Yields: returns {returnedAt111} (line 111)"); return returnedAt111; }
+            {
+                bool hasResult = Has(rock5.m_dropItems, item);
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:111", 2d))
+                {
+                    ModLog.Every("TrollFarming.Yields:111", 2d,
+                        $"TrollFarming.Yields: returns {hasResult} (line 172)");
+                }
+
+                return hasResult;
+            }
         }
 
         MineRock rock = source.GetComponent<MineRock>();
         if (rock != null)
         {
-            { var returnedAt117 = Has(rock.m_dropItems, item); if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:117", 2d)) ModLog.Every("TrollFarming.Yields:117", 2d, $"TrollFarming.Yields: returns {returnedAt117} (line 117)"); return returnedAt117; }
+            {
+                bool hasValue = Has(rock.m_dropItems, item);
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:117", 2d))
+                {
+                    ModLog.Every("TrollFarming.Yields:117", 2d,
+                        $"TrollFarming.Yields: returns {hasValue} (line 187)");
+                }
+
+                return hasValue;
+            }
         }
 
         DropOnDestroyed drop = source.GetComponent<DropOnDestroyed>();
         if (drop != null && Has(drop.m_dropWhenDestroyed, item))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:123", 2d)) ModLog.Every("TrollFarming.Yields:123", 2d, $"TrollFarming.Yields: returns true (line 123) - inputs (source={source}, item={item}, depth={depth})"); return true; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:123", 2d))
+                {
+                    ModLog.Every("TrollFarming.Yields:123", 2d,
+                        $"TrollFarming.Yields: returns true (line 201) - inputs (source={source}, item={item}, " +
+                        $"depth={depth})");
+                }
+
+                return true;
+            }
         }
 
         // D-126: a destructible that turns into another object (giant_skull -> giant_skull_frac -> BlackMarble)
         Destructible des = source.GetComponent<Destructible>();
-        { var returnedAt128 = des != null && des.m_spawnWhenDestroyed != null && Yields(des.m_spawnWhenDestroyed, item, depth + 1); if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:128", 2d)) ModLog.Every("TrollFarming.Yields:128", 2d, $"TrollFarming.Yields: returns {returnedAt128} (line 128)"); return returnedAt128; }
+        {
+            bool yieldsValue = des != null && des.m_spawnWhenDestroyed != null &&
+                               Yields(des.m_spawnWhenDestroyed, item, depth + 1);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:128", 2d))
+            {
+                ModLog.Every("TrollFarming.Yields:216", 2d, $"TrollFarming.Yields: returns {yieldsValue} (line 216)");
+            }
+
+            return yieldsValue;
+        }
     }
 
     private static bool Has(DropTable t, string item)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has", 2d)) ModLog.Every("TrollFarming.Has", 2d, $"TrollFarming.Has(t={t}, item={item})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has", 2d))
+        {
+            ModLog.Every("TrollFarming.Has", 2d, $"TrollFarming.Has(t={t}, item={item})");
+        }
+
         if (t == null || t.m_drops == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:136", 2d)) ModLog.Every("TrollFarming.Has:136", 2d, $"TrollFarming.Has: returns false (line 136) - inputs (t={t}, item={item})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:136", 2d))
+                {
+                    ModLog.Every("TrollFarming.Has:136", 2d,
+                        $"TrollFarming.Has: returns false (line 236) - inputs (t={t}, item={item})");
+                }
+
+                return false;
+            }
         }
 
         foreach (DropTable.DropData d in t.m_drops)
         {
             if (d.m_item != null && d.m_item.name == item)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:143", 2d)) ModLog.Every("TrollFarming.Has:143", 2d, $"TrollFarming.Has: returns true (line 143) - inputs (t={t}, item={item})"); return true; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:143", 2d))
+                    {
+                        ModLog.Every("TrollFarming.Has:143", 2d,
+                            $"TrollFarming.Has: returns true (line 251) - inputs (t={t}, item={item})");
+                    }
+
+                    return true;
+                }
             }
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:147", 2d)) ModLog.Every("TrollFarming.Has:147", 2d, $"TrollFarming.Has: returns false (line 147) - inputs (t={t}, item={item})"); return false; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:147", 2d))
+            {
+                ModLog.Every("TrollFarming.Has:147", 2d,
+                    $"TrollFarming.Has: returns false (line 263) - inputs (t={t}, item={item})");
+            }
+
+            return false;
+        }
     }
 
     internal static string KindOf(GameObject g)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf", 2d)) ModLog.Every("TrollFarming.KindOf", 2d, $"TrollFarming.KindOf(g={g})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf", 2d))
+        {
+            ModLog.Every("TrollFarming.KindOf", 2d, $"TrollFarming.KindOf(g={g})");
+        }
+
         if (g.GetComponent<TreeLog>() != null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:155", 2d)) ModLog.Every("TrollFarming.KindOf:155", 2d, $"TrollFarming.KindOf: returns \"log\" (line 155) - inputs (g={g})"); return "log"; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:155", 2d))
+                {
+                    ModLog.Every("TrollFarming.KindOf:155", 2d,
+                        $"TrollFarming.KindOf: returns \"log\" (line 283) - inputs (g={g})");
+                }
+
+                return "log";
+            }
         }
 
         if (g.GetComponent<TreeBase>() != null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:160", 2d)) ModLog.Every("TrollFarming.KindOf:160", 2d, $"TrollFarming.KindOf: returns \"tree\" (line 160) - inputs (g={g})"); return "tree"; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:160", 2d))
+                {
+                    ModLog.Every("TrollFarming.KindOf:160", 2d,
+                        $"TrollFarming.KindOf: returns \"tree\" (line 296) - inputs (g={g})");
+                }
+
+                return "tree";
+            }
         }
 
         if (g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:165", 2d)) ModLog.Every("TrollFarming.KindOf:165", 2d, $"TrollFarming.KindOf: returns \"rock\" (line 165) - inputs (g={g})"); return "rock"; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:165", 2d))
+                {
+                    ModLog.Every("TrollFarming.KindOf:165", 2d,
+                        $"TrollFarming.KindOf: returns \"rock\" (line 309) - inputs (g={g})");
+                }
+
+                return "rock";
+            }
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:168", 2d)) ModLog.Every("TrollFarming.KindOf:168", 2d, $"TrollFarming.KindOf: returns \"other\" (line 168) - inputs (g={g})"); return "other"; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:168", 2d))
+            {
+                ModLog.Every("TrollFarming.KindOf:168", 2d,
+                    $"TrollFarming.KindOf: returns \"other\" (line 320) - inputs (g={g})");
+            }
+
+            return "other";
+        }
     }
 
     private static int MinTier(GameObject g)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier", 2d)) ModLog.Every("TrollFarming.MinTier", 2d, $"TrollFarming.MinTier(g={g})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier", 2d))
+        {
+            ModLog.Every("TrollFarming.MinTier", 2d, $"TrollFarming.MinTier(g={g})");
+        }
+
         TreeBase tree = g.GetComponent<TreeBase>();
         if (tree != null)
         {
-            { var returnedAt177 = tree.m_minToolTier; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:177", 2d)) ModLog.Every("TrollFarming.MinTier:177", 2d, $"TrollFarming.MinTier: returns {returnedAt177} (line 177)"); return returnedAt177; }
+            {
+                int minTier = tree.m_minToolTier;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:177", 2d))
+                {
+                    ModLog.Every("TrollFarming.MinTier:177", 2d,
+                        $"TrollFarming.MinTier: returns {minTier} (line 342)");
+                }
+
+                return minTier;
+            }
         }
 
         TreeLog log = g.GetComponent<TreeLog>();
         if (log != null)
         {
-            { var returnedAt183 = log.m_minToolTier; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:183", 2d)) ModLog.Every("TrollFarming.MinTier:183", 2d, $"TrollFarming.MinTier: returns {returnedAt183} (line 183)"); return returnedAt183; }
+            {
+                int minTierResult = log.m_minToolTier;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:183", 2d))
+                {
+                    ModLog.Every("TrollFarming.MinTier:183", 2d,
+                        $"TrollFarming.MinTier: returns {minTierResult} (line 357)");
+                }
+
+                return minTierResult;
+            }
         }
 
         MineRock5 r5 = g.GetComponent<MineRock5>();
         if (r5 != null)
         {
-            { var returnedAt189 = r5.m_minToolTier; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:189", 2d)) ModLog.Every("TrollFarming.MinTier:189", 2d, $"TrollFarming.MinTier: returns {returnedAt189} (line 189)"); return returnedAt189; }
+            {
+                int m_minToolTierResult = r5.m_minToolTier;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:189", 2d))
+                {
+                    ModLog.Every("TrollFarming.MinTier:189", 2d,
+                        $"TrollFarming.MinTier: returns {m_minToolTierResult} (line 372)");
+                }
+
+                return m_minToolTierResult;
+            }
         }
 
         MineRock r = g.GetComponent<MineRock>();
         if (r != null)
         {
-            { var returnedAt195 = r.m_minToolTier; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:195", 2d)) ModLog.Every("TrollFarming.MinTier:195", 2d, $"TrollFarming.MinTier: returns {returnedAt195} (line 195)"); return returnedAt195; }
+            {
+                int m_minToolTierValue = r.m_minToolTier;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:195", 2d))
+                {
+                    ModLog.Every("TrollFarming.MinTier:195", 2d,
+                        $"TrollFarming.MinTier: returns {m_minToolTierValue} (line 387)");
+                }
+
+                return m_minToolTierValue;
+            }
         }
 
         Destructible d = g.GetComponent<Destructible>();
-        { var returnedAt199 = d != null ? d.m_minToolTier : 0; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:199", 2d)) ModLog.Every("TrollFarming.MinTier:199", 2d, $"TrollFarming.MinTier: returns {returnedAt199} (line 199)"); return returnedAt199; }
+        {
+            int minTierValue = d != null ? d.m_minToolTier : 0;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:199", 2d))
+            {
+                ModLog.Every("TrollFarming.MinTier:199", 2d,
+                    $"TrollFarming.MinTier: returns {minTierValue} (line 400)");
+            }
+
+            return minTierValue;
+        }
     }
 
-    /// D-084 performance: every farm source within range of center in ONE pass over the scene (a search used to walk all networked
-    /// objects once per goal and range - up to 30 passes over ~5000 objects). Expected outcome: the list filled (cleared first).
+    /// D-084 performance: every farm source within range of center in ONE pass over the scene (a search used to walk
+    /// all networked objects once per goal and range - up to 30 passes over ~5000 objects). Expected outcome: the list
+    /// filled (cleared first).
     internal static List<Candidate> Gather(Vector3 center, float range, List<Candidate> into)
     {
         const float GatherSlackMetres = 4f;
@@ -209,16 +416,26 @@ internal static partial class TrollFarming
         Dictionary<ZDO, ZNetView> all = scene != null ? Instances(scene) : null;
         if (all == null)
         {
-            { var returnedAt212 = into; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:212", 2d)) ModLog.Every("TrollFarming.Gather:212", 2d, $"TrollFarming.Gather: returns {returnedAt212} (line 212)"); return returnedAt212; }
+            {
+                List<Candidate> gather = into;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:212", 2d))
+                {
+                    ModLog.Every("TrollFarming.Gather:212", 2d,
+                        $"TrollFarming.Gather: returns {gather} (line 423)");
+                }
+
+                return gather;
+            }
         }
 
         long t0 = Stopwatch.GetTimestamp();
         float r2 = range * range;
         List<NoHitCircle> noHitCircles = TrollNoHit.Circles(); // D-214: the bed's circle and every Troll Hub's
         bool noHit = noHitCircles.Count > 0;
-        // T-217 O5 (manual test 20261110: 13 .. 25 ms per call with 24,000 .. 29,000 scene objects): the far objects are thrown out by their ZDO position - a plain field,
-        // no call into the engine - before the object itself is touched; only what lies within the range (plus GatherSlackMetres for an object that moved since its
-        // last sync, e.g. a rolling log) pays for the Unity null check and transform.position
+        // T-217 O5 (manual test 20261110: 13 .. 25 ms per call with 24,000 .. 29,000 scene objects): the far objects
+        // are thrown out by their ZDO position - a plain field, no call into the engine - before the object itself is
+        // touched; only what lies within the range (plus GatherSlackMetres for an object that moved since its last
+        // sync, e.g. a rolling log) pays for the Unity null check and transform.position
         float coarse2 = (range + GatherSlackMetres) * (range + GatherSlackMetres);
         int near = 0;
         foreach (KeyValuePair<ZDO, ZNetView> kv in all)
@@ -255,7 +472,8 @@ internal static partial class TrollFarming
             into.Add(new Candidate { G = v.gameObject, Src = src, Pos = pos });
         }
 
-        // D-141 (review: Gather was never timed): every 5 s, how often it ran, how long it took and how big the scene dictionary was
+        // D-141 (review: Gather was never timed): every 5 s, how often it ran, how long it took and how big the scene
+        // dictionary was
         long took = Stopwatch.GetTimestamp() - t0;
         _gatherTicks += took;
         _gatherCalls++;
@@ -275,36 +493,29 @@ internal static partial class TrollFarming
                            (_gatherTicks * perMs).ToString("F2") + " ms, avg " +
                            (_gatherTicks * perMs / _gatherCalls).ToString("F3") + " ms, worst " +
                            (_gatherWorst * perMs).ToString("F2")
-                           + " ms; scene " + _gatherScene / _gatherCalls + " object(s), " + _gatherNear / _gatherCalls + " within range by their ZDO position, " +
+                           + " ms; scene " + _gatherScene / _gatherCalls + " object(s), " + _gatherNear / _gatherCalls +
+                           " within range by their ZDO position, " +
                            _gatherCands / _gatherCalls + " candidate(s) per call");
             _gatherTicks = _gatherWorst = 0;
             _gatherCalls = _gatherScene = _gatherCands = _gatherNear = 0;
         }
 
-        { var returnedAt284 = into; if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:284", 2d)) ModLog.Every("TrollFarming.Gather:284", 2d, $"TrollFarming.Gather: returns {returnedAt284} (line 284)"); return returnedAt284; }
+        {
+            List<Candidate> gatherResult = into;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:284", 2d))
+            {
+                ModLog.Every("TrollFarming.Gather:506", 2d, $"TrollFarming.Gather: returns {gatherResult} (line 506)");
+            }
+
+            return gatherResult;
+        }
     }
 
     internal static GameObject Find(Vector3 center, Vector3 from, TrollFocus.Goal goal, int tier, float range,
         out Collider hit, Func<GameObject, bool> skip = null)
     {
-        return FindIn(Gather(center, range, new List<Candidate>()), new SearchSphere(center, range), from, goal, tier, out hit, skip);
-    }
-
-    /// The best source of the goal among gathered candidates within range of center (see Find). Expected outcome: the source or null.
-    /// <summary>The ball a search looks in: its centre and radius in metres.</summary>
-    internal readonly struct SearchSphere
-    {
-        internal SearchSphere(Vector3 center, float range) { Center = center; Range = range; }
-        internal Vector3 Center { get; }
-        internal float Range { get; }
-    }
-
-    /// <summary>The long-range search band: sources up to Range metres from the troll, but beyond NearRange (the near search covers that).</summary>
-    internal readonly struct SearchRange
-    {
-        internal SearchRange(float range, float nearRange) { Range = range; NearRange = nearRange; }
-        internal float Range { get; }
-        internal float NearRange { get; }
+        return FindIn(Gather(center, range, new List<Candidate>()), new SearchSphere(center, range), from, goal, tier,
+            out hit, skip);
     }
 
     internal static GameObject FindIn(List<Candidate> cands, SearchSphere area, Vector3 from, TrollFocus.Goal goal,
@@ -375,11 +586,23 @@ internal static partial class TrollFarming
 
     private static FarInfo FarOf(int hash)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf", 2d)) ModLog.Every("SearchRange.FarOf", 2d, $"SearchRange.FarOf(hash={hash})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf", 2d))
+        {
+            ModLog.Every("SearchRange.FarOf", 2d, $"SearchRange.FarOf(hash={hash})");
+        }
+
         FarInfo fi;
         if (FarKnown.TryGetValue(hash, out fi))
         {
-            { var returnedAt382 = fi; if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:382", 2d)) ModLog.Every("SearchRange.FarOf:382", 2d, $"SearchRange.FarOf: returns {returnedAt382} (line 382)"); return returnedAt382; }
+            {
+                FarInfo farOf = fi;
+                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:382", 2d))
+                {
+                    ModLog.Every("SearchRange.FarOf:600", 2d, $"SearchRange.FarOf: returns {farOf} (line 600)");
+                }
+
+                return farOf;
+            }
         }
 
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
@@ -397,11 +620,61 @@ internal static partial class TrollFarming
         }
 
         FarKnown[hash] = fi;
-        { var returnedAt400 = fi; if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:400", 2d)) ModLog.Every("SearchRange.FarOf:400", 2d, $"SearchRange.FarOf: returns {returnedAt400} (line 400)"); return returnedAt400; }
+        {
+            FarInfo farOfResult = fi;
+            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:400", 2d))
+            {
+                ModLog.Every("SearchRange.FarOf:626", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 626)");
+            }
+
+            return farOfResult;
+        }
+    }
+
+    /// The best source of the goal among gathered candidates within range of center (see Find). Expected outcome: the
+    /// source or null.
+    /// <summary>The ball a search looks in: its centre and radius in metres.</summary>
+    internal readonly struct SearchSphere
+    {
+        internal SearchSphere(Vector3 center, float range)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"SearchSphere.SearchSphere(center={center}, range={range})");
+            }
+
+            Center = center;
+            Range = range;
+        }
+
+        internal Vector3 Center { get; }
+        internal float Range { get; }
+    }
+
+    /// <summary>
+    ///     The long-range search band: sources up to Range metres from the troll, but beyond NearRange (the near search
+    ///     covers that).
+    /// </summary>
+    internal readonly struct SearchRange
+    {
+        internal SearchRange(float range, float nearRange)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"SearchRange.SearchRange(range={range}, nearRange={nearRange})");
+            }
+
+            Range = range;
+            NearRange = nearRange;
+        }
+
+        internal float Range { get; }
+        internal float NearRange { get; }
     }
 }
 
-/// Remembers per source object which items it yields (drop tables never change at runtime), its biggest collider and its tier.
+/// Remembers per source object which items it yields (drop tables never change at runtime), its biggest collider and
+/// its tier.
 internal sealed class FarmSourceCache : MonoBehaviour
 {
     private readonly Dictionary<string, bool> _yields = new();
@@ -413,7 +686,11 @@ internal sealed class FarmSourceCache : MonoBehaviour
 
     internal bool Yields(string item)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields", 2d)) ModLog.Every("FarmSourceCache.Yields", 2d, $"FarmSourceCache.Yields(item={item})");
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields", 2d))
+        {
+            ModLog.Every("FarmSourceCache.Yields", 2d, $"FarmSourceCache.Yields(item={item})");
+        }
+
         bool y;
         if (!_yields.TryGetValue(item, out y))
         {
@@ -421,6 +698,15 @@ internal sealed class FarmSourceCache : MonoBehaviour
             _yields[item] = y;
         }
 
-        { var returnedAt424 = y; if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:424", 2d)) ModLog.Every("FarmSourceCache.Yields:424", 2d, $"FarmSourceCache.Yields: returns {returnedAt424} (line 424)"); return returnedAt424; }
+        {
+            bool yieldsResult = y;
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:424", 2d))
+            {
+                ModLog.Every("FarmSourceCache.Yields:424", 2d,
+                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 697)");
+            }
+
+            return yieldsResult;
+        }
     }
 }

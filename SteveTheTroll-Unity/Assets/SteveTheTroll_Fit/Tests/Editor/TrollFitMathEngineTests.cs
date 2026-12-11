@@ -4,15 +4,17 @@ using UnityEngine;
 namespace SteveTheTroll.Fit.Tests
 {
     /// <summary>
-    /// TrollFitMath with the real engine: foot direction from bones (D-016 / D-029), placement and its rotation, pose, BakeMesh measuring
-    /// (the world-size trap in MISTAKES), log placement next to the hand (D-018 / D-019), log turn order, bone search. Also checks that
-    /// FitGeometry's managed formulas give the engine's answers (they replaced Quaternion calls so the .NET tests + Stryker can run them).
+    /// TrollFitMath with the real engine: foot direction from bones (D-016 / D-029), placement and its rotation, pose,
+    /// BakeMesh measuring (the world-size trap in MISTAKES), log placement next to the hand (D-018 / D-019), log turn
+    /// order, bone search. Also checks that FitGeometry's managed formulas give the engine's answers (they replaced
+    /// Quaternion calls so the .NET tests + Stryker can run them).
     /// </summary>
     public class TrollFitMathEngineTests : EngineTestBase
     {
         static readonly Vector3[] Dirs =
         {
-            new Vector3(0f, 0f, 1f), new Vector3(1f, 0f, 0f), new Vector3(-0.3f, 0.8f, 0.5f), new Vector3(0.7f, -2f, -0.4f), new Vector3(-1f, 0f, -1f),
+            new Vector3(0f, 0f, 1f), new Vector3(1f, 0f, 0f), new Vector3(-0.3f, 0.8f, 0.5f), new Vector3(0.7f, -2f,
+                -0.4f), new Vector3(-1f, 0f, -1f),
         };
 
         // ---------------- FitGeometry == engine ----------------
@@ -31,8 +33,10 @@ namespace SteveTheTroll.Fit.Tests
             foreach (var v in Dirs)
                 for (float yaw = -170f; yaw <= 170f; yaw += 34f)
                 {
-                    var old = Quaternion.LookRotation(Vector3.ProjectOnPlane(v, Vector3.up).normalized, Vector3.up) * Quaternion.Euler(0f, yaw, 0f);
-                    Near(old, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(v, yaw), 0f), 0.01f, "dir " + v + " yaw " + yaw);
+                    var old = Quaternion.LookRotation(Vector3.ProjectOnPlane(v, Vector3.up).normalized,
+                        Vector3.up) * Quaternion.Euler(0f, yaw, 0f);
+                    Near(old, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(v, yaw), 0f), 0.01f, "dir " + v + " yaw" +
+                        " " + yaw);
                 }
         }
 
@@ -68,16 +72,19 @@ namespace SteveTheTroll.Fit.Tests
             Leg(new Vector3(1f, 0.5f, 2f));
             Near(Vector3.forward, TrollFitMath.FootForward(_foot, _toe, Vector3.forward));
             _knee.rotation = Quaternion.Euler(0f, 30f, 0f);
-            Near(Quaternion.Euler(0f, 30f, 0f) * Vector3.forward, TrollFitMath.FootForward(_foot, _toe, Vector3.forward), 1e-3f);
+            Near(Quaternion.Euler(0f, 30f, 0f) * Vector3.forward, TrollFitMath.FootForward(_foot, _toe,
+                Vector3.forward), 1e-3f);
         }
 
-        /// TEST-005 regression with real bones: the foot pitched 100 deg (running) - the toe points down and back, the troll must not turn round.
+        /// TEST-005 regression with real bones: the foot pitched 100 deg (running) - the toe points down and back, the
+        /// troll must not turn round.
         [Test]
         public void FootForward_FootPitched100_StillForward()
         {
             Leg(Vector3.up);
             _foot.localRotation = Quaternion.Euler(100f, 0f, 0f);
-            Assert.That(Vector3.Dot(_toe.position - _foot.position, Vector3.forward), Is.LessThan(0f), "precondition: toe behind the foot");
+            Assert.That(Vector3.Dot(_toe.position - _foot.position, Vector3.forward), Is.LessThan(0f), "precondition:" +
+                " toe behind the foot");
             Near(Vector3.forward, TrollFitMath.FootForward(_foot, _toe, Vector3.forward), 1e-3f);
         }
 
@@ -116,7 +123,8 @@ namespace SteveTheTroll.Fit.Tests
             Near(FitGeometry.FootFramePosition(new Vector3(1f, 0.2f, 3f), fwd, true, 0.1f, 0.05f, 0.02f, 0.04f), pos);
             Assert.That(pos.y, Is.EqualTo(0.26f).Within(1e-5f));
             Near(Vector3.up, rot * Vector3.up);
-            Near(Quaternion.LookRotation(Vector3.ProjectOnPlane(fwd, Vector3.up), Vector3.up) * Quaternion.Euler(0f, 15f, 0f), rot);
+            Near(Quaternion.LookRotation(Vector3.ProjectOnPlane(fwd, Vector3.up), Vector3.up) * Quaternion.Euler(0f,
+                15f, 0f), rot);
         }
 
         // ---------------- ApplyPose ----------------
@@ -126,7 +134,8 @@ namespace SteveTheTroll.Fit.Tests
         {
             var a = Go("A").transform;
             var c = Go("C").transform;
-            var rest = new[] { Quaternion.Euler(10f, 0f, 0f), Quaternion.Euler(0f, 20f, 0f), Quaternion.Euler(0f, 0f, 30f) };
+            var rest = new[] {
+                Quaternion.Euler(10f, 0f, 0f), Quaternion.Euler(0f, 20f, 0f), Quaternion.Euler(0f, 0f, 30f) };
             var delta = new[] { Quaternion.Euler(0f, 5f, 0f), Quaternion.identity, Quaternion.Euler(40f, 0f, 0f) };
             var extra = new[] { Quaternion.Euler(0f, 0f, 7f) };
             int posed = TrollFitMath.ApplyPose(new[] { a, null, c }, rest, delta, extra);
@@ -157,7 +166,8 @@ namespace SteveTheTroll.Fit.Tests
             return smr;
         }
 
-        /// MISTAKES "BakeMesh space": a renderer scaled x130 (the troll Body) must measure its WORLD height, not 130 x that or 1 / 130.
+        /// MISTAKES "BakeMesh space": a renderer scaled x130 (the troll Body) must measure its WORLD height, not 130 x
+        /// that or 1 / 130.
         [TestCase(130f, 1f, 130f)]
         [TestCase(1f, 0.01f, 0.01f)]
         [TestCase(0.5f, 2f, 1f)]
@@ -169,7 +179,8 @@ namespace SteveTheTroll.Fit.Tests
             float minY, maxY;
             Assert.That(TrollFitMath.MeasureY(smr, Track(new Mesh()), out minY, out maxY), Is.True);
             Assert.That(maxY - minY, Is.EqualTo(worldHeight).Within(worldHeight * 1e-3f), "height");
-            Assert.That((minY + maxY) * 0.5f, Is.EqualTo(2f).Within(worldHeight * 1e-3f + 1e-4f), "middle at the root height");
+            Assert.That((minY + maxY) * 0.5f, Is.EqualTo(2f).Within(worldHeight * 1e-3f + 1e-4f), "middle at the " +
+                "root height");
         }
 
         [Test]
@@ -191,14 +202,16 @@ namespace SteveTheTroll.Fit.Tests
             _figure = Go("Figure").transform;
             _figure.SetPositionAndRotation(new Vector3(2f, 0f, 1f), Quaternion.Euler(0f, 40f, 0f));
             var arm = Go("RightForeArm", _figure).transform;
-            arm.localScale = Vector3.one * 130f;                    // troll bones carry ~x130 scales; the log must not inherit them
+            // troll bones carry ~x130 scales; the log must not inherit them
+            arm.localScale = Vector3.one * 130f;
             _hand = Go("RightHand", arm).transform;
             _hand.localPosition = new Vector3(0.001f, 0.002f, 0.0005f);
             _logRoot = Go("attach", _figure).transform;
             var log = Go("log", _logRoot);
             log.transform.localScale = Vector3.one * 2f;
             _logMesh = log.AddComponent<MeshFilter>();
-            _logMesh.sharedMesh = BoxMesh(new Vector3(-0.05f, -0.4f, -0.05f), new Vector3(0.05f, 0.6f, 0.05f));    // 1 long, centre off the pivot
+            // 1 long, centre off the pivot
+            _logMesh.sharedMesh = BoxMesh(new Vector3(-0.05f, -0.4f, -0.05f), new Vector3(0.05f, 0.6f, 0.05f));
         }
 
         Vector3 LogCentre() { return _logMesh.transform.TransformPoint(_logMesh.sharedMesh.bounds.center); }
@@ -232,9 +245,11 @@ namespace SteveTheTroll.Fit.Tests
         public void PlaceLog_AgainDoesNotDrift()
         {
             Figure();
-            TrollFitMath.PlaceLog(_logRoot, _logMesh, _figure, _hand, 0.3f, 0.5f, new Vector3(0.1f, 0f, 0.1f), new Vector3(0f, 0f, 80f));
+            TrollFitMath.PlaceLog(_logRoot, _logMesh, _figure, _hand, 0.3f, 0.5f, new Vector3(0.1f, 0f, 0.1f),
+                new Vector3(0f, 0f, 80f));
             var pos = _logRoot.position; var scale = _logRoot.localScale;
-            float length = TrollFitMath.PlaceLog(_logRoot, _logMesh, _figure, _hand, 0.3f, 0.5f, new Vector3(0.1f, 0f, 0.1f), new Vector3(0f, 0f, 80f));
+            float length = TrollFitMath.PlaceLog(_logRoot, _logMesh, _figure, _hand, 0.3f, 0.5f, new Vector3(0.1f, 0f,
+                0.1f), new Vector3(0f, 0f, 80f));
             Assert.That(length, Is.EqualTo(0.15f).Within(1e-4f));
             Near(pos, _logRoot.position, 1e-5f, "position");
             Near(scale, _logRoot.localScale, 1e-5f, "scale");
@@ -244,8 +259,10 @@ namespace SteveTheTroll.Fit.Tests
         public void PlaceLog_MissingPart_ReturnsZero()
         {
             Figure();
-            Assert.That(TrollFitMath.PlaceLog(_logRoot, _logMesh, _figure, null, 0.3f, 0.5f, Vector3.zero, Vector3.zero), Is.EqualTo(0f));
-            Assert.That(TrollFitMath.PlaceLog(null, _logMesh, _figure, _hand, 0.3f, 0.5f, Vector3.zero, Vector3.zero), Is.EqualTo(0f));
+            Assert.That(TrollFitMath.PlaceLog(_logRoot, _logMesh, _figure, null, 0.3f, 0.5f, Vector3.zero,
+                Vector3.zero), Is.EqualTo(0f));
+            Assert.That(TrollFitMath.PlaceLog(null, _logMesh, _figure, _hand, 0.3f, 0.5f, Vector3.zero, Vector3.zero),
+                Is.EqualTo(0f));
         }
 
         // ---------------- LogTurn / bones ----------------

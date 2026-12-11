@@ -2,19 +2,19 @@ using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Integrations.Harmony;
-// MIGRATION_DECISIONS A5: Harmony patches live in Integrations/Harmony (moved here from Features/Costume/Infrastructure/CostumeItems.cs).
+// MIGRATION_DECISIONS A5: Harmony patches live in Integrations/Harmony (moved here from
+// Features/Costume/Infrastructure/CostumeItems.cs).
 
 /// <summary>
 ///     D-077 (TEST-032: the player's body showed through the suit - calves, ribs): while a character wears ALL three
-///     costume pieces
-///     (head, suit, trousers) its own body mesh is hidden - the suit, mitts and plush feet / slippers cover everything.
-///     Any piece off -> shown.
-///     Works for every character with the mod (VisEquipment's current item hashes are synced by the game).
+///     costume pieces (head, suit, trousers) its own body mesh is hidden - the suit, mitts and plush feet / slippers
+///     cover everything. Any piece off -> shown. Works for every character with the mod (VisEquipment's current item
+///     hashes are synced by the game).
 /// </summary>
 [HarmonyPatch(typeof(VisEquipment), "UpdateEquipmentVisuals")]
 internal static class CostumeBodyPatch
@@ -39,15 +39,23 @@ internal static class CostumeBodyPatch
         SkinnedMeshRenderer body = __instance.m_bodyModel;
         if (body == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:42", 2d)) ModLog.Every("CostumeBodyPatch.Postfix:42", 2d, $"CostumeBodyPatch.Postfix: returns (line 42) - inputs (__instance={__instance})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:42", 2d))
+                {
+                    ModLog.Every("CostumeBodyPatch.Postfix:42", 2d,
+                        $"CostumeBodyPatch.Postfix: returns (line 42) - inputs (__instance={__instance})");
+                }
+
+                return;
+            }
         }
 
         bool full = ModSettings.On && Helmet(__instance) == H && Chest(__instance) == C && Legs(__instance) == L;
         object o;
         bool was = Hidden.TryGetValue(__instance, out o);
-        // D-079 (TEST-033: the player froze in place with the suit on): a disabled body renderer let the Animator cull itself (no root
-        // motion = no walking). The body stays enabled and only stops drawing (forceRenderingOff), and the Animator always animates
-        // while the costume is on (its culling mode is put back after).
+        // D-079 (TEST-033: the player froze in place with the suit on): a disabled body renderer let the Animator cull
+        // itself (no root motion = no walking). The body stays enabled and only stops drawing (forceRenderingOff), and
+        // the Animator always animates while the costume is on (its culling mode is put back after).
         Animator anim = __instance.GetComponentInChildren<Animator>();
         if (full)
         {

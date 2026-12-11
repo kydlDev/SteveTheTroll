@@ -6,22 +6,25 @@ using System.Text.RegularExpressions;
 namespace SteveTheTroll.Tests.Integration;
 
 /// <summary>
-/// User rule (2026-11-07, PROJECT_RULES 8): a catch block is never empty and never silent. It writes one ModLog line with the exception type, its message and
-/// what the code does instead, so the next log shows exactly which exception type to give its own catch.
-/// A catch block counts as logging when its body calls ModLog, hands the exception to the module's Break, or rethrows.
+///     User rule (2026-11-07, PROJECT_RULES 8): a catch block is never empty and never silent. It writes one ModLog
+///     line with the exception type, its message and what the code does instead, so the next log shows exactly which
+///     exception type to give its own catch. A catch block counts as logging when its body calls ModLog, hands the
+///     exception to the module's Break, or rethrows.
 /// </summary>
 [TestFixture]
 public class CatchLoggingRuleTests
 {
-    static readonly Regex CatchStart = new Regex(@"\bcatch\b\s*(\([^)]*\))?\s*(when\s*\([^)]*\)\s*)?\{", RegexOptions.Compiled);
+    private static readonly Regex CatchStart = new(@"\bcatch\b\s*(\([^)]*\))?\s*(when\s*\([^)]*\)\s*)?\{",
+        RegexOptions.Compiled);
 
-    static IEnumerable<string> SourceFiles()
+    private static IEnumerable<string> SourceFiles()
     {
         return Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories);
     }
 
-    /// The body of the block whose opening brace is at <paramref name="open"/> (nested braces counted; braces in strings and comments are rare in catch bodies).
-    static string BlockBody(string text, int open)
+    /// The body of the block whose opening brace is at open (nested braces counted; braces in strings and comments are
+    /// rare in catch bodies).
+    private static string BlockBody(string text, int open)
     {
         int depth = 0;
         for (int i = open; i < text.Length; i++)
@@ -43,7 +46,7 @@ public class CatchLoggingRuleTests
         return text.Substring(open + 1);
     }
 
-    static bool Logs(string body)
+    private static bool Logs(string body)
     {
         return body.Contains("ModLog.") || body.Contains("Break(") || Regex.IsMatch(body, @"\bthrow\b");
     }
@@ -65,7 +68,10 @@ public class CatchLoggingRuleTests
             }
         }
 
-        Assert.That(silent, Is.Empty, "PROJECT_RULES 8: every catch writes a ModLog line with the exception type, message and what the code does instead. Silent catch blocks: " + string.Join(", ", silent));
+        Assert.That(silent, Is.Empty,
+            "PROJECT_RULES 8: every catch writes a ModLog line with the exception type, message and what the code " +
+            "does instead. Silent catch blocks: " +
+            string.Join(", ", silent));
     }
 
     [Test]
@@ -87,6 +93,9 @@ public class CatchLoggingRuleTests
             }
         }
 
-        Assert.That(unnamed, Is.Empty, "PROJECT_RULES 8: the log line of a catch names the exception type (e.GetType().FullName). Catch blocks without it: " + string.Join(", ", unnamed));
+        Assert.That(unnamed, Is.Empty,
+            "PROJECT_RULES 8: the log line of a catch names the exception type (e.GetType().FullName). Catch blocks " +
+            "without it: " +
+            string.Join(", ", unnamed));
     }
 }

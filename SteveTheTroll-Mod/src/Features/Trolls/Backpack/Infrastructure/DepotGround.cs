@@ -3,34 +3,31 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
 /// <summary>
 ///     D-095 / D-103 / D-105 (user: "flatten the ground a bit where the structure is to go"): levels the ground under a
-///     new depot stack.
-///     1.0.21 has no level-ground terrain op (the hoe's mud_road_v2 only smooths / paints), so the mod brings its own
-///     copies of mud_road_v2
+///     new depot stack. 1.0.21 has no level-ground terrain op (the hoe's mud_road_v2 only smooths / paints), so the mod
+///     brings its own copies of mud_road_v2
 ///     with level on, registered in ObjectDB's terrain op list on every ObjectDB load (all players have the mod;
-///     TerrainComp's RPC finds an op's
-///     settings by its name).
-///     TEST-044 (user: "it leveled at same time very high and very low"): 24 small ops placed in one frame overlapped; the
-///     game levels each
-///     vertex by "target - height" where height is the heightmap NOT yet rebuilt in that frame, so a vertex under 4 ops
-///     got the change 4 times
-///     (clamped at +-8 m) - spikes and pits. Now ONE square op per depot covers the whole footprint: no vertex is levelled
+///     TerrainComp's RPC finds an op's settings by its name). TEST-044 (user: "it leveled at same time very high and
+///     very low"): 24 small ops placed in one frame overlapped; the game levels each vertex by "target - height" where
+///     height is the heightmap NOT yet rebuilt in that frame, so a vertex under 4 ops got the change 4 times (clamped
+///     at +-8 m) - spikes and pits. Now ONE square op per depot covers the whole footprint: no vertex is levelled
 ///     twice.
 /// </summary>
 internal static class DepotGround
 {
     internal const float Margin = 0.8f;
 
-    /// One depot: a square op (axis-aligned in the world) whose half side covers the turned footprint + Margin (LevelRadius()).
+    /// One depot: a square op (axis-aligned in the world) whose half side covers the turned footprint + Margin
+    /// (LevelRadius()).
     internal const string DepotOp = "STT_DepotLevel";
 
     /// Repair: a wider square (stt_levelground).
@@ -44,9 +41,11 @@ internal static class DepotGround
 
     private static GameObject _depot, _repair, _hub;
 
-    // User 2026-10-31 (SmarterHoe, idea only): a terrain op that reaches over several terrain tiles (a TerrainComp each, 64 m zones) can only change the tiles this client has
-    // initialised, loaded and owns (the likely reason a wide op levels only part of the ground - not proven in game for the depot). SmarterHoe therefore (1) initialises + loads + claims every
-    // tile under the op's radius before it, and (2) force-sends the tiles' ZDOs right after. The same two steps wrap every op of this class.
+    // User 2026-10-31 (SmarterHoe, idea only): a terrain op that reaches over several terrain tiles (a TerrainComp
+    // each, 64 m zones) can only change the tiles this client has initialised, loaded and owns (the likely reason a
+    // wide op levels only part of the ground - not proven in game for the depot). SmarterHoe therefore (1) initialises
+    // + loads + claims every tile under the op's radius before it, and (2) force-sends the tiles' ZDOs right after. The
+    // same two steps wrap every op of this class.
     private static readonly MethodInfo CompInit = AccessTools.Method(typeof(TerrainComp), "Initialize");
     private static readonly MethodInfo CompCheckLoad = AccessTools.Method(typeof(TerrainComp), "CheckLoad");
     private static readonly FieldInfo CompInitialized = AccessTools.Field(typeof(TerrainComp), "m_initialized");
@@ -56,22 +55,45 @@ internal static class DepotGround
     /// Whether depots may stand on uneven ground (our depot op is made and registered).
     internal static bool CanLevel => Registered(_depot);
 
-    /// Pure: half side of an axis-aligned square that holds a rectangle of half sizes halfX / halfZ turned any way (= its half diagonal).
+    /// Pure: half side of an axis-aligned square that holds a rectangle of half sizes halfX / halfZ turned any way (=
+    /// its half diagonal).
     internal static float LevelRadius(float halfX, float halfZ)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius", 2d)) ModLog.Every("DepotGround.LevelRadius", 2d, $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
-        { var returnedAt63 = LevelRules.Radius(halfX, halfZ); if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius:63", 2d)) ModLog.Every("DepotGround.LevelRadius:63", 2d, $"DepotGround.LevelRadius: returns {returnedAt63} (line 63)"); return returnedAt63; }
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius", 2d))
+        {
+            ModLog.Every("DepotGround.LevelRadius", 2d, $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
+        }
+
+        {
+            float levelRadius = LevelRules.Radius(halfX, halfZ);
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius:63", 2d))
+            {
+                ModLog.Every("DepotGround.LevelRadius:63", 2d,
+                    $"DepotGround.LevelRadius: returns {levelRadius} (line 63)");
+            }
+
+            return levelRadius;
+        }
     }
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Install", 2d)) ModLog.Every("DepotGround.Install", 2d, $"DepotGround.Install: entered (tick {System.Environment.TickCount})");
-        KyPrefabs.WhenVanillaAvailable(MakeOwn);     // RegisterOwn runs after every ObjectDB set-up (Integrations/Harmony/TrollsBackpackPatches.cs)
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Install", 2d))
+        {
+            ModLog.Every("DepotGround.Install", 2d, $"DepotGround.Install: entered (tick {Environment.TickCount})");
+        }
+
+        KyPrefabs.WhenVanillaAvailable(
+            MakeOwn); // RegisterOwn runs after every ObjectDB set-up (Integrations/Harmony/TrollsBackpackPatches.cs)
     }
 
     private static void MakeOwn()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"DepotGround.MakeOwn: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"DepotGround.MakeOwn: entered (tick {Environment.TickCount})");
+        }
+
         if (_depot == null)
         {
             _depot = Make(DepotOp, LevelRadius(DepotData.HalfX + Margin, DepotData.HalfZ + Margin) + 0.2f);
@@ -96,7 +118,15 @@ internal static class DepotGround
         {
             ModLog.Warn("DepotGround: could not copy '" + OwnBase + "' (" +
                         (clone != null ? "no TerrainOp" : "not found") + ") - depots only on flat ground");
-            { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:99", 2d)) ModLog.Every("DepotGround.Make:99", 2d, $"DepotGround.Make: returns null (line 99) - inputs (name={name}, radius={radius})"); return null; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:99", 2d))
+                {
+                    ModLog.Every("DepotGround.Make:99", 2d,
+                        $"DepotGround.Make: returns null (line 99) - inputs (name={name}, radius={radius})");
+                }
+
+                return null;
+            }
         }
 
         foreach (ZNetView v in clone.GetComponents<ZNetView>())
@@ -120,7 +150,15 @@ internal static class DepotGround
         op.m_spawnOnPlaced = null;
         ModLog.Info("DepotGround: own level op '" + name + "' made from " + OwnBase + " (level, square, half side " +
                     radius.ToString("F2") + " m, paint " + s.m_paintCleared + ")");
-        { var returnedAt123 = clone; if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:123", 2d)) ModLog.Every("DepotGround.Make:123", 2d, $"DepotGround.Make: returns {returnedAt123} (line 123)"); return returnedAt123; }
+        {
+            GameObject make = clone;
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:123", 2d))
+            {
+                ModLog.Every("DepotGround.Make:123", 2d, $"DepotGround.Make: returns {make} (line 123)");
+            }
+
+            return make;
+        }
     }
 
     // ObjectDB is made anew for the main menu and for every world: our ops go into its terrain op list each time.
@@ -129,7 +167,15 @@ internal static class DepotGround
         ObjectDB db = ObjectDB.instance;
         if (db == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.RegisterOwn:132", 2d)) ModLog.Every("DepotGround.RegisterOwn:132", 2d, $"DepotGround.RegisterOwn: returns (line 132) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.RegisterOwn:132", 2d))
+                {
+                    ModLog.Every("DepotGround.RegisterOwn:132", 2d,
+                        $"DepotGround.RegisterOwn: returns (line 132) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         foreach (GameObject go in new[] { _depot, _repair, _hub })
@@ -153,13 +199,19 @@ internal static class DepotGround
 
     private static bool Registered(GameObject go)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Registered", 2d)) ModLog.Every("DepotGround.Registered", 2d, $"DepotGround.Registered(go={go})");
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Registered", 2d))
+        {
+            ModLog.Every("DepotGround.Registered", 2d, $"DepotGround.Registered(go={go})");
+        }
+
         TerrainOp found;
         return go != null && ObjectDB.instance != null && ObjectDB.instance.TryGetTerrainOp(go.name, out found) &&
                found != null;
     }
 
-    /// Prepares every terrain tile within `radius` of `centre` for writing. Expected outcome: the number of tiles prepared (0 = none found / the game's members were not found).
+    /// Prepares every terrain tile within `radius` of `centre` for writing. Expected outcome: the number of tiles
+    /// prepared (0
+    /// = none found / the game's members were not found).
     internal static int Prepare(Vector3 centre, float radius, List<ZNetView> views = null)
     {
         Maps.Clear();
@@ -207,16 +259,37 @@ internal static class DepotGround
             }
         }
 
-        { var returnedAt210 = n; if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:210", 2d)) ModLog.Every("DepotGround.Prepare:210", 2d, $"DepotGround.Prepare: returns {returnedAt210} (line 210)"); return returnedAt210; }
+        {
+            int prepareResult = n;
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:210", 2d))
+            {
+                ModLog.Every("DepotGround.Prepare:210", 2d, $"DepotGround.Prepare: returns {prepareResult} (line 210)");
+            }
+
+            return prepareResult;
+        }
     }
 
-    /// Sends the prepared tiles' data at once (a client that is not the tile's owner would otherwise see the old ground until the next sync).
+    /// Sends the prepared tiles' data at once (a client that is not the tile's owner would otherwise see the old ground
+    /// until the next sync).
     private static void Flush(List<ZNetView> views)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush", 2d)) ModLog.Every("DepotGround.Flush", 2d, $"DepotGround.Flush(views={views})");
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush", 2d))
+        {
+            ModLog.Every("DepotGround.Flush", 2d, $"DepotGround.Flush(views={views})");
+        }
+
         if (ZDOMan.instance == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush:219", 2d)) ModLog.Every("DepotGround.Flush:219", 2d, $"DepotGround.Flush: returns (line 219) - inputs (views={views})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush:219", 2d))
+                {
+                    ModLog.Every("DepotGround.Flush:219", 2d,
+                        $"DepotGround.Flush: returns (line 219) - inputs (views={views})");
+                }
+
+                return;
+            }
         }
 
         foreach (ZNetView nv in views)
@@ -245,27 +318,53 @@ internal static class DepotGround
                        at.ToString("F1"));
     }
 
-    /// Levels the depot's footprint around `ground` to ground.y with ONE op. Expected outcome: true when it was levelled.
+    /// Levels the depot's footprint around `ground` to ground.y with ONE op. Expected outcome: true when it was
+    /// levelled.
     internal static bool Flatten(Vector3 ground, Quaternion rot)
     {
         if (!CanLevel)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:253", 2d)) ModLog.Every("DepotGround.Flatten:253", 2d, $"DepotGround.Flatten: returns false (line 253) - inputs (ground={ground}, rot={rot})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:253", 2d))
+                {
+                    ModLog.Every("DepotGround.Flatten:253", 2d,
+                        $"DepotGround.Flatten: returns false (line 253) - inputs (ground={ground}, rot={rot})");
+                }
+
+                return false;
+            }
         }
 
         Apply(_depot, ground);
         ModLog.Info("DepotGround: levelled a " +
                     (2f * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1") + " m square at " +
                     ground.ToString("F1"));
-        { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:260", 2d)) ModLog.Every("DepotGround.Flatten:260", 2d, $"DepotGround.Flatten: returns true (line 260) - inputs (ground={ground}, rot={rot})"); return true; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:260", 2d))
+            {
+                ModLog.Every("DepotGround.Flatten:260", 2d,
+                    $"DepotGround.Flatten: returns true (line 260) - inputs (ground={ground}, rot={rot})");
+            }
+
+            return true;
+        }
     }
 
-    /// D-135: levels the Troll Hub's square (half side Radius + 1.5 m) to ground.y with ONE op. Expected outcome: true when it was levelled.
+    /// D-135: levels the Troll Hub's square (half side Radius + 1.5 m) to ground.y with ONE op. Expected outcome: true
+    /// when it was levelled.
     internal static bool FlattenHub(Vector3 ground)
     {
         if (!Registered(_hub))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.FlattenHub:268", 2d)) ModLog.Every("DepotGround.FlattenHub:268", 2d, $"DepotGround.FlattenHub: returns false (line 268) - inputs (ground={ground})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.FlattenHub:268", 2d))
+                {
+                    ModLog.Every("DepotGround.FlattenHub:268", 2d,
+                        $"DepotGround.FlattenHub: returns false (line 268) - inputs (ground={ground})");
+                }
+
+                return false;
+            }
         }
 
         Apply(_hub, ground);
@@ -273,17 +372,34 @@ internal static class DepotGround
         return true;
     }
 
-    /// stt_levelground: one wide square levelled to `height` around `centre`. Expected outcome: true when it was levelled.
+    /// stt_levelground: one wide square levelled to `height` around `centre`. Expected outcome: true when it was
+    /// levelled.
     internal static bool Repair(Vector3 centre, float height)
     {
         if (!Registered(_repair))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:281", 2d)) ModLog.Every("DepotGround.Repair:281", 2d, $"DepotGround.Repair: returns false (line 281) - inputs (centre={centre}, height={height})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:281", 2d))
+                {
+                    ModLog.Every("DepotGround.Repair:281", 2d,
+                        $"DepotGround.Repair: returns false (line 281) - inputs (centre={centre}, height={height})");
+                }
+
+                return false;
+            }
         }
 
         Apply(_repair, new Vector3(centre.x, height, centre.z));
         ModLog.Info("DepotGround: repaired a " + (2f * RepairRadius).ToString("0") + " m square at " +
                     centre.ToString("F1") + " to height " + height.ToString("F2"));
-        { if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:287", 2d)) ModLog.Every("DepotGround.Repair:287", 2d, $"DepotGround.Repair: returns true (line 287) - inputs (centre={centre}, height={height})"); return true; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:287", 2d))
+            {
+                ModLog.Every("DepotGround.Repair:287", 2d,
+                    $"DepotGround.Repair: returns true (line 287) - inputs (centre={centre}, height={height})");
+            }
+
+            return true;
+        }
     }
 }

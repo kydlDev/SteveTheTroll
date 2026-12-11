@@ -1,4 +1,5 @@
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 
 /// <summary>
@@ -14,29 +15,58 @@ internal enum AfterUnload
     /// Back to the remembered farm spot (user 2026-10-31).
     ResumeSpot,
 
-    /// The owner wears no slippers: it stays home - walks on to the home radius and waits (user 2026-11-02: "go home and unload there").
+    /// The owner wears no slippers: it stays home - walks on to the home radius and waits (user 2026-11-02: "go home
+    /// and unload there").
     StayHome
 }
 
 internal static class HomeRules
 {
-    /// D-173 (user 2026-11-02, asked whether a troll that fills up on a slipper-less walk home should go home or unload: "go home and unload there"): it keeps walking home,
-    /// unloads at the home depot, and with no slippers stays home instead of walking back to its farm spot. Expected outcome: Stop when items are left over.
+    /// D-173 (user 2026-11-02, asked whether a troll that fills up on a slipper-less walk home should go home or
+    /// unload: "go home and unload there"): it keeps walking home, unloads at the home depot, and with no slippers
+    /// stays home instead of walking back to its farm spot. Expected outcome: Stop when items are left over.
     internal static AfterUnload AfterUnloading(int left, bool ownerWears)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"HomeRules.AfterUnloading(left={left}, ownerWears={ownerWears})");
-        { var returnedAt28 = left > 0 ? AfterUnload.Stop : ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome; if (RuleLog.IsOn()) RuleLog.Verbose($"HomeRules.AfterUnloading: returns {returnedAt28} (line 28)"); return returnedAt28; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"HomeRules.AfterUnloading(left={left}, ownerWears={ownerWears})");
+        }
+
+        {
+            AfterUnload afterUnloading =
+                left > 0 ? AfterUnload.Stop : ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"HomeRules.AfterUnloading: returns {afterUnloading} (line 28)");
+            }
+
+            return afterUnloading;
+        }
     }
 
     /// A point (flat offset dx, dz from the bed or a hub) is inside the heal range (squared, m^2).
     internal static bool InHealRange(float dx, float dz, float range2)
     {
-        if (RuleLog.Due("HomeRules.InHealRange", 2d)) RuleLog.Every("HomeRules.InHealRange", 2d, $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
-        { var returnedAt35 = dx * dx + dz * dz <= range2; if (RuleLog.Due("HomeRules.InHealRange:35", 2d)) RuleLog.Every("HomeRules.InHealRange:35", 2d, $"HomeRules.InHealRange: returns {returnedAt35} (line 35)"); return returnedAt35; }
+        if (RuleLog.Due("HomeRules.InHealRange", 2d))
+        {
+            RuleLog.Every("HomeRules.InHealRange", 2d, $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
+        }
+
+        {
+            bool inHealRange = dx * dx + dz * dz <= range2;
+            if (RuleLog.Due("HomeRules.InHealRange:35", 2d))
+            {
+                RuleLog.Every("HomeRules.InHealRange:35", 2d,
+                    $"HomeRules.InHealRange: returns {inHealRange} (line 35)");
+            }
+
+            return inHealRange;
+        }
     }
 
-    /// D-077: a tamed troll without a follow order and without a fight stands still while the local player within `range` looked at it (or its backpack) less than `grace`
-    /// seconds ago; range 0 = off. Expected outcome: false when off, following, fighting, too far, or not looked at lately.
+    /// D-077: a tamed troll without a follow order and without a fight stands still while the local player within
+    /// `range` looked at it (or its backpack) less than `grace` seconds ago; range 0 = off. Expected outcome: false
+    /// when off, following, fighting, too far, or not looked at lately.
     internal static bool Holds(float range, bool follows, bool fights, float distance, bool lookedAtEver,
         float sinceLook, float grace)
     {

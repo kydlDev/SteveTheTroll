@@ -1,7 +1,7 @@
-using KydlCore.Core;
-using UnityEngine;
-using SteveTheTroll.Core;
 using KydlCore.Common;
+using KydlCore.Core;
+using SteveTheTroll.Core;
+using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
@@ -10,7 +10,12 @@ internal sealed class BreakWallCommand : ICommand<bool>
 {
     internal BreakWallCommand(Character troll, GameObject wall, string focus)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BreakWallCommand.BreakWallCommand", 2d)) ModLog.Every("BreakWallCommand.BreakWallCommand", 2d, $"BreakWallCommand.BreakWallCommand(troll={troll}, wall={wall}, focus={focus})");
+        if (RuleLog.IsOn() && ModLog.IsDue("BreakWallCommand.BreakWallCommand", 2d))
+        {
+            ModLog.Every("BreakWallCommand.BreakWallCommand", 2d,
+                $"BreakWallCommand.BreakWallCommand(troll={troll}, wall={wall}, focus={focus})");
+        }
+
         Troll = troll;
         Wall = wall;
         Focus = focus ?? "";

@@ -4,66 +4,143 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Riding.Domain;
 
 /// <summary>
-///     T-217 R3 (manual test 20261110-015153, shot-002 / shot-003: the rider stayed upright while the basket leaned with the attacking troll's spine): how much of the
-///     seat bone's LEAN the rider takes over. D-214 made the seat's position follow the bone exactly during an attack or a stagger; the rotation was still a fixed one
-///     relative to the troll's root. The rider now leans with the bone while such a deliberate animation plays, measured against the bone's remembered rest pose, and
-///     sits at the fixed rotation otherwise (walk and idle wobble of the spine would shake the rider's head and the camera).
+///     T-217 R3 (manual test 20261110-015153, shot-002 / shot-003: the rider stayed upright while the basket leaned
+///     with the attacking troll's spine): how much of the seat bone's LEAN the rider takes over. D-214 made the seat's
+///     position follow the bone exactly during an attack or a stagger; the rotation was still a fixed one relative to
+///     the troll's root. The rider now leans with the bone while such a deliberate animation plays, measured against
+///     the bone's remembered rest pose, and sits at the fixed rotation otherwise (walk and idle wobble of the spine
+///     would shake the rider's head and the camera).
 /// </summary>
 internal static class SeatTilt
 {
-    /// Seconds the lean takes to fade in when an attack / stagger starts and to fade out after it (no snap of the rider's head).
+    /// Seconds the lean takes to fade in when an attack / stagger starts and to fade out after it (no snap of the
+    /// rider's head).
     internal const float BlendSeconds = 0.15f;
 
-    /// Time constant (s) with which the remembered rest pose of the bone follows the bone while no deliberate animation plays (it is frozen while one plays).
+    /// Time constant (s) with which the remembered rest pose of the bone follows the bone while no deliberate animation
+    /// plays (it is frozen while one plays).
     internal const float RestSeconds = 1f;
 
-    /// The lean weight after this frame. Expected outcomes: moves linearly towards 1 while `deliberate`, towards 0 otherwise, by dt / BlendSeconds, never outside 0..1;
-    /// dt not positive (first frame, paused game) = unchanged.
-    internal static float Weight(float current, bool deliberate, float dt)
-    {
-        if (RuleLog.Due("SeatTilt.Weight", 2d)) RuleLog.Every("SeatTilt.Weight", 2d, $"SeatTilt.Weight(current={current}, deliberate={deliberate}, dt={dt})");
-        float now = Math.Min(1f, Math.Max(0f, current));
-        if (dt <= 0f)
-        {
-            { var returnedAt28 = now; if (RuleLog.Due("SeatTilt.Weight:28", 2d)) RuleLog.Every("SeatTilt.Weight:28", 2d, $"SeatTilt.Weight: returns {returnedAt28} (line 28)"); return returnedAt28; }
-        }
-
-        float step = dt / BlendSeconds;
-        { var returnedAt32 = deliberate ? Math.Min(1f, now + step) : Math.Max(0f, now - step); if (RuleLog.Due("SeatTilt.Weight:32", 2d)) RuleLog.Every("SeatTilt.Weight:32", 2d, $"SeatTilt.Weight: returns {returnedAt32} (line 32)"); return returnedAt32; }
-    }
-
-    /// Share (0..1) of the way the remembered rest pose moves to the bone's rotation this frame. Expected outcomes: 0 while a deliberate animation plays (the rest pose is
-    /// what the lean is measured against, it must not follow the swing) and for dt not positive; 1 - e^(-dt/RestSeconds) otherwise (frame-rate independent).
-    internal static float RestShare(bool deliberate, float dt)
-    {
-        if (RuleLog.Due("SeatTilt.RestShare", 2d)) RuleLog.Every("SeatTilt.RestShare", 2d, $"SeatTilt.RestShare(deliberate={deliberate}, dt={dt})");
-        if (deliberate || dt <= 0f)
-        {
-            { if (RuleLog.Due("SeatTilt.RestShare:42", 2d)) RuleLog.Every("SeatTilt.RestShare:42", 2d, $"SeatTilt.RestShare: returns 0f (line 42) - inputs (deliberate={deliberate}, dt={dt})"); return 0f; }
-        }
-
-        { var returnedAt45 = 1f - (float)Math.Exp(-dt / RestSeconds); if (RuleLog.Due("SeatTilt.RestShare:45", 2d)) RuleLog.Every("SeatTilt.RestShare:45", 2d, $"SeatTilt.RestShare: returns {returnedAt45} (line 45)"); return returnedAt45; }
-    }
-
-    /// D-222 (user 2026-11-10 10:37: "the player's ass is not glued to the chair"): with the glue on, the chair's rest pose is learned for this long after the mount (eased
-    /// with RestSeconds) and then kept for the whole ride - from then on the rider has ONE fixed pose relative to the chair.
-    /// Lab run a26rep (rep01-ride-long, 21 degrees): 1.5 s of learning meant 1.5 s in which the rest pose moved under the rider, so he was NOT glued right after the mount.
+    /// D-222 (user 2026-11-10 10:37: "the player's ass is not glued to the chair"): with the glue on, the chair's rest
+    /// pose is learned for this long after the mount (eased with RestSeconds) and then kept for the whole ride - from
+    /// then on the rider has ONE fixed pose relative to the chair. Lab run a26rep (rep01-ride-long, 21 degrees): 1.5 s
+    /// of learning meant 1.5 s in which the rest pose moved under the rider, so he was NOT glued right after the mount.
     /// 0 = the chair's pose in the first frame of the ride is the rest pose: glued from the first frame on.
     internal const float GlueSettleSeconds = 0f;
 
-    /// Share of the way the remembered rest pose moves to the bone's rotation this frame while the rider is glued to the chair. Expected outcomes: the eased share
-    /// 1 - e^(-dt/RestSeconds) during the first GlueSettleSeconds of the ride (never during an attack / stagger), 0 afterwards and for dt not positive.
-    internal static float GluedRestShare(float secondsSinceMount, bool deliberate, float dt)
+    /// The lean weight after this frame. Expected outcomes: moves linearly towards 1 while `deliberate`, towards 0
+    /// otherwise,
+    /// by dt / BlendSeconds, never outside 0..1;
+    /// dt not positive (first frame, paused game) = unchanged.
+    internal static float Weight(float current, bool deliberate, float dt)
     {
-        if (RuleLog.Due("SeatTilt.GluedRestShare", 2d)) RuleLog.Every("SeatTilt.GluedRestShare", 2d, $"SeatTilt.GluedRestShare(secondsSinceMount={secondsSinceMount}, deliberate={deliberate}, dt={dt})");
-        { var returnedAt59 = secondsSinceMount >= GlueSettleSeconds ? 0f : RestShare(deliberate, dt); if (RuleLog.Due("SeatTilt.GluedRestShare:59", 2d)) RuleLog.Every("SeatTilt.GluedRestShare:59", 2d, $"SeatTilt.GluedRestShare: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        if (RuleLog.Due("SeatTilt.Weight", 2d))
+        {
+            RuleLog.Every("SeatTilt.Weight", 2d,
+                $"SeatTilt.Weight(current={current}, deliberate={deliberate}, dt={dt})");
+        }
+
+        float now = Math.Min(1f, Math.Max(0f, current));
+        if (dt <= 0f)
+        {
+            {
+                float weightResult = now;
+                if (RuleLog.Due("SeatTilt.Weight:28", 2d))
+                {
+                    RuleLog.Every("SeatTilt.Weight:28", 2d, $"SeatTilt.Weight: returns {weightResult} (line 28)");
+                }
+
+                return weightResult;
+            }
+        }
+
+        float step = dt / BlendSeconds;
+        {
+            float weightValue = deliberate ? Math.Min(1f, now + step) : Math.Max(0f, now - step);
+            if (RuleLog.Due("SeatTilt.Weight:32", 2d))
+            {
+                RuleLog.Every("SeatTilt.Weight:32", 2d, $"SeatTilt.Weight: returns {weightValue} (line 32)");
+            }
+
+            return weightValue;
+        }
     }
 
-    /// The share of the bone's lean applied to the rider: the fade weight times the tuning share (Tunable RideSeatTilt), both clamped to 0..1.
-    /// Expected outcomes: 0 when either is 0 (rider at the fixed rotation), 1 when both are 1 (rider leans exactly like the seat).
+    /// Share (0..1) of the way the remembered rest pose moves to the bone's rotation this frame. Expected outcomes: 0
+    /// while a deliberate animation plays (the rest pose is what the lean is measured against, it must not follow the
+    /// swing) and for dt not positive; 1 - e^(-dt/RestSeconds) otherwise (frame-rate independent).
+    internal static float RestShare(bool deliberate, float dt)
+    {
+        if (RuleLog.Due("SeatTilt.RestShare", 2d))
+        {
+            RuleLog.Every("SeatTilt.RestShare", 2d, $"SeatTilt.RestShare(deliberate={deliberate}, dt={dt})");
+        }
+
+        if (deliberate || dt <= 0f)
+        {
+            {
+                if (RuleLog.Due("SeatTilt.RestShare:42", 2d))
+                {
+                    RuleLog.Every("SeatTilt.RestShare:42", 2d,
+                        $"SeatTilt.RestShare: returns 0f (line 42) - inputs (deliberate={deliberate}, dt={dt})");
+                }
+
+                return 0f;
+            }
+        }
+
+        {
+            float restShare = 1f - (float)Math.Exp(-dt / RestSeconds);
+            if (RuleLog.Due("SeatTilt.RestShare:45", 2d))
+            {
+                RuleLog.Every("SeatTilt.RestShare:45", 2d, $"SeatTilt.RestShare: returns {restShare} (line 45)");
+            }
+
+            return restShare;
+        }
+    }
+
+    /// Share of the way the remembered rest pose moves to the bone's rotation this frame while the rider is glued to
+    /// the chair. Expected outcomes: the eased share 1 - e^(-dt/RestSeconds) during the first GlueSettleSeconds of the
+    /// ride (never during an attack / stagger), 0 afterwards and for dt not positive.
+    internal static float GluedRestShare(float secondsSinceMount, bool deliberate, float dt)
+    {
+        if (RuleLog.Due("SeatTilt.GluedRestShare", 2d))
+        {
+            RuleLog.Every("SeatTilt.GluedRestShare", 2d,
+                $"SeatTilt.GluedRestShare(secondsSinceMount={secondsSinceMount}, deliberate={deliberate}, dt={dt})");
+        }
+
+        {
+            float gluedRestShare = secondsSinceMount >= GlueSettleSeconds ? 0f : RestShare(deliberate, dt);
+            if (RuleLog.Due("SeatTilt.GluedRestShare:59", 2d))
+            {
+                RuleLog.Every("SeatTilt.GluedRestShare:59", 2d,
+                    $"SeatTilt.GluedRestShare: returns {gluedRestShare} (line 59)");
+            }
+
+            return gluedRestShare;
+        }
+    }
+
+    /// The share of the bone's lean applied to the rider: the fade weight times the tuning share (Tunable
+    /// RideSeatTilt), both clamped to 0..1. Expected outcomes: 0 when either is 0 (rider at the fixed rotation), 1 when
+    /// both are 1 (rider leans exactly like the seat).
     internal static float Applied(float weight, float tuningShare)
     {
-        if (RuleLog.Due("SeatTilt.Applied", 2d)) RuleLog.Every("SeatTilt.Applied", 2d, $"SeatTilt.Applied(weight={weight}, tuningShare={tuningShare})");
-        { var returnedAt67 = Math.Min(1f, Math.Max(0f, weight)) * Math.Min(1f, Math.Max(0f, tuningShare)); if (RuleLog.Due("SeatTilt.Applied:67", 2d)) RuleLog.Every("SeatTilt.Applied:67", 2d, $"SeatTilt.Applied: returns {returnedAt67} (line 67)"); return returnedAt67; }
+        if (RuleLog.Due("SeatTilt.Applied", 2d))
+        {
+            RuleLog.Every("SeatTilt.Applied", 2d, $"SeatTilt.Applied(weight={weight}, tuningShare={tuningShare})");
+        }
+
+        {
+            float min = Math.Min(1f, Math.Max(0f, weight)) * Math.Min(1f, Math.Max(0f, tuningShare));
+            if (RuleLog.Due("SeatTilt.Applied:67", 2d))
+            {
+                RuleLog.Every("SeatTilt.Applied:67", 2d, $"SeatTilt.Applied: returns {min} (line 67)");
+            }
+
+            return min;
+        }
     }
 }

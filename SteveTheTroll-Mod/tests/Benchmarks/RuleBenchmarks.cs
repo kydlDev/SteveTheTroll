@@ -9,16 +9,16 @@ using SteveTheTroll.Features.Trolls.Recovery.Domain;
 namespace SteveTheTroll.Benchmarks;
 
 /// <summary>
-///     Coverage suite (skill `microbenchmarking`, use case 1): the game-free rules that run per tick and per troll. Comparison axis: scale (the number of
-///     chests / goals) and, after a change, builds (before / after). Inputs are seeded and kept in fields so the JIT cannot fold them.
+///     Coverage suite (skill `microbenchmarking`, use case 1): the game-free rules that run per tick and per troll.
+///     Comparison axis: scale (the number of chests / goals) and, after a change, builds (before / after). Inputs are
+///     seeded and kept in fields so the JIT cannot fold them.
 /// </summary>
 [MemoryDiagnoser]
 public class DepotPlannerBenchmarks
 {
     private List<DepotCandidate> _chests;
 
-    [Params(8, 64, 512)]
-    public int Chests { get; set; }
+    [Params(8, 64, 512)] public int Chests { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -27,7 +27,8 @@ public class DepotPlannerBenchmarks
         _chests = new List<DepotCandidate>(Chests);
         for (int i = 0; i < Chests; i++)
         {
-            _chests.Add(new DepotCandidate(random.Next(3) > 0, random.Next(4) == 0, random.Next(5) == 0, (float)(random.NextDouble() * 60.0)));
+            _chests.Add(new DepotCandidate(random.Next(3) > 0, random.Next(4) == 0, random.Next(5) == 0,
+                (float)(random.NextDouble() * 60.0)));
         }
     }
 
@@ -43,12 +44,11 @@ public class DepotPlannerBenchmarks
 public class TargetSelectionBenchmarks
 {
     private readonly float[] _ranges = { 30f, 80f, 150f };
-    private int[] _goals;
-    private Func<float, int, bool> _findLast;
     private Func<float, int, bool> _findFirst;
+    private Func<float, int, bool> _findLast;
+    private int[] _goals;
 
-    [Params(10, 100, 1000)]
-    public int Goals { get; set; }
+    [Params(10, 100, 1000)] public int Goals { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -81,8 +81,8 @@ public class TargetSelectionBenchmarks
 
 public class ExploreRulesBenchmarks
 {
-    private Func<float, float, bool> _blockedNone;
     private Func<float, float, bool> _blockedMost;
+    private Func<float, float, bool> _blockedNone;
     private float _px, _pz, _hx, _hz, _heading, _leash;
 
     [GlobalSetup]
@@ -102,21 +102,25 @@ public class ExploreRulesBenchmarks
     public float Next_NothingBlocked()
     {
         float tx, tz, used;
-        return ExploreRules.Next(_px, _pz, _hx, _hz, _heading, _leash, _blockedNone, out tx, out tz, out used) ? tx + tz + used : 0f;
+        return ExploreRules.Next(_px, _pz, _hx, _hz, _heading, _leash, _blockedNone, out tx, out tz, out used)
+            ? tx + tz + used
+            : 0f;
     }
 
     [Benchmark]
     public float Next_MostDirectionsBlocked()
     {
         float tx, tz, used;
-        return ExploreRules.Next(_px, _pz, _hx, _hz, _heading, _leash, _blockedMost, out tx, out tz, out used) ? tx + tz + used : 0f;
+        return ExploreRules.Next(_px, _pz, _hx, _hz, _heading, _leash, _blockedMost, out tx, out tz, out used)
+            ? tx + tz + used
+            : 0f;
     }
 }
 
 public class StuckRulesBenchmarks
 {
-    private List<float> _metres;
     private float _angle, _ix, _iz;
+    private List<float> _metres;
 
     [GlobalSetup]
     public void Setup()
@@ -150,8 +154,8 @@ public class StuckRulesBenchmarks
 
 public class ProgressMeterBenchmarks
 {
-    private ProgressMeter _meter;
     private float _distance;
+    private ProgressMeter _meter;
 
     [GlobalSetup]
     public void Setup()
@@ -173,9 +177,9 @@ public class ProgressMeterBenchmarks
 
 public class PathRulesBenchmarks
 {
-    private string[] _prefabs;
-    private int _next;
     private float _metres, _angle;
+    private int _next;
+    private string[] _prefabs;
 
     [GlobalSetup]
     public void Setup()
@@ -189,7 +193,8 @@ public class PathRulesBenchmarks
     public bool PushThrough()
     {
         _next = (_next + 1) % _prefabs.Length;
-        return PathRules.PushThrough(_prefabs[_next], true, _next % 2 == 0, _next % 3 == 0, _next % 4 == 0, _next % 5 == 0);
+        return PathRules.PushThrough(_prefabs[_next], true, _next % 2 == 0, _next % 3 == 0, _next % 4 == 0,
+            _next % 5 == 0);
     }
 
     [Benchmark]

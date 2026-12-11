@@ -1,15 +1,13 @@
 using System.Collections.Generic;
 using KydlCore.Ui;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SteveTheTroll.Ui;
 
 /// <summary>
-///     Detail blocks (DetailGroup / DetailRow) in the shared look (from WhipItUp's WeaponDetailsView, shared through the
-///     mod template): a heading
-///     per block; where a value changes with quality, a small header names the two columns (e.g. "Quality 1" | "Quality
-///     4").
+///     Detail blocks (DetailGroup / DetailRow) in the shared look (from WhipItUp's WeaponDetailsView, shared through
+///     the mod template): a heading per block; where a value changes with quality, a small header names the two columns
+///     (e.g. "Quality 1" | "Quality 4").
 /// </summary>
 internal static class DetailsView
 {
@@ -63,7 +61,8 @@ internal static class DetailsView
         return r;
     }
 
-    /// label | value | (max-quality value). Only a row with a max value gets a fixed-width value cell; other values take the rest of the line.
+    /// label | value | (max-quality value). Only a row with a max value gets a fixed-width value cell; other values
+    /// take the rest of the line.
     private static VisualElement StatRow(DetailRow row, bool blockHasMax)
     {
         VisualElement r = RowBox();

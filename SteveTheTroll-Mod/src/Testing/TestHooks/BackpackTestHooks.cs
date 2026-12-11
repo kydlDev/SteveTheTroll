@@ -13,7 +13,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class BackpackTestHooks
 {
-    /// `count` items of `prefab` dropped on the ground `dx`,`dz` metres from the troll. Expected outcome: how many drops were made.
+    /// `count` items of `prefab` dropped on the ground `dx`,`dz` metres from the troll. Expected outcome: how many
+    /// drops were made.
     [TestHook("stt.dropNear")]
     private static int DropNear(GameObject troll, string prefab, int count, float dx, float dz)
     {
@@ -36,9 +37,10 @@ internal static class BackpackTestHooks
         return n;
     }
 
-    /// The troll dies (the game's own damage, so BackpackDeath runs). Expected outcome: whether it is dead.
-    /// D-175 (run 175732: the troll near its hub unloaded into a depot 4 m away between stt.fillBackpack and stt.killTroll - plugin correct, the test raced it): fills the
-    /// backpack and kills the troll IN ONE FRAME. Expected outcome: the stacks that were in the backpack when it died (0 = it was not filled).
+    /// The troll dies (the game's own damage, so BackpackDeath runs). Expected outcome: whether it is dead. D-175 (run
+    /// 175732: the troll near its hub unloaded into a depot 4 m away between stt.fillBackpack and stt.killTroll -
+    /// plugin correct, the test raced it): fills the backpack and kills the troll IN ONE FRAME. Expected outcome: the
+    /// stacks that were in the backpack when it died (0 = it was not filled).
     [TestHook("stt.fillAndKill")]
     private static int FillAndKill(GameObject troll)
     {

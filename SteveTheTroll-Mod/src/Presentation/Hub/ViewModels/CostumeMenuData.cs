@@ -1,17 +1,19 @@
+using System;
 using HarmonyLib;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using SteveTheTroll.Core;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Presentation.Hub.ViewModels;
 
 /// <summary>
 ///     D-080 game side of the F6 Costume tab: the three costume pieces, the set and the Troll Club read from ObjectDB /
-///     the local player, and
-///     the 3D model (bundle prefab CostumeViewer: the whole mascot standing, static meshes made by Unity's CostumeBuild).
+///     the local player, and the 3D model (bundle prefab CostumeViewer: the whole mascot standing, static meshes made
+///     by Unity's CostumeBuild).
 /// </summary>
 internal static class CostumeMenuData
 {
@@ -23,13 +25,15 @@ internal static class CostumeMenuData
         ObjectDB db = ObjectDB.instance;
         if (db == null)
         {
-            ModLog.Verbose($"CostumeMenuData: no ObjectDB yet - no Costume tab (tick {System.Environment.TickCount})");
+            ModLog.Verbose($"CostumeMenuData: no ObjectDB yet - no Costume tab (tick {Environment.TickCount})");
             return null;
         }
 
         if (!RecipeUnlockPatch.CostumeComplete(Player.m_localPlayer, db))
         {
-            ModLog.Verbose($"CostumeMenuData: not all 4 costume items crafted yet - no Costume tab (D-088) (tick {System.Environment.TickCount})");
+            ModLog.Verbose(
+                $"CostumeMenuData: not all 4 costume items crafted yet - no Costume tab (D-088) " +
+                $"(tick {Environment.TickCount})");
             return null;
         }
 
@@ -45,7 +49,8 @@ internal static class CostumeMenuData
         AddPiece(d, db, p, CostumeItems.LegsName, "stevethetroll_details_slot_legs");
         if (d.Pieces.Count == 0)
         {
-            ModLog.Warn($"CostumeMenuData: no costume item in ObjectDB - no Costume tab (tick {System.Environment.TickCount})");
+            ModLog.Warn(
+                $"CostumeMenuData: no costume item in ObjectDB - no Costume tab (tick {Environment.TickCount})");
             return null;
         }
 
@@ -99,9 +104,22 @@ internal static class CostumeMenuData
 
     private static ItemDrop Drop(ObjectDB db, string prefab)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop", 2d)) ModLog.Every("CostumeMenuData.Drop", 2d, $"CostumeMenuData.Drop(db={db}, prefab={prefab})");
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop", 2d))
+        {
+            ModLog.Every("CostumeMenuData.Drop", 2d, $"CostumeMenuData.Drop(db={db}, prefab={prefab})");
+        }
+
         GameObject go = db.GetItemPrefab(prefab);
-        { var returnedAt104 = go != null ? go.GetComponent<ItemDrop>() : null; if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:104", 2d)) ModLog.Every("CostumeMenuData.Drop:104", 2d, $"CostumeMenuData.Drop: returns {returnedAt104} (line 104)"); return returnedAt104; }
+        {
+            ItemDrop dropResult = go != null ? go.GetComponent<ItemDrop>() : null;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:104", 2d))
+            {
+                ModLog.Every("CostumeMenuData.Drop:104", 2d,
+                    $"CostumeMenuData.Drop: returns {dropResult} (line 104)");
+            }
+
+            return dropResult;
+        }
     }
 
     private static void AddPiece(CostumeData d, ObjectDB db, Player p, string prefab, string slotKey)
@@ -176,6 +194,15 @@ internal static class CostumeMenuData
         copy.SetActive(true);
         ModLog.Verbose("CostumeMenuData: viewer model with " + copy.GetComponentsInChildren<Renderer>(true).Length +
                        " renderer(s)");
-        { var returnedAt179 = copy; if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:179", 2d)) ModLog.Every("CostumeMenuData.MakeModel:179", 2d, $"CostumeMenuData.MakeModel: returns {returnedAt179} (line 179)"); return returnedAt179; }
+        {
+            GameObject makeModel = copy;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:179", 2d))
+            {
+                ModLog.Every("CostumeMenuData.MakeModel:179", 2d,
+                    $"CostumeMenuData.MakeModel: returns {makeModel} (line 179)");
+            }
+
+            return makeModel;
+        }
     }
 }

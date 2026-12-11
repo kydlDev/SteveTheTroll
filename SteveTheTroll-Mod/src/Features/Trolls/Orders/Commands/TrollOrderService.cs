@@ -5,8 +5,8 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
 /// <summary>
-///     D-170: the one dispatcher of the troll orders (built on first use, every handler registered once). Callers
-///     send commands here.
+///     D-170: the one dispatcher of the troll orders (built on first use, every handler registered once). Callers send
+///     commands here.
 /// </summary>
 internal static class TrollOrderService
 {
@@ -43,6 +43,15 @@ internal static class TrollOrderService
                         r.Reason);
         }
 
-        { var returnedAt46 = r.IsSuccess && r.Value; if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderService.Send:46", 2d)) ModLog.Every("TrollOrderService.Send:46", 2d, $"TrollOrderService.Send: returns {returnedAt46} (line 46)"); return returnedAt46; }
+        {
+            bool sendResult = r.IsSuccess && r.Value;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderService.Send:46", 2d))
+            {
+                ModLog.Every("TrollOrderService.Send:46", 2d,
+                    $"TrollOrderService.Send: returns {sendResult} (line 46)");
+            }
+
+            return sendResult;
+        }
     }
 }

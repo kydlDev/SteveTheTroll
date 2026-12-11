@@ -1,10 +1,10 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
-///     T-217 R2 / R5: "input stopped" is not "the troll stands". Manual test 20261110-015153: 6.5 m of root displacement in 2 s under a rider who asked for nothing.
+///     T-217 R2 / R5: "input stopped" is not "the troll stands". Manual test 20261110-015153: 6.5 m of root
+///     displacement in 2 s under a rider who asked for nothing.
 /// </summary>
 [TestFixture]
 public class RideStillTests
@@ -27,7 +27,8 @@ public class RideStillTests
     public void AfterSettling_AStandingTroll_IsStill()
     {
         Assert.That(RideStill.Judge(false, RideStill.SettleSeconds, 0f), Is.EqualTo(StillVerdict.Still));
-        Assert.That(RideStill.Judge(false, 60f, RideStill.DriftLimitMetres), Is.EqualTo(StillVerdict.Still), "exactly the limit is still fine");
+        Assert.That(RideStill.Judge(false, 60f, RideStill.DriftLimitMetres), Is.EqualTo(StillVerdict.Still),
+            "exactly the limit is still fine");
     }
 
     [Test]
@@ -35,7 +36,8 @@ public class RideStillTests
     {
         // 6.5 m from the settled place with no input
         Assert.That(RideStill.Judge(false, 4f, 6.5f), Is.EqualTo(StillVerdict.Drifting));
-        Assert.That(RideStill.Judge(false, RideStill.SettleSeconds, RideStill.DriftLimitMetres + 0.01f), Is.EqualTo(StillVerdict.Drifting));
+        Assert.That(RideStill.Judge(false, RideStill.SettleSeconds, RideStill.DriftLimitMetres + 0.01f),
+            Is.EqualTo(StillVerdict.Drifting));
     }
 
     [Test]

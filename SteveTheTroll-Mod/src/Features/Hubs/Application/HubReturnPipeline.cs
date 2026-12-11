@@ -1,11 +1,13 @@
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Features.Hubs.Application;
 
-/// <summary>D-173 (P7): the facts for the walk back to the hub (D-162), read by TrollReturn. Readonly struct, game-free.</summary>
+/// <summary>
+///     D-173 (P7): the facts for the walk back to the hub (D-162), read by TrollReturn. Readonly struct, game-free.
+/// </summary>
 internal struct HubReturnInput
 {
     internal bool TrollOwner { get; set; }
@@ -19,14 +21,12 @@ internal struct HubReturnInput
     internal bool OwnerWears { get; set; }
     internal bool Fighting { get; set; }
     internal bool Unloading { get; set; }
-
 }
 
 /// <summary>
-///     D-173 (Architecture V2, P7, spec "HubReturnPipeline"): two decisions of TrollReturn, both owner-gated (Rejected for
-///     another client) - Start: should a troll without a
-///     job walk back (HubRules.ShouldStartReturn), Step: what a walking-back troll does this step (HubRules.ReturnNext; no
-///     hub any more: Ignored). Game-free.
+///     D-173 (Architecture V2, P7, spec "HubReturnPipeline"): two decisions of TrollReturn, both owner-gated (Rejected
+///     for another client) - Start: should a troll without a job walk back (HubRules.ShouldStartReturn), Step: what a
+///     walking-back troll does this step (HubRules.ReturnNext; no hub any more: Ignored). Game-free.
 /// </summary>
 internal sealed class HubReturnPipeline
 {
@@ -37,7 +37,11 @@ internal sealed class HubReturnPipeline
 
     internal HubReturnPipeline(Action<string> trace = null)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"HubReturnPipeline.HubReturnPipeline(trace={trace})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"HubReturnPipeline.HubReturnPipeline(trace={trace})");
+        }
+
         _start = new OperationPipeline<HubReturnInput, bool>("HubReturnPipeline.Start",
                 i => OperationResponse<bool>.Success(HubRules.ShouldStartReturn(i.HasHub, i.Distance, i.FollowOrder,
                     i.Arriving, i.OwnerWears, i.Fighting, i.Unloading)))
@@ -54,14 +58,40 @@ internal sealed class HubReturnPipeline
     /// Expected outcome: Success(true) = start walking back now.
     internal OperationResponse<bool> Start(HubReturnInput input)
     {
-        if (RuleLog.Due("HubReturnPipeline.Start", 2d)) RuleLog.Every("HubReturnPipeline.Start", 2d, $"HubReturnPipeline.Start(input={input})");
-        { var returnedAt58 = _start.Run(input); if (RuleLog.Due("HubReturnPipeline.Start:58", 2d)) RuleLog.Every("HubReturnPipeline.Start:58", 2d, $"HubReturnPipeline.Start: returns {returnedAt58} (line 58)"); return returnedAt58; }
+        if (RuleLog.Due("HubReturnPipeline.Start", 2d))
+        {
+            RuleLog.Every("HubReturnPipeline.Start", 2d, $"HubReturnPipeline.Start(input={input})");
+        }
+
+        {
+            OperationResponse<bool> run = _start.Run(input);
+            if (RuleLog.Due("HubReturnPipeline.Start:58", 2d))
+            {
+                RuleLog.Every("HubReturnPipeline.Start:58", 2d,
+                    $"HubReturnPipeline.Start: returns {run} (line 58)");
+            }
+
+            return run;
+        }
     }
 
     /// Expected outcome: Success with Walk / Yield / Done / Cancel.
     internal OperationResponse<HubRules.ReturnStep> Step(HubReturnInput input)
     {
-        if (RuleLog.Due("HubReturnPipeline.Step", 2d)) RuleLog.Every("HubReturnPipeline.Step", 2d, $"HubReturnPipeline.Step(input={input})");
-        { var returnedAt65 = _step.Run(input); if (RuleLog.Due("HubReturnPipeline.Step:65", 2d)) RuleLog.Every("HubReturnPipeline.Step:65", 2d, $"HubReturnPipeline.Step: returns {returnedAt65} (line 65)"); return returnedAt65; }
+        if (RuleLog.Due("HubReturnPipeline.Step", 2d))
+        {
+            RuleLog.Every("HubReturnPipeline.Step", 2d, $"HubReturnPipeline.Step(input={input})");
+        }
+
+        {
+            OperationResponse<HubRules.ReturnStep> run = _step.Run(input);
+            if (RuleLog.Due("HubReturnPipeline.Step:65", 2d))
+            {
+                RuleLog.Every("HubReturnPipeline.Step:65", 2d,
+                    $"HubReturnPipeline.Step: returns {run} (line 65)");
+            }
+
+            return run;
+        }
     }
 }

@@ -1,15 +1,17 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-214 (user 2026-11-10: Steve 3 farmed logs 14 - 16 m from the middle of HUB 1 - the ring was only checked around the bed): the no-hit circles of the bed and of every Troll Hub.</summary>
+/// <summary>
+///     D-214 (user 2026-11-10: Steve 3 farmed logs 14 - 16 m from the middle of HUB 1 - the ring was only checked
+///     around the bed): the no-hit circles of the bed and of every Troll Hub.
+/// </summary>
 [TestFixture]
 public class NoHitHubRingTests
 {
-    const float Ring = 15f, HubRadius = 15.5f;
-    static readonly NoHitCircle Bed = new(0f, 0f, Ring);
-    static readonly NoHitCircle Hub1 = new(334f, -311f, NoHitRules.HubCircleRadius(Ring, HubRadius));
+    private const float Ring = 15f, HubRadius = 15.5f;
+    private static readonly NoHitCircle Bed = new(0f, 0f, Ring);
+    private static readonly NoHitCircle Hub1 = new(334f, -311f, NoHitRules.HubCircleRadius(Ring, HubRadius));
 
     [Test]
     public void HubCircle_ReachesTheRingBeyondItsWalls()
@@ -23,7 +25,8 @@ public class NoHitHubRingTests
         Assert.That(NoHitRules.HubCircleRadius(0f, HubRadius), Is.EqualTo(0f));
     }
 
-    // the three spots Steve 3 swung from at 02:00 in the user's session: (321, -304) 14.8 m, (318, -310) 16 m and (320, -303) 16.1 m from the hub's middle
+    // the three spots Steve 3 swung from at 02:00 in the user's session: (321, -304) 14.8 m, (318, -310) 16 m and (320,
+    // -303) 16.1 m from the hub's middle
     [TestCase(321f, -304f)]
     [TestCase(318f, -310f)]
     [TestCase(320f, -303f)]
@@ -39,8 +42,8 @@ public class NoHitHubRingTests
         Assert.That(NoHitRules.InsideAny(new[] { Bed }, 321f, -304f), Is.False);
     }
 
-    [TestCase(334f, -276f)]   // 35 m north of the hub's middle: outside 30.5 m
-    [TestCase(300f, -340f)]   // 44 m away
+    [TestCase(334f, -276f)] // 35 m north of the hub's middle: outside 30.5 m
+    [TestCase(300f, -340f)] // 44 m away
     public void FarFromBedAndHub_IsOutside(float x, float z)
     {
         Assert.That(NoHitRules.InsideAny(new[] { Bed, Hub1 }, x, z), Is.False);
@@ -50,7 +53,7 @@ public class NoHitHubRingTests
     public void Several_HubsAndTheBed_AnyOneIsEnough()
     {
         var hub2 = new NoHitCircle(-500f, 200f, NoHitRules.HubCircleRadius(Ring, HubRadius));
-        var all = new[] { Bed, Hub1, hub2 };
+        NoHitCircle[] all = new[] { Bed, Hub1, hub2 };
         using (Assert.EnterMultipleScope())
         {
             Assert.That(NoHitRules.InsideAny(all, 5f, 5f), Is.True, "bed");

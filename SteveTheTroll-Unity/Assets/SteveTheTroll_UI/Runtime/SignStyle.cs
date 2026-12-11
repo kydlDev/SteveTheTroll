@@ -7,11 +7,10 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     T-023 (user, 2026-10-20): how the name on a Troll Hub sign looks (copied from the pool sign, D-135: without the
-///     size - the size is fixed, ModSettings.HubSignFontSize). The same for everyone (stored in the world with the sign,
-///     user answer).
-///     Pure: no Unity / game types, so it is unit tested and compiled into the tests as well (DrainTarPit.UnitTests).
-///     Letters are counted as text elements (an emoji made of two UTF-16 chars is ONE letter), so a per-letter colour
-///     never splits one.
+///     size - the size is fixed, ModSettings.HubSignFontSize). The same for everyone (stored in the world with the
+///     sign, user answer). Pure: no Unity / game types, so it is unit tested and compiled into the tests as well
+///     (DrainTarPit.UnitTests). Letters are counted as text elements (an emoji made of two UTF-16 chars is ONE letter),
+///     so a per-letter colour never splits one.
 /// </summary>
 internal sealed class SignStyle
 {
@@ -83,7 +82,8 @@ internal sealed class SignStyle
         sb.Append('|').Append(key).Append('=').Append(Uri.EscapeDataString(value ?? ""));
     }
 
-    /// Reads the text form. Unknown keys are skipped, bad values keep the default; `problems` lists what was skipped (for the debug log).
+    /// Reads the text form. Unknown keys are skipped, bad values keep the default; `problems` lists what was skipped
+    /// (for the debug log).
     internal static SignStyle Parse(string text, List<string> problems = null)
     {
         var s = new SignStyle();
@@ -232,7 +232,8 @@ internal sealed class SignStyle
         }
     }
 
-    // --- letters ------------------------------------------------------------------------------------------------------
+    // --- letters
+    // ------------------------------------------------------------------------------------------------------
     /// The letters of a name as text elements (an emoji or a letter with an accent mark stays one letter).
     internal static List<string> SplitLetters(string name)
     {
@@ -285,9 +286,10 @@ internal sealed class SignStyle
         return sb.ToString();
     }
 
-    // --- rich text for the sign's TextMeshPro text (font and size are set on the text object itself) --------------------
-    /// Emoji (user: "force emoji display font to be their normal font"): pictographs above the basic plane, a letter with the emoji
-    /// selector U+FE0F, or a symbol from the arrows / dingbats blocks on.
+    // --- rich text for the sign's TextMeshPro text (font and size are set on the text object itself)
+    // --------------------
+    /// Emoji (user: "force emoji display font to be their normal font"): pictographs above the basic plane, a letter
+    /// with the emoji selector U+FE0F, or a symbol from the arrows / dingbats blocks on.
     internal static bool IsEmoji(string letter)
     {
         int cp = string.IsNullOrEmpty(letter) ? 0 :
@@ -297,12 +299,9 @@ internal sealed class SignStyle
                               UnicodeCategory.OtherSymbol));
     }
 
-    /// The name with this style as TextMeshPro rich text. '
-    /// <
-    /// ' and '
-    /// >
-    /// ' typed by a player are shown as letters, never read as tags.
-    /// `emojiFont` (a TextMeshPro font name the text can reach) is put around every emoji, so emoji keep the emoji font whatever Font is.
+    /// The name with this style as TextMeshPro rich text. ' < ' and ' > ' typed by a player are shown as letters, never
+    /// read as tags. `emojiFont` (a TextMeshPro font name the text can reach) is put around every emoji, so emoji keep
+    /// the emoji font whatever Font is.
     internal string Render(string name)
     {
         return Render(name, null);
@@ -367,12 +366,10 @@ internal sealed class SignStyle
         return sb.ToString();
     }
 
-    /// The name for a UI Toolkit label (the pool menu): the same colours, bold, italic, underline, strike and upper case; alignment, letter
-    /// spacing and fonts are left out (UI Toolkit's rich text does not have them). '
-    /// <
-    /// ' / '
-    /// >
-    /// ' typed by a player become look-alike brackets.
+    /// The name for a UI Toolkit label (the pool menu): the same colours, bold, italic, underline, strike and upper
+    /// case;
+    /// alignment, letter spacing and fonts are left out (UI Toolkit's rich text does not have them). ' < ' / ' > '
+    /// typed by a player become look-alike brackets.
     internal string RenderForUi(string name)
     {
         var sb = new StringBuilder();

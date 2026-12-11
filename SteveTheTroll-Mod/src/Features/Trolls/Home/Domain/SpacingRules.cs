@@ -1,27 +1,37 @@
+using System;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 
 /// <summary>
-///     D-237 (user 2026-12-11): trolls that follow the player keep about 3 m from the player and from each other. Game-free rule: which way a
-///     following troll steps to get out of the others' personal space. Flat metres (x / z).
+///     D-237 (user 2026-12-11): trolls that follow the player keep about 3 m from the player and from each other.
+///     Game-free rule: which way a following troll steps to get out of the others' personal space. Flat metres (x / z).
 /// </summary>
 internal static class SpacingRules
 {
     /// <summary>The distance a following troll tries to keep (metres).</summary>
     internal const float Spacing = 3f;
 
-    /// <summary>A troll only steps away when it is this much closer than Spacing - so it does not jitter on the edge (the game's own follow stops at 3 m).</summary>
+    /// <summary>
+    ///     A troll only steps away when it is this much closer than Spacing - so it does not jitter on the edge (the
+    ///     game's own follow stops at 3 m).
+    /// </summary>
     internal const float Slack = 0.2f;
 
     /// <summary>
-    ///     The step direction away from everyone closer than Spacing - Slack: the sum of the away-vectors, each weighted by how deep the other one is
-    ///     inside the circle. `tieBreak` (any number, e.g. the troll's id) picks the direction when another one stands exactly on this one.
-    ///     Expected outcome: true with a unit direction while someone is too close; false (direction 0) when nobody is or the pushes cancel out.
+    ///     The step direction away from everyone closer than Spacing - Slack: the sum of the away-vectors, each
+    ///     weighted by how deep the other one is inside the circle. `tieBreak` (any number, e.g. the troll's id) picks
+    ///     the direction when another one stands exactly on this one. Expected outcome: true with a unit direction
+    ///     while someone is too close; false (direction 0) when nobody is or the pushes cancel out.
     /// </summary>
-    internal static bool Push(float x, float z, float[] otherX, float[] otherZ, int count, int tieBreak, out float dirX, out float dirZ)
+    internal static bool Push(float x, float z, float[] otherX, float[] otherZ, int count, int tieBreak, out float dirX,
+        out float dirZ)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"SpacingRules.Push(x={x}, z={z}, count={count}, tieBreak={tieBreak})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"SpacingRules.Push(x={x}, z={z}, count={count}, tieBreak={tieBreak})");
+        }
+
         dirX = 0f;
         dirZ = 0f;
         float limit = Spacing - Slack;
@@ -29,7 +39,7 @@ internal static class SpacingRules
         {
             float dx = x - otherX[i];
             float dz = z - otherZ[i];
-            float d = (float)System.Math.Sqrt(dx * dx + dz * dz);
+            float d = (float)Math.Sqrt(dx * dx + dz * dz);
             if (d >= limit)
             {
                 continue;
@@ -38,8 +48,8 @@ internal static class SpacingRules
             if (d < 0.01f)
             {
                 float a = tieBreak * 2.4f; // golden-ish angle: different ids go different ways
-                dx = (float)System.Math.Cos(a);
-                dz = (float)System.Math.Sin(a);
+                dx = (float)Math.Cos(a);
+                dz = (float)Math.Sin(a);
                 d = 1f;
             }
 
@@ -48,16 +58,31 @@ internal static class SpacingRules
             dirZ += dz / d * weight;
         }
 
-        float len = (float)System.Math.Sqrt(dirX * dirX + dirZ * dirZ);
+        float len = (float)Math.Sqrt(dirX * dirX + dirZ * dirZ);
         if (len < 0.001f)
         {
             dirX = 0f;
             dirZ = 0f;
-            { if (RuleLog.IsOn()) RuleLog.Verbose($"SpacingRules.Push: returns false - nobody within {limit} m of ({x}, {z}), {count} checked"); return false; }
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose(
+                        $"SpacingRules.Push: returns false - nobody within {limit} m of ({x}, {z}), {count} checked");
+                }
+
+                return false;
+            }
         }
 
         dirX /= len;
         dirZ /= len;
-        { if (RuleLog.IsOn()) RuleLog.Verbose($"SpacingRules.Push: returns true - dir=({dirX}, {dirZ})"); return true; }
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"SpacingRules.Push: returns true - dir=({dirX}, {dirZ})");
+            }
+
+            return true;
+        }
     }
 }

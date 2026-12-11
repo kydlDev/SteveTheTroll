@@ -3,9 +3,9 @@ using System.Collections.Generic;
 namespace SteveTheTroll.Ui;
 
 /// <summary>
-///     Player-facing text of the mod, English only (user rule: no other languages). Shared by the game (registered
-///     in Plugin.Awake through KydlCore.Common.Loc)
-///     and the Unity preview (English). Every key starts with "stevethetroll_" so it never clashes with another mod.
+///     Player-facing text of the mod, English only (user rule: no other languages). Shared by the game (registered in
+///     Plugin.Awake through KydlCore.Common.Loc) and the Unity preview (English). Every key starts with
+///     "stevethetroll_" so it never clashes with another mod.
 /// </summary>
 internal static class UiText
 {
@@ -40,7 +40,8 @@ internal static class UiText
         { "stevethetroll_se_stamina", "Stamina usage" }, // D-091: one line for all 8 stamina modifiers of the set
         {
             "stevethetroll_se_set_tooltip",
-            "The troll rush runs through your whole body: your strides grow long, your back grows strong enough to haul a forest, and the trolls of the land smell a friend. Up to 5 tamed trolls follow your lead."
+            "The troll rush runs through your whole body: your strides grow long, your back grows strong enough to " +
+            "haul a forest, and the trolls of the land smell a friend. Up to 5 tamed trolls follow your lead."
         },
         { "stevethetroll_club", "Troll Club" },
         { "stevethetroll_club_desc", "A whole tree trunk with a rope grip. Swing it with both hands, like a troll." },
@@ -87,7 +88,10 @@ internal static class UiText
         { "stevethetroll_viewer_reset", "Reset" },
         { "stevethetroll_viewer_unavailable", "3D view not available here" },
         { "stevethetroll_details_unavailable", "No item data (load a world first)." },
-        { "stevethetroll_costume_locked", "Craft all four Troll costume items (head, suit, trousers and club) to see the set here." },
+        {
+            "stevethetroll_costume_locked",
+            "Craft all four Troll costume items (head, suit, trousers and club) to see the set here."
+        },
         { "stevethetroll_details_general", "General" },
         { "stevethetroll_details_crafting", "Crafting" },
         { "stevethetroll_details_slot", "Slot" },
@@ -109,7 +113,8 @@ internal static class UiText
         { "stevethetroll_focus_heading", "Focus farming" },
         {
             "stevethetroll_focus_note",
-            "Pick what each tamed troll gathers first. No focus: Yggdrasil wood, Ancient bark, Iron scrap, Fine wood, Silver ore, Copper ore, Core wood, Fine wood, Tin ore, then Wood - the first one found nearby."
+            "Pick what each tamed troll gathers first. No focus: Yggdrasil wood, Ancient bark, Iron scrap, Fine " +
+            "wood, Silver ore, Copper ore, Core wood, Fine wood, Tin ore, then Wood - the first one found nearby."
         },
         { "stevethetroll_focus_label", "Farm" },
         { "stevethetroll_focus_none", "No focus" },
@@ -183,7 +188,11 @@ internal static class UiText
         { "stevethetroll_depot_nospot", "{0} found no place for a troll depot near {1}." },
         { "stevethetroll_hover_stay", "Stay" },
         { "stevethetroll_farm_auto", "{0} got no orders and goes farming {1}." },
-        { "stevethetroll_farm_nothing", "{0} found nothing left to farm within {1} m of the hub and waits. Plant trees for the trolls to farm, or build a new hub somewhere else." },
+        {
+            "stevethetroll_farm_nothing",
+            "{0} found nothing left to farm within {1} m of the hub and waits. Plant trees for the trolls to farm, " +
+            "or build a new hub somewhere else."
+        },
         { "stevethetroll_dest_bed", "your bed" },
         { "stevethetroll_farm_home", "{0} is at {1} and waits." },
         { "stevethetroll_under_attack", "{0} is under attack. Attacking back." },

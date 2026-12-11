@@ -4,7 +4,10 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class MyTrollsTabTests
 {
-    static string D(float m) { return (string)ModAssembly.Call("SteveTheTroll.Ui.MyTrollsTab", "DistanceText", m); }
+    private static string D(float m)
+    {
+        return (string)ModAssembly.Call("SteveTheTroll.Ui.MyTrollsTab", "DistanceText", m);
+    }
 
     [TestCase(-1f, "-")]
     [TestCase(float.NaN, "-")]
@@ -14,5 +17,8 @@ public class MyTrollsTabTests
     [TestCase(999.4f, "999 m")]
     [TestCase(1000f, "1.0 km")]
     [TestCase(1530f, "1.5 km")]
-    public void DistanceText(float metres, string shown) { Assert.That(D(metres), Is.EqualTo(shown)); }
+    public void DistanceText(float metres, string shown)
+    {
+        Assert.That(D(metres), Is.EqualTo(shown));
+    }
 }

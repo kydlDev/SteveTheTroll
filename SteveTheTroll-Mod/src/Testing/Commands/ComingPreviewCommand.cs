@@ -5,8 +5,8 @@ namespace SteveTheTroll.Testing.Commands;
 
 /// <summary>
 ///     Console command stt_coming [name] (user 2026-10-27: "can I trigger this to see how it looks?"): shows the big
-///     first-tame message
-///     (D-058, Notify.Big) without taming anything and without touching the first-tame flag. Default name: Spencer.
+///     first-tame message (D-058, Notify.Big) without taming anything and without touching the first-tame flag. Default
+///     name: Spencer.
 /// </summary>
 internal sealed class ComingPreviewCommand : SttCommand
 {

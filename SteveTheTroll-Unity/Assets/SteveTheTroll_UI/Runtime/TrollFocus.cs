@@ -5,10 +5,8 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     Troll work tab (D-039, D-058): what the player's tamed troll focus-farms. "" = no focus: the default priority
-///     (D-058, user 2026-10-27).
-///     Values are the game's item prefab names; the menu shows the item's English name (what is farmed, not where it comes
-///     from).
-///     Pure logic (unit-tested: TrollFocusTests).
+///     (D-058, user 2026-10-27). Values are the game's item prefab names; the menu shows the item's English name (what
+///     is farmed, not where it comes from). Pure logic (unit-tested: TrollFocusTests).
 /// </summary>
 internal static class TrollFocus
 {
@@ -29,15 +27,18 @@ internal static class TrollFocus
         new("Wood", "stevethetroll_focus_wood")
     };
 
-    /// D-126 (user: "make this stuff be visible in the drop down menu if the trolls are in those biomes"): items offered only while the
-    /// troll is in the biome (the game's Heightmap.Biome name). Value, text key, biome. Not in the default priority (D-058 stays).
+    /// D-126 (user: "make this stuff be visible in the drop down menu if the trolls are in those biomes"): items
+    /// offered only while the troll is in the biome (the game's Heightmap.Biome name). Value, text key, biome. Not in
+    /// the default priority (D-058 stays).
     internal static readonly IList<string[]> BiomeChoices = new List<string[]>
     {
         new[] { "Blackwood", "stevethetroll_focus_blackwood", "AshLands" }, // scorched trees
         new[]
         {
             "FlametalOreNew", "stevethetroll_focus_flametal", "AshLands"
-        }, // D-153: Flametal (item prefab FlametalOreNew; the old FlametalOre can no longer be obtained) from the Ashlands veins
+            // D-153: Flametal (item prefab FlametalOreNew; the old FlametalOre can no longer be obtained) from the
+            // Ashlands veins
+        },
         new[] { "BlackMarble", "stevethetroll_focus_blackmarble", "Mistlands" }, // giant remains (skull / ribs -> frac)
         new[]
         {
@@ -61,7 +62,8 @@ internal static class TrollFocus
         new("Wood") // wood from any source
     };
 
-    /// D-062 (user spec): what a tamed troll's backpack picks up within 50 m - wood, ores, scrap iron, black metal scrap (every farmed item).
+    /// D-062 (user spec): what a tamed troll's backpack picks up within 50 m - wood, ores, scrap iron, black metal
+    /// scrap (every farmed item).
     internal static readonly string[] PickupItems =
     {
         "Wood", "FineWood", "RoundLog", "ElderBark", "YggdrasilWood", "Blackwood",
@@ -70,8 +72,9 @@ internal static class TrollFocus
         "BlackMarble", "Frostwood", "GoldOre" // D-126: the biome focus items (Frostwood = Timberwood)
     };
 
-    /// The drop-down values for a troll in `biome`: every Choice, then the biome's items, then `current` when it is a biome item of
-    /// another biome (so a troll that walked out keeps showing its focus). Expected outcome: never empty, no duplicates.
+    /// The drop-down values for a troll in `biome`: every Choice, then the biome's items, then `current` when it is a
+    /// biome item of another biome (so a troll that walked out keeps showing its focus). Expected outcome: never empty,
+    /// no duplicates.
     internal static List<string> ChoicesFor(string biome, string current)
     {
         var list = new List<string>();
@@ -97,8 +100,8 @@ internal static class TrollFocus
         return list;
     }
 
-    /// The source prefab (name without "(Clone)") counts for the goal. Expected outcome: true when the goal has no source list or the
-    /// name starts with one of its sources (any case).
+    /// The source prefab (name without "(Clone)") counts for the goal. Expected outcome: true when the goal has no
+    /// source list or the name starts with one of its sources (any case).
     internal static bool SourceMatches(Goal goal, string prefabName)
     {
         if (goal.Sources.Length == 0)
@@ -122,7 +125,8 @@ internal static class TrollFocus
         return false;
     }
 
-    /// The search order of a troll: its focus item first (any source), then the default order. Expected outcome: never empty.
+    /// The search order of a troll: its focus item first (any source), then the default order. Expected outcome: never
+    /// empty.
     internal static List<Goal> SearchOrder(string focus)
     {
         var list = new List<Goal>();
@@ -181,8 +185,8 @@ internal static class TrollFocus
         return Choices[0].Value;
     }
 
-    /// What the "Farming now" cells show: "-" when nothing is farmed, the item's English name (text key looked up by `text`) when it is
-    /// one of the choices, else the raw value.
+    /// What the "Farming now" cells show: "-" when nothing is farmed, the item's English name (text key looked up by
+    /// `text`) when it is one of the choices, else the raw value.
     internal static string Shown(string farming, Func<string, string> text)
     {
         if (string.IsNullOrEmpty(farming))
@@ -194,7 +198,9 @@ internal static class TrollFocus
         return v.Length > 0 ? text(KeyOf(v)) : farming;
     }
 
-    /// One step of the default priority: the item and the source prefabs it is taken from (name starts with one of them, any case;
+    /// One step of the default priority: the item and the source prefabs it is taken from (name starts with one of
+    /// them, any
+    /// case;
     /// empty = any source that drops the item).
     internal struct Goal
     {

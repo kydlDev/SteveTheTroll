@@ -7,17 +7,21 @@ using UnityEngine;
 namespace SteveTheTroll.EditorTools
 {
     /// <summary>
-    /// T-009c (Claude-Agent-2, 2026-10-28): turns the Blender export (Assets/SteveTheTroll_Costume/Costume.fbx + Club.fbx, made by
-    /// SteveTheTroll-Blender/scripts/costume_export.py) into game-ready parts the mod grafts onto its items (T-009d), the vanilla way
-    /// (STATE "Research": VisEquipment.AttachArmor / AttachItem):
-    ///  - CostumeChestParts / CostumeLegsParts: child "attach_skin" = a copy of the player's armature (bone transforms only) + skinned
-    ///    meshes whose bone list / bindposes are the player body's, weights taken from the reference body (nearest body vertices, per
-    ///    piece only the bones that piece may follow). The game swaps the bones for the wearer's at equip time.
-    ///    CostumeLegsParts has a second skinned mesh "CostumeFeet" (plush feet) that the mod hides while the slippers are worn.
+    /// T-009c (Claude-Agent-2, 2026-10-28): turns the Blender export (Assets/SteveTheTroll_Costume/Costume.fbx +
+    /// Club.fbx, made by SteveTheTroll-Blender/scripts/costume_export.py) into game-ready parts the mod grafts onto its
+    /// items (T-009d), the vanilla way (STATE "Research": VisEquipment.AttachArmor / AttachItem):
+    ///  - CostumeChestParts / CostumeLegsParts: child "attach_skin" = a copy of the player's armature (bone transforms
+    ///  only) + skinned
+    ///    meshes whose bone list / bindposes are the player body's, weights taken from the reference body (nearest body
+    ///    vertices, per piece only the bones that piece may follow). The game swaps the bones for the wearer's at equip
+    ///    time. CostumeLegsParts has a second skinned mesh "CostumeFeet" (plush feet) that the mod hides while the
+    ///    slippers are worn.
     ///  - CostumeHelmetParts: child "attach" (rigid), placed in the player's Helmet_attach space.
-    ///  - ClubParts: child "attach" -> "model": the club, grip at the origin, trunk along +Z (as the vanilla sledges' attach space).
-    /// Materials: one per Blender slot name, on our ShellFur shader (shell 0 = plain plush colour), Blender's linear colours.
-    /// The reference body (Assets/RipReference, git-ignored) is only READ here; no rip mesh / texture goes into the outputs (D-014).
+    ///  - ClubParts: child "attach" -> "model": the club, grip at the origin, trunk along +Z (as the vanilla sledges'
+    ///  attach space).
+    /// Materials: one per Blender slot name, on our ShellFur shader (shell 0 = plain plush colour), Blender's linear
+    /// colours. The reference body (Assets/RipReference, git-ignored) is only READ here; no rip mesh / texture goes
+    /// into the outputs (D-014).
     /// </summary>
     public static class CostumeBuild
     {
@@ -45,14 +49,18 @@ namespace SteveTheTroll.EditorTools
             { "club_cut_ring", (new Color(0.45f, 0.24f, 0.08f), 0.1f) },
         };
 
-        static readonly string[] Legs = { "Hips", "Spine", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot" };
-        static readonly string[] Feet = { "LeftLeg", "LeftFoot", "LeftToeBase", "RightLeg", "RightFoot", "RightToeBase" };
+        static readonly string[] Legs = { "Hips", "Spine", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLe" +
+            "g", "RightFoot" };
+        static readonly string[] Feet = { "LeftLeg", "LeftFoot", "LeftToeBase", "RightLeg", "RightFoot", "RightToeBas" +
+            "e" };
         static readonly string[] Belt = { "Hips", "Spine" };
         static readonly string[] Collar = { "Spine1", "Spine2", "Neck" };
-        static bool ChestBone(string n) => !n.Contains("UpLeg") && !n.EndsWith("Leg") && !n.Contains("Foot") && !n.Contains("Toe") && !n.StartsWith("Head") && n != "Jaw";
+        static bool ChestBone(string n) => !n.Contains("UpLeg") && !n.EndsWith("Leg") && !n.Contains("Foo" +
+            "t") && !n.Contains("Toe") && !n.StartsWith("Head") && n != "Jaw";
 
-        // the FBX importer brings Blender's +Y forward / +X right in as Unity -Z / -X (a half turn about Y, measured on the club's stubs and
-        // the feet's toes): turn it back so +Z is the player's forward and +X their right, as the reference player
+        // the FBX importer brings Blender's +Y forward / +X right in as Unity -Z / -X (a half turn about Y, measured on
+        // the club's stubs and the feet's toes): turn it back so +Z is the player's forward and +X their right, as the
+        // reference player
         static readonly Matrix4x4 Fix = Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f));
 
         static StringBuilder _log;
@@ -63,47 +71,62 @@ namespace SteveTheTroll.EditorTools
         {
             _log = new StringBuilder("CostumeBuild\n");
             var playerAsset = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab);
-            if (playerAsset == null) return Done("FAIL: " + PlayerPrefab + " missing (run _agent/tools/copy-rip-reference.ps1)");
-            foreach (var f in new[] { Gen, MatDir }) if (!AssetDatabase.IsValidFolder(f)) AssetDatabase.CreateFolder(Root, f.Substring(Root.Length + 1));
+            if (playerAsset == null) return Done("FAIL: " + PlayerPrefab + " missing (run " +
+                "_agent/tools/copy-rip-reference.ps1)");
+            foreach (var f in new[] { Gen, MatDir
+                }) if (!AssetDatabase.IsValidFolder(f)) AssetDatabase.CreateFolder(Root, f.Substring(Root.Length + 1));
             Readable(Root + "/Costume.fbx"); Readable(Root + "/Club.fbx"); Readable(Root + "/Pants.fbx");
 
             var player = (GameObject)Object.Instantiate(playerAsset);
             player.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             try
             {
-                var body = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.sharedMesh != null && r.sharedMesh.name == "body");
+                var body = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.sharedMesh != null
+                    && r.sharedMesh.name == "body");
                 var visual = body.transform.parent;
                 var armature = body.rootBone; while (armature.parent != visual) armature = armature.parent;
-                Log("body " + body.sharedMesh.name + " " + body.sharedMesh.vertexCount + " verts, " + body.bones.Length + " bones, armature '" + armature.name + "' under '" + visual.name + "'");
+                Log("body " + body.sharedMesh.name + " " + body.sharedMesh.vertexCount + " verts," +
+                    " " + body.bones.Length + " bones, armature '" + armature.name + "' under '" + visual.name + "'");
                 CheckRest(body);
 
                 var costume = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Costume.fbx");
                 var club = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Club.fbx");
-                // D-166: the legs piece (trousers + belt + loincloth) comes from its own FBX, pants_model.py (written from scratch 2026-11-01); helmet, chest and feet stay in Costume.fbx
+                // D-166: the legs piece (trousers + belt + loincloth) comes from its own FBX, pants_model.py (written
+                // from scratch 2026-11-01); helmet, chest and feet stay in Costume.fbx
                 var pants = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Pants.fbx");
-                if (costume == null || club == null || pants == null) return Done("FAIL: Costume.fbx / Club.fbx / Pants.fbx not imported under " + Root);
+                if (costume == null || club == null || pants == null) return Done("FAIL: Costume.fbx / Club.fbx / " +
+                    "Pants.fbx not imported under " + Root);
                 System.Func<string, GameObject> fbxOf = n => n == "CostumeLegs" ? pants : costume;
 
-                // --- body source points (player root space = the Blender export's space) with their weights / strongest bone
+                // --- body source points (player root space = the Blender export's space) with their weights /
+                // strongest bone
                 var bm = body.sharedMesh; var bv = bm.vertices; var bw = bm.boneWeights; var bones = body.bones;
                 var src = new Vector3[bv.Length]; var strong = new string[bv.Length];
-                for (int i = 0; i < bv.Length; i++) { src[i] = body.transform.TransformPoint(bv[i]); strong[i] = bones[bw[i].boneIndex0].name; }
+                for (int i = 0; i < bv.Length; i++) { src[i] = body.transform.TransformPoint(bv[i]);
+                strong[i] = bones[bw[i].boneIndex0].name; }
 
-                var chest = Skinned(costume, "CostumeChest", body, src, bw, strong, mat => mat == "straw_yellow" ? (System.Func<string, bool>)(n => Collar.Contains(n)) : ChestBone);
-                var legs = Skinned(pants, "CostumeLegs", body, src, bw, strong, mat => mat == "straw_yellow" ? (System.Func<string, bool>)(n => Belt.Contains(n)) : n => Legs.Contains(n), true);
+                var chest = Skinned(costume, "CostumeChest", body, src, bw, strong, mat => mat == "straw_yello" +
+                    "w" ? (System.Func<string, bool>)(n => Collar.Contains(n)) : ChestBone);
+                var legs = Skinned(pants, "CostumeLegs", body, src, bw, strong, mat => mat == "straw_yello" +
+                    "w" ? (System.Func<string, bool>)(n => Belt.Contains(n)) : n => Legs.Contains(n), true);
                 SkinPrefab("CostumeChestParts", visual, armature, body, new[] { chest });
-                // 2026-11-04 (user): the costume has NO shoes of its own any more - the player's own legs and feet are shown (CostumeBareFeet in the mod); the plush feet stay only in the F6 viewer
+                // 2026-11-04 (user): the costume has NO shoes of its own any more - the player's own legs and feet are
+                // shown (CostumeBareFeet in the mod); the plush feet stay only in the F6 viewer
                 SkinPrefab("CostumeLegsParts", visual, armature, body, new[] { legs });
 
                 var helmetJoint = Find(player.transform, "Helmet_attach");
-                RigidPrefab("CostumeHelmetParts", costume, "CostumeHelmet", helmetJoint.worldToLocalMatrix, Quaternion.identity);
-                // club: Blender +Z (trunk) arrives as Unity +Y; the vanilla sledges' attach space has the shaft along +Z -> model rotated +90 deg about X
+                RigidPrefab("CostumeHelmetParts", costume, "CostumeHelme" +
+                    "t", helmetJoint.worldToLocalMatrix, Quaternion.identity);
+                // club: Blender +Z (trunk) arrives as Unity +Y; the vanilla sledges' attach space has the shaft along
+                // +Z -> model rotated +90 deg about X
                 RigidPrefab("ClubParts", club, "Club", Matrix4x4.identity, Quaternion.Euler(90f, 0f, 0f));
-                // D-080 ground looks (the item lying on the ground): suit / trousers + feet laid on their back, half size
+                // D-080 ground looks (the item lying on the ground): suit / trousers + feet laid on their back, half
+                // size
                 GroundPrefab("CostumeChestGround", fbxOf, new[] { "CostumeChest" }, 0.5f, true);
                 GroundPrefab("CostumeLegsGround", fbxOf, new[] { "CostumeLegs" }, 0.5f, true);
                 // D-080 the F6 Costume tab's 3D model: the whole mascot standing (static)
-                GroundPrefab("CostumeViewer", fbxOf, new[] { "CostumeHelmet", "CostumeChest", "CostumeLegs", "CostumeFeet" }, 1f, false);
+                GroundPrefab("CostumeViewer", fbxOf, new[] { "CostumeHelmet", "CostumeChest", "CostumeLegs", "Costume" +
+                    "Feet" }, 1f, false);
             }
             finally { Object.DestroyImmediate(player); }
             AssetDatabase.SaveAssets();
@@ -114,8 +137,10 @@ namespace SteveTheTroll.EditorTools
         {
             var imp = (ModelImporter)AssetImporter.GetAtPath(path);
             if (imp == null) return;
-            bool dirty = !imp.isReadable || imp.importAnimation || imp.animationType != ModelImporterAnimationType.None || imp.meshCompression != ModelImporterMeshCompression.Off;
-            imp.isReadable = true; imp.importAnimation = false; imp.animationType = ModelImporterAnimationType.None; imp.meshCompression = ModelImporterMeshCompression.Off;
+            bool dirty = !imp.isReadable || imp.importAnimation || imp.animationType != ModelImporterAnimationType.None
+                || imp.meshCompression != ModelImporterMeshCompression.Off;
+            imp.isReadable = true; imp.importAnimation = false; imp.animationType = ModelImporterAnimationType.None;
+            imp.meshCompression = ModelImporterMeshCompression.Off;
             if (dirty) imp.SaveAndReimport();
         }
 
@@ -127,10 +152,12 @@ namespace SteveTheTroll.EditorTools
             for (int i = 0; i < body.bones.Length; i++)
             {
                 var m = body.bones[i].localToWorldMatrix * bp[i];
-                var p = m.MultiplyPoint3x4(Vector3.one * 0.005f) - body.transform.localToWorldMatrix.MultiplyPoint3x4(Vector3.one * 0.005f);
+                var p = m.MultiplyPoint3x4(Vector3.one * 0.005f) -
+                    body.transform.localToWorldMatrix.MultiplyPoint3x4(Vector3.one * 0.005f);
                 if (p.magnitude > worst) { worst = p.magnitude; at = body.bones[i].name; }
             }
-            Log("rest vs bind pose: worst " + (worst * 100f).ToString("F2") + " cm at " + at + (worst < 0.01f ? " (OK)" : " (WARNING: the rest pose is not the bind pose)"));
+            Log("rest vs bind pose: worst " + (worst * 100f).ToString("F2") + " cm at " + at + (worst < 0.01f ? " (OK" +
+                ")" : " (WARNING: the rest pose is not the bind pose)"));
         }
 
         static Transform Find(Transform t, string name)
@@ -144,7 +171,8 @@ namespace SteveTheTroll.EditorTools
         {
             var t = Find(fbx.transform, name);
             // an FBX with ONE mesh object (Pants.fbx) is imported as the root itself: the mesh carries the part name
-            if (t == null) { var rootMf = fbx.GetComponent<MeshFilter>(); if (rootMf != null && rootMf.sharedMesh != null && rootMf.sharedMesh.name == name) t = fbx.transform; }
+            if (t == null) { var rootMf = fbx.GetComponent<MeshFilter>();
+            if (rootMf != null && rootMf.sharedMesh != null && rootMf.sharedMesh.name == name) t = fbx.transform; }
             var mf = t != null ? t.GetComponent<MeshFilter>() : null;
             if (mf == null) throw new System.Exception("part '" + name + "' not in " + fbx.name);
             return (mf, t.GetComponent<MeshRenderer>().sharedMaterials);
@@ -154,17 +182,21 @@ namespace SteveTheTroll.EditorTools
         {
             string path = MatDir + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null) { m = new Material(AssetDatabase.LoadAssetAtPath<Shader>(FurShader)); AssetDatabase.CreateAsset(m, path); }
+            if (m == null) { m = new Material(AssetDatabase.LoadAssetAtPath<Shader>(FurShader));
+            AssetDatabase.CreateAsset(m, path); }
             (Color c, float g) v;
-            if (!Colours.TryGetValue(name, out v)) { v = (new Color(1f, 0f, 1f), 0f); Log("WARNING: no colour for material '" + name + "' (magenta)"); }
+            if (!Colours.TryGetValue(name, out v)) { v = (new Color(1f, 0f, 1f), 0f); Log("WARNING: no colour for " +
+                "material '" + name + "' (magenta)"); }
             m.SetColor("_Color", v.c.gamma); m.SetColor("_TipColor", Color.white);
-            m.SetFloat("_Shell", 0f); m.SetFloat("_Occlusion", 0f); m.SetFloat("_FurLength", 0f); m.SetFloat("_Glossiness", v.g);
+            m.SetFloat("_Shell", 0f); m.SetFloat("_Occlusion", 0f); m.SetFloat("_FurLength", 0f); m.SetFloat("_Glossi" +
+                "ness", v.g);
             EditorUtility.SetDirty(m);
             Tag(m);
             return m;
         }
 
-        static void Tag(Object o) { var imp = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(o)); if (imp != null && imp.assetBundleName != Bundle) { imp.assetBundleName = Bundle; } }
+        static void Tag(Object o) { var imp = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(o));
+        if (imp != null && imp.assetBundleName != Bundle) { imp.assetBundleName = Bundle; } }
 
         static Mesh Save(Mesh m, string name)
         {
@@ -178,21 +210,26 @@ namespace SteveTheTroll.EditorTools
 
         sealed class SkinnedPart { public string Name; public Mesh Mesh; public Material[] Mats; }
 
-        /// The FBX part in the body's mesh space, with weights from the nearest body vertices whose strongest bone the part may follow
-        /// (allowed(material) -> bone-name filter, so the belt / collar stay on the hips / neck and a leg never follows the other leg or a hand).
-        static SkinnedPart Skinned(GameObject fbx, string name, SkinnedMeshRenderer body, Vector3[] src, BoneWeight[] bw, string[] strong,
+        /// The FBX part in the body's mesh space, with weights from the nearest body vertices whose strongest bone the
+        /// part may follow (allowed(material) -> bone-name filter, so the belt / collar stay on the hips / neck and a
+        /// leg never follows the other leg or a hand).
+        static SkinnedPart Skinned(GameObject fbx, string name, SkinnedMeshRenderer body, Vector3[] src,
+            BoneWeight[] bw, string[] strong,
                                    System.Func<string, System.Func<string, bool>> allowed, bool splitSides = false)
         {
-            // D-158 (user: the trousers stretch and the fabric between the legs "does not feel right"): with splitSides a vertex only follows the bones of ITS side of the body
-            // (+X or -X of the player's middle) plus the middle bones (Hips / Spine): the nearest body vertices at the crotch / inner thigh belong to the OTHER leg too, and
-            // blending them made the inner fabric follow both legs and stretch whenever the legs moved apart.
+            // D-158 (user: the trousers stretch and the fabric between the legs "does not feel right"): with splitSides
+            // a vertex only follows the bones of ITS side of the body (+X or -X of the player's middle) plus the middle
+            // bones (Hips / Spine): the nearest body vertices at the crotch / inner thigh belong to the OTHER leg too,
+            // and blending them made the inner fabric follow both legs and stretch whenever the legs moved apart.
             float rx = 0f; int rn = 0;
             for (int j = 0; j < src.Length; j++) if (strong[j].StartsWith("Right")) { rx += src[j].x; rn++; }
             bool rightIsPlusX = rn == 0 || rx / rn >= 0f;
             int mixedBefore = 0, mixedAfter = 0, stripped = 0;
             var (mf, mats) = Part(fbx, name);
-            var m = mf.sharedMesh; var toRoot = Fix * mf.transform.localToWorldMatrix;            // FBX asset root sits at the origin = player root
-            var toBody = body.transform.worldToLocalMatrix;                                   // player root == world here
+            // FBX asset root sits at the origin = player root
+            var m = mf.sharedMesh; var toRoot = Fix * mf.transform.localToWorldMatrix;
+            // player root == world here
+            var toBody = body.transform.worldToLocalMatrix;
             var v = m.vertices; var n = m.normals;
             var outV = new Vector3[v.Length]; var outN = new Vector3[v.Length]; var outW = new BoneWeight[v.Length];
             var vmat = new string[v.Length];
@@ -211,7 +248,8 @@ namespace SteveTheTroll.EditorTools
                 if (!filterCache.TryGetValue(key, out var cand))
                 {
                     var f0 = allowed(vmat[i] ?? "");
-                    System.Func<string, bool> f = !splitSides ? f0 : n => f0(n) && (n.StartsWith("Right") ? right : !n.StartsWith("Left") || !right);
+                    System.Func<string, bool> f = !splitSides ? f0 : n => f0(n) && (n.StartsWith("Righ" +
+                        "t") ? right : !n.StartsWith("Left") || !right);
                     cand = Enumerable.Range(0, src.Length).Where(j => f(strong[j])).ToArray();
                     filterCache[key] = cand;
                     Log("  " + name + " / " + key + ": " + cand.Length + " body source vertices");
@@ -219,7 +257,8 @@ namespace SteveTheTroll.EditorTools
                 outW[i] = Blend(p, src, bw, cand, out float d0);
                 if (splitSides && vmat[i] != "straw_yellow")
                 {
-                    // the body vertices' own weights can still carry the other leg at the crotch: drop those and renormalise
+                    // the body vertices' own weights can still carry the other leg at the crotch: drop those and
+                    // renormalise
                     var before = BothSides(outW[i], body.bones);
                     outW[i] = StripOtherSide(outW[i], body.bones, right);
                     if (before) stripped++;
@@ -233,18 +272,27 @@ namespace SteveTheTroll.EditorTools
                 far = Mathf.Max(far, d0);
                 used.Add(body.bones[outW[i].boneIndex0].name);
             }
-            if (splitSides) Log(name + ": vertices whose weights follow BOTH legs: " + mixedBefore + " before the side split, " + mixedAfter + " after it (of " + v.Length + "); " + stripped + " vertices had the other leg's weights removed");
-            var mesh = new Mesh { name = name, indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            if (splitSides) Log(name + ": vertices whose weights follow BOTH legs: " + mixedBefore + " before the " +
+                "side split, " + mixedAfter + " after it (of " + v.Length + "); " + stripped + " vertices had the " +
+                    "other leg's weights removed");
+            var mesh = new Mesh {
+                name = name, indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32
+                : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.vertices = outV; mesh.normals = outN; mesh.subMeshCount = m.subMeshCount;
             for (int s = 0; s < m.subMeshCount; s++) mesh.SetTriangles(m.GetTriangles(s), s);
             mesh.boneWeights = outW; mesh.bindposes = body.sharedMesh.bindposes;
             mesh.RecalculateBounds();
-            Log(name + ": " + v.Length + " verts, " + m.subMeshCount + " materials [" + string.Join(", ", mats.Select(x => x.name)) + "], root-space bounds "
-                + lo.ToString("F2") + " .. " + hi.ToString("F2") + ", farthest source " + (far * 100f).ToString("F0") + " cm, main bones: " + string.Join(", ", used.OrderBy(x => x)));
-            return new SkinnedPart { Name = name, Mesh = Save(mesh, name + "_Skinned"), Mats = mats.Select(x => Mat(x.name)).ToArray() };
+            Log(name + ": " + v.Length + " verts, " + m.subMeshCount + " materials " +
+                "[" + string.Join(", ", mats.Select(x => x.name)) + "], root-space bounds "
+                + lo.ToString("F2") + " .. " + hi.ToString("F2") + ", farthest " +
+                    "source " + (far * 100f).ToString("F0") + " cm, main " +
+                        "bones: " + string.Join(", ", used.OrderBy(x => x)));
+            return new SkinnedPart { Name = name, Mesh = Save(mesh, name + "_Skinne" +
+                "d"), Mats = mats.Select(x => Mat(x.name)).ToArray() };
         }
 
-        /// Removes the weights of the other side's leg bones (a left vertex keeps no Right* bone) and renormalises; nothing left = all on Hips.
+        /// Removes the weights of the other side's leg bones (a left vertex keeps no Right* bone) and renormalises;
+        /// nothing left = all on Hips.
         static BoneWeight StripOtherSide(BoneWeight w, Transform[] bones, bool right)
         {
             var idx = new[] { w.boneIndex0, w.boneIndex1, w.boneIndex2, w.boneIndex3 };
@@ -274,8 +322,10 @@ namespace SteveTheTroll.EditorTools
         static bool BothSides(BoneWeight w, Transform[] bones)
         {
             bool l = false, r = false;
-            void See(int i, float x) { if (x < 0.05f) return; var n = bones[i].name; if (n.StartsWith("Left")) l = true; else if (n.StartsWith("Right")) r = true; }
-            See(w.boneIndex0, w.weight0); See(w.boneIndex1, w.weight1); See(w.boneIndex2, w.weight2); See(w.boneIndex3, w.weight3);
+            void See(int i, float x) { if (x < 0.05f) return; var n = bones[i].name; if (n.StartsWith("Lef" +
+                "t")) l = true; else if (n.StartsWith("Right")) r = true; }
+            See(w.boneIndex0, w.weight0); See(w.boneIndex1, w.weight1); See(w.boneIndex2, w.weight2);
+            See(w.boneIndex3, w.weight3);
             return l && r;
         }
 
@@ -298,7 +348,8 @@ namespace SteveTheTroll.EditorTools
                 if (bestI[k] < 0) continue;
                 float w = 1f / (Mathf.Sqrt(bestD[k]) + 0.02f);
                 var b = bw[bestI[k]];
-                Add(acc, b.boneIndex0, b.weight0 * w); Add(acc, b.boneIndex1, b.weight1 * w); Add(acc, b.boneIndex2, b.weight2 * w); Add(acc, b.boneIndex3, b.weight3 * w);
+                Add(acc, b.boneIndex0, b.weight0 * w); Add(acc, b.boneIndex1, b.weight1 * w);
+                Add(acc, b.boneIndex2, b.weight2 * w); Add(acc, b.boneIndex3, b.weight3 * w);
             }
             var top = acc.OrderByDescending(x => x.Value).Take(4).ToArray();
             float sum = top.Sum(x => x.Value);
@@ -309,7 +360,8 @@ namespace SteveTheTroll.EditorTools
             if (top.Length > 3) { r.boneIndex3 = top[3].Key; r.weight3 = top[3].Value / sum; }
             return r;
         }
-        static void Add(Dictionary<int, float> d, int i, float w) { if (w <= 0f) return; d.TryGetValue(i, out var o); d[i] = o + w; }
+        static void Add(Dictionary<int, float> d, int i, float w) { if (w <= 0f) return; d.TryGetValue(i, out var o);
+        d[i] = o + w; }
 
         static Transform CopyTree(Transform t, Transform parent)
         {
@@ -320,40 +372,51 @@ namespace SteveTheTroll.EditorTools
             return c;
         }
 
-        static void SkinPrefab(string prefabName, Transform visual, Transform armature, SkinnedMeshRenderer body, SkinnedPart[] parts)
+        static void SkinPrefab(string prefabName, Transform visual, Transform armature, SkinnedMeshRenderer body,
+            SkinnedPart[] parts)
         {
             var root = new GameObject(prefabName);
             var skin = new GameObject("attach_skin").transform; skin.SetParent(root.transform, false);
             var arm = CopyTree(armature, skin);
-            var map = arm.GetComponentsInChildren<Transform>(true).GroupBy(x => x.name).ToDictionary(g => g.Key, g => g.First());
+            var map = arm.GetComponentsInChildren<Transform>(true).GroupBy(x => x.name).ToDictionary(g => g.Key,
+                g => g.First());
             var bones = body.bones.Select(b => map.TryGetValue(b.name, out var c) ? c : null).ToArray();
             int missing = bones.Count(b => b == null);
             foreach (var p in parts)
             {
                 var go = new GameObject(p.Name); go.transform.SetParent(skin, false);
-                go.transform.localPosition = body.transform.localPosition; go.transform.localRotation = body.transform.localRotation; go.transform.localScale = body.transform.localScale;
+                go.transform.localPosition = body.transform.localPosition;
+                go.transform.localRotation = body.transform.localRotation;
+                go.transform.localScale = body.transform.localScale;
                 var r = go.AddComponent<SkinnedMeshRenderer>();
-                r.sharedMesh = p.Mesh; r.sharedMaterials = p.Mats; r.bones = bones; r.rootBone = map[body.rootBone.name];
+                r.sharedMesh = p.Mesh; r.sharedMaterials = p.Mats; r.bones = bones;
+                r.rootBone = map[body.rootBone.name];
                 r.updateWhenOffscreen = false; r.localBounds = p.Mesh.bounds;
             }
             string path = Root + "/" + prefabName + ".prefab";
             var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             Tag(saved);
-            Log(prefabName + ": attach_skin with armature '" + armature.name + "' (" + map.Count + " transforms, " + missing + " body bone(s) missing) + " + string.Join(", ", parts.Select(x => x.Name)) + " -> " + path);
+            Log(prefabName + ": attach_skin with armature '" + armature.name + "' (" + map.Count + " transforms," +
+                " " + missing + " body bone(s) missing) + " + string.Join(", ", parts.Select(x => x.Name)) + " ->" +
+                    " " + path);
         }
 
-        /// D-080: a static model of FBX parts (ground look or the F6 viewer's mascot): centred on the origin, laid on its back (front up) or standing, scaled. Child "model_<part>" per part.
-        static void GroundPrefab(string prefabName, System.Func<string, GameObject> fbxOf, string[] parts, float scale, bool layDown)
+        /// D-080: a static model of FBX parts (ground look or the F6 viewer's mascot): centred on the origin, laid on
+        /// its back (front up) or standing, scaled. Child "model_<part>" per part.
+        static void GroundPrefab(string prefabName, System.Func<string, GameObject> fbxOf, string[] parts, float scale,
+            bool layDown)
         {
             var srcs = parts.Select(n => Part(fbxOf(n), n)).ToArray();
             var b = new Bounds(); bool first = true;
             foreach (var (mf, _) in srcs)
             {
                 var toRoot = Fix * mf.transform.localToWorldMatrix;
-                foreach (var v in mf.sharedMesh.vertices) { var p = toRoot.MultiplyPoint3x4(v); if (first) { b = new Bounds(p, Vector3.zero); first = false; } else b.Encapsulate(p); }
+                foreach (var v in mf.sharedMesh.vertices) { var p = toRoot.MultiplyPoint3x4(v);
+                if (first) { b = new Bounds(p, Vector3.zero); first = false; } else b.Encapsulate(p); }
             }
-            var lay = Matrix4x4.Scale(Vector3.one * scale) * Matrix4x4.Rotate(Quaternion.Euler(layDown ? -90f : 0f, 0f, 0f)) * Matrix4x4.Translate(-b.center);
+            var lay = Matrix4x4.Scale(Vector3.one * scale) * Matrix4x4.Rotate(Quaternion.Euler(layDown ? -90f : 0f, 0f,
+                0f)) * Matrix4x4.Translate(-b.center);
             var root = new GameObject(prefabName);
             int verts = 0;
             for (int i = 0; i < parts.Length; i++)
@@ -362,8 +425,11 @@ namespace SteveTheTroll.EditorTools
                 var m = Matrix4x4.Rotate(Quaternion.identity) * lay * Fix * mf.transform.localToWorldMatrix;
                 var src = mf.sharedMesh; var v = src.vertices; var n = src.normals;
                 var outV = new Vector3[v.Length]; var outN = new Vector3[v.Length];
-                for (int k = 0; k < v.Length; k++) { outV[k] = m.MultiplyPoint3x4(v[k]); outN[k] = m.MultiplyVector(n[k]).normalized; }
-                var mesh = new Mesh { name = parts[i] + (layDown ? "_Ground" : "_Viewer"), indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                for (int k = 0; k < v.Length; k++) { outV[k] = m.MultiplyPoint3x4(v[k]);
+                outN[k] = m.MultiplyVector(n[k]).normalized; }
+                var mesh = new Mesh { name = parts[i] + (layDown ? "_Ground" : "_Viewe" +
+                    "r"), indexFormat = v.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32
+                        : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.vertices = outV; mesh.normals = outN; mesh.subMeshCount = src.subMeshCount;
                 for (int sm = 0; sm < src.subMeshCount; sm++) mesh.SetTriangles(src.GetTriangles(sm), sm);
                 mesh.RecalculateBounds();
@@ -377,16 +443,19 @@ namespace SteveTheTroll.EditorTools
             var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             Tag(saved);
-            Log(prefabName + ": " + parts.Length + " part(s), " + verts + " verts, " + (layDown ? "laid down" : "standing") + ", scale " + scale + ", size " + (b.size * scale).ToString("F2") + " m -> " + path);
+            Log(prefabName + ": " + parts.Length + " part(s), " + verts + " verts, " + (layDown ? "laid down" : "stan" +
+                "ding") + ", scale " + scale + ", size " + (b.size * scale).ToString("F2") + " m -> " + path);
         }
 
-        static void RigidPrefab(string prefabName, GameObject fbx, string part, Matrix4x4 rootToLocal, Quaternion modelRot)
+        static void RigidPrefab(string prefabName, GameObject fbx, string part, Matrix4x4 rootToLocal,
+            Quaternion modelRot)
         {
             var (mf, mats) = Part(fbx, part);
             var src = mf.sharedMesh; var toRoot = Fix * mf.transform.localToWorldMatrix;
             var v = src.vertices; var n = src.normals;
             var outV = new Vector3[v.Length]; var outN = new Vector3[v.Length];
-            for (int i = 0; i < v.Length; i++) { outV[i] = rootToLocal.MultiplyPoint3x4(toRoot.MultiplyPoint3x4(v[i])); outN[i] = rootToLocal.MultiplyVector(toRoot.MultiplyVector(n[i])).normalized; }
+            for (int i = 0; i < v.Length; i++) { outV[i] = rootToLocal.MultiplyPoint3x4(toRoot.MultiplyPoint3x4(v[i]));
+            outN[i] = rootToLocal.MultiplyVector(toRoot.MultiplyVector(n[i])).normalized; }
             var mesh = new Mesh { name = part };
             mesh.vertices = outV; mesh.normals = outN; mesh.subMeshCount = src.subMeshCount;
             for (int s = 0; s < src.subMeshCount; s++) mesh.SetTriangles(src.GetTriangles(s), s);
@@ -394,7 +463,8 @@ namespace SteveTheTroll.EditorTools
             mesh = Save(mesh, part + "_Mesh");
             var root = new GameObject(prefabName);
             var attach = new GameObject("attach").transform; attach.SetParent(root.transform, false);
-            var model = new GameObject("model").transform; model.SetParent(attach, false); model.localRotation = modelRot;
+            var model = new GameObject("mode" +
+                "l").transform; model.SetParent(attach, false); model.localRotation = modelRot;
             model.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             model.gameObject.AddComponent<MeshRenderer>().sharedMaterials = mats.Select(x => Mat(x.name)).ToArray();
             string path = Root + "/" + prefabName + ".prefab";
@@ -402,7 +472,8 @@ namespace SteveTheTroll.EditorTools
             Object.DestroyImmediate(root);
             Tag(saved);
             var b = mesh.bounds;
-            Log(prefabName + ": " + v.Length + " verts, local bounds " + b.min.ToString("F2") + " .. " + b.max.ToString("F2") + ", model rot " + modelRot.eulerAngles.ToString("F0") + " -> " + path);
+            Log(prefabName + ": " + v.Length + " verts, local bounds " + b.min.ToString("F2") + " .." +
+                " " + b.max.ToString("F2") + ", model rot " + modelRot.eulerAngles.ToString("F0") + " -> " + path);
         }
 
         static string Done(string s) { _log.AppendLine(s); var t = _log.ToString(); Debug.Log(t); return t; }

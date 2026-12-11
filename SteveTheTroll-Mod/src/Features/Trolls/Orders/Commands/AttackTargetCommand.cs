@@ -1,6 +1,6 @@
+using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
-using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
@@ -9,7 +9,12 @@ internal sealed class AttackTargetCommand : ICommand<bool>
 {
     internal AttackTargetCommand(Character troll, Character target)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AttackTargetCommand.AttackTargetCommand", 2d)) ModLog.Every("AttackTargetCommand.AttackTargetCommand", 2d, $"AttackTargetCommand.AttackTargetCommand(troll={troll}, target={target})");
+        if (RuleLog.IsOn() && ModLog.IsDue("AttackTargetCommand.AttackTargetCommand", 2d))
+        {
+            ModLog.Every("AttackTargetCommand.AttackTargetCommand", 2d,
+                $"AttackTargetCommand.AttackTargetCommand(troll={troll}, target={target})");
+        }
+
         Troll = troll;
         Target = target;
     }

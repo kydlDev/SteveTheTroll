@@ -1,6 +1,6 @@
+using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
-using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
@@ -12,7 +12,12 @@ internal sealed class FarmFocusCommand : ICommand<bool>
 {
     internal FarmFocusCommand(Character troll, string focus, bool announce = false)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmFocusCommand.FarmFocusCommand", 2d)) ModLog.Every("FarmFocusCommand.FarmFocusCommand", 2d, $"FarmFocusCommand.FarmFocusCommand(troll={troll}, focus={focus}, announce={announce})");
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmFocusCommand.FarmFocusCommand", 2d))
+        {
+            ModLog.Every("FarmFocusCommand.FarmFocusCommand", 2d,
+                $"FarmFocusCommand.FarmFocusCommand(troll={troll}, focus={focus}, announce={announce})");
+        }
+
         Troll = troll;
         Focus = focus ?? "";
         Announce = announce;

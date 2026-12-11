@@ -1,9 +1,11 @@
-using NUnit.Framework;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>2026-11-27: TickStats / TickStatsBook, the per-tick time and allocation statistics the lab perf suite asserts (p95 / p99, bytes per tick).</summary>
+/// <summary>
+///     2026-11-27: TickStats / TickStatsBook, the per-tick time and allocation statistics the lab perf suite asserts
+///     (p95 / p99, bytes per tick).
+/// </summary>
 [TestFixture]
 public class TickStatsTests
 {
@@ -81,7 +83,7 @@ public class TickStatsTests
         var s = new TickStats();
         s.Add(1d, 100, false);
         s.Add(1d, 300, false);
-        s.Add(1d, -5000, true);   // the GC freed more than the tick allocated
+        s.Add(1d, -5000, true); // the GC freed more than the tick allocated
         Assert.That(s.MeanBytes, Is.EqualTo(400d / 3d).Within(1e-9));
         Assert.That(s.MaxBytes, Is.EqualTo(300));
         Assert.That(s.WithCollection, Is.EqualTo(1));
@@ -93,13 +95,15 @@ public class TickStatsTests
         var s = new TickStats();
         for (int i = 0; i < TickStats.Capacity + 10; i++)
         {
-            s.Add(i < TickStats.Capacity ? 1d : 9d, 0, false); // the first 10 overwritten samples are 1 ms, the 10 newest are 9 ms
+            s.Add(i < TickStats.Capacity ? 1d : 9d, 0,
+                false); // the first 10 overwritten samples are 1 ms, the 10 newest are 9 ms
         }
 
         Assert.That(s.Total, Is.EqualTo(TickStats.Capacity + 10));
         Assert.That(s.Count, Is.EqualTo(TickStats.Capacity), "never more than the ring holds");
         Assert.That(s.Max, Is.EqualTo(9d));
-        Assert.That(s.Mean, Is.EqualTo((9d * 10 + 1d * (TickStats.Capacity - 10)) / TickStats.Capacity).Within(1e-9), "the ten oldest samples are gone");
+        Assert.That(s.Mean, Is.EqualTo((9d * 10 + 1d * (TickStats.Capacity - 10)) / TickStats.Capacity).Within(1e-9),
+            "the ten oldest samples are gone");
     }
 
     [Test]
@@ -139,7 +143,10 @@ public class TickStatsTests
             s.Add(i / 1000d, 100, i == 1);
         }
 
-        Assert.That(s.ToString(), Is.EqualTo("100 tick(s): mean 0.051 ms, p50 0.050, p95 0.095, p99 0.099, worst 0.100 ms; allocation per tick: mean 100 B, worst 100 B, 1 tick(s) with a GC"));
+        Assert.That(s.ToString(),
+            Is.EqualTo(
+                "100 tick(s): mean 0.051 ms, p50 0.050, p95 0.095, p99 0.099, worst 0.100 ms; allocation per tick: " +
+                "mean 100 B, worst 100 B, 1 tick(s) with a GC"));
     }
 
     [Test]

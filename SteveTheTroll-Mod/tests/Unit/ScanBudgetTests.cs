@@ -1,9 +1,11 @@
-using NUnit.Framework;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>2026-11-27: ScanBudget, the game-free decisions of the time-budgeted scans (BackpackPickup drop scan, TrollRegistry / TrollLedger scan, slow-pass warnings).</summary>
+/// <summary>
+///     2026-11-27: ScanBudget, the game-free decisions of the time-budgeted scans (BackpackPickup drop scan,
+///     TrollRegistry / TrollLedger scan, slow-pass warnings).
+/// </summary>
 [TestFixture]
 public class ScanBudgetTests
 {
@@ -37,7 +39,8 @@ public class ScanBudgetTests
     [Test]
     public void ShouldStop_ZeroScanned_IsACheckToo()
     {
-        Assert.That(ScanBudget.ShouldStop(0, 7.0, 6.0), Is.True, "0 is a multiple of the interval: the clock is looked at");
+        Assert.That(ScanBudget.ShouldStop(0, 7.0, 6.0), Is.True,
+            "0 is a multiple of the interval: the clock is looked at");
         Assert.That(ScanBudget.ShouldStop(0, 1.0, 6.0), Is.False);
     }
 
@@ -77,7 +80,8 @@ public class ScanBudgetTests
     {
         Assert.That(ScanBudget.NextCursor(0, 40, 100), Is.EqualTo(40));
         Assert.That(ScanBudget.NextCursor(40, 40, 100), Is.EqualTo(80));
-        Assert.That(ScanBudget.NextCursor(80, 40, 100), Is.EqualTo(20), "a partial pass runs over the end of the list and goes on at the front");
+        Assert.That(ScanBudget.NextCursor(80, 40, 100), Is.EqualTo(20),
+            "a partial pass runs over the end of the list and goes on at the front");
         Assert.That(ScanBudget.NextCursor(90, 20, 100), Is.EqualTo(10), "a partial pass wraps over the end");
         Assert.That(ScanBudget.NextCursor(30, 99, 100), Is.EqualTo(29));
         Assert.That(ScanBudget.NextCursor(30, 100, 100), Is.EqualTo(0), "everything covered");
@@ -105,7 +109,8 @@ public class ScanBudgetTests
         Assert.That(ScanBudget.SliceSize(100, 0, 1), Is.EqualTo(100), "no ticks given: one pass");
         Assert.That(ScanBudget.SliceSize(100, -4, 1), Is.EqualTo(100));
         Assert.That(ScanBudget.SliceSize(100, 100, 8), Is.EqualTo(8), "never below the minimum slice");
-        Assert.That(ScanBudget.SliceSize(5, 100, 8), Is.EqualTo(5), "a list smaller than the minimum slice is scanned whole");
+        Assert.That(ScanBudget.SliceSize(5, 100, 8), Is.EqualTo(5),
+            "a list smaller than the minimum slice is scanned whole");
         Assert.That(ScanBudget.SliceSize(0, 10, 8), Is.EqualTo(0), "empty list");
         Assert.That(ScanBudget.SliceSize(-3, 10, 8), Is.EqualTo(0));
         Assert.That(ScanBudget.SliceSize(1, 1, 1), Is.EqualTo(1));
@@ -116,7 +121,7 @@ public class ScanBudgetTests
     {
         // the BackpackPickup loop in miniature: 100 items, 30 per tick; the cursor must reach every index
         const int total = 100;
-        var seen = new bool[total];
+        bool[] seen = new bool[total];
         int cursor = 0;
         for (int tick = 0; tick < 4; tick++)
         {

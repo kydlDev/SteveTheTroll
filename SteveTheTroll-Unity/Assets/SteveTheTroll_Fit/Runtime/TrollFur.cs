@@ -6,11 +6,9 @@ namespace SteveTheTroll.Fit;
 
 /// <summary>
 ///     D-020 shell fur, shared by the Unity fit scene and the mod (compiled into both). Adds `shells` copies of the
-///     troll's body renderer
-///     (same mesh, same bones) with the SteveTheTroll/ShellFur material, shell i at _Shell = i / shells. The base body
-///     keeps the game's
-///     own material. Shells cast no shadows (cost). Values are pushed live with Apply (Tunables in game, rig fields in
-///     Unity).
+///     troll's body renderer (same mesh, same bones) with the SteveTheTroll/ShellFur material, shell i at _Shell = i /
+///     shells. The base body keeps the game's own material. Shells cast no shadows (cost). Values are pushed live with
+///     Apply (Tunables in game, rig fields in Unity).
 /// </summary>
 public static class TrollFur
 {
@@ -61,8 +59,9 @@ public static class TrollFur
         return list;
     }
 
-    /// D-027 smooth plush (user's choice "D"): a ShellFur material at _Shell 0 (no strands, no root darkening) with the body's own
-    /// albedo and a light tint. Expected outcome: a new material (caller assigns it and keeps the original to give back).
+    /// D-027 smooth plush (user's choice "D"): a ShellFur material at _Shell 0 (no strands, no root darkening) with the
+    /// body's own albedo and a light tint. Expected outcome: a new material (caller assigns it and keeps the original
+    /// to give back).
     public static Material MakePlush(SkinnedMeshRenderer body, Material template, Color tint, float smoothness)
     {
         if (body == null || template == null)

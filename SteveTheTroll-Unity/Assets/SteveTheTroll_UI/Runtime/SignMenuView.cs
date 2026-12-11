@@ -6,7 +6,9 @@ using UnityEngine.UIElements;
 
 namespace SteveTheTroll.Ui;
 
-/// <summary>What the sign menu needs from the outside: the game (HubSignMenu in the mod) or the Unity preview.</summary>
+/// <summary>
+///     What the sign menu needs from the outside: the game (HubSignMenu in the mod) or the Unity preview.
+/// </summary>
 internal interface ISignMenuHost
 {
     IList<string> Fonts { get; } // every font that can be chosen ("" = default is added by the view)
@@ -21,10 +23,9 @@ internal interface ISignMenuHost
 
 /// <summary>
 ///     T-023 / T-56R: the Troll Hub sign menu (copied from the pool sign, D-135: no size control) (UI Toolkit). Name,
-///     emoji, font (every font the host lists), size, bold / italic / underline / strike /
-///     upper case, alignment, letter spacing, colour, a colour per letter (select: paint / rainbow / gradient / clear),
-///     preferred style
-///     (save / use), reset to the default style, Save / Cancel. Shared by the game and the Unity preview scene
+///     emoji, font (every font the host lists), size, bold / italic / underline / strike / upper case, alignment,
+///     letter spacing, colour, a colour per letter (select: paint / rainbow / gradient / clear), preferred style (save
+///     / use), reset to the default style, Save / Cancel. Shared by the game and the Unity preview scene
 ///     (Assets/DTP_UI/Preview).
 /// </summary>
 internal sealed class SignMenuView
@@ -34,13 +35,14 @@ internal sealed class SignMenuView
         "\U0001F41F", "\U0001F4A7", "\U0001F30A", "\U0001F525", "⚓", "⭐", "❤", "☠", "\U0001F37A", "\U0001F33F", "❄", "⚔"
     };
 
+    internal readonly VisualElement Window;
+
     private readonly VisualElement _content;
 
     private readonly ISignMenuHost _host;
     private readonly HashSet<int> _selected = new();
-    internal readonly VisualElement Window;
-    private VisualElement _letters;
     private string _letterColour = "#FF0000";
+    private VisualElement _letters;
     private Label _status;
 
     internal SignMenuView(ISignMenuHost host, string name, SignStyle style)
@@ -78,7 +80,8 @@ internal sealed class SignMenuView
         UiLog.Verbose("SignMenuView: " + text);
     }
 
-    // --- layout --------------------------------------------------------------------------------------------------------
+    // --- layout
+    // --------------------------------------------------------------------------------------------------------
     private void Build()
     {
         _content.Clear();
@@ -211,7 +214,8 @@ internal sealed class SignMenuView
             a == "r" ? "stevethetroll_sign_right" : "stevethetroll_sign_center");
     }
 
-    // --- letters ---------------------------------------------------------------------------------------------------------
+    // --- letters
+    // ---------------------------------------------------------------------------------------------------------
     private void RebuildLetters()
     {
         if (_letters == null)
@@ -279,10 +283,11 @@ internal sealed class SignMenuView
         return l;
     }
 
-    // T-67 (user: "clicking on the colors under the general Colors or the Letter-Colors does not actually change the color"; log 10:31:
-    // col changed every time, but every letter had its own colour from an old gradient, which covers the text colour; and the letter
-    // colour was only used by Paint). Text colour: when EVERY letter has its own colour they are cleared, so the new colour shows.
-    // Letter colour: selected letters take it at once (preset, sliders, hex), Paint still works.
+    // T-67 (user: "clicking on the colors under the general Colors or the Letter-Colors does not actually change the
+    // color"; log 10:31: col changed every time, but every letter had its own colour from an old gradient, which covers
+    // the text colour; and the letter colour was only used by Paint). Text colour: when EVERY letter has its own colour
+    // they are cleared, so the new colour shows. Letter colour: selected letters take it at once (preset, sliders,
+    // hex), Paint still works.
     private void BaseColour(string h)
     {
         Style.Color = h;
@@ -412,7 +417,8 @@ internal sealed class SignMenuView
         Changed("emoji added");
     }
 
-    // --- preferred / default style -------------------------------------------------------------------------------------------
+    // --- preferred / default style
+    // -------------------------------------------------------------------------------------------
     private void UsePreferred()
     {
         SignStyle p = _host.LoadPreferred();

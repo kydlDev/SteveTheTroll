@@ -1,9 +1,10 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-179: which blocker a troll pushes through, how a feeler heading scores, how long a bad spot counts.</summary>
+/// <summary>
+///     D-179: which blocker a troll pushes through, how a feeler heading scores, how long a bad spot counts.
+/// </summary>
 [TestFixture]
 public class PathRulesTests
 {
@@ -26,7 +27,8 @@ public class PathRulesTests
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PathRules.PushThrough("Beech_small1", false, false, false, false, false), Is.False, "not destructible");
+            Assert.That(PathRules.PushThrough("Beech_small1", false, false, false, false, false), Is.False,
+                "not destructible");
             Assert.That(PathRules.PushThrough("wood_log_small", true, true, false, false, false), Is.False, "a piece");
             Assert.That(PathRules.PushThrough("Bush_small", true, false, true, false, false), Is.False, "a creature");
             Assert.That(PathRules.PushThrough("rock_small", true, false, false, true, false), Is.False, "a rock");
@@ -39,18 +41,24 @@ public class PathRulesTests
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PathRules.FeelerScore(10f, 0f, false), Is.GreaterThan(PathRules.FeelerScore(10f, 40f, false)), "straight beats an angle at the same free run");
-            Assert.That(PathRules.FeelerScore(10f, 40f, false), Is.GreaterThan(PathRules.FeelerScore(4f, 0f, false)), "a long free angle beats a short straight run");
-            Assert.That(PathRules.FeelerScore(2.9f, 0f, false), Is.EqualTo(float.MinValue), "under MinUsefulRun is useless");
-            Assert.That(PathRules.FeelerScore(10f, 90f, false), Is.GreaterThan(PathRules.FeelerScore(2f, 0f, false)), "a free side heading beats a blocked straight one");
-            Assert.That(PathRules.FeelerScore(25f, 0f, false), Is.EqualTo(PathRules.FeelerScore(PathRules.FeelerLength, 0f, false)), "capped at FeelerLength");
+            Assert.That(PathRules.FeelerScore(10f, 0f, false), Is.GreaterThan(PathRules.FeelerScore(10f, 40f, false)),
+                "straight beats an angle at the same free run");
+            Assert.That(PathRules.FeelerScore(10f, 40f, false), Is.GreaterThan(PathRules.FeelerScore(4f, 0f, false)),
+                "a long free angle beats a short straight run");
+            Assert.That(PathRules.FeelerScore(2.9f, 0f, false), Is.EqualTo(float.MinValue),
+                "under MinUsefulRun is useless");
+            Assert.That(PathRules.FeelerScore(10f, 90f, false), Is.GreaterThan(PathRules.FeelerScore(2f, 0f, false)),
+                "a free side heading beats a blocked straight one");
+            Assert.That(PathRules.FeelerScore(25f, 0f, false),
+                Is.EqualTo(PathRules.FeelerScore(PathRules.FeelerLength, 0f, false)), "capped at FeelerLength");
         });
     }
 
     [Test]
     public void FeelerScore_a_bad_spot_costs_the_penalty()
     {
-        Assert.That(PathRules.FeelerScore(10f, 0f, false) - PathRules.FeelerScore(10f, 0f, true), Is.EqualTo(PathRules.BadSpotPenalty).Within(0.001f));
+        Assert.That(PathRules.FeelerScore(10f, 0f, false) - PathRules.FeelerScore(10f, 0f, true),
+            Is.EqualTo(PathRules.BadSpotPenalty).Within(0.001f));
     }
 
     [Test]

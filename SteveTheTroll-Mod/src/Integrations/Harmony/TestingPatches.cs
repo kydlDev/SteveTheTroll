@@ -1,12 +1,13 @@
 using HarmonyLib;
+using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Testing.TestHooks;
 using UnityEngine;
-using SteveTheTroll.Core;
-using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
-// MIGRATION_DECISIONS A5: every Harmony patch of the Testing feature, declared here; each one only forwards to the feature's own method
-// (the logic stays in the feature). PatchAll in Plugin.Awake applies them; PatchTargetsTests checks the targets still exist in the game.
+// MIGRATION_DECISIONS A5: every Harmony patch of the Testing feature, declared here; each one only forwards to the
+// feature's own method (the logic stays in the feature). PatchAll in Plugin.Awake applies them; PatchTargetsTests
+// checks the targets still exist in the game.
 
 // TreeDamageLog (Testing/TestHooks/TreeDamageLog.cs)
 [HarmonyPatch(typeof(TreeBase), "RPC_Damage")]
@@ -14,41 +15,73 @@ internal static class TreeDamageLog_Patch
 {
     private static void Prefix(TreeBase __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TreeDamageLog_Patch.Prefix", 2d)) ModLog.Every("TreeDamageLog_Patch.Prefix", 2d, $"TreeDamageLog_Patch.Prefix(__instance={__instance}, hit={hit})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TreeDamageLog_Patch.Prefix", 2d))
+        {
+            ModLog.Every("TreeDamageLog_Patch.Prefix", 2d,
+                $"TreeDamageLog_Patch.Prefix(__instance={__instance}, hit={hit})");
+        }
+
         TreeDamageLog.Prefix(__instance, hit);
     }
 }
 
-// CombatTestHooks.HoldStill (Testing/TestHooks/CombatTestHooks.Part2.cs) - after every other UpdateAI postfix (TrollFarming steers in one)
+// CombatTestHooks.HoldStill (Testing/TestHooks/CombatTestHooks.Part2.cs) - after every other UpdateAI postfix
+// (TrollFarming steers in one)
 [HarmonyPatch(typeof(MonsterAI), nameof(MonsterAI.UpdateAI))]
 internal static class CombatTestHooks_HoldStill
 {
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(MonsterAI __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CombatTestHooks_HoldStill.Postfix", 2d)) ModLog.Every("CombatTestHooks_HoldStill.Postfix", 2d, $"CombatTestHooks_HoldStill.Postfix(__instance={__instance})");
+        if (RuleLog.IsOn() && ModLog.IsDue("CombatTestHooks_HoldStill.Postfix", 2d))
+        {
+            ModLog.Every("CombatTestHooks_HoldStill.Postfix", 2d,
+                $"CombatTestHooks_HoldStill.Postfix(__instance={__instance})");
+        }
+
         CombatTestHooks.HoldStill(__instance);
     }
 }
 
-// MobSpawnBlock (Testing/TestHooks/MobSpawnBlock.cs) - skips the game's own creature spawns near the player while a test has armed it (stt.keepMobsClear); the prefix returns false = no spawn
+// MobSpawnBlock (Testing/TestHooks/MobSpawnBlock.cs) - skips the game's own creature spawns near the player while a
+// test has armed it (stt.keepMobsClear); the prefix returns false = no spawn
 [HarmonyPatch(typeof(SpawnSystem), "Spawn")]
 internal static class MobSpawnBlock_Patch
 {
     private static bool Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix", 2d)) ModLog.Every("MobSpawnBlock_Patch.Prefix", 2d, $"MobSpawnBlock_Patch.Prefix(critter={critter}, spawnPoint={spawnPoint})");
-        { var returnedAt41 = MobSpawnBlock.Allows(critter, spawnPoint); if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix:41", 2d)) ModLog.Every("MobSpawnBlock_Patch.Prefix:41", 2d, $"MobSpawnBlock_Patch.Prefix: returns {returnedAt41} (line 41)"); return returnedAt41; }
+        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix", 2d))
+        {
+            ModLog.Every("MobSpawnBlock_Patch.Prefix", 2d,
+                $"MobSpawnBlock_Patch.Prefix(critter={critter}, spawnPoint={spawnPoint})");
+        }
+
+        {
+            bool allows = MobSpawnBlock.Allows(critter, spawnPoint);
+            if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix:41", 2d))
+            {
+                ModLog.Every("MobSpawnBlock_Patch.Prefix:41", 2d,
+                    $"MobSpawnBlock_Patch.Prefix: returns {allows} (line 41)");
+            }
+
+            return allows;
+        }
     }
 }
 
-// MobSpawnBlock.ReportAppeared (D-207 diagnostics): while the block is armed, every creature that comes into being within the radius is logged with the call chain that created it
+// MobSpawnBlock.ReportAppeared (D-207 diagnostics): while the block is armed, every creature that comes into being
+// within the radius is logged with the call chain that created it
 [HarmonyPatch(typeof(Character), "Awake")]
 internal static class MobSpawnBlock_Appeared
 {
     private static void Postfix(Character __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Appeared.Postfix", 2d)) ModLog.Every("MobSpawnBlock_Appeared.Postfix", 2d, $"MobSpawnBlock_Appeared.Postfix(__instance={__instance})");
+        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Appeared.Postfix", 2d))
+        {
+            ModLog.Every("MobSpawnBlock_Appeared.Postfix", 2d,
+                $"MobSpawnBlock_Appeared.Postfix(__instance={__instance})");
+        }
+
         MobSpawnBlock.ReportAppeared(__instance);
     }
 }
@@ -59,7 +92,12 @@ internal static class RecoveryTestHooks_CountWallHits
 {
     private static void Prefix(WearNTear __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryTestHooks_CountWallHits.Prefix", 2d)) ModLog.Every("RecoveryTestHooks_CountWallHits.Prefix", 2d, $"RecoveryTestHooks_CountWallHits.Prefix(__instance={__instance}, hit={hit})");
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryTestHooks_CountWallHits.Prefix", 2d))
+        {
+            ModLog.Every("RecoveryTestHooks_CountWallHits.Prefix", 2d,
+                $"RecoveryTestHooks_CountWallHits.Prefix(__instance={__instance}, hit={hit})");
+        }
+
         RecoveryTestHooks.CountWallHits.Prefix(__instance, hit);
     }
 }

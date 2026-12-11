@@ -4,20 +4,31 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>
-///     D-189 (user 2026-11-06 14:10: when everything within the hub's farm range is farmed, the troll "continues walking forward, loads zones as it goes, and is stopped only at 1950 m from the hub"):
-///     the game-free choice of the next exploration point. The troll walks StepMetres along its heading; at the leash circle it turns (60 degrees, alternating sides) until every direction is spent.
+///     D-189 (user 2026-11-06 14:10: when everything within the hub's farm range is farmed, the troll "continues
+///     walking forward, loads zones as it goes, and is stopped only at 1950 m from the hub"): the game-free choice of
+///     the next exploration point. The troll walks StepMetres along its heading; at the leash circle it turns (60
+///     degrees, alternating sides) until every direction is spent.
 /// </summary>
 internal static class ExploreRules
 {
     internal const float StepMetres = 150f, EdgeMargin = 25f, MinProgress = 40f, TurnDegrees = 60f;
     internal const int Candidates = 6;
 
-    /// The next flat point to walk to from (px, pz) with a hub at (hx, hz): along `headingDeg` (0 = +x, 90 = +z), StepMetres long, pulled back onto the circle of leash - EdgeMargin m round the hub.
-    /// A direction is skipped when the point is blocked (a place the troll gave up) or the walk gains less than MinProgress m. Tries the heading, then +60, -60, +120, -120, 180.
-    /// Expected outcome: true with the point and the heading that worked; false when every direction is spent (the troll waits).
-    internal static bool Next(float px, float pz, float hx, float hz, float headingDeg, float leash, Func<float, float, bool> blocked, out float tx, out float tz, out float usedHeading)
+    /// The next flat point to walk to from (px, pz) with a hub at (hx, hz): along `headingDeg` (0 = +x, 90 = +z),
+    /// StepMetres long, pulled back onto the circle of leash - EdgeMargin m round the hub. A direction is skipped when
+    /// the point is blocked (a place the troll gave up) or the walk gains less than MinProgress m. Tries the heading,
+    /// then +60, -60, +120, -120, 180. Expected outcome: true with the point and the heading that worked; false when
+    /// every direction is spent (the troll waits).
+    internal static bool Next(float px, float pz, float hx, float hz, float headingDeg, float leash,
+        Func<float, float, bool> blocked, out float tx, out float tz, out float usedHeading)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.Next(px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ExploreRules.Next(px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, " +
+                $"blocked={blocked})");
+        }
+
         tx = px;
         tz = pz;
         usedHeading = headingDeg;
@@ -50,17 +61,49 @@ internal static class ExploreRules
             tx = x;
             tz = z;
             usedHeading = h;
-            { if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.Next: returns true (line 53) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, blocked={blocked})"); return true; }
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose(
+                        $"ExploreRules.Next: returns true (line 53) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                        $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
+                }
+
+                return true;
+            }
         }
 
-        { if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.Next: returns false (line 56) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, headingDeg={headingDeg}, leash={leash}, blocked={blocked})"); return false; }
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose(
+                    $"ExploreRules.Next: returns false (line 56) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                    $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
+            }
+
+            return false;
+        }
     }
 
-    /// The heading (degrees, 0 = +x, 90 = +z) a troll at (px, pz) starts exploring in: away from the hub; standing on the hub (within 5 m) it takes `forwardDeg`. Expected outcome: any angle.
+    /// The heading (degrees, 0 = +x, 90 = +z) a troll at (px, pz) starts exploring in: away from the hub; standing on
+    /// the hub (within 5 m) it takes `forwardDeg`. Expected outcome: any angle.
     internal static float StartHeading(float px, float pz, float hx, float hz, float forwardDeg)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.StartHeading(px={px}, pz={pz}, hx={hx}, hz={hz}, forwardDeg={forwardDeg})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ExploreRules.StartHeading(px={px}, pz={pz}, hx={hx}, hz={hz}, forwardDeg={forwardDeg})");
+        }
+
         float dx = px - hx, dz = pz - hz;
-        { var returnedAt64 = dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI; if (RuleLog.IsOn()) RuleLog.Verbose($"ExploreRules.StartHeading: returns {returnedAt64} (line 64)"); return returnedAt64; }
+        {
+            float startHeading =
+                dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading} (line 64)");
+            }
+
+            return startHeading;
+        }
     }
 }

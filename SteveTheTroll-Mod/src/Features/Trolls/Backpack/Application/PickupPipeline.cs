@@ -1,15 +1,14 @@
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Application;
 
 /// <summary>
 ///     D-173 (Architecture V2, P6 pickup slice): PickupInput -> validation (another client owns the troll: Rejected; a
-///     chest window is open, the backpack is full or the tick's
-///     budget is used: Ignored) -> PickupRules.ForDrop -> OperationResponse of PickupAction. Built once (static in
-///     BackpackPickup), no allocation per run. Game-free.
+///     chest window is open, the backpack is full or the tick's budget is used: Ignored) -> PickupRules.ForDrop ->
+///     OperationResponse of PickupAction. Built once (static in BackpackPickup), no allocation per run. Game-free.
 /// </summary>
 internal sealed class PickupPipeline
 {
@@ -22,7 +21,11 @@ internal sealed class PickupPipeline
 
     internal PickupPipeline(Action<string> trace = null)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"PickupPipeline.PickupPipeline(trace={trace})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"PickupPipeline.PickupPipeline(trace={trace})");
+        }
+
         _pipeline = new OperationPipeline<PickupInput, PickupAction>("PickupPipeline",
                 i => OperationResponse<PickupAction>.Success(PickupRules.ForDrop(i.DropValid, i.DropOwned)))
             .Validate("troll owner", i => ValidationResult.RejectUnless(i.TrollOwner, NotOwner))
@@ -32,10 +35,24 @@ internal sealed class PickupPipeline
         _pipeline.Trace = trace;
     }
 
-    /// Expected outcome: Success with the action for this drop; Rejected / Ignored with the reason when the troll does not collect now.
+    /// Expected outcome: Success with the action for this drop; Rejected / Ignored with the reason when the troll does
+    /// not collect now.
     internal OperationResponse<PickupAction> Evaluate(PickupInput input)
     {
-        if (RuleLog.Due("PickupPipeline.Evaluate", 2d)) RuleLog.Every("PickupPipeline.Evaluate", 2d, $"PickupPipeline.Evaluate(input={input})");
-        { var returnedAt39 = _pipeline.Run(input); if (RuleLog.Due("PickupPipeline.Evaluate:39", 2d)) RuleLog.Every("PickupPipeline.Evaluate:39", 2d, $"PickupPipeline.Evaluate: returns {returnedAt39} (line 39)"); return returnedAt39; }
+        if (RuleLog.Due("PickupPipeline.Evaluate", 2d))
+        {
+            RuleLog.Every("PickupPipeline.Evaluate", 2d, $"PickupPipeline.Evaluate(input={input})");
+        }
+
+        {
+            OperationResponse<PickupAction> evaluate = _pipeline.Run(input);
+            if (RuleLog.Due("PickupPipeline.Evaluate:39", 2d))
+            {
+                RuleLog.Every("PickupPipeline.Evaluate:39", 2d,
+                    $"PickupPipeline.Evaluate: returns {evaluate} (line 39)");
+            }
+
+            return evaluate;
+        }
     }
 }

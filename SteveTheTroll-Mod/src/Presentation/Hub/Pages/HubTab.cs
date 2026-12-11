@@ -3,22 +3,20 @@ using System.Text;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
 /// <summary>
-///     D-135 (user: "players will have a list of hubs and which trolls go to each hub", "a pen symbol that opens the whole
-///     name / colour / emoji
-///     interface"): the Troll Hub tab of the F6 hub. Per hub: its name (as the sign shows it), the distance, a pen button
-///     (the sign editor works
-///     from anywhere, the hub does not have to be loaded) and the trolls that go there. Below: each troll's hub (Nearest
-///     hub or a chosen one).
+///     D-135 (user: "players will have a list of hubs and which trolls go to each hub", "a pen symbol that opens the
+///     whole name / colour / emoji interface"): the Troll Hub tab of the F6 hub. Per hub: its name (as the sign shows
+///     it), the distance, a pen button (the sign editor works from anywhere, the hub does not have to be loaded) and
+///     the trolls that go there. Below: each troll's hub (Nearest hub or a chosen one).
 /// </summary>
 internal static class HubTab
 {
@@ -37,14 +35,30 @@ internal static class HubTab
         if (p == null)
         {
             page.State = "noplayer";
-            { var returnedAt40 = page; if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:40", 2d)) ModLog.Every("HubTab.Build:40", 2d, $"HubTab.Build: returns {returnedAt40} (line 40)"); return returnedAt40; }
+            {
+                KyPage build = page;
+                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:40", 2d))
+                {
+                    ModLog.Every("HubTab.Build:40", 2d, $"HubTab.Build: returns {build} (line 40)");
+                }
+
+                return build;
+            }
         }
 
         if (!ModSettings.HubsOn)
         {
             head.Note(Loc.T("stevethetroll_hub_tab_hubs_off"));
             page.State = "off";
-            { var returnedAt47 = page; if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:47", 2d)) ModLog.Every("HubTab.Build:47", 2d, $"HubTab.Build: returns {returnedAt47} (line 47)"); return returnedAt47; }
+            {
+                KyPage buildResult = page;
+                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:47", 2d))
+                {
+                    ModLog.Every("HubTab.Build:47", 2d, $"HubTab.Build: returns {buildResult} (line 47)");
+                }
+
+                return buildResult;
+            }
         }
 
         var state = new StringBuilder("hubs|");
@@ -54,7 +68,15 @@ internal static class HubTab
         {
             head.Note(Loc.T(HubPlacement.Unlocked(p) ? "stevethetroll_hub_tab_none" : "stevethetroll_hub_tab_locked"));
             page.State = "none|" + HubPlacement.Unlocked(p);
-            { var returnedAt57 = page; if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:57", 2d)) ModLog.Every("HubTab.Build:57", 2d, $"HubTab.Build: returns {returnedAt57} (line 57)"); return returnedAt57; }
+            {
+                KyPage pageResult = page;
+                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:57", 2d))
+                {
+                    ModLog.Every("HubTab.Build:57", 2d, $"HubTab.Build: returns {pageResult} (line 57)");
+                }
+
+                return pageResult;
+            }
         }
 
         List<TrollInfo> trolls = TrollRegistry.Trolls();
@@ -137,31 +159,74 @@ internal static class HubTab
 
     private static string Styled(HubInfo h)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled", 2d)) ModLog.Every("HubTab.Styled", 2d, $"HubTab.Styled(h={h})");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled", 2d))
+        {
+            ModLog.Every("HubTab.Styled", 2d, $"HubTab.Styled(h={h})");
+        }
+
         var style = SignStyle.Parse(h.Zdo != null ? h.Zdo.GetString(HubRegistry.StyleKey) : "");
-        { var returnedAt142 = style.RenderForUi(h.Name); if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled:142", 2d)) ModLog.Every("HubTab.Styled:142", 2d, $"HubTab.Styled: returns {returnedAt142} (line 142)"); return returnedAt142; }
+        {
+            string renderForUi = style.RenderForUi(h.Name);
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled:142", 2d))
+            {
+                ModLog.Every("HubTab.Styled:142", 2d, $"HubTab.Styled: returns {renderForUi} (line 142)");
+            }
+
+            return renderForUi;
+        }
     }
 
     private static ZDO ZdoOf(TrollInfo t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf", 2d)) ModLog.Every("HubTab.ZdoOf", 2d, $"HubTab.ZdoOf(t={t})");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf", 2d))
+        {
+            ModLog.Every("HubTab.ZdoOf", 2d, $"HubTab.ZdoOf(t={t})");
+        }
+
         string[] parts = (t.Id ?? "").Split(':');
         long user;
         uint id;
         if (parts.Length != 2 || !long.TryParse(parts[0], out user) || !uint.TryParse(parts[1], out id) ||
             ZDOMan.instance == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:154", 2d)) ModLog.Every("HubTab.ZdoOf:154", 2d, $"HubTab.ZdoOf: returns null (line 154) - inputs (t={t})"); return null; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:154", 2d))
+                {
+                    ModLog.Every("HubTab.ZdoOf:154", 2d, $"HubTab.ZdoOf: returns null (line 154) - inputs (t={t})");
+                }
+
+                return null;
+            }
         }
 
-        { var returnedAt157 = ZDOMan.instance.GetZDO(new ZDOID(user, id)); if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:157", 2d)) ModLog.Every("HubTab.ZdoOf:157", 2d, $"HubTab.ZdoOf: returns {returnedAt157} (line 157)"); return returnedAt157; }
+        {
+            ZDO zDO = ZDOMan.instance.GetZDO(new ZDOID(user, id));
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:157", 2d))
+            {
+                ModLog.Every("HubTab.ZdoOf:157", 2d, $"HubTab.ZdoOf: returns {zDO} (line 157)");
+            }
+
+            return zDO;
+        }
     }
 
     private static int Assigned(TrollInfo t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned", 2d)) ModLog.Every("HubTab.Assigned", 2d, $"HubTab.Assigned(t={t})");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned", 2d))
+        {
+            ModLog.Every("HubTab.Assigned", 2d, $"HubTab.Assigned(t={t})");
+        }
+
         ZDO z = ZdoOf(t);
-        { var returnedAt164 = z != null ? z.GetInt(HubRegistry.AssignKey) : 0; if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned:164", 2d)) ModLog.Every("HubTab.Assigned:164", 2d, $"HubTab.Assigned: returns {returnedAt164} (line 164)"); return returnedAt164; }
+        {
+            int assigned = z != null ? z.GetInt(HubRegistry.AssignKey) : 0;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned:164", 2d))
+            {
+                ModLog.Every("HubTab.Assigned:164", 2d, $"HubTab.Assigned: returns {assigned} (line 164)");
+            }
+
+            return assigned;
+        }
     }
 
     private static void Assign(TrollInfo t, int number)

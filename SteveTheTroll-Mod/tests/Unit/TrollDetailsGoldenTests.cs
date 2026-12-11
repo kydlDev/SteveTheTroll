@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SteveTheTroll.Ui;
@@ -5,15 +6,18 @@ using SteveTheTroll.Ui;
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
-/// D-086: the Trolls tab rows, every group and row checked (Stryker: a dropped / renamed row passed every older test). Text keys are
-/// shown as they are (K = identity), so a wrong key shows up here.
+///     D-086: the Trolls tab rows, every group and row checked (Stryker: a dropped / renamed row passed every older
+///     test). Text keys are shown as they are (K = identity), so a wrong key shows up here.
 /// </summary>
 [TestFixture]
 public class TrollDetailsGoldenTests
 {
-    static string K(string key) { return key == "stevethetroll_troll_stacks" ? "{0} / {1} stacks" : key; }
+    private static string K(string key)
+    {
+        return key == "stevethetroll_troll_stacks" ? "{0} / {1} stacks" : key;
+    }
 
-    static TrollInfo Live()
+    private static TrollInfo Live()
     {
         return new TrollInfo
         {
@@ -39,16 +43,17 @@ public class TrollDetailsGoldenTests
         };
     }
 
-    static string[] Flat(List<DetailGroup> groups)
+    private static string[] Flat(List<DetailGroup> groups)
     {
-        return groups.SelectMany(g => new[] { "# " + g.Title }.Concat(g.Rows.Select(r => r.Label + " = " + r.Value))).ToArray();
+        return groups.SelectMany(g => new[] { "# " + g.Title }.Concat(g.Rows.Select(r => r.Label + " = " + r.Value)))
+            .ToArray();
     }
 
     [Test]
     public void LiveTroll_AllGroupsAndRows()
     {
-        var rows = Flat(TrollDetailsBuilder.Build(Live(), K, 0L));
-        var attack = TrollDetailsBuilder.Attacks("Punch~Blunt=180,Chop=300~4", K).Single();
+        string[] rows = Flat(TrollDetailsBuilder.Build(Live(), K, 0L));
+        KeyValuePair<string, string> attack = TrollDetailsBuilder.Attacks("Punch~Blunt=180,Chop=300~4", K).Single();
         Assert.That(rows, Is.EqualTo(new[]
         {
             "# stevethetroll_troll_general",
@@ -66,20 +71,25 @@ public class TrollDetailsGoldenTests
             "Frost = Weak",
             "# stevethetroll_troll_position",
             "X / Y / Z = 412 / 77 / -269",
-            "stevethetroll_troll_bed = 36 m",
+            "stevethetroll_troll_bed = 36 m"
         }));
     }
 
     [Test]
     public void EmptyTroll_PlaceholderRows()
     {
-        var t = Live();
-        t.Stars = 0; t.Attacks = ""; t.Resists = null; t.BedDistance = -1f; t.Farming = "";
-        var rows = Flat(TrollDetailsBuilder.Build(t, K, 0L));
+        TrollInfo t = Live();
+        t.Stars = 0;
+        t.Attacks = "";
+        t.Resists = null;
+        t.BedDistance = -1f;
+        t.Farming = "";
+        string[] rows = Flat(TrollDetailsBuilder.Build(t, K, 0L));
         Assert.That(rows, Does.Contain("stevethetroll_troll_stars = -"));
         Assert.That(rows, Does.Contain("stevethetroll_troll_farming = -"));
         Assert.That(rows, Does.Contain("stevethetroll_troll_bed = stevethetroll_troll_nobed"));
-        int attacks = System.Array.IndexOf(rows, "# stevethetroll_troll_attacks"), resists = System.Array.IndexOf(rows, "# stevethetroll_troll_resists");
+        int attacks = Array.IndexOf(rows, "# stevethetroll_troll_attacks"),
+            resists = Array.IndexOf(rows, "# stevethetroll_troll_resists");
         using (Assert.EnterMultipleScope())
         {
             Assert.That(rows[attacks + 1], Is.EqualTo("- = stevethetroll_troll_noattacks"));
@@ -90,10 +100,10 @@ public class TrollDetailsGoldenTests
     [Test]
     public void Resists_BrokenPartsSkipped()
     {
-        var t = Live();
+        TrollInfo t = Live();
         t.Resists = "=Weak,Fire,Poison=Immune";
-        var rows = Flat(TrollDetailsBuilder.Build(t, K, 0L));
-        int at = System.Array.IndexOf(rows, "# stevethetroll_troll_resists");
+        string[] rows = Flat(TrollDetailsBuilder.Build(t, K, 0L));
+        int at = Array.IndexOf(rows, "# stevethetroll_troll_resists");
         using (Assert.EnterMultipleScope())
         {
             Assert.That(rows[at + 1], Is.EqualTo("Poison = Immune"));
@@ -104,10 +114,13 @@ public class TrollDetailsGoldenTests
     [Test]
     public void NotLoaded_ShowsLastSeen()
     {
-        var t = Live();
-        t.Loaded = false; t.LastSeenTicks = 0L;
-        var status = TrollDetailsBuilder.Build(t, K, System.TimeSpan.FromMinutes(5).Ticks)[0].Rows[0].Value;
-        Assert.That(status, Is.EqualTo("stevethetroll_status_farming (stevethetroll_troll_lastseen " + TrollDetailsBuilder.Ago(System.TimeSpan.FromMinutes(5).Ticks, K) + ")"));
+        TrollInfo t = Live();
+        t.Loaded = false;
+        t.LastSeenTicks = 0L;
+        string status = TrollDetailsBuilder.Build(t, K, TimeSpan.FromMinutes(5).Ticks)[0].Rows[0].Value;
+        Assert.That(status,
+            Is.EqualTo("stevethetroll_status_farming (stevethetroll_troll_lastseen " +
+                       TrollDetailsBuilder.Ago(TimeSpan.FromMinutes(5).Ticks, K) + ")"));
     }
 
     // D-096 backpack fill
@@ -116,11 +129,23 @@ public class TrollDetailsGoldenTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(TrollDetailsBuilder.Backpack(new TrollInfo(), K), Is.EqualTo("-")); Assert.That(TrollDetailsBuilder.Backpack(null, K), Is.EqualTo("-"));
+            Assert.That(TrollDetailsBuilder.Backpack(new TrollInfo(), K), Is.EqualTo("-"));
+            Assert.That(TrollDetailsBuilder.Backpack(null, K), Is.EqualTo("-"));
         }
     }
-    [Test] public void Backpack_Empty() { Assert.That(TrollDetailsBuilder.Backpack(new TrollInfo { BackpackSlots = 96 }, K), Is.EqualTo("0 / 96 stacks")); }
-    [Test] public void Backpack_BrokenText_StillNumbers() { Assert.That(TrollDetailsBuilder.Backpack(new TrollInfo { BackpackUsed = 3, BackpackSlots = 96 }, k => "{5}"), Is.EqualTo("3 / 96")); }
+
+    [Test]
+    public void Backpack_Empty()
+    {
+        Assert.That(TrollDetailsBuilder.Backpack(new TrollInfo { BackpackSlots = 96 }, K), Is.EqualTo("0 / 96 stacks"));
+    }
+
+    [Test]
+    public void Backpack_BrokenText_StillNumbers()
+    {
+        Assert.That(TrollDetailsBuilder.Backpack(new TrollInfo { BackpackUsed = 3, BackpackSlots = 96 }, k => "{5}"),
+            Is.EqualTo("3 / 96"));
+    }
 
     [Test]
     public void Backpack_SavedAndRead()
@@ -138,9 +163,9 @@ public class TrollDetailsGoldenTests
     [Test]
     public void Backpack_OldLine16Fields_ReadWithoutFill()
     {
-        var line = Live().Encode();
-        line = line.Substring(0, line.LastIndexOf('|'));     // D-162: the destination
-        line = line.Substring(0, line.LastIndexOf('|'));     // D-126: the biome
+        string line = Live().Encode();
+        line = line.Substring(0, line.LastIndexOf('|')); // D-162: the destination
+        line = line.Substring(0, line.LastIndexOf('|')); // D-126: the biome
         line = line.Substring(0, line.LastIndexOf('|'));
         line = line.Substring(0, line.LastIndexOf('|'));
         var back = TrollInfo.Decode(line);
@@ -153,10 +178,14 @@ public class TrollDetailsGoldenTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(TrollInfo.Decode(Live().Encode().Replace("|12|96", "|x|96")), Is.Null); Assert.That(TrollInfo.Decode(Live().Encode().Replace("|12|96", "|-1|96")), Is.Null);
+            Assert.That(TrollInfo.Decode(Live().Encode().Replace("|12|96", "|x|96")), Is.Null);
+            Assert.That(TrollInfo.Decode(Live().Encode().Replace("|12|96", "|-1|96")), Is.Null);
         }
     }
 
     [Test]
-    public void NoText_NoGroups() { Assert.That(TrollDetailsBuilder.Build(Live(), null, 0L), Is.Empty); }
+    public void NoText_NoGroups()
+    {
+        Assert.That(TrollDetailsBuilder.Build(Live(), null, 0L), Is.Empty);
+    }
 }

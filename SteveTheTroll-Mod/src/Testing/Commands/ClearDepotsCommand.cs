@@ -11,11 +11,9 @@ namespace SteveTheTroll.Testing.Commands;
 /// <summary>
 ///     D-104 (user: "a devcommand that removes all prefabs placed by the mod, so we can start clean"): console command
 ///     stt_cleardepots [radius m, default: the whole world]. Removes every troll depot the mod built - the frames
-///     (STT_TrollDepot) and the
-///     depot chests (piece_chest marked stt_depot) WITH their contents - loaded ones through the game, unloaded ones by
-///     deleting their saved
-///     world objects (ZDOs). The player's own chests are never touched (no stt_depot mark). Levelled ground stays as it
-///     is. Needs devcommands.
+///     (STT_TrollDepot) and the depot chests (piece_chest marked stt_depot) WITH their contents - loaded ones through
+///     the game, unloaded ones by deleting their saved world objects (ZDOs). The player's own chests are never touched
+///     (no stt_depot mark). Levelled ground stays as it is. Needs devcommands.
 /// </summary>
 internal sealed class ClearDepotsCommand : SttCommand
 {
@@ -25,7 +23,8 @@ internal sealed class ClearDepotsCommand : SttCommand
     public override string Name => "stt_cleardepots";
 
     public override string Help =>
-        "SteveTheTroll test: remove every troll depot (frames + depot chests WITH contents) [within radius m, default whole world]";
+        "SteveTheTroll test: remove every troll depot (frames + depot chests WITH contents) [within radius m, " +
+        "default whole world]";
 
     protected override void Execute(string[] args)
     {
@@ -95,7 +94,14 @@ internal sealed class ClearDepotsCommand : SttCommand
             }
         }
 
-        string msg = $"stt_cleardepots: removed {frames} depot frame(s) and {chests} depot chest(s) ({loaded} loaded, {gone.Count - loaded} far away){(radius < float.MaxValue ? $" within {radius.ToString("0", CultureInfo.InvariantCulture)} m" : " in the whole world")}";
+        string radiusText = radius < float.MaxValue
+            ? $" within {radius.ToString("0", CultureInfo.InvariantCulture)} m"
+            : " in the whole world";
+        string msg =
+            $"stt_cleardepots: removed {frames} depot frame(s) and {chests} depot chest(s) ({loaded} " +
+            $"loaded, {gone.Count - loaded} far " +
+            $"away" +
+            $"){radiusText}";
         Console.instance.Print(msg);
         ModLog.Info($"ClearDepotsCommand: {msg}");
     }

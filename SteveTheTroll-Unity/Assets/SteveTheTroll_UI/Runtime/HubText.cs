@@ -58,13 +58,15 @@ internal static class HubText
         { "stevethetroll_hub_piece", "Troll Hub" },
         {
             "stevethetroll_hub_piece_desc",
-            "Where your tamed trolls go when you log out and where they unload. Serves 500 m around it. Removing it gives back what it cost."
+            "Where your tamed trolls go when you log out and where they unload. Serves 500 m around it. Removing it " +
+            "gives back what it cost."
         },
         { "stevethetroll_hub_tab", "Troll Hub" },
         { "stevethetroll_hub_tab_heading", "Your Troll Hubs" },
         {
             "stevethetroll_hub_tab_note",
-            "A Troll Hub serves a 2000 m circle: trolls unload there, rest there when you log out and heal there. Hubs stand at least 2000 m apart; 10 at most."
+            "A Troll Hub serves a 2000 m circle: trolls unload there, rest there when you log out and heal there. " +
+            "Hubs stand at least 2000 m apart; 10 at most."
         },
         { "stevethetroll_hub_tab_none", "You have no Troll Hub yet. Build one with the hammer (KY-Items)." },
         {
@@ -90,7 +92,10 @@ internal static class HubText
         { "stevethetroll_hub_return", "{0} is {1} m from {2} - walks back to it ({3} m farm zone)." },
         { "stevethetroll_troll_stuck", "{0} seems stuck near {1} / {2} (no movement for {3} s) - trying to free it." },
         { "stevethetroll_stuck_short", "stuck" },
-        { "stevethetroll_ledger_missing", "{0} troll(s) from your last visit to this world are missing, e.g. {1} (last seen near {2} / {3})." },
+        {
+            "stevethetroll_ledger_missing",
+            "{0} troll(s) from your last visit to this world are missing, e.g. {1} (last seen near {2} / {3})."
+        },
         { "stevethetroll_hub_return_done", "{0} is back in the farm zone of {1}." },
         { "stevethetroll_hub_hover_edit", "rename" }
     };

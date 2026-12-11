@@ -1,13 +1,14 @@
+using System;
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>
-///     D-167: the escalation ladder of ONE complete recovery cycle (spec 1 / 2): rage against a destructible obstruction,
-///     a first detour (turn 90 degrees, walk up to 10 m), a second
-///     detour (L shape: 90 degrees one way 10 m, then back to the intended direction 10 m), then the cycle has failed.
-///     Game-free; the caller passes the facts and executes the command.
-///     A cycle that starts after a failed one turns the other way first (spec "change the detour direction on the second
-///     complete recovery cycle").
+///     D-167: the escalation ladder of ONE complete recovery cycle (spec 1 / 2): rage against a destructible
+///     obstruction, a first detour (turn 90 degrees, walk up to 10 m), a second detour (L shape: 90 degrees one way 10
+///     m, then back to the intended direction 10 m), then the cycle has failed. Game-free; the caller passes the facts
+///     and executes the command. A cycle that starts after a failed one turns the other way first (spec "change the
+///     detour direction on the second complete recovery cycle").
 /// </summary>
 internal sealed class RecoveryMachine
 {
@@ -15,7 +16,11 @@ internal sealed class RecoveryMachine
 
     internal RecoveryMachine()
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"RecoveryMachine.RecoveryMachine: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"RecoveryMachine.RecoveryMachine: entered (tick {Environment.TickCount})");
+        }
+
         BeginCycle(0);
     }
 
@@ -44,7 +49,8 @@ internal sealed class RecoveryMachine
     /// Anything done in this cycle yet (a reset is only worth reporting then).
     internal bool Dirty => Raged || LedgeUsed || DetoursDone > 0 || Stage != RecoveryStage.Travel;
 
-    /// The side of the leg that runs now (relative to the intended direction): the first leg of a detour goes to the first side, the second leg back the other way.
+    /// The side of the leg that runs now (relative to the intended direction): the first leg of a detour goes to the
+    /// first side, the second leg back the other way.
     internal Side LegSide
     {
         get
@@ -54,20 +60,31 @@ internal sealed class RecoveryMachine
         }
     }
 
-    /// A manoeuvre was cut short (a fight, a new order): back to Travel, the ladder keeps what it has done. Expected outcome: Stage Travel.
+    /// A manoeuvre was cut short (a fight, a new order): back to Travel, the ladder keeps what it has done. Expected
+    /// outcome: Stage Travel.
     internal void Abort()
     {
-        if (RuleLog.Due("RecoveryMachine.Abort", 2d)) RuleLog.Every("RecoveryMachine.Abort", 2d, $"RecoveryMachine.Abort: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.Due("RecoveryMachine.Abort", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.Abort", 2d,
+                $"RecoveryMachine.Abort: entered (tick {Environment.TickCount})");
+        }
+
         Stage = RecoveryStage.Travel;
         DetourNumber = 0;
         Leg = 0;
         HeadOn = false;
     }
 
-    /// A new cycle: even failure counts turn right first, odd ones left first. Expected outcome: Stage Travel, nothing used.
+    /// A new cycle: even failure counts turn right first, odd ones left first. Expected outcome: Stage Travel, nothing
+    /// used.
     internal void BeginCycle(int failedCycles)
     {
-        if (RuleLog.Due("RecoveryMachine.BeginCycle", 2d)) RuleLog.Every("RecoveryMachine.BeginCycle", 2d, $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
+        if (RuleLog.Due("RecoveryMachine.BeginCycle", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.BeginCycle", 2d, $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
+        }
+
         Stage = RecoveryStage.Travel;
         Raged = false;
         LedgeUsed = false;
@@ -78,8 +95,9 @@ internal sealed class RecoveryMachine
         RightFirst = failedCycles % 2 == 0;
     }
 
-    /// One frame. stuck = seconds without progress, sustained = seconds of continuous progress, rageable = the obstruction may be attacked, headOn = a troll faces me in my way,
-    /// legDone = the running leg is over (StuckRules.LegDone / HeadOnClear). Expected outcome: the command the game side must execute (None most frames).
+    /// One frame. stuck = seconds without progress, sustained = seconds of continuous progress, rageable = the
+    /// obstruction may be attacked, headOn = a troll faces me in my way, legDone = the running leg is over
+    /// (StuckRules.LegDone / HeadOnClear). Expected outcome: the command the game side must execute (None most frames).
     internal RecoveryCmd Step(float now, float stuck, float sustained, bool rageable, bool headOn, bool legDone,
         bool cliffAhead = false, bool ledgeOk = false, bool ledgeDone = false)
     {
@@ -140,7 +158,8 @@ internal sealed class RecoveryMachine
             return RecoveryCmd.StartRage;
         }
 
-        // Item 5: a cliff on the way is not a thing to turn around - the troll walks over it first; after both detours the ledge walk is the last rung before the cycle fails
+        // Item 5: a cliff on the way is not a thing to turn around - the troll walks over it first; after both detours
+        // the ledge walk is the last rung before the cycle fails
         if (ledgeOk && !LedgeUsed && (cliffAhead || DetoursDone >= 2))
         {
             LedgeUsed = true;

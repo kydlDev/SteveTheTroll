@@ -1,15 +1,20 @@
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;
+using SteveTheTroll.Features.Hubs.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>Hooks for the hub landing tests (user 2026-12-11): a REAL Troll Hub (the prefab with its stone colliders), a troll put inside its stone, and the troll's height over it.</summary>
+/// <summary>
+///     Hooks for the hub landing tests (user 2026-12-11): a REAL Troll Hub (the prefab with its stone colliders), a
+///     troll put inside its stone, and the troll's height over it.
+/// </summary>
 internal static partial class TestHooks
 {
-    /// A real Troll Hub on the ground `dx`,`dz` metres from the player (in front, at least 16 m: nothing may touch the player). Removed again by stt.removeBuiltHub.
+    /// A real Troll Hub on the ground `dx`,`dz` metres from the player (in front, at least 16 m: nothing may touch the
+    /// player). Removed again by stt.removeBuiltHub.
     [TestHook("stt.buildHub")]
     private static GameObject BuildHub(float dx, float dz)
     {
@@ -19,7 +24,8 @@ internal static partial class TestHooks
         fwd.y = 0f;
         if (Vector3.Dot(off, fwd) <= 0f || off.magnitude < 16f)
         {
-            throw new Exception("hub offset (" + dx + ", " + dz + ") must be in front of the player and at least 16 m away");
+            throw new Exception("hub offset (" + dx + ", " + dz +
+                                ") must be in front of the player and at least 16 m away");
         }
 
         GameObject prefab = ZNetScene.instance.GetPrefab(HubData.PrefabName);
@@ -35,7 +41,8 @@ internal static partial class TestHooks
         return hub;
     }
 
-    /// A tamed troll of the player, put `east` metres from the hub's middle at 0.3 m above its lowest stairs: under the stone floors (y 0.5 .. 1.5).
+    /// A tamed troll of the player, put `east` metres from the hub's middle at 0.3 m above its lowest stairs: under the
+    /// stone floors (y 0.5 .. 1.5).
     [TestHook("stt.spawnTrollInHub")]
     private static GameObject SpawnTrollInHub(GameObject hub, float east)
     {
@@ -55,7 +62,7 @@ internal static partial class TestHooks
     [TestHook("stt.hubKeepOutLifts")]
     private static int HubKeepOutLifts()
     {
-        return SteveTheTroll.Features.Hubs.Infrastructure.HubKeepOut.Lifts;
+        return HubKeepOut.Lifts;
     }
 
     /// Removes a hub stt.buildHub made.

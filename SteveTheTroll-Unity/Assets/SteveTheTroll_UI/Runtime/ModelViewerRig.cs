@@ -8,25 +8,24 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Ui;
 
 /// <summary>
-///     The 3D viewer's scene (IModelScene; from WhipItUp's WeaponViewerRig, shared through the mod template): one camera
-///     that only sees its own
-///     layer, two lights that only light that layer (switched on for each render only), and the model, parked straight
-///     below the world origin
-///     (float precision: never far sideways). The camera renders on demand into a RenderTexture the viewport shows. The
-///     model comes from
-///     `makeModel(modelId)`. Its longest side is laid across the view, then the whole model is fitted
-///     (ViewerMath.FitDistance).
-///     Unity types only, no Valheim types (compiled into the mod and used by the Unity preview).
+///     The 3D viewer's scene (IModelScene; from WhipItUp's WeaponViewerRig, shared through the mod template): one
+///     camera that only sees its own layer, two lights that only light that layer (switched on for each render only),
+///     and the model, parked straight below the world origin (float precision: never far sideways). The camera renders
+///     on demand into a RenderTexture the viewport shows. The model comes from `makeModel(modelId)`. Its longest side
+///     is laid across the view, then the whole model is fitted (ViewerMath.FitDistance). Unity types only, no Valheim
+///     types (compiled into the mod and used by the Unity preview).
 /// </summary>
 internal sealed class ModelViewerRig : IModelScene
 {
     internal const float FieldOfView = 30f;
     private const float LogEverySeconds = 0.5f;
 
-    /// Where the rig stands: straight BELOW the world origin, under the sea floor (D-079). It used to stand 21 km away (-15000, 300, -15000); a float32 position that far from
-    /// the origin is only exact to ~1 mm (2 mm at 20 km), the grip wrap lies only 1.6 mm over the wood core, so the two surfaces z-fought and the wood showed
-    /// through the black wrap (user test 2026-10-24, F-3). At |y| = 1500 m the step is 0.12 mm. The game's main camera (deferred, far clip 20000 m) can see the layer,
-    /// but a 1 m model 1500 m under the sea floor is hidden by the terrain and smaller than a pixel.
+    /// Where the rig stands: straight BELOW the world origin, under the sea floor (D-079). It used to stand 21 km away
+    /// (-15000, 300, -15000); a float32 position that far from the origin is only exact to ~1 mm (2 mm at 20 km), the
+    /// grip wrap lies only 1.6 mm over the wood core, so the two surfaces z-fought and the wood showed through the
+    /// black wrap (user test 2026-10-24, F-3). At |y| = 1500 m the step is 0.12 mm. The game's main camera (deferred,
+    /// far clip 20000 m) can see the layer, but a 1 m model 1500 m under the sea floor is hidden by the terrain and
+    /// smaller than a pixel.
     internal static readonly Vector3 Park = new(0f, -1500f, 0f);
 
     private readonly int _layer;
@@ -48,9 +47,10 @@ internal sealed class ModelViewerRig : IModelScene
     private GameObject _root;
     private RenderTexture _texture;
 
-    /// `layer` 0..31: the layer only this rig uses (the game's cameras must not draw it, S5). `background` = the clear colour of the view.
-    /// `upright` (D-087, Costume tab): a standing character model stays standing and is turned to face the camera (characters face +Z,
-    /// the camera starts at -Z) instead of having its longest side laid across the view (items such as the slippers).
+    /// `layer` 0..31: the layer only this rig uses (the game's cameras must not draw it, S5). `background` = the clear
+    /// colour of the view. `upright` (D-087, Costume tab): a standing character model stays standing and is turned to
+    /// face the camera (characters face +Z, the camera starts at -Z) instead of having its longest side laid across the
+    /// view (items such as the slippers).
     internal ModelViewerRig(Func<string, GameObject> makeModel, int layer, ViewerSettings settings, Color background,
         Action<string> log, string rigName = "Kydl_ViewerRig", Vector3? park = null, bool upright = false)
     {
@@ -149,7 +149,8 @@ internal sealed class ModelViewerRig : IModelScene
 
         Bounds raw = WorldBounds(_model);
         Vector3 local = raw.size;
-        // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right), Z-long ones 90 deg around Y
+        // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right), Z-long
+        // ones 90 deg around Y
         Quaternion lay = Quaternion.identity;
         string axis = "X";
         if (_upright)
@@ -207,7 +208,10 @@ internal sealed class ModelViewerRig : IModelScene
         }
 
         _texture = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32)
-        { name = _rigName + "_Texture", antiAliasing = 4 };
+        {
+            name = _rigName + "_Texture",
+            antiAliasing = 4
+        };
         _texture.Create();
         _camera.targetTexture = _texture;
         Log("ModelViewerRig: texture " + w + "x" + h + " px (asked " + widthPx + "x" + heightPx + ")");
@@ -225,7 +229,8 @@ internal sealed class ModelViewerRig : IModelScene
         float aspect = (float)_texture.width / _texture.height;
         float fit = ViewerMath.FitDistance(_halfWidth, _halfHeight, _radius, FieldOfView, aspect, _settings.Margin);
         float distance = fit / Mathf.Max(0.01f, zoom);
-        // pan is in view heights at zoom 1: one of them = the height the camera sees at the model's centre when it stands `fit` metres away
+        // pan is in view heights at zoom 1: one of them = the height the camera sees at the model's centre when it
+        // stands `fit` metres away
         float viewHeight = 2f * fit * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad);
         Vector3 pan = new Vector3(panX, panY, panZ) * viewHeight;
         float x, y, z;
@@ -292,12 +297,14 @@ internal sealed class ModelViewerRig : IModelScene
         light.shadows = LightShadows.None;
         light.cullingMask = 1 << _layer; // lights the model only, never the world
         light.renderMode = LightRenderMode.ForcePixel;
-        light.enabled =
-            false; // D-077 F-1 / F-2: a light that stays on can light the WORLD (the game's main camera does not honour the mask); RenderLit switches it on for one render only
+        // D-077 F-1 / F-2: a light that stays on can light the WORLD (the game's main camera does not honour the mask);
+        // RenderLit switches it on for one render only
+        light.enabled = false;
         _lights.Add(light);
     }
 
-    // Puts every part on the viewer layer, without shadows; physics and scripts of a game copy must not run (S5 makes the copy inert too).
+    // Puts every part on the viewer layer, without shadows; physics and scripts of a game copy must not run (S5 makes
+    // the copy inert too).
     private int Prepare(GameObject model)
     {
         int renderers = 0, colliders = 0;
@@ -347,8 +354,8 @@ internal sealed class ModelViewerRig : IModelScene
         return b;
     }
 
-    // The scene's ambient light and fog belong to the world (night = dark, mist = grey): for this one render they are set to a fixed
-    // studio look and put back right after, so the model looks the same at any time of day.
+    // The scene's ambient light and fog belong to the world (night = dark, mist = grey): for this one render they are
+    // set to a fixed studio look and put back right after, so the model looks the same at any time of day.
     private void RenderLit()
     {
         AmbientMode mode = RenderSettings.ambientMode;

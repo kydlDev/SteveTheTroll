@@ -1,13 +1,15 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
-using KydlCore.Common;
 
 namespace SteveTheTroll.Integrations.Harmony;
-// MIGRATION_DECISIONS A5: every Harmony patch of the TrollsWorld feature, declared here; each one only forwards to the feature's own method
-// (the logic stays in the feature). PatchAll in Plugin.Awake applies them; PatchTargetsTests checks the targets still exist in the game.
+// MIGRATION_DECISIONS A5: every Harmony patch of the TrollsWorld feature, declared here; each one only forwards to the
+// feature's own method (the logic stays in the feature). PatchAll in Plugin.Awake applies them; PatchTargetsTests
+// checks the targets still exist in the game.
 
 // TrollSpawnBoost.SpawnList (Features/Trolls/World/Infrastructure/TrollSpawnBoost.cs)
 [HarmonyPatch(typeof(SpawnSystem), "UpdateSpawnList")]
@@ -15,13 +17,23 @@ internal static class TrollSpawnBoost_SpawnList
 {
     private static void Prefix(SpawnSystem __instance, List<SpawnSystem.SpawnData> spawners, bool eventSpawners)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnList.Prefix", 2d)) ModLog.Every("TrollSpawnBoost_SpawnList.Prefix", 2d, $"TrollSpawnBoost_SpawnList.Prefix(__instance={__instance}, spawners={spawners}, eventSpawners={eventSpawners})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnList.Prefix", 2d))
+        {
+            ModLog.Every("TrollSpawnBoost_SpawnList.Prefix", 2d,
+                $"TrollSpawnBoost_SpawnList.Prefix(__instance={__instance}, spawners={spawners}, " +
+                $"eventSpawners={eventSpawners})");
+        }
+
         TrollSpawnBoost.SpawnList.Prefix(__instance, spawners, eventSpawners);
     }
 
     private static void Finalizer()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"TrollSpawnBoost_SpawnList.Finalizer: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollSpawnBoost_SpawnList.Finalizer: entered (tick {Environment.TickCount})");
+        }
+
         TrollSpawnBoost.SpawnList.Finalizer();
     }
 }
@@ -32,7 +44,12 @@ internal static class TrollSpawnBoost_SpawnRing
 {
     private static void Postfix(SpawnSystem.SpawnData spawn, ref Vector3 spawnPoint, ref bool __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnRing.Postfix", 2d)) ModLog.Every("TrollSpawnBoost_SpawnRing.Postfix", 2d, $"TrollSpawnBoost_SpawnRing.Postfix(spawn={spawn}, spawnPoint={spawnPoint}, __result={__result})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnRing.Postfix", 2d))
+        {
+            ModLog.Every("TrollSpawnBoost_SpawnRing.Postfix", 2d,
+                $"TrollSpawnBoost_SpawnRing.Postfix(spawn={spawn}, spawnPoint={spawnPoint}, __result={__result})");
+        }
+
         TrollSpawnBoost.SpawnRing.Postfix(spawn, ref spawnPoint, ref __result);
     }
 }
@@ -43,7 +60,12 @@ internal static class TrollSpawnBoost_SpawnOne
 {
     private static void Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnOne.Prefix", 2d)) ModLog.Every("TrollSpawnBoost_SpawnOne.Prefix", 2d, $"TrollSpawnBoost_SpawnOne.Prefix(critter={critter}, spawnPoint={spawnPoint})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnOne.Prefix", 2d))
+        {
+            ModLog.Every("TrollSpawnBoost_SpawnOne.Prefix", 2d,
+                $"TrollSpawnBoost_SpawnOne.Prefix(critter={critter}, spawnPoint={spawnPoint})");
+        }
+
         TrollSpawnBoost.SpawnOne.Prefix(critter, spawnPoint);
     }
 }
@@ -54,7 +76,12 @@ internal static class TrollSpawnBoost_LogForBoosted
 {
     private static void Prefix(Humanoid __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_LogForBoosted.Prefix", 2d)) ModLog.Every("TrollSpawnBoost_LogForBoosted.Prefix", 2d, $"TrollSpawnBoost_LogForBoosted.Prefix(__instance={__instance})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_LogForBoosted.Prefix", 2d))
+        {
+            ModLog.Every("TrollSpawnBoost_LogForBoosted.Prefix", 2d,
+                $"TrollSpawnBoost_LogForBoosted.Prefix(__instance={__instance})");
+        }
+
         TrollSpawnBoost.LogForBoosted.Prefix(__instance);
     }
 }
@@ -65,13 +92,23 @@ internal static class TrollZones_Create
 {
     private static void Postfix()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones_Create.Postfix", 2d)) ModLog.Every("TrollZones_Create.Postfix", 2d, $"TrollZones_Create.Postfix: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones_Create.Postfix", 2d))
+        {
+            ModLog.Every("TrollZones_Create.Postfix", 2d,
+                $"TrollZones_Create.Postfix: entered (tick {Environment.TickCount})");
+        }
+
         TrollZones.Create.Postfix();
     }
 
     private static void Prefix(List<ZDO> currentNearObjects)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones_Create.Prefix", 2d)) ModLog.Every("TrollZones_Create.Prefix", 2d, $"TrollZones_Create.Prefix(currentNearObjects={currentNearObjects})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones_Create.Prefix", 2d))
+        {
+            ModLog.Every("TrollZones_Create.Prefix", 2d,
+                $"TrollZones_Create.Prefix(currentNearObjects={currentNearObjects})");
+        }
+
         TrollZones.Create.Prefix(currentNearObjects);
     }
 }

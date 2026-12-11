@@ -1,18 +1,21 @@
 using System.Collections.Generic;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Ui;
 
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
-/// Test quality (user 2026-10-28: "can we increase this?"): the cases Stryker.NET showed untested in ViewerOrbit (reset after a pan /
-/// turn along ONE axis only, pan direction with a turned + tilted camera, the pan limit, NaN on one axis, rotate speed on the tilt, zoom
-/// log lines) and CostumeDetailsBuilder (every row of the F6 Costume tab, quality-1 items, empty lists, decimals).
+///     Test quality (user 2026-10-28: "can we increase this?"): the cases Stryker.NET showed untested in ViewerOrbit
+///     (reset after a pan / turn along ONE axis only, pan direction with a turned + tilted camera, the pan limit, NaN
+///     on one axis, rotate speed on the tilt, zoom log lines) and CostumeDetailsBuilder (every row of the F6 Costume
+///     tab, quality-1 items, empty lists, decimals).
 /// </summary>
 [TestFixture]
 public class ViewerOrbitAndDetailsQualityTests
 {
-    static ViewerSettings Flat() { return new ViewerSettings { StartYaw = 0f, StartPitch = 0f }; }
+    private static ViewerSettings Flat()
+    {
+        return new ViewerSettings { StartYaw = 0f, StartPitch = 0f };
+    }
 
     // ---- ViewerOrbit: Reset ----
 
@@ -23,7 +26,9 @@ public class ViewerOrbitAndDetailsQualityTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(o.Pan(0f, 10f, 100f), Is.True);
-            Assert.That(o.PanX, Is.EqualTo(0f).Within(1e-6)); Assert.That(o.PanZ, Is.EqualTo(0f).Within(1e-6)); Assert.That(o.PanY, Is.Not.EqualTo(0f));
+            Assert.That(o.PanX, Is.EqualTo(0f).Within(1e-6));
+            Assert.That(o.PanZ, Is.EqualTo(0f).Within(1e-6));
+            Assert.That(o.PanY, Is.Not.EqualTo(0f));
             Assert.That(o.Reset(), Is.True, "only PanY was off");
         }
     }
@@ -35,7 +40,8 @@ public class ViewerOrbitAndDetailsQualityTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(o.Pan(10f, 0f, 100f), Is.True);
-            Assert.That(o.PanY, Is.EqualTo(0f).Within(1e-6)); Assert.That(o.PanX, Is.Not.EqualTo(0f));
+            Assert.That(o.PanY, Is.EqualTo(0f).Within(1e-6));
+            Assert.That(o.PanX, Is.Not.EqualTo(0f));
             Assert.That(o.Reset(), Is.True, "only PanX was off");
         }
     }
@@ -75,7 +81,9 @@ public class ViewerOrbitAndDetailsQualityTests
             Assert.That(o.Reset(), Is.False);
             Assert.That(log, Is.EqualTo(new[] { "ViewerOrbit: reset to " + o + " (already there)" }));
         }
-        o.StepZoom(1f); log.Clear();
+
+        o.StepZoom(1f);
+        log.Clear();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(o.Reset(), Is.True);
@@ -90,7 +98,8 @@ public class ViewerOrbitAndDetailsQualityTests
     {
         var s = new ViewerSettings { StartYaw = 30f, StartPitch = 20f, PanSpeed = 1f, PanLimit = 3f };
         var o = new ViewerOrbit(s);
-        ViewerMath.CameraAxes(o.Yaw, o.Pitch, out float rx, out float ry, out float rz, out float ux, out float uy, out float uz);
+        ViewerMath.CameraAxes(o.Yaw, o.Pitch, out float rx, out float ry, out float rz, out float ux, out float uy,
+            out float uz);
         Assert.That(o.Pan(10f, 20f, 100f), Is.True);
         const float k = 1f / 100f;
         using (Assert.EnterMultipleScope())
@@ -128,7 +137,8 @@ public class ViewerOrbitAndDetailsQualityTests
         {
             Assert.That(o.Pan(float.NaN, 1f, 100f), Is.False);
             Assert.That(o.Pan(1f, float.NaN, 100f), Is.False);
-            Assert.That(log, Is.EqualTo(new[] { "ViewerOrbit: pan with NaN ignored", "ViewerOrbit: pan with NaN ignored" }));
+            Assert.That(log,
+                Is.EqualTo(new[] { "ViewerOrbit: pan with NaN ignored", "ViewerOrbit: pan with NaN ignored" }));
         }
     }
 
@@ -176,7 +186,8 @@ public class ViewerOrbitAndDetailsQualityTests
         {
             Assert.That(o.Drag(float.NaN, 1f), Is.False);
             Assert.That(o.Drag(1f, float.NaN), Is.False);
-            Assert.That(log, Is.EqualTo(new[] { "ViewerOrbit: drag with NaN ignored", "ViewerOrbit: drag with NaN ignored" }));
+            Assert.That(log,
+                Is.EqualTo(new[] { "ViewerOrbit: drag with NaN ignored", "ViewerOrbit: drag with NaN ignored" }));
             Assert.That(o.Yaw, Is.EqualTo(0f));
         }
     }
@@ -193,9 +204,9 @@ public class ViewerOrbitAndDetailsQualityTests
             Assert.That(o.StepZoom(1f), Is.False);
             Assert.That(log, Is.EqualTo(new[]
             {
-            "ViewerOrbit: zoom 1 -> 2 (1 step(s), range 0.5..2)",
-            "ViewerOrbit: zoom 2 -> 2 (1 step(s), range 0.5..2) - at the limit",
-        }));
+                "ViewerOrbit: zoom 1 -> 2 (1 step(s), range 0.5..2)",
+                "ViewerOrbit: zoom 2 -> 2 (1 step(s), range 0.5..2) - at the limit"
+            }));
         }
     }
 
@@ -208,20 +219,35 @@ public class ViewerOrbitAndDetailsQualityTests
 
     // ---- CostumeDetailsBuilder: every row of the sample (what the F6 Costume tab shows) ----
 
-    static string K(string key) { return key; }
+    private static string K(string key)
+    {
+        return key;
+    }
 
-    static List<string> Rows(List<DetailGroup> groups)
+    private static List<string> Rows(List<DetailGroup> groups)
     {
         var all = new List<string>();
-        foreach (var g in groups) { all.Add("# " + g); foreach (var r in g.Rows) all.Add(r.ToString()); }
+        foreach (DetailGroup g in groups)
+        {
+            all.Add("# " + g);
+            foreach (DetailRow r in g.Rows)
+            {
+                all.Add(r.ToString());
+            }
+        }
+
         return all;
     }
 
     [Test]
     public void Sample_EveryRow()
     {
-        var expected = new List<string> { "# stevethetroll_details_set: Steve The Troll (2 rows)", "stevethetroll_details_set_worn = 3 / 4",
-            "stevethetroll_details_set_effects = +50 % movement speed, +25 % carry weight, -50 % stamina use, Up to 5 tamed trolls, -75 % stagger" };
+        var expected = new List<string>
+        {
+            "# stevethetroll_details_set: Steve The Troll (2 rows)", "stevethetroll_details_set_worn = 3 / 4",
+            "stevethetroll_details_set_effects = +50 % movement speed, +25 % carry weight, -50 % stamina use, Up to " +
+            "5 tamed trolls, -75 % stagger"
+        };
         string[] names = { "Troll Mascot Head", "Troll Mascot Suit", "Troll Mascot Trousers" };
         string[] slots = { "helmet", "chest", "legs" };
         for (int i = 0; i < 3; i++)
@@ -229,15 +255,19 @@ public class ViewerOrbitAndDetailsQualityTests
             expected.Add("# " + names[i] + " (5 rows)");
             expected.Add("stevethetroll_details_slot = stevethetroll_details_slot_" + slots[i]);
             expected.Add("stevethetroll_details_armor = 20 -> 35");
-            expected.Add("stevethetroll_details_worn = " + (i == 0 ? "stevethetroll_details_not_worn" : "stevethetroll_details_quality 1"));
+            expected.Add("stevethetroll_details_worn = " +
+                         (i == 0 ? "stevethetroll_details_not_worn" : "stevethetroll_details_quality 1"));
             expected.Add("stevethetroll_details_recipe = 5 Troll hide, 4 Deer hide, 6 Blueberries");
             expected.Add("stevethetroll_details_upgrade = 2 Troll hide, 2 Blueberries");
         }
+
         expected.AddRange(new[]
         {
-            "# Troll Club (6 rows)", "stevethetroll_details_blunt = 150 -> 255", "stevethetroll_details_chop = 50 -> 110", "stevethetroll_details_pickaxe = 50 -> 110",
-            "stevethetroll_details_recipe = 15 Core wood, 15 Fine wood, 10 Thistle, 2 Troll hide", "stevethetroll_details_upgrade = 5 Core wood, 5 Fine wood",
-            "stevethetroll_details_station = Workbench (stevethetroll_details_level 1)",
+            "# Troll Club (6 rows)", "stevethetroll_details_blunt = 150 -> 255",
+            "stevethetroll_details_chop = 50 -> 110", "stevethetroll_details_pickaxe = 50 -> 110",
+            "stevethetroll_details_recipe = 15 Core wood, 15 Fine wood, 10 Thistle, 2 Troll hide",
+            "stevethetroll_details_upgrade = 5 Core wood, 5 Fine wood",
+            "stevethetroll_details_station = Workbench (stevethetroll_details_level 1)"
         });
         Assert.That(Rows(CostumeDetailsBuilder.Build(CostumeData.Sample(), K)), Is.EqualTo(expected));
     }
@@ -245,18 +275,39 @@ public class ViewerOrbitAndDetailsQualityTests
     [Test]
     public void QualityOne_NoMaxNoUpgrade_EmptyListsShowDash_Decimals()
     {
-        var d = new CostumeData { SetName = "S", ClubName = "C", ClubBlunt = 12.5f, ClubChop = 1f, ClubPickaxe = 0f, ClubMaxQuality = 1, Station = "W", StationLevel = 2 };
-        var p = new CostumeData.Piece { Name = "P", SlotKey = "k", Armor = 3f, ArmorPerLevel = 9f, MaxQuality = 1, WornQuality = 1 };
+        var d = new CostumeData
+        {
+            SetName = "S",
+            ClubName = "C",
+            ClubBlunt = 12.5f,
+            ClubChop = 1f,
+            ClubPickaxe = 0f,
+            ClubMaxQuality = 1,
+            Station = "W",
+            StationLevel = 2
+        };
+        var p = new CostumeData.Piece
+        {
+            Name = "P",
+            SlotKey = "k",
+            Armor = 3f,
+            ArmorPerLevel = 9f,
+            MaxQuality = 1,
+            WornQuality = 1
+        };
         p.Recipe.Add(new SlipperData.Ingredient("X", 0, 4));
         d.Pieces.Add(p);
         d.ClubRecipe.Add(new SlipperData.Ingredient("Y", 0, 0));
         Assert.That(Rows(CostumeDetailsBuilder.Build(d, K)), Is.EqualTo(new[]
         {
-            "# stevethetroll_details_set: S (2 rows)", "stevethetroll_details_set_worn = 0 / 4", "stevethetroll_details_set_effects = -",
-            "# P (4 rows)", "stevethetroll_details_slot = k", "stevethetroll_details_armor = 3", "stevethetroll_details_worn = stevethetroll_details_quality 1",
+            "# stevethetroll_details_set: S (2 rows)", "stevethetroll_details_set_worn = 0 / 4",
+            "stevethetroll_details_set_effects = -",
+            "# P (4 rows)", "stevethetroll_details_slot = k", "stevethetroll_details_armor = 3",
+            "stevethetroll_details_worn = stevethetroll_details_quality 1",
             "stevethetroll_details_recipe = -",
-            "# C (5 rows)", "stevethetroll_details_blunt = 12.5", "stevethetroll_details_chop = 1", "stevethetroll_details_pickaxe = 0",
-            "stevethetroll_details_recipe = -", "stevethetroll_details_station = W (stevethetroll_details_level 2)",
+            "# C (5 rows)", "stevethetroll_details_blunt = 12.5", "stevethetroll_details_chop = 1",
+            "stevethetroll_details_pickaxe = 0",
+            "stevethetroll_details_recipe = -", "stevethetroll_details_station = W (stevethetroll_details_level 2)"
         }));
     }
 }

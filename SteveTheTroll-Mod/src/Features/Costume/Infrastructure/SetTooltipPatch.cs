@@ -4,16 +4,15 @@ using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Slippers.Infrastructure;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
 /// <summary>
-///     D-091 (user: "could we not just say: stamina usage: -50%? there is a lot of text and font-size goes really small"):
-///     the set effect's
-///     tooltip shows ONE stamina line instead of the game's eight (run / jump / attack / block / dodge / swim / sneak /
-///     base item).
+///     D-091 (user: "could we not just say: stamina usage: -50%? there is a lot of text and font-size goes really
+///     small"): the set effect's tooltip shows ONE stamina line instead of the game's eight (run / jump / attack /
+///     block / dodge / swim / sneak / base item).
 /// </summary>
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, SetTooltipPatchHook (MIGRATION_DECISIONS A5)
 internal static class SetTooltipPatch
@@ -22,10 +21,24 @@ internal static class SetTooltipPatch
 
     internal static void Postfix(SE_Stats __instance, ref string __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix", 2d)) ModLog.Every("SetTooltipPatch.Postfix", 2d, $"SetTooltipPatch.Postfix(__instance={__instance}, __result={__result})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix", 2d))
+        {
+            ModLog.Every("SetTooltipPatch.Postfix", 2d,
+                $"SetTooltipPatch.Postfix(__instance={__instance}, __result={__result})");
+        }
+
         if (__instance == null || !__instance.name.StartsWith(CostumeItems.SetEffectName, StringComparison.Ordinal))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix:28", 2d)) ModLog.Every("SetTooltipPatch.Postfix:28", 2d, $"SetTooltipPatch.Postfix: returns (line 28) - inputs (__instance={__instance}, __result={__result})"); return; } // also the active copy "(Clone)"
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix:28", 2d))
+                {
+                    ModLog.Every("SetTooltipPatch.Postfix:28", 2d,
+                        $"SetTooltipPatch.Postfix: returns (line 28) - inputs (__instance={__instance}, " +
+                        $"__result={__result})");
+                }
+
+                return;
+            } // also the active copy "(Clone)"
         }
 
         __result = Compact(__result, StaminaLabel, CostumeItems.SetStamina);
@@ -33,31 +46,65 @@ internal static class SetTooltipPatch
             CostumeItems.SetCarryPercent); // D-112: not an SE_Stats field, so the game shows no line for it
     }
 
-    /// Pure: one more "label: +25%" line at the end (in the game's orange). Expected outcome: the tooltip with that line.
+    /// Pure: one more "label: +25%" line at the end (in the game's orange). Expected outcome: the tooltip with that
+    /// line.
     internal static string WithPercent(string tooltip, string label, float fraction)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent", 2d)) ModLog.Every("SetTooltipPatch.WithPercent", 2d, $"SetTooltipPatch.WithPercent(tooltip={tooltip}, label={label}, fraction={fraction})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent", 2d))
+        {
+            ModLog.Every("SetTooltipPatch.WithPercent", 2d,
+                $"SetTooltipPatch.WithPercent(tooltip={tooltip}, label={label}, fraction={fraction})");
+        }
+
         string line = label + ": <color=orange>" + (fraction > 0f ? "+" : "") +
                       (fraction * 100f).ToString("0", CultureInfo.InvariantCulture) + "%</color>";
-        { var returnedAt42 = string.IsNullOrEmpty(tooltip) ? line : tooltip.TrimEnd('\n') + "\n" + line; if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent:42", 2d)) ModLog.Every("SetTooltipPatch.WithPercent:42", 2d, $"SetTooltipPatch.WithPercent: returns {returnedAt42} (line 42)"); return returnedAt42; }
+        {
+            string withPercent = string.IsNullOrEmpty(tooltip) ? line : tooltip.TrimEnd('\n') + "\n" + line;
+            if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent:42", 2d))
+            {
+                ModLog.Every("SetTooltipPatch.WithPercent:42", 2d,
+                    $"SetTooltipPatch.WithPercent: returns {withPercent} (line 42)");
+            }
+
+            return withPercent;
+        }
     }
 
-    /// 1.0.20 SE_Stats lines: $se_runstamina, $se_jumpstamina, ..., $se_sneakstamina and "$base_item_modifier" (the base item stamina line).
+    /// 1.0.20 SE_Stats lines: $se_runstamina, $se_jumpstamina, ..., $se_sneakstamina and "$base_item_modifier" (the
+    /// base item stamina line).
     internal static bool IsStaminaLine(string line)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.IsStaminaLine", 2d)) ModLog.Every("SetTooltipPatch.IsStaminaLine", 2d, $"SetTooltipPatch.IsStaminaLine(line={line})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.IsStaminaLine", 2d))
+        {
+            ModLog.Every("SetTooltipPatch.IsStaminaLine", 2d, $"SetTooltipPatch.IsStaminaLine(line={line})");
+        }
+
         return line != null && (line.IndexOf("stamina", StringComparison.OrdinalIgnoreCase) >= 0 ||
                                 line.IndexOf("$base_item_modifier", StringComparison.Ordinal) >= 0);
     }
 
-    /// Pure: every line that mentions stamina (game token or English text) is dropped and one "label: -50%" line takes the place of the
-    /// first one; text without a stamina line stays as it is. Expected outcome: the shorter tooltip.
+    /// Pure: every line that mentions stamina (game token or English text) is dropped and one "label: -50%" line takes
+    /// the place of the first one; text without a stamina line stays as it is. Expected outcome: the shorter tooltip.
     internal static string Compact(string tooltip, string label, float modifier)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact", 2d)) ModLog.Every("SetTooltipPatch.Compact", 2d, $"SetTooltipPatch.Compact(tooltip={tooltip}, label={label}, modifier={modifier})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact", 2d))
+        {
+            ModLog.Every("SetTooltipPatch.Compact", 2d,
+                $"SetTooltipPatch.Compact(tooltip={tooltip}, label={label}, modifier={modifier})");
+        }
+
         if (string.IsNullOrEmpty(tooltip))
         {
-            { var returnedAt60 = tooltip ?? ""; if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:60", 2d)) ModLog.Every("SetTooltipPatch.Compact:60", 2d, $"SetTooltipPatch.Compact: returns {returnedAt60} (line 60)"); return returnedAt60; }
+            {
+                string compact = tooltip ?? "";
+                if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:60", 2d))
+                {
+                    ModLog.Every("SetTooltipPatch.Compact:60", 2d,
+                        $"SetTooltipPatch.Compact: returns {compact} (line 60)");
+                }
+
+                return compact;
+            }
         }
 
         string[] lines = tooltip.Split('\n');
@@ -81,15 +128,23 @@ internal static class SetTooltipPatch
                      (modifier * 100f).ToString("0", CultureInfo.InvariantCulture) + "%</color>");
         }
 
-        { var returnedAt84 = string.Join("\n", kept.ToArray()); if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:84", 2d)) ModLog.Every("SetTooltipPatch.Compact:84", 2d, $"SetTooltipPatch.Compact: returns {returnedAt84} (line 84)"); return returnedAt84; }
+        {
+            string join = string.Join("\n", kept.ToArray());
+            if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:84", 2d))
+            {
+                ModLog.Every("SetTooltipPatch.Compact:84", 2d,
+                    $"SetTooltipPatch.Compact: returns {join} (line 84)");
+            }
+
+            return join;
+        }
     }
 }
 
 /// <summary>
-///     D-092 (user: "not show the Steve The Troll set bonus ... in the slippers crafting page ... keeping stuff secret"):
-///     the slippers'
-///     tooltip (crafting page, inventory) leaves the set out until the character has crafted the whole costume (D-088
-///     CostumeComplete).
+///     D-092 (user: "not show the Steve The Troll set bonus ... in the slippers crafting page ... keeping stuff
+///     secret"): the slippers' tooltip (crafting page, inventory) leaves the set out until the character has crafted
+///     the whole costume (D-088 CostumeComplete).
 /// </summary>
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, SlipperSetSecretPatchHook (MIGRATION_DECISIONS A5)
 internal static class SlipperSetSecretPatch
@@ -98,7 +153,11 @@ internal static class SlipperSetSecretPatch
 
     internal static IEnumerable<MethodBase> TargetMethods()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"SlipperSetSecretPatch.TargetMethods: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"SlipperSetSecretPatch.TargetMethods: entered (tick {Environment.TickCount})");
+        }
+
         foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(ItemDrop.ItemData)))
         {
             if (m.Name != "GetTooltip" || !m.IsStatic)
@@ -120,25 +179,48 @@ internal static class SlipperSetSecretPatch
         if (item == null || item.m_shared == null || item.m_shared != SlipperItem.Shared ||
             item.m_shared.m_setStatusEffect == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:123", 2d)) ModLog.Every("SlipperSetSecretPatch.Prefix:123", 2d, $"SlipperSetSecretPatch.Prefix: returns (line 123) - inputs (item={item})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:123", 2d))
+                {
+                    ModLog.Every("SlipperSetSecretPatch.Prefix:123", 2d,
+                        $"SlipperSetSecretPatch.Prefix: returns (line 123) - inputs (item={item})");
+                }
+
+                return;
+            }
         }
 
         if (RecipeUnlockPatch.CostumeComplete(Player.m_localPlayer, ObjectDB.instance))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:128", 2d)) ModLog.Every("SlipperSetSecretPatch.Prefix:128", 2d, $"SlipperSetSecretPatch.Prefix: returns (line 128) - inputs (item={item})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:128", 2d))
+                {
+                    ModLog.Every("SlipperSetSecretPatch.Prefix:128", 2d,
+                        $"SlipperSetSecretPatch.Prefix: returns (line 128) - inputs (item={item})");
+                }
+
+                return;
+            }
         }
 
         __state = item.m_shared.m_setStatusEffect;
         item.m_shared.m_setStatusEffect = null;
         if (Logged.Add("hidden"))
         {
-            ModLog.Verbose($"SlipperSetSecretPatch: slippers tooltip without the set (costume not crafted yet) (tick {System.Environment.TickCount})");
+            ModLog.Verbose(
+                $"SlipperSetSecretPatch: slippers tooltip without the set (costume not crafted yet) " +
+                $"(tick {Environment.TickCount})");
         }
     }
 
     internal static void Finalizer(ItemDrop.ItemData item, StatusEffect __state)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Finalizer", 2d)) ModLog.Every("SlipperSetSecretPatch.Finalizer", 2d, $"SlipperSetSecretPatch.Finalizer(item={item}, __state={__state})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Finalizer", 2d))
+        {
+            ModLog.Every("SlipperSetSecretPatch.Finalizer", 2d,
+                $"SlipperSetSecretPatch.Finalizer(item={item}, __state={__state})");
+        }
+
         if (__state != null && item != null && item.m_shared != null)
         {
             item.m_shared.m_setStatusEffect = __state;

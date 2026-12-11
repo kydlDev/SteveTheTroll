@@ -14,8 +14,8 @@ using UnityEngine;
 namespace SteveTheTroll.Testing;
 
 /// <summary>
-///     D-160: more automatic checks (same InGameTests class, found by GameProbe by name): critical patches, depot /
-///     hub prefabs, every own troll, slipper sockets, the runtime health counts.
+///     D-160: more automatic checks (same InGameTests class, found by GameProbe by name): critical patches, depot / hub
+///     prefabs, every own troll, slipper sockets, the runtime health counts.
 /// </summary>
 internal static partial class InGameTests
 {
@@ -72,7 +72,8 @@ internal static partial class InGameTests
         return (ok ? "PASS: " : "FAIL: ") + sb;
     }
 
-    /// EVERY loaded own tamed troll has its AI parts and readable data, and its hub assignment points at a hub that exists.
+    /// EVERY loaded own tamed troll has its AI parts and readable data, and its hub assignment points at a hub that
+    /// exists.
     private static string World_OwnTrolls()
     {
         Player p = Player.m_localPlayer;

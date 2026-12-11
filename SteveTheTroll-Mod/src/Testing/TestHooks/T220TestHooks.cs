@@ -6,10 +6,14 @@ using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>Hooks of the T-220 tests (2026-12-11): the first wild troll, the 3 m follow spacing and the steady riding camera.</summary>
+/// <summary>
+///     Hooks of the T-220 tests (2026-12-11): the first wild troll, the 3 m follow spacing and the steady riding
+///     camera.
+/// </summary>
 internal static partial class TestHooks
 {
-    /// 1 when a WILD (not tamed) troll stands 45 .. 56 m from the player (flat) and in front of the player (within 60 degrees of where he looks), else 0.
+    /// 1 when a WILD (not tamed) troll stands 45 .. 56 m from the player (flat) and in front of the player (within 60
+    /// degrees of where he looks), else 0.
     [TestHook("stt.wildTrollAhead")]
     private static int WildTrollAhead()
     {
@@ -28,7 +32,8 @@ internal static partial class TestHooks
             float d = to.magnitude;
             if (d >= 45f && d <= 56f && Vector3.Angle(fwd, to) <= 60f)
             {
-                ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1") + " m from the player, " + Vector3.Angle(fwd, to).ToString("F0") + " degrees off his view");
+                ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1") + " m from the player, " +
+                            Vector3.Angle(fwd, to).ToString("F0") + " degrees off his view");
                 return 1;
             }
         }
@@ -36,7 +41,8 @@ internal static partial class TestHooks
         return 0;
     }
 
-    /// The player's living tamed trolls as the registry knows them (near and far) - the number the first-troll rule looks at.
+    /// The player's living tamed trolls as the registry knows them (near and far) - the number the first-troll rule
+    /// looks at.
     [TestHook("stt.livingTrolls")]
     private static int LivingTrolls()
     {
@@ -51,7 +57,8 @@ internal static partial class TestHooks
         int n = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsDead() && !c.IsTamed() && TrollTaming.IsTroll(c) && (c.transform.position - p.transform.position).magnitude <= 80f)
+            if (c != null && !c.IsDead() && !c.IsTamed() && TrollTaming.IsTroll(c) &&
+                (c.transform.position - p.transform.position).magnitude <= 80f)
             {
                 n++;
             }
@@ -60,7 +67,8 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// Removes the wild trolls within 80 m of the player (the first-troll test ends with this). Expected outcome: how many.
+    /// Removes the wild trolls within 80 m of the player (the first-troll test ends with this). Expected outcome: how
+    /// many.
     [TestHook("stt.removeWildTrolls")]
     private static int RemoveWildTrolls()
     {
@@ -68,7 +76,8 @@ internal static partial class TestHooks
         var found = new List<Character>();
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsTamed() && TrollTaming.IsTroll(c) && (c.transform.position - p.transform.position).magnitude <= 80f)
+            if (c != null && !c.IsTamed() && TrollTaming.IsTroll(c) &&
+                (c.transform.position - p.transform.position).magnitude <= 80f)
             {
                 found.Add(c);
             }
@@ -100,12 +109,13 @@ internal static partial class TestHooks
         return Mathf.RoundToInt(d.magnitude * 100f);
     }
 
-    /// Starts (on = 1) or stops (0) the camera sampler on the player: every frame it notes the camera's roll and how far the camera moved in the TROLL's own space. Expected outcome: 1 while sampling.
+    /// Starts (on = 1) or stops (0) the camera sampler on the player: every frame it notes the camera's roll and how
+    /// far the camera moved in the TROLL's own space. Expected outcome: 1 while sampling.
     [TestHook("stt.cameraSample")]
     private static int CameraSample(GameObject troll, int on)
     {
         Player p = Player.m_localPlayer;
-        var s = p.GetComponent<CameraSampler>();
+        CameraSampler s = p.GetComponent<CameraSampler>();
         if (on == 0)
         {
             if (s != null)
@@ -129,7 +139,7 @@ internal static partial class TestHooks
     [TestHook("stt.cameraMaxRollTenths")]
     private static int CameraMaxRollTenths()
     {
-        var s = Player.m_localPlayer.GetComponent<CameraSampler>();
+        CameraSampler s = Player.m_localPlayer.GetComponent<CameraSampler>();
         return s == null ? -1 : Mathf.RoundToInt(s.MaxRoll * 10f);
     }
 
@@ -137,7 +147,7 @@ internal static partial class TestHooks
     [TestHook("stt.cameraMaxStepMm")]
     private static int CameraMaxStepMm()
     {
-        var s = Player.m_localPlayer.GetComponent<CameraSampler>();
+        CameraSampler s = Player.m_localPlayer.GetComponent<CameraSampler>();
         return s == null ? -1 : Mathf.RoundToInt(s.MaxStep * 1000f);
     }
 
@@ -145,31 +155,23 @@ internal static partial class TestHooks
     [TestHook("stt.cameraFrames")]
     private static int CameraFrames()
     {
-        var s = Player.m_localPlayer.GetComponent<CameraSampler>();
+        CameraSampler s = Player.m_localPlayer.GetComponent<CameraSampler>();
         return s == null ? -1 : s.Frames;
     }
 }
 
-/// <summary>TEST ONLY: samples the game camera every frame (roll, and its step in the sampled troll's space) for the steady-camera test.</summary>
+/// <summary>
+///     TEST ONLY: samples the game camera every frame (roll, and its step in the sampled troll's space) for the
+///     steady-camera test.
+/// </summary>
 internal sealed class CameraSampler : MonoBehaviour
 {
-    private Transform _troll;
-    private Vector3 _last;
-    private bool _has;
-
     internal bool Active;
-    internal float MaxRoll, MaxStep;
     internal int Frames;
-
-    internal void Begin(Transform troll)
-    {
-        _troll = troll;
-        _has = false;
-        MaxRoll = 0f;
-        MaxStep = 0f;
-        Frames = 0;
-        Active = true;
-    }
+    internal float MaxRoll, MaxStep;
+    private bool _has;
+    private Vector3 _last;
+    private Transform _troll;
 
     private void LateUpdate()
     {
@@ -190,5 +192,15 @@ internal sealed class CameraSampler : MonoBehaviour
         _last = local;
         _has = true;
         Frames++;
+    }
+
+    internal void Begin(Transform troll)
+    {
+        _troll = troll;
+        _has = false;
+        MaxRoll = 0f;
+        MaxStep = 0f;
+        Frames = 0;
+        Active = true;
     }
 }

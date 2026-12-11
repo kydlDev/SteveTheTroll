@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -13,9 +12,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
 ///     D-171: TestLab hooks for combat, orders and unarmed trolls (suite tests defend-*, counter-*, guard-*, nohit-*,
-///     walls-*, attack-key-*, unarmed-*). Hits go through the
-///     game's own Character.Damage, so the mod's real patches (TrollDefend, TamedTrollStats -> TrollCounter) react exactly
-///     as in play.
+///     walls-*, attack-key-*, unarmed-*). Hits go through the game's own Character.Damage, so the mod's real patches
+///     (TrollDefend, TamedTrollStats -> TrollCounter) react exactly as in play.
 /// </summary>
 internal static partial class CombatTestHooks
 {
@@ -27,6 +25,13 @@ internal static partial class CombatTestHooks
     private static readonly Action<MonsterAI, Character> SetTarget =
         AccessTools.MethodDelegate<Action<MonsterAI, Character>>(AccessTools.Method(typeof(MonsterAI), "SetTarget"));
 
+    private static float _nextKillLog;
+    private static GameObject _lastMob;
+
+    private static float _nextSnapshotLog;
+
+    private static float _nextNearLog;
+
     private static HitData Hit(Character attacker, float damage)
     {
         var h = new HitData();
@@ -36,7 +41,8 @@ internal static partial class CombatTestHooks
         return h;
     }
 
-    /// A wild creature `dx`,`dz` metres from the player AS IT STANDS NOW (the lab's own spawn step is relative to the test's start; after stt.arenaFurther that was 100 m back).
+    /// A wild creature `dx`,`dz` metres from the player AS IT STANDS NOW (the lab's own spawn step is relative to the
+    /// test's start; after stt.arenaFurther that was 100 m back).
     [TestHook("stt.spawnMob")]
     private static GameObject SpawnMob(string prefab, float dx, float dz)
     {
@@ -49,8 +55,9 @@ internal static partial class CombatTestHooks
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(dx, 0f, dz);
         at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
         ModLog.Info("CombatTestHooks: " + prefab + " spawned at " + at.ToString("F0"));
-        // D-175 (run 192749, guard-mob: the Greydwarf stood with its back to the player - Quaternion.identity - could not see it, and its own AI dropped the target the hook had
-        // just set, so no guard scan ever saw a hunter): a wild creature the test sets on the player looks at the player, as an aggressive one would
+        // D-175 (run 192749, guard-mob: the Greydwarf stood with its back to the player - Quaternion.identity - could
+        // not see it, and its own AI dropped the target the hook had just set, so no guard scan ever saw a hunter): a
+        // wild creature the test sets on the player looks at the player, as an aggressive one would
         Vector3 toPlayer = Player.m_localPlayer.transform.position - at;
         toPlayer.y = 0f;
         Quaternion face = toPlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toPlayer) : Quaternion.identity;
@@ -59,8 +66,10 @@ internal static partial class CombatTestHooks
         return spawned;
     }
 
-    /// D-176 (review of attack-key-creature: a hostile Greydwarf went for the player and TrollGuard gave the troll the target BEFORE the key was pressed, so the test passed without the key doing anything):
-    /// the creature keeps its body and colliders (the key ray and the troll can still hit it) but its AI is off and it has no target, so nothing but the key can give the troll one. Expected outcome: true when frozen.
+    /// D-176 (review of attack-key-creature: a hostile Greydwarf went for the player and TrollGuard gave the troll the
+    /// target BEFORE the key was pressed, so the test passed without the key doing anything): the creature keeps its
+    /// body and colliders (the key ray and the troll can still hit it) but its AI is off and it has no target, so
+    /// nothing but the key can give the troll one. Expected outcome: true when frozen.
     [TestHook("stt.freezeMob")]
     private static bool FreezeMob(GameObject mob)
     {
@@ -75,17 +84,22 @@ internal static partial class CombatTestHooks
         Character ch = mob.GetComponent<Character>();
         if (ch != null)
         {
-            // 2026-11-07 (agent24-part1, frozen-troll-detected: "the standing troll" drifted 14 m in 25 s with its AI off): switching the AI off leaves the character's LAST move
-            // direction in place and the game's character update keeps applying it - HoldStill only runs inside UpdateAI, which no longer runs. The creature really stands still now.
+            // 2026-11-07 (agent24-part1, frozen-troll-detected: "the standing troll" drifted 14 m in 25 s with its AI
+            // off): switching the AI off leaves the character's LAST move direction in place and the game's character
+            // update keeps applying it - HoldStill only runs inside UpdateAI, which no longer runs. The creature really
+            // stands still now.
             ch.SetMoveDir(Vector3.zero);
             ch.SetRun(false);
-            Frozen.Add(ch); // 2026-11-05: ai.enabled = false did not stop a TAMED troll (its farming steers in an UpdateAI postfix) - HoldStill zeroes the move every frame
+            // 2026-11-05: ai.enabled = false did not stop a TAMED troll (its farming steers in an UpdateAI postfix) -
+            // HoldStill zeroes the move every frame
+            Frozen.Add(ch);
         }
 
         return !ai.enabled;
     }
 
-    /// The creature `attacker` hits the local player for `damage` (blunt). Expected outcome: the player's health afterwards.
+    /// The creature `attacker` hits the local player for `damage` (blunt). Expected outcome: the player's health
+    /// afterwards.
     [TestHook("stt.hitPlayer")]
     private static float HitPlayer(GameObject attacker, float damage)
     {
@@ -109,7 +123,8 @@ internal static partial class CombatTestHooks
         return t.GetHealth();
     }
 
-    /// The creature's AI goes for the local player (as an aggressive mob would). Expected outcome: whether its target is the player now.
+    /// The creature's AI goes for the local player (as an aggressive mob would). Expected outcome: whether its target
+    /// is the player now.
     [TestHook("stt.mobTargetsPlayer")]
     private static bool MobTargetsPlayer(GameObject mob)
     {
@@ -123,15 +138,17 @@ internal static partial class CombatTestHooks
         if (TargetOf(ai) != Player.m_localPlayer)
         {
             TargetOf(ai) =
-                Player.m_localPlayer; // the game's SetTarget may refuse (alerted state / sight); the field is what TrollGuard reads
+                // the game's SetTarget may refuse (alerted state / sight); the field is what TrollGuard reads
+                Player.m_localPlayer;
         }
 
         ai.Alert();
         return TargetOf(ai) == Player.m_localPlayer;
     }
 
-    /// The attack key's ray goes from the camera towards this object's collider centre instead of along the camera's forward axis (TrollOrders.AimOverride, one press).
-    /// The lab's `face` turns the player but not the 3rd-person camera's pitch, so the ray missed small targets. Expected outcome: whether an aim was set.
+    /// The attack key's ray goes from the camera towards this object's collider centre instead of along the camera's
+    /// forward axis (TrollOrders.AimOverride, one press). The lab's `face` turns the player but not the 3rd-person
+    /// camera's pitch, so the ray missed small targets. Expected outcome: whether an aim was set.
     [TestHook("stt.aimAt")]
     private static bool AimAt(GameObject target)
     {
@@ -139,7 +156,8 @@ internal static partial class CombatTestHooks
         return TrollOrders.AimOverride != null;
     }
 
-    /// The name of the creature TrollGuard holds as the troll's forced target ("" = none). Only a hunter of the owner or an order sets one, so it shows the attack key's own effect. Expected outcome: the name.
+    /// The name of the creature TrollGuard holds as the troll's forced target ("" = none). Only a hunter of the owner
+    /// or an order sets one, so it shows the attack key's own effect. Expected outcome: the name.
     [TestHook("stt.forcedTargetOf")]
     private static string ForcedTargetOf(GameObject troll)
     {
@@ -155,8 +173,10 @@ internal static partial class CombatTestHooks
         return t != null ? Utils.GetPrefabName(t.gameObject) : "";
     }
 
-    /// D-175 (guard-mob): the mob goes for the player AT EVERY POLL (the game's own AI may drop a target it cannot sense; the real TrollGuard scan runs 4 times a second and
-    /// only needs to see it once) and the answer is what the troll targets. The guard's own scan still decides - nothing here calls it. Expected outcome: the prefab name the troll targets.
+    /// D-175 (guard-mob): the mob goes for the player AT EVERY POLL (the game's own AI may drop a target it cannot
+    /// sense; the real TrollGuard scan runs 4 times a second and only needs to see it once) and the answer is what the
+    /// troll targets. The guard's own scan still decides - nothing here calls it. Expected outcome: the prefab name the
+    /// troll targets.
     [TestHook("stt.guardTargetOf")]
     private static string GuardTargetOf(GameObject mob, GameObject troll)
     {
@@ -164,19 +184,19 @@ internal static partial class CombatTestHooks
         return Target(troll);
     }
 
-    private static float _nextKillLog;
-    private static GameObject _lastMob;
-
-    /// stt.guardKill for the creature stt.spawnMob made last: a named parameter cannot be resolved once the creature is destroyed (the lab says 'not found'), and a kill destroys it.
-    /// Expected outcome: "dead" once it is dead / gone, else "alive".
+    /// stt.guardKill for the creature stt.spawnMob made last: a named parameter cannot be resolved once the creature is
+    /// destroyed (the lab says 'not found'), and a kill destroys it. Expected outcome: "dead" once it is dead / gone,
+    /// else "alive".
     [TestHook("stt.guardKillLast")]
     private static string GuardKillLast(GameObject troll)
     {
         return GuardKill(_lastMob, troll);
     }
 
-    /// The creature stt.spawnMob made last has lost health, or is dead / gone (a kill destroys it, so it cannot be named as a hook parameter). Expected outcome: true once it was hurt.
-    /// D-176 (addendum to fix9: "lastMobHurt returns only a boolean - poll diagnostics during the combat wait"): with `troll` given, the combat snapshot is logged every 2 s while it is polled.
+    /// The creature stt.spawnMob made last has lost health, or is dead / gone (a kill destroys it, so it cannot be
+    /// named as a hook parameter). Expected outcome: true once it was hurt. D-176 (addendum to fix9: "lastMobHurt
+    /// returns only a boolean - poll diagnostics during the combat wait"): with `troll` given, the combat snapshot is
+    /// logged every 2 s while it is polled.
     [TestHook("stt.lastMobHurt")]
     private static bool LastMobHurt(GameObject troll = null)
     {
@@ -195,10 +215,9 @@ internal static partial class CombatTestHooks
         return c.GetHealth() < c.GetMaxHealth() - 0.01f;
     }
 
-    private static float _nextSnapshotLog;
-
-    /// D-176: one line that places a guard fight on the decision tree - AI target, forced target, combat state (chase / rage / none), farmer, troll-to-creature distance, both
-    /// no-hit states, the chase's swings / last blocker, and the creature's health. Logged at most every 2 s. Expected outcome: none.
+    /// D-176: one line that places a guard fight on the decision tree - AI target, forced target, combat state (chase /
+    /// rage / none), farmer, troll-to-creature distance, both no-hit states, the chase's swings / last blocker, and the
+    /// creature's health. Logged at most every 2 s. Expected outcome: none.
     private static void LogSnapshot(GameObject troll, string phase)
     {
         if (Time.time < _nextSnapshotLog)
@@ -220,21 +239,27 @@ internal static partial class CombatTestHooks
         {
             Vector3 d = m.transform.position - t.transform.position;
             d.y = 0f;
-            mob = "creature " + d.magnitude.ToString("F1") + " m away, health " + m.GetHealth().ToString("F0") + " / " + m.GetMaxHealth().ToString("F0") + ", creature in no-hit zone " +
+            mob = "creature " + d.magnitude.ToString("F1") + " m away, health " + m.GetHealth().ToString("F0") + " / " +
+                  m.GetMaxHealth().ToString("F0") + ", creature in no-hit zone " +
                   TrollNoHit.InZone(m.transform.position);
         }
 
         TrollChase ch = troll.GetComponent<TrollChase>();
-        ModLog.Info("CombatTestHooks: snapshot (" + phase + ") - " + TrollGuard.Describe(t) + ", combat state " + CombatState(troll) + ", " + mob + ", troll in no-hit zone " +
-                    TrollNoHit.InZone(t.transform.position) + ", troll speed " + t.GetVelocity().magnitude.ToString("F1") + " m/s" +
-                    (ch != null ? ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" + ch.LastSwing + "', height difference to the creature " +
-                    (m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-") : ", no chase"));
+        ModLog.Info("CombatTestHooks: snapshot (" + phase + ") - " + TrollGuard.Describe(t) + ", combat state " +
+                    CombatState(troll) + ", " + mob + ", troll in no-hit zone " +
+                    TrollNoHit.InZone(t.transform.position) + ", troll speed " +
+                    t.GetVelocity().magnitude.ToString("F1") + " m/s" +
+                    (ch != null
+                        ? ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" +
+                          ch.LastSwing + "', height difference to the creature " +
+                          (m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-")
+                        : ", no chase"));
     }
 
-    private static float _nextNearLog;
-
-    /// D-176 (guard-mob-kills: "never hurt" did not say where the chase stopped): true once the troll is within `metres` (flat) of the creature stt.spawnMob made last, or the creature is dead /
-    /// gone. Logs the distance once a second, so the log shows the approach (target assigned -> distance falls -> within reach -> swing -> damage -> dead). Expected outcome: true when near.
+    /// D-176 (guard-mob-kills: "never hurt" did not say where the chase stopped): true once the troll is within
+    /// `metres` (flat) of the creature stt.spawnMob made last, or the creature is dead / gone. Logs the distance once a
+    /// second, so the log shows the approach (target assigned -> distance falls -> within reach -> swing -> damage ->
+    /// dead). Expected outcome: true when near.
     [TestHook("stt.trollNearLastMob")]
     private static bool TrollNearLastMob(GameObject troll, float metres)
     {
@@ -249,7 +274,8 @@ internal static partial class CombatTestHooks
         if (Time.time >= _nextNearLog)
         {
             _nextNearLog = Time.time + 1f;
-            ModLog.Info("CombatTestHooks: the troll is " + d.magnitude.ToString("F1") + " m from the creature (wants " + metres.ToString("F1") + " m), real speed " +
+            ModLog.Info("CombatTestHooks: the troll is " + d.magnitude.ToString("F1") + " m from the creature (wants " +
+                        metres.ToString("F1") + " m), real speed " +
                         troll.GetComponent<Character>().GetVelocity().magnitude.ToString("F1") + " m/s");
         }
 
@@ -258,9 +284,11 @@ internal static partial class CombatTestHooks
         return d.magnitude <= metres;
     }
 
-    /// D-175 (run 194722, spot-return: a wild Greyling went for the player, the guard gave the troll that target, and the troll then stood at 0.0 m/s for 75 s - it never reached
-    /// the creature, never swung, never went back to work): the mob keeps going for the player (as an aggressive one does) and the answer says whether the TROLL killed it - "dead"
-    /// or "alive". Logs where the troll is relative to the mob every 2 s, so a stalled troll shows. Expected outcome: "dead" once the mob is dead / gone.
+    /// D-175 (run 194722, spot-return: a wild Greyling went for the player, the guard gave the troll that target, and
+    /// the troll then stood at 0.0 m/s for 75 s - it never reached the creature, never swung, never went back to work):
+    /// the mob keeps going for the player (as an aggressive one does) and the answer says whether the TROLL killed it -
+    /// "dead" or "alive". Logs where the troll is relative to the mob every 2 s, so a stalled troll shows. Expected
+    /// outcome: "dead" once the mob is dead / gone.
     [TestHook("stt.guardKill")]
     private static string GuardKill(GameObject mob, GameObject troll)
     {
@@ -279,11 +307,15 @@ internal static partial class CombatTestHooks
             MonsterAI ai = troll.GetComponent<MonsterAI>();
             Character t = ai != null ? TargetOf(ai) : null;
             TrollChase chase = troll.GetComponent<TrollChase>();
-            ModLog.Info("CombatTestHooks: guard-kill - the " + Utils.GetPrefabName(mob) + " is " + d.magnitude.ToString("F1") +
-                        " m from the troll, no-hit zone " + TrollNoHit.InZone(troll.transform.position) + ", swings " + (chase != null ? chase.Swings.ToString() : "-") + ", last blocker '" +
-                        (chase != null ? chase.LastBlocker : "") + "', its target '" + (t != null ? Utils.GetPrefabName(t.gameObject) : "") + "', forced " +
+            ModLog.Info("CombatTestHooks: guard-kill - the " + Utils.GetPrefabName(mob) + " is " +
+                        d.magnitude.ToString("F1") +
+                        " m from the troll, no-hit zone " + TrollNoHit.InZone(troll.transform.position) + ", swings " +
+                        (chase != null ? chase.Swings.ToString() : "-") + ", last blocker '" +
+                        (chase != null ? chase.LastBlocker : "") + "', its target '" +
+                        (t != null ? Utils.GetPrefabName(t.gameObject) : "") + "', forced " +
                         TrollGuard.HasForced(troll.GetComponent<Character>()) + ", farmer " +
-                        (troll.GetComponent<TrollFarmer>() != null) + ", combat " + CombatState(troll) + ", mob health " +
+                        (troll.GetComponent<TrollFarmer>() != null) + ", combat " + CombatState(troll) +
+                        ", mob health " +
                         c.GetHealth().ToString("F0"));
         }
 
@@ -312,7 +344,8 @@ internal static partial class CombatTestHooks
         return "none";
     }
 
-    /// D-214: the hub no-hit circles on (1) or off (0) for this test (stt.reset switches them off). Expected outcome: reads back the state.
+    /// D-214: the hub no-hit circles on (1) or off (0) for this test (stt.reset switches them off). Expected outcome:
+    /// reads back the state.
     [TestHook("stt.hubRing")]
     private static string HubRing(int on)
     {
@@ -320,7 +353,8 @@ internal static partial class CombatTestHooks
         return $"hub rings {(on != 0 ? "on" : "off")}";
     }
 
-    /// One swing attempt of the troll right now (the game's StartAttack through the mod's no-hit patch). Expected outcome: whether the game started an attack.
+    /// One swing attempt of the troll right now (the game's StartAttack through the mod's no-hit patch). Expected
+    /// outcome: whether the game started an attack.
     [TestHook("stt.trySwing")]
     private static bool TrySwing(GameObject troll)
     {
@@ -351,12 +385,12 @@ internal static partial class CombatTestHooks
         return TrollWalls.Breaks(troll.GetComponent<Character>());
     }
 
-    /// Queues `count` presses of the attack key (read by TrollOrders like a real press). Expected outcome: the presses queued.
+    /// Queues `count` presses of the attack key (read by TrollOrders like a real press). Expected outcome: the presses
+    /// queued.
     [TestHook("stt.attackKeyPress")]
     private static int AttackKeyPress(int count)
     {
         TrollOrders.FakePresses = Mathf.Clamp(count, 0, 5);
         return TrollOrders.FakePresses;
     }
-
 }

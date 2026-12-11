@@ -1,20 +1,18 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Fit;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Slippers.Infrastructure;
 
 /// <summary>
-///     The look of the item lying on the ground: the cloned belt keeps its ground model in the child "attach" (worn parts
-///     are "attach_*").
-///     Its belt mesh is replaced by a pair of plush slippers from the bundle prefab "SlipperParts" (static meshes, toe at
-///     -Z) plus one box
-///     collider around both, so the item still lands, rolls and can be picked up. Colours use the slipper brightness from
-///     the config.
+///     The look of the item lying on the ground: the cloned belt keeps its ground model in the child "attach" (worn
+///     parts are "attach_*"). Its belt mesh is replaced by a pair of plush slippers from the bundle prefab
+///     "SlipperParts" (static meshes, toe at -Z) plus one box collider around both, so the item still lands, rolls and
+///     can be picked up. Colours use the slipper brightness from the config.
 /// </summary>
 internal static class SlipperDropModel
 {
@@ -32,7 +30,15 @@ internal static class SlipperDropModel
         {
             ModLog.Warn("SlipperDropModel: parts prefab " + (parts != null) + ", ground child '" + GroundChild + "' " +
                         (ground != null) + " - the dropped item keeps the belt look");
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Build:35", 2d)) ModLog.Every("SlipperDropModel.Build:35", 2d, $"SlipperDropModel.Build: returns false (line 35) - inputs (itemPrefab={itemPrefab})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Build:35", 2d))
+                {
+                    ModLog.Every("SlipperDropModel.Build:35", 2d,
+                        $"SlipperDropModel.Build: returns false (line 35) - inputs (itemPrefab={itemPrefab})");
+                }
+
+                return false;
+            }
         }
 
         int layer = ground.gameObject.layer;
@@ -82,7 +88,16 @@ internal static class SlipperDropModel
                        box.center.ToString("F3") + " size " + box.size.ToString("F3") + " m");
         ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, 0.1, 0.6, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
-        { var returnedAt85 = ok; if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Build:85", 2d)) ModLog.Every("SlipperDropModel.Build:85", 2d, $"SlipperDropModel.Build: returns {returnedAt85} (line 85)"); return returnedAt85; }
+        {
+            bool build = ok;
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Build:85", 2d))
+            {
+                ModLog.Every("SlipperDropModel.Build:85", 2d,
+                    $"SlipperDropModel.Build: returns {build} (line 85)");
+            }
+
+            return build;
+        }
     }
 
     private static Transform AddSlipper(GameObject parts, Transform ground, string name, Vector3 pos, float yaw,
@@ -111,18 +126,37 @@ internal static class SlipperDropModel
         return go.transform;
     }
 
-    /// One tinted copy per source material: upper/lining x Brightness, rim x RimBrightness, sole unchanged (as SlipperDriver).
+    /// One tinted copy per source material: upper/lining x Brightness, rim x RimBrightness, sole unchanged (as
+    /// SlipperDriver).
     private static Material Tinted(Material src, string part, Dictionary<Material, Material> mats)
     {
         if (src == null || !src.HasProperty("_Color"))
         {
-            { var returnedAt119 = src; if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Tinted:119", 2d)) ModLog.Every("SlipperDropModel.Tinted:119", 2d, $"SlipperDropModel.Tinted: returns {returnedAt119} (line 119)"); return returnedAt119; }
+            {
+                Material tintedResult = src;
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Tinted:119", 2d))
+                {
+                    ModLog.Every("SlipperDropModel.Tinted:119", 2d,
+                        $"SlipperDropModel.Tinted: returns {tintedResult} (line 119)");
+                }
+
+                return tintedResult;
+            }
         }
 
         Material copy;
         if (mats.TryGetValue(src, out copy))
         {
-            { var returnedAt125 = copy; if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Tinted:125", 2d)) ModLog.Every("SlipperDropModel.Tinted:125", 2d, $"SlipperDropModel.Tinted: returns {returnedAt125} (line 125)"); return returnedAt125; }
+            {
+                Material copyResult = copy;
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Tinted:125", 2d))
+                {
+                    ModLog.Every("SlipperDropModel.Tinted:125", 2d,
+                        $"SlipperDropModel.Tinted: returns {copyResult} (line 125)");
+                }
+
+                return copyResult;
+            }
         }
 
         float k = part == "SlipperRim" ? ModSettings.SlipperRimBrightness.Value :
@@ -137,7 +171,11 @@ internal static class SlipperDropModel
 
     private static Bounds MeshBounds(GameObject parts)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.MeshBounds", 2d)) ModLog.Every("SlipperDropModel.MeshBounds", 2d, $"SlipperDropModel.MeshBounds(parts={parts})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.MeshBounds", 2d))
+        {
+            ModLog.Every("SlipperDropModel.MeshBounds", 2d, $"SlipperDropModel.MeshBounds(parts={parts})");
+        }
+
         var b = new Bounds();
         bool first = true;
         foreach (MeshFilter mf in parts.GetComponentsInChildren<MeshFilter>(true))
@@ -158,15 +196,38 @@ internal static class SlipperDropModel
             }
         }
 
-        { var returnedAt161 = b; if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.MeshBounds:161", 2d)) ModLog.Every("SlipperDropModel.MeshBounds:161", 2d, $"SlipperDropModel.MeshBounds: returns {returnedAt161} (line 161)"); return returnedAt161; }
+        {
+            Bounds meshBounds = b;
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.MeshBounds:161", 2d))
+            {
+                ModLog.Every("SlipperDropModel.MeshBounds:161", 2d,
+                    $"SlipperDropModel.MeshBounds: returns {meshBounds} (line 161)");
+            }
+
+            return meshBounds;
+        }
     }
 
     private static void Encapsulate(ref Bounds all, Transform ground, MeshFilter mf)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Encapsulate", 2d)) ModLog.Every("SlipperDropModel.Encapsulate", 2d, $"SlipperDropModel.Encapsulate(all={all}, ground={ground}, mf={mf})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Encapsulate", 2d))
+        {
+            ModLog.Every("SlipperDropModel.Encapsulate", 2d,
+                $"SlipperDropModel.Encapsulate(all={all}, ground={ground}, mf={mf})");
+        }
+
         if (mf.sharedMesh == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Encapsulate:169", 2d)) ModLog.Every("SlipperDropModel.Encapsulate:169", 2d, $"SlipperDropModel.Encapsulate: returns (line 169) - inputs (all={all}, ground={ground}, mf={mf})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Encapsulate:169", 2d))
+                {
+                    ModLog.Every("SlipperDropModel.Encapsulate:169", 2d,
+                        $"SlipperDropModel.Encapsulate: returns (line 169) - inputs (all={all}, ground={ground}, " +
+                        $"mf={mf})");
+                }
+
+                return;
+            }
         }
 
         Bounds mb = mf.sharedMesh.bounds;

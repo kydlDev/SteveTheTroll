@@ -1,12 +1,15 @@
-using NUnit.Framework;
-
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-153: farming trolls leave saplings and bushes alone (meadows / black forest), but not the yggdrasil shoot.</summary>
+/// <summary>
+///     D-153: farming trolls leave saplings and bushes alone (meadows / black forest), but not the yggdrasil shoot.
+/// </summary>
 [TestFixture]
 public class YoungGrowthTests
 {
-    static bool Young(string name) { return (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Taming.Domain.TamingRules", "IsYoungGrowth", name); }
+    private static bool Young(string name)
+    {
+        return (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Taming.Domain.TamingRules", "IsYoungGrowth", name);
+    }
 
     [TestCase("Bush01")]
     [TestCase("Bush01_heath")]
@@ -19,7 +22,10 @@ public class YoungGrowthTests
     [TestCase("FirTree_small_dead")]
     [TestCase("Birch_sapling")]
     [TestCase("bush01")]
-    public void YoungGrowth_IsSkipped(string name) { Assert.That(Young(name), Is.True); }
+    public void YoungGrowth_IsSkipped(string name)
+    {
+        Assert.That(Young(name), Is.True);
+    }
 
     [TestCase("Beech1")]
     [TestCase("Oak1")]
@@ -32,9 +38,15 @@ public class YoungGrowthTests
     [TestCase("YggaShoot_small1")]
     [TestCase("rock4_copper")]
     [TestCase("MineRock_Tin")]
-    public void FullTreesLogsRocksAndShoots_AreKept(string name) { Assert.That(Young(name), Is.False); }
+    public void FullTreesLogsRocksAndShoots_AreKept(string name)
+    {
+        Assert.That(Young(name), Is.False);
+    }
 
     [TestCase(null)]
     [TestCase("")]
-    public void Blank_IsNotYoung(string name) { Assert.That(Young(name), Is.False); }
+    public void Blank_IsNotYoung(string name)
+    {
+        Assert.That(Young(name), Is.False);
+    }
 }

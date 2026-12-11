@@ -4,10 +4,8 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     D-080: what the F6 Costume tab shows (T-009e: "F6 tab 1 shows the costume"): the three costume pieces, the set
-///     "Steve The Troll" and the
-///     Troll Club. Plain data, no Unity / Valheim types: the game fills it from the items (src/Ui/CostumeMenuData.cs), the
-///     Unity preview uses
-///     Sample. CostumeDetailsBuilder turns it into detail blocks.
+///     "Steve The Troll" and the Troll Club. Plain data, no Unity / Valheim types: the game fills it from the items
+///     (src/Ui/CostumeMenuData.cs), the Unity preview uses Sample. CostumeDetailsBuilder turns it into detail blocks.
 /// </summary>
 internal sealed class CostumeData
 {
@@ -33,7 +31,8 @@ internal sealed class CostumeData
     internal string Station = "";
     internal int StationLevel = 1;
 
-    /// The numbers of the real items (D-070 .. D-077, club D-113, carry D-112), for the Unity preview; a unit test keeps them equal to the game's.
+    /// The numbers of the real items (D-070 .. D-077, club D-113, carry D-112), for the Unity preview; a unit test
+    /// keeps them equal to the game's.
     internal static CostumeData Sample()
     {
         var d = new CostumeData

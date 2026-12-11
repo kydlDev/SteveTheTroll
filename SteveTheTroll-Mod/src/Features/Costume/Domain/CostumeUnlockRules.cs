@@ -1,34 +1,64 @@
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Costume.Domain;
 
 /// <summary>
 ///     T-201 (user 2026-11-03: "costume recipes learned only after first equipping the slippers"): the forced path is
-///     craft the slippers -> equip them -> the
-///     costume recipes (head, suit, trousers, Troll Club) appear; never the costume first. Pure rules (no game types),
-///     unit tested; the game side is
-///     CostumeUnlock (marks the character when the slippers are equipped) and RecipeUnlockPatch (asks
-///     <see cref="Discoverable" />).
+///     craft the slippers -> equip them -> the costume recipes (head, suit, trousers, Troll Club) appear; never the
+///     costume first. Pure rules (no game types), unit tested; the game side is CostumeUnlock (marks the character when
+///     the slippers are equipped) and RecipeUnlockPatch (asks <see cref="Discoverable" />).
 /// </summary>
 internal static class CostumeUnlockRules
 {
     /// The key in the character's custom data (saved with the character): the slippers were equipped at least once.
     internal const string WornKey = "stt_slippers_worn";
 
-    /// May the game show a costume recipe now? Expected outcome: true only when the slippers were worn once AND the recipe would be shown otherwise (the
-    /// game's own rule said yes, or one of its materials is known - D-076).
+    /// May the game show a costume recipe now? Expected outcome: true only when the slippers were worn once AND the
+    /// recipe would be shown otherwise (the game's own rule said yes, or one of its materials is known - D-076).
     internal static bool Discoverable(bool gameSays, bool anyMaterialKnown, bool slippersWornOnce)
     {
-        if (RuleLog.Due("CostumeUnlockRules.Discoverable", 2d)) RuleLog.Every("CostumeUnlockRules.Discoverable", 2d, $"CostumeUnlockRules.Discoverable(gameSays={gameSays}, anyMaterialKnown={anyMaterialKnown}, slippersWornOnce={slippersWornOnce})");
+        if (RuleLog.Due("CostumeUnlockRules.Discoverable", 2d))
+        {
+            RuleLog.Every("CostumeUnlockRules.Discoverable", 2d,
+                $"CostumeUnlockRules.Discoverable(gameSays={gameSays}, anyMaterialKnown={anyMaterialKnown}, " +
+                $"slippersWornOnce={slippersWornOnce})");
+        }
+
         bool materials = gameSays || anyMaterialKnown;
         bool shown = slippersWornOnce && materials;
-        { var returnedAt24 = shown; if (RuleLog.Due("CostumeUnlockRules.Discoverable:24", 2d)) RuleLog.Every("CostumeUnlockRules.Discoverable:24", 2d, $"CostumeUnlockRules.Discoverable: returns {returnedAt24} (line 24)"); return returnedAt24; }
+        {
+            bool discoverable = shown;
+            if (RuleLog.Due("CostumeUnlockRules.Discoverable:24", 2d))
+            {
+                RuleLog.Every("CostumeUnlockRules.Discoverable:24", 2d,
+                    $"CostumeUnlockRules.Discoverable: returns {discoverable} (line 24)");
+            }
+
+            return discoverable;
+        }
     }
 
-    /// Should this equip mark the character? Expected outcome: true for the local player putting on the slippers (the equip succeeded) the first time.
+    /// Should this equip mark the character? Expected outcome: true for the local player putting on the slippers (the
+    /// equip succeeded) the first time.
     internal static bool ShouldMark(bool localPlayer, bool isSlippers, bool equipped, bool alreadyMarked)
     {
-        if (RuleLog.Due("CostumeUnlockRules.ShouldMark", 2d)) RuleLog.Every("CostumeUnlockRules.ShouldMark", 2d, $"CostumeUnlockRules.ShouldMark(localPlayer={localPlayer}, isSlippers={isSlippers}, equipped={equipped}, alreadyMarked={alreadyMarked})");
+        if (RuleLog.Due("CostumeUnlockRules.ShouldMark", 2d))
+        {
+            RuleLog.Every("CostumeUnlockRules.ShouldMark", 2d,
+                $"CostumeUnlockRules.ShouldMark(localPlayer={localPlayer}, isSlippers={isSlippers}, " +
+                $"equipped={equipped}, alreadyMarked={alreadyMarked})");
+        }
+
         bool mark = localPlayer && isSlippers && equipped && !alreadyMarked;
-        { var returnedAt32 = mark; if (RuleLog.Due("CostumeUnlockRules.ShouldMark:32", 2d)) RuleLog.Every("CostumeUnlockRules.ShouldMark:32", 2d, $"CostumeUnlockRules.ShouldMark: returns {returnedAt32} (line 32)"); return returnedAt32; }
+        {
+            bool shouldMark = mark;
+            if (RuleLog.Due("CostumeUnlockRules.ShouldMark:32", 2d))
+            {
+                RuleLog.Every("CostumeUnlockRules.ShouldMark:32", 2d,
+                    $"CostumeUnlockRules.ShouldMark: returns {shouldMark} (line 32)");
+            }
+
+            return shouldMark;
+        }
     }
 }

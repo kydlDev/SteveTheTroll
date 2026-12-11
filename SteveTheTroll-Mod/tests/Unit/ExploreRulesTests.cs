@@ -1,9 +1,11 @@
-using NUnit.Framework;
+using System;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-189: the exploration point of a troll that has farmed everything around its hub (user 2026-11-06).</summary>
+/// <summary>
+///     D-189: the exploration point of a troll that has farmed everything around its hub (user 2026-11-06).
+/// </summary>
 [TestFixture]
 public class ExploreRulesTests
 {
@@ -30,20 +32,22 @@ public class ExploreRulesTests
     [Test]
     public void AtTheEdge_TurnsAway()
     {
-        // at 925 m heading outwards the straight step gains nothing -> it turns (+60 deg is the first alternative after 0)
+        // at 925 m heading outwards the straight step gains nothing -> it turns (+60 deg is the first alternative after
+        // 0)
         bool ok = ExploreRules.Next(925f, 0f, 0f, 0f, 0f, 950f, null, out float x, out float z, out float h);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ok, Is.True);
             Assert.That(h, Is.Not.EqualTo(0f));
-            Assert.That(System.Math.Sqrt(x * x + z * z), Is.LessThanOrEqualTo(925.01));
+            Assert.That(Math.Sqrt(x * x + z * z), Is.LessThanOrEqualTo(925.01));
         }
     }
 
     [Test]
     public void BlockedPlaceIsSkipped()
     {
-        bool ok = ExploreRules.Next(100f, 0f, 0f, 0f, 0f, 950f, (x, z) => x > 200f && System.Math.Abs(z) < 1f, out _, out _, out float h);
+        bool ok = ExploreRules.Next(100f, 0f, 0f, 0f, 0f, 950f, (x, z) => x > 200f && Math.Abs(z) < 1f, out _, out _,
+            out float h);
         Assert.That(ok && h != 0f, Is.True, "the straight place was given up, another direction is taken");
     }
 
@@ -60,7 +64,7 @@ public class ExploreRulesTests
         {
             if (ExploreRules.Next(900f, 0f, 0f, 0f, a, 950f, null, out float x, out float z, out _))
             {
-                Assert.That(System.Math.Sqrt(x * x + z * z), Is.LessThanOrEqualTo(925.01), "heading " + a);
+                Assert.That(Math.Sqrt(x * x + z * z), Is.LessThanOrEqualTo(925.01), "heading " + a);
             }
         }
     }

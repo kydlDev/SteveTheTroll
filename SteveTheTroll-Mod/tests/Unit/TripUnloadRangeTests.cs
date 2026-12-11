@@ -1,13 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using FsCheck;
-using NUnit.Framework;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>2026-11-10 (agent26): the depot unload range is one pure rule that Recovery must respect (a ledge walk that stops short of the depot).</summary>
+/// <summary>
+///     2026-11-10 (agent26): the depot unload range is one pure rule that Recovery must respect (a ledge walk that
+///     stops short of the depot).
+/// </summary>
 [TestFixture]
 public class TripUnloadRangeTests
 {
@@ -21,7 +19,8 @@ public class TripUnloadRangeTests
         Assert.That(TripRules.InUnloadRange(flatMetres), Is.EqualTo(expected));
     }
 
-    // a26rep2: the ledge walk stopped 1.9 m short of the depot (the depot piece stands on the walk's goal), well inside the range - the unload must not wait for the walk's 1.5 m arrival
+    // a26rep2: the ledge walk stopped 1.9 m short of the depot (the depot piece stands on the walk's goal), well inside
+    // the range - the unload must not wait for the walk's 1.5 m arrival
     [Test]
     public void A_ledge_walk_that_stops_short_of_the_depot_is_still_in_range()
     {
