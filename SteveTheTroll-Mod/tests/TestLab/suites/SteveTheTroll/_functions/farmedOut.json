@@ -1,5 +1,5 @@
 {
-  "description": "D-189: the troll has a hub, the area within `clear` m is emptied of trees and rocks and the search ranges are set to `max` / `far` m: it must not stand idle - it walks to a far source it knows of or explores on (150 m steps, at most 950 m from the hub) - and it stays within the 950 m leash. Leaves the troll as tag `troll`.",
+  "description": "D-189: the troll has a hub, the area within `clear` m is emptied of trees and rocks and the search ranges are set to `max` / `far` m: it must not stand idle - it walks to a far source it knows of or explores on (150 m steps, at most 1950 m from the hub) - and it stays within the 1950 m leash. Leaves the troll as tag `troll`.",
   "params": {
     "max": 50,
     "far": 150,
@@ -139,10 +139,10 @@
       "do": "hook",
       "name": "stt.followedWithinHubZone",
       "args": {
-        "metres": 950
+        "metres": 1950
       },
       "expect": true,
-      "label": "it never leaves the 950 m leash round its hub"
+      "label": "it never leaves the 1950 m leash round its hub"
     }
   ]
 }

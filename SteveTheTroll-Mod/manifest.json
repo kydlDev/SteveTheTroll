@@ -1,10 +1,10 @@
 {
   "name": "SteveTheTroll",
-  "version_number": "2.0.4",
+  "version_number": "2.0.5",
   "website_url": "",
   "description": "Tame real trolls with the Fluffy Slippers. They follow, fight, farm wood and ore, unload into depots and work from Troll Hubs. Add the troll costume and club.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2202",
-    "KydlDev-KydlCore-1.2.0"
+    "KydlDev-KydlCore-1.2.4"
   ]
 }

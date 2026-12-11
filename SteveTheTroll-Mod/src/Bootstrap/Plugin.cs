@@ -39,7 +39,7 @@ namespace SteveTheTroll.Bootstrap;
 ///     uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
 [BepInDependency(KydlToolsGuid, BepInDependency.DependencyFlags.SoftDependency)] // the stt_ console commands exist only with the developer's KydlTools
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
@@ -48,7 +48,7 @@ public class Plugin : BaseUnityPlugin
     public const string ModGuid = "com.kydldev.SteveTheTroll";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
     public const string ModName = "SteveTheTroll";
-    public const string ModVersion = "2.0.4";
+    public const string ModVersion = "2.0.5";
 
     public const string BundleName = "stevethetroll";
 

@@ -1,4 +1,4 @@
-using KydlCore.Common;
+﻿using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Domain;
@@ -25,6 +25,7 @@ internal static class FirstTroll
         if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick", 2d)) ModLog.Every("FirstTroll.Tick", 2d, $"FirstTroll.Tick: entered (tick {System.Environment.TickCount})");
         if (Time.time < _next)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns false - next check in {_next - Time.time} s");
             return false;
         }
 
@@ -33,6 +34,7 @@ internal static class FirstTroll
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (p == null || p.IsDead() || ZNetScene.instance == null || ZoneSystem.instance == null)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns false - player {p}, scene {ZNetScene.instance}, zones {ZoneSystem.instance}");
             return false;
         }
 
@@ -47,6 +49,7 @@ internal static class FirstTroll
         bool fire = FirstTrollRules.Step(_armed, TrollRegistry.LivingCount(), bedDistance, FirstTrollRules.BedRadius, out _armed);
         if (!fire)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns false - no spawn (bed {bedDistance} m, armed {_armed})");
             return false;
         }
 
@@ -57,15 +60,18 @@ internal static class FirstTroll
         }
 
         ModLog.Verbose("FirstTroll: " + (spawned ? "wild troll spawned" : "no usable spot ahead, will retry") + " at " + bedDistance.ToString("0") + " m from the bed");
+        if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns {spawned}");
         return spawned;
     }
 
     private static bool SpawnAhead(Player p)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead(p={p})");
         GameObject prefab = ZNetScene.instance.GetPrefab(Prefab);
         if (prefab == null)
         {
             ModLog.Warn("FirstTroll: the '" + Prefab + "' prefab is not known - no first troll");
+            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead: returns false - no prefab {prefab}");
             return false;
         }
 
@@ -83,9 +89,11 @@ internal static class FirstTroll
             spot.y = h + 0.5f;
             Quaternion face = Quaternion.LookRotation(new Vector3(pos.x - x, 0f, pos.z - z));
             Object.Instantiate(prefab, spot, face);
+            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead: returns true - troll at {spot} (turn {turn} degrees)");
             return true;
         }
 
+        if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead: returns false - no usable spot ahead of {pos}");
         return false;
     }
 }
