@@ -183,6 +183,7 @@ public class Plugin : BaseUnityPlugin
         }
 
         Run("TrollRegistry", () => TrollRegistry.Tick());
+        Run("FirstTroll", () => FirstTroll.Tick()); // D-237: no tamed troll + 200 m from the bed -> one wild troll 50 m ahead
         Run("TrollZones",
             () => TrollZones.Tick()); // D-084: zones around far own trolls stay loaded (they keep farming)
         Run("TrollCensus", () => TrollCensus.Tick()); // D-085: trolls within 500 m of the bed (spawn cap)
