@@ -1,9 +1,10 @@
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
 /// <summary>
-///     D-175 (Architecture V2, P5 combat slice): the facts about one own troll when its owner is attacked
-///     (TrollDefend) or hunted (TrollGuard). Readonly struct, game-free.
+///     D-175 (Architecture V2, P5 combat slice): the facts about one own troll when its owner is attacked (TrollDefend)
+///     or hunted (TrollGuard). Readonly struct, game-free.
 /// </summary>
 internal readonly struct DefenceInput
 {
@@ -24,7 +25,13 @@ internal readonly struct DefenceInput
 
     internal DefenceInput(bool trollOwner, bool ownerWears, bool raid, float toOwner, float range)
     {
-        if (RuleLog.Due("DefenceInput.DefenceInput", 2d)) RuleLog.Every("DefenceInput.DefenceInput", 2d, $"DefenceInput.DefenceInput(trollOwner={trollOwner}, ownerWears={ownerWears}, raid={raid}, toOwner={toOwner}, range={range})");
+        if (RuleLog.Due("DefenceInput.DefenceInput", 2d))
+        {
+            RuleLog.Every("DefenceInput.DefenceInput", 2d,
+                $"DefenceInput.DefenceInput(trollOwner={trollOwner}, ownerWears={ownerWears}, raid={raid}, " +
+                $"toOwner={toOwner}, range={range})");
+        }
+
         TrollOwner = trollOwner;
         OwnerWears = ownerWears;
         Raid = raid;
@@ -46,22 +53,57 @@ internal static class DefencePolicy
     /// Expected outcome: "" = it attacks, else why not (one of the constants above).
     internal static string WhyNot(DefenceInput i)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot(i={i})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DefencePolicy.WhyNot(i={i})");
+        }
+
         if (!(i.OwnerWears || i.Raid))
         {
-            { var returnedAt52 = NoSlippers; if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns {returnedAt52} (line 52)"); return returnedAt52; }
+            {
+                string noSlippers = NoSlippers;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"DefencePolicy.WhyNot: returns {noSlippers} (line 52)");
+                }
+
+                return noSlippers;
+            }
         }
 
         if (!(i.ToOwner <= i.Range))
         {
-            { var returnedAt57 = TooFar; if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns {returnedAt57} (line 57)"); return returnedAt57; }
+            {
+                string tooFar = TooFar;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"DefencePolicy.WhyNot: returns {tooFar} (line 57)");
+                }
+
+                return tooFar;
+            }
         }
 
         if (!i.TrollOwner)
         {
-            { var returnedAt62 = NotOwner; if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns {returnedAt62} (line 62)"); return returnedAt62; }
+            {
+                string notOwner = NotOwner;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"DefencePolicy.WhyNot: returns {notOwner} (line 62)");
+                }
+
+                return notOwner;
+            }
         }
 
-        { if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePolicy.WhyNot: returns \"\" (line 65) - inputs (i={i})"); return ""; }
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"DefencePolicy.WhyNot: returns \"\" (line 65) - inputs (i={i})");
+            }
+
+            return "";
+        }
     }
 }

@@ -2,7 +2,10 @@ using KydlCore.Common;
 
 namespace SteveTheTroll.Testing.Commands;
 
-/// <summary>Base of every stt_ console command. The commands exist only while KydlTools is loaded (Plugin.Awake), so there is no unlock word.</summary>
+/// <summary>
+///     Base of every stt_ console command. The commands exist only while KydlTools is loaded (Plugin.Awake), so there
+///     is no unlock word.
+/// </summary>
 internal abstract class SttCommand : KyCommand
 {
     public sealed override void Run(string[] args)

@@ -23,15 +23,11 @@ namespace SteveTheTroll.Testing;
 
 /// <summary>
 ///     In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this class by its NAME
-///     `InGameTests`).
-///     Startup_*  run when the main menu is reached;   World_*  run 5 s after a world is loaded; both again on GameProbe's
-///     RetestKey (PageDown).
-///     Each method: static, no parameters, returns a text starting with PASS / FAIL / SKIP and the detail with numbers +
-///     units,
-///     e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an exception counts as FAIL. Results land in the
-///     session report.
-///     Keep them cheap and read-only: they also run in players' games when GameProbe is installed there (it never is for
-///     players).
+///     `InGameTests`). Startup_* run when the main menu is reached; World_* run 5 s after a world is loaded; both again
+///     on GameProbe's RetestKey (PageDown). Each method: static, no parameters, returns a text starting with PASS /
+///     FAIL / SKIP and the detail with numbers + units, e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an
+///     exception counts as FAIL. Results land in the session report. Keep them cheap and read-only: they also run in
+///     players' games when GameProbe is installed there (it never is for players).
 /// </summary>
 internal static partial class InGameTests
 {
@@ -51,7 +47,8 @@ internal static partial class InGameTests
             : "SKIP: EnableMod is off in the config";
     }
 
-    /// D-166: the slippers and their trolls are baked into the bundle prefab SlipperSkinParts: the prefab loads, its attach_skin has the skinned mesh with the player's 53 bones, and the item carries it.
+    /// D-166: the slippers and their trolls are baked into the bundle prefab SlipperSkinParts: the prefab loads, its
+    /// attach_skin has the skinned mesh with the player's 53 bones, and the item carries it.
     private static string World_SlipperSkinAsset()
     {
         GameObject parts = BundleAssets.Load<GameObject>(BundleAssets.SlipperSkinParts);
@@ -68,7 +65,8 @@ internal static partial class InGameTests
         return verts > 10000 && mats == 7 && bones == 53 && onItem != null ? "PASS: " + detail : "FAIL: " + detail;
     }
 
-    /// T-007: the slipper item exists with its stats (armor 5, max quality 4, utility, frost resistant) and has a recipe.
+    /// T-007: the slipper item exists with its stats (armor 5, max quality 4, utility, frost resistant) and has a
+    /// recipe.
     private static string World_SlipperItem()
     {
         GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName) : null;
@@ -138,7 +136,8 @@ internal static partial class InGameTests
                         sh.m_setStatusEffect != null && recipe && col && sh.m_icons != null && sh.m_icons.Length > 0;
             if (n == CostumeItems.LegsName)
             {
-                // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own legs / feet show (CostumeBareFeet)
+                // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own
+                // legs / feet show (CostumeBareFeet)
                 Transform skin = drop.transform.Find("attach_skin");
                 good &= skin != null && skin.Find("CostumeFeet") == null;
             }
@@ -173,7 +172,8 @@ internal static partial class InGameTests
         return (ok && slippersInSet && clubOk && seOk ? "PASS: " : "FAIL: ") + sb;
     }
 
-    // D-076: our five recipes show once the player knows ANY of their materials (the pure rule + the local player's known recipes).
+    // D-076: our five recipes show once the player knows ANY of their materials (the pure rule + the local player's
+    // known recipes).
     private static string World_RecipeUnlock()
     {
         bool rule = RecipeUnlockPatch.AnyKnown(new[] { "$item_trollhide", "$item_deerhide" },
@@ -227,8 +227,9 @@ internal static partial class InGameTests
         return (ok ? "PASS: " : "FAIL: ") + sb;
     }
 
-    // D-095 / D-097 (TEST-041: the level op was looked for in the wrong list and never found; TEST-040: the floor lift was measured as
-    // 0.77 m): the game's level-ground op is found, the depot floors are lifted a few cm at most, the depot ring is 15 .. 50 m.
+    // D-095 / D-097 (TEST-041: the level op was looked for in the wrong list and never found; TEST-040: the floor lift
+    // was measured as 0.77 m): the game's level-ground op is found, the depot floors are lifted a few cm at most, the
+    // depot ring is 15 .. 50 m.
     private static string World_DepotGround()
     {
         bool level = DepotGround.CanLevel;
@@ -244,8 +245,8 @@ internal static partial class InGameTests
         return (ok ? "PASS: " : "FAIL: ") + detail;
     }
 
-    // D-085 (TEST-037: TrollZones passed a HashSet<int> where the game wants HashSet<SectorIndex> - an exception every frame): every method
-    // the mod calls through reflection is called once here with the real argument types.
+    // D-085 (TEST-037: TrollZones passed a HashSet<int> where the game wants HashSet<SectorIndex> - an exception every
+    // frame): every method the mod calls through reflection is called once here with the real argument types.
     private static string World_ReflectionCalls()
     {
         string zones = TrollZones.SelfCheck();
@@ -262,7 +263,8 @@ internal static partial class InGameTests
     }
 
     // TEST-012 lesson: the patch class's reflection lookups (static m_tameDeltaTime) must load without an exception.
-    /// D-169: the game runs the Architecture V2 build (not the pre-refactor DLL), and the V2 movement adapter found the game's private BaseAI.MoveTo / LookAt.
+    /// D-169: the game runs the Architecture V2 build (not the pre-refactor DLL), and the V2 movement adapter found the
+    /// game's private BaseAI.MoveTo / LookAt.
     private static string Startup_Architecture()
     {
         bool v2 = Architecture.Version == 2 && Architecture.Marker == "STT-ARCH-V2";
@@ -300,12 +302,14 @@ internal static partial class InGameTests
         catch (TypeInitializationException e)
         {
             Exception inner = e.InnerException ?? e;
-            ModLog.Warn($"InGameTests: a self-check type failed to initialise: {inner.GetType().FullName}: {inner.Message}");
+            ModLog.Warn(
+                $"InGameTests: a self-check type failed to initialise: {inner.GetType().FullName}: {inner.Message}");
             return $"FAIL: {inner.GetType().FullName}: {inner.Message}";
         }
     }
 
-    // D-050: a farming search around the player sees the sources (buffer not full) and ranks a log / rock before a standing tree.
+    // D-050: a farming search around the player sees the sources (buffer not full) and ranks a log / rock before a
+    // standing tree.
     private static string World_FarmScan()
     {
         Player p = Player.m_localPlayer;
@@ -327,8 +331,9 @@ internal static partial class InGameTests
         return (best == null ? "SKIP: " : "PASS: ") + detail;
     }
 
-    // Long-range farm search (FarmLongRange, 500 m default): the zone scan runs through the reflected private ZDOMan.FindObjects without an
-    // exception, finds sources beyond the near range and stays cheap (one scan, not per frame).
+    // Long-range farm search (FarmLongRange, 500 m default): the zone scan runs through the reflected private
+    // ZDOMan.FindObjects without an exception, finds sources beyond the near range and stays cheap (one scan, not per
+    // frame).
     private static string World_FarmFar()
     {
         Player p = Player.m_localPlayer;
@@ -340,7 +345,8 @@ internal static partial class InGameTests
         Vector3 pos;
         string item;
         long t0 = Stopwatch.GetTimestamp();
-        bool found = TrollFarming.FindFar(p.transform.position, new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
+        bool found = TrollFarming.FindFar(p.transform.position,
+            new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         string detail = "Wood between " + ModSettings.FarmMaxRange.Value.ToString("0") + " and " +
@@ -383,7 +389,8 @@ internal static partial class InGameTests
         return (ok ? "PASS: " : "FAIL: ") + detail;
     }
 
-    /// D-035: upgrade amounts of the slippers' TrollHide and Blueberries at quality 2, 3 and 4 (through the patched GetAmount).
+    /// D-035: upgrade amounts of the slippers' TrollHide and Blueberries at quality 2, 3 and 4 (through the patched
+    /// GetAmount).
     private static string UpgradeAmounts(Recipe recipe, out bool ok)
     {
         ok = recipe != null && recipe.m_resources != null;

@@ -1,19 +1,23 @@
-using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Core;
 using KydlCore.Common;
+using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Contracts;
 
 namespace SteveTheTroll.Features.Trolls.Core;
 
 /// <summary>
 ///     Architecture V2 (D-169): the capabilities one troll offers, each behind an interface (composition, no troll base
-///     class). Interfaces are added when something uses them,
-///     not ahead; D-173 (P6) added the backpack.
+///     class). Interfaces are added when something uses them, not ahead; D-173 (P6) added the backpack.
 /// </summary>
 internal sealed class TrollCapabilities
 {
     internal TrollCapabilities(ITrollMovement movement, ITrollCombat combat, ITrollInventory inventory)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCapabilities.TrollCapabilities", 2d)) ModLog.Every("TrollCapabilities.TrollCapabilities", 2d, $"TrollCapabilities.TrollCapabilities(movement={movement}, combat={combat}, inventory={inventory})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCapabilities.TrollCapabilities", 2d))
+        {
+            ModLog.Every("TrollCapabilities.TrollCapabilities", 2d,
+                $"TrollCapabilities.TrollCapabilities(movement={movement}, combat={combat}, inventory={inventory})");
+        }
+
         Movement = movement;
         Combat = combat;
         Inventory = inventory;

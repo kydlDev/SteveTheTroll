@@ -1,11 +1,13 @@
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Application;
 
-/// <summary>D-173 (P6): the facts for one stack of an unload (read by TrollDepot.Unload). Readonly struct, game-free.</summary>
+/// <summary>
+///     D-173 (P6): the facts for one stack of an unload (read by TrollDepot.Unload). Readonly struct, game-free.
+/// </summary>
 internal readonly struct UnloadInput
 {
     internal bool TrollOwner { get; }
@@ -16,7 +18,13 @@ internal readonly struct UnloadInput
 
     internal UnloadInput(bool trollOwner, bool hasBackpackData, bool chestWithRoom, int built, int maxNew)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadInput.UnloadInput(trollOwner={trollOwner}, hasBackpackData={hasBackpackData}, chestWithRoom={chestWithRoom}, built={built}, maxNew={maxNew})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"UnloadInput.UnloadInput(trollOwner={trollOwner}, hasBackpackData={hasBackpackData}, " +
+                $"chestWithRoom={chestWithRoom}, built={built}, maxNew={maxNew})");
+        }
+
         TrollOwner = trollOwner;
         HasBackpackData = hasBackpackData;
         ChestWithRoom = chestWithRoom;
@@ -26,9 +34,9 @@ internal readonly struct UnloadInput
 }
 
 /// <summary>
-///     D-173 (Architecture V2, P6 unload slice): UnloadInput -> validation (another client owns the troll: Rejected - its
-///     chests are written only by the owner; no backpack data:
-///     Ignored) -> UnloadRules.ForStack -> OperationResponse of UnloadStep. Built once, no allocation per run. Game-free.
+///     D-173 (Architecture V2, P6 unload slice): UnloadInput -> validation (another client owns the troll: Rejected -
+///     its chests are written only by the owner; no backpack data: Ignored) -> UnloadRules.ForStack ->
+///     OperationResponse of UnloadStep. Built once, no allocation per run. Game-free.
 /// </summary>
 internal sealed class UnloadPipeline
 {
@@ -38,7 +46,11 @@ internal sealed class UnloadPipeline
 
     internal UnloadPipeline(Action<string> trace = null)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadPipeline.UnloadPipeline(trace={trace})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"UnloadPipeline.UnloadPipeline(trace={trace})");
+        }
+
         _pipeline = new OperationPipeline<UnloadInput, UnloadStep>("UnloadPipeline",
                 i => OperationResponse<UnloadStep>.Success(UnloadRules.ForStack(i.ChestWithRoom, i.Built, i.MaxNew)))
             .Validate("troll owner", i => ValidationResult.RejectUnless(i.TrollOwner, NotOwner))
@@ -48,7 +60,20 @@ internal sealed class UnloadPipeline
 
     internal OperationResponse<UnloadStep> Evaluate(UnloadInput input)
     {
-        if (RuleLog.Due("UnloadPipeline.Evaluate", 2d)) RuleLog.Every("UnloadPipeline.Evaluate", 2d, $"UnloadPipeline.Evaluate(input={input})");
-        { var returnedAt52 = _pipeline.Run(input); if (RuleLog.Due("UnloadPipeline.Evaluate:52", 2d)) RuleLog.Every("UnloadPipeline.Evaluate:52", 2d, $"UnloadPipeline.Evaluate: returns {returnedAt52} (line 52)"); return returnedAt52; }
+        if (RuleLog.Due("UnloadPipeline.Evaluate", 2d))
+        {
+            RuleLog.Every("UnloadPipeline.Evaluate", 2d, $"UnloadPipeline.Evaluate(input={input})");
+        }
+
+        {
+            OperationResponse<UnloadStep> evaluate = _pipeline.Run(input);
+            if (RuleLog.Due("UnloadPipeline.Evaluate:52", 2d))
+            {
+                RuleLog.Every("UnloadPipeline.Evaluate:52", 2d,
+                    $"UnloadPipeline.Evaluate: returns {evaluate} (line 52)");
+            }
+
+            return evaluate;
+        }
     }
 }

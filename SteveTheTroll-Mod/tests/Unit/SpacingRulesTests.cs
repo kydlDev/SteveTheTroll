@@ -1,4 +1,4 @@
-using NUnit.Framework;
+using System;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
@@ -7,7 +7,9 @@ namespace SteveTheTroll.Tests.Unit;
 public class SpacingRulesTests
 {
     private static bool Push(float x, float z, float[] ox, float[] oz, int tie, out float dx, out float dz)
-        => SpacingRules.Push(x, z, ox, oz, ox.Length, tie, out dx, out dz);
+    {
+        return SpacingRules.Push(x, z, ox, oz, ox.Length, tie, out dx, out dz);
+    }
 
     [Test]
     public void Nobody_NoPush()
@@ -18,7 +20,7 @@ public class SpacingRulesTests
     }
 
     [TestCase(3f)]
-    [TestCase(2.8f)]   // inside Spacing but within the slack: stays put (no jitter at the edge)
+    [TestCase(2.8f)] // inside Spacing but within the slack: stays put (no jitter at the edge)
     [TestCase(10f)]
     public void FarEnough_NoPush(float distance)
     {
@@ -53,7 +55,7 @@ public class SpacingRulesTests
     public void DirectionIsAUnitVector()
     {
         Push(0f, 0f, new[] { 1f, 0f }, new[] { 1f, 2f }, 1, out float dx, out float dz);
-        Assert.That(System.Math.Sqrt(dx * dx + dz * dz), Is.EqualTo(1d).Within(0.001));
+        Assert.That(Math.Sqrt(dx * dx + dz * dz), Is.EqualTo(1d).Within(0.001));
     }
 
     [Test]

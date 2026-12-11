@@ -1,19 +1,17 @@
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>
-///     T-008b (D-053, D-057): the user's backpack construction from stt_dumpbuild (2026-10-27 20:51, 43 pieces, radius 10
-///     m; the 2 stone_floor_2x2
-///     the user only placed so it would not crumble are left out -> 41 pieces: 19 woodiron_beam, 6 iron_wall_2x2, 6
-///     woodiron_pole, 4 piece_chest, 4 iron_floor_2x2, 2 woodiron_beam_45).
-///     D-057: the cage pieces are snapped to their 1 m grid (x = n + 0.02, z = n + 0.325; the game placed them up to 1.3
-///     cm off); the 4 reinforced
+///     T-008b (D-053, D-057): the user's backpack construction from stt_dumpbuild (2026-10-27 20:51, 43 pieces, radius
+///     10 m; the 2 stone_floor_2x2 the user only placed so it would not crumble are left out -> 41 pieces: 19
+///     woodiron_beam, 6 iron_wall_2x2, 6 woodiron_pole, 4 piece_chest, 4 iron_floor_2x2, 2 woodiron_beam_45). D-057:
+///     the cage pieces are snapped to their 1 m grid (x = n + 0.02, z = n + 0.325; the game placed them up to 1.3 cm
+///     off); the 4 reinforced
 ///     chests are mirrored about the cage centre line x 0.02 (each pair gets the average of the user's two placements;
-///     side chests on the floor, y 0.502).
-///     Two 45-degree struts (+ the beams on top) are the "shoulder straps" that lie against the troll's back. Numbers are
-///     relative to the centre
-///     between the struts (the pivot that sits on the troll's back); local -Z = towards the troll, +Y = up. Pure data
-///     (unit-tested: BackpackDataTests).
+///     side chests on the floor, y 0.502). Two 45-degree struts (+ the beams on top) are the "shoulder straps" that lie
+///     against the troll's back. Numbers are relative to the centre between the struts (the pivot that sits on the
+///     troll's back); local -Z = towards the troll, +Y = up. Pure data (unit-tested: BackpackDataTests).
 /// </summary>
 internal static class BackpackData
 {
@@ -76,7 +74,11 @@ internal static class BackpackData
 
         internal Piece(string prefab, float x, float y, float z, float yaw)
         {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"Piece.Piece(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"Piece.Piece(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
+            }
+
             Prefab = prefab;
             X = x - PivotX;
             Y = y - PivotY;

@@ -4,14 +4,12 @@ using UnityEngine;
 namespace SteveTheTroll.Fit;
 
 /// <summary>
-///     The ONE place the mini troll's pose, size and placement are computed (D-014). Compiled into the Unity fit scene AND
-///     into the mod
-///     (SteveTheTroll.csproj links Assets/SteveTheTroll_Fit/Runtime/*.cs), so what is fitted in Unity is exactly what the
-///     game shows.
-///     Only UnityEngine types here (no game, no KydlCore.Common): the caller plugs its logger into Log / Warn.
-///     Frame: the figure stands upright, faces the player's forward direction (flattened), its lowest vertex sits `up`
-///     metres above
-///     the foot bone; `forward` / `side` move it in that frame (side + = outward from the body, mirrored per foot).
+///     The ONE place the mini troll's pose, size and placement are computed (D-014). Compiled into the Unity fit scene
+///     AND into the mod (SteveTheTroll.csproj links Assets/SteveTheTroll_Fit/Runtime/*.cs), so what is fitted in Unity
+///     is exactly what the game shows. Only UnityEngine types here (no game, no KydlCore.Common): the caller plugs its
+///     logger into Log / Warn. Frame: the figure stands upright, faces the player's forward direction (flattened), its
+///     lowest vertex sits `up` metres above the foot bone; `forward` / `side` move it in that frame (side + = outward
+///     from the body, mirrored per foot).
 /// </summary>
 public static class TrollFitMath
 {
@@ -48,9 +46,10 @@ public static class TrollFitMath
         return FitGeometry.Flat(dir, fallback);
     }
 
-    /// D-016 / D-029: the foot's own forward on the ground. Taken from the foot's LATERAL axis (shin x foot->toe), which stays put when the
-    /// foot pitches while running - the flattened foot->toe direction flipped 180 deg on every step (TEST-005: "foot turned 178 deg",
-    /// trolls looked backwards). Sign: a foot never points backwards (dot with the player's forward > 0); clamped to +-MaxFootTurnDeg.
+    /// D-016 / D-029: the foot's own forward on the ground. Taken from the foot's LATERAL axis (shin x foot->toe),
+    /// which stays put when the foot pitches while running - the flattened foot->toe direction flipped 180 deg on every
+    /// step (TEST-005: "foot turned 178 deg", trolls looked backwards). Sign: a foot never points backwards (dot with
+    /// the player's forward > 0); clamped to +-MaxFootTurnDeg.
     public static Vector3 FootForward(Transform foot, Transform toe, Vector3 playerForward)
     {
         if (foot == null || toe == null)
@@ -62,7 +61,8 @@ public static class TrollFitMath
         return FitGeometry.FootForward(toe.position - foot.position, shin, playerForward);
     }
 
-    /// World pose of the figure root in the FOOT's frame (footForward from FootForward). Expected outcome: rotation is upright.
+    /// World pose of the figure root in the FOOT's frame (footForward from FootForward). Expected outcome: rotation is
+    /// upright.
     public static void Place(Vector3 footPos, Vector3 footForward, bool leftFoot, float forward, float side, float up,
         float yawDeg,
         float bottomBelowPivot, out Vector3 position, out Quaternion rotation)
@@ -71,8 +71,8 @@ public static class TrollFitMath
         rotation = Quaternion.Euler(0f, FitGeometry.FigureYawDeg(footForward, yawDeg), 0f);
     }
 
-    /// bone.localRotation = rest * delta * extra (extra = in-game fine tune, identity when none).
-    /// Expected outcome: returns how many bones were posed (= bones.Length when every bone and rest exist).
+    /// bone.localRotation = rest * delta * extra (extra = in-game fine tune, identity when none). Expected outcome:
+    /// returns how many bones were posed (= bones.Length when every bone and rest exist).
     public static int ApplyPose(Transform[] bones, Quaternion[] rest, Quaternion[] delta, Quaternion[] extra)
     {
         int posed = 0;
@@ -107,8 +107,9 @@ public static class TrollFitMath
             return false;
         }
 
-        // BakeMesh (useScale false) returns vertices at WORLD size, only un-rotated / un-translated into the renderer's frame
-        // (measured in Unity 6000.0.75: troll Body with lossyScale 130 baked 11 m wide). So: position + rotation, NO scale.
+        // BakeMesh (useScale false) returns vertices at WORLD size, only un-rotated / un-translated into the renderer's
+        // frame (measured in Unity 6000.0.75: troll Body with lossyScale 130 baked 11 m wide). So: position + rotation,
+        // NO scale.
         body.BakeMesh(scratch);
         var m = Matrix4x4.TRS(body.transform.position, body.transform.rotation, Vector3.one);
         Vector3[] verts = scratch.vertices;
@@ -131,10 +132,11 @@ public static class TrollFitMath
         return verts.Length > 0;
     }
 
-    /// Puts the troll's log (a child of the figure root, NOT of the hand: the troll's bones carry ~x130 scales, so the item's own
-    /// attach offsets give a log 100x too long - seen in the Unity fit scene 2026-10-27) next to the posed right hand:
-    /// longest mesh axis = lengthRatio * height (world m), mesh centre = hand + figure-frame offset (offsetRatio * height),
-    /// rotation = figure rotation * euler. Expected outcome: returns the log's world length (m) after scaling.
+    /// Puts the troll's log (a child of the figure root, NOT of the hand: the troll's bones carry ~x130 scales, so the
+    /// item's own attach offsets give a log 100x too long - seen in the Unity fit scene 2026-10-27) next to the posed
+    /// right hand: longest mesh axis = lengthRatio * height (world m), mesh centre = hand + figure-frame offset
+    /// (offsetRatio * height), rotation = figure rotation * euler. Expected outcome: returns the log's world length (m)
+    /// after scaling.
     public static float PlaceLog(Transform logRoot, MeshFilter logMesh, Transform figure, Transform hand, float height,
         float lengthRatio, Vector3 offsetRatio, Vector3 euler)
     {
@@ -142,8 +144,9 @@ public static class TrollFitMath
             Quaternion.identity);
     }
 
-    /// Same, plus the in-game fine tune (D-019): extraOffset in metres in the figure frame (x right, y up, z forward) and
-    /// extraTurn applied in the figure frame on top of the fitted rotation (yaw about up, pitch about right, roll about forward).
+    /// Same, plus the in-game fine tune (D-019): extraOffset in metres in the figure frame (x right, y up, z forward)
+    /// and extraTurn applied in the figure frame on top of the fitted rotation (yaw about up, pitch about right, roll
+    /// about forward).
     public static float PlaceLog(Transform logRoot, MeshFilter logMesh, Transform figure, Transform hand, float height,
         float lengthRatio, Vector3 offsetRatio, Vector3 euler, Vector3 extraOffset, Quaternion extraTurn)
     {
@@ -164,20 +167,23 @@ public static class TrollFitMath
         Vector3 want = hand.position + figure.rotation * (offsetRatio * height);
         logRoot.position += want - centre;
         float length = meshLong * logMesh.transform.lossyScale.x;
-        // Runs every frame in game: no world position in the text, so the shared 2.5 s repeat filter throttles it (session 145215 spam).
+        // Runs every frame in game: no world position in the text, so the shared 2.5 s repeat filter throttles it
+        // (session 145215 spam).
         Log("TrollFitMath: PlaceLog length " + length.ToString("F3") + " m (want " +
             (lengthRatio * height).ToString("F3") + "), lossy " + logMesh.transform.lossyScale.ToString("F4"));
         return length;
     }
 
-    /// Extra log turn in the figure frame from yaw / pitch / roll degrees (yaw about up, then pitch about right, then roll about the log).
+    /// Extra log turn in the figure frame from yaw / pitch / roll degrees (yaw about up, then pitch about right, then
+    /// roll about the log).
     public static Quaternion LogTurn(float yawDeg, float pitchDeg, float rollDeg)
     {
         return Quaternion.AngleAxis(yawDeg, Vector3.up) * Quaternion.AngleAxis(pitchDeg, Vector3.right) *
                Quaternion.AngleAxis(rollDeg, Vector3.forward);
     }
 
-    /// The right hand's knuckle line (index root -> ring root) in world space; the axis fingers curl around. Zero when a bone is missing.
+    /// The right hand's knuckle line (index root -> ring root) in world space; the axis fingers curl around. Zero when
+    /// a bone is missing.
     public static Vector3 KnuckleLine(Transform figure)
     {
         Transform i = FindDeep(figure, "RightHandIndex1");

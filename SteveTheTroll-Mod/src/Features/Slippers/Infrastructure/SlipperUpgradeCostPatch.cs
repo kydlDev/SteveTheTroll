@@ -1,16 +1,16 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Features.Slippers.Domain;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Slippers.Domain;
 
 namespace SteveTheTroll.Features.Slippers.Infrastructure;
 
 /// <summary>
 ///     D-035: constant upgrade cost for the slippers and (D-070 / D-071) the costume pieces and the club (UpgradeCost).
-///     Postfix on Piece.Requirement.GetAmount, which the crafting GUI,
-///     Player.HaveRequirementItems and Player.ConsumeResources all use (1.0.20), so the shown cost and the paid cost stay
-///     the same.
-///     The slippers' Requirement objects are found by reference in ObjectDB's recipe (re-read when ObjectDB or its recipe
+///     Postfix on Piece.Requirement.GetAmount, which the crafting GUI, Player.HaveRequirementItems and
+///     Player.ConsumeResources all use (1.0.20), so the shown cost and the paid cost stay the same. The slippers'
+///     Requirement objects are found by reference in ObjectDB's recipe (re-read when ObjectDB or its recipe
 ///     count changes);
 ///     every other recipe keeps the vanilla amounts.
 /// </summary>
@@ -18,9 +18,10 @@ internal static class SlipperUpgradeCostPatch
 {
     private static readonly HashSet<Piece.Requirement> Ours = new();
 
-    /// Items whose upgrades cost the same at every quality, with how many requirements each recipe has: the slippers (D-035) and
-    /// the costume pieces + club (D-070 / D-071).
-    private static readonly Dictionary<string, int> Items = new() { { SlipperItem.PrefabName, SlipperItem.RequirementCount } };
+    /// Items whose upgrades cost the same at every quality, with how many requirements each recipe has: the slippers
+    /// (D-035) and the costume pieces + club (D-070 / D-071).
+    private static readonly Dictionary<string, int> Items = new()
+        { { SlipperItem.PrefabName, SlipperItem.RequirementCount } };
 
     private static ObjectDB _db;
     private static int _recipeCount = -1;
@@ -29,7 +30,12 @@ internal static class SlipperUpgradeCostPatch
     /// Adds an item (its prefab name and how many requirements its recipe has) to the constant-upgrade-cost list.
     internal static void Track(string prefabName, int requirements)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Track", 2d)) ModLog.Every("SlipperUpgradeCostPatch.Track", 2d, $"SlipperUpgradeCostPatch.Track(prefabName={prefabName}, requirements={requirements})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Track", 2d))
+        {
+            ModLog.Every("SlipperUpgradeCostPatch.Track", 2d,
+                $"SlipperUpgradeCostPatch.Track(prefabName={prefabName}, requirements={requirements})");
+        }
+
         if (!Items.ContainsKey(prefabName))
         {
             Items.Add(prefabName, requirements);
@@ -37,14 +43,24 @@ internal static class SlipperUpgradeCostPatch
         }
     }
 
-    /// Re-reads the slippers' requirements when ObjectDB changed. Expected outcome: returns how many requirements are tracked (3 in a world).
+    /// Re-reads the slippers' requirements when ObjectDB changed. Expected outcome: returns how many requirements are
+    /// tracked (3 in a world).
     private static int Refresh()
     {
         ObjectDB db = ObjectDB.instance;
         int count = db != null && db.m_recipes != null ? db.m_recipes.Count : -1;
         if (db == _db && count == _recipeCount)
         {
-            { var returnedAt47 = Ours.Count; if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:47", 2d)) ModLog.Every("SlipperUpgradeCostPatch.Refresh:47", 2d, $"SlipperUpgradeCostPatch.Refresh: returns {returnedAt47} (line 47)"); return returnedAt47; }
+            {
+                int refresh = Ours.Count;
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:47", 2d))
+                {
+                    ModLog.Every("SlipperUpgradeCostPatch.Refresh:47", 2d,
+                        $"SlipperUpgradeCostPatch.Refresh: returns {refresh} (line 47)");
+                }
+
+                return refresh;
+            }
         }
 
         _db = db;
@@ -52,7 +68,7 @@ internal static class SlipperUpgradeCostPatch
         Ours.Clear();
         if (db == null || db.m_recipes == null)
         {
-            ModLog.Verbose($"SlipperUpgradeCostPatch: no ObjectDB recipes yet (tick {System.Environment.TickCount})");
+            ModLog.Verbose($"SlipperUpgradeCostPatch: no ObjectDB recipes yet (tick {Environment.TickCount})");
             return Ours.Count;
         }
 
@@ -72,7 +88,8 @@ internal static class SlipperUpgradeCostPatch
             }
         }
 
-        // expect only the requirements of the items that are registered now (the main-menu ObjectDB and a switched-off mod have none)
+        // expect only the requirements of the items that are registered now (the main-menu ObjectDB and a switched-off
+        // mod have none)
         var counts = new List<int>();
         var registered = new List<bool>();
         var missing = new List<string>();
@@ -81,7 +98,10 @@ internal static class SlipperUpgradeCostPatch
             bool inDb = db.GetItemPrefab(item.Key) != null;
             counts.Add(item.Value);
             registered.Add(inDb);
-            if (!inDb) missing.Add(item.Key);
+            if (!inDb)
+            {
+                missing.Add(item.Key);
+            }
         }
 
         int expected = UpgradeCost.ExpectedRequirements(counts.ToArray(), registered.ToArray());
@@ -93,22 +113,50 @@ internal static class SlipperUpgradeCostPatch
             ModLog.Check("SlipperUpgradeCostPatch: constant-cost requirements", Ours.Count, expected, 0, "");
         }
 
-        { var returnedAt96 = Ours.Count; if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:96", 2d)) ModLog.Every("SlipperUpgradeCostPatch.Refresh:96", 2d, $"SlipperUpgradeCostPatch.Refresh: returns {returnedAt96} (line 96)"); return returnedAt96; }
+        {
+            int refreshResult = Ours.Count;
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:96", 2d))
+            {
+                ModLog.Every("SlipperUpgradeCostPatch.Refresh:96", 2d,
+                    $"SlipperUpgradeCostPatch.Refresh: returns {refreshResult} (line 96)");
+            }
+
+            return refreshResult;
+        }
     }
 
-    // Harmony hook: src/Integrations/Harmony/SlippersPatches.cs, SlipperUpgradeCostPatch_GetAmount (MIGRATION_DECISIONS A5)
+    // Harmony hook: src/Integrations/Harmony/SlippersPatches.cs, SlipperUpgradeCostPatch_GetAmount (MIGRATION_DECISIONS
+    // A5)
     internal static class GetAmount
     {
         internal static void Postfix(Piece.Requirement __instance, int qualityLevel, ref int __result)
         {
             if (qualityLevel <= 1 || __instance == null)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:106", 2d)) ModLog.Every("GetAmount.Postfix:106", 2d, $"GetAmount.Postfix: returns (line 106) - inputs (__instance={__instance}, qualityLevel={qualityLevel}, __result={__result})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:106", 2d))
+                    {
+                        ModLog.Every("GetAmount.Postfix:106", 2d,
+                            $"GetAmount.Postfix: returns (line 106) - inputs (__instance={__instance}, " +
+                            $"qualityLevel={qualityLevel}, __result={__result})");
+                    }
+
+                    return;
+                }
             }
 
             if (Refresh() == 0 || !Ours.Contains(__instance))
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:111", 2d)) ModLog.Every("GetAmount.Postfix:111", 2d, $"GetAmount.Postfix: returns (line 111) - inputs (__instance={__instance}, qualityLevel={qualityLevel}, __result={__result})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:111", 2d))
+                    {
+                        ModLog.Every("GetAmount.Postfix:111", 2d,
+                            $"GetAmount.Postfix: returns (line 111) - inputs (__instance={__instance}, " +
+                            $"qualityLevel={qualityLevel}, __result={__result})");
+                    }
+
+                    return;
+                }
             }
 
             int vanilla = __result;

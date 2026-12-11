@@ -1,15 +1,14 @@
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Features.Trolls.Orders.Domain;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Orders.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Application;
 
 /// <summary>
-///     D-170, orders slice: OrderInput -> validation (key pressed, player alive, no menu open: else Ignored; an own troll
-///     in range, this client can steer it: else Rejected)
-///     -> OrderRules -> OperationResponse of OrderKind. Runs every frame (the key check is the first step), allocates
-///     nothing. Game-free.
+///     D-170, orders slice: OrderInput -> validation (key pressed, player alive, no menu open: else Ignored; an own
+///     troll in range, this client can steer it: else Rejected) -> OrderRules -> OperationResponse of OrderKind. Runs
+///     every frame (the key check is the first step), allocates nothing. Game-free.
 /// </summary>
 internal sealed class OrderPipeline
 {
@@ -23,7 +22,11 @@ internal sealed class OrderPipeline
 
     internal OrderPipeline(Action<string> trace = null)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"OrderPipeline.OrderPipeline(trace={trace})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"OrderPipeline.OrderPipeline(trace={trace})");
+        }
+
         _pipeline = new OperationPipeline<OrderInput, OrderKind>("OrderPipeline",
                 i => OperationResponse<OrderKind>.Success(OrderRules.Decide(i)))
             .Validate("key", i => ValidationResult.IgnoreUnless(i.KeyPressed, NoKey))
@@ -34,10 +37,24 @@ internal sealed class OrderPipeline
         _pipeline.Trace = trace;
     }
 
-    /// Expected outcome: Success with the order; Ignored without a key press / player / with a menu open; Rejected without a steerable own troll.
+    /// Expected outcome: Success with the order; Ignored without a key press / player / with a menu open; Rejected
+    /// without a steerable own troll.
     internal OperationResponse<OrderKind> Evaluate(OrderInput input)
     {
-        if (RuleLog.Due("OrderPipeline.Evaluate", 2d)) RuleLog.Every("OrderPipeline.Evaluate", 2d, $"OrderPipeline.Evaluate(input={input})");
-        { var returnedAt41 = _pipeline.Run(input); if (RuleLog.Due("OrderPipeline.Evaluate:41", 2d)) RuleLog.Every("OrderPipeline.Evaluate:41", 2d, $"OrderPipeline.Evaluate: returns {returnedAt41} (line 41)"); return returnedAt41; }
+        if (RuleLog.Due("OrderPipeline.Evaluate", 2d))
+        {
+            RuleLog.Every("OrderPipeline.Evaluate", 2d, $"OrderPipeline.Evaluate(input={input})");
+        }
+
+        {
+            OperationResponse<OrderKind> run = _pipeline.Run(input);
+            if (RuleLog.Due("OrderPipeline.Evaluate:41", 2d))
+            {
+                RuleLog.Every("OrderPipeline.Evaluate:41", 2d,
+                    $"OrderPipeline.Evaluate: returns {run} (line 41)");
+            }
+
+            return run;
+        }
     }
 }

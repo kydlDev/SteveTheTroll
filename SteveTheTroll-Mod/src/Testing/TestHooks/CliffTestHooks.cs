@@ -5,34 +5,41 @@ using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>Item 5: hooks for the ledge walk over a cliff. Every hook calls the mod's real code (TrollFarmer.StartTravel -> TrollRecovery) on a real troll and the real terrain.</summary>
+/// <summary>
+///     Item 5: hooks for the ledge walk over a cliff. Every hook calls the mod's real code (TrollFarmer.StartTravel ->
+///     TrollRecovery) on a real troll and the real terrain.
+/// </summary>
 internal static partial class CliffTestHooks
 {
-    private static Vector3 _bottom, _top, _goal, _dir;
-
-    /// The hub stands this far BEYOND the cliff's far side: a full troll within 50 m of its hub (TrollDepot.MaxFromBed) counts as home and unloads without walking (run 143626: the 6 - 12 m cliffs were never crossed).
+    /// The hub stands this far BEYOND the cliff's far side: a full troll within 50 m of its hub (TrollDepot.MaxFromBed)
+    /// counts as home and unloads without walking (run 143626: the 6 - 12 m cliffs were never crossed).
     private const float HubBeyond = 70f;
 
-    /// The hub of the player at the far side of the cliff (a ZDO, like stt.addHub): the full troll walks home to it, which is a walk of the shared recovery with a hub goal.
-    /// Expected outcome: how many hubs are known now.
+    private static Vector3 _bottom, _top, _goal, _dir;
+
+    /// The hub of the player at the far side of the cliff (a ZDO, like stt.addHub): the full troll walks home to it,
+    /// which is a walk of the shared recovery with a hub goal. Expected outcome: how many hubs are known now.
     [TestHook("stt.addHubAtCliff")]
     private static int AddHubAtCliff()
     {
         Vector3 d = _goal + _dir * HubBeyond - Player.m_localPlayer.transform.position;
-        ModLog.Info("CliffTestHooks: hub " + HubBeyond.ToString("F0") + " m beyond the cliff's far side (cliff goal " + _goal.ToString("F0") + ")");
+        ModLog.Info("CliffTestHooks: hub " + HubBeyond.ToString("F0") + " m beyond the cliff's far side (cliff goal " +
+                    _goal.ToString("F0") + ")");
         return TestHooks.AddHub(1, d.x, d.z, "");
     }
 
-    /// Looks for a cliff in the loaded terrain within `radius` m of the player: two points 6 - 12 m apart whose ground differs by 4 - 15 m, both on dry flat ground (the goal side too).
-    /// Expected outcome: "bottom x,z | top x,z | height m" or "none".
+    /// Looks for a cliff in the loaded terrain within `radius` m of the player: two points 6 - 12 m apart whose ground
+    /// differs by 4 - 15 m, both on dry flat ground (the goal side too). Expected outcome: "bottom x,z | top x,z |
+    /// height m" or "none".
     [TestHook("stt.findCliff")]
     private static string FindCliff(float radius)
     {
         return Search(radius, 4f, 15f, 6f, 12f, true, 0f, 4f);
     }
 
-    /// Like stt.findCliff for a KIND of cliff: "small" (2.5 - 4 m step), "medium" (4 - 15 m), "high" (9 - 15 m, steep), "mountain" (15 - 40 m rise over 15 - 45 m, a slope of at least 0.6, no flat ends).
-    /// Expected outcome: "bottom x,z | top x,z | height m" or "none ..." (the loaded terrain has no such cliff).
+    /// Like stt.findCliff for a KIND of cliff: "small" (2.5 - 4 m step), "medium" (4 - 15 m), "high" (9 - 15 m, steep),
+    /// "mountain" (15 - 40 m rise over 15 - 45 m, a slope of at least 0.6, no flat ends). Expected outcome: "bottom x,z
+    /// | top x,z | height m" or "none ..." (the loaded terrain has no such cliff).
     [TestHook("stt.findCliffKind")]
     private static string FindCliffKind(float radius, string kind)
     {
@@ -45,31 +52,40 @@ internal static partial class CliffTestHooks
         }
     }
 
-    /// The troll followed by stt.followTroll walks its next walk over the LEDGE WALK at once (TrollRecovery.TestForceLedge), so the walk itself is tested on any cliff. Expected outcome: true when it has a recovery to force.
+    /// The troll followed by stt.followTroll walks its next walk over the LEDGE WALK at once
+    /// (TrollRecovery.TestForceLedge), so the walk itself is tested on any cliff. Expected outcome: true when it has a
+    /// recovery to force.
     [TestHook("stt.forceLedge")]
     private static bool ForceLedge()
     {
         ZDO z = TestHooks.FollowedZdo();
         if (z == null)
         {
-            ModLog.Info("TestHooks: forceLedge refused - no followed troll ZDO (stt.followTroll was not called or the troll is gone)");
+            ModLog.Info(
+                "TestHooks: forceLedge refused - no followed troll ZDO (stt.followTroll was not called or the troll " +
+                "is gone)");
             return false;
         }
 
         ZNetView view = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(z) : null;
         if (view == null || !view.IsValid())
         {
-            ModLog.Info("TestHooks: forceLedge refused - the followed troll " + z.m_uid + " has no loaded instance (owner " + z.GetOwner() + ", here " + z.IsOwner() + ")");
+            ModLog.Info("TestHooks: forceLedge refused - the followed troll " + z.m_uid +
+                        " has no loaded instance (owner " + z.GetOwner() + ", here " + z.IsOwner() + ")");
             return false;
         }
 
-        TrollRecovery rec = TrollRecovery.Of(view); // the same way the production walks get their recovery (TrollRecovery.Of creates it)
+        var rec = TrollRecovery
+            .Of(view); // the same way the production walks get their recovery (TrollRecovery.Of creates it)
         rec.TestForceLedge();
-        ModLog.Info("TestHooks: forceLedge armed for " + z.m_uid + " (owner here " + z.IsOwner() + ") - the walk starts with the next Tick of the troll's walk; started so far: " + TrollRecovery.LedgeStats());
+        ModLog.Info("TestHooks: forceLedge armed for " + z.m_uid + " (owner here " + z.IsOwner() +
+                    ") - the walk starts with the next Tick of the troll's walk; started so far: " +
+                    TrollRecovery.LedgeStats());
         return true;
     }
 
-    /// Have at least `min` ledge walks STARTED this session (reset by stt.resetLedgeStats)? Expected outcome: true once they have.
+    /// Have at least `min` ledge walks STARTED this session (reset by stt.resetLedgeStats)? Expected outcome: true once
+    /// they have.
     [TestHook("stt.ledgeStarted")]
     private static bool LedgeStartedAtLeast(int min)
     {
@@ -83,7 +99,8 @@ internal static partial class CliffTestHooks
         return TrollRecovery.LedgeArrived >= min;
     }
 
-    /// The ledge walk counters as text (diagnosis), e.g. "started 1, arrived 1, stalled 0, timed out 0". Expected outcome: the line.
+    /// The ledge walk counters as text (diagnosis), e.g. "started 1, arrived 1, stalled 0, timed out 0". Expected
+    /// outcome: the line.
     [TestHook("stt.ledgeStats")]
     private static string LedgeStatsText()
     {
@@ -94,18 +111,20 @@ internal static partial class CliffTestHooks
     [TestHook("stt.resetLedgeStats")]
     private static bool ResetLedgeStats()
     {
-        TrollRecovery.LedgeStarted = TrollRecovery.LedgeArrived = TrollRecovery.LedgeStalledEnds = TrollRecovery.LedgeTimeouts = 0;
+        TrollRecovery.LedgeStarted = TrollRecovery.LedgeArrived =
+            TrollRecovery.LedgeStalledEnds = TrollRecovery.LedgeTimeouts = 0;
         return true;
     }
 
-    // No built piece, rock or trunk at chest height along the line (the ledge walk refuses those steps, so such a cliff cannot prove anything).
+    // No built piece, rock or trunk at chest height along the line (the ledge walk refuses those steps, so such a cliff
+    // cannot prove anything).
     private static bool ChestClear(ZoneSystem zs, Vector3 a, Vector3 b)
     {
         int mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "vehicle");
         float len = Vector3.Distance(a, b);
         for (float t = 0f; t <= len; t += 1.2f)
         {
-            Vector3 q = Vector3.Lerp(a, b, len > 0f ? t / len : 0f);
+            var q = Vector3.Lerp(a, b, len > 0f ? t / len : 0f);
             if (Physics.CheckSphere(new Vector3(q.x, zs.GetGroundHeight(q) + 1.2f, q.z), 1f, mask))
             {
                 return false;
@@ -115,7 +134,8 @@ internal static partial class CliffTestHooks
         return true;
     }
 
-    private static string Search(float radius, float minRise, float maxRise, float minRun, float maxRun, bool flatEnds, float minSlope, float gridStep)
+    private static string Search(float radius, float minRise, float maxRise, float minRun, float maxRun, bool flatEnds,
+        float minSlope, float gridStep)
     {
         ZoneSystem zs = ZoneSystem.instance;
         Player p = Player.m_localPlayer;
@@ -126,6 +146,7 @@ internal static partial class CliffTestHooks
 
         Vector3 c = p.transform.position;
         for (float x = -radius; x <= radius; x += gridStep)
+        {
             for (float z = -radius; z <= radius; z += gridStep)
             {
                 Vector3 a = c + new Vector3(x, 0f, z);
@@ -153,8 +174,10 @@ internal static partial class CliffTestHooks
                         }
 
                         float hb = zs.GetGroundHeight(b), rise = hb - ha;
-                        if (Mathf.Abs(rise) < minRise || Mathf.Abs(rise) > maxRise || Mathf.Abs(rise) / m < minSlope || hb < zs.m_waterLevel + 1f
-                            || (flatEnds && (Mathf.Abs(zs.GetGroundHeight(b + dir * 2f) - hb) > 1.5f || Mathf.Abs(zs.GetGroundHeight(a - dir * 2f) - ha) > 1.5f)))
+                        if (Mathf.Abs(rise) < minRise || Mathf.Abs(rise) > maxRise || Mathf.Abs(rise) / m < minSlope ||
+                            hb < zs.m_waterLevel + 1f
+                            || (flatEnds && (Mathf.Abs(zs.GetGroundHeight(b + dir * 2f) - hb) > 1.5f ||
+                                             Mathf.Abs(zs.GetGroundHeight(a - dir * 2f) - ha) > 1.5f)))
                         {
                             continue;
                         }
@@ -167,17 +190,21 @@ internal static partial class CliffTestHooks
                         bool upHill = rise > 0f;
                         _bottom = new Vector3(upHill ? a.x : b.x, upHill ? ha : hb, upHill ? a.z : b.z);
                         _top = new Vector3(upHill ? b.x : a.x, upHill ? hb : ha, upHill ? b.z : a.z);
-                        return _bottom.x.ToString("F0", CultureInfo.InvariantCulture) + "," + _bottom.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
-                               _top.x.ToString("F0", CultureInfo.InvariantCulture) + "," + _top.z.ToString("F0", CultureInfo.InvariantCulture) + " | " + Mathf.Abs(rise).ToString("F1", CultureInfo.InvariantCulture) + " m";
+                        return _bottom.x.ToString("F0", CultureInfo.InvariantCulture) + "," +
+                               _bottom.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
+                               _top.x.ToString("F0", CultureInfo.InvariantCulture) + "," +
+                               _top.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
+                               Mathf.Abs(rise).ToString("F1", CultureInfo.InvariantCulture) + " m";
                     }
                 }
             }
+        }
 
         return "none within " + radius.ToString("F0") + " m";
     }
 
-    /// The player teleports to a spot 8 m before the cliff stt.findCliff found (the game's own TeleportTo: the zones around the cliff load, so a troll spawned there stays).
-    /// Expected outcome: the place as text.
+    /// The player teleports to a spot 8 m before the cliff stt.findCliff found (the game's own TeleportTo: the zones
+    /// around the cliff load, so a troll spawned there stays). Expected outcome: the place as text.
     [TestHook("stt.teleportToCliff")]
     private static string TeleportToCliff(bool up)
     {
@@ -191,13 +218,14 @@ internal static partial class CliffTestHooks
         return at.ToString("F0");
     }
 
-    /// A tamed troll at the foot (`up` = true: it must climb) or on the top (it must go down) of the cliff stt.findCliff found. Expected outcome: the troll.
+    /// A tamed troll at the foot (`up` = true: it must climb) or on the top (it must go down) of the cliff
+    /// stt.findCliff found. Expected outcome: the troll.
     [TestHook("stt.spawnAtCliff")]
     private static GameObject SpawnAtCliff(bool up)
     {
         Vector3 from = up ? _bottom : _top;
         _goal = up ? _top : _bottom;
-        Vector3 dir = (_goal - from);
+        Vector3 dir = _goal - from;
         dir.y = 0f;
         _dir = dir.normalized;
         Vector3 at = from - dir.normalized * 1.5f;
@@ -205,7 +233,8 @@ internal static partial class CliffTestHooks
         return TestHooks.SpawnTrollAt(at);
     }
 
-    /// Flat metres from the followed troll (stt.followTroll, by ZDO) to the far side of the cliff. Expected outcome: the distance (-1 = no followed troll).
+    /// Flat metres from the followed troll (stt.followTroll, by ZDO) to the far side of the cliff. Expected outcome:
+    /// the distance (-1 = no followed troll).
     [TestHook("stt.cliffDistance")]
     private static int CliffDistance()
     {

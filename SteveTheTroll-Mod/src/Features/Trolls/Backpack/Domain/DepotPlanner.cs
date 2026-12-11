@@ -4,8 +4,8 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>
-///     D-173 (Architecture V2, P6): one depot chest as the planner sees it (read by TrollDepot.Plan). Readonly
-///     struct, game-free.
+///     D-173 (Architecture V2, P6): one depot chest as the planner sees it (read by TrollDepot.Plan). Readonly struct,
+///     game-free.
 /// </summary>
 internal readonly struct DepotCandidate
 {
@@ -20,12 +20,20 @@ internal readonly struct DepotCandidate
     /// Metres from the troll.
     internal float Distance { get; }
 
-    /// #30: the game's path search finds a way to within reach of the chest. A candidate that is not asked about is reachable.
+    /// #30: the game's path search finds a way to within reach of the chest. A candidate that is not asked about is
+    /// reachable.
     internal bool Reachable { get; }
 
-    internal DepotCandidate(bool hasEmptySlot, bool crowded, bool reservedByOther, float distance, bool reachable = true)
+    internal DepotCandidate(bool hasEmptySlot, bool crowded, bool reservedByOther, float distance,
+        bool reachable = true)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DepotCandidate.DepotCandidate(hasEmptySlot={hasEmptySlot}, crowded={crowded}, reservedByOther={reservedByOther}, distance={distance}, reachable={reachable})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"DepotCandidate.DepotCandidate(hasEmptySlot={hasEmptySlot}, crowded={crowded}, " +
+                $"reservedByOther={reservedByOther}, distance={distance}, reachable={reachable})");
+        }
+
         HasEmptySlot = hasEmptySlot;
         Crowded = crowded;
         ReservedByOther = reservedByOther;
@@ -35,8 +43,8 @@ internal readonly struct DepotCandidate
 }
 
 /// <summary>
-///     D-173 (P6): the planner's answer - a chest to walk to, or a new depot (away from crowded stacks when chests
-///     were skipped for another troll).
+///     D-173 (P6): the planner's answer - a chest to walk to, or a new depot (away from crowded stacks when chests were
+///     skipped for another troll).
 /// </summary>
 internal readonly struct DepotPlan
 {
@@ -53,30 +61,46 @@ internal readonly struct DepotPlan
 
     internal DepotPlan(int chosen, int skipped)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DepotPlan.DepotPlan(chosen={chosen}, skipped={skipped})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotPlan.DepotPlan(chosen={chosen}, skipped={skipped})");
+        }
+
         Chosen = chosen;
         Skipped = skipped;
     }
 }
 
 /// <summary>
-///     D-173 (P6, spec "DepotPlanner"): where a full troll unloads - the nearest depot chest with room that no other troll
-///     is at or walks to (D-064 / D-107 / D-149), #30: among the chests the troll can find a way to; when none of them can be
-///     reached, the nearest of the others (as before - the walk has its own recovery and a depot is never abandoned),
-///     else a new depot. Game-free, unit-tested.
+///     D-173 (P6, spec "DepotPlanner"): where a full troll unloads - the nearest depot chest with room that no other
+///     troll is at or walks to (D-064 / D-107 / D-149), #30: among the chests the troll can find a way to; when none of
+///     them can be reached, the nearest of the others (as before - the walk has its own recovery and a depot is never
+///     abandoned), else a new depot. Game-free, unit-tested.
 /// </summary>
 internal static class DepotPlanner
 {
-    /// Expected outcome: the nearest usable reachable chest (first of equal distances); with no reachable one the nearest usable chest; or Chosen -1 with the count of chests
-    /// skipped for another troll.
+    /// Expected outcome: the nearest usable reachable chest (first of equal distances); with no reachable one the
+    /// nearest usable chest; or Chosen -1 with the count of chests skipped for another troll.
     internal static DepotPlan Choose(IList<DepotCandidate> chests)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DepotPlanner.Choose(chests={chests})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotPlanner.Choose(chests={chests})");
+        }
+
         int nearestReachable = -1, nearestAny = -1, skipped = 0;
         float bestReachable = float.MaxValue, bestAny = float.MaxValue;
         if (chests == null)
         {
-            { var returnedAt79 = new DepotPlan(-1, 0); if (RuleLog.IsOn()) RuleLog.Verbose($"DepotPlanner.Choose: returns {returnedAt79} (line 79)"); return returnedAt79; }
+            {
+                var choose = new DepotPlan(-1, 0);
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"DepotPlanner.Choose: returns {choose} (line 79)");
+                }
+
+                return choose;
+            }
         }
 
         for (int i = 0; i < chests.Count; i++)
@@ -106,7 +130,15 @@ internal static class DepotPlanner
             }
         }
 
-        { var returnedAt109 = new DepotPlan(nearestReachable >= 0 ? nearestReachable : nearestAny, skipped); if (RuleLog.IsOn()) RuleLog.Verbose($"DepotPlanner.Choose: returns {returnedAt109} (line 109)"); return returnedAt109; }
+        {
+            var chooseResult = new DepotPlan(nearestReachable >= 0 ? nearestReachable : nearestAny, skipped);
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"DepotPlanner.Choose: returns {chooseResult} (line 109)");
+            }
+
+            return chooseResult;
+        }
     }
 }
 
@@ -131,12 +163,32 @@ internal static class UnloadRules
 {
     internal static UnloadStep ForStack(bool chestWithRoom, int built, int maxNew)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadRules.ForStack(chestWithRoom={chestWithRoom}, built={built}, maxNew={maxNew})");
-        if (chestWithRoom)
+        if (RuleLog.IsOn())
         {
-            { var returnedAt137 = UnloadStep.Put; if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadRules.ForStack: returns {returnedAt137} (line 137)"); return returnedAt137; }
+            RuleLog.Verbose($"UnloadRules.ForStack(chestWithRoom={chestWithRoom}, built={built}, maxNew={maxNew})");
         }
 
-        { var returnedAt140 = built < maxNew ? UnloadStep.BuildDepot : UnloadStep.Leave; if (RuleLog.IsOn()) RuleLog.Verbose($"UnloadRules.ForStack: returns {returnedAt140} (line 140)"); return returnedAt140; }
+        if (chestWithRoom)
+        {
+            {
+                UnloadStep put = UnloadStep.Put;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"UnloadRules.ForStack: returns {put} (line 137)");
+                }
+
+                return put;
+            }
+        }
+
+        {
+            UnloadStep forStack = built < maxNew ? UnloadStep.BuildDepot : UnloadStep.Leave;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"UnloadRules.ForStack: returns {forStack} (line 140)");
+            }
+
+            return forStack;
+        }
     }
 }

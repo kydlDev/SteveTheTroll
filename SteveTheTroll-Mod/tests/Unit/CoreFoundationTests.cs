@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Core;
-using NUnit.Framework;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-169 Architecture V2, phase 1: the typed responses, validation results, the command dispatcher and the operation pipeline.</summary>
+/// <summary>
+///     D-169 Architecture V2, phase 1: the typed responses, validation results, the command dispatcher and the
+///     operation pipeline.
+/// </summary>
 [TestFixture]
 public class CoreFoundationTests
 {
@@ -22,13 +24,16 @@ public class CoreFoundationTests
             Assert.That(r.Reason, Is.EqualTo("2+2"));
         }
     }
+
     [TestCase("Rejected")]
     [TestCase("Ignored")]
     [TestCase("Failed")]
     public void NonSuccess_HasDefaultValue_AndIsNotSuccess(string kind)
     {
         var s = (ResponseStatus)Enum.Parse(typeof(ResponseStatus), kind);
-        var r = s == ResponseStatus.Rejected ? OperationResponse<string>.Rejected("no") : s == ResponseStatus.Ignored ? OperationResponse<string>.Ignored("no") : OperationResponse<string>.Failed("no");
+        OperationResponse<string> r = s == ResponseStatus.Rejected ? OperationResponse<string>.Rejected("no") :
+            s == ResponseStatus.Ignored ? OperationResponse<string>.Ignored("no") :
+            OperationResponse<string>.Failed("no");
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(s));
@@ -37,7 +42,13 @@ public class CoreFoundationTests
             Assert.That(r.ToString(), Is.EqualTo(s + ": no"));
         }
     }
-    [Test] public void NullReason_BecomesEmpty() { Assert.That(new OperationResponse<int>(ResponseStatus.Failed, 0, null).Reason, Is.EqualTo("")); }
+
+    [Test]
+    public void NullReason_BecomesEmpty()
+    {
+        Assert.That(new OperationResponse<int>(ResponseStatus.Failed, 0, null).Reason, Is.EqualTo(""));
+    }
+
     [Test]
     public void DefaultResponse_IsSuccessWithEmptyReason_SoNeverReturnDefault()
     {
@@ -49,10 +60,11 @@ public class CoreFoundationTests
             Assert.That(r.Reason, Is.Null);
         }
     }
+
     [Test]
     public void As_KeepsStatusAndReason()
     {
-        var r = OperationResponse<int>.Rejected("not owner").As<string>();
+        OperationResponse<string> r = OperationResponse<int>.Rejected("not owner").As<string>();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Rejected));
@@ -77,27 +89,35 @@ public class CoreFoundationTests
     }
 
     // ---- OperationPipeline ----
-    static OperationPipeline<int, int> Doubler(List<string> trace = null)
+    private static OperationPipeline<int, int> Doubler(List<string> trace = null)
     {
-        var p = new OperationPipeline<int, int>("doubler", x => OperationResponse<int>.Success(x * 2))
-            .Validate("not negative", x => ValidationResult.RejectUnless(x >= 0, "negative"))
-            .Validate("not zero", x => ValidationResult.IgnoreUnless(x != 0, "nothing to double"));
-        if (trace != null) p.Trace = trace.Add;
+        OperationPipeline<int, int> p =
+            new OperationPipeline<int, int>("doubler", x => OperationResponse<int>.Success(x * 2))
+                .Validate("not negative", x => ValidationResult.RejectUnless(x >= 0, "negative"))
+                .Validate("not zero", x => ValidationResult.IgnoreUnless(x != 0, "nothing to double"));
+        if (trace != null)
+        {
+            p.Trace = trace.Add;
+        }
+
         return p;
     }
+
     [Test]
     public void Pipeline_AllValid_Decides()
     {
-        var r = Doubler().Run(3);
+        OperationResponse<int> r = Doubler().Run(3);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(r.IsSuccess, Is.True); Assert.That(r.Value, Is.EqualTo(6));
+            Assert.That(r.IsSuccess, Is.True);
+            Assert.That(r.Value, Is.EqualTo(6));
         }
     }
+
     [Test]
     public void Pipeline_FirstInvalidStops_WithItsStatus()
     {
-        var r = Doubler().Run(-1);
+        OperationResponse<int> r = Doubler().Run(-1);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Rejected));
@@ -105,14 +125,31 @@ public class CoreFoundationTests
             Assert.That(Doubler().Run(0).Status, Is.EqualTo(ResponseStatus.Ignored));
         }
     }
+
     [Test]
     public void Pipeline_StepsRunInOrder_AndLaterStepsDoNotRunAfterAStop()
     {
         var seen = new List<string>();
-        var p = new OperationPipeline<int, int>("order", x => { seen.Add("decide"); return OperationResponse<int>.Success(x); })
-            .Validate("a", x => { seen.Add("a"); return ValidationResult.Valid; })
-            .Validate("b", x => { seen.Add("b"); return ValidationResult.Reject("stop"); })
-            .Validate("c", x => { seen.Add("c"); return ValidationResult.Valid; });
+        OperationPipeline<int, int> p = new OperationPipeline<int, int>("order", x =>
+            {
+                seen.Add("decide");
+                return OperationResponse<int>.Success(x);
+            })
+            .Validate("a", x =>
+            {
+                seen.Add("a");
+                return ValidationResult.Valid;
+            })
+            .Validate("b", x =>
+            {
+                seen.Add("b");
+                return ValidationResult.Reject("stop");
+            })
+            .Validate("c", x =>
+            {
+                seen.Add("c");
+                return ValidationResult.Valid;
+            });
         p.Run(1);
         using (Assert.EnterMultipleScope())
         {
@@ -120,6 +157,7 @@ public class CoreFoundationTests
             Assert.That(p.StepCount, Is.EqualTo(3));
         }
     }
+
     [Test]
     public void Pipeline_TraceNamesTheStoppingStep()
     {
@@ -132,34 +170,87 @@ public class CoreFoundationTests
             Assert.That(t[1], Does.Contain("2 checks passed"));
         }
     }
-    sealed class Halver : IOperationStep<int, int> { public OperationResponse<int> Run(int x) { return x % 2 == 0 ? OperationResponse<int>.Success(x / 2) : OperationResponse<int>.Rejected("odd"); } }
+
+    private sealed class Halver : IOperationStep<int, int>
+    {
+        public OperationResponse<int> Run(int x)
+        {
+            return x % 2 == 0 ? OperationResponse<int>.Success(x / 2) : OperationResponse<int>.Rejected("odd");
+        }
+    }
+
     [Test]
     public void Pipeline_WithAStepObject()
     {
         var p = new OperationPipeline<int, int>("halver", new Halver());
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(p.Run(8).Value, Is.EqualTo(4)); Assert.That(p.Run(3).Status, Is.EqualTo(ResponseStatus.Rejected));
+            Assert.That(p.Run(8).Value, Is.EqualTo(4));
+            Assert.That(p.Run(3).Status, Is.EqualTo(ResponseStatus.Rejected));
         }
     }
+
     [Test]
     public void Pipeline_NullArguments_Throw()
     {
-        Assert.Throws<ArgumentNullException>(() => new OperationPipeline<int, int>("x", (Func<int, OperationResponse<int>>)null));
-        Assert.Throws<ArgumentNullException>(() => new OperationPipeline<int, int>("x", (IOperationStep<int, int>)null));
+        Assert.Throws<ArgumentNullException>(() =>
+            new OperationPipeline<int, int>("x", (Func<int, OperationResponse<int>>)null));
+        Assert.Throws<ArgumentNullException>(() =>
+            new OperationPipeline<int, int>("x", (IOperationStep<int, int>)null));
         Assert.Throws<ArgumentNullException>(() => Doubler().Validate("x", null));
     }
 
     // ---- CommandDispatcher ----
-    sealed class Add : ICommand<int> { internal readonly int A, B; internal Add(int a, int b) { A = a; B = b; } }
-    sealed class Shout : ICommand<string> { internal readonly string Text; internal Shout(string t) { Text = t; } }
-    sealed class Boom : ICommand<int> { }
-    sealed class AddHandler : ICommandHandler<Add, int> { public OperationResponse<int> Handle(Add c) { return OperationResponse<int>.Success(c.A + c.B); } }
-    sealed class ShoutHandler : ICommandHandler<Shout, string>
+    private sealed class Add : ICommand<int>
     {
-        public OperationResponse<string> Handle(Shout c) { return string.IsNullOrEmpty(c.Text) ? OperationResponse<string>.Ignored("nothing to shout") : OperationResponse<string>.Success(c.Text.ToUpperInvariant()); }
+        internal readonly int A, B;
+
+        internal Add(int a, int b)
+        {
+            A = a;
+            B = b;
+        }
     }
-    sealed class BoomHandler : ICommandHandler<Boom, int> { public OperationResponse<int> Handle(Boom c) { throw new InvalidOperationException("kaputt"); } }
+
+    private sealed class Shout : ICommand<string>
+    {
+        internal readonly string Text;
+
+        internal Shout(string t)
+        {
+            Text = t;
+        }
+    }
+
+    private sealed class Boom : ICommand<int>
+    {
+    }
+
+    private sealed class AddHandler : ICommandHandler<Add, int>
+    {
+        public OperationResponse<int> Handle(Add c)
+        {
+            return OperationResponse<int>.Success(c.A + c.B);
+        }
+    }
+
+    private sealed class ShoutHandler : ICommandHandler<Shout, string>
+    {
+        public OperationResponse<string> Handle(Shout c)
+        {
+            return string.IsNullOrEmpty(c.Text)
+                ? OperationResponse<string>.Ignored("nothing to shout")
+                : OperationResponse<string>.Success(c.Text.ToUpperInvariant());
+        }
+    }
+
+    private sealed class BoomHandler : ICommandHandler<Boom, int>
+    {
+        public OperationResponse<int> Handle(Boom c)
+        {
+            throw new InvalidOperationException("kaputt");
+        }
+    }
 
     [Test]
     public void Dispatcher_RoutesByCommandType()
@@ -175,28 +266,37 @@ public class CoreFoundationTests
             Assert.That(d.Dispatch(new Shout("")).Status, Is.EqualTo(ResponseStatus.Ignored));
         }
     }
+
     [Test]
     public void Dispatcher_NoHandler_Failed()
     {
-        var r = new CommandDispatcher().Dispatch(new Add(1, 1));
+        OperationResponse<int> r = new CommandDispatcher().Dispatch(new Add(1, 1));
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(r.Status, Is.EqualTo(ResponseStatus.Failed)); Assert.That(r.Reason, Does.Contain("Add"));
+            Assert.That(r.Status, Is.EqualTo(ResponseStatus.Failed));
+            Assert.That(r.Reason, Does.Contain("Add"));
         }
     }
-    [Test] public void Dispatcher_NullCommand_Failed() { Assert.That(new CommandDispatcher().Dispatch<int>(null).Status, Is.EqualTo(ResponseStatus.Failed)); }
+
+    [Test]
+    public void Dispatcher_NullCommand_Failed()
+    {
+        Assert.That(new CommandDispatcher().Dispatch<int>(null).Status, Is.EqualTo(ResponseStatus.Failed));
+    }
+
     [Test]
     public void Dispatcher_ThrowingHandler_FailedNotThrown()
     {
         var d = new CommandDispatcher();
         d.Register(new BoomHandler());
-        var r = d.Dispatch(new Boom());
+        OperationResponse<int> r = d.Dispatch(new Boom());
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Failed));
             Assert.That(r.Reason, Does.Contain("InvalidOperationException").And.Contain("kaputt"));
         }
     }
+
     [Test]
     public void Dispatcher_ReRegister_Replaces_AndTraces()
     {
@@ -209,8 +309,14 @@ public class CoreFoundationTests
             Assert.That(d.Count, Is.EqualTo(1));
             Assert.That(t[1], Does.Contain("replaced"));
         }
+
         d.Dispatch(new Add(1, 2));
         Assert.That(t[2], Does.Contain("Add -> Success"));
     }
-    [Test] public void Dispatcher_NullHandler_Throws() { Assert.Throws<ArgumentNullException>(() => new CommandDispatcher().Register<Add, int>(null)); }
+
+    [Test]
+    public void Dispatcher_NullHandler_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => new CommandDispatcher().Register<Add, int>(null));
+    }
 }

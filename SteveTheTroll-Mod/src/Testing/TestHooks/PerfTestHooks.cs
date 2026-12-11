@@ -6,31 +6,16 @@ using UnityEngine;
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
-///     User 2026-11-10 ("I want this mod to reach at least 140 fps on all high ... vsync on, debug log off ... getting 90 fps is too bad"; about 160 fps without the mod):
-///     a frame meter the lab can start and read, so the cost of the mod's work is a NUMBER per scene - the same scene first without trolls (the baseline), then with
-///     working trolls, then while riding. Inert until a test calls stt.perfStart (the counter object exists only between perfStart and perfStop / the reset).
+///     User 2026-11-10 ("I want this mod to reach at least 140 fps on all high ... vsync on, debug log off ... getting
+///     90 fps is too bad"; about 160 fps without the mod): a frame meter the lab can start and read, so the cost of the
+///     mod's work is a NUMBER per scene - the same scene first without trolls (the baseline), then with working trolls,
+///     then while riding. Inert until a test calls stt.perfStart (the counter object exists only between perfStart and
+///     perfStop / the reset).
 /// </summary>
 internal static class PerfTestHooks
 {
     private static PerfMeter _meter;
     private static float _baselineFps;
-
-    private sealed class PerfMeter : MonoBehaviour
-    {
-        internal readonly List<float> Frames = new List<float>(16384);
-        internal float Elapsed, Worst;
-
-        private void Update()
-        {
-            float dt = Time.unscaledDeltaTime;
-            Elapsed += dt;
-            Worst = Mathf.Max(Worst, dt);
-            if (Frames.Count < Frames.Capacity)
-            {
-                Frames.Add(dt); // never grows while measuring (no allocation in the measured frames)
-            }
-        }
-    }
 
     /// Starts (or restarts) the frame meter. Expected outcome: 0 frames counted.
     [TestHook("stt.perfStart")]
@@ -46,11 +31,22 @@ internal static class PerfTestHooks
         _meter.Frames.Clear();
         _meter.Elapsed = 0f;
         _meter.Worst = 0f;
-        ModLog.Info($"PerfTestHooks: frame meter started - vsync count {QualitySettings.vSyncCount}, target frame rate {Application.targetFrameRate}, display {Screen.currentResolution.width}x{Screen.currentResolution.height} at {Screen.currentResolution.refreshRateRatio.value:F0} Hz, window {Screen.width}x{Screen.height}, quality level {QualitySettings.GetQualityLevel()} ({QualitySettings.names[QualitySettings.GetQualityLevel()]}), debug log {(ModLog.DebugOn ? "ON (its lines cost frames)" : "off")}");
+        ModLog.Info(
+            $"PerfTestHooks: frame meter started - vsync count {QualitySettings.vSyncCount}, target frame " +
+            $"rate {Application.targetFrameRate}, " +
+            $"display {Screen.currentResolution.width}x{Screen.currentResolution.height} " +
+            $"at {Screen.currentResolution.refreshRateRatio.value:F0} Hz, " +
+            $"window {Screen.width}x{Screen.height}, quality " +
+            $"level {QualitySettings.GetQualityLevel()} " +
+            $"({QualitySettings.names[QualitySettings.GetQualityLevel()]}), debug " +
+            $"log {(ModLog.DebugOn ? "ON (its lines cost frames)" : "off")}");
         return _meter.Frames.Count;
     }
 
-    private static float AverageFps() => _meter != null && _meter.Elapsed > 0f ? _meter.Frames.Count / _meter.Elapsed : 0f;
+    private static float AverageFps()
+    {
+        return _meter != null && _meter.Elapsed > 0f ? _meter.Frames.Count / _meter.Elapsed : 0f;
+    }
 
     /// The frames-per-second under which the slowest 1 % of the measured frames ran.
     private static float OnePercentLowFps()
@@ -66,12 +62,20 @@ internal static class PerfTestHooks
         return slow > 0f ? 1f / slow : 0f;
     }
 
-    /// Reads the meter: the average fps since stt.perfStart (whole number). `what` names the scene in the log line. Expected outcome: above 0 once frames were counted.
+    /// Reads the meter: the average fps since stt.perfStart (whole number). `what` names the scene in the log line.
+    /// Expected outcome: above 0 once frames were counted.
     [TestHook("stt.perfFps")]
     private static int Fps(string what = "")
     {
         float fps = AverageFps();
-        ModLog.Info($"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - average {fps:F1} fps, 1 % low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} ms, {(_meter != null ? _meter.Frames.Count : 0)} frames in {(_meter != null ? _meter.Elapsed : 0f):F1} s, baseline {(_baselineFps > 0f ? _baselineFps.ToString("F1") + " fps" : "not set")}, debug log {(ModLog.DebugOn ? "ON" : "off")}, vsync count {QualitySettings.vSyncCount}");
+        ModLog.Info(
+            $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - average {fps:F1} fps, 1 % " +
+            $"low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} " +
+            $"ms, {(_meter != null ? _meter.Frames.Count : 0)} frames " +
+            $"in {(_meter != null ? _meter.Elapsed : 0f):F1} s, " +
+            $"baseline {(_baselineFps > 0f ? _baselineFps.ToString("F1") + " fps" : "not set")}, " +
+            $"debug log {(ModLog.DebugOn ? "ON" : "off")}, vsync " +
+            $"count {QualitySettings.vSyncCount}");
         return Mathf.RoundToInt(fps);
     }
 
@@ -84,13 +88,17 @@ internal static class PerfTestHooks
         return Mathf.RoundToInt(_baselineFps);
     }
 
-    /// The current average as a percentage of the stored baseline (100 = as fast as the scene without working trolls; -1 = no baseline). `what` names the scene in the log.
+    /// The current average as a percentage of the stored baseline (100 = as fast as the scene without working trolls;
+    /// -1 = no baseline). `what` names the scene in the log.
     [TestHook("stt.perfPercentOfBaseline")]
     private static int PercentOfBaseline(string what = "")
     {
         float fps = AverageFps();
         int percent = _baselineFps > 0f ? Mathf.RoundToInt(fps / _baselineFps * 100f) : -1;
-        ModLog.Info($"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - {fps:F1} fps = {percent} % of the baseline {_baselineFps:F1} fps (1 % low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} ms)");
+        ModLog.Info(
+            $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - {fps:F1} fps = {percent} % of the " +
+            $"baseline {_baselineFps:F1} fps (1 % low {OnePercentLowFps():F1} fps, worst " +
+            $"frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} ms)");
         return percent;
     }
 
@@ -107,15 +115,19 @@ internal static class PerfTestHooks
         return _meter == null;
     }
 
-    // ---- 2026-11-27 (user: p95 / p99 tick time and allocations per tick asserted by a lab suite): the per-tick statistics Plugin.Run records while this is on ----
+    // ---- 2026-11-27 (user: p95 / p99 tick time and allocations per tick asserted by a lab suite): the per-tick
+    // statistics Plugin.Run records while this is on ----
 
-    /// Starts recording every Plugin.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book. Expected outcome: 0 names recorded.
+    /// Starts recording every Plugin.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book. Expected
+    /// outcome: 0 names recorded.
     [TestHook("stt.tickStatsStart")]
     private static int TickStatsStart()
     {
         TickStatsBook.Reset();
         TickStatsBook.Enabled = true;
-        ModLog.Info($"PerfTestHooks: tick statistics started - every Plugin.Run tick is recorded now (ring of {TickStats.Capacity} per tick name)");
+        ModLog.Info(
+            $"PerfTestHooks: tick statistics started - every Plugin.Run tick is recorded now (ring " +
+            $"of {TickStats.Capacity} per tick name)");
         return TickStatsBook.Names().Count;
     }
 
@@ -127,12 +139,15 @@ internal static class PerfTestHooks
         return !TickStatsBook.Enabled;
     }
 
-    /// Writes one line per recorded tick name (count, mean, p50 / p95 / p99, worst, allocation per tick) to the log. `what` names the scene. Expected outcome: the number of names.
+    /// Writes one line per recorded tick name (count, mean, p50 / p95 / p99, worst, allocation per tick) to the log.
+    /// `what` names the scene. Expected outcome: the number of names.
     [TestHook("stt.tickStatsLog")]
     private static int TickStatsLog(string what = "")
     {
-        var names = TickStatsBook.Names();
-        ModLog.Info($"PerfTestHooks: tick statistics - {(what.Length > 0 ? what : "measurement")} ({names.Count} tick name(s), {Mathf.RoundToInt(1f / Mathf.Max(0.0001f, Time.smoothDeltaTime))} fps now)");
+        List<string> names = TickStatsBook.Names();
+        ModLog.Info(
+            $"PerfTestHooks: tick statistics - {(what.Length > 0 ? what : "measurement")} ({names.Count} tick " +
+            $"name(s), {Mathf.RoundToInt(1f / Mathf.Max(0.0001f, Time.smoothDeltaTime))} fps now)");
         foreach (string n in names)
         {
             ModLog.Info($"PerfTestHooks: tick {n}: {TickStatsBook.Get(n)}");
@@ -173,11 +188,29 @@ internal static class PerfTestHooks
         return s == null ? -1 : (int)(s.Max * 1000d);
     }
 
-    /// The mean bytes `tick` allocated per tick (-1 when it never ran). A tick during which the GC ran can show less, never more.
+    /// The mean bytes `tick` allocated per tick (-1 when it never ran). A tick during which the GC ran can show less,
+    /// never more.
     [TestHook("stt.tickAllocMeanBytes")]
     private static int TickAllocMeanBytes(string tick)
     {
         TickStats s = TickStatsBook.Get(tick);
         return s == null ? -1 : (int)s.MeanBytes;
+    }
+
+    private sealed class PerfMeter : MonoBehaviour
+    {
+        internal readonly List<float> Frames = new(16384);
+        internal float Elapsed, Worst;
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            Elapsed += dt;
+            Worst = Mathf.Max(Worst, dt);
+            if (Frames.Count < Frames.Capacity)
+            {
+                Frames.Add(dt); // never grows while measuring (no allocation in the measured frames)
+            }
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -17,7 +17,11 @@ internal readonly struct DepotRoom
 
     internal DepotRoom(bool canAdd, int used, int group)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DepotRoom.DepotRoom(canAdd={canAdd}, used={used}, group={group})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotRoom.DepotRoom(canAdd={canAdd}, used={used}, group={group})");
+        }
+
         CanAdd = canAdd;
         Used = used;
         Group = group;
@@ -25,16 +29,22 @@ internal readonly struct DepotRoom
 }
 
 /// <summary>
-///     User 2026-12-11 (a depot has 4 chests; a troll must unload across all 4, not fill one chest while three stay empty): the unload goes to the NEAREST depot
-///     structure that has a chest with room, and inside that structure to the chest with the fewest stacks. Game-free, unit-tested.
+///     User 2026-12-11 (a depot has 4 chests; a troll must unload across all 4, not fill one chest while three stay
+///     empty): the unload goes to the NEAREST depot structure that has a chest with room, and inside that structure to
+///     the chest with the fewest stacks. Game-free, unit-tested.
 /// </summary>
 internal static class DepotSpread
 {
-    /// `chests` are nearest first. Expected outcome: the index of the chosen chest; the first usable chest decides the structure, and of the usable chests of that structure the one with the
-    /// fewest stacks wins (the first of equals); -1 when no chest can take the stack or the list is missing.
+    /// `chests` are nearest first. Expected outcome: the index of the chosen chest; the first usable chest decides the
+    /// structure, and of the usable chests of that structure the one with the fewest stacks wins (the first of equals);
+    /// -1 when no chest can take the stack or the list is missing.
     internal static int Pick(IList<DepotRoom> chests)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DepotSpread.Pick(chests={chests})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotSpread.Pick(chests={chests})");
+        }
+
         int group = -1, best = -1;
         if (chests != null)
         {
@@ -57,6 +67,16 @@ internal static class DepotSpread
             }
         }
 
-        { var returnedAt = best; if (RuleLog.IsOn()) RuleLog.Verbose($"DepotSpread.Pick: returns {returnedAt} (group {group}, chests {(chests != null ? chests.Count : 0)})"); return returnedAt; }
+        {
+            int pick = best;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose(
+                    $"DepotSpread.Pick: returns {pick} (group {group}, " +
+                    $"chests {(chests != null ? chests.Count : 0)})");
+            }
+
+            return pick;
+        }
     }
 }

@@ -19,7 +19,8 @@ internal static class HomeTestHooks
         return c != null ? Mathf.RoundToInt(c.GetHealth()) : -1;
     }
 
-    /// The troll loses `damage` HP with no attacker (no counter / rage reaction). Expected outcome: its health afterwards.
+    /// The troll loses `damage` HP with no attacker (no counter / rage reaction). Expected outcome: its health
+    /// afterwards.
     [TestHook("stt.hurtTroll")]
     private static int HurtTroll(GameObject troll, float damage)
     {
@@ -28,9 +29,11 @@ internal static class HomeTestHooks
         return Mathf.RoundToInt(c.GetHealth());
     }
 
-    /// D-176 (kydl-spec-port: a fresh profile has 2 hub tabs since the first-time gates of 2026-11-04): opens or closes the three gates of the gated tabs - Costume (the set bonus was
-    /// active once), Troll Hub (the first hub is built), My trolls / Troll work / Trolls (the first troll tamed). They live on the character; HubTabs.Tick adds the tabs within 2 s.
-    /// Tabs that were added stay until their feature is switched off. Expected outcome: how many of the 3 gates are open now.
+    /// D-176 (kydl-spec-port: a fresh profile has 2 hub tabs since the first-time gates of 2026-11-04): opens or closes
+    /// the three gates of the gated tabs - Costume (the set bonus was active once), Troll Hub (the first hub is built),
+    /// My trolls / Troll work / Trolls (the first troll tamed). They live on the character; HubTabs.Tick adds the tabs
+    /// within 2 s. Tabs that were added stay until their feature is switched off. Expected outcome: how many of the 3
+    /// gates are open now.
     [TestHook("stt.tabGates")]
     private static int TabGates(bool open)
     {

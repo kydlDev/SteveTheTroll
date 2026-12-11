@@ -17,9 +17,8 @@ namespace SteveTheTroll.Testing;
 
 /// <summary>
 ///     D-100 (user: "we have to make sure it all works as it should"): in-game checks of the content and the bed rules.
-///     GameProbe runs every
-///     static string Startup_* / World_* of InGameTests (this file is the same class) and reads "PASS: / FAIL: / SKIP:
-///     detail".
+///     GameProbe runs every static string Startup_* / World_* of InGameTests (this file is the same class) and reads
+///     "PASS: / FAIL: / SKIP: detail".
 /// </summary>
 internal static partial class InGameTests
 {
@@ -72,8 +71,8 @@ internal static partial class InGameTests
         return (raw.Count == 0 ? "PASS: " : "FAIL: ") + detail;
     }
 
-    /// The game methods the bed / spawn / tooltip / costume rules hook into carry this mod's Harmony patch (a renamed game method would
-    /// make a rule silently stop working).
+    /// The game methods the bed / spawn / tooltip / costume rules hook into carry this mod's Harmony patch (a renamed
+    /// game method would make a rule silently stop working).
     private static string World_CriticalPatches()
     {
         var want = new List<KeyValuePair<string, MethodBase>>
@@ -123,7 +122,8 @@ internal static partial class InGameTests
         return new KeyValuePair<string, MethodBase>(what, m);
     }
 
-    /// D-097: where trolls wait / are put on logout: at least HomeRadius from the bed, apart from each other, not under a roof.
+    /// D-097: where trolls wait / are put on logout: at least HomeRadius from the bed, apart from each other, not under
+    /// a roof.
     private static string World_HomeSpots()
     {
         Vector3 bed;
@@ -160,7 +160,8 @@ internal static partial class InGameTests
         return (ok ? "PASS: " : "FAIL: ") + sb;
     }
 
-    /// D-097: the no-hit circle around the bed (inside at 5 m, outside past the radius) and the swing patch being in place.
+    /// D-097: the no-hit circle around the bed (inside at 5 m, outside past the radius) and the swing patch being in
+    /// place.
     private static string World_NoHitZone()
     {
         Vector3 bed;
@@ -200,7 +201,8 @@ internal static partial class InGameTests
         return (inside && outside && patched ? "PASS: " : "FAIL: ") + detail;
     }
 
-    // D-118 (D-160: EVERY loaded tamed troll, not the first): no elemental damage (fire, frost, lightning, poison, spirit Immune), pierce / slash at least Resistant.
+    // D-118 (D-160: EVERY loaded tamed troll, not the first): no elemental damage (fire, frost, lightning, poison,
+    // spirit Immune), pierce / slash at least Resistant.
     private static string World_TrollElementalImmune()
     {
         int n = 0, bad = 0;

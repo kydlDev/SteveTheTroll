@@ -10,11 +10,10 @@ using UnityEngine;
 namespace SteveTheTroll.Features.Trolls.Core;
 
 /// <summary>
-///     Architecture V2 (D-169): the mod's lightweight view of ONE game troll - the game owns the Character, the mod owns
-///     its behaviour. Not a MonoBehaviour: a component that
-///     needs it builds one in Awake and keeps it (runtime state only - nothing here is persistent). Building it reads
-///     components, never the network; reading Id never writes the
-///     ZDO (EnsureId is the one explicit, owner-only write).
+///     Architecture V2 (D-169): the mod's lightweight view of ONE game troll - the game owns the Character, the mod
+///     owns its behaviour. Not a MonoBehaviour: a component that needs it builds one in Awake and keeps it (runtime
+///     state only - nothing here is persistent). Building it reads components, never the network; reading Id never
+///     writes the ZDO (EnsureId is the one explicit, owner-only write).
 /// </summary>
 internal sealed class TrollContext : ITrollIdentity, ITrollOwnership
 {
@@ -58,7 +57,8 @@ internal sealed class TrollContext : ITrollIdentity, ITrollOwnership
     public bool IsValid => Character != null && Network != null && Network.IsValid();
     public bool IsOwner => IsValid && Network.IsOwner();
 
-    /// The id, created now when missing and this client owns the troll (TrollRegistry.IdOf). Expected outcome: a non-empty id unless the troll has none and is not ours.
+    /// The id, created now when missing and this client owns the troll (TrollRegistry.IdOf). Expected outcome: a
+    /// non-empty id unless the troll has none and is not ours.
     internal string EnsureId()
     {
         string id = TrollRegistry.IdOf(Character);

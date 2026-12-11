@@ -1,9 +1,11 @@
-using NUnit.Framework;
+using System;
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-202: how fast the rider's seat follows the animated bone (standing troll: eased, walking troll: exact).</summary>
+/// <summary>
+///     D-202: how fast the rider's seat follows the animated bone (standing troll: eased, walking troll: exact).
+/// </summary>
 [TestFixture]
 public class SeatFollowTests
 {
@@ -11,7 +13,9 @@ public class SeatFollowTests
     [TestCase(1.5f, 0.016f)]
     [TestCase(4f, 0.031f)]
     public void WalkingTroll_IsFollowedExactly(float speed, float dt)
-    { Assert.That(SeatFollow.Share(speed, dt), Is.EqualTo(1f)); }
+    {
+        Assert.That(SeatFollow.Share(speed, dt), Is.EqualTo(1f));
+    }
 
     [Test]
     public void StandingTroll_Eases_ByTheTimeConstant()
@@ -23,7 +27,8 @@ public class SeatFollowTests
     [Test]
     public void StandingTroll_AFrameHitch_PassesOnlyAFewPercentOfTheBoneJump()
     {
-        // the 31 ms hitch frame of the lab: a 22 cm bone jump reaches the rider as at most 22 * 0.085 = 1.9 cm (the limit is 10 cm)
+        // the 31 ms hitch frame of the lab: a 22 cm bone jump reaches the rider as at most 22 * 0.085 = 1.9 cm (the
+        // limit is 10 cm)
         float share = SeatFollow.Share(0f, 0.031f);
         Assert.That(share * 22f, Is.LessThan(2.5f));
     }
@@ -31,7 +36,8 @@ public class SeatFollowTests
     [Test]
     public void StandingTroll_TheLabsBiggestGap_StaysUnderTheLimitEvenInAWorseHitch()
     {
-        // D-207: the Candy idle opens a gap of about 55 cm between bone and seat; one frame may take at most 10 cm of it - also for a 50 ms frame (3 vsync frames)
+        // D-207: the Candy idle opens a gap of about 55 cm between bone and seat; one frame may take at most 10 cm of
+        // it - also for a 50 ms frame (3 vsync frames)
         Assert.That(SeatFollow.Share(0f, 0.031f) * 55f, Is.LessThan(6f));
         Assert.That(SeatFollow.Share(0f, 0.050f) * 55f, Is.LessThan(8.5f));
     }
@@ -60,7 +66,9 @@ public class SeatFollowTests
     [TestCase(0f)]
     [TestCase(-0.01f)]
     public void NoTime_MeansNoEasing(float dt)
-    { Assert.That(SeatFollow.Share(0f, dt), Is.EqualTo(1f)); }
+    {
+        Assert.That(SeatFollow.Share(0f, dt), Is.EqualTo(1f));
+    }
 
     [TestCase(0.016f)]
     [TestCase(0.031f)]
@@ -68,7 +76,8 @@ public class SeatFollowTests
     [TestCase(0.080f)]
     public void StandingTroll_FrameStep_IsCapped_WhateverTheGap(float dt)
     {
-        // D-208: even a metre-wide gap (the Candy idle) moves the seat at most MaxStillSpeed * dt in one frame - under the lab's 10 cm up to an 80 ms hitch
+        // D-208: even a metre-wide gap (the Candy idle) moves the seat at most MaxStillSpeed * dt in one frame - under
+        // the lab's 10 cm up to an 80 ms hitch
         float step = SeatFollow.MaxStep(0f, dt);
         Assert.That(step, Is.EqualTo(SeatFollow.MaxStillSpeed * dt).Within(1e-6f));
         Assert.That(step * 100f, Is.LessThan(10f));
@@ -77,12 +86,16 @@ public class SeatFollowTests
     [TestCase(0.5f)]
     [TestCase(2f)]
     public void WalkingTroll_HasNoStepCap(float speed)
-    { Assert.That(float.IsPositiveInfinity(SeatFollow.MaxStep(speed, 0.016f)), Is.True); }
+    {
+        Assert.That(float.IsPositiveInfinity(SeatFollow.MaxStep(speed, 0.016f)), Is.True);
+    }
 
     [TestCase(0f)]
     [TestCase(-0.01f)]
     public void NoTime_MeansNoStepCap(float dt)
-    { Assert.That(float.IsPositiveInfinity(SeatFollow.MaxStep(0f, dt)), Is.True); }
+    {
+        Assert.That(float.IsPositiveInfinity(SeatFollow.MaxStep(0f, dt)), Is.True);
+    }
 
     [Test]
     public void StepCap_WidensWithSpeed_WithoutAJump()
@@ -95,7 +108,8 @@ public class SeatFollowTests
             last = s;
         }
 
-        // just under the exact-following speed the cap is already far above any real bone step (a walking bob is a few cm per frame)
+        // just under the exact-following speed the cap is already far above any real bone step (a walking bob is a few
+        // cm per frame)
         Assert.That(SeatFollow.MaxStep(0.49f, 0.016f), Is.GreaterThan(0.5f));
     }
 
@@ -109,7 +123,8 @@ public class SeatFollowTests
         Assert.That(two, Is.EqualTo(one).Within(1e-4f));
     }
 
-    // ---- D-214: an attack or a stagger is followed exactly (user 2026-11-10: the rider clipped through the basket while the troll swung) ---------------------------------------------
+    // ---- D-214: an attack or a stagger is followed exactly (user 2026-11-10: the rider clipped through the basket
+    // while the troll swung) ---------------------------------------------
 
     [TestCase(0f, 0.016f)]
     [TestCase(0.2f, 0.031f)]
@@ -128,7 +143,8 @@ public class SeatFollowTests
         Assert.That(SeatFollow.MaxStep(speed, dt, false), Is.EqualTo(SeatFollow.MaxStep(speed, dt)));
     }
 
-    /// One seat axis in the troll's frame: the bone leans forward 1 m in 0.3 s (an attack swing), the seat follows with the same rule HalterVisual uses.
+    /// One seat axis in the troll's frame: the bone leans forward 1 m in 0.3 s (an attack swing), the seat follows with
+    /// the same rule HalterVisual uses.
     private static float WorstGapDuringSwing(bool deliberate, float dt)
     {
         float bone = 0f, seat = 0f, worst = 0f;
@@ -138,8 +154,8 @@ public class SeatFollowTests
             float eased = seat + (bone - seat) * SeatFollow.Share(0f, dt, deliberate);
             float max = SeatFollow.MaxStep(0f, dt, deliberate);
             float delta = eased - seat;
-            seat += System.Math.Abs(delta) <= max ? delta : System.Math.Sign(delta) * max;
-            worst = System.Math.Max(worst, System.Math.Abs(bone - seat));
+            seat += Math.Abs(delta) <= max ? delta : Math.Sign(delta) * max;
+            worst = Math.Max(worst, Math.Abs(bone - seat));
         }
 
         return worst;
@@ -157,7 +173,8 @@ public class SeatFollowTests
     [Test]
     public void IdleEasing_WouldHaveLeftTheSeatFarBehindTheSwing()
     {
-        // the case the lab never measured: with the idle low-pass alone the seat trails the bone by well over 30 cm during a 1 m swing
+        // the case the lab never measured: with the idle low-pass alone the seat trails the bone by well over 30 cm
+        // during a 1 m swing
         Assert.That(WorstGapDuringSwing(false, 0.016f), Is.GreaterThan(0.3f));
     }
 

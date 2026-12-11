@@ -1,23 +1,25 @@
 using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
+
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>Class size: CombatTestHooks continued - weapons, removing test trolls, the aim, the slippers, the farmer check.</summary>
+/// <summary>
+///     Class size: CombatTestHooks continued - weapons, removing test trolls, the aim, the slippers, the farmer check.
+/// </summary>
 internal static partial class CombatTestHooks
 {
     /// Creatures stt.freezeMob froze (cleared by stt.reset).
-    internal static readonly HashSet<Character> Frozen = new HashSet<Character>();
+    internal static readonly HashSet<Character> Frozen = new();
 
-    /// 2026-11-05 (gate run 1, farm-friend-detour: the frozen "friend" troll was sent back to work 1.5 s after its spawn and walked 6 m - the test read it as pushed):
-    /// MonsterAI.UpdateAI postfix, last of all - a frozen creature's move for this frame is zeroed, whatever steered it (game AI, farming, chase). Pushes still move it.
+    /// 2026-11-05 (gate run 1, farm-friend-detour: the frozen "friend" troll was sent back to work 1.5 s after its
+    /// spawn and walked 6 m - the test read it as pushed): MonsterAI.UpdateAI postfix, last of all - a frozen
+    /// creature's move for this frame is zeroed, whatever steered it (game AI, farming, chase). Pushes still move it.
     internal static void HoldStill(MonsterAI ai)
     {
         if (Frozen.Count == 0 || ai == null)
@@ -40,7 +42,9 @@ internal static partial class CombatTestHooks
         Frozen.Clear();
         return n;
     }
-    /// The troll loses its log (D-121 "Unarmed" spawns): only its own body attacks are left. Expected outcome: how many items were removed.
+
+    /// The troll loses its log (D-121 "Unarmed" spawns): only its own body attacks are left. Expected outcome: how many
+    /// items were removed.
     [TestHook("stt.disarm")]
     private static int Disarm(GameObject troll)
     {
@@ -58,8 +62,9 @@ internal static partial class CombatTestHooks
             }
         }
 
-        // D-172 (run 141510: a club troll had ONLY its two log swings - after the disarm it had nothing, not the slap a club-less troll farms with): give it the slap of
-        // its own default / random item sets, so "unarmed" means what a Spencer is - slap only.
+        // D-172 (run 141510: a club troll had ONLY its two log swings - after the disarm it had nothing, not the slap a
+        // club-less troll farms with): give it the slap of its own default / random item sets, so "unarmed" means what
+        // a Spencer is - slap only.
         bool slap = false;
         foreach (ItemDrop.ItemData it in inv.GetAllItems())
         {
@@ -135,12 +140,14 @@ internal static partial class CombatTestHooks
         return w != null ? w.m_shared.m_name : "";
     }
 
-    /// Removes every tamed troll (tests leave farming trolls behind; a stray one can chop the next test's tree). Expected outcome: how many were removed.
+    /// Removes every tamed troll (tests leave farming trolls behind; a stray one can chop the next test's tree).
+    /// Expected outcome: how many were removed.
     [TestHook("stt.clearTrolls")]
     internal static int ClearTrolls()
     {
-        // D-172 (review: "restrict it to the test arena or track test-created trolls"): only trolls a test hook made, or tamed trolls within ArenaClearMetres of the
-        // test arena (stt.arenaFurther / stt.teleport places included) - never a player's trolls elsewhere in a normal save
+        // D-172 (review: "restrict it to the test arena or track test-created trolls"): only trolls a test hook made,
+        // or tamed trolls within ArenaClearMetres of the test arena (stt.arenaFurther / stt.teleport places included) -
+        // never a player's trolls elsewhere in a normal save
         int n = 0, kept = 0;
         foreach (Character c in new List<Character>(Character.GetAllCharacters()))
         {
@@ -173,8 +180,9 @@ internal static partial class CombatTestHooks
         return n;
     }
 
-    /// Item 1: a test-made troll that is NOT loaded (it froze or was left in a zone nobody simulates) is removed by its ZDO, so one stuck troll cannot poison later tests.
-    /// Expected outcome: how many unloaded test-made troll ZDOs were removed.
+    /// Item 1: a test-made troll that is NOT loaded (it froze or was left in a zone nobody simulates) is removed by its
+    /// ZDO, so one stuck troll cannot poison later tests. Expected outcome: how many unloaded test-made troll ZDOs were
+    /// removed.
     private static int ClearUnloadedMade()
     {
         var all = new List<ZDO>();
@@ -199,16 +207,17 @@ internal static partial class CombatTestHooks
         return n;
     }
 
-    /// D-172: what the REAL attack key would act on now (TrollOrderTarget.Aimed: camera position + forward, the key's own rules), checked before the lab presses the key.
-    /// Expected outcome: the name under the crosshair, "" for nothing.
+    /// D-172: what the REAL attack key would act on now (TrollOrderTarget.Aimed: camera position + forward, the key's
+    /// own rules), checked before the lab presses the key. Expected outcome: the name under the crosshair, "" for
+    /// nothing.
     [TestHook("stt.aimedAt")]
     private static string AimedAt()
     {
         return TrollOrderTarget.Aimed(Player.m_localPlayer);
     }
 
-    /// D-172: the player puts the Fluffy Slippers on / takes them off (the plugin's own rule: no slippers -> a full troll is not sent to a depot, D-149).
-    /// Expected outcome: whether the slippers are worn afterwards.
+    /// D-172: the player puts the Fluffy Slippers on / takes them off (the plugin's own rule: no slippers -> a full
+    /// troll is not sent to a depot, D-149). Expected outcome: whether the slippers are worn afterwards.
     [TestHook("stt.slippers")]
     private static bool Slippers(bool on)
     {

@@ -7,16 +7,12 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Fit;
 
 /// <summary>
-///     D-025: the plush slipper on one foot, built at runtime and skinned to the PLAYER's own bones (shared by the Unity
-///     fit scene and the
-///     mod). Parts (upper / rim / sole) come from the prefab "SlipperParts" (MeshFilter + MeshRenderer each). Weights:
-///     with a SkinTransfer
-///     (TEST-007) every vertex copies the blended weights of the player's nearest foot / toe / shin skin vertices, so the
-///     slipper bends
-///     exactly like the foot inside it; without one (Unity fit scene) the toe bone gets a weight by how far the vertex
-///     lies in front of the
-///     toe joint (smooth over BlendWidth), the rest the foot bone. Bindposes are taken once, with the slipper placed in
-///     the foot frame.
+///     D-025: the plush slipper on one foot, built at runtime and skinned to the PLAYER's own bones (shared by the
+///     Unity fit scene and the mod). Parts (upper / rim / sole) come from the prefab "SlipperParts" (MeshFilter +
+///     MeshRenderer each). Weights: with a SkinTransfer (TEST-007) every vertex copies the blended weights of the
+///     player's nearest foot / toe / shin skin vertices, so the slipper bends exactly like the foot inside it; without
+///     one (Unity fit scene) the toe bone gets a weight by how far the vertex lies in front of the toe joint (smooth
+///     over BlendWidth), the rest the foot bone. Bindposes are taken once, with the slipper placed in the foot frame.
 ///     Mesh axes (FBX from Blender, see slipper_export.py): up = +Y, origin on the ground under the middle, TOE = -Z
 ///     (checked in Unity).
 /// </summary>
@@ -60,9 +56,9 @@ public static class SlipperFit
             out root);
     }
 
-    /// Builds the slipper next to `parent` (the player root in game); width scales it across the foot only. skin (refreshed by the
-    /// caller in the current pose) gives the weights; null or empty = foot + toe weights.
-    /// Expected outcome: one skinned part per prefab child, all bound.
+    /// Builds the slipper next to `parent` (the player root in game); width scales it across the foot only. skin
+    /// (refreshed by the caller in the current pose) gives the weights; null or empty = foot + toe weights. Expected
+    /// outcome: one skinned part per prefab child, all bound.
     public static List<Part> Build(GameObject partsPrefab, Transform parent, Transform foot, Transform toe,
         Vector3 playerForward, bool left,
         float forward, float side, float up, float yawDeg, float scale, float width, SkinTransfer skin,
@@ -109,8 +105,9 @@ public static class SlipperFit
         return parts;
     }
 
-    /// D-147: copies the prefab's TrollSocket (position + rotation relative to the prefab root) under the slipper root, so it carries the slipper scale / width.
-    /// Its +Z is the way the troll faces. Missing socket = Warn (the caller then has no anchor).
+    /// D-147: copies the prefab's TrollSocket (position + rotation relative to the prefab root) under the slipper root,
+    /// so it carries the slipper scale / width. Its +Z is the way the troll faces. Missing socket = Warn (the caller
+    /// then has no anchor).
     private static void AddSocket(GameObject partsPrefab, Transform root)
     {
         Transform src = FindSocket(partsPrefab.transform);
@@ -205,7 +202,8 @@ public static class SlipperFit
         return weights;
     }
 
-    // TEST-007: the player's own weights at each vertex; `bones` grows with every player bone used (foot stays index 0).
+    // TEST-007: the player's own weights at each vertex; `bones` grows with every player bone used (foot stays index
+    // 0).
     private static BoneWeight[] FromSkin(Vector3[] verts, Matrix4x4 toPart, SkinTransfer skin, List<Transform> bones)
     {
         var weights = new BoneWeight[verts.Length];

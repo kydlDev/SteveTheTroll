@@ -1,17 +1,20 @@
+using System;
 using System.Collections.Generic;
+using System.Text;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 
 /// <summary>
-///     D-179 (user 2026-11-05 "do 1-2 and 4 now, 3 later"): a troll's own way through clutter, read from the world. PathRules decides.
-///     1 SmallBlocker: the nearest thing in a body-wide cast towards the goal, if it is small and natural (log, stump, bush, small tree) - the troll breaks it.
-///     2 Feelers: body-wide casts along 9 headings around the goal line; the heading with the best free run x progress wins (instead of a fixed 6 m side-step).
-///     4 Bad spots: where a troll got stuck, remembered for 120 s; feelers through them are penalised, so the next troll (or the next try) goes another way.
-///     (3, the game's navmesh with a smaller agent type, is on the mountain roadmap.)
+///     D-179 (user 2026-11-05 "do 1-2 and 4 now, 3 later"): a troll's own way through clutter, read from the world.
+///     PathRules decides. 1 SmallBlocker: the nearest thing in a body-wide cast towards the goal, if it is small and
+///     natural (log, stump, bush, small tree) - the troll breaks it. 2 Feelers: body-wide casts along 9 headings around
+///     the goal line; the heading with the best free run x progress wins (instead of a fixed 6 m side-step). 4 Bad
+///     spots: where a troll got stuck, remembered for 120 s; feelers through them are penalised, so the next troll (or
+///     the next try) goes another way. (3, the game's navmesh with a smaller agent type, is on the mountain roadmap.)
 /// </summary>
 internal static class TrollPath
 {
@@ -25,10 +28,20 @@ internal static class TrollPath
         {
             if (_mask == 0)
             {
-                _mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "terrain", "character", "character_net", "vehicle");
+                _mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid",
+                    "terrain", "character", "character_net", "vehicle");
             }
 
             return _mask;
+        }
+    }
+
+    internal static int BadSpotCount
+    {
+        get
+        {
+            Prune();
+            return BadSpots.Count;
         }
     }
 
@@ -42,14 +55,20 @@ internal static class TrollPath
         }
 
         BadSpots.Add(new KeyValuePair<Vector3, float>(at, Time.time));
-        ModLog.Info("TrollPath: bad spot at " + at.ToString("F0") + " (" + who + ") - " + BadSpots.Count + " remembered for " + PathRules.BadSpotSeconds.ToString("0") + " s");
+        ModLog.Info("TrollPath: bad spot at " + at.ToString("F0") + " (" + who + ") - " + BadSpots.Count +
+                    " remembered for " + PathRules.BadSpotSeconds.ToString("0") + " s");
         return BadSpots.Count;
     }
 
-    /// 4: a straight walk from `from` to `to` passes within BadSpotRadius of a remembered bad spot (the spot the troll stands on does not count).
+    /// 4: a straight walk from `from` to `to` passes within BadSpotRadius of a remembered bad spot (the spot the troll
+    /// stands on does not count).
     internal static bool PassesBadSpot(Vector3 from, Vector3 to)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.PassesBadSpot", 2d)) ModLog.Every("TrollPath.PassesBadSpot", 2d, $"TrollPath.PassesBadSpot(from={from}, to={to})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.PassesBadSpot", 2d))
+        {
+            ModLog.Every("TrollPath.PassesBadSpot", 2d, $"TrollPath.PassesBadSpot(from={from}, to={to})");
+        }
+
         Prune();
         foreach (KeyValuePair<Vector3, float> b in BadSpots)
         {
@@ -61,66 +80,125 @@ internal static class TrollPath
 
             if (DistanceToSegment(p, from, to) < PathRules.BadSpotRadius)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.PassesBadSpot:64", 2d)) ModLog.Every("TrollPath.PassesBadSpot:64", 2d, $"TrollPath.PassesBadSpot: returns true (line 64) - inputs (from={from}, to={to})"); return true; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.PassesBadSpot:64", 2d))
+                    {
+                        ModLog.Every("TrollPath.PassesBadSpot:64", 2d,
+                            $"TrollPath.PassesBadSpot: returns true (line 64) - inputs (from={from}, to={to})");
+                    }
+
+                    return true;
+                }
             }
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.PassesBadSpot:68", 2d)) ModLog.Every("TrollPath.PassesBadSpot:68", 2d, $"TrollPath.PassesBadSpot: returns false (line 68) - inputs (from={from}, to={to})"); return false; }
-    }
-
-    internal static int BadSpotCount
-    {
-        get
         {
-            Prune();
-            return BadSpots.Count;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.PassesBadSpot:68", 2d))
+            {
+                ModLog.Every("TrollPath.PassesBadSpot:68", 2d,
+                    $"TrollPath.PassesBadSpot: returns false (line 68) - inputs (from={from}, to={to})");
+            }
+
+            return false;
         }
     }
 
     internal static void ForgetBadSpots()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"TrollPath.ForgetBadSpots: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollPath.ForgetBadSpots: entered (tick {Environment.TickCount})");
+        }
+
         BadSpots.Clear();
     }
 
-    /// 1: the nearest thing within 4 m on the way to `goal` when the troll may simply break it (PathRules.PushThrough), else null. `ignore` = the goal object (the
-    /// creature chased, the resource) - never a blocker. Expected outcome: the blocker's root object or null; `what` names what was found either way.
+    /// 1: the nearest thing within 4 m on the way to `goal` when the troll may simply break it (PathRules.PushThrough),
+    /// else null. `ignore` = the goal object (the creature chased, the resource) - never a blocker. Expected outcome:
+    /// the blocker's root object or null; `what` names what was found either way.
     internal static GameObject SmallBlocker(Character troll, Vector3 goal, GameObject ignore, out string what)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker", 2d)) ModLog.Every("TrollPath.SmallBlocker", 2d, $"TrollPath.SmallBlocker(troll={troll}, goal={goal}, ignore={ignore})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker", 2d))
+        {
+            ModLog.Every("TrollPath.SmallBlocker", 2d,
+                $"TrollPath.SmallBlocker(troll={troll}, goal={goal}, ignore={ignore})");
+        }
+
         what = "nothing within " + ProbeMetres.ToString("0") + " m";
         Vector3 dir = goal - troll.transform.position;
         dir.y = 0f;
         if (dir.sqrMagnitude < 0.01f)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:96", 2d)) ModLog.Every("TrollPath.SmallBlocker:96", 2d, $"TrollPath.SmallBlocker: returns null (line 96) - inputs (troll={troll}, goal={goal}, ignore={ignore})"); return null; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:96", 2d))
+                {
+                    ModLog.Every("TrollPath.SmallBlocker:96", 2d,
+                        $"TrollPath.SmallBlocker: returns null (line 96) - inputs (troll={troll}, goal={goal}, " +
+                        $"ignore={ignore})");
+                }
+
+                return null;
+            }
         }
 
         RaycastHit hit;
-        if (!Cast(troll, ignore, troll.transform.position + Vector3.up * ChestHeight, dir.normalized, ProbeMetres, out hit))
+        if (!Cast(troll, ignore, troll.transform.position + Vector3.up * ChestHeight, dir.normalized, ProbeMetres,
+                out hit))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:102", 2d)) ModLog.Every("TrollPath.SmallBlocker:102", 2d, $"TrollPath.SmallBlocker: returns null (line 102) - inputs (troll={troll}, goal={goal}, ignore={ignore})"); return null; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:102", 2d))
+                {
+                    ModLog.Every("TrollPath.SmallBlocker:102", 2d,
+                        $"TrollPath.SmallBlocker: returns null (line 102) - inputs (troll={troll}, goal={goal}, " +
+                        $"ignore={ignore})");
+                }
+
+                return null;
+            }
         }
 
         Collider c = hit.collider;
         Character ch = c.GetComponentInParent<Character>();
         Piece piece = c.GetComponentInParent<Piece>();
-        var tree = c.GetComponentInParent<TreeBase>();
-        var log = c.GetComponentInParent<TreeLog>();
-        var dest = c.GetComponentInParent<Destructible>();
+        TreeBase tree = c.GetComponentInParent<TreeBase>();
+        TreeLog log = c.GetComponentInParent<TreeLog>();
+        Destructible dest = c.GetComponentInParent<Destructible>();
         bool rock = c.GetComponentInParent<MineRock>() != null || c.GetComponentInParent<MineRock5>() != null;
-        GameObject root = tree != null ? tree.gameObject : log != null ? log.gameObject : dest != null ? dest.gameObject : piece != null ? piece.gameObject : c.transform.root.gameObject;
+        GameObject root = tree != null ? tree.gameObject :
+            log != null ? log.gameObject :
+            dest != null ? dest.gameObject :
+            piece != null ? piece.gameObject : c.transform.root.gameObject;
         string prefab = Utils.GetPrefabName(root);
-        bool push = PathRules.PushThrough(prefab, c.GetComponentInParent<IDestructible>() != null, piece != null, ch != null, rock, log != null);
-        what = prefab + " at " + hit.distance.ToString("F1") + " m (" + (push ? "small and natural - breaks it" : ch != null ? "a creature" : piece != null ? "a piece" : rock ? "a rock" : "not small") + ")";
-        { var returnedAt116 = push ? root : null; if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:116", 2d)) ModLog.Every("TrollPath.SmallBlocker:116", 2d, $"TrollPath.SmallBlocker: returns {returnedAt116} (line 116)"); return returnedAt116; }
+        bool push = PathRules.PushThrough(prefab, c.GetComponentInParent<IDestructible>() != null, piece != null,
+            ch != null, rock, log != null);
+        what = prefab + " at " + hit.distance.ToString("F1") + " m (" + (push ? "small and natural - breaks it" :
+            ch != null ? "a creature" :
+            piece != null ? "a piece" :
+            rock ? "a rock" : "not small") + ")";
+        {
+            GameObject smallBlocker = push ? root : null;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:116", 2d))
+            {
+                ModLog.Every("TrollPath.SmallBlocker:116", 2d,
+                    $"TrollPath.SmallBlocker: returns {smallBlocker} (line 116)");
+            }
+
+            return smallBlocker;
+        }
     }
 
-    /// 2: the best heading around the straight line to `goal` - its walk point (at most `stepMetres` along it) and a line describing every feeler.
-    /// Expected outcome: true with a point when a heading with at least PathRules.MinUsefulRun of free run exists.
-    internal static bool Feelers(Character troll, Vector3 goal, GameObject ignore, float stepMetres, out Vector3 point, out string log)
+    /// 2: the best heading around the straight line to `goal` - its walk point (at most `stepMetres` along it) and a
+    /// line describing every feeler. Expected outcome: true with a point when a heading with at least
+    /// PathRules.MinUsefulRun of free run exists.
+    internal static bool Feelers(Character troll, Vector3 goal, GameObject ignore, float stepMetres, out Vector3 point,
+        out string log)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers", 2d)) ModLog.Every("TrollPath.Feelers", 2d, $"TrollPath.Feelers(troll={troll}, goal={goal}, ignore={ignore}, stepMetres={stepMetres})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers", 2d))
+        {
+            ModLog.Every("TrollPath.Feelers", 2d,
+                $"TrollPath.Feelers(troll={troll}, goal={goal}, ignore={ignore}, stepMetres={stepMetres})");
+        }
+
         Vector3 pos = troll.transform.position;
         Vector3 line = goal - pos;
         line.y = 0f;
@@ -128,20 +206,31 @@ internal static class TrollPath
         if (line.sqrMagnitude < 0.01f)
         {
             log = "already at the goal";
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers:131", 2d)) ModLog.Every("TrollPath.Feelers:131", 2d, $"TrollPath.Feelers: returns false (line 131) - inputs (troll={troll}, goal={goal}, ignore={ignore}, stepMetres={stepMetres})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers:131", 2d))
+                {
+                    ModLog.Every("TrollPath.Feelers:131", 2d,
+                        $"TrollPath.Feelers: returns false (line 131) - inputs (troll={troll}, goal={goal}, " +
+                        $"ignore={ignore}, stepMetres={stepMetres})");
+                }
+
+                return false;
+            }
         }
 
         line.Normalize();
         Vector3 chest = pos + Vector3.up * ChestHeight;
         float best = float.MinValue;
-        bool found = false;   // Sonar S1244: no float equality on the sentinel
+        bool found = false; // Sonar S1244: no float equality on the sentinel
         float bestAngle = 0f, bestFree = 0f;
-        var sb = new System.Text.StringBuilder();
+        var sb = new StringBuilder();
         foreach (float a in PathRules.FeelerAngles)
         {
             Vector3 dir = Quaternion.Euler(0f, a, 0f) * line;
             RaycastHit hit;
-            float free = Cast(troll, ignore, chest, dir, PathRules.FeelerLength, out hit) ? hit.distance : PathRules.FeelerLength;
+            float free = Cast(troll, ignore, chest, dir, PathRules.FeelerLength, out hit)
+                ? hit.distance
+                : PathRules.FeelerLength;
             Vector3 end = pos + dir * Mathf.Min(free, stepMetres);
             bool bad = PassesBadSpot(pos, end);
             float score = PathRules.FeelerScore(free, a, bad);
@@ -157,25 +246,53 @@ internal static class TrollPath
 
         if (!found)
         {
-            log = "feelers (deg:free m, b = bad spot) " + sb + "- no heading free for " + PathRules.MinUsefulRun.ToString("0") + " m";
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers:161", 2d)) ModLog.Every("TrollPath.Feelers:161", 2d, $"TrollPath.Feelers: returns false (line 161) - inputs (troll={troll}, goal={goal}, ignore={ignore}, stepMetres={stepMetres})"); return false; }
+            log = "feelers (deg:free m, b = bad spot) " + sb + "- no heading free for " +
+                  PathRules.MinUsefulRun.ToString("0") + " m";
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers:161", 2d))
+                {
+                    ModLog.Every("TrollPath.Feelers:161", 2d,
+                        $"TrollPath.Feelers: returns false (line 161) - inputs (troll={troll}, goal={goal}, " +
+                        $"ignore={ignore}, stepMetres={stepMetres})");
+                }
+
+                return false;
+            }
         }
 
         Vector3 go = Quaternion.Euler(0f, bestAngle, 0f) * line;
         point = pos + go * Mathf.Min(bestFree - 1f, stepMetres);
         point.y = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(point) : point.y;
-        log = "feelers (deg:free m, b = bad spot) " + sb + "- takes " + bestAngle.ToString("+0;-0;0") + " deg (" + bestFree.ToString("F1") + " m free)";
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers:168", 2d)) ModLog.Every("TrollPath.Feelers:168", 2d, $"TrollPath.Feelers: returns true (line 168) - inputs (troll={troll}, goal={goal}, ignore={ignore}, stepMetres={stepMetres})"); return true; }
+        log = "feelers (deg:free m, b = bad spot) " + sb + "- takes " + bestAngle.ToString("+0;-0;0") + " deg (" +
+              bestFree.ToString("F1") + " m free)";
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Feelers:168", 2d))
+            {
+                ModLog.Every("TrollPath.Feelers:168", 2d,
+                    $"TrollPath.Feelers: returns true (line 168) - inputs (troll={troll}, goal={goal}, " +
+                    $"ignore={ignore}, stepMetres={stepMetres})");
+            }
+
+            return true;
+        }
     }
 
-    private static bool Cast(Character troll, GameObject ignore, Vector3 from, Vector3 dir, float length, out RaycastHit best)
+    private static bool Cast(Character troll, GameObject ignore, Vector3 from, Vector3 dir, float length,
+        out RaycastHit best)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Cast", 2d)) ModLog.Every("TrollPath.Cast", 2d, $"TrollPath.Cast(troll={troll}, ignore={ignore}, from={from}, dir={dir}, length={length})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Cast", 2d))
+        {
+            ModLog.Every("TrollPath.Cast", 2d,
+                $"TrollPath.Cast(troll={troll}, ignore={ignore}, from={from}, dir={dir}, length={length})");
+        }
+
         best = default;
         float bestD = float.MaxValue;
-        foreach (RaycastHit h in Physics.SphereCastAll(from, CastRadius, dir, length, Mask, QueryTriggerInteraction.Ignore))
+        foreach (RaycastHit h in Physics.SphereCastAll(from, CastRadius, dir, length, Mask,
+                     QueryTriggerInteraction.Ignore))
         {
-            if (h.collider == null || h.collider.transform.IsChildOf(troll.transform) || (ignore != null && h.collider.transform.IsChildOf(ignore.transform)))
+            if (h.collider == null || h.collider.transform.IsChildOf(troll.transform) ||
+                (ignore != null && h.collider.transform.IsChildOf(ignore.transform)))
             {
                 continue;
             }
@@ -197,28 +314,65 @@ internal static class TrollPath
             }
         }
 
-        { var returnedAt200 = bestD < float.MaxValue; if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Cast:200", 2d)) ModLog.Every("TrollPath.Cast:200", 2d, $"TrollPath.Cast: returns {returnedAt200} (line 200)"); return returnedAt200; }
+        {
+            bool result = bestD < float.MaxValue;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Cast:200", 2d))
+            {
+                ModLog.Every("TrollPath.Cast:200", 2d, $"TrollPath.Cast: returns {result} (line 200)");
+            }
+
+            return result;
+        }
     }
 
     private static void Prune()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Prune", 2d)) ModLog.Every("TrollPath.Prune", 2d, $"TrollPath.Prune: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Prune", 2d))
+        {
+            ModLog.Every("TrollPath.Prune", 2d, $"TrollPath.Prune: entered (tick {Environment.TickCount})");
+        }
+
         BadSpots.RemoveAll(b => !PathRules.StillBad(b.Value, Time.time));
     }
 
     private static float Flat(Vector3 v)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Flat", 2d)) ModLog.Every("TrollPath.Flat", 2d, $"TrollPath.Flat(v={v})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Flat", 2d))
+        {
+            ModLog.Every("TrollPath.Flat", 2d, $"TrollPath.Flat(v={v})");
+        }
+
         v.y = 0f;
-        { var returnedAt213 = v.magnitude; if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Flat:213", 2d)) ModLog.Every("TrollPath.Flat:213", 2d, $"TrollPath.Flat: returns {returnedAt213} (line 213)"); return returnedAt213; }
+        {
+            float flat = v.magnitude;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Flat:213", 2d))
+            {
+                ModLog.Every("TrollPath.Flat:213", 2d, $"TrollPath.Flat: returns {flat} (line 213)");
+            }
+
+            return flat;
+        }
     }
 
     private static float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.DistanceToSegment", 2d)) ModLog.Every("TrollPath.DistanceToSegment", 2d, $"TrollPath.DistanceToSegment(p={p}, a={a}, b={b})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.DistanceToSegment", 2d))
+        {
+            ModLog.Every("TrollPath.DistanceToSegment", 2d, $"TrollPath.DistanceToSegment(p={p}, a={a}, b={b})");
+        }
+
         p.y = a.y = b.y = 0f;
         Vector3 ab = b - a;
         float t = ab.sqrMagnitude < 0.0001f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
-        { var returnedAt222 = Vector3.Distance(p, a + ab * t); if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.DistanceToSegment:222", 2d)) ModLog.Every("TrollPath.DistanceToSegment:222", 2d, $"TrollPath.DistanceToSegment: returns {returnedAt222} (line 222)"); return returnedAt222; }
+        {
+            float distanceToSegment = Vector3.Distance(p, a + ab * t);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.DistanceToSegment:222", 2d))
+            {
+                ModLog.Every("TrollPath.DistanceToSegment:222", 2d,
+                    $"TrollPath.DistanceToSegment: returns {distanceToSegment} (line 222)");
+            }
+
+            return distanceToSegment;
+        }
     }
 }

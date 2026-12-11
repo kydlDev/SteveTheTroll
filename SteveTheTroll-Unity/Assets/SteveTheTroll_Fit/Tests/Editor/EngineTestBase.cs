@@ -5,10 +5,11 @@ using UnityEngine;
 namespace SteveTheTroll.Fit.Tests
 {
     /// <summary>
-    /// Unity EditMode tests (real engine: Quaternion, Transform, Mesh, SkinnedMeshRenderer.BakeMesh) for the fit code the mod and the fit
-    /// scene share. The pure maths (FitGeometry) is tested in plain .NET with coverage + Stryker (SteveTheTroll-Mod/tests/Unit); these tests
-    /// check the engine-side wrappers and that FitGeometry's managed formulas equal the engine's own (Quaternion.AngleAxis, LookRotation).
-    /// Run: Unity Test Runner (EditMode) or the Unity MCP run_tests tool. Every object a test makes is destroyed in TearDown.
+    /// Unity EditMode tests (real engine: Quaternion, Transform, Mesh, SkinnedMeshRenderer.BakeMesh) for the fit code
+    /// the mod and the fit scene share. The pure maths (FitGeometry) is tested in plain .NET with coverage + Stryker
+    /// (SteveTheTroll-Mod/tests/Unit); these tests check the engine-side wrappers and that FitGeometry's managed
+    /// formulas equal the engine's own (Quaternion.AngleAxis, LookRotation). Run: Unity Test Runner (EditMode) or the
+    /// Unity MCP run_tests tool. Every object a test makes is destroyed in TearDown.
     /// </summary>
     public abstract class EngineTestBase
     {
@@ -53,21 +54,27 @@ namespace SteveTheTroll.Fit.Tests
 
         protected static void Near(Vector3 expected, Vector3 actual, float eps = 1e-4f, string what = "")
         {
-            Assert.That((expected - actual).magnitude, Is.LessThan(eps), what + " expected " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
+            Assert.That((expected - actual).magnitude, Is.LessThan(eps), what + " expected" +
+                " " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
         }
 
-        /// Same Transform objects in the same order (NUnit's EqualTo compares Transforms as collections of their children - too weak).
+        /// Same Transform objects in the same order (NUnit's EqualTo compares Transforms as collections of their
+        /// children - too weak).
         protected static void SameBones(Transform[] expected, Transform[] actual)
         {
             Assert.That(actual.Length, Is.EqualTo(expected.Length), "bone count");
-            for (int i = 0; i < expected.Length; i++) Assert.That(ReferenceEquals(expected[i], actual[i]), Is.True, "bone " + i + ": expected " + (expected[i] != null ? expected[i].name : "null") + ", got " + (actual[i] != null ? actual[i].name : "null"));
+            for (int i = 0; i < expected.Length; i++) Assert.That(ReferenceEquals(expected[i], actual[i]), Is.True,
+                "bone " + i + ": expected " + (expected[i] != null ? expected[i].name : "null") + ", got "
+                + (actual[i] != null ? actual[i].name : "null"));
         }
 
-        protected static bool Uses(Transform[] bones, Transform bone) { return System.Array.Exists(bones, b => ReferenceEquals(b, bone)); }
+        protected static bool Uses(Transform[] bones, Transform bone) {
+            return System.Array.Exists(bones, b => ReferenceEquals(b, bone)); }
 
         protected static void Near(Quaternion expected, Quaternion actual, float epsDeg = 0.01f, string what = "")
         {
-            Assert.That(Quaternion.Angle(expected, actual), Is.LessThan(epsDeg), what + " expected " + expected.eulerAngles.ToString("F2") + ", got " + actual.eulerAngles.ToString("F2"));
+            Assert.That(Quaternion.Angle(expected, actual), Is.LessThan(epsDeg), what + " expected" +
+                " " + expected.eulerAngles.ToString("F2") + ", got " + actual.eulerAngles.ToString("F2"));
         }
     }
 }

@@ -1,21 +1,21 @@
+using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
 using SteveTheTroll.Presentation.Hub.Registration;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Bootstrap;
 
 /// <summary>
 ///     Composition root (MIGRATION_DECISIONS A4): the mod's KY hub page (title + Settings tab) and its four features in
-///     the FeatureRegistry - Slippers, Costume,
-///     Trolls, Troll Hub. Refresh runs after Install and on every config change, so a feature switched in the config
-///     starts / stops at once.
+///     the FeatureRegistry - Slippers, Costume, Trolls, Troll Hub. Refresh runs after Install and on every config
+///     change, so a feature switched in the config starts / stops at once.
 /// </summary>
 internal sealed class ModInstaller
 {
@@ -70,13 +70,25 @@ internal sealed class ModInstaller
             ModLog.Verbose("ModInstaller: refresh - " + r);
         }
 
-        { var returnedAt73 = r.IsSuccess; if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Refresh:73", 2d)) ModLog.Every("ModInstaller.Refresh:73", 2d, $"ModInstaller.Refresh: returns {returnedAt73} (line 73)"); return returnedAt73; }
+        {
+            bool isSuccess = r.IsSuccess;
+            if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Refresh:73", 2d))
+            {
+                ModLog.Every("ModInstaller.Refresh:73", 2d, $"ModInstaller.Refresh: returns {isSuccess} (line 73)");
+            }
+
+            return isSuccess;
+        }
     }
 
     /// Mod unload. Expected outcome: every feature stopped and the mod page removed.
     internal bool Uninstall()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModInstaller.Uninstall: entered (tick {Environment.TickCount})");
+        }
+
         OperationResponse<int> r = Features.StopAll();
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this)
@@ -84,6 +96,15 @@ internal sealed class ModInstaller
             Current = null;
         }
 
-        { var returnedAt87 = r.IsSuccess && gone; if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Uninstall:87", 2d)) ModLog.Every("ModInstaller.Uninstall:87", 2d, $"ModInstaller.Uninstall: returns {returnedAt87} (line 87)"); return returnedAt87; }
+        {
+            bool uninstall = r.IsSuccess && gone;
+            if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Uninstall:87", 2d))
+            {
+                ModLog.Every("ModInstaller.Uninstall:87", 2d,
+                    $"ModInstaller.Uninstall: returns {uninstall} (line 87)");
+            }
+
+            return uninstall;
+        }
     }
 }

@@ -1,10 +1,12 @@
+using System;
 using System.Collections.Generic;
-using NUnit.Framework;
 using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-135: the Troll Hub rules (limits, spacing, numbering, speed, assignment) and the building's data.</summary>
+/// <summary>
+///     D-135: the Troll Hub rules (limits, spacing, numbering, speed, assignment) and the building's data.
+/// </summary>
 [TestFixture]
 public class HubRulesTests
 {
@@ -12,7 +14,10 @@ public class HubRulesTests
     [TestCase(9, 2000f, "Ok")]
     [TestCase(9, 1999.9f, "TooClose")]
     [TestCase(10, 5000f, "TooMany")]
-    public void Check(int own, float nearest, string expected) { Assert.That(HubRules.Check(own, nearest).ToString(), Is.EqualTo(expected)); }
+    public void Check(int own, float nearest, string expected)
+    {
+        Assert.That(HubRules.Check(own, nearest).ToString(), Is.EqualTo(expected));
+    }
 
     [Test]
     public void NextNumber_FillsTheGap()
@@ -34,40 +39,50 @@ public class HubRulesTests
     [TestCase(true, 1950.1f, true, true)]
     [TestCase(false, 5000f, false, false)]
     [TestCase(true, -1f, true, false)]
-    public void ShouldReturn(bool hasHub, float distance, bool returning, bool expected) { Assert.That(HubRules.ShouldReturn(hasHub, distance, returning), Is.EqualTo(expected)); }
+    public void ShouldReturn(bool hasHub, float distance, bool returning, bool expected)
+    {
+        Assert.That(HubRules.ShouldReturn(hasHub, distance, returning), Is.EqualTo(expected));
+    }
 
-    [TestCase(true, false, 3000f, "Cancel")]        // a new follow order always ends the walk
+    [TestCase(true, false, 3000f, "Cancel")] // a new follow order always ends the walk
     [TestCase(true, true, 100f, "Cancel")]
-    [TestCase(false, true, 3000f, "Yield")]         // attacked (troll or player in range): combat drives, the walk stays
+    [TestCase(false, true, 3000f, "Yield")] // attacked (troll or player in range): combat drives, the walk stays
     [TestCase(false, false, 1951f, "Walk")]
     [TestCase(false, false, 1950f, "Done")]
     [TestCase(false, false, 10f, "Done")]
     [TestCase(false, false, -1f, "Walk")]
-    public void ReturnNext(bool follow, bool attacked, float distance, string expected) { Assert.That(HubRules.ReturnNext(follow, attacked, distance).ToString(), Is.EqualTo(expected)); }
+    public void ReturnNext(bool follow, bool attacked, float distance, string expected)
+    {
+        Assert.That(HubRules.ReturnNext(follow, attacked, distance).ToString(), Is.EqualTo(expected));
+    }
 
-    [Test] public void DefaultName() { Assert.That(HubRules.DefaultName(7), Is.EqualTo("HUB 7")); }
+    [Test]
+    public void DefaultName()
+    {
+        Assert.That(HubRules.DefaultName(7), Is.EqualTo("HUB 7"));
+    }
 
-    [TestCase(1.25f, true, true, 100f, 1.5f)]       // inside the 2000 m circle
+    [TestCase(1.25f, true, true, 100f, 1.5f)] // inside the 2000 m circle
     [TestCase(1.25f, true, true, 2000f, 1.5f)]
-    [TestCase(1.25f, true, true, 2100f, 1.25f)]     // between 2000 and 2250 m: as usual (D-159)
+    [TestCase(1.25f, true, true, 2100f, 1.25f)] // between 2000 and 2250 m: as usual (D-159)
     [TestCase(1.25f, true, true, 2250f, 1.25f)]
-    [TestCase(1.25f, true, true, 2251f, 0.625f)]    // no hub within 2250 m: half speed
-    [TestCase(1.25f, true, true, -1f, 0.625f)]      // no hub at all
-    [TestCase(1.25f, false, true, -1f, 1.25f)]      // hubs off
-    [TestCase(1.25f, true, false, -1f, 1.25f)]      // no set bonus
+    [TestCase(1.25f, true, true, 2251f, 0.625f)] // no hub within 2250 m: half speed
+    [TestCase(1.25f, true, true, -1f, 0.625f)] // no hub at all
+    [TestCase(1.25f, false, true, -1f, 1.25f)] // hubs off
+    [TestCase(1.25f, true, false, -1f, 1.25f)] // no set bonus
     public void SpeedFactor(float tamed, bool on, bool set, float nearest, float expected)
     {
         Assert.That((double)HubRules.SpeedFactor(tamed, on, set, nearest), Is.EqualTo((double)expected).Within(0.0001));
     }
 
     // manual, distance to the manual hub, nearest hub, distance to it, auto, expected (D-159: auto reach 2000 m)
-    [TestCase(2, 400f, 5, 400f, true, 2)]         // manual and within reach
-    [TestCase(2, 2500f, 5, 1900f, true, 5)]        // teleported away: the nearest, it is within 2000 m
-    [TestCase(2, 2500f, 5, 2200f, true, 0)]       // nothing within 2000 m: the bed
-    [TestCase(2, 2500f, 5, 1900f, false, 5)]       // manual stays a hub even with auto off
-    [TestCase(0, -1f, 5, 2000f, true, 5)]         // exactly 2000 m is in reach
+    [TestCase(2, 400f, 5, 400f, true, 2)] // manual and within reach
+    [TestCase(2, 2500f, 5, 1900f, true, 5)] // teleported away: the nearest, it is within 2000 m
+    [TestCase(2, 2500f, 5, 2200f, true, 0)] // nothing within 2000 m: the bed
+    [TestCase(2, 2500f, 5, 1900f, false, 5)] // manual stays a hub even with auto off
+    [TestCase(0, -1f, 5, 2000f, true, 5)] // exactly 2000 m is in reach
     [TestCase(0, -1f, 5, 2000.1f, true, 0)]
-    [TestCase(0, -1f, 5, 300f, false, 0)]         // auto off, nothing chosen: the bed
+    [TestCase(0, -1f, 5, 300f, false, 0)] // auto off, nothing chosen: the bed
     [TestCase(2, -1f, 0, -1f, true, 0)]
     public void Pick(int manual, float dist, int nearest, float nearestDist, bool auto, int expected)
     {
@@ -80,7 +95,10 @@ public class HubRulesTests
     [TestCase(true, 0f, true)]
     [TestCase(true, -1f, false)]
     [TestCase(false, 5000f, true)]
-    public void FarmAllowed(bool hasHub, float spotToHub, bool expected) { Assert.That(HubRules.FarmAllowed(hasHub, spotToHub), Is.EqualTo(expected)); }
+    public void FarmAllowed(bool hasHub, float spotToHub, bool expected)
+    {
+        Assert.That(HubRules.FarmAllowed(hasHub, spotToHub), Is.EqualTo(expected));
+    }
 
     [Test]
     public void Data_RecipeAndParts()
@@ -91,13 +109,22 @@ public class HubRulesTests
             Assert.That(HubData.Lanterns, Has.Length.EqualTo(4));
             Assert.That(HubData.Recipe, Has.Length.EqualTo(5));
         }
-        int stone = 0; foreach (var c in HubData.Recipe) if (c.Item == "Stone") stone = c.Amount;
+
+        int stone = 0;
+        foreach (HubData.Cost c in HubData.Recipe)
+        {
+            if (c.Item == "Stone")
+            {
+                stone = c.Amount;
+            }
+        }
+
         Assert.That(stone, Is.EqualTo(50));
-        foreach (var p in HubData.Parts)
+        foreach (HubData.Part p in HubData.Parts)
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(System.Math.Sqrt(p.X * p.X + p.Z * p.Z), Is.LessThanOrEqualTo(HubData.Radius), p.Prefab);
+                Assert.That(Math.Sqrt(p.X * p.X + p.Z * p.Z), Is.LessThanOrEqualTo(HubData.Radius), p.Prefab);
                 Assert.That(p.Y, Is.LessThanOrEqualTo(HubData.Height), p.Prefab);
             }
         }
@@ -111,7 +138,9 @@ public class HubRulesTests
     [TestCase(999f, 150f)]
     [TestCase(float.NaN, 0f)]
     public void NoSpawnRadius_IsClamped(float configured, float expected)
-    { Assert.That(HubRules.NoSpawnRadius(configured), Is.EqualTo(expected)); }
+    {
+        Assert.That(HubRules.NoSpawnRadius(configured), Is.EqualTo(expected));
+    }
 
     [TestCase(50f, 65.5f)]
     [TestCase(80f, 95.5f)]
@@ -120,9 +149,13 @@ public class HubRulesTests
     [TestCase(0f, 0f)]
     [TestCase(-5f, 0f)]
     public void NoSpawnSphere_IsMeasuredFromTheOuterEdge(float configured, float expected)
-    { Assert.That(HubRules.NoSpawnSphereRadius(configured), Is.EqualTo(expected).Within(1e-4f)); }
+    {
+        Assert.That(HubRules.NoSpawnSphereRadius(configured), Is.EqualTo(expected).Within(1e-4f));
+    }
 
     [Test]
     public void OuterRadius_ReachesPastTheFarthestPiece()
-    { Assert.That(HubData.OuterRadius, Is.GreaterThan(HubData.Radius)); }
+    {
+        Assert.That(HubData.OuterRadius, Is.GreaterThan(HubData.Radius));
+    }
 }

@@ -1,9 +1,9 @@
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>
-///     D-173 (Architecture V2, P6 pickup slice): what the pickup does with one dropped item next to a collecting
-///     troll.
+///     D-173 (Architecture V2, P6 pickup slice): what the pickup does with one dropped item next to a collecting troll.
 /// </summary>
 internal enum PickupAction
 {
@@ -43,7 +43,13 @@ internal readonly struct PickupInput
 
     internal PickupInput(bool trollOwner, bool chestOpen, bool full, bool budgetUsed, bool dropValid, bool dropOwned)
     {
-        if (RuleLog.Due("PickupInput.PickupInput", 2d)) RuleLog.Every("PickupInput.PickupInput", 2d, $"PickupInput.PickupInput(trollOwner={trollOwner}, chestOpen={chestOpen}, full={full}, budgetUsed={budgetUsed}, dropValid={dropValid}, dropOwned={dropOwned})");
+        if (RuleLog.Due("PickupInput.PickupInput", 2d))
+        {
+            RuleLog.Every("PickupInput.PickupInput", 2d,
+                $"PickupInput.PickupInput(trollOwner={trollOwner}, chestOpen={chestOpen}, full={full}, " +
+                $"budgetUsed={budgetUsed}, dropValid={dropValid}, dropOwned={dropOwned})");
+        }
+
         TrollOwner = trollOwner;
         ChestOpen = chestOpen;
         Full = full;
@@ -59,12 +65,32 @@ internal static class PickupRules
     /// Expected outcome: Skip for a vanished drop, RequestOwnership when another client owns it, else Take.
     internal static PickupAction ForDrop(bool dropValid, bool dropOwned)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"PickupRules.ForDrop(dropValid={dropValid}, dropOwned={dropOwned})");
-        if (!dropValid)
+        if (RuleLog.IsOn())
         {
-            { var returnedAt65 = PickupAction.Skip; if (RuleLog.IsOn()) RuleLog.Verbose($"PickupRules.ForDrop: returns {returnedAt65} (line 65)"); return returnedAt65; }
+            RuleLog.Verbose($"PickupRules.ForDrop(dropValid={dropValid}, dropOwned={dropOwned})");
         }
 
-        { var returnedAt68 = dropOwned ? PickupAction.Take : PickupAction.RequestOwnership; if (RuleLog.IsOn()) RuleLog.Verbose($"PickupRules.ForDrop: returns {returnedAt68} (line 68)"); return returnedAt68; }
+        if (!dropValid)
+        {
+            {
+                PickupAction skip = PickupAction.Skip;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"PickupRules.ForDrop: returns {skip} (line 65)");
+                }
+
+                return skip;
+            }
+        }
+
+        {
+            PickupAction forDrop = dropOwned ? PickupAction.Take : PickupAction.RequestOwnership;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"PickupRules.ForDrop: returns {forDrop} (line 68)");
+            }
+
+            return forDrop;
+        }
     }
 }

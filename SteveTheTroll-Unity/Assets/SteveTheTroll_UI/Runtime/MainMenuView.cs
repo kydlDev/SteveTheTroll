@@ -6,11 +6,10 @@ using UnityEngine.UIElements;
 namespace SteveTheTroll.Ui;
 
 /// <summary>
-///     WHAT the mod's menu shows (UI Toolkit, shared KydlCore.Ui look; D-039 / D-043): tab 1 Slippers = a 3D view of the
-///     slippers + their details,
-///     Costume (D-080) = the mascot set, its pieces and the club, My trolls (D-119) = follow / kill / distance per troll,
-///     Troll work = every tamed troll, what it does and its focus, tab 3 Trolls = one troll's stats and position. Compiled
-///     into the mod AND shown by the Unity preview
+///     WHAT the mod's menu shows (UI Toolkit, shared KydlCore.Ui look; D-039 / D-043): tab 1 Slippers = a 3D view of
+///     the slippers + their details, Costume (D-080) = the mascot set, its pieces and the club, My trolls (D-119) =
+///     follow / kill / distance per troll, Troll work = every tamed troll, what it does and its focus, tab 3 Trolls =
+///     one troll's stats and position. Compiled into the mod AND shown by the Unity preview
 ///     (Assets/SteveTheTroll_UI/Preview/MenuPreview.cs). Keep game types OUT of this folder; the game side is
 ///     src/Ui/MainMenu.cs.
 /// </summary>
@@ -22,8 +21,9 @@ internal static class MainMenuView
     private const float
         NameWidth = 140f, StatusWidth = 150f, FocusWidth = 160f, GoWidth = 110f; // px at the 1080p reference
 
-    /// `slippers` = the item's data, `makeScene` = the 3D scene (null = name only), `trolls` = the player's tamed trolls (D-043, live or last
-    /// seen), `focusChosen(id, value)` = a troll's new focus; `startTab` 0 Slippers, 1 Troll work, 2 Trolls (the preview can start on any).
+    /// `slippers` = the item's data, `makeScene` = the 3D scene (null = name only), `trolls` = the player's tamed
+    /// trolls (D-043, live or last seen), `focusChosen(id, value)` = a troll's new focus; `startTab` 0 Slippers, 1
+    /// Troll work, 2 Trolls (the preview can start on any).
     internal static VisualElement Build(Func<string, string> text, Action onClose, SlipperData slippers,
         Func<IModelScene> makeScene, ViewerSettings viewer,
         IList<TrollInfo> trolls, Action<string, string> focusChosen, Action<string> goFarm, int startTab = 0,
@@ -73,7 +73,8 @@ internal static class MainMenuView
         string[] names = nameList.ToArray();
         var bar = new TabBar(names, startTab, index => ShowTab(tabs, index));
         ShowTab(tabs, bar.Selected);
-        w.Insert(1, bar.Root); // between the title bar and the scrolling body: the tabs stay put while the content scrolls
+        // between the title bar and the scrolling body: the tabs stay put while the content scrolls
+        w.Insert(1, bar.Root);
         UiLog.Verbose("MainMenuView: built (" + tabs.Length + " tabs, start tab " + bar.Selected + ", slippers " +
                       (slippers != null ? slippers.ToString() : "none")
                       + ", 3D scene " + (makeScene != null ? "yes" : "no") + ", costume " +
@@ -170,7 +171,8 @@ internal static class MainMenuView
             Label farmCell = Cell(TrollFocus.Shown(t.Farming, text), -1f, false);
             tab.Add(Row(Cell(t.Shown(text), NameWidth, false), doingCell, drop, go,
                 farmCell)); // D-101: backpack fill only on the Trolls page
-            // TEST-019: "Go farm" looked like it only worked after closing the menu - the row now follows the live values every second
+            // TEST-019: "Go farm" looked like it only worked after closing the menu - the row now follows the live
+            // values every second
             doingCell.schedule.Execute(() =>
             {
                 string now = text(troll.Status) + (troll.Loaded ? "" : " *");
@@ -224,7 +226,8 @@ internal static class MainMenuView
                 }
             }
 
-            // D-096: the page follows the live values (backpack, health, doing ...) - rebuilt only when something shown changed
+            // D-096: the page follows the live values (backpack, health, doing ...) - rebuilt only when something shown
+            // changed
             string state = pick != null ? pick.Encode() + pick.Loaded : "";
             if (quiet && state == shownState)
             {

@@ -1,34 +1,35 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Water.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
 /// <summary>
-///     D-111 (user 2026-10-28: "tamed trolls have extra 25% speed (walking and hitting animations)"): an own or anyone's
-///     tamed Troll moves
-///     TamedSpeedFactor x faster (the instance's m_speed / m_walkSpeed / m_runSpeed; the prefab stays vanilla) and its
-///     animations play
-///     TamedSpeedFactor x faster, so the legs match the speed and every swing / slam hits sooner. Hooks (1.0.21):
-///     - CharacterAnimEvent.CustomFixedUpdate: the game puts the animator speed back to 1 there whenever the character is
-///     free (no attack,
+///     D-111 (user 2026-10-28: "tamed trolls have extra 25% speed (walking and hitting animations)"): an own or
+///     anyone's tamed Troll moves TamedSpeedFactor x faster (the instance's m_speed / m_walkSpeed / m_runSpeed; the
+///     prefab stays vanilla) and its animations play TamedSpeedFactor x faster, so the legs match the speed and every
+///     swing / slam hits sooner. Hooks (1.0.21):
+///     - CharacterAnimEvent.CustomFixedUpdate: the game puts the animator speed back to 1 there whenever the character
+///     is free (no attack,
 ///     no minor action, no emote); the postfix makes that 1 the factor and keeps the movement speeds scaled;
-///     - CharacterAnimEvent.Speed: an attack clip's own speed event (scale) becomes scale x factor.
-///     D-130 (user 2026-10-29): swimming has its own update (Character.UpdateSwimming prefix, every physics tick the game
-///     swims the troll),
-///     separate from the animation callback, and the troll keeps the fast factor while swimming. A freeze frame (animator
-///     speed ~0, the hit pause) is never touched. The owner's animator speed reaches other clients through
+///     - CharacterAnimEvent.Speed: an attack clip's own speed event (scale) becomes scale x factor. D-130 (user
+///     2026-10-29): swimming has its own update (Character.UpdateSwimming prefix, every physics tick the game swims the
+///     troll), separate from the animation callback, and the troll keeps the fast factor while swimming. A freeze frame
+///     (animator speed ~0, the hit pause) is never touched. The owner's animator speed reaches other clients through
 ///     ZSyncAnimation (s_animationSpeed). Wild trolls and every other creature stay vanilla.
 /// </summary>
 internal static class TamedTrollSpeed
 {
+    private const int PruneFromCount = 16;
+
     private static readonly AccessTools.FieldRef<CharacterAnimEvent, Character> EventCharacter =
         AccessTools.FieldRefAccess<CharacterAnimEvent, Character>("m_character");
 
@@ -47,26 +48,59 @@ internal static class TamedTrollSpeed
     /// In-game test Startup_TamingReflection: the two private fields exist. Expected outcome: whether both were found.
     internal static bool SelfCheck()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"TamedTrollSpeed.SelfCheck: entered (tick {System.Environment.TickCount})");
-        { var returnedAt51 = EventCharacter != null && EventAnimator != null; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SelfCheck:51", 2d)) ModLog.Every("TamedTrollSpeed.SelfCheck:51", 2d, $"TamedTrollSpeed.SelfCheck: returns {returnedAt51} (line 51)"); return returnedAt51; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TamedTrollSpeed.SelfCheck: entered (tick {Environment.TickCount})");
+        }
+
+        {
+            bool selfCheck = EventCharacter != null && EventAnimator != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SelfCheck:51", 2d))
+            {
+                ModLog.Every("TamedTrollSpeed.SelfCheck:51", 2d,
+                    $"TamedTrollSpeed.SelfCheck: returns {selfCheck} (line 51)");
+            }
+
+            return selfCheck;
+        }
     }
 
     /// D-135: the factor of THIS troll (Troll Hubs: half speed without a hub within 750 m, x1.5 inside a hub circle).
     private static float FactorOf(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf", 2d)) ModLog.Every("TamedTrollSpeed.FactorOf", 2d, $"TamedTrollSpeed.FactorOf(c={c})");
-        { var returnedAt58 = HubSpeed.Factor(c, Factor); if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf:58", 2d)) ModLog.Every("TamedTrollSpeed.FactorOf:58", 2d, $"TamedTrollSpeed.FactorOf: returns {returnedAt58} (line 58)"); return returnedAt58; }
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf", 2d))
+        {
+            ModLog.Every("TamedTrollSpeed.FactorOf", 2d, $"TamedTrollSpeed.FactorOf(c={c})");
+        }
+
+        {
+            float factorOf = HubSpeed.Factor(c, Factor);
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf:58", 2d))
+            {
+                ModLog.Every("TamedTrollSpeed.FactorOf:58", 2d,
+                    $"TamedTrollSpeed.FactorOf: returns {factorOf} (line 58)");
+            }
+
+            return factorOf;
+        }
     }
 
-    private const int PruneFromCount = 16;
-
-    /// T-217 R7: entries of trolls that no longer exist are dropped when a new troll is added (the table had no removal path: it grew for the whole session, and a reused
-    /// instance id would have read another troll's speeds). Expected outcome: how many entries were dropped (0 below PruneFromCount entries).
+    /// T-217 R7: entries of trolls that no longer exist are dropped when a new troll is added (the table had no removal
+    /// path: it grew for the whole session, and a reused instance id would have read another troll's speeds). Expected
+    /// outcome: how many entries were dropped (0 below PruneFromCount entries).
     private static int Prune()
     {
         if (Bases.Count < PruneFromCount)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Prune:69", 2d)) ModLog.Every("TamedTrollSpeed.Prune:69", 2d, $"TamedTrollSpeed.Prune: returns 0 (line 69) (tick {System.Environment.TickCount})"); return 0; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Prune:69", 2d))
+                {
+                    ModLog.Every("TamedTrollSpeed.Prune:69", 2d,
+                        $"TamedTrollSpeed.Prune: returns 0 (line 69) (tick {Environment.TickCount})");
+                }
+
+                return 0;
+            }
         }
 
         var alive = new HashSet<int>();
@@ -92,19 +126,30 @@ internal static class TamedTrollSpeed
             Bases.Remove(id);
         }
 
-        ModLog.Verbose("TamedTrollSpeed: " + gone.Count + " speed entr(ies) of trolls that are gone dropped, " + Bases.Count + " kept (" + alive.Count + " characters loaded)");
+        ModLog.Verbose("TamedTrollSpeed: " + gone.Count + " speed entr(ies) of trolls that are gone dropped, " +
+                       Bases.Count + " kept (" + alive.Count + " characters loaded)");
         return gone.Count;
     }
 
-    /// The instance's own vanilla speeds, taken the first time the troll is seen (by the animation callback or the swim update, whichever
-    /// comes first - both run before this mod changes anything on it). Expected outcome: the Base of this troll.
+    /// The instance's own vanilla speeds, taken the first time the troll is seen (by the animation callback or the swim
+    /// update, whichever comes first - both run before this mod changes anything on it). Expected outcome: the Base of
+    /// this troll.
     private static Base BaseOf(Character c)
     {
         int id = c.gameObject.GetInstanceID();
         Base b;
         if (Bases.TryGetValue(id, out b))
         {
-            { var returnedAt107 = b; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:107", 2d)) ModLog.Every("TamedTrollSpeed.BaseOf:107", 2d, $"TamedTrollSpeed.BaseOf: returns {returnedAt107} (line 107)"); return returnedAt107; }
+            {
+                Base baseOf = b;
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:107", 2d))
+                {
+                    ModLog.Every("TamedTrollSpeed.BaseOf:107", 2d,
+                        $"TamedTrollSpeed.BaseOf: returns {baseOf} (line 107)");
+                }
+
+                return baseOf;
+            }
         }
 
         Prune();
@@ -123,16 +168,33 @@ internal static class TamedTrollSpeed
         ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " vanilla speeds jog " + b.Speed + ", walk " +
                        b.Walk + ", run " + b.Run + " m/s, swim " + b.Swim + " m/s, swim acceleration "
                        + b.SwimAccel + ", swim turn " + b.SwimTurn);
-        { var returnedAt126 = b; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:126", 2d)) ModLog.Every("TamedTrollSpeed.BaseOf:126", 2d, $"TamedTrollSpeed.BaseOf: returns {returnedAt126} (line 126)"); return returnedAt126; }
+        {
+            Base baseOfResult = b;
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:126", 2d))
+            {
+                ModLog.Every("TamedTrollSpeed.BaseOf:126", 2d,
+                    $"TamedTrollSpeed.BaseOf: returns {baseOfResult} (line 126)");
+            }
+
+            return baseOfResult;
+        }
     }
 
-    /// Keeps the instance's movement speeds at vanilla x factor (factor 1 = vanilla; also puts them back when the troll is no longer tamed).
-    /// Expected outcome: the run speed now in use equals the vanilla run speed x the factor.
+    /// Keeps the instance's movement speeds at vanilla x factor (factor 1 = vanilla; also puts them back when the troll
+    /// is no longer tamed). Expected outcome: the run speed now in use equals the vanilla run speed x the factor.
     internal static bool Movement(Character c, float factor)
     {
         if (c == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:135", 2d)) ModLog.Every("TamedTrollSpeed.Movement:135", 2d, $"TamedTrollSpeed.Movement: returns false (line 135) - inputs (c={c}, factor={factor})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:135", 2d))
+                {
+                    ModLog.Every("TamedTrollSpeed.Movement:135", 2d,
+                        $"TamedTrollSpeed.Movement: returns false (line 135) - inputs (c={c}, factor={factor})");
+                }
+
+                return false;
+            }
         }
 
         Base b = BaseOf(c);
@@ -149,16 +211,35 @@ internal static class TamedTrollSpeed
                 "m/s");
         }
 
-        { var returnedAt152 = Mathf.Approximately(c.m_runSpeed, b.Run * factor); if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:152", 2d)) ModLog.Every("TamedTrollSpeed.Movement:152", 2d, $"TamedTrollSpeed.Movement: returns {returnedAt152} (line 152)"); return returnedAt152; }
+        {
+            bool approximately = Mathf.Approximately(c.m_runSpeed, b.Run * factor);
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:152", 2d))
+            {
+                ModLog.Every("TamedTrollSpeed.Movement:152", 2d,
+                    $"TamedTrollSpeed.Movement: returns {approximately} (line 152)");
+            }
+
+            return approximately;
+        }
     }
 
-    /// D-129: wading state of the troll from the water depth at its feet; logs every change. Expected outcome: the movement factor to use.
+    /// D-129: wading state of the troll from the water depth at its feet; logs every change. Expected outcome: the
+    /// movement factor to use.
     internal static float Wade(Character c, float tamedFactor)
     {
         Base b;
         if (c == null || !Bases.TryGetValue(c.gameObject.GetInstanceID(), out b))
         {
-            { var returnedAt161 = tamedFactor; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:161", 2d)) ModLog.Every("TamedTrollSpeed.Wade:161", 2d, $"TamedTrollSpeed.Wade: returns {returnedAt161} (line 161)"); return returnedAt161; }
+            {
+                float wadeResult = tamedFactor;
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:161", 2d))
+                {
+                    ModLog.Every("TamedTrollSpeed.Wade:161", 2d,
+                        $"TamedTrollSpeed.Wade: returns {wadeResult} (line 161)");
+                }
+
+                return wadeResult;
+            }
         }
 
         float depth = c.GetLiquidLevel() - c.transform.position.y;
@@ -174,23 +255,42 @@ internal static class TamedTrollSpeed
                             .ToString("0.00"));
         }
 
-        // D-130: keep the wade factor while the game has the troll swimming too (no drop to the tamed factor at the swim edge: the legs and
-        // the ground speed stay fast, the troll leaves the water already at speed).
-        { var returnedAt179 = BreakRules.MoveFactor(now || c.IsSwimming(), tamedFactor, ModSettings.WadeFactor.Value); if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:179", 2d)) ModLog.Every("TamedTrollSpeed.Wade:179", 2d, $"TamedTrollSpeed.Wade: returns {returnedAt179} (line 179)"); return returnedAt179; }
+        // D-130: keep the wade factor while the game has the troll swimming too (no drop to the tamed factor at the
+        // swim edge: the legs and the ground speed stay fast, the troll leaves the water already at speed).
+        {
+            float moveFactor =
+                BreakRules.MoveFactor(now || c.IsSwimming(), tamedFactor, ModSettings.WadeFactor.Value);
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:179", 2d))
+            {
+                ModLog.Every("TamedTrollSpeed.Wade:179", 2d,
+                    $"TamedTrollSpeed.Wade: returns {moveFactor} (line 179)");
+            }
+
+            return moveFactor;
+        }
     }
 
-    /// D-122 (user: "swim animation for trolls; up to 300% of base run speed while swimming; when following a slower player, keep up with
-    /// the player's speed") + D-130 (user 2026-10-29: faster ramp-up, a minimum speed advantage over the followed player): a tamed troll
-    /// swims where the game lets it (its own swim depth, 5 m - D-129: changing it did not work) at BreakRules.SwimSpeed: vanilla run x
-    /// SwimRunFactor when nobody is followed; following a player: the player's speed + SwimFollowAdvantage, rising to the full speed when
-    /// the troll is 3 - 8 m behind. Swim acceleration and turn speed are raised so it reaches that speed quickly. `tamed` false puts the
-    /// vanilla values back. Called every physics tick by the UpdateSwimming prefix (not by the animation callback). The troll has no swim
-    /// animation of its own (user 2026-10-29). Expected outcome: the swim speed in use.
+    /// D-122 (user: "swim animation for trolls; up to 300% of base run speed while swimming; when following a slower
+    /// player, keep up with the player's speed") + D-130 (user 2026-10-29: faster ramp-up, a minimum speed advantage
+    /// over the followed player): a tamed troll swims where the game lets it (its own swim depth, 5 m - D-129: changing
+    /// it did not work) at BreakRules.SwimSpeed: vanilla run x SwimRunFactor when nobody is followed; following a
+    /// player: the player's speed + SwimFollowAdvantage, rising to the full speed when the troll is 3 - 8 m behind.
+    /// Swim acceleration and turn speed are raised so it reaches that speed quickly. `tamed` false puts the vanilla
+    /// values back. Called every physics tick by the UpdateSwimming prefix (not by the animation callback). The troll
+    /// has no swim animation of its own (user 2026-10-29). Expected outcome: the swim speed in use.
     internal static float Swim(Character c, bool tamed)
     {
         if (c == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:193", 2d)) ModLog.Every("TamedTrollSpeed.Swim:193", 2d, $"TamedTrollSpeed.Swim: returns 0f (line 193) - inputs (c={c}, tamed={tamed})"); return 0f; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:193", 2d))
+                {
+                    ModLog.Every("TamedTrollSpeed.Swim:193", 2d,
+                        $"TamedTrollSpeed.Swim: returns 0f (line 193) - inputs (c={c}, tamed={tamed})");
+                }
+
+                return 0f;
+            }
         }
 
         Base b;
@@ -198,14 +298,32 @@ internal static class TamedTrollSpeed
         {
             if (!Bases.TryGetValue(c.gameObject.GetInstanceID(), out b))
             {
-                { var returnedAt201 = c.m_swimSpeed; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:201", 2d)) ModLog.Every("TamedTrollSpeed.Swim:201", 2d, $"TamedTrollSpeed.Swim: returns {returnedAt201} (line 201)"); return returnedAt201; }
+                {
+                    float swimResult = c.m_swimSpeed;
+                    if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:201", 2d))
+                    {
+                        ModLog.Every("TamedTrollSpeed.Swim:201", 2d,
+                            $"TamedTrollSpeed.Swim: returns {swimResult} (line 201)");
+                    }
+
+                    return swimResult;
+                }
             }
 
             c.m_swimSpeed = b.Swim;
             c.m_swimDepth = b.SwimDepth;
             c.m_swimAcceleration = b.SwimAccel;
             c.m_swimTurnSpeed = b.SwimTurn;
-            { var returnedAt208 = c.m_swimSpeed; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:208", 2d)) ModLog.Every("TamedTrollSpeed.Swim:208", 2d, $"TamedTrollSpeed.Swim: returns {returnedAt208} (line 208)"); return returnedAt208; }
+            {
+                float m_swimSpeedResult = c.m_swimSpeed;
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:208", 2d))
+                {
+                    ModLog.Every("TamedTrollSpeed.Swim:208", 2d,
+                        $"TamedTrollSpeed.Swim: returns {m_swimSpeedResult} (line 208)");
+                }
+
+                return m_swimSpeedResult;
+            }
         }
 
         b = BaseOf(c);
@@ -254,7 +372,16 @@ internal static class TamedTrollSpeed
                            c.m_swimTurnSpeed.ToString("F0") + ", swim depth " + c.m_swimDepth.ToString("F1") + " m");
         }
 
-        { var returnedAt257 = c.m_swimSpeed; if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:257", 2d)) ModLog.Every("TamedTrollSpeed.Swim:257", 2d, $"TamedTrollSpeed.Swim: returns {returnedAt257} (line 257)"); return returnedAt257; }
+        {
+            float m_swimSpeedValue = c.m_swimSpeed;
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:257", 2d))
+            {
+                ModLog.Every("TamedTrollSpeed.Swim:257", 2d,
+                    $"TamedTrollSpeed.Swim: returns {m_swimSpeedValue} (line 257)");
+            }
+
+            return m_swimSpeedValue;
+        }
     }
 
     private sealed class Base
@@ -263,14 +390,20 @@ internal static class TamedTrollSpeed
         public bool Wading;
     }
 
-    /// D-130: the dedicated swimming update. The game calls UpdateSwimming every physics tick while a character swims; the prefix sets the
-    /// tamed troll's swim speed, acceleration and turn speed just before the game uses them (the animation callback no longer does this).
-    // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_SwimUpdate (MIGRATION_DECISIONS A5)
+    /// D-130: the dedicated swimming update. The game calls UpdateSwimming every physics tick while a character swims;
+    /// the prefix sets the tamed troll's swim speed, acceleration and turn speed just before the game uses them (the
+    /// animation callback no longer does this).
+    // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_SwimUpdate (MIGRATION_DECISIONS
+    // A5)
     internal static class SwimUpdate
     {
         internal static void Prefix(Character __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SwimUpdate.Prefix", 2d)) ModLog.Every("SwimUpdate.Prefix", 2d, $"SwimUpdate.Prefix(__instance={__instance})");
+            if (RuleLog.IsOn() && ModLog.IsDue("SwimUpdate.Prefix", 2d))
+            {
+                ModLog.Every("SwimUpdate.Prefix", 2d, $"SwimUpdate.Prefix(__instance={__instance})");
+            }
+
             if (TamedTrollStats.IsTamedTroll(__instance))
             {
                 Swim(__instance, true);
@@ -286,7 +419,15 @@ internal static class TamedTrollSpeed
             Character c = EventCharacter(__instance);
             if (c == null)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:289", 2d)) ModLog.Every("Free.Postfix:289", 2d, $"Free.Postfix: returns (line 289) - inputs (__instance={__instance})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:289", 2d))
+                    {
+                        ModLog.Every("Free.Postfix:289", 2d,
+                            $"Free.Postfix: returns (line 289) - inputs (__instance={__instance})");
+                    }
+
+                    return;
+                }
             }
 
             bool tamed = TamedTrollStats.IsTamedTroll(c);
@@ -298,7 +439,15 @@ internal static class TamedTrollSpeed
                     Swim(c, false);
                 } // no longer tamed / mod off: vanilla again
 
-                { if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:301", 2d)) ModLog.Every("Free.Postfix:301", 2d, $"Free.Postfix: returns (line 301) - inputs (__instance={__instance})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:301", 2d))
+                    {
+                        ModLog.Every("Free.Postfix:301", 2d,
+                            $"Free.Postfix: returns (line 301) - inputs (__instance={__instance})");
+                    }
+
+                    return;
+                }
             }
 
             float f = Wade(c, FactorOf(c)); // D-129: WadeFactor x in water from WadeDepth, else the tamed factor
@@ -306,7 +455,15 @@ internal static class TamedTrollSpeed
             Animator anim = EventAnimator(__instance);
             if (anim == null)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:309", 2d)) ModLog.Every("Free.Postfix:309", 2d, $"Free.Postfix: returns (line 309) - inputs (__instance={__instance})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:309", 2d))
+                    {
+                        ModLog.Every("Free.Postfix:309", 2d,
+                            $"Free.Postfix: returns (line 309) - inputs (__instance={__instance})");
+                    }
+
+                    return;
+                }
             }
 
             float was = anim.speed;
@@ -326,7 +483,8 @@ internal static class TamedTrollSpeed
         }
     }
 
-    // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_AttackClip (MIGRATION_DECISIONS A5)
+    // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_AttackClip (MIGRATION_DECISIONS
+    // A5)
     internal static class AttackClip
     {
         internal static void Postfix(CharacterAnimEvent __instance, float speedScale)
@@ -334,13 +492,31 @@ internal static class TamedTrollSpeed
             Character c = EventCharacter(__instance);
             if (!TamedTrollStats.IsTamedTroll(c))
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:337", 2d)) ModLog.Every("AttackClip.Postfix:337", 2d, $"AttackClip.Postfix: returns (line 337) - inputs (__instance={__instance}, speedScale={speedScale})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:337", 2d))
+                    {
+                        ModLog.Every("AttackClip.Postfix:337", 2d,
+                            $"AttackClip.Postfix: returns (line 337) - inputs (__instance={__instance}, " +
+                            $"speedScale={speedScale})");
+                    }
+
+                    return;
+                }
             }
 
             Animator anim = EventAnimator(__instance);
             if (anim == null)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:343", 2d)) ModLog.Every("AttackClip.Postfix:343", 2d, $"AttackClip.Postfix: returns (line 343) - inputs (__instance={__instance}, speedScale={speedScale})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:343", 2d))
+                    {
+                        ModLog.Every("AttackClip.Postfix:343", 2d,
+                            $"AttackClip.Postfix: returns (line 343) - inputs (__instance={__instance}, " +
+                            $"speedScale={speedScale})");
+                    }
+
+                    return;
+                }
             }
 
             anim.speed = TamingRules.AttackAnimSpeed(speedScale, FactorOf(c));

@@ -1,11 +1,12 @@
+using System;
 using SteveTheTroll.Core;
+
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>
 ///     Architecture V2 (D-169): the facts of ONE recovery frame, read from the game by TrollRecovery and decided on by
-///     RecoveryPipeline. Immutable, game-free (no Unity types:
-///     the goal and positions stay in the adapter; the domain only needs times and yes/no facts). A readonly struct: built
-///     every AI frame without allocating.
+///     RecoveryPipeline. Immutable, game-free (no Unity types: the goal and positions stay in the adapter; the domain
+///     only needs times and yes/no facts). A readonly struct: built every AI frame without allocating.
 /// </summary>
 internal struct RecoveryInput
 {
@@ -44,7 +45,12 @@ internal struct RecoveryInput
 
     public override string ToString()
     {
-        if (RuleLog.Due("RecoveryInput.ToString", 2d)) RuleLog.Every("RecoveryInput.ToString", 2d, $"RecoveryInput.ToString: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.Due("RecoveryInput.ToString", 2d))
+        {
+            RuleLog.Every("RecoveryInput.ToString", 2d,
+                $"RecoveryInput.ToString: entered (tick {Environment.TickCount})");
+        }
+
         return "t " + Now.ToString("F1") + " s, stuck " + StuckSeconds.ToString("F1") + " s, progress " +
                SustainedSeconds.ToString("F1") + " s, rageable " + Rageable + ", head-on " + HeadOn
                + ", leg done " + LegDone + ", alive " + IsAlive + ", owner " + IsOwner;

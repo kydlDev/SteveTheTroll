@@ -1,15 +1,18 @@
-﻿using KydlCore.Common;
+using System;
+using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Domain;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
 /// <summary>
-///     D-237 (user 2026-12-11): a player with no tamed troll gets one WILD troll 50 m in front of them as soon as they cross 200 m from their bed
-///     (no slippers needed). Once per crossing: the rule re-arms when the player is back inside the circle (FirstTrollRules.Step).
-///     Ticked once a second from Plugin.Update (rule 38: cheap, throttled). Only the local player's own bed is known, so every client does its own.
+///     D-237 (user 2026-12-11): a player with no tamed troll gets one WILD troll 50 m in front of them as soon as they
+///     cross 200 m from their bed (no slippers needed). Once per crossing: the rule re-arms when the player is back
+///     inside the circle (FirstTrollRules.Step). Ticked once a second from Plugin.Update (rule 38: cheap, throttled).
+///     Only the local player's own bed is known, so every client does its own.
 /// </summary>
 internal static class FirstTroll
 {
@@ -19,13 +22,23 @@ internal static class FirstTroll
     private static float _next;
     private static bool _armed = true;
 
-    /// <summary>Expected outcome: one wild troll appears ahead of the player when the rule fires; nothing otherwise.</summary>
+    /// <summary>
+    ///     Expected outcome: one wild troll appears ahead of the player when the rule fires; nothing otherwise.
+    /// </summary>
     internal static bool Tick()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick", 2d)) ModLog.Every("FirstTroll.Tick", 2d, $"FirstTroll.Tick: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick", 2d))
+        {
+            ModLog.Every("FirstTroll.Tick", 2d, $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
+        }
+
         if (Time.time < _next)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns false - next check in {_next - Time.time} s");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"FirstTroll.Tick: returns false - next check in {_next - Time.time} s");
+            }
+
             return false;
         }
 
@@ -34,7 +47,13 @@ internal static class FirstTroll
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (p == null || p.IsDead() || ZNetScene.instance == null || ZoneSystem.instance == null)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns false - player {p}, scene {ZNetScene.instance}, zones {ZoneSystem.instance}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose(
+                    $"FirstTroll.Tick: returns false - player {p}, scene {ZNetScene.instance}, " +
+                    $"zones {ZoneSystem.instance}");
+            }
+
             return false;
         }
 
@@ -46,10 +65,15 @@ internal static class FirstTroll
             bedDistance = flat.magnitude;
         }
 
-        bool fire = FirstTrollRules.Step(_armed, TrollRegistry.LivingCount(), bedDistance, FirstTrollRules.BedRadius, out _armed);
+        bool fire = FirstTrollRules.Step(_armed, TrollRegistry.LivingCount(), bedDistance, FirstTrollRules.BedRadius,
+            out _armed);
         if (!fire)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns false - no spawn (bed {bedDistance} m, armed {_armed})");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"FirstTroll.Tick: returns false - no spawn (bed {bedDistance} m, armed {_armed})");
+            }
+
             return false;
         }
 
@@ -59,19 +83,32 @@ internal static class FirstTroll
             _armed = true; // no usable spot yet (water, zone not loaded): try again next second
         }
 
-        ModLog.Verbose("FirstTroll: " + (spawned ? "wild troll spawned" : "no usable spot ahead, will retry") + " at " + bedDistance.ToString("0") + " m from the bed");
-        if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.Tick: returns {spawned}");
+        ModLog.Verbose("FirstTroll: " + (spawned ? "wild troll spawned" : "no usable spot ahead, will retry") + " at " +
+                       bedDistance.ToString("0") + " m from the bed");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"FirstTroll.Tick: returns {spawned}");
+        }
+
         return spawned;
     }
 
     private static bool SpawnAhead(Player p)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead(p={p})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"FirstTroll.SpawnAhead(p={p})");
+        }
+
         GameObject prefab = ZNetScene.instance.GetPrefab(Prefab);
         if (prefab == null)
         {
             ModLog.Warn("FirstTroll: the '" + Prefab + "' prefab is not known - no first troll");
-            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead: returns false - no prefab {prefab}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"FirstTroll.SpawnAhead: returns false - no prefab {prefab}");
+            }
+
             return false;
         }
 
@@ -79,21 +116,31 @@ internal static class FirstTroll
         Vector3 fwd = p.transform.forward;
         foreach (float turn in FirstTrollRules.HeadingTurns)
         {
-            FirstTrollRules.AheadPoint(pos.x, pos.z, fwd.x, fwd.z, FirstTrollRules.Ahead, turn, out float x, out float z);
+            FirstTrollRules.AheadPoint(pos.x, pos.z, fwd.x, fwd.z, FirstTrollRules.Ahead, turn, out float x,
+                out float z);
             var spot = new Vector3(x, 0f, z);
-            if (!ZoneSystem.instance.IsZoneLoaded(spot) || !ZoneSystem.instance.GetSolidHeight(spot, out float h) || h <= ZoneSystem.instance.m_waterLevel)
+            if (!ZoneSystem.instance.IsZoneLoaded(spot) || !ZoneSystem.instance.GetSolidHeight(spot, out float h) ||
+                h <= ZoneSystem.instance.m_waterLevel)
             {
                 continue;
             }
 
             spot.y = h + 0.5f;
-            Quaternion face = Quaternion.LookRotation(new Vector3(pos.x - x, 0f, pos.z - z));
+            var face = Quaternion.LookRotation(new Vector3(pos.x - x, 0f, pos.z - z));
             Object.Instantiate(prefab, spot, face);
-            if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead: returns true - troll at {spot} (turn {turn} degrees)");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"FirstTroll.SpawnAhead: returns true - troll at {spot} (turn {turn} degrees)");
+            }
+
             return true;
         }
 
-        if (RuleLog.IsOn()) ModLog.Verbose($"FirstTroll.SpawnAhead: returns false - no usable spot ahead of {pos}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"FirstTroll.SpawnAhead: returns false - no usable spot ahead of {pos}");
+        }
+
         return false;
     }
 }

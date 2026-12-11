@@ -1,9 +1,10 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Trolls.Orders.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>D-214 (user 2026-11-10): the English name of a manual-attack target when the game has no hover name.</summary>
+/// <summary>
+///     D-214 (user 2026-11-10): the English name of a manual-attack target when the game has no hover name.
+/// </summary>
 [TestFixture]
 public class ReadableNameTests
 {

@@ -6,10 +6,8 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     One of the player's tamed trolls as the F6 tabs show it (D-043). Plain data, no Unity / Valheim types. The game
-///     keeps one per troll in
-///     the player's profile (TrollRegistry, "last known" while the troll is not loaded - user answer 2026-10-27) through
-///     Encode / Decode.
-///     Status / Farming are text KEYS (localized by the view).
+///     keeps one per troll in the player's profile (TrollRegistry, "last known" while the troll is not loaded - user
+///     answer 2026-10-27) through Encode / Decode. Status / Farming are text KEYS (localized by the view).
 /// </summary>
 internal sealed class TrollInfo
 {
@@ -21,9 +19,11 @@ internal sealed class TrollInfo
         PackFields = 18,
         Fields = 19,
         DestFields =
-            20; // 14 = before attacks / resistances, 16 = before the backpack fill, 18 = before the biome (all still read)
+            // 14 = before attacks / resistances, 16 = before the backpack fill, 18 = before the biome (all still read)
+            20;
 
-    /// Attacks as "name~Blunt=60,Chop=100~4" joined by ';' (damage already x the tamed factor, last part = seconds between uses).
+    /// Attacks as "name~Blunt=60,Chop=100~4" joined by ';' (damage already x the tamed factor, last part = seconds
+    /// between uses).
     internal string Attacks = "";
 
     /// D-096: backpack stacks used / all slots of its 4 chests (0 / 0 = not known yet).
@@ -31,7 +31,8 @@ internal sealed class TrollInfo
 
     internal float BedDistance = -1f; // metres, -1 = no bed set
 
-    /// D-126: the game's biome name where the troll is / was last seen ("" = not known); the focus drop-down offers its biome items.
+    /// D-126: the game's biome name where the troll is / was last seen ("" = not known); the focus drop-down offers its
+    /// biome items.
     internal string Biome = "";
 
     internal float DamageFactor = 1f;
@@ -65,7 +66,8 @@ internal sealed class TrollInfo
         return Name.Length > 0 ? Name : (text != null ? text("stevethetroll_troll_default") : "Troll") + " " + Number;
     }
 
-    /// One line for the player's profile. Separator and line breaks in the name are replaced so Decode always gets 20 fields.
+    /// One line for the player's profile. Separator and line breaks in the name are replaced so Decode always gets 20
+    /// fields.
     internal string Encode()
     {
         CultureInfo c = CultureInfo.InvariantCulture;

@@ -1,19 +1,22 @@
-﻿using System.Collections.Generic;
-using NUnit.Framework;
+using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// User 2026-12-11: a troll unloads across the 4 chests of a depot, not into one chest while the other three stay empty.
+/// User 2026-12-11: a troll unloads across the 4 chests of a depot, not into one chest while the other three stay
+/// empty.
 public class DepotSpreadTests
 {
-    private static DepotRoom R(bool can, int used, int group) => new DepotRoom(can, used, group);
+    private static DepotRoom R(bool can, int used, int group)
+    {
+        return new DepotRoom(can, used, group);
+    }
 
     [Test]
     public void FourChestsOfOneDepot_TakeTurnsByFewestStacks()
     {
         var chests = new List<DepotRoom> { R(true, 0, 0), R(true, 0, 0), R(true, 0, 0), R(true, 0, 0) };
-        var counts = new int[4];
+        int[] counts = new int[4];
         for (int n = 0; n < 40; n++)
         {
             int i = DepotSpread.Pick(chests);

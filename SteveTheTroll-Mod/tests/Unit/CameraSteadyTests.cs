@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
@@ -24,7 +23,8 @@ public class CameraSteadyTests
     public void Share_IsFrameRateIndependent()
     {
         float one = CameraSteady.Share(0.1f, CameraSteady.Seconds);
-        float two = 1f - (1f - CameraSteady.Share(0.05f, CameraSteady.Seconds)) * (1f - CameraSteady.Share(0.05f, CameraSteady.Seconds));
+        float two = 1f - (1f - CameraSteady.Share(0.05f, CameraSteady.Seconds)) *
+            (1f - CameraSteady.Share(0.05f, CameraSteady.Seconds));
         Assert.That(two, Is.EqualTo(one).Within(0.0001f));
     }
 }

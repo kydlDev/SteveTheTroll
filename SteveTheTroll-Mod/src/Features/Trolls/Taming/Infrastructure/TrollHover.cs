@@ -1,17 +1,15 @@
 using HarmonyLib;
 using KydlCore.Common;
-using UnityEngine;
 using SteveTheTroll.Core;
+using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
 /// <summary>
 ///     D-060 (TEST-025 screenshot: "Troll ( Tame, Happy ) [E] Pet"): the hover text of a TAMED troll shows its own name
-///     (Steve N / Spencer N,
-///     like the name over its head) and what E does now - "Follow" while it stays, "Stay" while it follows (D-038: E =
-///     follow / stay).
-///     Postfix on Tameable.GetHoverText; other tameable creatures and wild trolls keep the game's text. The rename line
-///     stays.
+///     (Steve N / Spencer N, like the name over its head) and what E does now - "Follow" while it stays, "Stay" while
+///     it follows (D-038: E = follow / stay). Postfix on Tameable.GetHoverText; other tameable creatures and wild
+///     trolls keep the game's text. The rename line stays.
 /// </summary>
 // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TrollHoverHook (MIGRATION_DECISIONS A5)
 internal static class TrollHover
@@ -26,7 +24,16 @@ internal static class TrollHover
         if (__instance == null || string.IsNullOrEmpty(__result) || !TrollTaming.IsTroll(__instance) ||
             !__instance.IsTamed())
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHover.Postfix:29", 2d)) ModLog.Every("TrollHover.Postfix:29", 2d, $"TrollHover.Postfix: returns (line 29) - inputs (__instance={__instance}, __result={__result})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHover.Postfix:29", 2d))
+                {
+                    ModLog.Every("TrollHover.Postfix:29", 2d,
+                        $"TrollHover.Postfix: returns (line 29) - inputs (__instance={__instance}, " +
+                        $"__result={__result})");
+                }
+
+                return;
+            }
         }
 
         string[] lines = __result.Split('\n');

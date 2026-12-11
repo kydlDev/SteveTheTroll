@@ -11,18 +11,19 @@ using UnityEngine;
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>
-///     TestLab hooks of the KydlDev spec port (MIGRATION_DECISIONS A4, B11, B13): which features run, which hub tabs and
-///     KY-Items entries SteveTheTroll has now.
-///     They read the REAL registry / KydlCore state.
+///     TestLab hooks of the KydlDev spec port (MIGRATION_DECISIONS A4, B11, B13): which features run, which hub tabs
+///     and KY-Items entries SteveTheTroll has now. They read the REAL registry / KydlCore state.
 /// </summary>
 internal static class FeatureTestHooks
 {
-    // ---- T-200 / T-201 ---------------------------------------------------------------------------------------------------------------------------------
+    // ---- T-200 / T-201
+    // -----------------------------------------------------------------------------------------------------------------
 
     private static readonly string[] CostumePrefabs =
         { CostumeItems.HelmetName, CostumeItems.ChestName, CostumeItems.LegsName, CostumeItems.ClubName };
 
-    /// The mod's own InGameTests (startup-clean, MIGRATION_DECISIONS C21). Expected outcome: a report with PASS lines and no FAIL.
+    /// The mod's own InGameTests (startup-clean, MIGRATION_DECISIONS C21). Expected outcome: a report with PASS lines
+    /// and no FAIL.
     [TestHook("stt.selftest")]
     private static string SelfTest()
     {
@@ -36,21 +37,24 @@ internal static class FeatureTestHooks
         return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id);
     }
 
-    /// Does the KY hub list this tab of SteveTheTroll ("slippers", "costume", "mytrolls", "work", "trolls", "trollhub", "settings")?
+    /// Does the KY hub list this tab of SteveTheTroll ("slippers", "costume", "mytrolls", "work", "trolls", "trollhub",
+    /// "settings")?
     [TestHook("stt.hasTab")]
     private static bool HasTab(string id)
     {
         return KyHub.HasTab(Plugin.ModGuid, id);
     }
 
-    /// Is "stevethetroll:&lt;item&gt;" listed in KY-Items ("slippers", "costume-helmet", "costume-chest", "costume-legs", "club", "hub")?
+    /// Is "stevethetroll:&lt;item&gt;" listed in KY-Items ("slippers", "costume-helmet", "costume-chest",
+    /// "costume-legs", "club", "hub")?
     [TestHook("stt.kyItem")]
     private static bool KyItem(string item)
     {
         return KyItemsContributions.Listed(item);
     }
 
-    /// Applies the features' switches now (the config watcher does this on every change; a test calls it right after setConfig). Expected outcome: "ok" or the reason.
+    /// Applies the features' switches now (the config watcher does this on every change; a test calls it right after
+    /// setConfig). Expected outcome: "ok" or the reason.
     [TestHook("stt.refreshFeatures")]
     private static string RefreshFeatures()
     {
@@ -65,7 +69,8 @@ internal static class FeatureTestHooks
         return ok ? "ok" : "failed";
     }
 
-    /// T-200: the name of the Troll Hub piece's build menu icon ("stevethetroll_hub_icon" = the HUB plaque; anything else = the fallback).
+    /// T-200: the name of the Troll Hub piece's build menu icon ("stevethetroll_hub_icon" = the HUB plaque; anything
+    /// else = the fallback).
     [TestHook("stt.hubIcon")]
     private static string HubIcon()
     {
@@ -108,8 +113,9 @@ internal static class FeatureTestHooks
         return n;
     }
 
-    /// T-201 test setup: the character has NOT worn the slippers yet, knows no costume recipe, but knows every material of them (so only the T-201 rule keeps
-    /// them hidden). Expected outcome: "forgotten: 4 recipe(s) removed, N material(s) known".
+    /// T-201 test setup: the character has NOT worn the slippers yet, knows no costume recipe, but knows every material
+    /// of them (so only the T-201 rule keeps them hidden). Expected outcome: "forgotten: 4 recipe(s) removed, N
+    /// material(s) known".
     [TestHook("stt.forgetCostume")]
     private static string ForgetCostume()
     {

@@ -2,7 +2,9 @@ using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>User, 2026-11-04: the Troll Hub shows in the build menu only after the costume set bonus has been active once.</summary>
+/// <summary>
+///     User, 2026-11-04: the Troll Hub shows in the build menu only after the costume set bonus has been active once.
+/// </summary>
 [TestFixture]
 public class HubUnlockRulesTests
 {

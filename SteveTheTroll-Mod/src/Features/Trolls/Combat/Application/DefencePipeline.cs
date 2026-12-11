@@ -1,15 +1,14 @@
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Application;
 
 /// <summary>
 ///     D-175 (Architecture V2, P5 combat slice): DefenceInput -> validation (no slippers and no raid: Ignored; too far
-///     from the owner: Ignored; another client owns the troll:
-///     Rejected) -> Success(true) = take the attacker on. One pipeline for TrollDefend (owner hit) and TrollGuard (a
-///     creature goes for the owner). Game-free.
+///     from the owner: Ignored; another client owns the troll: Rejected) -> Success(true) = take the attacker on. One
+///     pipeline for TrollDefend (owner hit) and TrollGuard (a creature goes for the owner). Game-free.
 /// </summary>
 internal sealed class DefencePipeline
 {
@@ -17,7 +16,11 @@ internal sealed class DefencePipeline
 
     internal DefencePipeline(Action<string> trace = null)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"DefencePipeline.DefencePipeline(trace={trace})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DefencePipeline.DefencePipeline(trace={trace})");
+        }
+
         _pipeline = new OperationPipeline<DefenceInput, bool>("DefencePipeline",
                 i => OperationResponse<bool>.Success(true))
             .Validate("slippers or raid",
@@ -29,7 +32,20 @@ internal sealed class DefencePipeline
 
     internal OperationResponse<bool> Evaluate(DefenceInput input)
     {
-        if (RuleLog.Due("DefencePipeline.Evaluate", 2d)) RuleLog.Every("DefencePipeline.Evaluate", 2d, $"DefencePipeline.Evaluate(input={input})");
-        { var returnedAt33 = _pipeline.Run(input); if (RuleLog.Due("DefencePipeline.Evaluate:33", 2d)) RuleLog.Every("DefencePipeline.Evaluate:33", 2d, $"DefencePipeline.Evaluate: returns {returnedAt33} (line 33)"); return returnedAt33; }
+        if (RuleLog.Due("DefencePipeline.Evaluate", 2d))
+        {
+            RuleLog.Every("DefencePipeline.Evaluate", 2d, $"DefencePipeline.Evaluate(input={input})");
+        }
+
+        {
+            OperationResponse<bool> run = _pipeline.Run(input);
+            if (RuleLog.Due("DefencePipeline.Evaluate:33", 2d))
+            {
+                RuleLog.Every("DefencePipeline.Evaluate:33", 2d,
+                    $"DefencePipeline.Evaluate: returns {run} (line 33)");
+            }
+
+            return run;
+        }
     }
 }

@@ -7,9 +7,8 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     Slippers tab (D-039): the detail blocks General (slot, armor at quality 1 and max, frost, worn quality) and
-///     Crafting (station, recipe, cost
-///     of each upgrade). Pure logic, no Unity / Valheim types (unit-tested: SlipperDetailsBuilderTests). `text` turns a
-///     key into the shown text.
+///     Crafting (station, recipe, cost of each upgrade). Pure logic, no Unity / Valheim types (unit-tested:
+///     SlipperDetailsBuilderTests). `text` turns a key into the shown text.
 /// </summary>
 internal static class SlipperDetailsBuilder
 {

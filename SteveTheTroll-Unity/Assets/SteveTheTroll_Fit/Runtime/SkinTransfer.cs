@@ -4,16 +4,13 @@ using UnityEngine;
 namespace SteveTheTroll.Fit;
 
 /// <summary>
-///     TEST-007 fix: the slipper (and the troll glued on it) take their skin weights from the PLAYER's own body mesh, so
-///     they bend exactly
-///     like the foot under them - ankle, foot and toes - instead of the two-bone guess that let the foot poke through the
-///     sole while running.
-///     Source = the body's vertices in their current pose (BakeMesh, world = TRS(position, rotation, one) * baked -
-///     MISTAKES "BakeMesh space")
-///     whose strongest bone is one of the allowed bones (one leg: shin, foot, toe; never the other foot). A point gets the
-///     blended weights
-///     of its Neighbours nearest source vertices (FitGeometry.NearestK / BlendWeights). Shared by the mod and the Unity
-///     fit scene.
+///     TEST-007 fix: the slipper (and the troll glued on it) take their skin weights from the PLAYER's own body mesh,
+///     so they bend exactly like the foot under them - ankle, foot and toes - instead of the two-bone guess that let
+///     the foot poke through the sole while running. Source = the body's vertices in their current pose (BakeMesh,
+///     world = TRS(position, rotation, one) * baked - MISTAKES "BakeMesh space") whose strongest bone is one of the
+///     allowed bones (one leg: shin, foot, toe; never the other foot). A point gets the blended weights of its
+///     Neighbours nearest source vertices (FitGeometry.NearestK / BlendWeights). Shared by the mod and the Unity fit
+///     scene.
 /// </summary>
 public sealed class SkinTransfer : System.IDisposable
 {
@@ -48,8 +45,9 @@ public sealed class SkinTransfer : System.IDisposable
     /// Usable source vertices after the last Refresh.
     public int Count => _pos.Length;
 
-    /// Bakes the body in its CURRENT pose and keeps the vertices of the allowed bones. Call it right before building / binding.
-    /// Expected outcome: returns the number of usable source vertices (0 = no body, no weights or no allowed bone).
+    /// Bakes the body in its CURRENT pose and keeps the vertices of the allowed bones. Call it right before building /
+    /// binding. Expected outcome: returns the number of usable source vertices (0 = no body, no weights or no allowed
+    /// bone).
     public int Refresh()
     {
         _pos = new Vector3[0];
@@ -97,7 +95,8 @@ public sealed class SkinTransfer : System.IDisposable
         return _pos.Length;
     }
 
-    /// Bones and weights (strongest first, sum 1) for a world point in the pose of the last Refresh. Returns how many (0..4).
+    /// Bones and weights (strongest first, sum 1) for a world point in the pose of the last Refresh. Returns how many
+    /// (0..4).
     public int WeightsAt(Vector3 world, Transform[] bones, float[] weights)
     {
         int n = FitGeometry.NearestK(world, _pos, Neighbours, _idx, _dist);
@@ -110,7 +109,8 @@ public sealed class SkinTransfer : System.IDisposable
         return b;
     }
 
-    /// A point that follows the skin like a vertex there would (null when there is no source). Uses the pose of the last Refresh.
+    /// A point that follows the skin like a vertex there would (null when there is no source). Uses the pose of the
+    /// last Refresh.
     public SkinPoint PointAt(Vector3 world)
     {
         var bones = new Transform[4];

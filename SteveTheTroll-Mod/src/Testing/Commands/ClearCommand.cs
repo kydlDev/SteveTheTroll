@@ -8,13 +8,11 @@ using UnityEngine;
 namespace SteveTheTroll.Testing.Commands;
 
 /// <summary>
-///     D-093 (user: "a command that kills all (players not included) in a 500m circular area ... a clean test"): console
-///     command
-///     stt_clear [radius m, default 500] [drops]. Every creature (anything with a Character that is not a Player - wild,
-///     tamed, our own
-///     trolls too) within the radius of the local player, measured flat (x / z), is removed: loaded ones through the game,
-///     unloaded ones by
-///     deleting their saved world objects (ZDOs), so the far parts of the circle are clean too. Default: removed without
+///     D-093 (user: "a command that kills all (players not included) in a 500m circular area ... a clean test"):
+///     console command stt_clear [radius m, default 500] [drops]. Every creature (anything with a Character that is not
+///     a Player - wild, tamed, our own trolls too) within the radius of the local player, measured flat (x / z), is
+///     removed: loaded ones through the game, unloaded ones by deleting their saved world objects (ZDOs), so the far
+///     parts of the circle are clean too. Default: removed without
 ///     drops;
 ///     "drops" = loaded creatures are killed (they drop their loot), unloaded ones are still removed. Needs devcommands
 ///     like the game's own.
@@ -29,7 +27,8 @@ internal sealed class ClearCommand : SttCommand
     public override string Name => "stt_clear";
 
     public override string Help =>
-        "SteveTheTroll test: remove every creature (no players) within [radius=500] m; add 'drops' to kill the loaded ones instead";
+        "SteveTheTroll test: remove every creature (no players) within [radius=500] m; add 'drops' to kill the " +
+        "loaded ones instead";
 
     protected override void Execute(string[] args)
     {
@@ -76,7 +75,7 @@ internal sealed class ClearCommand : SttCommand
                 continue;
             }
 
-            var view = c.GetComponent<ZNetView>();
+            ZNetView view = c.GetComponent<ZNetView>();
             if (view != null && view.GetZDO() != null)
             {
                 loaded.Add(view.GetZDO());
@@ -126,7 +125,9 @@ internal sealed class ClearCommand : SttCommand
             far++;
         }
 
-        string msg = $"stt_clear: {(drops ? $"{killed} killed, " : "")}{removed} removed nearby, {far} removed in unloaded areas (radius {radius.ToString("0", CultureInfo.InvariantCulture)} m, players kept)";
+        string msg =
+            $"stt_clear: {(drops ? $"{killed} killed, " : "")}{removed} removed nearby, {far} removed in unloaded " +
+            $"areas (radius {radius.ToString("0", CultureInfo.InvariantCulture)} m, players kept)";
         Console.instance.Print(msg);
         ModLog.Info($"ClearCommand: {msg}");
     }

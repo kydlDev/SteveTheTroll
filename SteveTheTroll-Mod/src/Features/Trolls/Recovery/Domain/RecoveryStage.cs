@@ -11,7 +11,9 @@ internal enum RecoveryStage
     Ledge
 }
 
-/// <summary>D-167: what the game side has to do now (RecoveryDecision.Command; RecoveryExecutor maps each to its action).</summary>
+/// <summary>
+///     D-167: what the game side has to do now (RecoveryDecision.Command; RecoveryExecutor maps each to its action).
+/// </summary>
 internal enum RecoveryCmd
 {
     None,

@@ -1,18 +1,19 @@
+using System;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Presentation.Hub.Registration;
 using SteveTheTroll.Core;
+using SteveTheTroll.Presentation.Hub.Registration;
 
 namespace SteveTheTroll.Features.Trolls.Infrastructure;
 
 /// <summary>
-///     Taming and farming of real trolls with the slippers, their backpack and depots, orders, map pins and extra trolls
-///     near the bed (MIGRATION_DECISIONS A4).
-///     Gate: [General] EnableMod AND [Trolls] Enable, read live. The troll prefab changes (tameable, depot frame, level
+///     Taming and farming of real trolls with the slippers, their backpack and depots, orders, map pins and extra
+///     trolls near the bed (MIGRATION_DECISIONS A4). Gate: [General] EnableMod AND [Trolls] Enable, read live. The
+///     troll prefab changes (tameable, depot frame, level
 ///     op) are made at start (Plugin.Awake);
-///     Start / Stop switch the troll ticks (<see cref="Running" />, read by Plugin.Update) and the My trolls / Troll work
-///     / Trolls tabs live.
+///     Start / Stop switch the troll ticks (<see cref="Running" />, read by Plugin.Update) and the My trolls / Troll
+///     work / Trolls tabs live.
 /// </summary>
 internal sealed class TrollsFeature : IFeature
 {
@@ -22,7 +23,12 @@ internal sealed class TrollsFeature : IFeature
 
     internal TrollsFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.TrollsFeature", 2d)) ModLog.Every("TrollsFeature.TrollsFeature", 2d, $"TrollsFeature.TrollsFeature(installedAtStart={installedAtStart})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.TrollsFeature", 2d))
+        {
+            ModLog.Every("TrollsFeature.TrollsFeature", 2d,
+                $"TrollsFeature.TrollsFeature(installedAtStart={installedAtStart})");
+        }
+
         _installed = installedAtStart;
     }
 
@@ -33,8 +39,21 @@ internal sealed class TrollsFeature : IFeature
 
     public bool IsEnabled()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"TrollsFeature.IsEnabled: entered (tick {System.Environment.TickCount})");
-        { var returnedAt37 = ModSettings.TrollsOn; if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.IsEnabled:37", 2d)) ModLog.Every("TrollsFeature.IsEnabled:37", 2d, $"TrollsFeature.IsEnabled: returns {returnedAt37} (line 37)"); return returnedAt37; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"TrollsFeature.IsEnabled: entered (tick {Environment.TickCount})");
+        }
+
+        {
+            bool trollsOn = ModSettings.TrollsOn;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.IsEnabled:37", 2d))
+            {
+                ModLog.Every("TrollsFeature.IsEnabled:37", 2d,
+                    $"TrollsFeature.IsEnabled: returns {trollsOn} (line 37)");
+            }
+
+            return trollsOn;
+        }
     }
 
     public bool Start()
@@ -42,8 +61,18 @@ internal sealed class TrollsFeature : IFeature
         if (!_installed)
         {
             ModLog.Warn(
-                $"TrollsFeature: switched on, but the trolls were not set up at start - restart the game to get them (tick {System.Environment.TickCount})");
-            { var returnedAt46 = _installed; if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.Start:46", 2d)) ModLog.Every("TrollsFeature.Start:46", 2d, $"TrollsFeature.Start: returns {returnedAt46} (line 46)"); return returnedAt46; }
+                $"TrollsFeature: switched on, but the trolls were not set up at start - restart the game to get them " +
+                $"(tick {Environment.TickCount})");
+            {
+                bool startResult = _installed;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.Start:46", 2d))
+                {
+                    ModLog.Every("TrollsFeature.Start:46", 2d,
+                        $"TrollsFeature.Start: returns {startResult} (line 46)");
+                }
+
+                return startResult;
+            }
         }
 
         bool tabs = HubTabs.AddTrolls();

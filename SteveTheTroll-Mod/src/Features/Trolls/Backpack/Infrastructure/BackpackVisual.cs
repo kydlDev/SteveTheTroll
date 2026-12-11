@@ -2,21 +2,19 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
 /// <summary>
 ///     T-008b (D-053, D-054, D-057): the backpack on every tamed Troll, on every client (visual only): the user's
-///     construction (BackpackData) rebuilt from the
-///     game's own piece prefabs - only their mesh renderers (the "new" look of WearNTear pieces, no lower LODs), no
-///     colliders, no networking.
-///     Placed each LateUpdate behind the troll's Spine2 in the troll's own frame (TrollBackpack Tunables: scale, back / up
-///     / side offset in
-///     metres, pitch / yaw / roll), so it moves with the body but does not twist with the spine. Storage comes in T-008c.
+///     construction (BackpackData) rebuilt from the game's own piece prefabs - only their mesh renderers (the "new"
+///     look of WearNTear pieces, no lower LODs), no colliders, no networking. Placed each LateUpdate behind the troll's
+///     Spine2 in the troll's own frame (TrollBackpack Tunables: scale, back / up / side offset in metres, pitch / yaw /
+///     roll), so it moves with the body but does not twist with the spine. Storage comes in T-008c.
 /// </summary>
 internal sealed class BackpackVisual : MonoBehaviour
 {
@@ -82,12 +80,21 @@ internal sealed class BackpackVisual : MonoBehaviour
     {
         if (ModLog.IsDue("BackpackVisual.status", 10d))
         {
-            ModLog.Every("BackpackVisual.status", 10d, "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
+            ModLog.Every("BackpackVisual.status", 10d,
+                "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
         }
 
         if (_root == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LateUpdate:90", 2d)) ModLog.Every("BackpackVisual.LateUpdate:90", 2d, $"BackpackVisual.LateUpdate: returns (line 90) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LateUpdate:90", 2d))
+                {
+                    ModLog.Every("BackpackVisual.LateUpdate:90", 2d,
+                        $"BackpackVisual.LateUpdate: returns (line 90) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         Place();
@@ -95,20 +102,32 @@ internal sealed class BackpackVisual : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"BackpackVisual.OnDestroy: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BackpackVisual.OnDestroy: entered (tick {Environment.TickCount})");
+        }
+
         if (_root != null)
         {
             Destroy(_root.gameObject);
         }
     }
 
-    /// Plugin.Update: adds the backpack to tamed trolls that have none and removes it from trolls that are no longer tamed.
-    /// Expected outcome: returns how many backpacks were added this time.
+    /// Plugin.Update: adds the backpack to tamed trolls that have none and removes it from trolls that are no longer
+    /// tamed. Expected outcome: returns how many backpacks were added this time.
     internal static int Tick()
     {
         if (Time.time < _nextScan || !ModSettings.On)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:111", 2d)) ModLog.Every("BackpackVisual.Tick:111", 2d, $"BackpackVisual.Tick: returns 0 (line 111) (tick {System.Environment.TickCount})"); return 0; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:111", 2d))
+                {
+                    ModLog.Every("BackpackVisual.Tick:111", 2d,
+                        $"BackpackVisual.Tick: returns 0 (line 111) (tick {Environment.TickCount})");
+                }
+
+                return 0;
+            }
         }
 
         _nextScan = Time.time + ScanSeconds;
@@ -138,16 +157,29 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        { var returnedAt141 = added; if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:141", 2d)) ModLog.Every("BackpackVisual.Tick:141", 2d, $"BackpackVisual.Tick: returns {returnedAt141} (line 141)"); return returnedAt141; }
+        {
+            int tickResult = added;
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:141", 2d))
+            {
+                ModLog.Every("BackpackVisual.Tick:141", 2d, $"BackpackVisual.Tick: returns {tickResult} (line 141)");
+            }
+
+            return tickResult;
+        }
     }
 
-    // A renderer-only copy of a piece: the WearNTear "new" look (or the whole prefab), no lower LODs. Nothing networked is instantiated.
-    // D-057 (TEST-024: 50 pieces but only 35 renderers): the old code took the FIRST LODGroup of the prefab (often the worn / broken look)
-    // as "LOD 0" and so dropped every renderer of the new look. Now only renderers listed in LOD 1+ of any LODGroup are skipped, and a piece
-    // that still ends up empty falls back to the whole prefab.
+    // A renderer-only copy of a piece: the WearNTear "new" look (or the whole prefab), no lower LODs. Nothing networked
+    // is instantiated. D-057 (TEST-024: 50 pieces but only 35 renderers): the old code took the FIRST LODGroup of the
+    // prefab (often the worn / broken look) as "LOD 0" and so dropped every renderer of the new look. Now only
+    // renderers listed in LOD 1+ of any LODGroup are skipped, and a piece that still ends up empty falls back to the
+    // whole prefab.
     internal static GameObject VisualCopy(GameObject prefab, out int renderers)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy", 2d)) ModLog.Every("BackpackVisual.VisualCopy", 2d, $"BackpackVisual.VisualCopy(prefab={prefab})");
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy", 2d))
+        {
+            ModLog.Every("BackpackVisual.VisualCopy", 2d, $"BackpackVisual.VisualCopy(prefab={prefab})");
+        }
+
         Transform src = prefab.transform;
         WearNTear wnt = prefab.GetComponent<WearNTear>();
         var go = new GameObject(prefab.name);
@@ -162,13 +194,28 @@ internal sealed class BackpackVisual : MonoBehaviour
             renderers = CopyRenderers(src, src, go.transform);
         }
 
-        { var returnedAt165 = go; if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy:165", 2d)) ModLog.Every("BackpackVisual.VisualCopy:165", 2d, $"BackpackVisual.VisualCopy: returns {returnedAt165} (line 165)"); return returnedAt165; }
+        {
+            GameObject visualCopy = go;
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy:165", 2d))
+            {
+                ModLog.Every("BackpackVisual.VisualCopy:165", 2d,
+                    $"BackpackVisual.VisualCopy: returns {visualCopy} (line 165)");
+            }
+
+            return visualCopy;
+        }
     }
 
-    /// Expected outcome: copies every mesh of `from` (MeshRenderer + SkinnedMeshRenderer, LOD 0 only) under `to`; returns how many.
+    /// Expected outcome: copies every mesh of `from` (MeshRenderer + SkinnedMeshRenderer, LOD 0 only) under `to`;
+    /// returns how many.
     private static int CopyRenderers(Transform from, Transform src, Transform to)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers", 2d)) ModLog.Every("BackpackVisual.CopyRenderers", 2d, $"BackpackVisual.CopyRenderers(from={from}, src={src}, to={to})");
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers", 2d))
+        {
+            ModLog.Every("BackpackVisual.CopyRenderers", 2d,
+                $"BackpackVisual.CopyRenderers(from={from}, src={src}, to={to})");
+        }
+
         var lowerLods = new HashSet<Renderer>();
         foreach (LODGroup lod in src.GetComponentsInChildren<LODGroup>(true))
         {
@@ -224,7 +271,16 @@ internal sealed class BackpackVisual : MonoBehaviour
             n++;
         }
 
-        { var returnedAt227 = n; if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:227", 2d)) ModLog.Every("BackpackVisual.CopyRenderers:227", 2d, $"BackpackVisual.CopyRenderers: returns {returnedAt227} (line 227)"); return returnedAt227; }
+        {
+            int copyRenderers = n;
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:227", 2d))
+            {
+                ModLog.Every("BackpackVisual.CopyRenderers:227", 2d,
+                    $"BackpackVisual.CopyRenderers: returns {copyRenderers} (line 227)");
+            }
+
+            return copyRenderers;
+        }
     }
 
     // Behind Spine2 in the troll's own frame (forward / up of the troll root); world scale = TrollBackpack Scale.

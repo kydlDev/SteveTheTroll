@@ -5,9 +5,10 @@ using UnityEngine;
 namespace SteveTheTroll.Fit.Tests
 {
     /// <summary>
-    /// SlipperFit with the real engine (D-025): the slipper is placed in the foot frame with its toe (-Z in the mesh) forward, every prefab
-    /// part becomes a SkinnedMeshRenderer on the foot + toe bones with weights by distance in front of the toe joint, the bindposes
-    /// reproduce the placed slipper exactly, and bending the toe moves only the front of the slipper.
+    /// SlipperFit with the real engine (D-025): the slipper is placed in the foot frame with its toe (-Z in the mesh)
+    /// forward, every prefab part becomes a SkinnedMeshRenderer on the foot + toe bones with weights by distance in
+    /// front of the toe joint, the bindposes reproduce the placed slipper exactly, and bending the toe moves only the
+    /// front of the slipper.
     /// </summary>
     public class SlipperFitEngineTests : EngineTestBase
     {
@@ -33,8 +34,10 @@ namespace SteveTheTroll.Fit.Tests
             _plush = Track(new Material(Shader.Find("Standard")));
             Part("SlipperUpper", BoxMesh(UpperMin, UpperMax));
             Part("SlipperSole", BoxMesh(new Vector3(-0.05f, -0.01f, -0.15f), new Vector3(0.05f, 0f, 0.15f)));
-            Go("NoRenderer", _prefab.transform).AddComponent<MeshFilter>().sharedMesh = CubeMesh();       // skipped: no MeshRenderer
-            var noMesh = Go("NoMesh", _prefab.transform);                                                 // skipped: no mesh
+            // skipped: no MeshRenderer
+            Go("NoRenderer", _prefab.transform).AddComponent<MeshFilter>().sharedMesh = CubeMesh();
+            // skipped: no mesh
+            var noMesh = Go("NoMesh", _prefab.transform);
             noMesh.AddComponent<MeshFilter>();
             noMesh.AddComponent<MeshRenderer>();
         }
@@ -46,9 +49,11 @@ namespace SteveTheTroll.Fit.Tests
             go.AddComponent<MeshRenderer>().sharedMaterial = _plush;
         }
 
-        List<SlipperFit.Part> Build(bool left, float side, float yaw, float scale, out Transform root, Transform toe = null, bool useToe = true)
+        List<SlipperFit.Part> Build(bool left, float side, float yaw, float scale, out Transform root,
+            Transform toe = null, bool useToe = true)
         {
-            var parts = SlipperFit.Build(_prefab, _player, _foot, useToe ? (toe ?? _toe) : null, Vector3.forward, left, 0.05f, side, -0.1f, yaw, scale, out root);
+            var parts = SlipperFit.Build(_prefab, _player, _foot, useToe ? (toe ?? _toe) : null, Vector3.forward, left,
+                0.05f, side, -0.1f, yaw, scale, out root);
             if (root != null) Track(root.gameObject);
             foreach (var p in parts) Track(p.Renderer.sharedMesh);
             return parts;
@@ -69,7 +74,8 @@ namespace SteveTheTroll.Fit.Tests
             Assert.That(parts.Count, Is.EqualTo(2), "upper + sole; parts without mesh or renderer are skipped");
             Assert.That(root.parent, Is.SameAs(_player));
             Assert.That(root.name, Is.EqualTo(SlipperFit.RootName + "_R"));
-            Near(new Vector3(0.01f, 0f, 0.05f), root.position, 1e-4f, "forward 0.05, side 0.01 outward (right), up -0.1 from the foot");
+            Near(new Vector3(0.01f, 0f, 0.05f), root.position, 1e-4f, "forward 0.05, side 0.01 outward (right), up " +
+                "-0.1 from the foot");
             Near(Vector3.forward, root.TransformDirection(Vector3.back), 1e-4f, "mesh toe");
             Near(Vector3.up, root.up);
         }
@@ -92,7 +98,8 @@ namespace SteveTheTroll.Fit.Tests
             var parts = Build(false, 0f, 0f, 1f, out root);
             var upper = parts.Find(p => p.Name == "SlipperUpper");
             var smr = upper.Renderer;
-            Assert.That(smr.sharedMesh, Is.Not.SameAs(_prefab.transform.Find("SlipperUpper").GetComponent<MeshFilter>().sharedMesh), "own copy");
+            Assert.That(smr.sharedMesh, Is.Not.SameAs(_prefab.transform.Find("SlipperUppe" +
+                "r").GetComponent<MeshFilter>().sharedMesh), "own copy");
             SameBones(new[] { _foot, _toe }, smr.bones);
             Assert.That(smr.rootBone, Is.SameAs(_foot));
             Assert.That(smr.sharedMaterial, Is.SameAs(_plush));
@@ -110,7 +117,8 @@ namespace SteveTheTroll.Fit.Tests
                 Assert.That(w.weight1, Is.EqualTo(FitGeometry.ToeWeight(along)).Within(1e-6f));
                 if (w.weight1 > 0.5f) front++;
             }
-            // the box runs from z -0.1 to 0.2 in the world, the toe joint is at 0.15: the 12 front vertices (z 0.2) are on the toe
+            // the box runs from z -0.1 to 0.2 in the world, the toe joint is at 0.15: the 12 front vertices (z 0.2) are
+            // on the toe
             Assert.That(upper.ToeWeighted, Is.EqualTo(12));
             Assert.That(front, Is.EqualTo(12));
         }
@@ -127,7 +135,8 @@ namespace SteveTheTroll.Fit.Tests
                 {
                     var m = smr.bones[b].localToWorldMatrix * binds[b];
                     var want = smr.transform.localToWorldMatrix;
-                    for (int k = 0; k < 16; k++) Assert.That(m[k], Is.EqualTo(want[k]).Within(1e-4f), part.Name + " bone " + b + " element " + k);
+                    for (int k = 0; k < 16; k++) Assert.That(m[k], Is.EqualTo(want[k]).Within(1e-4f), part.Name + " b" +
+                        "one " + b + " element " + k);
                 }
             }
         }
@@ -147,7 +156,8 @@ namespace SteveTheTroll.Fit.Tests
             for (int i = 0; i < before.Length; i++)
             {
                 if (weights[i].weight1 == 0f) Near(before[i], after[i], 1e-4f, "heel vertex " + i);
-                else if (weights[i].weight1 == 1f) { Near(bend.MultiplyPoint3x4(before[i]), after[i], 1e-4f, "toe vertex " + i); moved++; }
+                else if (weights[i].weight1 == 1f) { Near(bend.MultiplyPoint3x4(before[i]), after[i], 1e-4f, "toe " +
+                    "vertex " + i); moved++; }
             }
             Assert.That(moved, Is.EqualTo(12));
         }
@@ -155,7 +165,8 @@ namespace SteveTheTroll.Fit.Tests
         Vector3[] World(SkinnedMeshRenderer smr)
         {
             var baked = Track(new Mesh());
-            smr.BakeMesh(baked);                                   // part scale is 1 here, so local -> world is the plain matrix
+            // part scale is 1 here, so local -> world is the plain matrix
+            smr.BakeMesh(baked);
             var v = baked.vertices;
             var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
             for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
@@ -180,9 +191,11 @@ namespace SteveTheTroll.Fit.Tests
         public void Build_WithoutFootOrPrefab_BuildsNothing()
         {
             Transform root;
-            Assert.That(SlipperFit.Build(_prefab, _player, null, _toe, Vector3.forward, false, 0f, 0f, 0f, 0f, 1f, out root), Is.Empty);
+            Assert.That(SlipperFit.Build(_prefab, _player, null, _toe, Vector3.forward, false, 0f, 0f, 0f, 0f, 1f,
+                out root), Is.Empty);
             Assert.That(root, Is.Null);
-            Assert.That(SlipperFit.Build(null, _player, _foot, _toe, Vector3.forward, false, 0f, 0f, 0f, 0f, 1f, out root), Is.Empty);
+            Assert.That(SlipperFit.Build(null, _player, _foot, _toe, Vector3.forward, false, 0f, 0f, 0f, 0f, 1f,
+                out root), Is.Empty);
             Assert.That(root, Is.Null);
         }
     }

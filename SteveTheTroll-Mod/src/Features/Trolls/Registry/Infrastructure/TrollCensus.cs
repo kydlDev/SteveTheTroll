@@ -1,20 +1,19 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
 /// <summary>
 ///     D-085 (TEST-037: 11 trolls spawned around the bed while the cap was 6 - the game's max spawned counts only the
-///     trolls near ONE spawn
-///     zone, and each zone around the bed could fill up to 6): how many trolls (wild + tamed, loaded or not) stand within
-///     SpawnBedRadius of
-///     the local player's bed. Counted from the world's troll ZDOs in slices (GetAllZDOsWithPrefabIterative, a little each
-///     frame), a fresh
-///     count every RecountSeconds; a troll spawned in between is added at once (Spawned), so a burst cannot pass the cap.
+///     trolls near ONE spawn zone, and each zone around the bed could fill up to 6): how many trolls (wild + tamed,
+///     loaded or not) stand within SpawnBedRadius of the local player's bed. Counted from the world's troll ZDOs in
+///     slices (GetAllZDOsWithPrefabIterative, a little each frame), a fresh count every RecountSeconds; a troll spawned
+///     in between is added at once (Spawned), so a burst cannot pass the cap.
 /// </summary>
 internal static class TrollCensus
 {
@@ -31,13 +30,25 @@ internal static class TrollCensus
     /// A troll was just spawned near the bed (TrollSpawnBoost.SpawnOne). Expected outcome: the new count.
     internal static int Spawned()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned", 2d)) ModLog.Every("TrollCensus.Spawned", 2d, $"TrollCensus.Spawned: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned", 2d))
+        {
+            ModLog.Every("TrollCensus.Spawned", 2d, $"TrollCensus.Spawned: entered (tick {Environment.TickCount})");
+        }
+
         if (_count >= 0)
         {
             _extra++;
         }
 
-        { var returnedAt40 = Count; if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned:40", 2d)) ModLog.Every("TrollCensus.Spawned:40", 2d, $"TrollCensus.Spawned: returns {returnedAt40} (line 40)"); return returnedAt40; }
+        {
+            int spawnedResult = Count;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned:40", 2d))
+            {
+                ModLog.Every("TrollCensus.Spawned:40", 2d, $"TrollCensus.Spawned: returns {spawnedResult} (line 40)");
+            }
+
+            return spawnedResult;
+        }
     }
 
     /// Plugin.Update: one slice of the world scan. Expected outcome: whether a count finished this frame.
@@ -50,7 +61,15 @@ internal static class TrollCensus
         {
             _count = -1;
             _scanning = false;
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:53", 2d)) ModLog.Every("TrollCensus.Tick:53", 2d, $"TrollCensus.Tick: returns false (line 53) (tick {System.Environment.TickCount})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:53", 2d))
+                {
+                    ModLog.Every("TrollCensus.Tick:53", 2d,
+                        $"TrollCensus.Tick: returns false (line 53) (tick {Environment.TickCount})");
+                }
+
+                return false;
+            }
         }
 
         if (zm != _for)
@@ -65,7 +84,15 @@ internal static class TrollCensus
         {
             if (Time.time < _nextStart)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:68", 2d)) ModLog.Every("TrollCensus.Tick:68", 2d, $"TrollCensus.Tick: returns false (line 68) (tick {System.Environment.TickCount})"); return false; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:68", 2d))
+                    {
+                        ModLog.Every("TrollCensus.Tick:68", 2d,
+                            $"TrollCensus.Tick: returns false (line 68) (tick {Environment.TickCount})");
+                    }
+
+                    return false;
+                }
             }
 
             _scanning = true;
@@ -75,7 +102,15 @@ internal static class TrollCensus
 
         if (!zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, Scan, ref _index))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:78", 2d)) ModLog.Every("TrollCensus.Tick:78", 2d, $"TrollCensus.Tick: returns false (line 78) (tick {System.Environment.TickCount})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:78", 2d))
+                {
+                    ModLog.Every("TrollCensus.Tick:78", 2d,
+                        $"TrollCensus.Tick: returns false (line 78) (tick {Environment.TickCount})");
+                }
+
+                return false;
+            }
         }
 
         Vector3 bed = profile.GetCustomSpawnPoint();
@@ -107,6 +142,14 @@ internal static class TrollCensus
         _scanning = false;
         _nextStart = Time.time + RecountSeconds;
         Scan.Clear();
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:110", 2d)) ModLog.Every("TrollCensus.Tick:110", 2d, $"TrollCensus.Tick: returns true (line 110) (tick {System.Environment.TickCount})"); return true; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:110", 2d))
+            {
+                ModLog.Every("TrollCensus.Tick:110", 2d,
+                    $"TrollCensus.Tick: returns true (line 110) (tick {Environment.TickCount})");
+            }
+
+            return true;
+        }
     }
 }

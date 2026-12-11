@@ -1,29 +1,18 @@
-using System;
-using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
-using SteveTheTroll.Configuration;
-using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Commands;
-using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Ui;
-using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>Part of TestHooks: the hooks that read the FOLLOWED troll (split out so the class stays under the size limit).</summary>
+/// <summary>
+///     Part of TestHooks: the hooks that read the FOLLOWED troll (split out so the class stays under the size limit).
+/// </summary>
 internal static partial class TestHooks
 {
-    /// T-214 B1 / B2: the followed troll's ZDO still exists (its identity, owner, tame state and backpack live there). Expected outcome: true; false once the ZDO was destroyed.
+    /// T-214 B1 / B2: the followed troll's ZDO still exists (its identity, owner, tame state and backpack live there).
+    /// Expected outcome: true; false once the ZDO was destroyed.
     [TestHook("stt.followedZdoAlive")]
     private static bool FollowedZdoAlive()
     {
@@ -36,11 +25,16 @@ internal static partial class TestHooks
         return alive;
     }
 
-    /// T-214 B2: the followed troll has a scene object again (the game builds it from the kept ZDO after a rebuild). Expected outcome: true when loaded.
+    /// T-214 B2: the followed troll has a scene object again (the game builds it from the kept ZDO after a rebuild).
+    /// Expected outcome: true when loaded.
     [TestHook("stt.followedInstanceLoaded")]
-    private static bool FollowedInstanceLoaded() => _followId != null && _followId.Length > 0 && TrollRegistry.FindLoaded(_followId) != null;
+    private static bool FollowedInstanceLoaded()
+    {
+        return _followId != null && _followId.Length > 0 && TrollRegistry.FindLoaded(_followId) != null;
+    }
 
-    /// T-214 B2: `prefab` items in the followed troll's backpack, read from its ZDO (whichever GameObject it has). Expected outcome: the count; -1 when its ZDO is gone (never 0, so a lost troll cannot pass).
+    /// T-214 B2: `prefab` items in the followed troll's backpack, read from its ZDO (whichever GameObject it has).
+    /// Expected outcome: the count; -1 when its ZDO is gone (never 0, so a lost troll cannot pass).
     [TestHook("stt.followedPackCount")]
     private static int FollowedPackCount(string prefab)
     {
@@ -66,14 +60,17 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// The followed troll holds at most `stacks` stacks (read from its ZDO, whichever GameObject it has). Expected outcome: false when its ZDO is gone.
+    /// The followed troll holds at most `stacks` stacks (read from its ZDO, whichever GameObject it has). Expected
+    /// outcome: false when its ZDO is gone.
     [TestHook("stt.followedBackpackAtMost")]
     private static bool FollowedBackpackAtMost(int stacks)
     {
         ZDO z = FollowedZdo();
         if (z == null)
         {
-            ModLog.Every("TestHooks.followedBackpackAtMost", 10.0, "followed troll " + _followId + ": its ZDO (" + _follow + ") is GONE - not a backpack that is too full");
+            ModLog.Every("TestHooks.followedBackpackAtMost", 10.0,
+                "followed troll " + _followId + ": its ZDO (" + _follow +
+                ") is GONE - not a backpack that is too full");
             return z != null;
         }
 
@@ -81,15 +78,20 @@ internal static partial class TestHooks
         BackpackStore.Fill(z, out used, out slots);
         if (used > stacks)
         {
-            // 2026-11-08 (full11: "hook returned False" could mean a gone ZDO or stacks still inside): say which, and what the unload ledger knows
-            ModLog.Every("TestHooks.followedBackpackAtMost", 10.0, "followed troll " + _followId + " holds " + used + " of " + slots + " stack(s), more than the " + stacks + " allowed; " + UnloadLedgerText());
+            // 2026-11-08 (full11: "hook returned False" could mean a gone ZDO or stacks still inside): say which, and
+            // what the unload ledger knows
+            ModLog.Every("TestHooks.followedBackpackAtMost", 10.0,
+                "followed troll " + _followId + " holds " + used + " of " + slots + " stack(s), more than the " +
+                stacks + " allowed; " + UnloadLedgerText());
         }
 
         return used <= stacks;
     }
 
-    /// 2026-11-08 (full11 obstacle-route: the troll delivered all 96 stacks, 15 ms later its backpack pickup took 1 loose Wood, and "backpack = 0" never held again): the stacks the followed
-    /// troll has delivered into depots (FarmUnloadLedger, an event that is recorded when it happens). Expected outcome: the count; -1 when its ZDO is gone (never 0, so a lost troll cannot pass).
+    /// 2026-11-08 (full11 obstacle-route: the troll delivered all 96 stacks, 15 ms later its backpack pickup took 1
+    /// loose Wood, and "backpack = 0" never held again): the stacks the followed troll has delivered into depots
+    /// (FarmUnloadLedger, an event that is recorded when it happens). Expected outcome: the count; -1 when its ZDO is
+    /// gone (never 0, so a lost troll cannot pass).
     [TestHook("stt.followedUnloadedStacks")]
     private static int FollowedUnloadedStacks()
     {
@@ -102,8 +104,9 @@ internal static partial class TestHooks
         return FarmUnloadLedger.Of(_follow.ToString(), out e) ? e.Moved : 0;
     }
 
-    /// 2026-11-08: every stack stt.fillBackpack put into the followed troll was delivered into depots (unloaded at least as many stacks as were filled, none left over by the last unload).
-    /// Expected outcome: true once delivered; false while not, when nothing was filled, or when its ZDO is gone.
+    /// 2026-11-08: every stack stt.fillBackpack put into the followed troll was delivered into depots (unloaded at
+    /// least as many stacks as were filled, none left over by the last unload). Expected outcome: true once delivered;
+    /// false while not, when nothing was filled, or when its ZDO is gone.
     [TestHook("stt.followedUnloadedAll")]
     private static bool FollowedUnloadedAll()
     {
@@ -119,7 +122,8 @@ internal static partial class TestHooks
         bool all = filled > 0 && known && e.Moved >= filled && e.LastLeft == 0;
         if (!all)
         {
-            ModLog.Every("TestHooks.followedUnloadedAll", 10.0, "followed troll " + _followId + ": " + filled + " stack(s) filled; " + UnloadLedgerText());
+            ModLog.Every("TestHooks.followedUnloadedAll", 10.0,
+                "followed troll " + _followId + ": " + filled + " stack(s) filled; " + UnloadLedgerText());
         }
 
         return all;
@@ -129,11 +133,13 @@ internal static partial class TestHooks
     {
         FarmUnloadLedger.Entry e;
         return FarmUnloadLedger.Of(_follow.ToString(), out e)
-            ? "unload ledger: " + e.Unloads + " unload(s), " + e.Moved + " stack(s) delivered, last one moved " + e.LastMoved + " and left " + e.LastLeft
+            ? "unload ledger: " + e.Unloads + " unload(s), " + e.Moved + " stack(s) delivered, last one moved " +
+              e.LastMoved + " and left " + e.LastLeft
             : "unload ledger: no unload yet";
     }
 
-    /// D-174: one line about the followed troll - loaded or not, ZDO there or not, stacks / slots, distance to its hub. Expected outcome: the text (diagnosis).
+    /// D-174: one line about the followed troll - loaded or not, ZDO there or not, stacks / slots, distance to its hub.
+    /// Expected outcome: the text (diagnosis).
     [TestHook("stt.followedState")]
     private static string FollowedState()
     {
@@ -156,8 +162,10 @@ internal static partial class TestHooks
         return s;
     }
 
-    /// D-174: nothing was lost (a farming troll may add more Wood): Wood put in by stt.fillBackpack <= Wood still in the backpack + Wood the owner's depots gained since stt.followTroll.
-    /// Expected outcome: true when conserved (the numbers are logged either way).
+    /// D-174: nothing was lost (a farming troll may add more Wood): Wood put in by stt.fillBackpack <
+    /// =
+    /// Wood still in the backpack + Wood the owner 's depots gained since stt.followTroll. Expected outcome: true when
+    /// conserved (the numbers are logged either way).
     [TestHook("stt.followedConserved")]
     private static bool FollowedConserved()
     {

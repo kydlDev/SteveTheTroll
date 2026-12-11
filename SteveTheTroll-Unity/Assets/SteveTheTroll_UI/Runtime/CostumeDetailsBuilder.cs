@@ -6,10 +6,9 @@ using System.Text;
 namespace SteveTheTroll.Ui;
 
 /// <summary>
-///     D-080 Costume tab: detail blocks - the set (worn x / 4, effects), one block per piece (slot, armor at quality 1 and
-///     max, worn, recipe,
-///     each upgrade) and the Troll Club (damage at quality 1 and max, recipe, each upgrade). Pure logic (unit-tested:
-///     CostumeDetailsBuilderTests).
+///     D-080 Costume tab: detail blocks - the set (worn x / 4, effects), one block per piece (slot, armor at quality 1
+///     and max, worn, recipe, each upgrade) and the Troll Club (damage at quality 1 and max, recipe, each upgrade).
+///     Pure logic (unit-tested: CostumeDetailsBuilderTests).
 /// </summary>
 internal static class CostumeDetailsBuilder
 {

@@ -1,24 +1,24 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Integrations.KydlCore;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
+using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
-using SteveTheTroll.Core;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Slippers.Infrastructure;
 
 /// <summary>
 ///     T-007 (D-030): the craftable item "Fluffy Slippers" (D-034; was "Steve the Troll Slippers") in the utility slot
-///     (D-009). Cloned from the vanilla belt so the
-///     utility-slot handling is the game's own; nothing of the belt's look stays: worn look = the bundle's
-///     SlipperSkinParts (D-166: the slippers WITH their trolls, one skinned mesh, grafted as
-///     attach_skin exactly like the costume pieces: the game puts it on every wearer's own bones), ground look =
-///     SlipperDropModel.
-///     Stats (D-005): armor 5 (+1 per quality), max quality 4, frost resistant, workbench level 1. Recipe: 5 TrollHide
-///     (D-034), 4 DeerHide, 6 Blueberries.
+///     (D-009). Cloned from the vanilla belt so the utility-slot handling is the game's own; nothing of the belt's look
+///     stays: worn look = the bundle's SlipperSkinParts (D-166: the slippers WITH their trolls, one skinned mesh,
+///     grafted as attach_skin exactly like the costume pieces: the game puts it on every wearer's own bones), ground
+///     look = SlipperDropModel. Stats (D-005): armor 5 (+1 per quality), max quality 4, frost resistant, workbench
+///     level 1. Recipe: 5 TrollHide (D-034), 4 DeerHide, 6 Blueberries.
 /// </summary>
 internal static class SlipperItem
 {
@@ -35,7 +35,8 @@ internal static class SlipperItem
     /// TrollHide, DeerHide, Blueberries (SlipperUpgradeCostPatch tracks them).
     public const int RequirementCount = 3;
 
-    /// D-035: each upgrade costs this much TrollHide and Blueberries, the same at every quality (SlipperUpgradeCostPatch).
+    /// D-035: each upgrade costs this much TrollHide and Blueberries, the same at every quality
+    /// (SlipperUpgradeCostPatch).
     public const int UpgradeCostPerItem = 2;
 
     public const string FrostEffectName = "SE_STT_SlipperFrost";
@@ -43,11 +44,11 @@ internal static class SlipperItem
     /// The slippers' shared item data once added (the costume set bonus adds the slippers to its set, D-076).
     internal static ItemDrop.ItemData.SharedData Shared;
 
-    /// The utility hash VisEquipment uses for this item (prefab name hash; 0 until the item is added).
-    public static int Hash { get; private set; }
-
     /// Expected outcome: the item is queued for when the vanilla prefabs exist (returns true once subscribed).
     private static bool _added;
+
+    /// The utility hash VisEquipment uses for this item (prefab name hash; 0 until the item is added).
+    public static int Hash { get; private set; }
 
     public static bool Install()
     {
@@ -60,7 +61,15 @@ internal static class SlipperItem
     {
         if (_added)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Add:63", 2d)) ModLog.Every("SlipperItem.Add:63", 2d, $"SlipperItem.Add: returns (line 63) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Add:63", 2d))
+                {
+                    ModLog.Every("SlipperItem.Add:63", 2d,
+                        $"SlipperItem.Add: returns (line 63) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         _added = true;
@@ -123,8 +132,9 @@ internal static class SlipperItem
         ModLog.Check("SlipperItem: max quality", shared.m_maxQuality, MaxQuality, 0, "");
     }
 
-    /// D-033 (now, with T-008): a status effect while the slippers are worn: frost Resistant, the slipper icon, shown in Compendium >
-    /// Active effects. Registered with KydlCore (KyStatusEffects). Expected outcome: the effect (null if it could not be made, logged).
+    /// D-033 (now, with T-008): a status effect while the slippers are worn: frost Resistant, the slipper icon, shown
+    /// in Compendium > Active effects. Registered with KydlCore (KyStatusEffects). Expected outcome: the effect (null
+    /// if it could not be made, logged).
     private static StatusEffect FrostEffect(Sprite icon)
     {
         SE_Stats se = ScriptableObject.CreateInstance<SE_Stats>();
@@ -133,7 +143,9 @@ internal static class SlipperItem
         se.m_tooltip = "$stevethetroll_se_frost_tooltip";
         se.m_icon = icon;
         se.m_mods = new List<HitData.DamageModPair>
-            { new() { m_type = HitData.DamageType.Frost, m_modifier = HitData.DamageModifier.Resistant } };
+        {
+            new() { m_type = HitData.DamageType.Frost, m_modifier = HitData.DamageModifier.Resistant }
+        };
         bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("SlipperItem: status effect " + FrostEffectName + " added " + added + " (icon " +
                        (icon != null) + ", frost Resistant)");
@@ -141,8 +153,10 @@ internal static class SlipperItem
         return se;
     }
 
-    /// D-166: the worn look. The bundle prefab SlipperSkinParts has one child "attach_skin" (the player's armature + the SlipperSkin mesh: both slippers and both trolls, weights from the
-    /// player's body); it goes into the item inactive, as vanilla: VisEquipment.AttachArmor activates its copy under each wearer. Expected outcome: true when the skinned mesh is on the item.
+    /// D-166: the worn look. The bundle prefab SlipperSkinParts has one child "attach_skin" (the player's armature +
+    /// the SlipperSkin mesh: both slippers and both trolls, weights from the player's body); it goes into the item
+    /// inactive, as vanilla: VisEquipment.AttachArmor activates its copy under each wearer. Expected outcome: true when
+    /// the skinned mesh is on the item.
     private static bool AddSkin(GameObject prefab)
     {
         GameObject parts = BundleAssets.Load<GameObject>(BundleAssets.SlipperSkinParts);
@@ -151,7 +165,15 @@ internal static class SlipperItem
         {
             ModLog.Error("SlipperItem: bundle part " + BundleAssets.SlipperSkinParts + "/attach_skin missing (prefab " +
                          (parts != null) + ") - the slippers have no worn look");
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:154", 2d)) ModLog.Every("SlipperItem.AddSkin:154", 2d, $"SlipperItem.AddSkin: returns false (line 154) - inputs (prefab={prefab})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:154", 2d))
+                {
+                    ModLog.Every("SlipperItem.AddSkin:154", 2d,
+                        $"SlipperItem.AddSkin: returns false (line 154) - inputs (prefab={prefab})");
+                }
+
+                return false;
+            }
         }
 
         GameObject mine = Object.Instantiate(skin.gameObject, prefab.transform, false);
@@ -162,11 +184,19 @@ internal static class SlipperItem
             ? smr.sharedMesh.vertexCount + " verts, " + smr.sharedMaterials.Length + " materials, " + smr.bones.Length +
               " bones"
             : "NO skinned mesh"));
-        { var returnedAt165 = smr != null && smr.sharedMesh != null; if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:165", 2d)) ModLog.Every("SlipperItem.AddSkin:165", 2d, $"SlipperItem.AddSkin: returns {returnedAt165} (line 165)"); return returnedAt165; }
+        {
+            bool addSkin = smr != null && smr.sharedMesh != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:165", 2d))
+            {
+                ModLog.Every("SlipperItem.AddSkin:165", 2d, $"SlipperItem.AddSkin: returns {addSkin} (line 165)");
+            }
+
+            return addSkin;
+        }
     }
 
-    /// Removes the belt's worn visual (children named attach_*, e.g. attach_skin); the ground model "attach" stays and gets the
-    /// slipper pair (SlipperDropModel). Returns how many worn parts were removed.
+    /// Removes the belt's worn visual (children named attach_*, e.g. attach_skin); the ground model "attach" stays and
+    /// gets the slipper pair (SlipperDropModel). Returns how many worn parts were removed.
     private static int Strip(GameObject prefab)
     {
         var doomed = new List<GameObject>();
@@ -184,21 +214,44 @@ internal static class SlipperItem
             Object.DestroyImmediate(go, true);
         }
 
-        { var returnedAt187 = doomed.Count; if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Strip:187", 2d)) ModLog.Every("SlipperItem.Strip:187", 2d, $"SlipperItem.Strip: returns {returnedAt187} (line 187)"); return returnedAt187; }
+        {
+            int count = doomed.Count;
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Strip:187", 2d))
+            {
+                ModLog.Every("SlipperItem.Strip:187", 2d, $"SlipperItem.Strip: returns {count} (line 187)");
+            }
+
+            return count;
+        }
     }
 }
 
-/// Every character (local and remote players) wearing the slippers in the utility slot is marked (the costume legs hide their plush feet then). The look itself is the game's:
-/// VisEquipment attaches the item's attach_skin on each wearer and syncs it over the network, so other players see it as long as they have the mod (D-007).
+/// Every character (local and remote players) wearing the slippers in the utility slot is marked (the costume legs hide
+/// their plush feet then). The look itself is the game's: VisEquipment attaches the item's attach_skin on each wearer
+/// and syncs it over the network, so other players see it as long as they have the mod (D-007).
 // Harmony hook: src/Integrations/Harmony/SlippersPatches.cs, SlipperVisualPatchHook (MIGRATION_DECISIONS A5)
 internal static class SlipperVisualPatch
 {
     internal static void Postfix(VisEquipment __instance, int hash)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix", 2d)) ModLog.Every("SlipperVisualPatch.Postfix", 2d, $"SlipperVisualPatch.Postfix(__instance={__instance}, hash={hash})");
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix", 2d))
+        {
+            ModLog.Every("SlipperVisualPatch.Postfix", 2d,
+                $"SlipperVisualPatch.Postfix(__instance={__instance}, hash={hash})");
+        }
+
         if (__instance == null || SlipperItem.Hash == 0)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:201", 2d)) ModLog.Every("SlipperVisualPatch.Postfix:201", 2d, $"SlipperVisualPatch.Postfix: returns (line 201) - inputs (__instance={__instance}, hash={hash})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:201", 2d))
+                {
+                    ModLog.Every("SlipperVisualPatch.Postfix:201", 2d,
+                        $"SlipperVisualPatch.Postfix: returns (line 201) - inputs (__instance={__instance}, " +
+                        $"hash={hash})");
+                }
+
+                return;
+            }
         }
 
         bool wear = hash == SlipperItem.Hash && ModSettings.On;
@@ -207,7 +260,16 @@ internal static class SlipperVisualPatch
         {
             if (!wear)
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:210", 2d)) ModLog.Every("SlipperVisualPatch.Postfix:210", 2d, $"SlipperVisualPatch.Postfix: returns (line 210) - inputs (__instance={__instance}, hash={hash})"); return; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:210", 2d))
+                    {
+                        ModLog.Every("SlipperVisualPatch.Postfix:210", 2d,
+                            $"SlipperVisualPatch.Postfix: returns (line 210) - inputs (__instance={__instance}, " +
+                            $"hash={hash})");
+                    }
+
+                    return;
+                }
             }
 
             w = __instance.gameObject.AddComponent<SlipperWearer>();

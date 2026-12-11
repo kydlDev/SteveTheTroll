@@ -1,45 +1,35 @@
+using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Integrations.KydlCore;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
+using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
-using SteveTheTroll.Core;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
 /// <summary>
-///     T-009d (D-069 .. D-072, D-075): the troll mascot costume (helmet / chest / legs) and the Troll Club, cloned from
-///     vanilla items so
-///     equipping, animations and networking stay the game's own; their worn look is replaced by our parts from the bundle
-///     (Unity menu SteveTheTroll > Costume > Build costume parts, D-074):
-///     - helmet
-///     <- HelmetTrollLeather: child "attach" = CostumeHelmetParts/ attach ( rigid, on Helmet_attach), hair and beard
-///         hidden
-///         - chest
-///     <- ArmorTrollLeatherChest: child "attach_skin" = CostumeChestParts/ attach_skin ( skinned, the game swaps in the
-///         wearer's bones)
-///  - legs
-///     <- ArmorTrollLeatherLegs: child "attach_skin" = CostumeLegsParts/ attach_skin (no feet of its own: the player's own legs show, see CostumeBareFeet; formerly hidden while the
-///         slippers are worn)
-///         - club
-///     <- SledgeIron ( two-handed slam, knockback, stagger) : the meshes under "attach" swapped for ClubParts/ attach/
-///         model
-///         Ground look ( D-080) : the helmet shows our head, chest / legs our laid-down suit / trousers, the club our
-///         trunk; our icons ( scripts/ costume_icon.py). Armor pieces: 20 armor +5 per quality, max quality 4, recipe as
-///         the slippers
-///         (5 TrollHide, 4 DeerHide, 6 Blueberries, workbench 1, every upgrade 2 TrollHide + 2 Blueberries). Club: 70
-///         blunt + 30 chop + 30 pickaxe,
-///         +10 / +5 / +5 per quality, max quality 4, knockback x1.5, workbench 1, 15 RoundLog + 15 FineWood + 10 Thistle + 2
-///         TrollHide, every
-///         upgrade 5 RoundLog + 5 FineWood. The vanilla troll-leather set bonus is replaced by ours ( D-076,
-///         set 'Steve The Troll' with the slippers).
+///     T-009d (D-069 .. D-072, D-075): the troll mascot costume (helmet, chest, legs) and the Troll Club, cloned from
+///     vanilla items so equipping, animations and networking stay the game's own. Their worn look is replaced by our
+///     parts from the bundle (Unity menu SteveTheTroll > Costume > Build costume parts, D-074). Helmet: cloned from
+///     HelmetTrollLeather, child "attach" = CostumeHelmetParts/attach (rigid, on Helmet_attach), hair and beard hidden.
+///     Chest: cloned from ArmorTrollLeatherChest, child "attach_skin" = CostumeChestParts/attach_skin (skinned, the
+///     game swaps in the wearer's bones). Legs: cloned from ArmorTrollLeatherLegs, child "attach_skin" =
+///     CostumeLegsParts/attach_skin (no feet of its own: the player's own legs show, see CostumeBareFeet; formerly
+///     hidden while the slippers are worn). Club: cloned from SledgeIron (two-handed slam, knockback, stagger), the
+///     meshes under "attach" swapped for ClubParts/attach/model. Ground look (D-080): the helmet shows our head, chest
+///     and legs our laid-down suit and trousers, the club our trunk; our icons (scripts/costume_icon.py). Armor pieces:
+///     20 armor +5 per quality, max quality 4, recipe as the slippers (5 TrollHide, 4 DeerHide, 6 Blueberries,
+///     workbench 1, every upgrade 2 TrollHide + 2 Blueberries). Club: 70 blunt + 30 chop + 30 pickaxe, +10 / +5 / +5
+///     per quality, max quality 4, knockback x1.5, workbench 1, 15 RoundLog + 15 FineWood + 10 Thistle + 2 TrollHide,
+///     every upgrade 5 RoundLog + 5 FineWood. The vanilla troll-leather set bonus is replaced by ours (D-076, set
+///     'Steve The Troll' with the slippers).
 /// </summary>
 internal static partial class CostumeItems
 {
@@ -52,7 +42,8 @@ internal static partial class CostumeItems
 
     public const int MaxQuality = 4;
 
-    // D-113 (user 2026-10-28): 150 blunt + 50 chop + 50 pickaxe, +35 / +20 / +20 per upgrade -> 255 / 110 / 110 at quality 4
+    // D-113 (user 2026-10-28): 150 blunt + 50 chop + 50 pickaxe, +35 / +20 / +20 per upgrade -> 255 / 110 / 110 at
+    // quality 4
     public const float ClubBlunt = 150f,
         ClubChop = 50f,
         ClubPickaxe = 50f,
@@ -62,14 +53,16 @@ internal static partial class CostumeItems
 
     public const float ClubKnockbackFactor = 1.5f;
 
-    /// D-114 (user 2026-10-28: "2nd attack ... similar to the swipe attack of the troll, does 2x dmg"; chose: reuse the battleaxe swing):
-    /// the secondary attack is the iron Battleaxe's wide horizontal swing (one swing, first clip of its chain) at ClubSecondaryDamage x damage.
+    /// D-114 (user 2026-10-28: "2nd attack ... similar to the swipe attack of the troll, does 2x dmg"; chose: reuse the
+    /// battleaxe swing): the secondary attack is the iron Battleaxe's wide horizontal swing (one swing, first clip of
+    /// its chain) at ClubSecondaryDamage x damage.
     public const string ClubSecondaryFrom = "Battleaxe", ClubSecondaryAnimation = "battleaxe_attack0";
 
     public const float ClubSecondaryDamage = 2f;
     public const float ClubDurability = 500f;
 
-    /// D-076: the set "Steve The Troll" = helmet + chest + legs + Fluffy Slippers (the game counts the utility slot in a set).
+    /// D-076: the set "Steve The Troll" = helmet + chest + legs + Fluffy Slippers (the game counts the utility slot in
+    /// a set).
     public const string SetName = "stevethetroll_set";
 
     public const int SetSize = 4;
@@ -91,33 +84,50 @@ internal static partial class CostumeItems
     private static int _helmetHash, _chestHash, _clubHash;
     private static StatusEffect _set;
 
+    /// Expected outcome: the items are queued for when the vanilla prefabs exist (returns true once subscribed).
+    private static bool _added;
+
     /// The set effect's name hash (0 until added); the taming limit reads it (TrollTaming.TrollLimit).
     public static int SetEffectHash => _set != null ? _set.NameHash() : 0;
 
     public static int LegsHash { get; private set; }
 
-    /// Expected outcome: the items are queued for when the vanilla prefabs exist (returns true once subscribed).
-    private static bool _added;
-
     public static bool Install()
     {
         KyPrefabs.WhenVanillaAvailable(Add);
         ModLog.Verbose(
-            $"CostumeItems: waiting for vanilla prefabs (HelmetTrollLeather, ArmorTrollLeatherChest, ArmorTrollLeatherLegs, SledgeIron) (tick {System.Environment.TickCount})");
-        { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Install:107", 2d)) ModLog.Every("CostumeItems.Install:107", 2d, $"CostumeItems.Install: returns true (line 107) (tick {System.Environment.TickCount})"); return true; }
+            $"CostumeItems: waiting for vanilla prefabs (HelmetTrollLeather, ArmorTrollLeatherChest, " +
+            $"ArmorTrollLeatherLegs, SledgeIron) (tick {Environment.TickCount})");
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Install:107", 2d))
+            {
+                ModLog.Every("CostumeItems.Install:107", 2d,
+                    $"CostumeItems.Install: returns true (line 107) (tick {Environment.TickCount})");
+            }
+
+            return true;
+        }
     }
 
     private static void Add()
     {
         if (_added)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:114", 2d)) ModLog.Every("CostumeItems.Add:114", 2d, $"CostumeItems.Add: returns (line 114) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:114", 2d))
+                {
+                    ModLog.Every("CostumeItems.Add:114", 2d,
+                        $"CostumeItems.Add: returns (line 114) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         _added = true;
         if (Plugin.Bundle == null)
         {
-            ModLog.Error($"CostumeItems: no asset bundle - no costume items (tick {System.Environment.TickCount})");
+            ModLog.Error($"CostumeItems: no asset bundle - no costume items (tick {Environment.TickCount})");
             return;
         }
 
@@ -158,7 +168,8 @@ internal static partial class CostumeItems
         }
         else
         {
-            ModLog.Warn($"CostumeItems: slippers not added yet - they are not part of the set (tick {System.Environment.TickCount})");
+            ModLog.Warn(
+                $"CostumeItems: slippers not added yet - they are not part of the set (tick {Environment.TickCount})");
         }
 
         ModLog.Info("CostumeItems: " + ok + "/4 items added (helmet, chest, legs, club), set '" + SetName + "' of " +
@@ -168,7 +179,11 @@ internal static partial class CostumeItems
 
     private static string IconOf(ItemDrop.ItemData.ItemType type)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf", 2d)) ModLog.Every("CostumeItems.IconOf", 2d, $"CostumeItems.IconOf(type={type})");
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf", 2d))
+        {
+            ModLog.Every("CostumeItems.IconOf", 2d, $"CostumeItems.IconOf(type={type})");
+        }
+
         return type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon :
             type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestIcon : BundleAssets.CostumeLegsIcon;
     }
@@ -187,8 +202,9 @@ internal static partial class CostumeItems
         }
     }
 
-    /// D-076: "Steve The Troll" - the set effect (all 3 costume pieces + the Fluffy Slippers): run 50 % faster, carry 25 % more (D-112, SetCarryPatch),
-    /// up to SetTrollLimit tamed trolls (TrollTaming.TrollLimit). Registered with KydlCore (KyStatusEffects); shown with its own icon.
+    /// D-076: "Steve The Troll" - the set effect (all 3 costume pieces + the Fluffy Slippers): run 50 % faster, carry
+    /// 25 % more (D-112, SetCarryPatch), up to SetTrollLimit tamed trolls (TrollTaming.TrollLimit). Registered with
+    /// KydlCore (KyStatusEffects); shown with its own icon.
     private static StatusEffect SetEffect()
     {
         SE_Stats se = ScriptableObject.CreateInstance<SE_Stats>();
@@ -208,7 +224,9 @@ internal static partial class CostumeItems
         se.m_sneakStaminaUseModifier = SetStamina;
         se.m_homeItemStaminaUseModifier = SetStamina;
         se.m_staggerModifier =
-            -SetStaggerResistance; // D-125 (user: "stagger resistance 75%"): the game adds damage x modifier (SEMan.ModifyStagger) and shows the tooltip line
+            // D-125 (user: "stagger resistance 75%"): the game adds damage x modifier (SEMan.ModifyStagger) and shows
+            // the tooltip line
+            -SetStaggerResistance;
         bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("CostumeItems: set effect " + SetEffectName + " added " + added + " (icon " +
                        (se.m_icon != null) + ", speed +" + SetSpeed * 100f + " %, carry +" + SetCarryPercent * 100f +
@@ -229,7 +247,15 @@ internal static partial class CostumeItems
                          (p != null) + ")");
         }
 
-        { var returnedAt232 = c != null ? c.gameObject : null; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:232", 2d)) ModLog.Every("CostumeItems.Part:232", 2d, $"CostumeItems.Part: returns {returnedAt232} (line 232)"); return returnedAt232; }
+        {
+            GameObject partResult = c != null ? c.gameObject : null;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:232", 2d))
+            {
+                ModLog.Every("CostumeItems.Part:232", 2d, $"CostumeItems.Part: returns {partResult} (line 232)");
+            }
+
+            return partResult;
+        }
     }
 
     private static bool AddArmor(string name, string basePrefab, string token, string partsPrefab, string partChild,
@@ -264,11 +290,12 @@ internal static partial class CostumeItems
         int removed = StripWorn(item.ItemPrefab);
         GameObject mine = Object.Instantiate(part, item.ItemPrefab.transform, false);
         mine.name = partChild;
-        // as vanilla: attach_skin is inactive in the item (VisEquipment activates its copy), a helmet's "attach" is active and is
-        // also the ground look (HelmetBronze) - so the helmet's vanilla ground model goes
+        // as vanilla: attach_skin is inactive in the item (VisEquipment activates its copy), a helmet's "attach" is
+        // active and is also the ground look (HelmetBronze) - so the helmet's vanilla ground model goes
         mine.SetActive(partChild != "attach_skin");
-        // D-080: the vanilla ground model goes for every piece; chest / legs get our laid-down suit / trousers (bundle CostumeChestGround /
-        // CostumeLegsGround), the helmet shows its 'attach' head; one box collider fitted to our ground look (so it rests on the ground)
+        // D-080: the vanilla ground model goes for every piece; chest / legs get our laid-down suit / trousers (bundle
+        // CostumeChestGround / CostumeLegsGround), the helmet shows its 'attach' head; one box collider fitted to our
+        // ground look (so it rests on the ground)
         int groundRemoved = 0;
         foreach (Renderer r in item.ItemPrefab.GetComponentsInChildren<Renderer>(true))
         {
@@ -306,8 +333,10 @@ internal static partial class CostumeItems
         string collider = FitCollider(item.ItemPrefab, ground);
         if (type == ItemDrop.ItemData.ItemType.Legs)
         {
-            // 2026-11-04 (user): the costume has no shoes of its own - the legs piece must NOT carry plush feet (the player's own feet show, see CostumeBareFeet)
-            ModLog.Check("CostumeItems: legs have no plush feet", mine.transform.Find("CostumeFeet") == null ? 1 : 0, 1, 0, "");
+            // 2026-11-04 (user): the costume has no shoes of its own - the legs piece must NOT carry plush feet (the
+            // player's own feet show, see CostumeBareFeet)
+            ModLog.Check("CostumeItems: legs have no plush feet", mine.transform.Find("CostumeFeet") == null ? 1 : 0, 1,
+                0, "");
         }
 
         ItemDrop.ItemData.SharedData s = item.ItemDrop.m_itemData.m_shared;
@@ -344,14 +373,28 @@ internal static partial class CostumeItems
         return added;
     }
 
-    /// D-080: replaces the item's colliders with one box around our ground look (mesh bounds in the item's space; the prefab is not
-    /// instantiated, so renderer bounds are empty). Expected outcome: a short description of the new box ("no collider" when no mesh).
+    /// D-080: replaces the item's colliders with one box around our ground look (mesh bounds in the item's space; the
+    /// prefab is not instantiated, so renderer bounds are empty). Expected outcome: a short description of the new box
+    /// ("no collider" when no mesh).
     private static string FitCollider(GameObject item, GameObject look)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider", 2d)) ModLog.Every("CostumeItems.FitCollider", 2d, $"CostumeItems.FitCollider(item={item}, look={look})");
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider", 2d))
+        {
+            ModLog.Every("CostumeItems.FitCollider", 2d, $"CostumeItems.FitCollider(item={item}, look={look})");
+        }
+
         if (look == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:354", 2d)) ModLog.Every("CostumeItems.FitCollider:354", 2d, $"CostumeItems.FitCollider: returns \"no collider (no ground look)\" (line 354) - inputs (item={item}, look={look})"); return "no collider (no ground look)"; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:354", 2d))
+                {
+                    ModLog.Every("CostumeItems.FitCollider:354", 2d,
+                        $"CostumeItems.FitCollider: returns \"no collider (no ground look)\" (line 354) - inputs " +
+                        $"(item={item}, look={look})");
+                }
+
+                return "no collider (no ground look)";
+            }
         }
 
         Transform root = item.transform;
@@ -385,7 +428,16 @@ internal static partial class CostumeItems
 
         if (!any)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:388", 2d)) ModLog.Every("CostumeItems.FitCollider:388", 2d, $"CostumeItems.FitCollider: returns \"no collider (no mesh)\" (line 388) - inputs (item={item}, look={look})"); return "no collider (no mesh)"; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:388", 2d))
+                {
+                    ModLog.Every("CostumeItems.FitCollider:388", 2d,
+                        $"CostumeItems.FitCollider: returns \"no collider (no mesh)\" (line 388) - inputs " +
+                        $"(item={item}, look={look})");
+                }
+
+                return "no collider (no mesh)";
+            }
         }
 
         int removed = 0;
@@ -420,16 +472,24 @@ internal static partial class CostumeItems
             Object.DestroyImmediate(go, true);
         }
 
-        { var returnedAt423 = doomed.Count; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:423", 2d)) ModLog.Every("CostumeItems.StripWorn:423", 2d, $"CostumeItems.StripWorn: returns {returnedAt423} (line 423)"); return returnedAt423; }
+        {
+            int count = doomed.Count;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:423", 2d))
+            {
+                ModLog.Every("CostumeItems.StripWorn:423", 2d,
+                    $"CostumeItems.StripWorn: returns {count} (line 423)");
+            }
+
+            return count;
+        }
     }
 }
 
 /// <summary>
 ///     D-077: the Troll Club's pose in the hand from the Club Tunables (F7, live): tilt outward / up, twist, slide. The
-///     rest pose is the
-///     built model's (ClubParts: shaft along +Z of the sledge's attach). Axes: in the player's rest pose the hand's local
-///     (-0.77, 0.64, 0)
-///     points up and (0.64, 0.77, 0) to the player's right (measured on the reference player in Unity).
+///     rest pose is the built model's (ClubParts: shaft along +Z of the sledge's attach). Axes: in the player's rest
+///     pose the hand's local (-0.77, 0.64, 0) points up and (0.64, 0.77, 0) to the player's right (measured on the
+///     reference player in Unity).
 /// </summary>
 internal sealed class ClubPose : MonoBehaviour
 {
@@ -445,7 +505,11 @@ internal sealed class ClubPose : MonoBehaviour
 
     private void Awake()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.Awake", 2d)) ModLog.Every("ClubPose.Awake", 2d, $"ClubPose.Awake: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.Awake", 2d))
+        {
+            ModLog.Every("ClubPose.Awake", 2d, $"ClubPose.Awake: entered (tick {Environment.TickCount})");
+        }
+
         _rest = transform.localRotation;
         _restPos = transform.localPosition;
     }
@@ -454,17 +518,27 @@ internal sealed class ClubPose : MonoBehaviour
     {
         if (ModLog.IsDue("ClubPose.status", 10d))
         {
-            ModLog.Every("ClubPose.status", 10d, "ClubPose: " + name + " outward " + _o.ToString("F0") + ", up " + _u.ToString("F0") + " deg, twist " +
-                         _t.ToString("F0") + " deg, slide " + _s.ToString("F2") + " m");
+            ModLog.Every("ClubPose.status", 10d, "ClubPose: " + name + " outward " + _o.ToString("F0") + ", up " +
+                                                 _u.ToString("F0") + " deg, twist " +
+                                                 _t.ToString("F0") + " deg, slide " + _s.ToString("F2") + " m");
         }
 
         float o = ModSettings.ClubOutward.Value,
             u = ModSettings.ClubUp.Value,
             t = ModSettings.ClubTwist.Value,
             sl = ModSettings.ClubSlide.Value;
-        if (Mathf.Approximately(o, _o) && Mathf.Approximately(u, _u) && Mathf.Approximately(t, _t) && Mathf.Approximately(sl, _s))
+        if (Mathf.Approximately(o, _o) && Mathf.Approximately(u, _u) && Mathf.Approximately(t, _t) &&
+            Mathf.Approximately(sl, _s))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:467", 2d)) ModLog.Every("ClubPose.LateUpdate:467", 2d, $"ClubPose.LateUpdate: returns (line 467) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:467", 2d))
+                {
+                    ModLog.Every("ClubPose.LateUpdate:467", 2d,
+                        $"ClubPose.LateUpdate: returns (line 467) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         _o = o;

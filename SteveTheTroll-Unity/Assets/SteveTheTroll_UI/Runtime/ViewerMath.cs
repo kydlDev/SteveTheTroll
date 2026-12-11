@@ -4,20 +4,23 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     Pure float math of the 3D viewer: how far the camera stands so the model fits, zoom / pitch limits, where the
-///     camera is for a yaw / pitch.
-///     No Unity / Valheim types (unit-tested: ViewerMathTests). Angles in degrees, lengths in metres.
+///     camera is for a yaw / pitch. No Unity / Valheim types (unit-tested: ViewerMathTests). Angles in degrees, lengths
+///     in metres.
 /// </summary>
 internal static class ViewerMath
 {
     private const double Rad = Math.PI / 180.0;
 
-    /// The camera never comes closer to the model's centre than this many bounding-sphere radii (so turning a long model toward the camera
-    /// never puts its tip behind the camera).
+    /// The camera never comes closer to the model's centre than this many bounding-sphere radii (so turning a long
+    /// model toward the camera never puts its tip behind the camera).
     internal const float MinDistanceRadii = 1.5f;
 
-    /// Camera distance from the model's centre at zoom 1 for a box of half width `halfWidth` (across the view), half height `halfHeight`
-    /// (up the view) and bounding-sphere `radius`, with a vertical field of view and the viewport's aspect (width / height); `margin` = extra
-    /// room (0.08 = 8 %). Expected outcome: a distance > 0 (bad input: the result for a 0.5 m model in a square 30 degree view).
+    /// Camera distance from the model's centre at zoom 1 for a box of half width `halfWidth` (across the view), half
+    /// height `halfHeight` (up the view) and bounding-sphere `radius`, with a vertical field of view and the viewport's
+    /// aspect (width /
+    /// height);
+    /// `margin` = extra room (0.08 = 8 %). Expected outcome: a distance > 0 (bad input: the result for a 0.5 m model in
+    /// a square 30 degree view).
     internal static float FitDistance(float halfWidth, float halfHeight, float radius, float verticalFovDeg,
         float aspect, float margin)
     {
@@ -86,14 +89,9 @@ internal static class ViewerMath
         return (float)y;
     }
 
-    /// Magnification after `steps` zoom steps (positive = closer) of `factor` each, kept within min..max (min
-    /// <
+    /// Magnification after `steps` zoom steps (positive = closer) of `factor` each, kept within min..max (min <
     /// =
-    /// max
-    /// is
-    /// enforced
-    /// )
-    /// .
+    /// max is enforced ) .
     internal static float StepZoom(float zoom, float steps, float factor, float min, float max)
     {
         if (!(min > 0f))
@@ -120,8 +118,9 @@ internal static class ViewerMath
         return (float)Math.Max(min, Math.Min(max, z));
     }
 
-    /// Camera position relative to the model's centre for a yaw (turn around the up axis) and pitch (positive = from above) at `distance`.
-    /// Yaw 0, pitch 0 = the camera on the -Z side looking toward +Z (the model's front faces the camera).
+    /// Camera position relative to the model's centre for a yaw (turn around the up axis) and pitch (positive = from
+    /// above) at `distance`. Yaw 0, pitch 0 = the camera on the -Z side looking toward +Z (the model's front faces the
+    /// camera).
     internal static void Orbit(float yawDeg, float pitchDeg, float distance, out float x, out float y, out float z)
     {
         double yaw = yawDeg * Rad, pitch = pitchDeg * Rad;
@@ -131,8 +130,9 @@ internal static class ViewerMath
         z = (float)(-flat * Math.Cos(yaw));
     }
 
-    /// The camera's right and up axes (unit vectors in world space) for a yaw / pitch, as Orbit places the camera: the camera looks at the
-    /// model, so right stays level and up tilts with the pitch. Yaw 0, pitch 0 = right (1, 0, 0), up (0, 1, 0).
+    /// The camera's right and up axes (unit vectors in world space) for a yaw / pitch, as Orbit places the camera: the
+    /// camera looks at the model, so right stays level and up tilts with the pitch. Yaw 0, pitch 0 = right (1, 0, 0),
+    /// up (0, 1, 0).
     internal static void CameraAxes(float yawDeg, float pitchDeg, out float rx, out float ry, out float rz,
         out float ux, out float uy, out float uz)
     {
@@ -146,7 +146,8 @@ internal static class ViewerMath
         uz = (float)(sp * cy);
     }
 
-    /// A vector scaled down so its length is at most `limit` (the direction is kept). Returns whether it had to be shortened.
+    /// A vector scaled down so its length is at most `limit` (the direction is kept). Returns whether it had to be
+    /// shortened.
     internal static bool ClampLength(ref float x, ref float y, ref float z, float limit)
     {
         if (float.IsNaN(x) || float.IsNaN(y) || float.IsNaN(z))

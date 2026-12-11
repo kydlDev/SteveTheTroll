@@ -13,11 +13,10 @@ using UnityEngine;
 namespace SteveTheTroll.Testing;
 
 /// <summary>
-///     D-160: read-only runtime health monitor. Every 10 s it looks at the local player's own trolls and reports what is
-///     wrong, by troll name (full backpack not unloading, farming
-///     beyond the hub leash, a hub assignment that points nowhere) with a 60 s rate limit per troll and problem. It never
-///     changes a troll. The counts are available to the probe
-///     (World_RuntimeHealth) so a test report says how many problems were seen.
+///     D-160: read-only runtime health monitor. Every 10 s it looks at the local player's own trolls and reports what
+///     is wrong, by troll name (full backpack not unloading, farming beyond the hub leash, a hub assignment that points
+///     nowhere) with a 60 s rate limit per troll and problem. It never changes a troll. The counts are available to the
+///     probe (World_RuntimeHealth) so a test report says how many problems were seen.
 /// </summary>
 internal static class RuntimeHealth
 {
@@ -101,7 +100,8 @@ internal static class RuntimeHealth
                     HubGeometry.FromEdge(hub.Pos, c.transform.position), HubRules.FarmLeash))
             {
                 problems += Report(c, "farm-leash",
-                    "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0") + " m from the outer edge of " +
+                    "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0") +
+                    " m from the outer edge of " +
                     hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0") + " m)", text);
             }
 

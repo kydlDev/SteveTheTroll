@@ -6,7 +6,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>D-166: TestLab hooks for the baked slipper skin (suite slipper-skin).</summary>
 internal static class SlipperTestHooks
 {
-    /// D-166: the slippers are a skinned mesh with the trolls baked on (prefab SlipperSkinParts, attach_skin): what the local player wears now, as "n skin(s), 'height' m high, bottom x m above the feet".
+    /// D-166: the slippers are a skinned mesh with the trolls baked on (prefab SlipperSkinParts, attach_skin): what the
+    /// local player wears now, as "n skin(s), 'height' m high, bottom x m above the feet".
     [TestHook("stt.slipperSkins")]
     private static string SlipperSkins()
     {
@@ -40,9 +41,10 @@ internal static class SlipperTestHooks
               (lo - p.transform.position.y).ToString("F3") + " m above the feet";
     }
 
-    /// World-space lowest / highest point of the skinned mesh AS POSED NOW (BakeMesh without scale, then the renderer's position + rotation).
-    /// Not `r.bounds`: for a SkinnedMeshRenderer that is the mesh's stored local box around the root bone, not the skinned vertices - the
-    /// 2026-11-02 lab run read 0.46 m 'above the feet' from it while the screenshot showed the slippers on the feet (Claude-Agent-19).
+    /// World-space lowest / highest point of the skinned mesh AS POSED NOW (BakeMesh without scale, then the renderer's
+    /// position + rotation). Not `r.bounds`: for a SkinnedMeshRenderer that is the mesh's stored local box around the
+    /// root bone, not the skinned vertices - the 2026-11-02 lab run read 0.46 m 'above the feet' from it while the
+    /// screenshot showed the slippers on the feet (Claude-Agent-19).
     private static void MeshSpan(SkinnedMeshRenderer r, out float lo, out float hi)
     {
         lo = float.MaxValue;
@@ -50,7 +52,9 @@ internal static class SlipperTestHooks
         var baked = new Mesh();
         try
         {
-            r.BakeMesh(baked); // useScale false = world-SIZED vertices in the renderer's rotated / translated frame (MISTAKES 2026-10-27); true scaled them again (0.004 m)
+            // useScale false = world-SIZED vertices in the renderer's rotated / translated frame (MISTAKES 2026-10-27);
+            // true scaled them again (0.004 m)
+            r.BakeMesh(baked);
             Transform t = r.transform;
             foreach (Vector3 v in baked.vertices)
             {
@@ -78,7 +82,8 @@ internal static class SlipperTestHooks
         }
     }
 
-    /// Exactly one slipper skin on the player, all its bones exist, it is 0.2 - 0.8 m high (slippers plus the baked trolls) and stands on the player's feet (not under them).
+    /// Exactly one slipper skin on the player, all its bones exist, it is 0.2 - 0.8 m high (slippers plus the baked
+    /// trolls) and stands on the player's feet (not under them).
     [TestHook("stt.slipperSkinsOk")]
     private static bool SlipperSkinsOk()
     {

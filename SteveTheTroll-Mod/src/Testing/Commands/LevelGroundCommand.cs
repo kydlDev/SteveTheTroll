@@ -5,11 +5,10 @@ using UnityEngine;
 namespace SteveTheTroll.Testing.Commands;
 
 /// <summary>
-///     D-105 (TEST-044: the depot levelling made a spike and a pit): console command stt_levelground. Levels one 14 x 14 m
-///     square flat
-///     (DepotGround.RepairRadius) - around the nearest troll depot within 15 m at the height it stands on, or else around
-///     the player at the
-///     height of the player's feet. Saved and synced like hoe work. Needs devcommands.
+///     D-105 (TEST-044: the depot levelling made a spike and a pit): console command stt_levelground. Levels one 14 x
+///     14 m square flat (DepotGround.RepairRadius) - around the nearest troll depot within 15 m at the height it stands
+///     on, or else around the player at the height of the player's feet. Saved and synced like hoe work. Needs
+///     devcommands.
 /// </summary>
 internal sealed class LevelGroundCommand : SttCommand
 {
@@ -17,7 +16,8 @@ internal sealed class LevelGroundCommand : SttCommand
     public override string Name => "stt_levelground";
 
     public override string Help =>
-        "SteveTheTroll test: level a 14 x 14 m square flat (at the nearest troll depot within 15 m, else where you stand)";
+        "SteveTheTroll test: level a 14 x 14 m square flat (at the nearest troll depot within 15 m, else where you " +
+        "stand)";
 
     protected override void Execute(string[] args)
     {
@@ -69,7 +69,8 @@ internal sealed class LevelGroundCommand : SttCommand
 
         bool ok = DepotGround.Repair(centre, height);
         string msg = ok
-            ? $"stt_levelground: levelled {(2f * DepotGround.RepairRadius).ToString("0")} x {(2f * DepotGround.RepairRadius).ToString("0")} m {where} at height {height:F1}"
+            ? $"stt_levelground: levelled {(2f * DepotGround.RepairRadius).ToString("0")} " +
+              $"x {(2f * DepotGround.RepairRadius).ToString("0")} m {where} at height {height:F1}"
             : "stt_levelground: the level op is not available";
         Console.instance.Print(msg);
         ModLog.Info($"LevelGroundCommand: {msg}");

@@ -5,9 +5,8 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     The adjustable values of the 3D model viewer (from WhipItUp, shared through the mod template). Plain data with a
-///     min / max per value
-///     (PROJECT_RULES 11): the game may build it from Tunables with the same ranges, the Unity preview uses the defaults.
-///     No Unity / Valheim types (unit-tested).
+///     min / max per value (PROJECT_RULES 11): the game may build it from Tunables with the same ranges, the Unity
+///     preview uses the defaults. No Unity / Valheim types (unit-tested).
 /// </summary>
 internal sealed class ViewerSettings
 {
@@ -56,7 +55,8 @@ internal sealed class ViewerSettings
         PanLimitDefault =
             0.8f; // how far the model may be moved, in view heights at zoom 1 (0.8 = about half a model length)
 
-    // Studio light of the view (user 2026-10-28: the pale-blue costume showed white - 1.1 + 0.45 + 0.37 ambient clipped every channel; no tone mapping here)
+    // Studio light of the view (user 2026-10-28: the pale-blue costume showed white - 1.1 + 0.45 + 0.37 ambient clipped
+    // every channel; no tone mapping here)
     internal const float
         KeyLightMin = 0f, KeyLightMax = 2f, KeyLightDefault = 0.7f; // main light, from up-left behind the camera
 
@@ -125,7 +125,7 @@ internal sealed class ViewerSettings
     private static float Fix(string name, float v, float min, float max, float def, ref int changed, Action<string> log)
     {
         float r = float.IsNaN(v) || float.IsInfinity(v) ? def : Math.Max(min, Math.Min(max, v));
-        if (!(Math.Abs(r - v) <= 1e-6f))   // changed (a NaN or infinite value always counts as changed)
+        if (!(Math.Abs(r - v) <= 1e-6f)) // changed (a NaN or infinite value always counts as changed)
         {
             changed++;
             if (log != null)

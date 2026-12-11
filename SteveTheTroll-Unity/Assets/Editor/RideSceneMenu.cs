@@ -2,7 +2,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 2026-11-06 (user: "a button in the SteveTheTroll dropdown for this exact scene with the ride"): one click to the troll + rider + halter workbench (Assets/RideFit.unity).
+// 2026-11-06 (user: "a button in the SteveTheTroll dropdown for this exact scene with the ride"): one click to the
+// troll + rider + halter workbench (Assets/RideFit.unity).
 public static class RideSceneMenu
 {
     const string ScenePath = "Assets/RideFit.unity";

@@ -4,55 +4,91 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>
-///     D-151 (user 2026-10-31): two trolls must not go for the same tree (one waiting behind the other), and a troll with
-///     a friendly troll right in front of it steps around it
-///     instead of pushing. The decisions are game-free (unit-tested); TrollFarmer reads the game and acts on them. Flat
-///     distances in metres (x / z).
+///     D-151 (user 2026-10-31): two trolls must not go for the same tree (one waiting behind the other), and a troll
+///     with a friendly troll right in front of it steps around it instead of pushing. The decisions are game-free
+///     (unit-tested); TrollFarmer reads the game and acts on them. Flat distances in metres (x / z).
 /// </summary>
 internal static class TargetRules
 {
     /// How far ahead (m) and how wide (m, each side of the walking line) a troll counts as "in front of me".
-    // D-180 (fix12 farm-friend-detour: passing a standing troll the walker never got more than 1.4 m beside the line - the 2.8 m waypoint is inside the two bodies, so it pushed
-    // the friend ahead of it up to the tree): the check starts 5 m ahead and the waypoint lies 4 m beside the friend (two troll bodies and a margin)
-    // 2026-11-07 (full runs agent24-full1/full3, farm-friend-detour): a friend 2.6 m beside the line was judged "not in the way" and was shoved 2 m, then 10 m, before the tree - two
-    // troll bodies need about 3 m between their centres, so the corridor is 3.2 m each side (the detour waypoint, 4 m beside the friend, stays clear of the corridor).
+    // D-180 (fix12 farm-friend-detour: passing a standing troll the walker never got more than 1.4 m beside the line -
+    // the 2.8 m waypoint is inside the two bodies, so it pushed the friend ahead of it up to the tree): the check
+    // starts 5 m ahead and the waypoint lies 4 m beside the friend (two troll bodies and a margin) 2026-11-07 (full
+    // runs agent24-full1/full3, farm-friend-detour): a friend 2.6 m beside the line was judged "not in the way" and was
+    // shoved 2 m, then 10 m, before the tree - two troll bodies need about 3 m between their centres, so the corridor
+    // is 3.2 m each side (the detour waypoint, 4 m beside the friend, stays clear of the corridor).
     internal const float Ahead = 5f, HalfWidth = 3.2f;
 
     /// How far beside the other troll (m) the detour point lies.
     internal const float Side = 4f;
 
-    // 2026-11-07 (agent24-ffd4): a detour leg had a fixed 1.5 s, but the 4 m sideways leg takes a troll (2.2 m/s with the turn and the start) about 1.8 s, so it always ran out of time
-    // 0.7 m short and the walker turned forward 3.3 m beside the friend - 0.1 m from touching it. A leg gets the time its length needs at a slow walk, plus a margin; it still ends
-    // early on arrival.
+    // 2026-11-07 (agent24-ffd4): a detour leg had a fixed 1.5 s, but the 4 m sideways leg takes a troll (2.2 m/s with
+    // the turn and the start) about 1.8 s, so it always ran out of time 0.7 m short and the walker turned forward 3.3 m
+    // beside the friend - 0.1 m from touching it. A leg gets the time its length needs at a slow walk, plus a margin;
+    // it still ends early on arrival.
     internal const float SlowWalkMetresPerSecond = 1.5f, LegMarginSeconds = 0.5f, MinLegSeconds = 1.5f;
-
-    /// How long (s) a detour leg of `metres` may run before the next leg starts. Expected outcome: at least MinLegSeconds, growing with the length.
-    internal static float LegSeconds(float metres)
-    {
-        if (RuleLog.Due("TargetRules.LegSeconds", 2d)) RuleLog.Every("TargetRules.LegSeconds", 2d, $"TargetRules.LegSeconds(metres={metres})");
-        { var returnedAt33 = Math.Max(MinLegSeconds, Math.Max(0f, metres) / SlowWalkMetresPerSecond + LegMarginSeconds); if (RuleLog.Due("TargetRules.LegSeconds:33", 2d)) RuleLog.Every("TargetRules.LegSeconds:33", 2d, $"TargetRules.LegSeconds: returns {returnedAt33} (line 33)"); return returnedAt33; }
-    }
 
     /// A reservation of a target is kept this long (s) after its holder last refreshed it.
     internal const float HoldSeconds = 6f;
 
-    /// D-174 (spot-return, made to wait for the arrival): a troll walking back to its REMEMBERED farm spot (D-163, user: "remember the spot where they've farmed") does not
-    /// take a source near the way - the near search took over 5 m from the depot and the spot was never reached. Within SpotSearchMetres of the spot (= TrollFarmer's arrival
+    /// D-174 (spot-return, made to wait for the arrival): a troll walking back to its REMEMBERED farm spot (D-163,
+    /// user: "remember the spot where they've farmed") does not take a source near the way - the near search took over
+    /// 5 m from the depot and the spot was never reached. Within SpotSearchMetres of the spot (= TrollFarmer's arrival
     /// distance: run 172537 showed a 30 m zone still stopping the troll short of the spot) it searches as usual;
-    /// a long-range search walk (no remembered spot) keeps taking the first source in range on the way. Expected outcome: true = run the near search now.
+    /// a long-range search walk (no remembered spot) keeps taking the first source in range on the way. Expected
+    /// outcome: true
+    /// = run the near search now.
     internal const float SpotSearchMetres = 12f;
 
-    /// Another troll stands on the line from me to the goal, in front of me, and not at the goal itself. Expected outcome: false when it is behind, beside, beyond or AT the goal.
+    /// How long (s) a detour leg of `metres` may run before the next leg starts. Expected outcome: at least
+    /// MinLegSeconds, growing with the length.
+    internal static float LegSeconds(float metres)
+    {
+        if (RuleLog.Due("TargetRules.LegSeconds", 2d))
+        {
+            RuleLog.Every("TargetRules.LegSeconds", 2d, $"TargetRules.LegSeconds(metres={metres})");
+        }
+
+        {
+            float max = Math.Max(MinLegSeconds,
+                Math.Max(0f, metres) / SlowWalkMetresPerSecond + LegMarginSeconds);
+            if (RuleLog.Due("TargetRules.LegSeconds:33", 2d))
+            {
+                RuleLog.Every("TargetRules.LegSeconds:33", 2d,
+                    $"TargetRules.LegSeconds: returns {max} (line 33)");
+            }
+
+            return max;
+        }
+    }
+
+    /// Another troll stands on the line from me to the goal, in front of me, and not at the goal itself. Expected
+    /// outcome: false when it is behind, beside, beyond or AT the goal.
     internal static bool Blocked(GroundPoint me, GroundPoint goal, GroundPoint other, float ahead, float halfWidth)
     {
-        if (RuleLog.Due("TargetRules.Blocked", 2d)) RuleLog.Every("TargetRules.Blocked", 2d, $"TargetRules.Blocked(me={me}, goal={goal}, other={other}, ahead={ahead}, halfWidth={halfWidth})");
+        if (RuleLog.Due("TargetRules.Blocked", 2d))
+        {
+            RuleLog.Every("TargetRules.Blocked", 2d,
+                $"TargetRules.Blocked(me={me}, goal={goal}, other={other}, ahead={ahead}, halfWidth={halfWidth})");
+        }
+
         float mx = me.X, mz = me.Z, gx = goal.X, gz = goal.Z, ox = other.X, oz = other.Z;
         float dx = gx - mx, dz = gz - mz;
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
-        // Stryker disable once Equality : a length of exactly 0.5 m ends in `along >= len - 0.5` = false below anyway (same result)
+        // Stryker disable once Equality : a length of exactly 0.5 m ends in `along >= len - 0.5` = false below anyway
+        // (same result)
         if (len < 0.5f)
         {
-            { if (RuleLog.Due("TargetRules.Blocked:55", 2d)) RuleLog.Every("TargetRules.Blocked:55", 2d, $"TargetRules.Blocked: returns false (line 55) - inputs (me={me}, goal={goal}, other={other}, ahead={ahead}, halfWidth={halfWidth})"); return false; }
+            {
+                if (RuleLog.Due("TargetRules.Blocked:55", 2d))
+                {
+                    RuleLog.Every("TargetRules.Blocked:55", 2d,
+                        $"TargetRules.Blocked: returns false (line 55) - inputs (me={me}, goal={goal}, " +
+                        $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
+                }
+
+                return false;
+            }
         }
 
         dx /= len;
@@ -61,66 +97,161 @@ internal static class TargetRules
         float along = rx * dx + rz * dz;
         if (along <= 0f || along > ahead || along >= len - 0.5f)
         {
-            { if (RuleLog.Due("TargetRules.Blocked:64", 2d)) RuleLog.Every("TargetRules.Blocked:64", 2d, $"TargetRules.Blocked: returns false (line 64) - inputs (me={me}, goal={goal}, other={other}, ahead={ahead}, halfWidth={halfWidth})"); return false; }
+            {
+                if (RuleLog.Due("TargetRules.Blocked:64", 2d))
+                {
+                    RuleLog.Every("TargetRules.Blocked:64", 2d,
+                        $"TargetRules.Blocked: returns false (line 64) - inputs (me={me}, goal={goal}, " +
+                        $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
+                }
+
+                return false;
+            }
         }
 
         float lateral = dx * rz - dz * rx;
-        { var returnedAt68 = Math.Abs(lateral) <= halfWidth; if (RuleLog.Due("TargetRules.Blocked:68", 2d)) RuleLog.Every("TargetRules.Blocked:68", 2d, $"TargetRules.Blocked: returns {returnedAt68} (line 68)"); return returnedAt68; }
+        {
+            bool blocked = Math.Abs(lateral) <= halfWidth;
+            if (RuleLog.Due("TargetRules.Blocked:68", 2d))
+            {
+                RuleLog.Every("TargetRules.Blocked:68", 2d, $"TargetRules.Blocked: returns {blocked} (line 68)");
+            }
+
+            return blocked;
+        }
     }
 
-    /// The point beside the other troll, on the side AWAY from the line it stands on (exactly on the line: the walker's right), and a metre past it.
-    /// Two trolls meeting head on each pick their own right, so they pass each other.
+    /// The point beside the other troll, on the side AWAY from the line it stands on (exactly on the line: the walker's
+    /// right), and a metre past it. Two trolls meeting head on each pick their own right, so they pass each other.
     internal static GroundPoint Waypoint(GroundPoint me, GroundPoint goal, GroundPoint other, float side)
     {
-        if (RuleLog.Due("TargetRules.Waypoint", 2d)) RuleLog.Every("TargetRules.Waypoint", 2d, $"TargetRules.Waypoint(me={me}, goal={goal}, other={other}, side={side})");
+        if (RuleLog.Due("TargetRules.Waypoint", 2d))
+        {
+            RuleLog.Every("TargetRules.Waypoint", 2d,
+                $"TargetRules.Waypoint(me={me}, goal={goal}, other={other}, side={side})");
+        }
+
         float mx = me.X, mz = me.Z, gx = goal.X, gz = goal.Z, ox = other.X, oz = other.Z;
         float dx = gx - mx, dz = gz - mz;
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
-        // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no observable difference)
+        // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no
+        // observable difference)
         if (len < 0.0001f)
         {
-            { var returnedAt82 = other; if (RuleLog.Due("TargetRules.Waypoint:82", 2d)) RuleLog.Every("TargetRules.Waypoint:82", 2d, $"TargetRules.Waypoint: returns {returnedAt82} (line 82)"); return returnedAt82; }
+            {
+                GroundPoint waypointResult = other;
+                if (RuleLog.Due("TargetRules.Waypoint:82", 2d))
+                {
+                    RuleLog.Every("TargetRules.Waypoint:82", 2d,
+                        $"TargetRules.Waypoint: returns {waypointResult} (line 82)");
+                }
+
+                return waypointResult;
+            }
         }
 
         dx /= len;
         dz /= len;
         float lateral = dx * (oz - mz) - dz * (ox - mx);
         float sgn = lateral > 0f ? -1f : 1f;
-        { var returnedAt89 = new GroundPoint(ox + -dz * sgn * side + dx, oz + dx * sgn * side + dz); if (RuleLog.Due("TargetRules.Waypoint:89", 2d)) RuleLog.Every("TargetRules.Waypoint:89", 2d, $"TargetRules.Waypoint: returns {returnedAt89} (line 89)"); return returnedAt89; }
+        {
+            var waypointValue = new GroundPoint(ox + -dz * sgn * side + dx, oz + dx * sgn * side + dz);
+            if (RuleLog.Due("TargetRules.Waypoint:89", 2d))
+            {
+                RuleLog.Every("TargetRules.Waypoint:89", 2d,
+                    $"TargetRules.Waypoint: returns {waypointValue} (line 89)");
+            }
+
+            return waypointValue;
+        }
     }
 
-    /// 2026-11-05 (final gate runs, farm-friend-detour: from 3.2 m behind the friend the walker went diagonally to Waypoint and its path passed ~2.2 m from the friend's
-    /// centre - inside two troll bodies - so every detour nudged the friend on towards the tree): the FIRST leg of a detour is a step straight sideways, side m off the
-    /// walking line on the same side Waypoint uses; the second leg (Waypoint) then runs parallel to the line, side m from the friend.
+    /// 2026-11-05 (final gate runs, farm-friend-detour: from 3.2 m behind the friend the walker went diagonally to
+    /// Waypoint and its path passed ~2.2 m from the friend's centre - inside two troll bodies - so every detour nudged
+    /// the friend on towards the tree): the FIRST leg of a detour is a step straight sideways, side m off the walking
+    /// line on the same side Waypoint uses; the second leg (Waypoint) then runs parallel to the line, side m from the
+    /// friend.
     internal static GroundPoint SideStep(GroundPoint me, GroundPoint goal, GroundPoint other, float side)
     {
-        if (RuleLog.Due("TargetRules.SideStep", 2d)) RuleLog.Every("TargetRules.SideStep", 2d, $"TargetRules.SideStep(me={me}, goal={goal}, other={other}, side={side})");
+        if (RuleLog.Due("TargetRules.SideStep", 2d))
+        {
+            RuleLog.Every("TargetRules.SideStep", 2d,
+                $"TargetRules.SideStep(me={me}, goal={goal}, other={other}, side={side})");
+        }
+
         float mx = me.X, mz = me.Z, gx = goal.X, gz = goal.Z, ox = other.X, oz = other.Z;
         float dx = gx - mx, dz = gz - mz;
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
-        // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no observable difference)
+        // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no
+        // observable difference)
         if (len < 0.0001f)
         {
-            { var returnedAt104 = me; if (RuleLog.Due("TargetRules.SideStep:104", 2d)) RuleLog.Every("TargetRules.SideStep:104", 2d, $"TargetRules.SideStep: returns {returnedAt104} (line 104)"); return returnedAt104; }
+            {
+                GroundPoint sideStep = me;
+                if (RuleLog.Due("TargetRules.SideStep:104", 2d))
+                {
+                    RuleLog.Every("TargetRules.SideStep:104", 2d,
+                        $"TargetRules.SideStep: returns {sideStep} (line 104)");
+                }
+
+                return sideStep;
+            }
         }
 
         dx /= len;
         dz /= len;
         float lateral = dx * (oz - mz) - dz * (ox - mx);
         float sgn = lateral > 0f ? -1f : 1f;
-        { var returnedAt111 = new GroundPoint(mx + -dz * sgn * side, mz + dx * sgn * side); if (RuleLog.Due("TargetRules.SideStep:111", 2d)) RuleLog.Every("TargetRules.SideStep:111", 2d, $"TargetRules.SideStep: returns {returnedAt111} (line 111)"); return returnedAt111; }
+        {
+            var sideStepResult = new GroundPoint(mx + -dz * sgn * side, mz + dx * sgn * side);
+            if (RuleLog.Due("TargetRules.SideStep:111", 2d))
+            {
+                RuleLog.Every("TargetRules.SideStep:111", 2d,
+                    $"TargetRules.SideStep: returns {sideStepResult} (line 111)");
+            }
+
+            return sideStepResult;
+        }
     }
 
     /// A target reserved by ANOTHER troll that refreshed it recently. holder 0 = nobody.
     internal static bool HeldByOther(int holder, float heldAt, int me, float now, float ttl)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"TargetRules.HeldByOther(holder={holder}, heldAt={heldAt}, me={me}, now={now}, ttl={ttl})");
-        { var returnedAt118 = holder != 0 && holder != me && now - heldAt < ttl; if (RuleLog.IsOn()) RuleLog.Verbose($"TargetRules.HeldByOther: returns {returnedAt118} (line 118)"); return returnedAt118; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"TargetRules.HeldByOther(holder={holder}, heldAt={heldAt}, me={me}, now={now}, ttl={ttl})");
+        }
+
+        {
+            bool heldByOther = holder != 0 && holder != me && now - heldAt < ttl;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"TargetRules.HeldByOther: returns {heldByOther} (line 118)");
+            }
+
+            return heldByOther;
+        }
     }
 
     internal static bool NearSearchWhileTravelling(bool toRememberedSpot, float metresToSpot)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"TargetRules.NearSearchWhileTravelling(toRememberedSpot={toRememberedSpot}, metresToSpot={metresToSpot})");
-        { var returnedAt124 = !toRememberedSpot || metresToSpot <= SpotSearchMetres; if (RuleLog.IsOn()) RuleLog.Verbose($"TargetRules.NearSearchWhileTravelling: returns {returnedAt124} (line 124)"); return returnedAt124; }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"TargetRules.NearSearchWhileTravelling(toRememberedSpot={toRememberedSpot}, " +
+                $"metresToSpot={metresToSpot})");
+        }
+
+        {
+            bool nearSearchWhileTravelling = !toRememberedSpot || metresToSpot <= SpotSearchMetres;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose(
+                    $"TargetRules.NearSearchWhileTravelling: returns {nearSearchWhileTravelling} (line 124)");
+            }
+
+            return nearSearchWhileTravelling;
+        }
     }
 }

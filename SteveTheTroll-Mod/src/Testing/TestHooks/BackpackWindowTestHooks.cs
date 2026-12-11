@@ -1,19 +1,22 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
 /// <summary>Hooks of the one-window troll backpack and of the depot spread (user 2026-12-11).</summary>
 internal static partial class TestHooks
 {
-    private static readonly System.Action<Container> SaveNow =
-        AccessTools.MethodDelegate<System.Action<Container>>(AccessTools.Method(typeof(Container), "Save"));
+    private static readonly Action<Container> SaveNow =
+        AccessTools.MethodDelegate<Action<Container>>(AccessTools.Method(typeof(Container), "Save"));
 
-    /// E on the troll's backpack as the player does (the real BackpackStore.Open). Expected outcome: whether the open request was sent.
+    /// E on the troll's backpack as the player does (the real BackpackStore.Open). Expected outcome: whether the open
+    /// request was sent.
     [TestHook("stt.openBackpack")]
     private static bool OpenBackpack(GameObject troll)
     {
@@ -37,7 +40,8 @@ internal static partial class TestHooks
         return inv == null ? "no window" : inv.GetHeight() + "|" + inv.NrOfItems();
     }
 
-    /// Moves the stack at row `fromRow` of the open window to row `toRow` (column 0) and saves, as a drag in the window does. Expected outcome: true when moved.
+    /// Moves the stack at row `fromRow` of the open window to row `toRow` (column 0) and saves, as a drag in the window
+    /// does. Expected outcome: true when moved.
     [TestHook("stt.backpackWindowMove")]
     private static bool BackpackWindowMove(GameObject troll, int fromRow, int toRow)
     {
@@ -74,7 +78,7 @@ internal static partial class TestHooks
     [TestHook("stt.scrollBackpack")]
     private static float ScrollBackpack(float value)
     {
-        UnityEngine.UI.Scrollbar bar = InventoryGui.instance.ContainerGrid.m_scrollbar;
+        Scrollbar bar = InventoryGui.instance.ContainerGrid.m_scrollbar;
         if (bar == null)
         {
             return -1f;
@@ -84,12 +88,14 @@ internal static partial class TestHooks
         return bar.value;
     }
 
-    /// The real unload of the troll into the depots round the player (TrollDepot.Unload). Expected outcome: "moved|left".
+    /// The real unload of the troll into the depots round the player (TrollDepot.Unload). Expected outcome:
+    /// "moved|left".
     [TestHook("stt.depotUnload")]
     private static string DepotUnload(GameObject troll)
     {
         int left;
-        int moved = TrollDepot.Unload(troll.GetComponent<Character>(), Player.m_localPlayer.transform.position, Me, out left);
+        int moved = TrollDepot.Unload(troll.GetComponent<Character>(), Player.m_localPlayer.transform.position, Me,
+            out left);
         return moved + "|" + left;
     }
 

@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Ui;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
 /// <summary>
 ///     T-098 first page on the described-page API: the "Trolls" tab says WHAT it shows (a troll picker and the detail
-///     blocks of the picked troll) and KydlCore draws it with its
-///     theme and text size - this mod sets no font, colour or size here. The page state is the picked troll's encoded
-///     values, so it is rebuilt only when something shown changed.
+///     blocks of the picked troll) and KydlCore draws it with its theme and text size - this mod sets no font, colour
+///     or size here. The page state is the picked troll's encoded values, so it is rebuilt only when something shown
+///     changed.
 /// </summary>
 internal static class TrollsKyPage
 {
@@ -24,7 +24,11 @@ internal static class TrollsKyPage
     /// </summary>
     internal static KyPage Build()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build", 2d)) ModLog.Every("TrollsKyPage.Build", 2d, $"TrollsKyPage.Build: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build", 2d))
+        {
+            ModLog.Every("TrollsKyPage.Build", 2d, $"TrollsKyPage.Build: entered (tick {Environment.TickCount})");
+        }
+
         var page = new KyPage();
         List<TrollInfo> trolls = TrollRegistry.Trolls();
         bool any = false;
@@ -44,7 +48,15 @@ internal static class TrollsKyPage
         {
             page.Section("").Note(Loc.T("stevethetroll_troll_none"));
             page.State = "none";
-            { var returnedAt47 = page; if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:47", 2d)) ModLog.Every("TrollsKyPage.Build:47", 2d, $"TrollsKyPage.Build: returns {returnedAt47} (line 47)"); return returnedAt47; }
+            {
+                KyPage build = page;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:47", 2d))
+                {
+                    ModLog.Every("TrollsKyPage.Build:47", 2d, $"TrollsKyPage.Build: returns {build} (line 47)");
+                }
+
+                return build;
+            }
         }
 
         Func<string, string> text = k => Loc.T(k);
@@ -76,6 +88,14 @@ internal static class TrollsKyPage
         }
 
         page.State = pick.Id + "|" + pick.Encode() + pick.Loaded + "|" + choices.Count;
-        { var returnedAt79 = page; if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:79", 2d)) ModLog.Every("TrollsKyPage.Build:79", 2d, $"TrollsKyPage.Build: returns {returnedAt79} (line 79)"); return returnedAt79; }
+        {
+            KyPage buildResult = page;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:79", 2d))
+            {
+                ModLog.Every("TrollsKyPage.Build:79", 2d, $"TrollsKyPage.Build: returns {buildResult} (line 79)");
+            }
+
+            return buildResult;
+        }
     }
 }

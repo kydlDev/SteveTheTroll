@@ -5,20 +5,13 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     Where the viewer camera looks from: yaw, pitch and zoom (1 = the whole model fits) plus a pan offset, changed by
-///     drag / right-drag / wheel / buttons and put back by Reset.
-///     Pure logic, no Unity / Valheim types (unit-tested: ViewerOrbitTests). Every change method returns whether the view
-///     changed and logs through
-///     the injected `log` (the viewport passes UiLog.Verbose; drags are logged by the scene's throttled render line, not
-///     here, to keep the log short).
+///     drag / right-drag / wheel / buttons and put back by Reset. Pure logic, no Unity / Valheim types (unit-tested:
+///     ViewerOrbitTests). Every change method returns whether the view changed and logs through the injected `log` (the
+///     viewport passes UiLog.Verbose; drags are logged by the scene's throttled render line, not here, to keep the log
+///     short).
 /// </summary>
 internal sealed class ViewerOrbit
 {
-    /// <summary>True when two view values differ by more than rounding noise (a NaN always differs).</summary>
-    private static bool Differs(float a, float b)
-    {
-        return !(Math.Abs(a - b) <= 1e-6f);
-    }
-
     private const float Tiny = 1e-6f; // a pan smaller than this (view heights) is rounding, not a move
     private readonly Action<string> _log;
     private readonly ViewerSettings _settings;
@@ -34,14 +27,22 @@ internal sealed class ViewerOrbit
     internal float Pitch { get; private set; }
     internal float Zoom { get; private set; }
 
-    /// Where the camera looks, as an offset from the model's centre in world axes, in "view heights at zoom 1" (the scene turns it into metres).
-    /// Fixed in the world, so turning or zooming the view keeps the point you moved to in the middle.
+    /// Where the camera looks, as an offset from the model's centre in world axes, in "view heights at zoom 1" (the
+    /// scene turns it into metres). Fixed in the world, so turning or zooming the view keeps the point you moved to in
+    /// the middle.
     internal float PanX { get; private set; }
 
     internal float PanY { get; private set; }
     internal float PanZ { get; private set; }
 
-    /// Back to the default view (start yaw / pitch, zoom 1, no pan). Expected outcome: returns whether anything changed.
+    /// <summary>True when two view values differ by more than rounding noise (a NaN always differs).</summary>
+    private static bool Differs(float a, float b)
+    {
+        return !(Math.Abs(a - b) <= 1e-6f);
+    }
+
+    /// Back to the default view (start yaw / pitch, zoom 1, no pan). Expected outcome: returns whether anything
+    /// changed.
     internal bool Reset()
     {
         float yaw = ViewerMath.WrapYaw(_settings.StartYaw);
@@ -58,9 +59,9 @@ internal sealed class ViewerOrbit
         return changed;
     }
 
-    /// A right-drag of dx / dy UI pixels (dx > 0 = right, dy > 0 = down) in a viewport `frameHeightPx` UI pixels high: the model follows the
-    /// mouse (x PanSpeed), so the point under the mouse stays under it at the current zoom. The offset is kept within PanLimit (view heights).
-    /// Expected outcome: returns whether the pan changed.
+    /// A right-drag of dx / dy UI pixels (dx > 0 = right, dy > 0 = down) in a viewport `frameHeightPx` UI pixels high:
+    /// the model follows the mouse (x PanSpeed), so the point under the mouse stays under it at the current zoom. The
+    /// offset is kept within PanLimit (view heights). Expected outcome: returns whether the pan changed.
     internal bool Pan(float dx, float dy, float frameHeightPx)
     {
         if (float.IsNaN(dx) || float.IsNaN(dy))
@@ -79,7 +80,8 @@ internal sealed class ViewerOrbit
                   (frameHeightPx * Math.Max(0.01f, Zoom)); // view heights (at zoom 1) per dragged pixel
         float rx, ry, rz, ux, uy, uz;
         ViewerMath.CameraAxes(Yaw, Pitch, out rx, out ry, out rz, out ux, out uy, out uz);
-        // the model moves with the mouse, so the point the camera looks at moves the other way: left / up on screen -> opposite of right / up
+        // the model moves with the mouse, so the point the camera looks at moves the other way: left / up on screen ->
+        // opposite of right / up
         float x = PanX + (-rx * dx + ux * dy) * k;
         float y = PanY + (-ry * dx + uy * dy) * k;
         float z = PanZ + (-rz * dx + uz * dy) * k;
@@ -101,7 +103,8 @@ internal sealed class ViewerOrbit
         return changed;
     }
 
-    /// A drag of dx / dy UI pixels (dx > 0 = right, dy > 0 = down): right turns the model to the right, down shows it more from above.
+    /// A drag of dx / dy UI pixels (dx > 0 = right, dy > 0 = down): right turns the model to the right, down shows it
+    /// more from above.
     internal bool Drag(float dx, float dy)
     {
         if (float.IsNaN(dx) || float.IsNaN(dy))
@@ -129,7 +132,8 @@ internal sealed class ViewerOrbit
         return changed;
     }
 
-    /// A mouse wheel turn: UI Toolkit's delta.y is positive when the wheel turns toward the player (= zoom out); one notch = one step.
+    /// A mouse wheel turn: UI Toolkit's delta.y is positive when the wheel turns toward the player (= zoom out); one
+    /// notch = one step.
     internal bool Wheel(float deltaY)
     {
         if (deltaY == 0f || float.IsNaN(deltaY))

@@ -6,29 +6,27 @@ using System.Text;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using UnityEngine;
 using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using SteveTheTroll.Features.Trolls.World.Domain;
+using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
 /// <summary>
 ///     D-084 (user: "small area around the trolls that are active so they farm all the time ... not follow the game
-///     rendering areas setting,
-///     something like 50m around them at any time"): while the local player wears the slippers, every own tamed troll
-///     outside the player's
-///     active area keeps the zones within TrollZoneRadius (50 m) of it loaded and simulated on this client:
+///     rendering areas setting, something like 50m around them at any time"): while the local player wears the
+///     slippers, every own tamed troll outside the player's active area keeps the zones within TrollZoneRadius (50 m)
+///     of it loaded and simulated on this client:
 ///     - ZoneSystem.PokeLocalZone keeps the terrain of those zones (the game drops a zone that is not poked within its
 ///     TTL);
-///     - the ZDOs of those sectors are added to the list ZNetScene.CreateObjects / RemoveObjects work on (so the troll and
-///     its trees / rocks
+///     - the ZDOs of those sectors are added to the list ZNetScene.CreateObjects / RemoveObjects work on (so the troll
+///     and its trees / rocks
 ///     exist and are not removed);
-///     - unowned ZDOs there are claimed by this client (the game only claims inside a peer's own area), so the troll's AI
-///     runs and the
-///     trees / veins it hits take damage.
-///     The own trolls are tracked by ZDOID (seen loaded, or found once per world in the ZDO list), so a far troll is kept
-///     even when it was never
-///     near the player. Only zones outside the player's active area are touched; nothing at all happens without slippers.
+///     - unowned ZDOs there are claimed by this client (the game only claims inside a peer's own area), so the troll's
+///     AI runs and the trees / veins it hits take damage. The own trolls are tracked by ZDOID (seen loaded, or found
+///     once per world in the ZDO list), so a far troll is kept even when it was never near the player. Only zones
+///     outside the player's active area are touched; nothing at all happens without slippers.
 /// </summary>
 internal static partial class TrollZones
 {
@@ -36,7 +34,9 @@ internal static partial class TrollZones
 
     private const int
         MaxClaimsPerTick =
-            500; // D-142: test run 235053 had single ticks of 26 - 35 ms when new zones came in; claims are repeated every second, so the rest follows
+            // D-142: test run 235053 had single ticks of 26 - 35 ms when new zones came in; claims are repeated every
+            // second, so the rest follows
+            500;
 
     private const float ClaimMargin = 10f; // m beyond the farming radius: the troll walks, trees fall, drops roll
     private static readonly HashSet<ZDOID> Trolls = new();
@@ -53,7 +53,8 @@ internal static partial class TrollZones
 
     private static readonly MethodInfo FindObjects = AccessTools.Method(typeof(ZDOMan), "FindObjects");
 
-    // TEST-037: the 3rd parameter is HashSet<ZoneSystem.SectorIndex> in 1.0.20, not HashSet<int> - made from the real parameter type
+    // TEST-037: the 3rd parameter is HashSet<ZoneSystem.SectorIndex> in 1.0.20, not HashSet<int> - made from the real
+    // parameter type
     private static readonly Type VisitedType = FindObjects != null && FindObjects.GetParameters().Length == 3
         ? FindObjects.GetParameters()[2].ParameterType
         : null;
@@ -86,61 +87,96 @@ internal static partial class TrollZones
     private static float _next;
     private static int _lastKept = -1;
 
-    /// Test override (stt.zonesSimulation): the game's simulation distance as a small graphics setting would make it (-1 = the game's real values).
-    /// Applies to this class's view only - the lab never changes the graphics settings.
+    /// Test override (stt.zonesSimulation): the game's simulation distance as a small graphics setting would make it
+    /// (-1 = the game's real values). Applies to this class's view only - the lab never changes the graphics settings.
     internal static int TestNear = -1, TestTotal = -1;
 
-    /// The game's synced simulation distance (or the test override, as a classic square band). Expected outcome: near / total in zones.
+    /// The own trolls TrollZones tracks (seen loaded or found in the ZDO list), loaded or not. Expected outcome: never
+    /// null.
+    internal static IEnumerable<ZDOID> TrackedTrolls => Trolls;
+
+    /// The game's synced simulation distance (or the test override, as a classic square band). Expected outcome: near /
+    /// total in zones.
     private static Sim ReadSim()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim", 2d)) ModLog.Every("TrollZones.ReadSim", 2d, $"TrollZones.ReadSim: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim", 2d))
+        {
+            ModLog.Every("TrollZones.ReadSim", 2d, $"TrollZones.ReadSim: entered (tick {Environment.TickCount})");
+        }
+
         if (TestNear >= 0)
         {
-            { var returnedAt99 = new Sim(TestNear, TestTotal >= TestNear ? TestTotal : TestNear + 2, true); if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:99", 2d)) ModLog.Every("TrollZones.ReadSim:99", 2d, $"TrollZones.ReadSim: returns {returnedAt99} (line 99)"); return returnedAt99; }
+            {
+                var readSim = new Sim(TestNear, TestTotal >= TestNear ? TestTotal : TestNear + 2, true);
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:99", 2d))
+                {
+                    ModLog.Every("TrollZones.ReadSim:99", 2d, $"TrollZones.ReadSim: returns {readSim} (line 99)");
+                }
+
+                return readSim;
+            }
         }
 
         SimulationDistance g = ZNet.instance.GetSyncedSimulationDistance();
-        { var returnedAt103 = new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic); if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:103", 2d)) ModLog.Every("TrollZones.ReadSim:103", 2d, $"TrollZones.ReadSim: returns {returnedAt103} (line 103)"); return returnedAt103; }
-    }
-
-    private readonly struct Sim
-    {
-        internal readonly int Near, Total;
-        internal readonly bool Classic;
-
-        internal Sim(int near, int total, bool classic)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Sim", 2d)) ModLog.Every("Sim.Sim", 2d, $"Sim.Sim(near={near}, total={total}, classic={classic})");
-            Near = near;
-            Total = total;
-            Classic = classic;
+            var readSimResult = new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:103", 2d))
+            {
+                ModLog.Every("TrollZones.ReadSim:103", 2d, $"TrollZones.ReadSim: returns {readSimResult} (line 103)");
+            }
+
+            return readSimResult;
         }
     }
-
-    /// The own trolls TrollZones tracks (seen loaded or found in the ZDO list), loaded or not. Expected outcome: never null.
-    internal static IEnumerable<ZDOID> TrackedTrolls => Trolls;
 
     /// Plugin.Update. Expected outcome: how many zones are kept alive this second (-1 = nothing done this frame).
     internal static int Tick()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick", 2d)) ModLog.Every("Sim.Tick", 2d, $"Sim.Tick: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick", 2d))
+        {
+            ModLog.Every("Sim.Tick", 2d, $"Sim.Tick: entered (tick {Environment.TickCount})");
+        }
+
         if (_broken || Time.time < _next)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:129", 2d)) ModLog.Every("Sim.Tick:129", 2d, $"Sim.Tick: returns -1 (line 129) (tick {System.Environment.TickCount})"); return -1; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:129", 2d))
+                {
+                    ModLog.Every("Sim.Tick:129", 2d, $"Sim.Tick: returns -1 (line 129) (tick {Environment.TickCount})");
+                }
+
+                return -1;
+            }
         }
 
         try
         {
-            { var returnedAt134 = TickInner(); if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:134", 2d)) ModLog.Every("Sim.Tick:134", 2d, $"Sim.Tick: returns {returnedAt134} (line 134)"); return returnedAt134; }
+            {
+                int tickInner = TickInner();
+                if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:134", 2d))
+                {
+                    ModLog.Every("Sim.Tick:134", 2d, $"Sim.Tick: returns {tickInner} (line 134)");
+                }
+
+                return tickInner;
+            }
         }
         catch (Exception e)
         {
             Break("Tick", e);
-            { if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:139", 2d)) ModLog.Every("Sim.Tick:139", 2d, $"Sim.Tick: returns -1 (line 139) (tick {System.Environment.TickCount})"); return -1; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:139", 2d))
+                {
+                    ModLog.Every("Sim.Tick:139", 2d, $"Sim.Tick: returns -1 (line 139) (tick {Environment.TickCount})");
+                }
+
+                return -1;
+            }
         }
     }
 
-    // TEST-037: an exception here ran every frame and stopped the mod's later ticks - now it switches the zones off once, with one error line.
+    // TEST-037: an exception here ran every frame and stopped the mod's later ticks - now it switches the zones off
+    // once, with one error line.
     private static void Break(string where, Exception e)
     {
         _broken = true;
@@ -155,7 +191,15 @@ internal static partial class TrollZones
     {
         if (Time.time < _next)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:158", 2d)) ModLog.Every("Sim.TickInner:158", 2d, $"Sim.TickInner: returns -1 (line 158) (tick {System.Environment.TickCount})"); return -1; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:158", 2d))
+                {
+                    ModLog.Every("Sim.TickInner:158", 2d,
+                        $"Sim.TickInner: returns -1 (line 158) (tick {Environment.TickCount})");
+                }
+
+                return -1;
+            }
         }
 
         _next = Time.time + TickSeconds;
@@ -177,7 +221,15 @@ internal static partial class TrollZones
                 CachePool.Clear();
             }
 
-            { var returnedAt180 = Log(0); if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:180", 2d)) ModLog.Every("Sim.TickInner:180", 2d, $"Sim.TickInner: returns {returnedAt180} (line 180)"); return returnedAt180; }
+            {
+                int log = Log(0);
+                if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:180", 2d))
+                {
+                    ModLog.Every("Sim.TickInner:180", 2d, $"Sim.TickInner: returns {log} (line 180)");
+                }
+
+                return log;
+            }
         }
 
         Track(p, zm);
@@ -199,10 +251,12 @@ internal static partial class TrollZones
             }
 
             Vector3 pos = z.GetPosition();
-            LastKnown[id] = pos.ToString("F0") + ", owner " + z.GetOwner() + ", health " + z.GetFloat(ZDOVars.s_health, 1f).ToString("F0");
-            // 2026-11-06 (diagnostics review): an own troll NOBODY owns is claimed here, before the zone decision. The zone test below judges a whole 64 m zone and could skip a troll the game
-            // had already released; the claim loop further down then never saw it.
-            bool released = Domain.ZoneKeepRules.ShouldClaimOwnTroll(z.Persistent, z.HasOwner());
+            LastKnown[id] = pos.ToString("F0") + ", owner " + z.GetOwner() + ", health " +
+                            z.GetFloat(ZDOVars.s_health, 1f).ToString("F0");
+            // 2026-11-06 (diagnostics review): an own troll NOBODY owns is claimed here, before the zone decision. The
+            // zone test below judges a whole 64 m zone and could skip a troll the game had already released; the claim
+            // loop further down then never saw it.
+            bool released = ZoneKeepRules.ShouldClaimOwnTroll(z.Persistent, z.HasOwner());
             if (released)
             {
                 z.SetOwner(ZDOMan.GetSessionID());
@@ -210,7 +264,9 @@ internal static partial class TrollZones
             }
 
             bool native = GameRuns(ZoneSystem.GetZone(pos), refPos, centre, sim);
-            LogTroll(z, pos, refPos, centre, sim, released ? "claimed-own-troll (it had no owner)" : native ? "skip-native (the game runs its zone)" : "keep-zone (the game does not run its zone)");
+            LogTroll(z, pos, refPos, centre, sim,
+                released ? "claimed-own-troll (it had no owner)" :
+                native ? "skip-native (the game runs its zone)" : "keep-zone (the game does not run its zone)");
             if (native)
             {
                 continue; // the game runs it anyway
@@ -218,6 +274,7 @@ internal static partial class TrollZones
 
             Centres.Add(pos);
             for (int dx = -1; dx <= 1; dx++)
+            {
                 for (int dz = -1; dz <= 1; dz++)
                 {
                     Vector2s zone = ZoneSystem.GetZone(pos + new Vector3(dx * ZoneSize, 0f, dz * ZoneSize));
@@ -232,6 +289,7 @@ internal static partial class TrollZones
                     KeptSet.Add(zone);
                     Kept.Add(zone);
                 }
+            }
         }
 
         foreach (ZDOID id in gone)
@@ -239,7 +297,8 @@ internal static partial class TrollZones
             Trolls.Remove(id);
         }
 
-        // D-141 (review): the pool kept an entry (and its ZDO lists) for every zone a troll ever visited and the tick walked them all; only the kept zones stay
+        // D-141 (review): the pool kept an entry (and its ZDO lists) for every zone a troll ever visited and the tick
+        // walked them all; only the kept zones stay
         if (CachePool.Count > Kept.Count)
         {
             Stale.Clear();
@@ -319,11 +378,14 @@ internal static partial class TrollZones
                 if (z.Persistent && !z.HasOwner())
                 {
                     zoneUnowned++;
-                    // D-139: only what a troll can reach. The kept zones are whole 64 m squares (3 x 3 around each troll, ~5 000 objects), the troll works within
-                    // TrollZoneRadius (50 m): the rest was claimed every second for nothing (thousands of SetOwner calls a second, each a ZDO update for the network).
-                    // T-211 (run 20261103-124703): the game releases an object its peer owns once it leaves the peer's ACTIVE area, and claims unowned ones only inside it.
-                    // A far troll that walks through a zone the game still lists as NEAR was therefore released and, with ClaimNearBand off, never claimed again (it stopped, spot-return /
-                    // far-troll-goes-home never arrived). The own tracked trolls (a handful of ZDOs) are claimed in every band; ClaimNearBand only governs the other objects.
+                    // D-139: only what a troll can reach. The kept zones are whole 64 m squares (3 x 3 around each
+                    // troll, ~5 000 objects), the troll works within TrollZoneRadius (50 m): the rest was claimed every
+                    // second for nothing (thousands of SetOwner calls a second, each a ZDO update for the network).
+                    // T-211 (run 20261103-124703): the game releases an object its peer owns once it leaves the peer's
+                    // ACTIVE area, and claims unowned ones only inside it. A far troll that walks through a zone the
+                    // game still lists as NEAR was therefore released and, with ClaimNearBand off, never claimed again
+                    // (it stopped, spot-return / far-troll-goes-home never arrived). The own tracked trolls (a handful
+                    // of ZDOs) are claimed in every band; ClaimNearBand only governs the other objects.
                     bool ownTroll = Trolls.Contains(z.m_uid);
                     if ((mayClaim || ownTroll) && claimed < MaxClaimsPerTick && NearTroll(z.GetPosition(), claimReach2))
                     {
@@ -333,7 +395,8 @@ internal static partial class TrollZones
                         if (ownTroll && !mayClaim && debug)
                         {
                             ModLog.Verbose("TrollZones: own troll " + z.m_uid +
-                                           " claimed in a zone of the game's near band (the game had released it outside the active area)");
+                                           " claimed in a zone of the game's near band (the game had released it " +
+                                           "outside the active area)");
                         }
 
                         if (debug)
@@ -407,6 +470,32 @@ internal static partial class TrollZones
         }
 
         Stats();
-        { var returnedAt410 = Log(Kept.Count); if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:410", 2d)) ModLog.Every("Sim.TickInner:410", 2d, $"Sim.TickInner: returns {returnedAt410} (line 410)"); return returnedAt410; }
+        {
+            int tickInner = Log(Kept.Count);
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.TickInner:410", 2d))
+            {
+                ModLog.Every("Sim.TickInner:410", 2d, $"Sim.TickInner: returns {tickInner} (line 410)");
+            }
+
+            return tickInner;
+        }
+    }
+
+    private readonly struct Sim
+    {
+        internal readonly int Near, Total;
+        internal readonly bool Classic;
+
+        internal Sim(int near, int total, bool classic)
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Sim", 2d))
+            {
+                ModLog.Every("Sim.Sim", 2d, $"Sim.Sim(near={near}, total={total}, classic={classic})");
+            }
+
+            Near = near;
+            Total = total;
+            Classic = classic;
+        }
     }
 }

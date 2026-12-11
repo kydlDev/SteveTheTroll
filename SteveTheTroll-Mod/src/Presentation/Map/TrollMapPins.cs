@@ -4,21 +4,19 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Map;
 
 /// <summary>
-///     D-081 (user: "add icons, of the head piece item, for showing each troll on the map (its last known location)"): one
-///     map pin per living
-///     own tamed troll from TrollRegistry (live position while loaded, else where it was last seen), with the costume head
-///     icon and the troll's
-///     name. Pins are not saved with the map (made again every session) and are removed when a troll dies or leaves the
-///     list.
+///     D-081 (user: "add icons, of the head piece item, for showing each troll on the map (its last known location)"):
+///     one map pin per living own tamed troll from TrollRegistry (live position while loaded, else where it was last
+///     seen), with the costume head icon and the troll's name. Pins are not saved with the map (made again every
+///     session) and are removed when a troll dies or leaves the list.
 /// </summary>
 internal static class TrollMapPins
 {
@@ -36,7 +34,15 @@ internal static class TrollMapPins
     {
         if (Time.time < _next)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:39", 2d)) ModLog.Every("TrollMapPins.Tick:39", 2d, $"TrollMapPins.Tick: returns -1 (line 39) (tick {System.Environment.TickCount})"); return -1; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:39", 2d))
+                {
+                    ModLog.Every("TrollMapPins.Tick:39", 2d,
+                        $"TrollMapPins.Tick: returns -1 (line 39) (tick {Environment.TickCount})");
+                }
+
+                return -1;
+            }
         }
 
         _next = Time.time + RefreshSeconds;
@@ -50,7 +56,15 @@ internal static class TrollMapPins
         if (map == null || Player.m_localPlayer == null || !ModSettings.On || !ModSettings.TrollMapPins.Value)
         {
             Clear();
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:53", 2d)) ModLog.Every("TrollMapPins.Tick:53", 2d, $"TrollMapPins.Tick: returns 0 (line 53) (tick {System.Environment.TickCount})"); return 0; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:53", 2d))
+                {
+                    ModLog.Every("TrollMapPins.Tick:53", 2d,
+                        $"TrollMapPins.Tick: returns 0 (line 53) (tick {Environment.TickCount})");
+                }
+
+                return 0;
+            }
         }
 
         Sprite icon = Icon();
@@ -67,8 +81,10 @@ internal static class TrollMapPins
             string label = t.Shown(k => Loc.T(k));
             if (TrollFrozenWatch.IsFrozen(t.Id))
             {
-                label = "! " + label + " (" + Loc.T("stevethetroll_stuck_short") + ")"; // item 4: the pin of a frozen troll stands out
+                label = "! " + label + " (" + Loc.T("stevethetroll_stuck_short") +
+                        ")"; // item 4: the pin of a frozen troll stands out
             }
+
             Minimap.PinData pin;
             if (!Pins.TryGetValue(t.Id, out pin) || pin == null)
             {
@@ -112,12 +128,24 @@ internal static class TrollMapPins
             ModLog.Verbose("TrollMapPins: pin of [" + id + "] removed (dead / gone)");
         }
 
-        { var returnedAt115 = Pins.Count; if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:115", 2d)) ModLog.Every("TrollMapPins.Tick:115", 2d, $"TrollMapPins.Tick: returns {returnedAt115} (line 115)"); return returnedAt115; }
+        {
+            int count = Pins.Count;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:115", 2d))
+            {
+                ModLog.Every("TrollMapPins.Tick:115", 2d, $"TrollMapPins.Tick: returns {count} (line 115)");
+            }
+
+            return count;
+        }
     }
 
     private static void Clear()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Clear", 2d)) ModLog.Every("TrollMapPins.Clear", 2d, $"TrollMapPins.Clear: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Clear", 2d))
+        {
+            ModLog.Every("TrollMapPins.Clear", 2d, $"TrollMapPins.Clear: entered (tick {Environment.TickCount})");
+        }
+
         if (_map != null)
         {
             foreach (Minimap.PinData p in Pins.Values)
@@ -136,7 +164,15 @@ internal static class TrollMapPins
     {
         if (_iconLooked)
         {
-            { var returnedAt139 = _icon; if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Icon:139", 2d)) ModLog.Every("TrollMapPins.Icon:139", 2d, $"TrollMapPins.Icon: returns {returnedAt139} (line 139)"); return returnedAt139; }
+            {
+                Sprite iconResult = _icon;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Icon:139", 2d))
+                {
+                    ModLog.Every("TrollMapPins.Icon:139", 2d, $"TrollMapPins.Icon: returns {iconResult} (line 139)");
+                }
+
+                return iconResult;
+            }
         }
 
         _iconLooked = true;
@@ -146,16 +182,24 @@ internal static class TrollMapPins
             ModLog.Warn("TrollMapPins: icon '" + IconName + "' not in the bundle - the game's pin icon is used");
         }
 
-        { var returnedAt149 = _icon; if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Icon:149", 2d)) ModLog.Every("TrollMapPins.Icon:149", 2d, $"TrollMapPins.Icon: returns {returnedAt149} (line 149)"); return returnedAt149; }
+        {
+            Sprite _iconResult = _icon;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Icon:149", 2d))
+            {
+                ModLog.Every("TrollMapPins.Icon:149", 2d, $"TrollMapPins.Icon: returns {_iconResult} (line 149)");
+            }
+
+            return _iconResult;
+        }
     }
 
-    // Minimap.AddPin(pos, type, name, save, isChecked, ownerID, author): the last parameter's type lives in an assembly the mod does not
-    // reference, so the call goes through reflection with that parameter's default value.
+    // Minimap.AddPin(pos, type, name, save, isChecked, ownerID, author): the last parameter's type lives in an assembly
+    // the mod does not reference, so the call goes through reflection with that parameter's default value.
     private static Minimap.PinData Add(Minimap map, Vector3 pos, string name)
     {
         if (AddPinMethod == null)
         {
-            ModLog.Warn($"TrollMapPins: Minimap.AddPin not found (tick {System.Environment.TickCount})");
+            ModLog.Warn($"TrollMapPins: Minimap.AddPin not found (tick {Environment.TickCount})");
             return null;
         }
 
@@ -172,6 +216,14 @@ internal static class TrollMapPins
                 ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null;
         }
 
-        { var returnedAt175 = AddPinMethod.Invoke(map, args) as Minimap.PinData; if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Add:175", 2d)) ModLog.Every("TrollMapPins.Add:175", 2d, $"TrollMapPins.Add: returns {returnedAt175} (line 175)"); return returnedAt175; }
+        {
+            var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Add:175", 2d))
+            {
+                ModLog.Every("TrollMapPins.Add:175", 2d, $"TrollMapPins.Add: returns {addResult} (line 175)");
+            }
+
+            return addResult;
+        }
     }
 }

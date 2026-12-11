@@ -1,18 +1,16 @@
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using UnityEngine;
 using SteveTheTroll.Core;
+using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
 /// <summary>
-///     D-097 (user: "when you log out, they are brought as close as 15m from the bed, not right on top of the bed (I had
-///     to break down
-///     parts of my house cause the trolls were inside it)"): where a troll is put / waits near the bed - on a ring
-///     HomeRadius (15 m) around
-///     it, further rings 3 m apart when the near spots are taken, a free spot on the ground with nothing built above it
-///     (when the bed area is
-///     loaded; far away only the world's ground height is known).
+///     D-097 (user: "when you log out, they are brought as close as 15m from the bed, not right on top of the bed (I
+///     had to break down parts of my house cause the trolls were inside it)"): where a troll is put / waits near the
+///     bed - on a ring HomeRadius (15 m) around it, further rings 3 m apart when the near spots are taken, a free spot
+///     on the ground with nothing built above it (when the bed area is loaded; far away only the world's ground height
+///     is known).
 /// </summary>
 internal static class TrollHomeSpot
 {
@@ -20,11 +18,17 @@ internal static class TrollHomeSpot
     internal const float RingStep = 3f, Lift = 0.5f, FarLift = 1.5f, TrollRadius = 1.6f;
     private static int _pieceMask, _roofMask;
 
-    /// Pure: the n-th candidate around the bed (0 = first), flat offset from the bed. Ring k = n / PerRing at radius + k * RingStep;
+    /// Pure: the n-th candidate around the bed (0 = first), flat offset from the bed. Ring k = n / PerRing at radius +
+    /// k *
+    /// RingStep;
     /// rings are turned by half a step against each other. Expected outcome: length radius + k * RingStep.
     internal static Vector3 Candidate(int n, float radius)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Candidate", 2d)) ModLog.Every("TrollHomeSpot.Candidate", 2d, $"TrollHomeSpot.Candidate(n={n}, radius={radius})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Candidate", 2d))
+        {
+            ModLog.Every("TrollHomeSpot.Candidate", 2d, $"TrollHomeSpot.Candidate(n={n}, radius={radius})");
+        }
+
         if (n < 0)
         {
             n = 0;
@@ -33,11 +37,20 @@ internal static class TrollHomeSpot
         int ring = n / PerRing, k = n % PerRing;
         float a = (k + ring % 2 * 0.5f) * Mathf.PI * 2f / PerRing;
         float r = radius + ring * RingStep;
-        { var returnedAt36 = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Candidate:36", 2d)) ModLog.Every("TrollHomeSpot.Candidate:36", 2d, $"TrollHomeSpot.Candidate: returns {returnedAt36} (line 36)"); return returnedAt36; }
+        {
+            var candidateResult = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Candidate:36", 2d))
+            {
+                ModLog.Every("TrollHomeSpot.Candidate:36", 2d,
+                    $"TrollHomeSpot.Candidate: returns {candidateResult} (line 36)");
+            }
+
+            return candidateResult;
+        }
     }
 
-    /// The `index`-th free spot (0 = first troll) around the bed. Expected outcome: a position on the ground (never inside a house when the
-    /// area is loaded); the plain ring point when no free spot is found.
+    /// The `index`-th free spot (0 = first troll) around the bed. Expected outcome: a position on the ground (never
+    /// inside a house when the area is loaded); the plain ring point when no free spot is found.
     internal static Vector3 Spot(Vector3 bed, int index)
     {
         float radius = ModSettings.HomeRadius.Value;
@@ -52,7 +65,16 @@ internal static class TrollHomeSpot
 
             if (found++ == index)
             {
-                { var returnedAt55 = at; if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:55", 2d)) ModLog.Every("TrollHomeSpot.Spot:55", 2d, $"TrollHomeSpot.Spot: returns {returnedAt55} (line 55)"); return returnedAt55; }
+                {
+                    Vector3 spotResult = at;
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:55", 2d))
+                    {
+                        ModLog.Every("TrollHomeSpot.Spot:55", 2d,
+                            $"TrollHomeSpot.Spot: returns {spotResult} (line 55)");
+                    }
+
+                    return spotResult;
+                }
             }
         }
 
@@ -60,18 +82,38 @@ internal static class TrollHomeSpot
         plain.y = Ground(plain, out bool _) + FarLift;
         ModLog.Warn("TrollHomeSpot: no free spot around the bed for troll " + (index + 1) + " - plain ring point " +
                     plain.ToString("F1"));
-        { var returnedAt63 = plain; if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:63", 2d)) ModLog.Every("TrollHomeSpot.Spot:63", 2d, $"TrollHomeSpot.Spot: returns {returnedAt63} (line 63)"); return returnedAt63; }
+        {
+            Vector3 plainResult = plain;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:63", 2d))
+            {
+                ModLog.Every("TrollHomeSpot.Spot:63", 2d, $"TrollHomeSpot.Spot: returns {plainResult} (line 63)");
+            }
+
+            return plainResult;
+        }
     }
 
     private static bool Free(Vector3 p, out Vector3 at)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free", 2d)) ModLog.Every("TrollHomeSpot.Free", 2d, $"TrollHomeSpot.Free(p={p})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free", 2d))
+        {
+            ModLog.Every("TrollHomeSpot.Free", 2d, $"TrollHomeSpot.Free(p={p})");
+        }
+
         bool loaded;
         float h = Ground(p, out loaded);
         at = new Vector3(p.x, h + (loaded ? Lift : FarLift), p.z);
         if (!loaded)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:74", 2d)) ModLog.Every("TrollHomeSpot.Free:74", 2d, $"TrollHomeSpot.Free: returns true (line 74) - inputs (p={p})"); return true; } // far away: nothing to check against
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:74", 2d))
+                {
+                    ModLog.Every("TrollHomeSpot.Free:74", 2d,
+                        $"TrollHomeSpot.Free: returns true (line 74) - inputs (p={p})");
+                }
+
+                return true;
+            } // far away: nothing to check against
         }
 
         if (_pieceMask == 0)
@@ -82,29 +124,75 @@ internal static class TrollHomeSpot
 
         if (Physics.CheckSphere(at + Vector3.up * (TrollRadius + 0.2f), TrollRadius, _pieceMask))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:85", 2d)) ModLog.Every("TrollHomeSpot.Free:85", 2d, $"TrollHomeSpot.Free: returns false (line 85) - inputs (p={p})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:85", 2d))
+                {
+                    ModLog.Every("TrollHomeSpot.Free:85", 2d,
+                        $"TrollHomeSpot.Free: returns false (line 85) - inputs (p={p})");
+                }
+
+                return false;
+            }
         }
 
         if (Physics.Raycast(at + Vector3.up * 1f, Vector3.up, 40f, _roofMask))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:90", 2d)) ModLog.Every("TrollHomeSpot.Free:90", 2d, $"TrollHomeSpot.Free: returns false (line 90) - inputs (p={p})"); return false; } // under a roof = inside a house
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:90", 2d))
+                {
+                    ModLog.Every("TrollHomeSpot.Free:90", 2d,
+                        $"TrollHomeSpot.Free: returns false (line 90) - inputs (p={p})");
+                }
+
+                return false;
+            } // under a roof = inside a house
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:93", 2d)) ModLog.Every("TrollHomeSpot.Free:93", 2d, $"TrollHomeSpot.Free: returns true (line 93) - inputs (p={p})"); return true; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:93", 2d))
+            {
+                ModLog.Every("TrollHomeSpot.Free:93", 2d,
+                    $"TrollHomeSpot.Free: returns true (line 93) - inputs (p={p})");
+            }
+
+            return true;
+        }
     }
 
     // The ground where it is loaded (terrain changes included), else the world generator's height.
     private static float Ground(Vector3 p, out bool loaded)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground", 2d)) ModLog.Every("TrollHomeSpot.Ground", 2d, $"TrollHomeSpot.Ground(p={p})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground", 2d))
+        {
+            ModLog.Every("TrollHomeSpot.Ground", 2d, $"TrollHomeSpot.Ground(p={p})");
+        }
+
         float h = 0f;
         loaded = ZoneSystem.instance != null && ZoneSystem.instance.IsZoneLoaded(p) &&
                  ZoneSystem.instance.GetGroundHeight(p, out h);
         if (loaded)
         {
-            { var returnedAt105 = h; if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:105", 2d)) ModLog.Every("TrollHomeSpot.Ground:105", 2d, $"TrollHomeSpot.Ground: returns {returnedAt105} (line 105)"); return returnedAt105; }
+            {
+                float groundResult = h;
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:105", 2d))
+                {
+                    ModLog.Every("TrollHomeSpot.Ground:105", 2d,
+                        $"TrollHomeSpot.Ground: returns {groundResult} (line 105)");
+                }
+
+                return groundResult;
+            }
         }
 
-        { var returnedAt108 = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(p.x, p.z) : p.y; if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:108", 2d)) ModLog.Every("TrollHomeSpot.Ground:108", 2d, $"TrollHomeSpot.Ground: returns {returnedAt108} (line 108)"); return returnedAt108; }
+        {
+            float groundValue = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(p.x, p.z) : p.y;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:108", 2d))
+            {
+                ModLog.Every("TrollHomeSpot.Ground:108", 2d,
+                    $"TrollHomeSpot.Ground: returns {groundValue} (line 108)");
+            }
+
+            return groundValue;
+        }
     }
 }

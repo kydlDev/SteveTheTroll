@@ -1,39 +1,35 @@
-﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
+using SteveTheTroll.Features.Hubs.Domain;
+using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Hubs.Domain;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
 /// <summary>
 ///     D-064 (user spec): a troll with a FULL backpack that reaches its owner's bed empties it into the owner's troll
-///     depots near the bed.
-///     No depot with room -> a new one is built: on top of the latest stack while it is under 5 high, else a new stack at
-///     a spot that is
-///     near the bed (15 .. 50 m, D-097), not inside a house (nothing built above it), free (no pieces / rocks in the
-///     footprint), on ground that
-///     is level or that the game's level op flattens first (up to 2.5 m uneven, D-095),
-///     and that the troll can walk to within 10 m of (the game's pathfinding for the troll; it unloads from 5 - 10 m away,
-///     D-106). Depot chests are the game's reinforced chests
+///     depots near the bed. No depot with room -> a new one is built: on top of the latest stack while it is under 5
+///     high, else a new stack at a spot that is near the bed (15 .. 50 m, D-097), not inside a house (nothing built
+///     above it), free (no pieces / rocks in the footprint), on ground that is level or that the game's level op
+///     flattens first (up to 2.5 m uneven, D-095), and that the troll can walk to within 10 m of (the game's
+///     pathfinding for the troll; it unloads from 5 - 10 m away, D-106). Depot chests are the game's reinforced chests
 ///     marked stt_depot: they need no support (stacks never crumble) and cannot be removed for their materials.
 /// </summary>
 internal static partial class TrollDepot
 {
     internal const string FlagKey = "stt_depot", OwnerKey = "stt_depot_owner";
 
-    // MaxSlope: ground this even is used as is; MaxSlopeLevelled: what the level op (DepotGround) flattens first; MaxSlopeAsIs: the old
-    // limit (depot on the highest point) when the game has no level op.
-    // Reach: the troll's path must end this close to a new depot (D-106: it unloads from up to 10 m away)
+    // MaxSlope: ground this even is used as is; MaxSlopeLevelled: what the level op (DepotGround) flattens first;
+    // MaxSlopeAsIs: the old limit (depot on the highest point) when the game has no level op. Reach: the troll's path
+    // must end this close to a new depot (D-106: it unloads from up to 10 m away)
     internal const float RingStep = 2f,
         Reach = 10f,
         MaxSlope = 0.15f,
@@ -49,9 +45,12 @@ internal static partial class TrollDepot
 
     private const float BusyRadius = 10f;
 
-    // D-149 (review: two trolls could pick the same chest before either is within BusyRadius): a troll that gets a chest from Plan reserves it for ReserveSeconds
-    // (a stuck / dead / given-up troll frees it by time); Unload frees the troll's reservations.
+    // D-149 (review: two trolls could pick the same chest before either is within BusyRadius): a troll that gets a
+    // chest from Plan reserves it for ReserveSeconds (a stuck / dead / given-up troll frees it by time); Unload frees
+    // the troll's reservations.
     private const float ReserveSeconds = 90f;
+
+    private const float HubAnchorMetres = 1f;
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
@@ -65,41 +64,101 @@ internal static partial class TrollDepot
     private static float _nextRetry;
     private static readonly Dictionary<int, KeyValuePair<Container, float>> WaitingSince = new();
 
-    /// D-095 / D-097 (user: "15(minimum) - 50m(maximum) from the bed"): new depot stacks stand this far from the bed, and a full troll
-    /// unloads once within MaxFromBed (Tunables TrollBackpack DepotMinFromBed / DepotMaxFromBed).
+    /// D-095 / D-097 (user: "15(minimum) - 50m(maximum) from the bed"): new depot stacks stand this far from the bed,
+    /// and a full troll unloads once within MaxFromBed (Tunables TrollBackpack DepotMinFromBed / DepotMaxFromBed).
     internal static float MinFromBed => ModSettings.DepotMinFromBed.Value;
 
     internal static float MaxFromBed => Mathf.Max(ModSettings.DepotMaxFromBed.Value, MinFromBed + RingStep);
 
-    private static float SearchRadius => MaxFromBed + 15f + HubData.OuterRadius; // depot chests are found up to here (D-225: the ring of a hub lies OuterRadius further out)
+    private static float SearchRadius =>
+        MaxFromBed + 15f +
+        // depot chests are found up to here (D-225: the ring of a hub lies OuterRadius further out)
+        HubData.OuterRadius;
 
-    private const float HubAnchorMetres = 1f;
-
-    /// D-225 (user 2026-11-10: the depot ring counts from the hub's outer edge too): how far the thing the depots stand around reaches from its own middle - a Troll Hub's
-    /// outer radius when a hub stands at `anchor`, 0 for the bed. Expected outcome: HubData.OuterRadius or 0.
+    /// D-225 (user 2026-11-10: the depot ring counts from the hub's outer edge too): how far the thing the depots stand
+    /// around reaches from its own middle - a Troll Hub's outer radius when a hub stands at `anchor`, 0 for the bed.
+    /// Expected outcome: HubData.OuterRadius or 0.
     internal static float AnchorOuter(Vector3 anchor)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter", 2d)) ModLog.Every("TrollDepot.AnchorOuter", 2d, $"TrollDepot.AnchorOuter(anchor={anchor})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter", 2d))
+        {
+            ModLog.Every("TrollDepot.AnchorOuter", 2d, $"TrollDepot.AnchorOuter(anchor={anchor})");
+        }
+
         foreach (HubInfo h in HubRegistry.All())
         {
             if (Flat(h.Pos - anchor) < HubAnchorMetres)
             {
-                { var returnedAt86 = HubData.OuterRadius; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter:86", 2d)) ModLog.Every("TrollDepot.AnchorOuter:86", 2d, $"TrollDepot.AnchorOuter: returns {returnedAt86} (line 86)"); return returnedAt86; }
+                {
+                    float outerRadius = HubData.OuterRadius;
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter:86", 2d))
+                    {
+                        ModLog.Every("TrollDepot.AnchorOuter:86", 2d,
+                            $"TrollDepot.AnchorOuter: returns {outerRadius} (line 97)");
+                    }
+
+                    return outerRadius;
+                }
             }
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter:90", 2d)) ModLog.Every("TrollDepot.AnchorOuter:90", 2d, $"TrollDepot.AnchorOuter: returns 0f (line 90) - inputs (anchor={anchor})"); return 0f; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter:90", 2d))
+            {
+                ModLog.Every("TrollDepot.AnchorOuter:90", 2d,
+                    $"TrollDepot.AnchorOuter: returns 0f (line 109) - inputs (anchor={anchor})");
+            }
+
+            return 0f;
+        }
     }
 
-    /// The inner edge of the depot ring around `anchor`, metres from its MIDDLE (bed: MinFromBed; hub: MinFromBed + its outer radius).
-    internal static float MinFrom(Vector3 anchor) => DepotRules.FromEdge(MinFromBed, AnchorOuter(anchor));
+    /// The inner edge of the depot ring around `anchor`, metres from its MIDDLE (bed: MinFromBed; hub: MinFromBed + its
+    /// outer radius).
+    internal static float MinFrom(Vector3 anchor)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollDepot.MinFrom", 2d, $"TrollDepot.MinFrom(anchor={anchor})");
+        }
+
+        {
+            float fromEdge = DepotRules.FromEdge(MinFromBed, AnchorOuter(anchor));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollDepot.MinFrom:121", 2d, $"TrollDepot.MinFrom: returns {fromEdge} (line 121)");
+            }
+
+            return fromEdge;
+        }
+    }
 
     /// The outer edge of the depot ring around `anchor`, metres from its MIDDLE.
-    internal static float MaxFrom(Vector3 anchor) => DepotRules.FromEdge(MaxFromBed, AnchorOuter(anchor));
+    internal static float MaxFrom(Vector3 anchor)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollDepot.MaxFrom", 2d, $"TrollDepot.MaxFrom(anchor={anchor})");
+        }
+
+        {
+            float fromEdge = DepotRules.FromEdge(MaxFromBed, AnchorOuter(anchor));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollDepot.MaxFrom:128", 2d, $"TrollDepot.MaxFrom: returns {fromEdge} (line 128)");
+            }
+
+            return fromEdge;
+        }
+    }
 
     internal static IEnumerable<ZNetView> Near(Vector3 at, string prefab)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Near", 2d)) ModLog.Every("TrollDepot.Near", 2d, $"TrollDepot.Near(at={at}, prefab={prefab})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Near", 2d))
+        {
+            ModLog.Every("TrollDepot.Near", 2d, $"TrollDepot.Near(at={at}, prefab={prefab})");
+        }
+
         ZNetScene scene = ZNetScene.instance;
         Dictionary<ZDO, ZNetView> all = scene != null ? Instances(scene) : null;
         if (all == null)
@@ -107,8 +166,9 @@ internal static partial class TrollDepot
             yield break;
         }
 
-        // T-217 O4 / O5: the prefab and the distance are read from the ZDO first (plain fields); only objects of that prefab near the place are touched in the engine.
-        // Before, every networked object of the scene (13,000 .. 29,000) paid for a Unity null check, transform.position and a prefab-name string per call
+        // T-217 O4 / O5: the prefab and the distance are read from the ZDO first (plain fields); only objects of that
+        // prefab near the place are touched in the engine. Before, every networked object of the scene (13,000 ..
+        // 29,000) paid for a Unity null check, transform.position and a prefab-name string per call
         float r2 = SearchRadius * SearchRadius, coarse2 = (SearchRadius + 4f) * (SearchRadius + 4f);
         int hash = prefab.GetStableHashCode();
         foreach (KeyValuePair<ZDO, ZNetView> kv in all)
@@ -130,10 +190,15 @@ internal static partial class TrollDepot
 
     private static List<Container> Chests(Vector3 bed, long owner)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Chests", 2d)) ModLog.Every("TrollDepot.Chests", 2d, $"TrollDepot.Chests(bed={bed}, owner={owner})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Chests", 2d))
+        {
+            ModLog.Every("TrollDepot.Chests", 2d, $"TrollDepot.Chests(bed={bed}, owner={owner})");
+        }
+
         var list = new List<Container>();
-        // D-225: new depots of a hub stand 15 .. 50 m from its OUTER edge. Chests that already stand nearer (built while the ring counted from the hub's middle, down to
-        // MinFromBed from the middle) are still unloaded into - a player's filled depots must not go out of use with an update; only the far edge moves out
+        // D-225: new depots of a hub stand 15 .. 50 m from its OUTER edge. Chests that already stand nearer (built
+        // while the ring counted from the hub's middle, down to MinFromBed from the middle) are still unloaded into - a
+        // player's filled depots must not go out of use with an update; only the far edge moves out
         float ringMax = MaxFrom(bed);
         foreach (ZNetView v in Near(bed, DepotData.ChestPrefab))
         {
@@ -143,8 +208,8 @@ internal static partial class TrollDepot
                 continue;
             }
 
-            // D-104 (user: "sure"): depots outside the 15 .. 50 m ring (older ones next to the house) are not used any more
-            // (a chest sits up to ~1.2 m from its frame's centre: a little slack on both edges)
+            // D-104 (user: "sure"): depots outside the 15 .. 50 m ring (older ones next to the house) are not used any
+            // more (a chest sits up to ~1.2 m from its frame's centre: a little slack on both edges)
             if (!DepotRules.InRing(Flat(v.transform.position - bed), MinFromBed - ChestSlack, ringMax + ChestSlack))
             {
                 continue;
@@ -157,13 +222,23 @@ internal static partial class TrollDepot
             }
         }
 
-        { var returnedAt159 = list; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Chests:159", 2d)) ModLog.Every("TrollDepot.Chests:159", 2d, $"TrollDepot.Chests: returns {returnedAt159} (line 159)"); return returnedAt159; }
+        {
+            List<Container> chestsResult = list;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Chests:159", 2d))
+            {
+                ModLog.Every("TrollDepot.Chests:205", 2d, $"TrollDepot.Chests: returns {chestsResult} (line 205)");
+            }
+
+            return chestsResult;
+        }
     }
 
-    /// Where the troll walks to unload. Expected outcome: true with a target (a depot chest with room, or a depot built now).
+    /// Where the troll walks to unload. Expected outcome: true with a target (a depot chest with room, or a depot built
+    /// now).
     internal static bool Plan(Character troll, Vector3 bed, long owner, out Vector3 target)
     {
-        // D-173 (Architecture V2, P6): this reads the chests, DepotPlanner chooses (nearest with room, nobody else at / walking to it - D-107 / D-149)
+        // D-173 (Architecture V2, P6): this reads the chests, DepotPlanner chooses (nearest with room, nobody else at /
+        // walking to it - D-107 / D-149)
         target = bed;
         PlanChests.Clear();
         PlanFacts.Clear();
@@ -181,7 +256,8 @@ internal static partial class TrollDepot
                 unreachable++;
             }
 
-            PlanFacts.Add(new DepotCandidate(room, crowded, reserved, Vector3.Distance(c.transform.position, troll.transform.position), reachable));
+            PlanFacts.Add(new DepotCandidate(room, crowded, reserved,
+                Vector3.Distance(c.transform.position, troll.transform.position), reachable));
         }
 
         DepotPlan plan = DepotPlanner.Choose(PlanFacts);
@@ -196,8 +272,19 @@ internal static partial class TrollDepot
             PlanChests.Clear();
             ModLog.Info($"TrollDepot: {TrollTaming.Tag(troll)} unloads at the depot chest {best:F1} m away" +
                         (busy > 0 ? $" ({busy} chest(s) skipped: another troll there)" : "") +
-                        (unreachable > 0 ? $" ({unreachable} chest(s) with room have no path for the troll{(chosenReachable ? "" : " - this one has none either, walking there anyway")})" : ""));
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:199", 2d)) ModLog.Every("TrollDepot.Plan:199", 2d, $"TrollDepot.Plan: returns true (line 199) - inputs (troll={troll}, bed={bed}, owner={owner})"); return true; }
+                        (unreachable > 0
+                            ? $" ({unreachable} chest(s) with room have no path for the " +
+                              $"troll{(chosenReachable ? "" : " - this one has none either, walking there anyway")})"
+                            : ""));
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:199", 2d))
+                {
+                    ModLog.Every("TrollDepot.Plan:199", 2d,
+                        $"TrollDepot.Plan: returns true (line 259) - inputs (troll={troll}, bed={bed}, owner={owner})");
+                }
+
+                return true;
+            }
         }
 
         PlanChests.Clear();
@@ -207,13 +294,26 @@ internal static partial class TrollDepot
                         busy + " chest(s)) - a new stack");
         }
 
-        { var returnedAt209 = TrollDepotBuild.Build(troll, bed, owner, out target, plan.AvoidBusy); if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:209", 2d)) ModLog.Every("TrollDepot.Plan:209", 2d, $"TrollDepot.Plan: returns {returnedAt209} (line 209)"); return returnedAt209; }
+        {
+            bool build = TrollDepotBuild.Build(troll, bed, owner, out target, plan.AvoidBusy);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:209", 2d))
+            {
+                ModLog.Every("TrollDepot.Plan:277", 2d, $"TrollDepot.Plan: returns {build} (line 277)");
+            }
+
+            return build;
+        }
     }
 
-    /// D-107: another tamed troll stands within BusyRadius of the point (flat). Expected outcome: false when only `me` is there.
+    /// D-107: another tamed troll stands within BusyRadius of the point (flat). Expected outcome: false when only `me`
+    /// is there.
     internal static bool Busy(Vector3 at, Character me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy", 2d)) ModLog.Every("TrollDepot.Busy", 2d, $"TrollDepot.Busy(at={at}, me={me})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy", 2d))
+        {
+            ModLog.Every("TrollDepot.Busy", 2d, $"TrollDepot.Busy(at={at}, me={me})");
+        }
+
         foreach (Character c in Character.GetAllCharacters())
         {
             if (c == null || c == me || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c))
@@ -223,16 +323,36 @@ internal static partial class TrollDepot
 
             if (DepotRules.Crowded(Flat(c.transform.position - at), BusyRadius))
             {
-                { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:225", 2d)) ModLog.Every("TrollDepot.Busy:225", 2d, $"TrollDepot.Busy: returns true (line 225) - inputs (at={at}, me={me})"); return true; }
+                {
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:225", 2d))
+                    {
+                        ModLog.Every("TrollDepot.Busy:225", 2d,
+                            $"TrollDepot.Busy: returns true (line 306) - inputs (at={at}, me={me})");
+                    }
+
+                    return true;
+                }
             }
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:229", 2d)) ModLog.Every("TrollDepot.Busy:229", 2d, $"TrollDepot.Busy: returns false (line 229) - inputs (at={at}, me={me})"); return false; }
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:229", 2d))
+            {
+                ModLog.Every("TrollDepot.Busy:229", 2d,
+                    $"TrollDepot.Busy: returns false (line 318) - inputs (at={at}, me={me})");
+            }
+
+            return false;
+        }
     }
 
     private static bool ReservedByOther(Container c, Character me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ReservedByOther", 2d)) ModLog.Every("TrollDepot.ReservedByOther", 2d, $"TrollDepot.ReservedByOther(c={c}, me={me})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ReservedByOther", 2d))
+        {
+            ModLog.Every("TrollDepot.ReservedByOther", 2d, $"TrollDepot.ReservedByOther(c={c}, me={me})");
+        }
+
         KeyValuePair<int, float> r;
         return Reserved.TryGetValue(c.GetInstanceID(), out r) &&
                DepotRules.ReservedByOther(r.Key, r.Value, me.GetInstanceID(), Time.time, ReserveSeconds);
@@ -240,7 +360,11 @@ internal static partial class TrollDepot
 
     private static void Reserve(Container c, Character me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Reserve", 2d)) ModLog.Every("TrollDepot.Reserve", 2d, $"TrollDepot.Reserve(c={c}, me={me})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Reserve", 2d))
+        {
+            ModLog.Every("TrollDepot.Reserve", 2d, $"TrollDepot.Reserve(c={c}, me={me})");
+        }
+
         if (Reserved.Count > 100)
         {
             Reserved.Clear();
@@ -252,13 +376,21 @@ internal static partial class TrollDepot
     /// D-160 (test hooks): reserves a chest for a troll that does not exist, as a troll on its way would.
     internal static void ReserveForTest(Container c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ReserveForTest", 2d)) ModLog.Every("TrollDepot.ReserveForTest", 2d, $"TrollDepot.ReserveForTest(c={c})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ReserveForTest", 2d))
+        {
+            ModLog.Every("TrollDepot.ReserveForTest", 2d, $"TrollDepot.ReserveForTest(c={c})");
+        }
+
         Reserved[c.GetInstanceID()] = new KeyValuePair<int, float>(-424242, Time.time);
     }
 
     private static void Release(Character me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Release", 2d)) ModLog.Every("TrollDepot.Release", 2d, $"TrollDepot.Release(me={me})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Release", 2d))
+        {
+            ModLog.Every("TrollDepot.Release", 2d, $"TrollDepot.Release(me={me})");
+        }
+
         int id = me.GetInstanceID();
         var mine = new List<int>();
         foreach (KeyValuePair<int, KeyValuePair<int, float>> kv in Reserved)
@@ -275,15 +407,16 @@ internal static partial class TrollDepot
         }
     }
 
-    /// Moves everything from the troll's backpack into the owner's depot chests near the bed, building more depots when needed.
-    /// Expected outcome: the number of stacks moved; `left` = stacks that found no room.
+    /// Moves everything from the troll's backpack into the owner's depot chests near the bed, building more depots when
+    /// needed. Expected outcome: the number of stacks moved; `left` = stacks that found no room.
     internal static int Unload(Character troll, Vector3 bed, long owner, out int left)
     {
         ZDO zdo = TrollTaming.Zdo(troll);
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
         bool trollOwner = view != null && view.IsValid() && view.IsOwner();
         left = 0;
-        // D-173 (Architecture V2, P6): UnloadPipeline decides per stack (owner / data checks, then Put / BuildDepot / Leave); this class reads and moves the items
+        // D-173 (Architecture V2, P6): UnloadPipeline decides per stack (owner / data checks, then Put / BuildDepot /
+        // Leave); this class reads and moves the items
         OperationResponse<UnloadStep> gate =
             Unloads.Evaluate(new UnloadInput(trollOwner, zdo != null, true, 0, MaxNewDepots));
         if (!gate.IsSuccess)
@@ -292,9 +425,10 @@ internal static partial class TrollDepot
             return 0;
         }
 
-        // T-217 O4 (manual test 00:27:45: a 1,538 ms frame 59 ms after "moved 96 stack(s)"; lab full-backpack-unloads 1,594 ms): the depot chests were searched in the whole
-        // scene and sorted again for EVERY stack. They are found and sorted once per unload and again only after a depot was built
-        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+        // T-217 O4 (manual test 00:27:45: a 1,538 ms frame 59 ms after "moved 96 stack(s)"; lab full-backpack-unloads
+        // 1,594 ms): the depot chests were searched in the whole scene and sorted again for EVERY stack. They are found
+        // and sorted once per unload and again only after a depot was built
+        long t0 = Stopwatch.GetTimestamp();
         Vector3 from = troll.transform.position;
         List<Container> chests = SortedChests(bed, owner, from);
         int moved = 0, built = 0;
@@ -336,28 +470,57 @@ internal static partial class TrollDepot
         }
 
         Release(troll);
-        double tookMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        double tookMs = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " moved " + moved + " stack(s) into the depot, " + left +
-                    " left, " + built + " depot(s) built, " + chests.Count + " depot chest(s) in reach, took " + tookMs.ToString("F1") + " ms");
-        { var returnedAt341 = moved; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Unload:341", 2d)) ModLog.Every("TrollDepot.Unload:341", 2d, $"TrollDepot.Unload: returns {returnedAt341} (line 341)"); return returnedAt341; }
+                    " left, " + built + " depot(s) built, " + chests.Count + " depot chest(s) in reach, took " +
+                    tookMs.ToString("F1") + " ms");
+        {
+            int unloadResult = moved;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Unload:341", 2d))
+            {
+                ModLog.Every("TrollDepot.Unload:457", 2d, $"TrollDepot.Unload: returns {unloadResult} (line 457)");
+            }
+
+            return unloadResult;
+        }
     }
 
-    // A depot chest that takes the whole stack, nearest to the troll first (D-107: the stack it walked to), this client takes ownership
-    // of it when nobody has it open.
+    // A depot chest that takes the whole stack, nearest to the troll first (D-107: the stack it walked to), this client
+    // takes ownership of it when nobody has it open.
     private static List<Container> SortedChests(Vector3 bed, long owner, Vector3 from)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests", 2d)) ModLog.Every("TrollDepot.SortedChests", 2d, $"TrollDepot.SortedChests(bed={bed}, owner={owner}, from={from})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests", 2d))
+        {
+            ModLog.Every("TrollDepot.SortedChests", 2d,
+                $"TrollDepot.SortedChests(bed={bed}, owner={owner}, from={from})");
+        }
+
         List<Container> list = Chests(bed, owner);
         list.Sort((a, b) =>
             (a.transform.position - from).sqrMagnitude.CompareTo((b.transform.position - from).sqrMagnitude));
-        { var returnedAt352 = list; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:352", 2d)) ModLog.Every("TrollDepot.SortedChests:352", 2d, $"TrollDepot.SortedChests: returns {returnedAt352} (line 352)"); return returnedAt352; }
+        {
+            List<Container> sortedChests = list;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:352", 2d))
+            {
+                ModLog.Every("TrollDepot.SortedChests:352", 2d,
+                    $"TrollDepot.SortedChests: returns {sortedChests} (line 482)");
+            }
+
+            return sortedChests;
+        }
     }
 
-    // `sorted` = SortedChests of this unload (nearest first). User 2026-12-11: the nearest depot STRUCTURE with a chest that takes the item decides, and inside it the chest with the
-    // fewest stacks (DepotSpread), so the 4 chests of one depot fill together. Chests of one structure: the same level (0.5 m) and within the frame's length of its first chest.
+    // `sorted` = SortedChests of this unload (nearest first). User 2026-12-11: the nearest depot STRUCTURE with a chest
+    // that takes the item decides, and inside it the chest with the fewest stacks (DepotSpread), so the 4 chests of one
+    // depot fill together. Chests of one structure: the same level (0.5 m) and within the frame's length of its first
+    // chest.
     internal static Container Room(List<Container> sorted, ItemDrop.ItemData item)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room", 2d)) ModLog.Every("TrollDepot.Room", 2d, $"TrollDepot.Room(sorted={sorted}, item={item})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room", 2d))
+        {
+            ModLog.Every("TrollDepot.Room", 2d, $"TrollDepot.Room(sorted={sorted}, item={item})");
+        }
+
         var rooms = new List<DepotRoom>(sorted.Count);
         var anchors = new List<int>(); // index of the first chest of each structure
         foreach (Container c in sorted)
@@ -410,6 +573,16 @@ internal static partial class TrollDepot
             }
         }
 
-        { var returnedAt = taken; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", 2d)) ModLog.Every("TrollDepot.Room:ret", 2d, $"TrollDepot.Room: returns {(returnedAt != null ? returnedAt.name : "null")} ({rooms.Count} chests, {anchors.Count} structure(s))"); return returnedAt; }
+        {
+            Container roomResult = taken;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", 2d))
+            {
+                ModLog.Every("TrollDepot.Room:ret", 2d,
+                    $"TrollDepot.Room: returns {(roomResult != null ? roomResult.name : "null")} ({rooms.Count} " +
+                    $"chests, {anchors.Count} structure(s))");
+            }
+
+            return roomResult;
+        }
     }
 }

@@ -1,17 +1,16 @@
 using System;
 using KydlCore.Common;
 using KydlCore.Ui;
+using SteveTheTroll.Core;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
 /// <summary>
 ///     Game side of a ModelViewportView (from WhipItUp's WeaponViewerScene, shared through the mod template): makes a
-///     ModelViewerRig on a layer
-///     no game object uses. `makeModel(modelId)` returns an inert copy of what should be shown. One rig per menu open; the
-///     viewport disposes it.
+///     ModelViewerRig on a layer no game object uses. `makeModel(modelId)` returns an inert copy of what should be
+///     shown. One rig per menu open; the viewport disposes it.
 /// </summary>
 internal static class ViewerScene
 {
@@ -45,12 +44,30 @@ internal static class ViewerScene
         {
             if (string.IsNullOrEmpty(LayerMask.LayerToName(i)))
             {
-                { var returnedAt48 = i; if (RuleLog.IsOn() && ModLog.IsDue("ViewerScene.PickLayer:48", 2d)) ModLog.Every("ViewerScene.PickLayer:48", 2d, $"ViewerScene.PickLayer: returns {returnedAt48} (line 48)"); return returnedAt48; }
+                {
+                    int pickLayer = i;
+                    if (RuleLog.IsOn() && ModLog.IsDue("ViewerScene.PickLayer:48", 2d))
+                    {
+                        ModLog.Every("ViewerScene.PickLayer:48", 2d,
+                            $"ViewerScene.PickLayer: returns {pickLayer} (line 48)");
+                    }
+
+                    return pickLayer;
+                }
             }
         }
 
         ModLog.Warn("ViewerScene: layers " + LastLayer + ".." + FirstLayer + " all have names in the game - using " +
                     FirstLayer + " ('" + LayerMask.LayerToName(FirstLayer) + "'); the view may show other objects");
-        { var returnedAt54 = FirstLayer; if (RuleLog.IsOn() && ModLog.IsDue("ViewerScene.PickLayer:54", 2d)) ModLog.Every("ViewerScene.PickLayer:54", 2d, $"ViewerScene.PickLayer: returns {returnedAt54} (line 54)"); return returnedAt54; }
+        {
+            int firstLayer = FirstLayer;
+            if (RuleLog.IsOn() && ModLog.IsDue("ViewerScene.PickLayer:54", 2d))
+            {
+                ModLog.Every("ViewerScene.PickLayer:54", 2d,
+                    $"ViewerScene.PickLayer: returns {firstLayer} (line 54)");
+            }
+
+            return firstLayer;
+        }
     }
 }

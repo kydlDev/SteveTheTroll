@@ -5,13 +5,9 @@ using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Commands;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -21,32 +17,35 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 3 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
-    /// The long-range search from the player for wood: "none" or "
-    /// <flat metres> m <item>".
+    /// The long-range search from the player for wood: "none" or " <flat metres> m <item>".
     [TestHook("stt.farSearch")]
     private static string FarSearch()
     {
         Player p = Player.m_localPlayer;
         Vector3 pos;
         string item;
-        bool found = TrollFarming.FindFar(p.transform.position, new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
+        bool found = TrollFarming.FindFar(p.transform.position,
+            new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         return found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) + " m " + item : "none";
     }
 
-    /// Flat metres to the nearest long-range wood source (-1 = none). The lab world has real trees, so suites assert limits, not exact values.
+    /// Flat metres to the nearest long-range wood source (-1 = none). The lab world has real trees, so suites assert
+    /// limits, not exact values.
     [TestHook("stt.farMetres")]
     private static int FarMetres()
     {
         Player p = Player.m_localPlayer;
         Vector3 pos;
         string item;
-        bool found = TrollFarming.FindFar(p.transform.position, new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
+        bool found = TrollFarming.FindFar(p.transform.position,
+            new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         return found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) : -1;
     }
 
-    /// D-176 (far-search: `max` on a wait-until is not a documented comparison): true when no long-range wood source is found, or the nearest is at most `maxMetres` away.
+    /// D-176 (far-search: `max` on a wait-until is not a documented comparison): true when no long-range wood source is
+    /// found, or the nearest is at most `maxMetres` away.
     [TestHook("stt.farMetresWithin")]
     private static bool FarMetresWithin(int maxMetres)
     {
@@ -69,8 +68,12 @@ internal static partial class TestHooks
         return f.Spots.Remember(at);
     }
 
-    /// 2026-11-09 (agent24-y2: the troll swung at a fresh log 0.1 s after stt.rememberSpot - each NEW source it works on is remembered, so the injected place was overwritten and it walked to the log):
-    /// the spot is injected and the backpack filled IN ONE CALL (one frame), and only while the troll works on a source it already remembered (SpotSettled; y4: a swing at a NEW source replaced it anyway) - the test polls it with a wait, as stt.fillAndKill does, so no swing can come between the two. Expected outcome: the stacks in the pack (0 = not filled or not written).
+    /// 2026-11-09 (agent24-y2: the troll swung at a fresh log 0.1 s after stt.rememberSpot - each NEW source it works
+    /// on is remembered, so the injected place was overwritten and it walked to the log): the spot is injected and the
+    /// backpack filled IN ONE CALL (one frame), and only while the troll works on a source it already remembered
+    /// (SpotSettled; y4: a swing at a NEW source replaced it anyway) - the test polls it with a wait, as
+    /// stt.fillAndKill does, so no swing can come between the two. Expected outcome: the stacks in the pack (0 = not
+    /// filled or not written).
     [TestHook("stt.rememberSpotAndFill")]
     private static int RememberSpotAndFill(GameObject troll, float dx, float dz)
     {
@@ -87,7 +90,8 @@ internal static partial class TestHooks
 
         FillBackpack(troll);
         int stacks = BackpackStacks(troll);
-        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + _spotTarget.ToString("F0") + ", player at " + Player.m_localPlayer.transform.position.ToString("F0") + ", " + stacks + " stack(s) in the pack");
+        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + _spotTarget.ToString("F0") + ", player at " +
+                    Player.m_localPlayer.transform.position.ToString("F0") + ", " + stacks + " stack(s) in the pack");
         return stacks;
     }
 
@@ -118,7 +122,8 @@ internal static partial class TestHooks
         return f != null && f.Travelling;
     }
 
-    // ---- depot -------------------------------------------------------------------------------------------------------------------------------------
+    // ---- depot
+    // -----------------------------------------------------------------------------------------------------------------
 
     [TestHook("stt.spawnDepot")]
     private static GameObject SpawnDepot(Vector3 position)
@@ -169,7 +174,8 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// D-174 (review: depot fallback in a live world): every chest of the depot filled to the last slot with Wood. Expected outcome: stacks added.
+    /// D-174 (review: depot fallback in a live world): every chest of the depot filled to the last slot with Wood.
+    /// Expected outcome: stacks added.
     [TestHook("stt.depotFill")]
     private static int DepotFill(GameObject frame)
     {
@@ -192,7 +198,8 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// D-174 (review: spot-return must COMPLETE): the troll stands within `metres` of its remembered farm spot. Expected outcome: false without a farmer / spot.
+    /// D-174 (review: spot-return must COMPLETE): the troll stands within `metres` of its remembered farm spot.
+    /// Expected outcome: false without a farmer / spot.
     [TestHook("stt.reachedSpot")]
     private static bool ReachedSpot(GameObject troll, float metres)
     {
@@ -269,17 +276,21 @@ internal static partial class TestHooks
         return n;
     }
 
-    // ---- hubs --------------------------------------------------------------------------------------------------------------------------------------
+    // ---- hubs
+    // -----------------------------------------------------------------------------------------------------------------
 
-    /// A hub of the player at a place relative to the player (no building: only its ZDO, which is all the registry reads).
+    /// A hub of the player at a place relative to the player (no building: only its ZDO, which is all the registry
+    /// reads).
     [TestHook("stt.addHub")]
     internal static int AddHub(int number, float dx, float dz, string owner)
     {
         Player p = Player.m_localPlayer;
         long who = owner == "other" ? Me + 777 : Me;
-        // 2026-11-09 (analysis of instruction-latency): the player's height was copied, so on sloping ground the hub floated up to ~1.8 m above the terrain; the troll's home goal then had no
-        // navmesh path while the ground beneath had one. The hub stands on the ground like a built one. Where the zone is not loaded the game has no ground height to give (-10000, or 0): an
-        // answer more than 15 m from the player's height is not taken, the player's height stays as before.
+        // 2026-11-09 (analysis of instruction-latency): the player's height was copied, so on sloping ground the hub
+        // floated up to ~1.8 m above the terrain; the troll's home goal then had no navmesh path while the ground
+        // beneath had one. The hub stands on the ground like a built one. Where the zone is not loaded the game has no
+        // ground height to give (-10000, or 0): an answer more than 15 m from the player's height is not taken, the
+        // player's height stays as before.
         Vector3 hubAt = p.transform.position + new Vector3(dx, 0f, dz);
         float ground = ZoneSystem.instance.GetGroundHeight(hubAt);
         if (Mathf.Abs(ground - hubAt.y) < 15f)
@@ -291,7 +302,9 @@ internal static partial class TestHooks
         z.SetPrefab(HubData.PrefabName
             .GetStableHashCode()); // CreateNewZDO ignores its prefab argument in this game version
         z.Persistent =
-            true; // D-173 (run 161451): a raw ZDO is not persistent - when the player went 400 m away its zone unloaded and the game DELETED the test hub ("0 Troll Hub(s) known")
+            // D-173 (run 161451): a raw ZDO is not persistent - when the player went 400 m away its zone unloaded and
+            // the game DELETED the test hub ("0 Troll Hub(s) known")
+            true;
         z.Set(HubRegistry.OwnerKey, who);
         z.Set(HubRegistry.OwnerNameKey, owner == "other" ? "Other" : p.GetPlayerName());
         z.Set(HubRegistry.NumberKey,
@@ -335,7 +348,8 @@ internal static partial class TestHooks
         return h != null ? h.Number : 0;
     }
 
-    // ---- walk back to the hub (D-162) --------------------------------------------------------------------------------------------------------------
+    // ---- walk back to the hub (D-162)
+    // --------------------------------------------------------------------------------------------------------------
 
     /// The idle check's walk-back decision now: 1 = the troll walks back (already or newly), 0 = not.
     [TestHook("stt.returnCheck")]
@@ -370,7 +384,8 @@ internal static partial class TestHooks
         return ai.GetFollowTarget() != null;
     }
 
-    // ---- health / figures --------------------------------------------------------------------------------------------------------------------------
+    // ---- health / figures
+    // -----------------------------------------------------------------------------------------------------------------
 
     /// One pass of the runtime health monitor now; returns the number of problems it found.
     [TestHook("stt.health")]
@@ -386,8 +401,9 @@ internal static partial class TestHooks
         return RuntimeHealth.LastText;
     }
 
-    /// D-176 (instruction-latency, fix8: 12 m of 15 m in 5 s with no way to see why): one timeline sample - flat metres moved since stt.mark, net metres gained towards the hub, real
-    /// speed and the order of the troll (the test calls it once a second). Expected outcome: the text.
+    /// D-176 (instruction-latency, fix8: 12 m of 15 m in 5 s with no way to see why): one timeline sample - flat metres
+    /// moved since stt.mark, net metres gained towards the hub, real speed and the order of the troll (the test calls
+    /// it once a second). Expected outcome: the text.
     [TestHook("stt.moveSample")]
     private static string MoveSample(GameObject troll)
     {
@@ -400,15 +416,19 @@ internal static partial class TestHooks
         Character c = troll.GetComponent<Character>();
         HubRegistry.All(true);
         HubInfo hub = HubRegistry.For(c);
-        float gained = hub != null ? HubGeometry.Flat(hub.Pos - was) - HubGeometry.Flat(hub.Pos - troll.transform.position) : float.NaN;
-        string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1") + " m, " + gained.ToString("F1") + " m closer to the hub, real speed " +
+        float gained = hub != null
+            ? HubGeometry.Flat(hub.Pos - was) - HubGeometry.Flat(hub.Pos - troll.transform.position)
+            : float.NaN;
+        string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1") + " m, " +
+                   gained.ToString("F1") + " m closer to the hub, real speed " +
                    c.GetVelocity().magnitude.ToString("F1") + " m/s";
         ModLog.Info("TestHooks: moveSample - " + s);
         return s;
     }
 
-    /// D-176 (far-troll-goes-home-clear-route: "moved >= 30" did not say whether it moved TOWARD home): flat metres the troll is closer to its hub than it was at stt.mark
-    /// (negative = further away). Query only - safe to poll in `wait until` with `min`. Throws when stt.mark was not called or the troll has no hub.
+    /// D-176 (far-troll-goes-home-clear-route: "moved >= 30" did not say whether it moved TOWARD home): flat metres the
+    /// troll is closer to its hub than it was at stt.mark (negative = further away). Query only - safe to poll in `wait
+    /// until` with `min`. Throws when stt.mark was not called or the troll has no hub.
     [TestHook("stt.progressTowardHub")]
     private static float ProgressTowardHub(GameObject troll)
     {
@@ -425,8 +445,8 @@ internal static partial class TestHooks
             throw new Exception("the troll has no hub");
         }
 
-        // 2026-11-07 (review of full runs 1-3): the metres were rounded to whole numbers, so 0.7 m passed "min 1" and 9.9 m passed "min 10" - the exact distance is compared now
+        // 2026-11-07 (review of full runs 1-3): the metres were rounded to whole numbers, so 0.7 m passed "min 1" and
+        // 9.9 m passed "min 10" - the exact distance is compared now
         return HubGeometry.Flat(hub.Pos - was) - HubGeometry.Flat(hub.Pos - troll.transform.position);
     }
-
 }

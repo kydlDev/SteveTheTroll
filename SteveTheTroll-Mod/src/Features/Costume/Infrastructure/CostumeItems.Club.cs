@@ -1,16 +1,12 @@
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using HarmonyLib;
+using System;
 using KydlCore.Common;
-using SteveTheTroll.Integrations.KydlCore;
 using KydlCore.Features.Items.Contracts;
-using SteveTheTroll.Bootstrap;
-using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Slippers.Infrastructure;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
+using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
-using SteveTheTroll.Core;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
@@ -22,7 +18,15 @@ internal static partial class CostumeItems
         GameObject part = Part(BundleAssets.ClubParts, "attach/model");
         if (part == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:25", 2d)) ModLog.Every("CostumeItems.AddClub:25", 2d, $"CostumeItems.AddClub: returns false (line 25) (tick {System.Environment.TickCount})"); return false; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:25", 2d))
+                {
+                    ModLog.Every("CostumeItems.AddClub:25", 2d,
+                        $"CostumeItems.AddClub: returns false (line 25) (tick {Environment.TickCount})");
+                }
+
+                return false;
+            }
         }
 
         var cfg = new ItemSpec
@@ -40,14 +44,14 @@ internal static partial class CostumeItems
         ClonedItem item = ItemKit.Clone(ClubName, "SledgeIron", cfg);
         if (item.ItemPrefab == null || item.ItemDrop == null)
         {
-            ModLog.Error($"CostumeItems: could not clone SledgeIron for the club (tick {System.Environment.TickCount})");
+            ModLog.Error($"CostumeItems: could not clone SledgeIron for the club (tick {Environment.TickCount})");
             return false;
         }
 
         Transform attach = item.ItemPrefab.transform.Find("attach");
         if (attach == null)
         {
-            ModLog.Error($"CostumeItems: SledgeIron has no 'attach' child - no club (tick {System.Environment.TickCount})");
+            ModLog.Error($"CostumeItems: SledgeIron has no 'attach' child - no club (tick {Environment.TickCount})");
             return false;
         }
 
@@ -72,7 +76,11 @@ internal static partial class CostumeItems
         HitData.DamageTypes v = s.m_damages;
         s.m_damages = new HitData.DamageTypes { m_blunt = ClubBlunt, m_chop = ClubChop, m_pickaxe = ClubPickaxe };
         s.m_damagesPerLevel = new HitData.DamageTypes
-        { m_blunt = ClubBluntPerLevel, m_chop = ClubChopPerLevel, m_pickaxe = ClubPickaxePerLevel };
+        {
+            m_blunt = ClubBluntPerLevel,
+            m_chop = ClubChopPerLevel,
+            m_pickaxe = ClubPickaxePerLevel
+        };
         float knock = s.m_attackForce;
         s.m_attackForce = knock * ClubKnockbackFactor;
         s.m_maxQuality = MaxQuality;
@@ -100,12 +108,22 @@ internal static partial class CostumeItems
             0.001, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
             s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * 3, 110f, 0.001, "");
-        { var returnedAt103 = added; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", 2d)) ModLog.Every("CostumeItems.AddClub:103", 2d, $"CostumeItems.AddClub: returns {returnedAt103} (line 103)"); return returnedAt103; }
+        {
+            bool addClub = added;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", 2d))
+            {
+                ModLog.Every("CostumeItems.AddClub:103", 2d,
+                    $"CostumeItems.AddClub: returns {addClub} (line 103)");
+            }
+
+            return addClub;
+        }
     }
 
-    /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no chain), damage x
-    /// ClubSecondaryDamage; the club's own hit / trail effects stay (blunt sounds, not the axe's). Expected outcome: a short description
-    /// ("none" when the Battleaxe is missing - the club then keeps no secondary attack).
+    /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no
+    /// chain), damage x ClubSecondaryDamage; the club's own hit / trail effects stay (blunt sounds, not the axe's).
+    /// Expected outcome: a short description ("none" when the Battleaxe is missing - the club then keeps no secondary
+    /// attack).
     private static string ClubSecondary(ItemDrop.ItemData.SharedData club)
     {
         GameObject axe = KyPrefabs.Get(ClubSecondaryFrom);
@@ -138,6 +156,15 @@ internal static partial class CostumeItems
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
         ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, 0.001,
             "x");
-        { var returnedAt141 = d; if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ClubSecondary:141", 2d)) ModLog.Every("CostumeItems.ClubSecondary:141", 2d, $"CostumeItems.ClubSecondary: returns {returnedAt141} (line 141)"); return returnedAt141; }
+        {
+            string clubSecondary = d;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ClubSecondary:141", 2d))
+            {
+                ModLog.Every("CostumeItems.ClubSecondary:141", 2d,
+                    $"CostumeItems.ClubSecondary: returns {clubSecondary} (line 141)");
+            }
+
+            return clubSecondary;
+        }
     }
 }

@@ -1,56 +1,80 @@
+using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
-/// 2026-11-05 (final gate run 3, unarmed-farm: the troll was ORDERED to break a planted tree, then no farming step ran for 30 s - no travel line, no recovery
-/// set-up - and nothing said why): a watchdog outside the AI step. A farmer with a target whose Step (MonsterAI.UpdateAI prefix) has not run for StallSeconds
-/// logs everything that can stop that step, at most once per LogSeconds. Diagnostics only - it changes nothing.
+/// 2026-11-05 (final gate run 3, unarmed-farm: the troll was ORDERED to break a planted tree, then no farming step ran
+/// for 30 s - no travel line, no recovery set-up - and nothing said why): a watchdog outside the AI step. A farmer with
+/// a target whose Step (MonsterAI.UpdateAI prefix) has not run for StallSeconds logs everything that can stop that
+/// step, at most once per LogSeconds. Diagnostics only - it changes nothing.
 internal sealed partial class TrollFarmer
 {
     private const float StepStallSeconds = 5f, StepStallLogSeconds = 10f;
     private float _lastStep = -1f, _nextStepStallLog;
     private bool _stallLogged;
 
-    private string _statusKey;   // performance: built once (it was concatenated every frame for every farming troll)
+    private string _statusKey; // performance: built once (it was concatenated every frame for every farming troll)
 
     private void Update()
     {
         _statusKey ??= "TrollFarmer.status." + GetInstanceID();
-        if (_target != null && ModLog.IsDue(_statusKey, 5d))
+        if (Target != null && ModLog.IsDue(_statusKey, 5d))
         {
-            ModLog.Every(_statusKey, 5d, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + _target.name +
-                         ", last farming step " + (_lastStep < 0f ? "never" : (Time.time - _lastStep).ToString("F1") + " s ago") +
-                         ", position " + transform.position.ToString("F0"));
+            ModLog.Every(_statusKey, 5d, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
+                                         ", last farming step " + (_lastStep < 0f
+                                             ? "never"
+                                             : (Time.time - _lastStep).ToString("F1") + " s ago") +
+                                         ", position " + transform.position.ToString("F0"));
         }
 
-        // user 2026-11-05: debug log only; a pause the troll is meant to make (a fight, rage, the walk back to the hub) is not a stall
-        if (_target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds || Time.time < _nextStepStallLog ||
-            GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null || GetComponent<TrollReturn>() != null)
+        // user 2026-11-05: debug log only; a pause the troll is meant to make (a fight, rage, the walk back to the hub)
+        // is not a stall
+        if (Target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds ||
+            Time.time < _nextStepStallLog ||
+            GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
+            GetComponent<TrollReturn>() != null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:37", 2d)) ModLog.Every("TrollFarmer.Update:37", 2d, $"TrollFarmer.Update: returns (line 37) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:37", 2d))
+                {
+                    ModLog.Every("TrollFarmer.Update:37", 2d,
+                        $"TrollFarmer.Update: returns (line 37) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         _nextStepStallLog = Time.time + StepStallLogSeconds;
         _stallLogged = true;
-        FlightRecorder.Dump("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + _target.name + " but its farming step has not run for " +
-                            (Time.time - _lastStep).ToString("F1") + " s (limit " + StepStallSeconds.ToString("F0") + " s)");
+        FlightRecorder.Dump("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
+                            " but its farming step has not run for " +
+                            (Time.time - _lastStep).ToString("F1") + " s (limit " + StepStallSeconds.ToString("F0") +
+                            " s)");
         MonsterAI ai = GetComponent<MonsterAI>();
         ZNetView view = GetComponent<ZNetView>();
         Rigidbody body = GetComponent<Rigidbody>();
         Character me = GetComponent<Character>();
-        ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + _target.name + " but its farming step has not run for " +
-                    (Time.time - _lastStep).ToString("F1") + " s - AI " + (ai == null ? "none" : "enabled " + ai.enabled + ", active " + ai.isActiveAndEnabled +
-                    ", follow " + (ai.GetFollowTarget() != null ? ai.GetFollowTarget().name : "none") + ", AI target " + (ai.GetTargetCreature() != null ? ai.GetTargetCreature().name : "none")) +
-                    ", owner here " + (view != null && view.IsValid() && view.IsOwner()) + ", kinematic " + (body != null && body.isKinematic) +
-                    ", dead " + (me != null && me.IsDead()) + ", in attack " + (me != null && me.InAttack()) +
-                    ", chase " + (GetComponent<TrollChase>() != null) + ", rage " + (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
-                    ", position " + transform.position.ToString("F0") + ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
+        ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
+                       " but its farming step has not run for " +
+                       (Time.time - _lastStep).ToString("F1") + " s - AI " + (ai == null
+                           ? "none"
+                           : "enabled " + ai.enabled + ", active " + ai.isActiveAndEnabled +
+                             ", follow " + (ai.GetFollowTarget() != null ? ai.GetFollowTarget().name : "none") +
+                             ", AI target " + (ai.GetTargetCreature() != null ? ai.GetTargetCreature().name : "none")) +
+                       ", owner here " + (view != null && view.IsValid() && view.IsOwner()) + ", kinematic " +
+                       (body != null && body.isKinematic) +
+                       ", dead " + (me != null && me.IsDead()) + ", in attack " + (me != null && me.InAttack()) +
+                       ", chase " + (GetComponent<TrollChase>() != null) + ", rage " +
+                       (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
+                       ", position " + transform.position.ToString("F0") + ", " +
+                       TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
     }
 }

@@ -1,16 +1,11 @@
-using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Commands;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
@@ -21,7 +16,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 2 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
-    /// Quantity of `prefab` in every depot chest of this player (from the chests' ZDOs: works where the depot area is not loaded).
+    /// Quantity of `prefab` in every depot chest of this player (from the chests' ZDOs: works where the depot area is
+    /// not loaded).
     private static int DepotQuantity(string prefab)
     {
         GameObject drop = ObjectDB.instance.GetItemPrefab(prefab);
@@ -78,13 +74,24 @@ internal static partial class TestHooks
             string data = z.GetString(ZDOVars.s_items);
             ZNetView inst = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(z) : null;
             Container inner = inst != null ? inst.GetComponentInChildren<Container>() : null;
-            // 2026-11-06 (run 144859: 8 chests, all read 0 while the next test found 4800 Wood in them): one line per chest says whether it is empty because nothing was saved, or because it was never read
-            ModLog.Info("TestHooks: depot chest ZDO " + z.m_uid + " at " + z.GetPosition().ToString("F1") + ", saved items string " + data.Length + " chars, object loaded " + seen.Contains(z.m_uid) + ", owner " + z.GetOwner() + ", persistent " + z.Persistent + ", scene instance " + (inst != null ? "yes, Container " + (inner != null ? inner.GetInventory().GetAllItems().Count + " stack(s), " + inner.GetInventory().CountItems(shared) + " of it" : "none on it/children") : "no") + ", ZDO keys: items " + z.GetString(ZDOVars.s_items).Length + " / ZDO owner sector " + z.GetSector());
+            // 2026-11-06 (run 144859: 8 chests, all read 0 while the next test found 4800 Wood in them): one line per
+            // chest says whether it is empty because nothing was saved, or because it was never read
+            ModLog.Info("TestHooks: depot chest ZDO " + z.m_uid + " at " + z.GetPosition().ToString("F1") +
+                        ", saved items string " + data.Length + " chars, object loaded " + seen.Contains(z.m_uid) +
+                        ", owner " + z.GetOwner() + ", persistent " + z.Persistent + ", scene instance " +
+                        (inst != null
+                            ? "yes, Container " + (inner != null
+                                ? inner.GetInventory().GetAllItems().Count + " stack(s), " +
+                                  inner.GetInventory().CountItems(shared) + " of it"
+                                : "none on it/children")
+                            : "no") + ", ZDO keys: items " + z.GetString(ZDOVars.s_items).Length +
+                        " / ZDO owner sector " + z.GetSector());
             if (data.Length == 0)
             {
                 if (inner != null)
                 {
-                    n += inner.GetInventory().CountItems(shared); // a live chest the scan above missed (Container below the ZNetView)
+                    n += inner.GetInventory()
+                        .CountItems(shared); // a live chest the scan above missed (Container below the ZNetView)
                 }
 
                 continue;
@@ -107,7 +114,8 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// D-174 (review): the hub exists and is the troll's, and the troll stands `min` .. `max` flat metres from it - a missing hub fails the setup at once.
+    /// D-174 (review): the hub exists and is the troll's, and the troll stands `min` .. `max` flat metres from it - a
+    /// missing hub fails the setup at once.
     [TestHook("stt.hubDistanceInRange")]
     private static bool HubDistanceInRange(GameObject troll, float min, float max)
     {
@@ -125,7 +133,8 @@ internal static partial class TestHooks
         return d >= min && d <= max;
     }
 
-    /// D-174 (review: manual hub precedence): the owner sends the troll to hub `number` (0 = automatic), as the Troll page does.
+    /// D-174 (review: manual hub precedence): the owner sends the troll to hub `number` (0 = automatic), as the Troll
+    /// page does.
     [TestHook("stt.assignHub")]
     private static int AssignHub(GameObject troll, int number)
     {
@@ -157,8 +166,9 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// D-174 (review: far-search can pass on a nearer real tree): the long-range search finds THIS synthetic tree - every other source is skipped, so a hit is the ZDO-only
-    /// tree `dx`,`dz` from the player. Expected outcome: its flat distance, -1 when the search did not find it.
+    /// D-174 (review: far-search can pass on a nearer real tree): the long-range search finds THIS synthetic tree -
+    /// every other source is skipped, so a hit is the ZDO-only tree `dx`,`dz` from the player. Expected outcome: its
+    /// flat distance, -1 when the search did not find it.
     [TestHook("stt.farFindsSynthetic")]
     private static int FarFindsSynthetic(float dx, float dz)
     {
@@ -166,7 +176,8 @@ internal static partial class TestHooks
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
         Vector3 pos;
         string item;
-        bool found = TrollFarming.FindFar(p.transform.position, new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
+        bool found = TrollFarming.FindFar(p.transform.position,
+            new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, q => HubGeometry.Flat(q - at) > 3f, out pos, out item);
         int d = found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) : -1;
         ModLog.Info("TestHooks: far search for the synthetic tree at " + at.ToString("F0") + " - " +
@@ -174,7 +185,8 @@ internal static partial class TestHooks
         return d;
     }
 
-    /// D-174: the elemental immunity of a tamed troll (TamedTrollStats): how many of fire / frost / lightning / poison / spirit are Immune. Expected outcome: 5.
+    /// D-174: the elemental immunity of a tamed troll (TamedTrollStats): how many of fire / frost / lightning / poison
+    /// / spirit are Immune. Expected outcome: 5.
     [TestHook("stt.elementalImmune")]
     private static int ElementalImmune(GameObject troll)
     {
@@ -208,7 +220,8 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// D-174 (review: reset isolation): tamed trolls within `radius` m of the player right now (after stt.reset this must be 0).
+    /// D-174 (review: reset isolation): tamed trolls within `radius` m of the player right now (after stt.reset this
+    /// must be 0).
     [TestHook("stt.tamedTrollsNear")]
     private static int TamedTrollsNear(float radius)
     {
@@ -303,9 +316,10 @@ internal static partial class TestHooks
         return n;
     }
 
-    /// D-173: the whole storage / cache cycle of backpack-full-cache IN ONE FRAME - fill, full, cached full, every slot used, a write through the real store, cache dropped.
-    /// Between separate lab steps the troll's own AI may unload (D-173: a full troll near home unloads there), which is the plugin working, not a storage fault - so the
-    /// storage test does not leave it a frame. Expected outcome: "ok", else the first check that failed with its numbers.
+    /// D-173: the whole storage / cache cycle of backpack-full-cache IN ONE FRAME - fill, full, cached full, every slot
+    /// used, a write through the real store, cache dropped. Between separate lab steps the troll's own AI may unload
+    /// (D-173: a full troll near home unloads there), which is the plugin working, not a storage fault - so the storage
+    /// test does not leave it a frame. Expected outcome: "ok", else the first check that failed with its numbers.
     [TestHook("stt.backpackCacheCycle")]
     private static string BackpackCacheCycle(GameObject troll)
     {
@@ -374,7 +388,8 @@ internal static partial class TestHooks
         return TrollOrderService.Send(new FarmFocusCommand(troll.GetComponent<Character>(), "", true));
     }
 
-    /// D-174 (review: "Unloading" = home trip because the backpack is full, NOT proof of an unload): the troll is on its way to unload.
+    /// D-174 (review: "Unloading" = home trip because the backpack is full, NOT proof of an unload): the troll is on
+    /// its way to unload.
     [TestHook("stt.returningToUnload")]
     private static bool ReturningToUnload(GameObject troll)
     {
@@ -382,7 +397,8 @@ internal static partial class TestHooks
         return f != null && f.Unloading;
     }
 
-    /// A tree that exists only as a ZDO (like a source in a zone nobody loads) `dx`,`dz` metres from the player. Returns the number of fake trees.
+    /// A tree that exists only as a ZDO (like a source in a zone nobody loads) `dx`,`dz` metres from the player.
+    /// Returns the number of fake trees.
     [TestHook("stt.addFarTree")]
     private static int AddFarTree(float dx, float dz)
     {

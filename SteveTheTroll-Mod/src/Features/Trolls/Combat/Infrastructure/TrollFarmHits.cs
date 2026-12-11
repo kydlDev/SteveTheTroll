@@ -4,23 +4,20 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
 ///     D-059 (user: "with the current damage of the troll, he should be able to break them easily"): a hit of a TAMED
-///     troll on a tree, log,
-///     rock / ore vein or other destructible counts as tool tier 100 (TamingRules.TamedToolTier) and carries the higher of
-///     its chop / pickaxe
-///     damage as both, so Yggdrasil shoots, ancient trees, silver veins and the like take its full damage. Prefix on the
-///     receivers' Damage
-///     (runs on the attacking client, before the hit is sent to the object's owner). Wild trolls and players are not
-///     touched.
+///     troll on a tree, log, rock / ore vein or other destructible counts as tool tier 100 (TamingRules.TamedToolTier)
+///     and carries the higher of its chop / pickaxe damage as both, so Yggdrasil shoots, ancient trees, silver veins
+///     and the like take its full damage. Prefix on the receivers' Damage (runs on the attacking client, before the hit
+///     is sent to the object's owner). Wild trolls and players are not touched.
 /// </summary>
 // Harmony hook: src/Integrations/Harmony/TrollsCombatPatches.cs, TrollFarmHitsHook (MIGRATION_DECISIONS A5)
 internal static class TrollFarmHits
@@ -49,19 +46,43 @@ internal static class TrollFarmHits
     {
         if (hit == null)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:52", 2d)) ModLog.Every("TrollFarmHits.Prefix:52", 2d, $"TrollFarmHits.Prefix: returns (line 52) - inputs (__instance={__instance}, hit={hit})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:52", 2d))
+                {
+                    ModLog.Every("TrollFarmHits.Prefix:52", 2d,
+                        $"TrollFarmHits.Prefix: returns (line 52) - inputs (__instance={__instance}, hit={hit})");
+                }
+
+                return;
+            }
         }
 
         Character attacker = hit.GetAttacker();
         if (attacker == null || !TrollTaming.IsTroll(attacker) || !attacker.IsTamed())
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:58", 2d)) ModLog.Every("TrollFarmHits.Prefix:58", 2d, $"TrollFarmHits.Prefix: returns (line 58) - inputs (__instance={__instance}, hit={hit})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:58", 2d))
+                {
+                    ModLog.Every("TrollFarmHits.Prefix:58", 2d,
+                        $"TrollFarmHits.Prefix: returns (line 58) - inputs (__instance={__instance}, hit={hit})");
+                }
+
+                return;
+            }
         }
 
         var target = __instance as Component;
         if (!ModSettings.GammeltrollOn && target != null && BreakRules.PetrifiedGammeltroll(target.name))
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:64", 2d)) ModLog.Every("TrollFarmHits.Prefix:64", 2d, $"TrollFarmHits.Prefix: returns (line 64) - inputs (__instance={__instance}, hit={hit})"); return; } // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:64", 2d))
+                {
+                    ModLog.Every("TrollFarmHits.Prefix:64", 2d,
+                        $"TrollFarmHits.Prefix: returns (line 64) - inputs (__instance={__instance}, hit={hit})");
+                }
+
+                return;
+            } // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
         }
 
         short before = hit.m_toolTier;

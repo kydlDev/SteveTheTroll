@@ -1,30 +1,32 @@
 using SteveTheTroll.Core;
-// quality: data-table - about 350 pieces of measured coordinates, tuned in game; there is no logic to mutate. HubRulesTests checks the
-// rules built on it (counts, radius, floors). Kept out of quality.json "testable" (update-quality.ps1 skips files with this marker).
+
+// quality: data-table - about 350 pieces of measured coordinates, tuned in game; there is no logic to mutate.
+// HubRulesTests checks the rules built on it (counts, radius, floors). Kept out of quality.json "testable"
+// (update-quality.ps1 skips files with this marker).
 namespace SteveTheTroll.Features.Hubs.Domain;
 
 /// <summary>
-///     D-135 / D-138 (user 2026-10-30): the Troll Hub as the user built it - the anchored stt_dumpbuild 30 of 23:04 (351
-///     pieces; the placed sign, the armour stands, the
-///     beams under them and stray dropped items are left out; the hub brings its own sign, SignAt, and four lanterns hang
-///     in the air). Positions are metres
-///     from the hub's centre on the ground (the middle of the floors; x/z flat, y up, y 0 = the lowest stairs), yaws are
-///     degrees in the dump's world axes; the whole
-///     building turns with the placed piece. Regenerate with _agent/temp/hubdata2.py. Pure data (unit-tested:
-///     HubRulesTests).
-///     Recipe (user): 50 Wood, 20 Copper ore, 20 Tin ore, 20 Resin, 50 Stone; removing it with the hammer gives back
-///     exactly these.
+///     D-135 / D-138 (user 2026-10-30): the Troll Hub as the user built it - the anchored stt_dumpbuild 30 of 23:04
+///     (351 pieces; the placed sign, the armour stands, the beams under them and stray dropped items are left out; the
+///     hub brings its own sign, SignAt, and four lanterns hang in the air). Positions are metres from the hub's centre
+///     on the ground (the middle of the floors; x/z flat, y up, y 0 = the lowest stairs), yaws are degrees in the
+///     dump's world axes; the whole building turns with the placed piece. Regenerate with _agent/temp/hubdata2.py. Pure
+///     data (unit-tested: HubRulesTests). Recipe (user): 50 Wood, 20 Copper ore, 20 Tin ore, 20 Resin, 50 Stone;
+///     removing it with the hammer gives back exactly these.
 /// </summary>
 internal static class HubData
 {
     internal const string PrefabName = "STT_TrollHub";
 
-    /// Farthest piece from the centre (flat) and the height of the building, rounded up: placement / levelling use them.
+    /// Farthest piece from the centre (flat) and the height of the building, rounded up: placement / levelling use
+    /// them.
     internal const float Radius = 13.6f, Height = 15f;
 
-    /// D-214 (user 2026-11-10: "any distance specific from the hub should be from the outer bound of the hub, not the centre - the hub is 15-16 m from its centre to its edge"): the OUTER edge
-    /// of the building from its middle - Radius is the farthest piece's own middle, the pieces (stairs, floors, walls) reach about 2 m further. Every distance "from the hub" that is
-    /// meant for the player's eyes (no-hit ring, no-spawn area) is measured from this edge, not from the middle.
+    /// D-214 (user 2026-11-10: "any distance specific from the hub should be from the outer bound of the hub, not the
+    /// centre - the hub is 15-16 m from its centre to its edge"): the OUTER edge of the building from its middle -
+    /// Radius is the farthest piece's own middle, the pieces (stairs, floors, walls) reach about 2 m further. Every
+    /// distance "from the hub" that is meant for the player's eyes (no-hit ring, no-spawn area) is measured from this
+    /// edge, not from the middle.
     internal const float OuterRadius = 15.5f;
 
     /// The sign: where the user put it (on the roof beam, facing out) - local position and yaw.
@@ -35,8 +37,9 @@ internal static class HubData
         new("Wood", 50), new("CopperOre", 20), new("TinOre", 20), new("Resin", 20), new("Stone", 50)
     };
 
-    /// The four lanterns (Lantern_DN, dropped items: not in the piece dump) of the user's model. They hang in the air; in the original they hung on four
-    /// armour stands, which the user does not want. Height = stand origin 8.207 + 0.7 (a guess from the screenshot, to be checked in game).
+    /// The four lanterns (Lantern_DN, dropped items: not in the piece dump) of the user's model. They hang in the air;
+    /// in the original they hung on four armour stands, which the user does not want. Height = stand origin 8.207 + 0.7
+    /// (a guess from the screenshot, to be checked in game).
     internal static readonly Part[] Lanterns =
     {
         new("Lantern_DN", -0.585f, 8.908f, -1.147f, 45f, 1f),
@@ -407,7 +410,12 @@ internal static class HubData
 
         internal Part(string prefab, float x, float y, float z, float yaw, float scale)
         {
-            if (RuleLog.Due("Part.Part", 2d)) RuleLog.Every("Part.Part", 2d, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw}, scale={scale})");
+            if (RuleLog.Due("Part.Part", 2d))
+            {
+                RuleLog.Every("Part.Part", 2d,
+                    $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw}, scale={scale})");
+            }
+
             Prefab = prefab;
             X = x;
             Y = y;
@@ -424,7 +432,11 @@ internal static class HubData
 
         internal Cost(string item, int amount)
         {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"Cost.Cost(item={item}, amount={amount})");
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"Cost.Cost(item={item}, amount={amount})");
+            }
+
             Item = item;
             Amount = amount;
         }

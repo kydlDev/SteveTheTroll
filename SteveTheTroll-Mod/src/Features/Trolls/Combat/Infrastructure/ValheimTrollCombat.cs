@@ -1,8 +1,8 @@
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -16,7 +16,12 @@ internal sealed class ValheimTrollCombat : ITrollCombat
 
     internal ValheimTrollCombat(Humanoid me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.ValheimTrollCombat", 2d)) ModLog.Every("ValheimTrollCombat.ValheimTrollCombat", 2d, $"ValheimTrollCombat.ValheimTrollCombat(me={me})");
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.ValheimTrollCombat", 2d))
+        {
+            ModLog.Every("ValheimTrollCombat.ValheimTrollCombat", 2d,
+                $"ValheimTrollCombat.ValheimTrollCombat(me={me})");
+        }
+
         _me = me;
     }
 
@@ -24,12 +29,22 @@ internal sealed class ValheimTrollCombat : ITrollCombat
     public bool IsStaggering => _me.IsStaggering();
     public bool IsDead => _me == null || _me.IsDead();
 
-    /// Same weapon choice as D-167 rage: a vertical swing for a low target (horizontal as fall-back), else horizontal (vertical as fall-back).
+    /// Same weapon choice as D-167 rage: a vertical swing for a low target (horizontal as fall-back), else horizontal
+    /// (vertical as fall-back).
     public bool SwingAt(GameObject target, bool low)
     {
         if (target == null)
         {
-            { var returnedAt32 = target != null; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:32", 2d)) ModLog.Every("ValheimTrollCombat.SwingAt:32", 2d, $"ValheimTrollCombat.SwingAt: returns {returnedAt32} (line 32)"); return returnedAt32; }
+            {
+                bool swingAt = target != null;
+                if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:32", 2d))
+                {
+                    ModLog.Every("ValheimTrollCombat.SwingAt:32", 2d,
+                        $"ValheimTrollCombat.SwingAt: returns {swingAt} (line 32)");
+                }
+
+                return swingAt;
+            }
         }
 
         ItemDrop.ItemData weapon =
@@ -39,7 +54,16 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         {
             ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " has no weapon for a " +
                            (low ? "low" : "high") + " swing at " + target.name);
-            { var returnedAt42 = weapon != null; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:42", 2d)) ModLog.Every("ValheimTrollCombat.SwingAt:42", 2d, $"ValheimTrollCombat.SwingAt: returns {returnedAt42} (line 42)"); return returnedAt42; }
+            {
+                bool swingAtResult = weapon != null;
+                if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:42", 2d))
+                {
+                    ModLog.Every("ValheimTrollCombat.SwingAt:42", 2d,
+                        $"ValheimTrollCombat.SwingAt: returns {swingAtResult} (line 42)");
+                }
+
+                return swingAtResult;
+            }
         }
 
         if (!_me.IsItemEquiped(weapon))
@@ -50,6 +74,15 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         bool started = _me.StartAttack(target.GetComponentInParent<Character>(), false);
         ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " swings (" + (low ? "low" : "high") + ") at " +
                        target.name + " - started " + started);
-        { var returnedAt53 = started; if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:53", 2d)) ModLog.Every("ValheimTrollCombat.SwingAt:53", 2d, $"ValheimTrollCombat.SwingAt: returns {returnedAt53} (line 53)"); return returnedAt53; }
+        {
+            bool startedResult = started;
+            if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:53", 2d))
+            {
+                ModLog.Every("ValheimTrollCombat.SwingAt:53", 2d,
+                    $"ValheimTrollCombat.SwingAt: returns {startedResult} (line 53)");
+            }
+
+            return startedResult;
+        }
     }
 }

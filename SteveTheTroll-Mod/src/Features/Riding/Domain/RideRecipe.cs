@@ -4,8 +4,8 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Riding.Domain;
 
 /// <summary>
-///     T-213 (user 2026-11-06): the recipe of the halter + seat. A powerful item that is not there from the start: workbench level 3, no upgrades, not consumed on use.
-///     Prefab names are the game's, the display names are English.
+///     T-213 (user 2026-11-06): the recipe of the halter + seat. A powerful item that is not there from the start:
+///     workbench level 3, no upgrades, not consumed on use. Prefab names are the game's, the display names are English.
 /// </summary>
 internal static class RideRecipe
 {
@@ -14,7 +14,8 @@ internal static class RideRecipe
     internal const int StationLevel = 3;
     internal const int MaxQuality = 1;
 
-    /// The cost, in recipe order: prefab, English display name, amount. Expected outcome: 4 lines (Wolf Pelt 15, Linen Thread 15, Iron 10, Round Log 10).
+    /// The cost, in recipe order: prefab, English display name, amount. Expected outcome: 4 lines (Wolf Pelt 15, Linen
+    /// Thread 15, Iron 10, Round Log 10).
     internal static readonly IReadOnlyList<RecipeLine> Lines = new[]
     {
         new RecipeLine("WolfPelt", "Wolf Pelt", 15),
@@ -28,7 +29,11 @@ internal readonly struct RecipeLine
 {
     internal RecipeLine(string prefab, string english, int amount)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"RecipeLine.RecipeLine(prefab={prefab}, english={english}, amount={amount})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"RecipeLine.RecipeLine(prefab={prefab}, english={english}, amount={amount})");
+        }
+
         Prefab = prefab;
         English = english;
         Amount = amount;

@@ -1,8 +1,9 @@
 // Editor-only. Keeps the mod project's Assets folder in sync with the AssetBundles built in Unity.
 //
-//  * Every bundle goes to two places (user, 2026-10-21; build\ dropped by MIGRATION_DECISIONS A8): ../SteveTheTroll-Mod/Assets (embedded into the DLL on the next mod
-//    build) and the Gale TEST profile's BepInEx/plugins/SteveTheTroll/
-//    (the mod's own folder; skipped when that profile does not exist on this PC).
+//  * Every bundle goes to two places (user, 2026-10-21; build\ dropped by MIGRATION_DECISIONS A8):
+//  ../SteveTheTroll-Mod/Assets (embedded into the DLL on the next mod
+//    build) and the Gale TEST profile's BepInEx/plugins/SteveTheTroll/ (the mod's own folder; skipped when that profile
+//    does not exist on this PC).
 //  * Watches <UnityProject>/AssetBundles. Whenever bundles appear/change there (from ANY builder:
 //    this script's menu item, AssetBundle Browser, a custom build script...) they are copied to
 //    ../SteveTheTroll-Mod/Assets after a short debounce.
@@ -29,12 +30,14 @@ namespace SteveTheTroll.EditorTools
         // Destination, relative to the Unity project root (sibling mod project).
         private const string ModAssetsRelativePath = "../SteveTheTroll-Mod/Assets";
 
-        // Gale test profile, the mod's own plugin folder (same place the mod build deploys the DLL to: Claude/shared/Kydl.Mod.targets).
-        private static readonly string GalePluginsPath = System.Environment.ExpandEnvironmentVariables(@"%APPDATA%\com.kesomannen.gale\valheim\profiles\test\BepInEx\plugins");
+        // Gale test profile, the mod's own plugin folder (same place the mod build deploys the DLL to:
+        // Claude/shared/Kydl.Mod.targets).
+        private static readonly string GalePluginsPath = System.Environment.ExpandEnvironmentVariables(@"%APPDATA%\co" +
+            @"m.kesomannen.gale\valheim\profiles\test\BepInEx\plugins");
         private const string GaleModFolder = "SteveTheTroll";
 
-        // Options for the menu/batch build below. Match whatever your existing builder uses
-        // (e.g. BuildAssetBundleOptions.UncompressedAssetBundle) so both produce the same bundle.
+        // Options for the menu/batch build below. Match whatever your existing builder uses (e.g.
+        // BuildAssetBundleOptions.UncompressedAssetBundle) so both produce the same bundle.
         private const BuildAssetBundleOptions BundleBuildOptions = BuildAssetBundleOptions.None;
 
         // The per-bundle .manifest files are only useful for debugging; the mod does not need them.
@@ -54,7 +57,8 @@ namespace SteveTheTroll.EditorTools
         // Extra copies of every bundle: the Gale test profile when it exists on this PC.
         private static string[] ExtraDestinations()
         {
-            var list = new System.Collections.Generic.List<string>();      // MIGRATION_DECISIONS A8: no build\ folder any more (assets\ is the copy)
+            // MIGRATION_DECISIONS A8: no build\ folder any more (assets\ is the copy)
+            var list = new System.Collections.Generic.List<string>();
             if (Directory.Exists(GalePluginsPath))
             {
                 list.Add(Path.Combine(GalePluginsPath, GaleModFolder));
@@ -84,7 +88,8 @@ namespace SteveTheTroll.EditorTools
 
             if (manifest == null)
             {
-                Debug.LogError("[ModBundleExporter] AssetBundle build failed - see the Console above. Nothing was copied.");
+                Debug.LogError("[ModBundleExporter] AssetBundle build failed - see the Console above. Nothing was " +
+                    "copied.");
                 if (Application.isBatchMode)
                 {
                     EditorApplication.Exit(1);
@@ -182,7 +187,8 @@ namespace SteveTheTroll.EditorTools
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[ModBundleExporter] Could not watch {BundleOutputFolderName}: {ex.Message}. Use the Valheim menu instead.");
+                Debug.LogWarning($"[ModBundleExporter] Could not watch {BundleOutputFolderName}: {ex.Message}. Use " +
+                    $"the Valheim menu instead.");
             }
         }
 

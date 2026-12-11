@@ -1,24 +1,28 @@
+using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;
-using SteveTheTroll.Core;
-using KydlCore.Common;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
 /// <summary>
 ///     Where a farming troll aims (D-059 / D-082), moved out of TrollFarmer unchanged (D-170, class size). Trees: the
-///     trunk at chest height. Logs and other long sources: the
-///     nearest point on the collider's long axis (D-059, TEST-025: a lying log's world bounds are a big box - the troll
-///     stood inside it, "0.0 m" away, and swung at nothing).
-///     Others: the nearest point of the collider bounds (its centre when the troll stands inside them). Always at chest
-///     height.
+///     trunk at chest height. Logs and other long sources: the nearest point on the collider's long axis (D-059,
+///     TEST-025: a lying log's world bounds are a big box - the troll stood inside it, "0.0 m" away, and swung at
+///     nothing). Others: the nearest point of the collider bounds (its centre when the troll stands inside them).
+///     Always at chest height.
 /// </summary>
 internal static class FarmAim
 {
-    /// Expected outcome: the aim point; `hit` becomes the source's nearest live hit area when it has one (a vein / big rock).
+    /// Expected outcome: the aim point; `hit` becomes the source's nearest live hit area when it has one (a vein / big
+    /// rock).
     internal static Vector3 Point(GameObject target, ref Collider hit, Vector3 me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point", 2d)) ModLog.Every("FarmAim.Point", 2d, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point", 2d))
+        {
+            ModLog.Every("FarmAim.Point", 2d, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
+        }
+
         Collider area = TrollFarming.LiveArea(target, me); // D-082
         if (area != null && area != hit)
         {
@@ -46,13 +50,26 @@ internal static class FarmAim
         }
 
         p.y = Mathf.Clamp(me.y + 1.5f, b.min.y, b.max.y);
-        { var returnedAt49 = p; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:49", 2d)) ModLog.Every("FarmAim.Point:49", 2d, $"FarmAim.Point: returns {returnedAt49} (line 49)"); return returnedAt49; }
+        {
+            Vector3 pointResult = p;
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:49", 2d))
+            {
+                ModLog.Every("FarmAim.Point:49", 2d, $"FarmAim.Point: returns {pointResult} (line 49)");
+            }
+
+            return pointResult;
+        }
     }
 
-    // The long axis of an elongated collider (box / capsule / mesh), as two world points. Expected outcome: false when it is not clearly longer in one direction (then the bounds are used).
+    // The long axis of an elongated collider (box / capsule / mesh), as two world points. Expected outcome: false when
+    // it is not clearly longer in one direction (then the bounds are used).
     private static bool LongAxis(Collider c, out Vector3 a, out Vector3 b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis", 2d)) ModLog.Every("FarmAim.LongAxis", 2d, $"FarmAim.LongAxis(c={c})");
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis", 2d))
+        {
+            ModLog.Every("FarmAim.LongAxis", 2d, $"FarmAim.LongAxis(c={c})");
+        }
+
         a = b = Vector3.zero;
         Vector3 centre, size;
         var box = c as BoxCollider;
@@ -76,7 +93,15 @@ internal static class FarmAim
         }
         else
         {
-            { var returnedAt79 = c == null; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:79", 2d)) ModLog.Every("FarmAim.LongAxis:79", 2d, $"FarmAim.LongAxis: returns {returnedAt79} (line 79)"); return returnedAt79; }
+            {
+                bool longAxis = c == null;
+                if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:79", 2d))
+                {
+                    ModLog.Every("FarmAim.LongAxis:79", 2d, $"FarmAim.LongAxis: returns {longAxis} (line 79)");
+                }
+
+                return longAxis;
+            }
         }
 
         Vector3 ls = c.transform.lossyScale;
@@ -85,13 +110,29 @@ internal static class FarmAim
         float longest = world[k], other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
         if (longest < 1.5f * other)
         {
-            { var returnedAt88 = longest >= 1.5f * other; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:88", 2d)) ModLog.Every("FarmAim.LongAxis:88", 2d, $"FarmAim.LongAxis: returns {returnedAt88} (line 88)"); return returnedAt88; }
+            {
+                bool longAxisResult = longest >= 1.5f * other;
+                if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:88", 2d))
+                {
+                    ModLog.Every("FarmAim.LongAxis:88", 2d, $"FarmAim.LongAxis: returns {longAxisResult} (line 88)");
+                }
+
+                return longAxisResult;
+            }
         }
 
         Vector3 dir = Vector3.zero;
         dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * 0.5f;
         a = c.transform.TransformPoint(centre - dir);
         b = c.transform.TransformPoint(centre + dir);
-        { var returnedAt95 = longest >= 1.5f * other; if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:95", 2d)) ModLog.Every("FarmAim.LongAxis:95", 2d, $"FarmAim.LongAxis: returns {returnedAt95} (line 95)"); return returnedAt95; }
+        {
+            bool longAxisValue = longest >= 1.5f * other;
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:95", 2d))
+            {
+                ModLog.Every("FarmAim.LongAxis:95", 2d, $"FarmAim.LongAxis: returns {longAxisValue} (line 95)");
+            }
+
+            return longAxisValue;
+        }
     }
 }

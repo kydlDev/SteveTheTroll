@@ -2,19 +2,17 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
+using SteveTheTroll.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Integrations.Unity;
 
 /// <summary>
 ///     D-100 (user: "we have to make sure it all works as it should"): every asset the mod loads from its AssetBundle
-///     "stevethetroll", by
-///     name, in ONE place. Code loads only through Load (integration test: no LoadAsset anywhere else); the integration
-///     tests check every
-///     name against the bundle's manifest, the in-game test World_BundleAssets loads each one with its type from the real
-///     bundle.
+///     "stevethetroll", by name, in ONE place. Code loads only through Load (integration test: no LoadAsset anywhere
+///     else); the integration tests check every name against the bundle's manifest, the in-game test World_BundleAssets
+///     loads each one with its type from the real bundle.
 /// </summary>
 internal static class BundleAssets
 {
@@ -39,7 +37,8 @@ internal static class BundleAssets
         SetIcon = "SteveTheTrollSetIcon",
         HalterIcon = "HalterIcon";
 
-    /// Name and type of every asset above (World_BundleAssets loads each; the integration tests compare it with the constants).
+    /// Name and type of every asset above (World_BundleAssets loads each; the integration tests compare it with the
+    /// constants).
     internal static readonly KeyValuePair<string, Type>[] All =
     {
         Of<GameObject>(SlipperParts), Of<GameObject>(SlipperSkinParts), Of<GameObject>(CostumeHelmetParts),
@@ -53,8 +52,20 @@ internal static class BundleAssets
 
     private static KeyValuePair<string, Type> Of<T>(string name)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of", 2d)) ModLog.Every("BundleAssets.Of", 2d, $"BundleAssets.Of(name={name})");
-        { var returnedAt57 = new KeyValuePair<string, Type>(name, typeof(T)); if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of:57", 2d)) ModLog.Every("BundleAssets.Of:57", 2d, $"BundleAssets.Of: returns {returnedAt57} (line 57)"); return returnedAt57; }
+        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of", 2d))
+        {
+            ModLog.Every("BundleAssets.Of", 2d, $"BundleAssets.Of(name={name})");
+        }
+
+        {
+            var ofResult = new KeyValuePair<string, Type>(name, typeof(T));
+            if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of:57", 2d))
+            {
+                ModLog.Every("BundleAssets.Of:57", 2d, $"BundleAssets.Of: returns {ofResult} (line 57)");
+            }
+
+            return ofResult;
+        }
     }
 
     /// The asset, or null (warned) when the bundle is not loaded or does not have it.
@@ -68,6 +79,14 @@ internal static class BundleAssets
                         (bundle == null ? "- no bundle loaded" : "not in the bundle"));
         }
 
-        { var returnedAt71 = a; if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Load:71", 2d)) ModLog.Every("BundleAssets.Load:71", 2d, $"BundleAssets.Load: returns {returnedAt71} (line 71)"); return returnedAt71; }
+        {
+            T load = a;
+            if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Load:71", 2d))
+            {
+                ModLog.Every("BundleAssets.Load:71", 2d, $"BundleAssets.Load: returns {load} (line 71)");
+            }
+
+            return load;
+        }
     }
 }

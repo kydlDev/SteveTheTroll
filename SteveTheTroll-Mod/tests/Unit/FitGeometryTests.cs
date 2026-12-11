@@ -5,37 +5,68 @@ using UnityEngine;
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
-/// SteveTheTroll.Fit.FitGeometry: the pure fit maths shared by the mod and the Unity fit scene (foot direction + its +-75 deg clamp and
-/// running-flip fix D-029, placement in the foot frame, log size / offset, slipper toe weights D-025, flip detector, dropped-pair layout).
-/// Expected values come from the documented behaviour (DECISIONS D-016 / D-019 / D-025 / D-029, the XML docs), not from the formulas.
-/// The engine-side wrappers (TrollFitMath / SlipperFit with Quaternion, Transform, Mesh) are tested in Unity: Assets/SteveTheTroll_Fit/Tests.
+///     SteveTheTroll.Fit.FitGeometry: the pure fit maths shared by the mod and the Unity fit scene (foot direction +
+///     its +-75 deg clamp and running-flip fix D-029, placement in the foot frame, log size / offset, slipper toe
+///     weights D-025, flip detector, dropped-pair layout). Expected values come from the documented behaviour
+///     (DECISIONS D-016 / D-019 / D-025 / D-029, the XML docs), not from the formulas. The engine-side wrappers
+///     (TrollFitMath / SlipperFit with Quaternion, Transform, Mesh) are tested in Unity:
+///     Assets/SteveTheTroll_Fit/Tests.
 /// </summary>
 [TestFixture]
 public class FitGeometryTests
 {
-    const string T = "SteveTheTroll.Fit.FitGeometry";
-    const float Eps = 1e-4f;
-    static readonly Vector3 Fwd = new Vector3(0f, 0f, 1f);
-    static readonly Vector3 KneeToFoot = new Vector3(0f, -0.4f, 0f);       // shin of a standing leg (foot - knee)
-    static readonly Vector3 ToeAhead = new Vector3(0f, -0.05f, 0.15f);     // foot -> toe of a flat foot
+    private const string T = "SteveTheTroll.Fit.FitGeometry";
+    private const float Eps = 1e-4f;
+    private static readonly Vector3 Fwd = new(0f, 0f, 1f);
+    private static readonly Vector3 KneeToFoot = new(0f, -0.4f, 0f); // shin of a standing leg (foot - knee)
+    private static readonly Vector3 ToeAhead = new(0f, -0.05f, 0.15f); // foot -> toe of a flat foot
 
-    static object C(string m, params object[] a) { return ModAssembly.Call(T, m, a); }
-    static Vector3 V(string m, params object[] a) { return (Vector3)C(m, a); }
-    static float F(string m, params object[] a) { return (float)C(m, a); }
-    static float Const(string name) { return (float)ModAssembly.GetStatic(T, name); }
-
-    static void Near(Vector3 expected, Vector3 actual, float eps = Eps)
+    private static object C(string m, params object[] a)
     {
-        Assert.That((expected - actual).magnitude, Is.LessThan(eps), "expected " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
+        return ModAssembly.Call(T, m, a);
     }
 
-    static float Yaw(Vector3 v) { return Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; }
-    static Vector3 Dir(float yawDeg) { float r = yawDeg * Mathf.Deg2Rad; return new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r)); }
+    private static Vector3 V(string m, params object[] a)
+    {
+        return (Vector3)C(m, a);
+    }
 
-    static readonly Gen<float> Coord = Props.GameFloat(5f);
-    static readonly Gen<Vector3> AnyVec = from x in Coord from y in Coord from z in Coord select new Vector3(x, y, z);
-    static readonly Gen<Vector3> FlatVec = AnyVec.Select(v => new Vector3(v.x, 0f, v.z)).Where(v => v.sqrMagnitude > 0.01f);
-    static readonly Gen<float> Angle = Props.GameFloat(179f);
+    private static float F(string m, params object[] a)
+    {
+        return (float)C(m, a);
+    }
+
+    private static float Const(string name)
+    {
+        return (float)ModAssembly.GetStatic(T, name);
+    }
+
+    private static void Near(Vector3 expected, Vector3 actual, float eps = Eps)
+    {
+        Assert.That((expected - actual).magnitude, Is.LessThan(eps),
+            "expected " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
+    }
+
+    private static float Yaw(Vector3 v)
+    {
+        return Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+    }
+
+    private static Vector3 Dir(float yawDeg)
+    {
+        float r = yawDeg * Mathf.Deg2Rad;
+        return new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r));
+    }
+
+    private static readonly Gen<float> Coord = Props.GameFloat(5f);
+
+    private static readonly Gen<Vector3> AnyVec =
+        from x in Coord from y in Coord from z in Coord select new Vector3(x, y, z);
+
+    private static readonly Gen<Vector3> FlatVec =
+        AnyVec.Select(v => new Vector3(v.x, 0f, v.z)).Where(v => v.sqrMagnitude > 0.01f);
+
+    private static readonly Gen<float> Angle = Props.GameFloat(179f);
 
     // ---------------- constants (the documented limits) ----------------
 
@@ -53,22 +84,35 @@ public class FitGeometryTests
     // ---------------- Flat ----------------
 
     [Test]
-    public void Flat_DropsHeightAndNormalises() { Near(new Vector3(0.6f, 0f, 0.8f), V("Flat", new Vector3(3f, 5f, 4f), Fwd)); }
+    public void Flat_DropsHeightAndNormalises()
+    {
+        Near(new Vector3(0.6f, 0f, 0.8f), V("Flat", new Vector3(3f, 5f, 4f), Fwd));
+    }
 
     [Test]
-    public void Flat_VerticalUsesTheFlattenedFallback() { Near(new Vector3(1f, 0f, 0f), V("Flat", Vector3.up, new Vector3(2f, 7f, 0f))); }
+    public void Flat_VerticalUsesTheFlattenedFallback()
+    {
+        Near(new Vector3(1f, 0f, 0f), V("Flat", Vector3.up, new Vector3(2f, 7f, 0f)));
+    }
 
     [Test]
-    public void Flat_VerticalWithVerticalFallback_IsWorldForward() { Near(Vector3.forward, V("Flat", Vector3.down, Vector3.up * 3f)); }
+    public void Flat_VerticalWithVerticalFallback_IsWorldForward()
+    {
+        Near(Vector3.forward, V("Flat", Vector3.down, Vector3.up * 3f));
+    }
 
     [Test]
-    public void Flat_ZeroUsesTheFallback() { Near(new Vector3(-1f, 0f, 0f), V("Flat", Vector3.zero, new Vector3(-0.5f, 0f, 0f))); }
+    public void Flat_ZeroUsesTheFallback()
+    {
+        Near(new Vector3(-1f, 0f, 0f), V("Flat", Vector3.zero, new Vector3(-0.5f, 0f, 0f)));
+    }
 
     [Test]
     public void Flat_NearlyVertical_UsesTheFallback_SmallButClearSlopeDoesNot()
     {
-        Near(new Vector3(0f, 0f, -1f), V("Flat", new Vector3(0.005f, 1f, 0f), new Vector3(0f, 0f, -1f)));      // 0.005 m: below 0.01
-        Near(new Vector3(1f, 0f, 0f), V("Flat", new Vector3(0.02f, 1f, 0f), new Vector3(0f, 0f, -1f)));        // 0.02 m: kept
+        Near(new Vector3(0f, 0f, -1f),
+            V("Flat", new Vector3(0.005f, 1f, 0f), new Vector3(0f, 0f, -1f))); // 0.005 m: below 0.01
+        Near(new Vector3(1f, 0f, 0f), V("Flat", new Vector3(0.02f, 1f, 0f), new Vector3(0f, 0f, -1f))); // 0.02 m: kept
     }
 
     [Test]
@@ -76,7 +120,7 @@ public class FitGeometryTests
     {
         Props.Check(Prop.ForAll((from d in AnyVec from f in AnyVec select new[] { d, f }).ToArbitrary(), p =>
         {
-            var r = V("Flat", p[0], p[1]);
+            Vector3 r = V("Flat", p[0], p[1]);
             return Mathf.Abs(r.y) < Eps && Mathf.Abs(r.magnitude - 1f) < Eps;
         }));
     }
@@ -97,9 +141,10 @@ public class FitGeometryTests
     {
         Props.Check(Prop.ForAll((from v in AnyVec from a in Angle select Tuple.Create(v, a)).ToArbitrary(), p =>
         {
-            var r = V("RotateY", p.Item1, p.Item2);
-            var back = V("RotateY", r, -p.Item2);
-            return Mathf.Abs(r.y - p.Item1.y) < Eps && Mathf.Abs(r.magnitude - p.Item1.magnitude) < 1e-3f && (back - p.Item1).magnitude < 1e-3f;
+            Vector3 r = V("RotateY", p.Item1, p.Item2);
+            Vector3 back = V("RotateY", r, -p.Item2);
+            return Mathf.Abs(r.y - p.Item1.y) < Eps && Mathf.Abs(r.magnitude - p.Item1.magnitude) < 1e-3f &&
+                   (back - p.Item1).magnitude < 1e-3f;
         }));
     }
 
@@ -118,7 +163,8 @@ public class FitGeometryTests
     [Test]
     public void YawDeg_OfARotatedForward_IsTheAngle()
     {
-        Props.Check(Prop.ForAll(Angle.ToArbitrary(), a => Mathf.Abs(F("YawDeg", V("RotateY", Vector3.forward, a)) - a) < 1e-2f));
+        Props.Check(Prop.ForAll(Angle.ToArbitrary(),
+            a => Mathf.Abs(F("YawDeg", V("RotateY", Vector3.forward, a)) - a) < 1e-2f));
     }
 
     // ---------------- FootForward (D-016 / D-029) ----------------
@@ -131,19 +177,21 @@ public class FitGeometryTests
         Near(Dir(-50f), V("FootForward", V("RotateY", ToeAhead, -50f), KneeToFoot, Fwd), 1e-3f);
     }
 
-    /// TEST-005 regression: running, leg swung back, toe pointing down and slightly BACK. The flattened toe direction is backwards
-    /// (that made the trolls look at the camera); the lateral axis still gives forward.
+    /// TEST-005 regression: running, leg swung back, toe pointing down and slightly BACK. The flattened toe direction
+    /// is backwards (that made the trolls look at the camera); the lateral axis still gives forward.
     [Test]
     public void FootForward_RunningToePitchedPastVertical_StillPointsForward()
     {
         var toe = new Vector3(0f, -0.15f, -0.01f);
         var shin = new Vector3(0f, -0.3f, -0.25f);
-        Assert.That(Vector3.Dot(V("Flat", toe, Fwd), Fwd), Is.LessThan(0f), "precondition: the old method pointed backwards");
+        Assert.That(Vector3.Dot(V("Flat", toe, Fwd), Fwd), Is.LessThan(0f),
+            "precondition: the old method pointed backwards");
         Near(Vector3.forward, V("FootForward", toe, shin, Fwd));
     }
 
-    /// Why the LATERAL axis (D-029): toe pointing almost straight down (mid stride, leg swung back) - its flattened direction is just
-    /// noise (here 90 deg sideways, clamped to 75); the axis across the foot still knows where forward is.
+    /// Why the LATERAL axis (D-029): toe pointing almost straight down (mid stride, leg swung back) - its flattened
+    /// direction is just noise (here 90 deg sideways, clamped to 75); the axis across the foot still knows where
+    /// forward is.
     [Test]
     public void FootForward_ToeStraightDown_UsesTheAxisAcrossTheFoot()
     {
@@ -151,7 +199,8 @@ public class FitGeometryTests
         var shin = new Vector3(0f, -0.3f, -0.2f);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Yaw(V("Flat", toe, Fwd)), Is.EqualTo(90f).Within(1e-2f), "precondition: the flattened toe points sideways");
+            Assert.That(Yaw(V("Flat", toe, Fwd)), Is.EqualTo(90f).Within(1e-2f),
+                "precondition: the flattened toe points sideways");
             Assert.That(Mathf.Abs(Yaw(V("FootForward", toe, shin, Fwd))), Is.LessThan(10f));
         }
     }
@@ -162,20 +211,25 @@ public class FitGeometryTests
         using (Assert.EnterMultipleScope())
         {
             // (exactly 90 deg is ambiguous by design: the lateral axis has no front/back there, either +-75 is right)
-            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 85f), KneeToFoot, Fwd)), Is.EqualTo(75f).Within(1e-2f));
-            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, -88f), KneeToFoot, Fwd)), Is.EqualTo(-75f).Within(1e-2f));
-            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 74f), KneeToFoot, Fwd)), Is.EqualTo(74f).Within(1e-2f));
+            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 85f), KneeToFoot, Fwd)),
+                Is.EqualTo(75f).Within(1e-2f));
+            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, -88f), KneeToFoot, Fwd)),
+                Is.EqualTo(-75f).Within(1e-2f));
+            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 74f), KneeToFoot, Fwd)),
+                Is.EqualTo(74f).Within(1e-2f));
         }
     }
 
     [Test]
     public void FootForward_ClampIsMeasuredFromThePlayersForward()
     {
-        var pf = Dir(100f);
+        Vector3 pf = Dir(100f);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 100f + 85f), KneeToFoot, pf)), Is.EqualTo(175f).Within(1e-2f));
-            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 100f + 20f), KneeToFoot, pf)), Is.EqualTo(120f).Within(1e-2f));
+            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 100f + 85f), KneeToFoot, pf)),
+                Is.EqualTo(175f).Within(1e-2f));
+            Assert.That(Yaw(V("FootForward", V("RotateY", ToeAhead, 100f + 20f), KneeToFoot, pf)),
+                Is.EqualTo(120f).Within(1e-2f));
         }
     }
 
@@ -207,13 +261,14 @@ public class FitGeometryTests
     [Test]
     public void FootForward_NeverBackwards_NeverPastTheLimit_AlwaysFlatUnit()
     {
-        Props.Check(Prop.ForAll((from t in AnyVec from s in AnyVec from p in FlatVec select new[] { t, s, p }).ToArbitrary(), q =>
-        {
-            var r = V("FootForward", q[0], q[1], q[2]);
-            var pf = q[2].normalized;
-            return Mathf.Abs(r.y) < Eps && Mathf.Abs(r.magnitude - 1f) < 1e-3f && Vector3.Dot(r, pf) > -Eps
-                && Mathf.Abs(Vector3.SignedAngle(pf, r, Vector3.up)) <= 75f + 1e-2f;
-        }));
+        Props.Check(Prop.ForAll(
+            (from t in AnyVec from s in AnyVec from p in FlatVec select new[] { t, s, p }).ToArbitrary(), q =>
+            {
+                Vector3 r = V("FootForward", q[0], q[1], q[2]);
+                Vector3 pf = q[2].normalized;
+                return Mathf.Abs(r.y) < Eps && Mathf.Abs(r.magnitude - 1f) < 1e-3f && Vector3.Dot(r, pf) > -Eps
+                       && Mathf.Abs(Vector3.SignedAngle(pf, r, Vector3.up)) <= 75f + 1e-2f;
+            }));
     }
 
     // ---------------- FootFramePosition / FigureYawDeg ----------------
@@ -221,41 +276,46 @@ public class FitGeometryTests
     [Test]
     public void FootFramePosition_RightFoot_SideIsOutwardToTheRight()
     {
-        Near(new Vector3(1.1f, 1.98f, 3.2f), V("FootFramePosition", new Vector3(1f, 2f, 3f), Fwd, false, 0.2f, 0.1f, -0.05f, 0.03f));
+        Near(new Vector3(1.1f, 1.98f, 3.2f),
+            V("FootFramePosition", new Vector3(1f, 2f, 3f), Fwd, false, 0.2f, 0.1f, -0.05f, 0.03f));
     }
 
     [Test]
     public void FootFramePosition_LeftFoot_SideIsMirrored()
     {
-        Near(new Vector3(0.9f, 1.98f, 3.2f), V("FootFramePosition", new Vector3(1f, 2f, 3f), Fwd, true, 0.2f, 0.1f, -0.05f, 0.03f));
+        Near(new Vector3(0.9f, 1.98f, 3.2f),
+            V("FootFramePosition", new Vector3(1f, 2f, 3f), Fwd, true, 0.2f, 0.1f, -0.05f, 0.03f));
     }
 
     [Test]
     public void FootFramePosition_FollowsATurnedFoot_AndIgnoresItsPitch()
     {
-        Near(new Vector3(0.3f, 0.1f, -0.2f), V("FootFramePosition", Vector3.zero, new Vector3(1f, -2f, 0f), false, 0.3f, 0.2f, 0.1f, 0f));
+        Near(new Vector3(0.3f, 0.1f, -0.2f),
+            V("FootFramePosition", Vector3.zero, new Vector3(1f, -2f, 0f), false, 0.3f, 0.2f, 0.1f, 0f));
     }
 
     [Test]
     public void FootFramePosition_HeightOnlyFromFootUpAndLift_FeetMirrorEachOther()
     {
-        var gen = from foot in AnyVec
-                  from fwd in FlatVec
-                  from f in Coord
-                  from s in Coord
-                  from u in Coord
-                  from l in Coord
-                  select Tuple.Create(foot, fwd, new[] { f, s, u, l });
+        Gen<Tuple<Vector3, Vector3, float[]>> gen = from foot in AnyVec
+                                                    from fwd in FlatVec
+                                                    from f in Coord
+                                                    from s in Coord
+                                                    from u in Coord
+                                                    from l in Coord
+                                                    select Tuple.Create(foot, fwd, new[] { f, s, u, l });
         Props.Check(Prop.ForAll(gen.ToArbitrary(), p =>
         {
-            var a = p.Item3;
-            var right = V("FootFramePosition", p.Item1, p.Item2, false, a[0], a[1], a[2], a[3]);
-            var left = V("FootFramePosition", p.Item1, p.Item2, true, a[0], a[1], a[2], a[3]);
-            var mid = (right + left) * 0.5f;
-            var alongFoot = p.Item1 + p.Item2.normalized * a[0];
+            float[] a = p.Item3;
+            Vector3 right = V("FootFramePosition", p.Item1, p.Item2, false, a[0], a[1], a[2], a[3]);
+            Vector3 left = V("FootFramePosition", p.Item1, p.Item2, true, a[0], a[1], a[2], a[3]);
+            Vector3 mid = (right + left) * 0.5f;
+            Vector3 alongFoot = p.Item1 + p.Item2.normalized * a[0];
             return Mathf.Abs(right.y - (p.Item1.y + a[2] + a[3])) < 1e-3f && Mathf.Abs(left.y - right.y) < 1e-4f
-                && new Vector2(mid.x - alongFoot.x, mid.z - alongFoot.z).magnitude < 1e-3f
-                && Mathf.Abs((right - left).magnitude - 2f * Mathf.Abs(a[1])) < 1e-3f;
+                                                                          && new Vector2(mid.x - alongFoot.x,
+                                                                              mid.z - alongFoot.z).magnitude < 1e-3f
+                                                                          && Mathf.Abs((right - left).magnitude -
+                                                                              2f * Mathf.Abs(a[1])) < 1e-3f;
         }));
     }
 
@@ -277,8 +337,10 @@ public class FitGeometryTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(F("ToeAlong", new Vector3(1f, 5f, 2.25f), new Vector3(1f, 0f, 2f), Fwd), Is.EqualTo(0.25f).Within(Eps));
-            Assert.That(F("ToeAlong", new Vector3(0f, 0f, 1.9f), new Vector3(3f, 0f, 2f), Fwd), Is.EqualTo(-0.1f).Within(Eps));
+            Assert.That(F("ToeAlong", new Vector3(1f, 5f, 2.25f), new Vector3(1f, 0f, 2f), Fwd),
+                Is.EqualTo(0.25f).Within(Eps));
+            Assert.That(F("ToeAlong", new Vector3(0f, 0f, 1.9f), new Vector3(3f, 0f, 2f), Fwd),
+                Is.EqualTo(-0.1f).Within(Eps));
         }
     }
 
@@ -297,11 +359,14 @@ public class FitGeometryTests
     [Test]
     public void ToeWeight_StaysIn01_RisesForward_AndFootPlusToeIsSymmetric()
     {
-        var gen = from a in Props.GameFloat(0.1f) from b in Props.GameFloat(0.1f) select Tuple.Create(Math.Min(a, b), Math.Max(a, b));
+        Gen<Tuple<float, float>> gen = from a in Props.GameFloat(0.1f)
+                                       from b in Props.GameFloat(0.1f)
+                                       select Tuple.Create(Math.Min(a, b), Math.Max(a, b));
         Props.Check(Prop.ForAll(gen.ToArbitrary(), p =>
         {
             float lo = F("ToeWeight", p.Item1), hi = F("ToeWeight", p.Item2);
-            return lo >= 0f && hi <= 1f && lo <= hi + 1e-6f && Mathf.Abs(F("ToeWeight", p.Item1) + F("ToeWeight", -p.Item1) - 1f) < 1e-4f;
+            return lo >= 0f && hi <= 1f && lo <= hi + 1e-6f &&
+                   Mathf.Abs(F("ToeWeight", p.Item1) + F("ToeWeight", -p.Item1) - 1f) < 1e-4f;
         }));
     }
 
@@ -312,8 +377,10 @@ public class FitGeometryTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(F("LogScaleFactor", new Vector3(0.1f, 0.5f, 0.2f), 2f, 0.5f, 0.28f), Is.EqualTo(0.14f).Within(Eps));
-            Assert.That(F("LogScaleFactor", new Vector3(0.9f, 0.1f, 0.2f), 1f, 0.5f, 0.36f), Is.EqualTo(0.2f).Within(Eps));
+            Assert.That(F("LogScaleFactor", new Vector3(0.1f, 0.5f, 0.2f), 2f, 0.5f, 0.28f),
+                Is.EqualTo(0.14f).Within(Eps));
+            Assert.That(F("LogScaleFactor", new Vector3(0.9f, 0.1f, 0.2f), 1f, 0.5f, 0.36f),
+                Is.EqualTo(0.2f).Within(Eps));
             Assert.That(F("LogScaleFactor", new Vector3(0.1f, 0.2f, 0.4f), 1f, 1f, 0.2f), Is.EqualTo(0.5f).Within(Eps));
         }
     }
@@ -331,15 +398,15 @@ public class FitGeometryTests
     [Test]
     public void LogScaleFactor_ScaledLogIsAlwaysTheWantedLength()
     {
-        var size = from x in Props.GameFloat(2f)
-                   from y in Props.GameFloat(2f)
-                   from z in Props.GameFloat(2f)
-                   select new Vector3(Math.Abs(x) + 0.01f, Math.Abs(y) + 0.01f, Math.Abs(z) + 0.01f);
-        var gen = from s in size
-                  from lossy in Gen.Choose(1, 2000)
-                  from r in Gen.Choose(1, 100)
-                  from h in Gen.Choose(10, 1000)
-                  select Tuple.Create(s, lossy / 10f, r / 100f, h / 1000f);
+        Gen<Vector3> size = from x in Props.GameFloat(2f)
+                            from y in Props.GameFloat(2f)
+                            from z in Props.GameFloat(2f)
+                            select new Vector3(Math.Abs(x) + 0.01f, Math.Abs(y) + 0.01f, Math.Abs(z) + 0.01f);
+        Gen<Tuple<Vector3, float, float, float>> gen = from s in size
+                                                       from lossy in Gen.Choose(1, 2000)
+                                                       from r in Gen.Choose(1, 100)
+                                                       from h in Gen.Choose(10, 1000)
+                                                       select Tuple.Create(s, lossy / 10f, r / 100f, h / 1000f);
         Props.Check(Prop.ForAll(gen.ToArbitrary(), p =>
         {
             float worldLong = Math.Max(p.Item1.x, Math.Max(p.Item1.y, p.Item1.z)) * p.Item2;
@@ -351,14 +418,15 @@ public class FitGeometryTests
     [Test]
     public void LogOffsetRatio_AddsTheFineTuneInHeights()
     {
-        Near(new Vector3(0.2f, 0.2f, 0.3f), V("LogOffsetRatio", new Vector3(0.1f, 0.2f, 0.3f), new Vector3(0.028f, 0f, 0f), 0.28f));
+        Near(new Vector3(0.2f, 0.2f, 0.3f),
+            V("LogOffsetRatio", new Vector3(0.1f, 0.2f, 0.3f), new Vector3(0.028f, 0f, 0f), 0.28f));
         Near(new Vector3(0f, -0.5f, 0.25f), V("LogOffsetRatio", Vector3.zero, new Vector3(0f, -0.1f, 0.05f), 0.2f));
     }
 
     [Test]
     public void LogOffsetRatio_ZeroHeight_IsGuardedNotInfinite()
     {
-        var r = V("LogOffsetRatio", Vector3.zero, new Vector3(0.001f, 0f, 0f), 0f);
+        Vector3 r = V("LogOffsetRatio", Vector3.zero, new Vector3(0.001f, 0f, 0f), 0f);
         Assert.That(r.x, Is.EqualTo(10f).Within(1e-3f));
     }
 
@@ -391,7 +459,9 @@ public class FitGeometryTests
     public void PairOffset_LeavesTheGapBetweenTheSlippers()
     {
         Assert.That(F("PairOffset", 0.12f, 0.015f), Is.EqualTo(0.0675f).Within(Eps));
-        Props.Check(Prop.ForAll((from w in Gen.Choose(1, 500) from g in Gen.Choose(0, 100) select Tuple.Create(w / 1000f, g / 1000f)).ToArbitrary(),
+        Props.Check(Prop.ForAll(
+            (from w in Gen.Choose(1, 500) from g in Gen.Choose(0, 100) select Tuple.Create(w / 1000f, g / 1000f))
+            .ToArbitrary(),
             p => Math.Abs(2f * F("PairOffset", p.Item1, p.Item2) - p.Item1 - p.Item2) < 1e-5f));
     }
 
@@ -409,11 +479,18 @@ public class FitGeometryTests
     [Test]
     public void BoxCorner_TheEightCornersRebuildTheBox()
     {
-        var gen = from c in AnyVec from s in AnyVec select new Bounds(c, new Vector3(Math.Abs(s.x) + 0.01f, Math.Abs(s.y) + 0.01f, Math.Abs(s.z) + 0.01f));
+        Gen<Bounds> gen = from c in AnyVec
+                          from s in AnyVec
+                          select new Bounds(c,
+                              new Vector3(Math.Abs(s.x) + 0.01f, Math.Abs(s.y) + 0.01f, Math.Abs(s.z) + 0.01f));
         Props.Check(Prop.ForAll(gen.ToArbitrary(), b =>
         {
             var r = new Bounds(V("BoxCorner", b, 0), Vector3.zero);
-            for (int i = 1; i < 8; i++) r.Encapsulate(V("BoxCorner", b, i));
+            for (int i = 1; i < 8; i++)
+            {
+                r.Encapsulate(V("BoxCorner", b, i));
+            }
+
             return (r.center - b.center).magnitude < 1e-4f && (r.size - b.size).magnitude < 1e-4f;
         }));
     }

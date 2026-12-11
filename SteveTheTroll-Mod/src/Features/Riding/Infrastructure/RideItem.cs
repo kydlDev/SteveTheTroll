@@ -1,27 +1,29 @@
+using System;
 using KydlCore.Common;
-using SteveTheTroll.Integrations.KydlCore;
 using KydlCore.Features.Items.Contracts;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
+using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
 /// <summary>
-///     T-213: the craftable item "Troll Halter and Seat" (RideRecipe: workbench level 3, no upgrades, not consumed). It only has to be in the inventory to
-///     mount; the worn look (straps, bit, seat, leash) is HalterVisual and appears on the troll, never on the player.
+///     T-213: the craftable item "Troll Halter and Seat" (RideRecipe: workbench level 3, no upgrades, not consumed). It
+///     only has to be in the inventory to mount; the worn look (straps, bit, seat, leash) is HalterVisual and appears
+///     on the troll, never on the player.
 /// </summary>
 internal static class RideItem
 {
     /// Vanilla prefabs tried as the base, in order (the first that exists gives the game's own item handling).
     private static readonly string[] BasePrefabs = { "SaddleLox", "Saddle", "Flint" };
 
-    /// The item's shared name (what the inventory counts); empty until the item is added.
-    internal static string SharedName { get; private set; } = "";
-
     /// Expected outcome: the item is queued for when the vanilla prefabs exist (true once subscribed).
     private static bool _added;
+
+    /// The item's shared name (what the inventory counts); empty until the item is added.
+    internal static string SharedName { get; private set; } = "";
 
     internal static bool Install()
     {
@@ -34,14 +36,24 @@ internal static class RideItem
     {
         if (_added)
         {
-            { if (RuleLog.IsOn() && ModLog.IsDue("RideItem.Add:37", 2d)) ModLog.Every("RideItem.Add:37", 2d, $"RideItem.Add: returns (line 37) (tick {System.Environment.TickCount})"); return; }
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("RideItem.Add:37", 2d))
+                {
+                    ModLog.Every("RideItem.Add:37", 2d,
+                        $"RideItem.Add: returns (line 43) (tick {Environment.TickCount})");
+                }
+
+                return;
+            }
         }
 
         _added = true;
         var cfg = new ItemSpec
         {
             Name = RideRecipe.DisplayName,
-            Description = "A leather halter with a bit and a high seat for a tamed troll. Craft it at a workbench of level 3, keep it in your inventory, then use the alternative interact key on your troll to climb up.",
+            Description =
+                "A leather halter with a bit and a high seat for a tamed troll. Craft it at a workbench of level 3, " +
+                "keep it in your inventory, then use the alternative interact key on your troll to climb up.",
             CraftingStation = "piece_workbench",
             MinStationLevel = RideRecipe.StationLevel
         };
@@ -78,7 +90,7 @@ internal static class RideItem
 
         if (item == null)
         {
-            ModLog.Error($"RideItem: none of the base prefabs exists - no halter item (tick {System.Environment.TickCount})");
+            ModLog.Error($"RideItem: none of the base prefabs exists - no halter item (tick {Environment.TickCount})");
             return;
         }
 
@@ -91,7 +103,8 @@ internal static class RideItem
         shared.m_weight = 6f;
         shared.m_teleportable = true;
         shared.m_canBeReparied = false;
-        // 2026-11-06 (user: the saddle is never consumed or damaged): no durability, no repair, it stays in the inventory when used
+        // 2026-11-06 (user: the saddle is never consumed or damaged): no durability, no repair, it stays in the
+        // inventory when used
         shared.m_useDurability = false;
         shared.m_maxDurability = 0f;
         shared.m_durabilityPerLevel = 0f;
@@ -99,10 +112,21 @@ internal static class RideItem
         shared.m_consumeStatusEffect = null;
         SharedName = shared.m_name;
         bool added = ItemKit.Publish("halter", item, cfg, KyKind.Item);
-        ModLog.Info($"RideItem: {RideRecipe.PrefabName} added {added} (workbench level {RideRecipe.StationLevel}, {RideRecipe.Lines.Count} recipe lines, shared name '{SharedName}')");
+        ModLog.Info(
+            $"RideItem: {RideRecipe.PrefabName} added {added} (workbench " +
+            $"level {RideRecipe.StationLevel}, {RideRecipe.Lines.Count} recipe lines, shared name '{SharedName}')");
         ModLog.Check("RideItem: recipe lines", cfg.Resources.Count, RideRecipe.Lines.Count, 0, "");
     }
 
     /// Expected outcome: true when the player carries the halter and seat.
-    internal static bool InInventory(Player p) => p != null && SharedName.Length > 0 && p.GetInventory() != null && p.GetInventory().CountItems(SharedName) > 0;
+    internal static bool InInventory(Player p)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RideItem.InInventory", 2d, $"RideItem.InInventory(p={p})");
+        }
+
+        return p != null && SharedName.Length > 0 && p.GetInventory() != null &&
+               p.GetInventory().CountItems(SharedName) > 0;
+    }
 }

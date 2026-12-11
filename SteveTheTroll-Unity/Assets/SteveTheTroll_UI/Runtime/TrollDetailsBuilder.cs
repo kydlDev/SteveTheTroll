@@ -7,9 +7,9 @@ namespace SteveTheTroll.Ui;
 
 /// <summary>
 ///     Trolls tab (D-043 / D-044): detail blocks of one tamed troll - General (status, stars, health, damage, focus,
-///     farming), Attacks (each
-///     attack's damage types, already x the tamed factor, and its interval), Resistances, Position (x / y / z, distance
-///     from the bed). Pure logic (unit-tested: TrollDetailsBuilderTests). `nowTicks` = UTC now.
+///     farming), Attacks (each attack's damage types, already x the tamed factor, and its interval), Resistances,
+///     Position (x / y / z, distance from the bed). Pure logic (unit-tested: TrollDetailsBuilderTests). `nowTicks` =
+///     UTC now.
 /// </summary>
 internal static class TrollDetailsBuilder
 {
@@ -118,7 +118,8 @@ internal static class TrollDetailsBuilder
         return rows;
     }
 
-    /// D-096: "12 / 96 stacks" (stacks used / all slots of the 4 backpack chests), "-" while not known. Expected outcome: never null.
+    /// D-096: "12 / 96 stacks" (stacks used / all slots of the 4 backpack chests), "-" while not known. Expected
+    /// outcome: never null.
     internal static string Backpack(TrollInfo t, Func<string, string> text)
     {
         if (t == null || t.BackpackSlots <= 0)

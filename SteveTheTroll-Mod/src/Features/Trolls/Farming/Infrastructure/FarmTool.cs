@@ -1,20 +1,19 @@
 using System;
 using System.Text;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
 /// <summary>
-///     The farming troll's tool (D-061 / D-149), moved out of TrollFarmer unchanged (D-170, class size). One per farmer.
-///     A melee troll attack with chop or pickaxe damage (punch / log swing), not the throw. D-061 (user: Steve's log "went
-///     through" logs without hitting): the game's melee hit
-///     check of a HORIZONTAL swing runs at the attack height (chest), so it passes over a log lying on the ground; low
-///     targets (everything but a standing tree) get the VERTICAL
-///     swing, standing trees the horizontal one.
+///     The farming troll's tool (D-061 / D-149), moved out of TrollFarmer unchanged (D-170, class size). One per
+///     farmer. A melee troll attack with chop or pickaxe damage (punch / log swing), not the throw. D-061 (user:
+///     Steve's log "went through" logs without hitting): the game's melee hit check of a HORIZONTAL swing runs at the
+///     attack height (chest), so it passes over a log lying on the ground; low targets (everything but a standing tree)
+///     get the VERTICAL swing, standing trees the horizontal one.
 /// </summary>
 internal sealed class FarmTool
 {
@@ -26,21 +25,44 @@ internal sealed class FarmTool
 
     internal FarmTool(Component troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.FarmTool", 2d)) ModLog.Every("FarmTool.FarmTool", 2d, $"FarmTool.FarmTool(troll={troll})");
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.FarmTool", 2d))
+        {
+            ModLog.Every("FarmTool.FarmTool", 2d, $"FarmTool.FarmTool(troll={troll})");
+        }
+
         _troll = troll;
     }
 
-    /// The tool for `target` (null target: the last tool, else the horizontal one). Expected outcome: null when the troll carries no fitting melee item.
+    /// The tool for `target` (null target: the last tool, else the horizontal one). Expected outcome: null when the
+    /// troll carries no fitting melee item.
     internal ItemDrop.ItemData For(Humanoid me, GameObject target)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For", 2d)) ModLog.Every("FarmTool.For", 2d, $"FarmTool.For(me={me}, target={target})");
-        { var returnedAt37 = target != null ? Pick(me, target.GetComponent<TreeBase>() == null) : _last ?? Pick(me, false); if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:37", 2d)) ModLog.Every("FarmTool.For:37", 2d, $"FarmTool.For: returns {returnedAt37} (line 37)"); return returnedAt37; }
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For", 2d))
+        {
+            ModLog.Every("FarmTool.For", 2d, $"FarmTool.For(me={me}, target={target})");
+        }
+
+        {
+            ItemDrop.ItemData result = target != null
+                ? Pick(me, target.GetComponent<TreeBase>() == null)
+                : _last ?? Pick(me, false);
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:37", 2d))
+            {
+                ModLog.Every("FarmTool.For:37", 2d, $"FarmTool.For: returns {result} (line 37)");
+            }
+
+            return result;
+        }
     }
 
     /// The troll has a tool again: the no-weapon timer stops.
     internal void Found()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"FarmTool.Found: entered (tick {System.Environment.TickCount})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"FarmTool.Found: entered (tick {Environment.TickCount})");
+        }
+
         _noWeaponSince = -1f;
     }
 
@@ -56,12 +78,21 @@ internal sealed class FarmTool
                            + (low ? "low target" : "standing tree") + ")");
         }
 
-        { var returnedAt59 = best; if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:59", 2d)) ModLog.Every("FarmTool.Pick:59", 2d, $"FarmTool.Pick: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        {
+            ItemDrop.ItemData pick = best;
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:59", 2d))
+            {
+                ModLog.Every("FarmTool.Pick:59", 2d, $"FarmTool.Pick: returns {pick} (line 59)");
+            }
+
+            return pick;
+        }
     }
 
-    /// D-149 (test run 011447: Steve 1 had no club, the farmer stayed attached for 10 minutes and the idle check saw "a job"): list what the troll carries, try the game's
-    /// default items ONCE, and after GiveUpNoWeaponSeconds without a tool the farmer stops (the idle check tries again after its normal wait).
-    /// Expected outcome: true = keep the farmer (it waits for a tool this frame); false = the farmer must remove itself.
+    /// D-149 (test run 011447: Steve 1 had no club, the farmer stayed attached for 10 minutes and the idle check saw "a
+    /// job"): list what the troll carries, try the game's default items ONCE, and after GiveUpNoWeaponSeconds without a
+    /// tool the farmer stops (the idle check tries again after its normal wait). Expected outcome: true = keep the
+    /// farmer (it waits for a tool this frame); false = the farmer must remove itself.
     internal bool Wait(Humanoid me)
     {
         if (_noWeaponSince < 0f)
@@ -95,7 +126,8 @@ internal sealed class FarmTool
                             e.GetType().Name);
             } // last resort: the game's own item setup
 
-            // D-175 (review): "tried" means an attempt was made, not that a tool came back - say which one the troll has now (the farmer still waits GiveUpNoWeaponSeconds for it)
+            // D-175 (review): "tried" means an attempt was made, not that a tool came back - say which one the troll
+            // has now (the farmer still waits GiveUpNoWeaponSeconds for it)
             ItemDrop.ItemData got = TrollWeapons.Pick(me, Attack.AttackType.Vertical, true) ??
                                     TrollWeapons.Pick(me, Attack.AttackType.Horizontal, true);
             if (got != null)
@@ -110,7 +142,15 @@ internal sealed class FarmTool
                             GiveUpNoWeaponSeconds.ToString("0") + " s");
             }
 
-            { var returnedAt113 = _triedDefaults; if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:113", 2d)) ModLog.Every("FarmTool.Wait:113", 2d, $"FarmTool.Wait: returns {returnedAt113} (line 113)"); return returnedAt113; }
+            {
+                bool waitResult = _triedDefaults;
+                if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:113", 2d))
+                {
+                    ModLog.Every("FarmTool.Wait:113", 2d, $"FarmTool.Wait: returns {waitResult} (line 113)");
+                }
+
+                return waitResult;
+            }
         }
 
         bool keep = Time.time - _noWeaponSince < GiveUpNoWeaponSeconds;
@@ -120,6 +160,14 @@ internal sealed class FarmTool
                         GiveUpNoWeaponSeconds.ToString("0") + " s - stops farming (tries again later)");
         }
 
-        { var returnedAt123 = keep; if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:123", 2d)) ModLog.Every("FarmTool.Wait:123", 2d, $"FarmTool.Wait: returns {returnedAt123} (line 123)"); return returnedAt123; }
+        {
+            bool keepResult = keep;
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:123", 2d))
+            {
+                ModLog.Every("FarmTool.Wait:123", 2d, $"FarmTool.Wait: returns {keepResult} (line 123)");
+            }
+
+            return keepResult;
+        }
     }
 }

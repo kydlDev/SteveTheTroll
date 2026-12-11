@@ -1,9 +1,11 @@
-using NUnit.Framework;
 using SteveTheTroll.Features.Trolls.World.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
-/// <summary>NEXT_STEPS item 1: far trolls freeze when the game's simulation area is smaller (low graphics) - TrollZones keeps every zone the game does not run.</summary>
+/// <summary>
+///     NEXT_STEPS item 1: far trolls freeze when the game's simulation area is smaller (low graphics) - TrollZones
+///     keeps every zone the game does not run.
+/// </summary>
 [TestFixture]
 public class ZoneKeepRulesTests
 {
@@ -39,7 +41,8 @@ public class ZoneKeepRulesTests
     [Test]
     public void ZoneCentreInsideButTrollReleased_StillClaimed()
     {
-        // the zone is "run by the game" (active area and near band both true) yet the troll at its edge has no owner: the claim does not depend on that answer
+        // the zone is "run by the game" (active area and near band both true) yet the troll at its edge has no owner:
+        // the claim does not depend on that answer
         Assert.That(ZoneKeepRules.GameRunsZone(true, true), Is.True);
         Assert.That(ZoneKeepRules.ShouldClaimOwnTroll(true, false), Is.True);
     }
