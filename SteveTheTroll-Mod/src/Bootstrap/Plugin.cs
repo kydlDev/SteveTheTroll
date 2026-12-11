@@ -238,6 +238,7 @@ public class Plugin : BaseUnityPlugin
         Run("HubKeepOut", () => HubKeepOut.Tick()); // 2026-12-11: a troll inside the hubs stone is put on its platform
         Run("HubSpeed", () => HubSpeed.Tick()); // D-135: half-speed notice
         Run("HubSignMenu", () => HubSignMenu.Tick()); // D-135: Escape closes the sign editor
+        Run("TrollFollowTimeout", () => TrollFollowTimeout.Tick()); // D-239: follow ends after 30 s without a command
         Run("TrollIdle", () => TrollIdle.Tick()); // D-062: no job for 2 min -> farms on its own
         Run("RideRecovery",
             () => RideRecovery.Tick()); // T-213: after a relog during a ride the troll is freed and sent back to work

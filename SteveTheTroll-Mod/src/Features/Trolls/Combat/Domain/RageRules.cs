@@ -21,7 +21,7 @@ internal struct RageState
 ///     rage range of the troll or of its owner sends the troll into rage for RageSeconds; the rage gets ExtendSeconds
 ///     more when its time is up while an enemy is still near or when another enemy comes near, never longer than
 ///     MaxSeconds in total; after the hard limit the troll stays calm for LockSeconds (it still defends at its normal
-///     speed). The rage ends at once, without any lock, when no enemy is near any more.
+///     speed). When the time is up and no enemy is near any more the rage ends and the same lock follows (D-240).
 /// </summary>
 internal static class RageRules
 {
@@ -92,20 +92,14 @@ internal static class RageRules
     }
 
     /// One look at the rage. `enemiesNear`: an enemy is within range. `newEnemy`: one came within range that was not
-    /// there before. Expected outcome: calm without a lock when no enemy is near; +extend seconds when a new enemy
-    /// comes or the time is up with an enemy near; calm with a lock of `lockSeconds` once `maxSeconds` have passed
-    /// since the start.
+    /// there before. D-240: the rage never ends before its time is up. Expected outcome: +extend seconds when a new
+    /// enemy comes or the time is up with an enemy near; calm with a lock of `lockSeconds` when the time is up and no
+    /// enemy is near, or once `maxSeconds` have passed since the start.
     internal static RageState Advance(RageState state, float now, bool enemiesNear, bool newEnemy, float extend,
         float maxSeconds, float lockSeconds)
     {
         if (!state.Raging)
         {
-            return state;
-        }
-
-        if (!enemiesNear)
-        {
-            state.Raging = false;
             return state;
         }
 
@@ -124,6 +118,14 @@ internal static class RageRules
 
         if (now >= state.EndsAt)
         {
+            if (!enemiesNear)
+            {
+                // D-240 (user 2026-12-11): the time is up and no enemy is left: calm, and no new rage for lockSeconds
+                state.Raging = false;
+                state.LockedUntil = now + lockSeconds;
+                return state;
+            }
+
             state.EndsAt = Math.Min(now + extend, limit);
         }
 

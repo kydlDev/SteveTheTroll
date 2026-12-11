@@ -103,6 +103,7 @@ internal sealed class TrollArrival : MonoBehaviour
         a._ai = ai;
         a._start = Time.time;
         ai.SetFollowTarget(player.gameObject);
+        TrollFollowTimeout.Touch(troll);
         ModLog.Info("TrollArrival: " + TrollTaming.Tag(troll) + " walks to " + player.GetPlayerName() + " (" +
                     Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1") + " m)");
         {

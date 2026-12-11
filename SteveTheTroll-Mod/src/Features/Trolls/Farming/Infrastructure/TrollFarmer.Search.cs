@@ -60,7 +60,7 @@ internal sealed partial class TrollFarmer
         ResetTries();
         int tier = TamingRules.TamedToolTier; // D-059: tamed trolls break any tree / rock (TrollFarmHits)
         List<TrollFocus.Goal>
-            goals = TrollFocus.SearchOrder(_focus); // D-058: focus item first, then the default priority
+            goals = TrollFocus.SearchOrder(Focus); // D-058: focus item first, then the default priority
         TrollFarming.Gather(transform.position, ModSettings.FarmMaxRange.Value,
             _cands); // D-084: one pass over the scene per search
         // D-159: a troll with a hub does not farm further than HubRules.FarmLeash (1950 m) from it
@@ -111,8 +111,8 @@ internal sealed partial class TrollFarmer
             FarmReservations.Hold(Target,
                 Me); // the spot is remembered with the first swing on it (OnSwing), not when the source is only picked
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farms " + item +
-                        (_focus.Length > 0 && item != _focus
-                            ? " (no " + _focus + " found, farming something else)"
+                        (Focus.Length > 0 && item != Focus
+                            ? " (no " + Focus + " found, farming something else)"
                             : "") + " from "
                         + Target.name + " (" + TrollFarming.KindOf(Target) + ") within " + range + " m" +
                         (was != item && was.Length > 0 ? ", was " + was : ""));

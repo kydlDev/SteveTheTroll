@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
+using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
@@ -110,6 +111,7 @@ internal static class TrollCommands
             }
 
             ai.SetFollowTarget(p.gameObject);
+            TrollFollowTimeout.Touch(troll);
             Notify.Show(Loc.T("stevethetroll_follow_now", shown), Notify.Kind.Good);
             ModLog.Info("TrollCommands: " + shown + " follows " + p.GetPlayerName() + " (near, " +
                         Vector3.Distance(troll.transform.position, p.transform.position).ToString("F0") + " m)");
@@ -262,6 +264,7 @@ internal static class TrollCommands
             if (follow && ai != null)
             {
                 ai.SetFollowTarget(p.gameObject);
+                TrollFollowTimeout.Touch(troll);
             }
 
             TrollRegistry.MovedTo(id, spot);

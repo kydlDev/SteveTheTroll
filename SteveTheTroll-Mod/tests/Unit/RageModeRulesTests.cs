@@ -4,7 +4,8 @@ namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
 ///     D-238 (user 2026-12-11): the rage clock of a tamed troll. 10 s at first, +5 s while an enemy is still near or
-///     another one comes near, at most 30 s in total, then 30 s of calm; calm at once when no enemy is near.
+///     another one comes near, at most 30 s in total, then 30 s of calm; when the time is up and no enemy is near, calm
+///     and the same 30 s lock (D-240).
 /// </summary>
 [TestFixture]
 public class RageModeRulesTests
@@ -67,13 +68,26 @@ public class RageModeRulesTests
     }
 
     [Test]
-    public void Advance_NoEnemyNear_CalmsAtOnceWithoutLock()
+    public void Advance_NoEnemyNear_KeepsRagingUntilTheTimeIsUp()
     {
         RageState next = RageRules.Advance(Raging(0f, 10f), 3f, false, false, Extend, Max, Lock);
         using (Assert.EnterMultipleScope())
         {
+            Assert.That(next.Raging, Is.True, "D-240: the rage runs out its time even when the enemies are gone");
+            Assert.That(next.EndsAt, Is.EqualTo(10f));
+        }
+    }
+
+    [Test]
+    public void Advance_TimeUpWithNoEnemy_CalmsAndLocks()
+    {
+        RageState next = RageRules.Advance(Raging(0f, 10f), 10f, false, false, Extend, Max, Lock);
+        using (Assert.EnterMultipleScope())
+        {
             Assert.That(next.Raging, Is.False);
-            Assert.That(next.LockedUntil, Is.EqualTo(0f), "no cooldown when the enemies are gone");
+            Assert.That(next.LockedUntil, Is.EqualTo(40f), "30 s after it ended");
+            Assert.That(RageRules.CanBegin(next, 39f), Is.False);
+            Assert.That(RageRules.CanBegin(next, 40f), Is.True);
         }
     }
 

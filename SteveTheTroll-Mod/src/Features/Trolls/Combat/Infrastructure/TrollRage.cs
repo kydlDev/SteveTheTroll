@@ -21,7 +21,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 ///     down at once when no enemy is near any more. The game's AI is skipped while it rages (MonsterAI.UpdateAI prefix,
 ///     TrollFarming.Steer); in calm mode the guard and counter code still defend at the normal speed.
 /// </summary>
-internal sealed class TrollRage : MonoBehaviour
+internal sealed partial class TrollRage : MonoBehaviour
 {
     private const float Gap = 0.05f,
         LookAngle = 40f,
@@ -238,6 +238,7 @@ internal sealed class TrollRage : MonoBehaviour
         States[id] = RageRules.Begin(state, Time.time, ModSettings.RageSeconds.Value);
         TrollRage rage = troll.gameObject.AddComponent<TrollRage>();
         rage._owner = owner.GetPlayerID();
+        rage.NoteBefore(troll);
         rage._engaged.UnionWith(seen);
         ModLog.Info("TrollRage: " + TrollOrders.Shown(troll) + " is ENRAGED - " + first.name + " is " +
                     Vector3.Distance(troll.transform.position, first.transform.position).ToString("F1") +
@@ -430,6 +431,7 @@ internal sealed class TrollRage : MonoBehaviour
                                 : ""));
             }
 
+            ResumeBefore(ai);
             Destroy(this);
             if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:calm", 2d))
             {
