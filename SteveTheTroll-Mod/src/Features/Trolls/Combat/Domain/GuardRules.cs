@@ -28,6 +28,18 @@ internal static class GuardRules
         return toTroll2 <= range2 || toOwner2 <= range2;
     }
 
+    /// D-237 (user: "trolls do not attack creatures that are right in front of them"): a hostile creature this close to a troll is taken on although it goes for nobody
+    /// yet (it has not noticed the player, or it aims at another troll). Metres.
+    internal const float CloseRange = 6f;
+
+    /// Does the troll take on a hostile creature that stands right in front of it? Only while the troll defends at all (slippers on or a raid) and is near its owner.
+    /// Squared flat distance in m^2. Expected outcome: true when it defends, is near its owner and the creature is within CloseRange.
+    internal static bool CloseEligible(bool defends, bool ownerNear, float toTroll2)
+    {
+        if (RuleLog.Due("GuardRules.CloseEligible", 2d)) RuleLog.Every("GuardRules.CloseEligible", 2d, $"GuardRules.CloseEligible(defends={defends}, ownerNear={ownerNear}, toTroll2={toTroll2})");
+        { var returnedAtClose = defends && ownerNear && toTroll2 <= CloseRange * CloseRange; if (RuleLog.Due("GuardRules.CloseEligible:r", 2d)) RuleLog.Every("GuardRules.CloseEligible:r", 2d, $"GuardRules.CloseEligible: returns {returnedAtClose}"); return returnedAtClose; }
+    }
+
     /// A forced target the troll cannot chase (it or the creature stands in the bed no-hit zone) is given up once that has lasted `limit` seconds, so the troll goes back to
     /// its farmer instead of being pinned to a creature it cannot hit. Expected outcome: true = release the target.
     internal static bool ReleaseStuckTarget(bool cannotChase, float stuckSeconds, float limitSeconds)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using HarmonyLib;
@@ -30,6 +30,9 @@ internal static partial class TrollGuard
     private const float TickSeconds = 0.25f;
     private const float KeepRange = 70f;
 
+    /// D-237: only hostile creatures this close to the owner are looked at for the "right in front of a troll" rule (the scan stays cheap).
+    private const float CloseScanRange = 40f;
+
     /// D-084: the troll's forced target is dropped (its counter is over / it ignores hits). Expected outcome: whether one was dropped.
     // D-171 (P9 audit): entries of destroyed trolls were never removed; past MaxForced the map starts again (a live forced target is set again within a tick by Guard / Order).
     private const int MaxForced = 200;
@@ -54,6 +57,9 @@ internal static partial class TrollGuard
 
     private static readonly List<KeyValuePair<Character, MonsterAI>> Mine = new();
     private static readonly List<Character> Hunters = new();
+
+    /// D-237: hostile creatures near the owner that go for nobody we watch - taken on only when one stands right in front of a troll (GuardRules.CloseEligible).
+    private static readonly List<Character> Close = new();
     private static int _ticks, _chars, _trolls, _hunters;
     private static long _scanTicks;
     private static float _nextStats;
@@ -78,6 +84,7 @@ internal static partial class TrollGuard
         // checks only that short list (it used to walk the whole character list again for each troll: 7 passes x 4 a second with six trolls).
         Mine.Clear();
         Hunters.Clear();
+        Close.Clear();
         long myId = me.GetPlayerID();
         List<Character> all = Character.GetAllCharacters();
         long t0 = Stopwatch.GetTimestamp();
@@ -117,9 +124,13 @@ internal static partial class TrollGuard
             {
                 Hunters.Add(c); // D-084: creatures that go for the troll itself: TrollCounter (on its hits)
             }
+            else if (mai != null && (c.transform.position - me.transform.position).sqrMagnitude <= CloseScanRange * CloseScanRange && BaseAI.IsEnemy(c, me))
+            {
+                Close.Add(c); // D-237
+            }
         }
 
-        if (Hunters.Count > 0)
+        if (Hunters.Count > 0 || Close.Count > 0)
         {
             foreach (KeyValuePair<Character, MonsterAI> m in Mine)
             {
@@ -387,9 +398,32 @@ internal static partial class TrollGuard
             Attackers.Add(m);
         }
 
+        foreach (Character m in Close)
+        {
+            if (m == null || m.IsDead() || m.IsTamed() || Attackers.Contains(m))
+            {
+                continue;
+            }
+
+            KeyValuePair<int, float> ign2;
+            if (Ignored.TryGetValue(troll.GetInstanceID(), out ign2) && ign2.Key == m.GetInstanceID() && Time.time < ign2.Value)
+            {
+                continue;
+            }
+
+            if (GuardRules.CloseEligible(defends, ownerNear, (m.transform.position - trollPos).sqrMagnitude))
+            {
+                Attackers.Add(m); // D-237: right in front of the troll
+            }
+        }
+
         if (Attackers.Count == 0)
         {
-            NotTaken(troll, owner, ownerNear, defends, range, trollPos, ownerPos);
+            if (Hunters.Count > 0)
+            {
+                NotTaken(troll, owner, ownerNear, defends, range, trollPos, ownerPos);
+            }
+
             { if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:393", 2d)) ModLog.Every("TrollGuard.Guard:393", 2d, $"TrollGuard.Guard: returns false (line 393) - inputs (troll={troll}, ai={ai}, owner={owner})"); return false; }
         }
 
