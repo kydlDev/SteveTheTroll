@@ -263,6 +263,9 @@ internal static class ModSettings
     public static readonly Tunable<bool> RideSeatGlue = new("TrollRiding", "SeatGlue", true,
         "Rider glued to the chair: the seat point follows the chair's bone exactly in every frame, position and lean (on). Off = the older behaviour: eased while the troll stands, lean only in attacks.");
 
+    public static readonly Tunable<bool> RideCameraSteady = new("TrollRiding", "CameraSteady", true,
+        "Steady camera while riding (user 2026-12-11): no roll with the rider's lean and the camera's head anchor eased, so a swing of a club troll does not move the view sideways (off = the game's own camera).");
+
     public static readonly Tunable<float> RideSeatTilt = new("TrollRiding", "SeatTilt", 1f, 0f, 1f,
         "Share of the seat's lean the rider takes over while the troll attacks or staggers (0 = the rider stays upright, 1 = leans exactly like the seat).");
 
