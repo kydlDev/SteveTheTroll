@@ -244,7 +244,7 @@ internal static class BackpackStore
         c.m_name = Name(0);
         c.m_bkg = _bkg;
         c.m_width = _w;
-        c.m_height = _h;
+        c.m_height = _h * ChestCount; // one window: the 4 chests below each other (rows 0-3 chest 1, 4-7 chest 2, ...), the game's scrollbar scrolls them
         c.m_rootObjectOverride = view;
         c.m_privacy = Container.PrivacySetting.Public;
         c.m_checkGuardStone = false;
@@ -262,8 +262,8 @@ internal static class BackpackStore
         { var returnedAt262 = c; if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Store:262", 2d)) ModLog.Every("BackpackStore.Store:262", 2d, $"BackpackStore.Store: returns {returnedAt262} (line 262)"); return returnedAt262; }
     }
 
-    /// E on chest i of the troll's backpack. Expected outcome: whether the game's open request was sent.
-    internal static bool Open(Character troll, int i, Humanoid user)
+    /// E on the troll's backpack (any of its chests): ONE window with all 4 chests. Expected outcome: whether the game's open request was sent.
+    internal static bool Open(Character troll, Humanoid user)
     {
         Container c = Store(troll);
         if (c == null)
@@ -279,21 +279,71 @@ internal static class BackpackStore
                 user.Message(MessageHud.MessageType.Center, "$msg_inuse");
             }
 
-            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:282", 2d)) ModLog.Every("BackpackStore.Open:282", 2d, $"BackpackStore.Open: returns false (line 282) - inputs (troll={troll}, i={i}, user={user})"); return false; }
+            { if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:282", 2d)) ModLog.Every("BackpackStore.Open:282", 2d, $"BackpackStore.Open: returns false (line 282) - inputs (troll={troll}, user={user})"); return false; }
         }
 
-        Active[c] = i;
+        Active[c] = 0;
         // D-063 (TEST-027: the window said "Backpack chest 1" for every chest - the game shows the INVENTORY's name, set once in Awake)
         Tameable tame = troll.GetComponent<Tameable>();
-        string title = Loc.T("stevethetroll_backpack_hover", tame != null ? tame.GetHoverName() : troll.name,
-            (i + 1).ToString());
+        string title = Loc.T("stevethetroll_backpack_hover", tame != null ? tame.GetHoverName() : troll.name);
         c.m_name = title;
         InvName(Inv(c)) = title;
         LastRevision(c) = uint.MaxValue;
         LoadNow(c);
-        ModLog.Info("BackpackStore: " + TrollTaming.Tag(troll) + " chest " + (i + 1) + " opened by " +
+        ModLog.Info("BackpackStore: " + TrollTaming.Tag(troll) + " backpack (" + ChestCount + " chests) opened by " +
                     (user != null ? user.GetHoverName() : "?") + " (" + Inv(c).NrOfItems() + " stack(s))");
         { var returnedAt296 = c.Interact(user, false, false); if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:296", 2d)) ModLog.Every("BackpackStore.Open:296", 2d, $"BackpackStore.Open: returns {returnedAt296} (line 296)"); return returnedAt296; }
+    }
+
+    private static readonly Action<Inventory, bool, bool> InvChanged =
+        AccessTools.MethodDelegate<Action<Inventory, bool, bool>>(AccessTools.Method(typeof(Inventory), "Changed"));
+
+    /// The window's inventory = the 4 saved chests below each other: chest k's row y is row k * height + y. Expected outcome: the stacks now in the window.
+    internal static int Combine(ZDO zdo, Inventory window)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Combine", 2d)) ModLog.Every("BackpackStore.Combine", 2d, $"BackpackStore.Combine(zdo={zdo}, window={window})");
+        Size();
+        window.RemoveAll();
+        List<ItemDrop.ItemData> into = window.GetAllItems();
+        for (int k = 0; k < ChestCount; k++)
+        {
+            foreach (ItemDrop.ItemData item in Read(zdo, k).GetAllItems())
+            {
+                ItemDrop.ItemData copy = item.Clone();
+                copy.m_gridPos = new Vector2i(item.m_gridPos.x, item.m_gridPos.y + k * _h);
+                into.Add(copy);
+            }
+        }
+
+        InvChanged(window, false, false);
+        { var returnedAt = into.Count; if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Combine:ret", 2d)) ModLog.Every("BackpackStore.Combine:ret", 2d, $"BackpackStore.Combine: returns {returnedAt} ({ChestCount} chests of {_w} x {_h})"); return returnedAt; }
+    }
+
+    /// The reverse: the window's rows go back to the 4 saved chests (rows k * height .. k * height + height - 1 to chest k). Expected outcome: the stacks written.
+    internal static int Split(ZDO zdo, Inventory window)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Split", 2d)) ModLog.Every("BackpackStore.Split", 2d, $"BackpackStore.Split(zdo={zdo}, window={window})");
+        Size();
+        int written = 0;
+        for (int k = 0; k < ChestCount; k++)
+        {
+            var chest = new Inventory(Name(k), _bkg, _w, _h);
+            List<ItemDrop.ItemData> into = chest.GetAllItems();
+            foreach (ItemDrop.ItemData item in window.GetAllItems())
+            {
+                if (item.m_gridPos.y >= k * _h && item.m_gridPos.y < (k + 1) * _h)
+                {
+                    ItemDrop.ItemData copy = item.Clone();
+                    copy.m_gridPos = new Vector2i(item.m_gridPos.x, item.m_gridPos.y - k * _h);
+                    into.Add(copy);
+                }
+            }
+
+            Write(zdo, k, chest);
+            written += into.Count;
+        }
+
+        { var returnedAt = written; if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Split:ret", 2d)) ModLog.Every("BackpackStore.Split:ret", 2d, $"BackpackStore.Split: returns {returnedAt} (window has {window.GetAllItems().Count} stacks)"); return returnedAt; }
     }
 
     /// Someone has one of the troll's chests open (no pick-up into it meanwhile).
@@ -323,16 +373,11 @@ internal static class BackpackStore
             }
 
             LastRevision(__instance) = zdo.DataRevision;
-            byte[] data = zdo.GetByteArray(Keys[i]);
             Inventory inv = Inv(__instance);
             Loading(__instance) = true;
             try
             {
-                inv.RemoveAll();
-                if (data != null && data.Length > 0)
-                {
-                    inv.Load(new ZPackage(data));
-                }
+                Combine(zdo, inv);
             }
             finally
             {
@@ -361,9 +406,9 @@ internal static class BackpackStore
                 { if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:361", 2d)) ModLog.Every("SavePatch.Prefix:361", 2d, $"SavePatch.Prefix: returns false (line 361) - inputs (__instance={__instance})"); return false; }
             }
 
-            Write(zdo, i, Inv(__instance));
+            Split(zdo, Inv(__instance));
             LastRevision(__instance) = zdo.DataRevision;
-            ModLog.Verbose("BackpackStore: chest " + (i + 1) + " saved (" + Inv(__instance).NrOfItems() + " stack(s))");
+            ModLog.Verbose("BackpackStore: backpack saved (" + Inv(__instance).NrOfItems() + " stack(s) in " + ChestCount + " chests)");
             return false;
         }
     }

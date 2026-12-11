@@ -1,0 +1,33 @@
+{
+  "name": "depot-unload-spreads",
+  "description": "User 2026-12-11: a depot has 4 chests and a troll unloads across all 4, not into one chest while three stay empty. 12 different stacks into one depot = 3 in each chest.",
+  "timeout": 90,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": false, "slippers": false, "hub": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.worldReady", "expect": true }, "timeout": 30, "label": "the world is loaded", "stop": true },
+    { "do": "hook", "name": "stt.spawnDepot", "args": { "dz": 25 }, "as": "depot" },
+    { "do": "check", "check": "hook", "name": "stt.depotChests", "args": { "frame": "depot" }, "expect": 4, "label": "the depot has 4 chests" },
+    { "do": "hook", "name": "stt.spawnTroll", "args": { "dz": 16, "dx": 0 }, "as": "troll" },
+    { "do": "hook", "name": "stt.observe", "args": { "back": 15 } },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Wood", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Flint", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Coal", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Resin", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Feathers", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "LeatherScraps", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "DeerHide", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "BoneFragments", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Honey", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Mushroom", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Dandelion", "count": 5 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Raspberry", "count": 5 }, "expect": 0 },
+    { "do": "check", "check": "hook", "name": "stt.backpackStacks", "args": { "troll": "troll" }, "expect": 12, "label": "12 different stacks in the backpack" },
+    { "do": "check", "check": "hook", "name": "stt.depotUnload", "args": { "troll": "troll" }, "expect": "12|0", "label": "the unload moved all 12 stacks, none left" },
+    { "do": "check", "check": "hook", "name": "stt.depotSpread", "args": { "frame": "depot" }, "expect": "3|3|3|3", "label": "3 stacks in each of the 4 chests (not 12 in one)" },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}
