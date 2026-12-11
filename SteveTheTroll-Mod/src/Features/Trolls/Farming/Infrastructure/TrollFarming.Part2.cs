@@ -351,6 +351,12 @@ internal static partial class TrollFarming
                 { if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:351", 2d)) ModLog.Every("Steer.Prefix:351", 2d, $"Steer.Prefix: returns false (line 351) - inputs (__instance={__instance}, dt={dt}, __result={__result})"); return false; }
             } // D-063
 
+            if (TrollSpacing.Step(__instance, dt))
+            {
+                __result = true;
+                return false; // D-237: a following troll steps away from someone closer than 3 m
+            }
+
             TrollReturn back = __instance.GetComponent<TrollReturn>();
             if (back != null && back.Step(__instance, dt))
             {
