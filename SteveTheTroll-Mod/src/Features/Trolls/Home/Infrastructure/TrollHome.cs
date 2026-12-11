@@ -220,9 +220,12 @@ internal static class TrollHome
 
         var list = new List<ZDO>();
         int index = 0, guard = 0;
-        while (!zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index) && guard++ < 10000)
+        bool scanDone;
+        do
         {
+            scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
         }
+        while (!scanDone && guard++ < 10000);
 
         int moved = 0;
         foreach (ZDO z in list)
@@ -357,7 +360,7 @@ internal static class TrollHome
                 }
             }
 
-            moved += Unloaded(p.GetPlayerID(), bed, hasBed, moved);
+            Unloaded(p.GetPlayerID(), bed, hasBed, moved);
             Done.Clear();
         }
     }

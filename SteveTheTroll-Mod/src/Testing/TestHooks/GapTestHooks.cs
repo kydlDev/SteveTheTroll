@@ -214,9 +214,12 @@ internal static partial class GapTestHooks
         Vector3 bed = Game.instance.GetPlayerProfile().GetCustomSpawnPoint();
         var all = new List<ZDO>();
         int index = 0;
-        while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index))
+        bool scanDone;
+        do
         {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
         }
+        while (!scanDone);
 
         int n = 0, kept = 0;
         foreach (ZDO z in all)

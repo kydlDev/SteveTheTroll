@@ -76,7 +76,8 @@ internal static class RecoveryTestHooks
             int i = k % n, layer = k / n;
             float a = i * 2f * Mathf.PI / n;
             var radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            var tangent = new Vector3(-radial.z, 0f, radial.x);
+            float tanX = -radial.z, tanZ = radial.x;
+            var tangent = new Vector3(tanX, 0f, tanZ);
             Vector3 at = centre + radial * radius;
             float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
                 Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + tangent * 2f),
@@ -311,7 +312,8 @@ internal static class RecoveryTestHooks
         Vector3 to = hub.Pos - troll.transform.position;
         to.y = 0f;
         Vector3 fwd = to.normalized;
-        var side = new Vector3(fwd.z, 0f, -fwd.x);
+        float sideX = fwd.z, sideZ = -fwd.x;
+        var side = new Vector3(sideX, 0f, sideZ);
         Vector3 centre = troll.transform.position + fwd * ahead;
         GameObject wallPrefab = ZNetScene.instance.GetPrefab("stone_wall_4x2");
         int n = Mathf.CeilToInt(length / 4f), made = 0;

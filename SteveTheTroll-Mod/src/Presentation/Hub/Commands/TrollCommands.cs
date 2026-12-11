@@ -386,9 +386,12 @@ internal static class TrollCommands
 
         var list = new List<ZDO>();
         int index = 0, guard = 0;
-        while (!zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index) && guard++ < 10000)
+        bool scanDone;
+        do
         {
+            scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
         }
+        while (!scanDone && guard++ < 10000);
 
         foreach (ZDO z in list)
         {

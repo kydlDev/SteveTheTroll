@@ -84,7 +84,7 @@ internal static class HubSpeed
         Seen s;
         if (!Cache.TryGetValue(id, out s))
         {
-            s = new Seen { At = -10f, Nearest = -1f };
+            s = new Seen { At = -10f, NearestM = -1f };
             Cache[id] = s;
         }
 
@@ -93,11 +93,11 @@ internal static class HubSpeed
             s.At = Time.time;
             float d;
             HubRegistry.Nearest(TrollTaming.Owner(c), c.transform.position, out d);
-            s.Nearest = d;
+            s.NearestM = d;
         }
 
         {
-            float nearestResult = s.Nearest;
+            float nearestResult = s.NearestM;
             if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest:65", 2d))
             {
                 ModLog.Every("HubSpeed.Nearest:65", 2d, $"HubSpeed.Nearest: returns {nearestResult} (line 65)");
@@ -228,6 +228,6 @@ internal static class HubSpeed
 
     private sealed class Seen
     {
-        public float At, Nearest;
+        public float At, NearestM;
     }
 }

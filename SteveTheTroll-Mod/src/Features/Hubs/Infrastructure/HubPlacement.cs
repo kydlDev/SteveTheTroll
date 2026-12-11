@@ -229,9 +229,8 @@ internal static class HubPlacement
                     $"Visible.Postfix(__instance={__instance}, piece={piece}, mode={mode}, __result={__result})");
             }
 
-            // not in the build menu before the set bonus has been active once (the game's material rule would show it
-            // earlier);
-            // once unlocked, known materials are not required to SEE it
+            // The hub is not in the build menu before the set bonus has been active once (the game's material rule
+            // would show it earlier). Once unlocked, known materials are not required to see it.
             bool isHub = IsHub(piece);
             __result = HubUnlockRules.KnownAnswer(__result, isHub, mode == Player.RequirementMode.IsKnown,
                 isHub && Unlocked(__instance));

@@ -69,7 +69,6 @@ internal sealed partial class TrollRecovery
             {
                 metres = CandMetres[pick];
                 dir = CandDirs[pick];
-                side = pick < StuckRules.CandidateAngles.Length ? side : StuckRules.Opposite(side);
             }
             else
             {

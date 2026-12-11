@@ -102,9 +102,12 @@ internal static class ExploreTestHooks
         Player p = Player.m_localPlayer;
         var list = new List<ZDO>();
         int idx = 0, guard = 0;
-        while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx) && guard++ < 10000)
+        bool scanDone;
+        do
         {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
         }
+        while (!scanDone && guard++ < 10000);
 
         ZDO best = null;
         float bestD = float.MaxValue;
