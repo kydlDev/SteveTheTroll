@@ -274,9 +274,14 @@ internal static class LedgerRules
             seen.Add(e.Id);
             LedgerEntry prev = Find(previous, e.Id);
             e.Missing = !e.Dead && existing != null && !existing.Contains(e.Id);
-            e.MissingSince = e.Missing
-                ? prev != null && prev.Missing && prev.MissingSince.Length > 0 ? prev.MissingSince : now
-                : "";
+            bool keepSince = prev != null && prev.Missing && prev.MissingSince.Length > 0;
+            string since = "";
+            if (e.Missing)
+            {
+                since = keepSince ? prev.MissingSince : now;
+            }
+
+            e.MissingSince = since;
             result.Add(e);
         }
 

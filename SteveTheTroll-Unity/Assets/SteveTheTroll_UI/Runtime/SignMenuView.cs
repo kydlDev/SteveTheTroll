@@ -210,8 +210,17 @@ internal sealed class SignMenuView
 
     private string AlignName(string a)
     {
-        return _host.T(a == "l" ? "stevethetroll_sign_left" :
-            a == "r" ? "stevethetroll_sign_right" : "stevethetroll_sign_center");
+        string key = "stevethetroll_sign_center";
+        if (a == "l")
+        {
+            key = "stevethetroll_sign_left";
+        }
+        else if (a == "r")
+        {
+            key = "stevethetroll_sign_right";
+        }
+
+        return _host.T(key);
     }
 
     // --- letters

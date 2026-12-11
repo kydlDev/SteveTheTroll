@@ -62,13 +62,18 @@ internal sealed partial class TrollFarmer
         ZNetView view = GetComponent<ZNetView>();
         Rigidbody body = GetComponent<Rigidbody>();
         Character me = GetComponent<Character>();
+        string aiState = "none";
+        if (ai != null)
+        {
+            string followName = ai.GetFollowTarget() != null ? ai.GetFollowTarget().name : "none";
+            string targetName = ai.GetTargetCreature() != null ? ai.GetTargetCreature().name : "none";
+            aiState = "enabled " + ai.enabled + ", active " + ai.isActiveAndEnabled + ", follow " + followName +
+                      ", AI target " + targetName;
+        }
+
         ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                        " but its farming step has not run for " +
-                       (Time.time - _lastStep).ToString("F1") + " s - AI " + (ai == null
-                           ? "none"
-                           : "enabled " + ai.enabled + ", active " + ai.isActiveAndEnabled +
-                             ", follow " + (ai.GetFollowTarget() != null ? ai.GetFollowTarget().name : "none") +
-                             ", AI target " + (ai.GetTargetCreature() != null ? ai.GetTargetCreature().name : "none")) +
+                       (Time.time - _lastStep).ToString("F1") + " s - AI " + aiState +
                        ", owner here " + (view != null && view.IsValid() && view.IsOwner()) + ", kinematic " +
                        (body != null && body.isKinematic) +
                        ", dead " + (me != null && me.IsDead()) + ", in attack " + (me != null && me.InAttack()) +

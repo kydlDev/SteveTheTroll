@@ -141,10 +141,10 @@ internal static class TrollOrderHandlers
 
             TrollFarmer f = c.Troll.GetComponent<TrollFarmer>();
             bool forced = f != null && f.Force(c.Source);
+            string sourceName = c.Source != null ? c.Source.name : "that";
             return forced
                 ? OperationResponse<bool>.Success(forced)
-                : OperationResponse<bool>.Rejected("the troll cannot break " +
-                                                   (c.Source != null ? c.Source.name : "that"));
+                : OperationResponse<bool>.Rejected("the troll cannot break " + sourceName);
         }
     }
 

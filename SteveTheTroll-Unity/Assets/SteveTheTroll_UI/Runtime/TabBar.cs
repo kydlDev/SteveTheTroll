@@ -100,7 +100,13 @@ internal sealed class TabBar
     {
         Button b = _buttons[index];
         bool active = index == Selected;
-        b.style.backgroundColor = active ? UiKit.PanelLight : hover ? UiKit.PanelHover : Color.clear;
+        Color background = hover ? UiKit.PanelHover : Color.clear;
+        if (active)
+        {
+            background = UiKit.PanelLight;
+        }
+
+        b.style.backgroundColor = background;
         UiKit.TabText(b, active, hover);
         b.style.borderBottomColor = active ? UiKit.Gold : Color.clear;
     }

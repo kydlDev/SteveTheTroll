@@ -63,7 +63,14 @@ internal sealed class TrollInfo
     /// "Troll N" when not renamed.
     internal string Shown(Func<string, string> text)
     {
-        return Name.Length > 0 ? Name : (text != null ? text("stevethetroll_troll_default") : "Troll") + " " + Number;
+        string shown = Name;
+        if (shown.Length == 0)
+        {
+            string word = text != null ? text("stevethetroll_troll_default") : "Troll";
+            shown = word + " " + Number;
+        }
+
+        return shown;
     }
 
     /// One line for the player's profile. Separator and line breaks in the name are replaced so Decode always gets 20

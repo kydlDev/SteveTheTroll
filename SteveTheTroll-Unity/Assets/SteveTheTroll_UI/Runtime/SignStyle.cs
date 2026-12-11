@@ -292,8 +292,12 @@ internal sealed class SignStyle
     /// with the emoji selector U+FE0F, or a symbol from the arrows / dingbats blocks on.
     internal static bool IsEmoji(string letter)
     {
-        int cp = string.IsNullOrEmpty(letter) ? 0 :
-            char.IsSurrogatePair(letter, 0) ? char.ConvertToUtf32(letter, 0) : letter[0];
+        int cp = 0;
+        if (!string.IsNullOrEmpty(letter))
+        {
+            cp = char.IsSurrogatePair(letter, 0) ? char.ConvertToUtf32(letter, 0) : letter[0];
+        }
+
         return cp > 0 && (cp >= 0x1F000 || letter.IndexOf('\uFE0F') >= 0 ||
                           (cp >= 0x2190 && CharUnicodeInfo.GetUnicodeCategory(letter, 0) ==
                               UnicodeCategory.OtherSymbol));
@@ -310,7 +314,17 @@ internal sealed class SignStyle
     internal string Render(string name, string emojiFont)
     {
         var sb = new StringBuilder();
-        sb.Append("<align=").Append(Align == 'l' ? "left" : Align == 'r' ? "right" : "center").Append('>');
+        string alignName = "center";
+        if (Align == 'l')
+        {
+            alignName = "left";
+        }
+        else if (Align == 'r')
+        {
+            alignName = "right";
+        }
+
+        sb.Append("<align=").Append(alignName).Append('>');
         if (Spacing != 0f)
         {
             sb.Append("<cspace=").Append((Spacing / 100f).ToString("0.###", CultureInfo.InvariantCulture))
@@ -397,7 +411,16 @@ internal sealed class SignStyle
         List<string> letters = SplitLetters(Upper ? (name ?? "").ToUpperInvariant() : name);
         for (int i = 0; i < letters.Count; i++)
         {
-            string letter = letters[i] == "<" ? "‹" : letters[i] == ">" ? "›" : letters[i], hex;
+            string letter = letters[i], hex;
+            if (letter == "<")
+            {
+                letter = "‹";
+            }
+            else if (letter == ">")
+            {
+                letter = "›";
+            }
+
             if (Letters.TryGetValue(i, out hex) && hex != Color)
             {
                 sb.Append("<color=").Append(hex).Append('>').Append(letter).Append("</color>");

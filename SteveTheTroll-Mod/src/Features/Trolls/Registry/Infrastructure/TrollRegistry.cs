@@ -262,10 +262,9 @@ internal static partial class TrollRegistry
         }
 
         Save();
+        string pendingText = "pending: troll " + (live != null ? "owned by another client" : "not loaded");
         ModLog.Info("TrollRegistry: focus of " + (t != null ? t.Shown(null) : id) + " -> '" + focus + "' (" +
-                    (now
-                        ? "written to the troll"
-                        : "pending: troll " + (live != null ? "owned by another client" : "not loaded")) + ")");
+                    (now ? "written to the troll" : pendingText) + ")");
         {
             bool setFocus = now;
             if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.SetFocus:154", 2d))

@@ -245,15 +245,18 @@ internal static partial class CombatTestHooks
         }
 
         TrollChase ch = troll.GetComponent<TrollChase>();
+        string chaseInfo = ", no chase";
+        if (ch != null)
+        {
+            string heightDiff = m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-";
+            chaseInfo = ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" +
+                        ch.LastSwing + "', height difference to the creature " + heightDiff;
+        }
+
         ModLog.Info("CombatTestHooks: snapshot (" + phase + ") - " + TrollGuard.Describe(t) + ", combat state " +
                     CombatState(troll) + ", " + mob + ", troll in no-hit zone " +
                     TrollNoHit.InZone(t.transform.position) + ", troll speed " +
-                    t.GetVelocity().magnitude.ToString("F1") + " m/s" +
-                    (ch != null
-                        ? ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" +
-                          ch.LastSwing + "', height difference to the creature " +
-                          (m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-")
-                        : ", no chase"));
+                    t.GetVelocity().magnitude.ToString("F1") + " m/s" + chaseInfo);
     }
 
     /// D-176 (guard-mob-kills: "never hurt" did not say where the chase stopped): true once the troll is within

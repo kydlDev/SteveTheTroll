@@ -117,10 +117,15 @@ internal static partial class TrollZones
     {
         string last;
         LastKnown.TryGetValue(id, out last);
-        string why = z == null ? "its ZDO no longer exists (destroyed, or no object and no saved data left)" :
-            z.GetFloat(ZDOVars.s_health, 1f) <= 0f ? "it is dead" :
-            "it no longer belongs to this player (tamed owner " + z.GetLong(TrollTaming.OwnerKey) + ", this player " +
-            me + ")";
+        string why = z == null
+            ? "its ZDO no longer exists (destroyed, or no object and no saved data left)"
+            : "it no longer belongs to this player (tamed owner " + z.GetLong(TrollTaming.OwnerKey) +
+              ", this player " + me + ")";
+        if (z != null && z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
+        {
+            why = "it is dead";
+        }
+
         ModLog.Info("TrollZones: troll " + id + " dropped from the zone keeper - " + why + "; last known: " +
                     (last ?? "never seen here") +
                     (z != null ? "; ZDO now at " + z.GetPosition().ToString("F0") + ", owner " + z.GetOwner() : ""));
@@ -180,18 +185,28 @@ internal static partial class TrollZones
             }
         }
 
-        string why = p == null
-            ? "no local player"
-            : zm == null || zs == null || ZNetScene.instance == null || ZNet.instance == null
-                ? "the world is not ready"
-                : !ModSettings.On
-                    ? "the mod is switched off"
-                    : ModSettings.TrollZoneRadius.Value <= 0f
-                        ? "TrollZoneRadius is 0"
-                        : !TrollTaming.Wears(p)
-                            ? "the player wears no slippers (skip-because-slippers-off: far trolls are left to the " +
-                              "game)"
-                            : "unknown";
+        string why = "unknown";
+        if (p == null)
+        {
+            why = "no local player";
+        }
+        else if (zm == null || zs == null || ZNetScene.instance == null || ZNet.instance == null)
+        {
+            why = "the world is not ready";
+        }
+        else if (!ModSettings.On)
+        {
+            why = "the mod is switched off";
+        }
+        else if (ModSettings.TrollZoneRadius.Value <= 0f)
+        {
+            why = "TrollZoneRadius is 0";
+        }
+        else if (!TrollTaming.Wears(p))
+        {
+            why = "the player wears no slippers (skip-because-slippers-off: far trolls are left to the game)";
+        }
+
         ModLog.Every("TrollZones.off", 10d, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
     }
 

@@ -33,8 +33,12 @@ internal static class HomeRules
         }
 
         {
-            AfterUnload afterUnloading =
-                left > 0 ? AfterUnload.Stop : ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome;
+            AfterUnload afterUnloading = ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome;
+            if (left > 0)
+            {
+                afterUnloading = AfterUnload.Stop;
+            }
+
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"HomeRules.AfterUnloading: returns {afterUnloading} (line 28)");

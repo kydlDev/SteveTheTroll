@@ -307,11 +307,15 @@ internal static partial class GapTestHooks
         try
         {
             TrollSpawnBoost.SpawnList.Prefix(best, spawners, false);
-            result = troll.m_spawnChance <= 0f && chance > 0f
-                ? "full (census " + TrollCensus.Count + ")"
-                : troll.m_maxSpawned != max || !Mathf.Approximately(troll.m_spawnChance, chance)
-                    ? "boosted max " + troll.m_maxSpawned + " (census " + TrollCensus.Count + ")"
-                    : "vanilla";
+            result = "vanilla";
+            if (troll.m_spawnChance <= 0f && chance > 0f)
+            {
+                result = "full (census " + TrollCensus.Count + ")";
+            }
+            else if (troll.m_maxSpawned != max || !Mathf.Approximately(troll.m_spawnChance, chance))
+            {
+                result = "boosted max " + troll.m_maxSpawned + " (census " + TrollCensus.Count + ")";
+            }
         }
         finally
         {

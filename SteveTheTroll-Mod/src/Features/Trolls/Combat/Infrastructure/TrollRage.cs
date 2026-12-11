@@ -377,8 +377,16 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         Character target = _target;
-        Vector3 point = target != null ? target.transform.position :
-            owner != null ? owner.transform.position : transform.position + transform.forward;
+        Vector3 point = transform.position + transform.forward;
+        if (target != null)
+        {
+            point = target.transform.position;
+        }
+        else if (owner != null)
+        {
+            point = owner.transform.position;
+        }
+
         Vector3 flat = point - transform.position;
         flat.y = 0f;
         float d = flat.magnitude;

@@ -56,9 +56,10 @@ internal static partial class RidingTestHooks
     {
         Character c = troll != null ? troll.GetComponent<Character>() : null;
         _relogTrollId = c != null ? TrollRegistry.IdOf(c) ?? "" : "";
+        string objectName = troll != null ? troll.name : "null";
         ModLog.Info("RidingTestHooks: rememberTroll - " + (_relogTrollId.Length > 0
             ? "troll " + _relogTrollId
-            : "no troll id (object " + (troll != null ? troll.name : "null") + ")"));
+            : "no troll id (object " + objectName + ")"));
         return _relogTrollId;
     }
 
@@ -86,7 +87,17 @@ internal static partial class RidingTestHooks
     private static string MountFileState()
     {
         string t = RideSession.ReadMountFile().Trim();
-        return t.Length == 0 ? "empty" : t.Contains("troll=") ? "stored" : "other";
+        string state = "other";
+        if (t.Length == 0)
+        {
+            state = "empty";
+        }
+        else if (t.Contains("troll="))
+        {
+            state = "stored";
+        }
+
+        return state;
     }
 
     /// T-213: the relog recovery's last step ("released", "waiting", "other rider", "new ride", "") plus " (pending)"
@@ -118,10 +129,17 @@ internal static partial class RidingTestHooks
         MountVerdict v = RideInteract.VerdictFor(t, p);
         bool result = false;
         bool runGame = RideInteract.Prefix(t, p, false, true, ref result);
-        return runGame
-            ? $"game ({v})"
-            : $"{(v == MountVerdict.Mount ? "mount" : v == MountVerdict.Dismount ? "dismount" : $"blocked ({v})")} " +
-              $"result {result}";
+        string verdictText = $"blocked ({v})";
+        if (v == MountVerdict.Mount)
+        {
+            verdictText = "mount";
+        }
+        else if (v == MountVerdict.Dismount)
+        {
+            verdictText = "dismount";
+        }
+
+        return runGame ? $"game ({v})" : $"{verdictText} result {result}";
     }
 
     /// The hover prompt verdict for this troll ("Mount", "NoHalter", ...).
@@ -392,7 +410,13 @@ internal static partial class RidingTestHooks
     private static int AutoRun(GameObject troll)
     {
         TrollSaddle s = troll.GetComponent<TrollSaddle>();
-        return s == null ? -1 : s.AutoRunOn ? 1 : 0;
+        int autoRun = -1;
+        if (s != null)
+        {
+            autoRun = s.AutoRunOn ? 1 : 0;
+        }
+
+        return autoRun;
     }
 
     /// T-217 R1: how often an autonomous driver (farming, recovery, idle, return, rage, chase, slam) was refused on a

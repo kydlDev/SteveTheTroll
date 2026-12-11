@@ -195,9 +195,17 @@ internal static class TrollIdle
             // D-149 (user): a login / slippers-on with a PARTLY filled backpack goes straight on farming; only a FULL
             // backpack is delivered (gate above)
             string focus = TrollFocus.Normalize(view.GetZDO().GetString(TrollRegistry.FocusKey));
-            ModLog.Info("TrollIdle: " + TrollTaming.Tag(c) + (resume ? " goes back to work (login / slippers on)" :
-                            wasFarming ? " was farming before it was re-created - goes back to work" :
-                            " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0") + " s") +
+            string idleWhy = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0") + " s";
+            if (resume)
+            {
+                idleWhy = " goes back to work (login / slippers on)";
+            }
+            else if (wasFarming)
+            {
+                idleWhy = " was farming before it was re-created - goes back to work";
+            }
+
+            ModLog.Info("TrollIdle: " + TrollTaming.Tag(c) + idleWhy +
                         " - farms on its own (focus '" + focus + "')");
             if (TrollOrderService.Send(new FarmFocusCommand(c, focus, true)))
             {

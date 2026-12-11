@@ -265,9 +265,13 @@ internal static partial class TrollZones
             }
 
             bool native = GameRuns(ZoneSystem.GetZone(pos), refPos, centre, sim);
-            LogTroll(z, pos, refPos, centre, sim,
-                released ? "claimed-own-troll (it had no owner)" :
-                native ? "skip-native (the game runs its zone)" : "keep-zone (the game does not run its zone)");
+            string verdict = native ? "skip-native (the game runs its zone)" : "keep-zone (the game does not run its zone)";
+            if (released)
+            {
+                verdict = "claimed-own-troll (it had no owner)";
+            }
+
+            LogTroll(z, pos, refPos, centre, sim, verdict);
             if (native)
             {
                 continue; // the game runs it anyway
@@ -338,9 +342,20 @@ internal static partial class TrollZones
         long t0;
         foreach (Vector2s zone in Kept)
         {
-            string band = !debug && claimNear ? null :
-                Within(centre, zone, sim.Near, sim.Classic, false) ? "near" :
-                Within(centre, zone, sim.Total, sim.Classic, true) ? "far" : "beyond";
+            string band = null;
+            if (debug || !claimNear)
+            {
+                band = "beyond";
+                if (Within(centre, zone, sim.Near, sim.Classic, false))
+                {
+                    band = "near";
+                }
+                else if (Within(centre, zone, sim.Total, sim.Classic, true))
+                {
+                    band = "far";
+                }
+            }
+
             int zoneUnowned = 0, zoneClaimed = 0;
             if (Poke != null)
             {

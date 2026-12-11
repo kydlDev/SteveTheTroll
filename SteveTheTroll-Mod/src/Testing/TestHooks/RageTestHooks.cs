@@ -66,10 +66,11 @@ internal static class RageTestHooks
         Light light = aura != null ? aura.GetComponent<Light>() : null;
         bool lit = light != null && light.enabled && light.intensity >= AuraMinIntensity &&
                    light.color.r > light.color.g;
+        float shownIntensity = light != null ? light.intensity : 0f;
         string verdict = lit
             ? "ok"
             : $"no aura - object {RuleLog.Shown(aura)}, light {RuleLog.Shown(light)}, " +
-              $"intensity {(light != null ? light.intensity : 0f):F2}";
+              $"intensity {shownIntensity:F2}";
         ModLog.Info($"RageTestHooks: rage aura of {RuleLog.Shown(troll)} - {verdict}");
         return verdict;
     }

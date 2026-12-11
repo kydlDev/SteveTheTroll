@@ -37,8 +37,9 @@ internal static class HubRules
         }
 
         {
-            float noSpawnRadius = configured <= 0f || float.IsNaN(configured) ? 0f :
-                configured > MaxNoSpawn ? MaxNoSpawn : configured;
+            float noSpawnRadius = configured <= 0f || float.IsNaN(configured)
+                ? 0f
+                : System.Math.Min(configured, MaxNoSpawn);
             if (RuleLog.Due("HubRules.NoSpawnRadius:23", 2d))
             {
                 RuleLog.Every("HubRules.NoSpawnRadius:23", 2d,

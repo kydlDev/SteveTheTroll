@@ -81,9 +81,13 @@ internal static partial class InGameTests
             m.m_type == HitData.DamageType.Frost && m.m_modifier == HitData.DamageModifier.Resistant);
         Recipe recipe = ObjectDB.instance.GetRecipe(drop.m_itemData);
         Transform ground = prefab.transform.Find("attach");
-        int slippers = ground != null
-            ? (ground.Find("SlipperDropLeft") != null ? 1 : 0) + (ground.Find("SlipperDropRight") != null ? 1 : 0)
-            : 0;
+        int slippers = 0;
+        if (ground != null)
+        {
+            slippers = (ground.Find("SlipperDropLeft") != null ? 1 : 0) +
+                       (ground.Find("SlipperDropRight") != null ? 1 : 0);
+        }
+
         bool groundCol = ground != null && ground.GetComponent<BoxCollider>() != null;
         int hide = TrollHideAmount(recipe);
         string upgrades = UpgradeAmounts(recipe, out bool upgradesOk);
@@ -259,7 +263,13 @@ internal static partial class InGameTests
                         ", Player.KnowStationLevel " + station + ", MineRock5.m_hitAreas " + areas;
         ModLog.Verbose("InGameTests: World_ReflectionCalls " + detail);
         bool ok = !zones.StartsWith("FAIL") && pins && setCount && station && areas;
-        return (ok ? zones.StartsWith("SKIP") ? "SKIP: " : "PASS: " : "FAIL: ") + detail;
+        string verdict = "FAIL: ";
+        if (ok)
+        {
+            verdict = zones.StartsWith("SKIP") ? "SKIP: " : "PASS: ";
+        }
+
+        return verdict + detail;
     }
 
     // TEST-012 lesson: the patch class's reflection lookups (static m_tameDeltaTime) must load without an exception.

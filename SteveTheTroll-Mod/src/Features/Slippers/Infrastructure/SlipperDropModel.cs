@@ -159,8 +159,16 @@ internal static class SlipperDropModel
             }
         }
 
-        float k = part == "SlipperRim" ? ModSettings.SlipperRimBrightness.Value :
-            part == "SlipperUpper" ? ModSettings.SlipperBrightness.Value : 1f;
+        float k = 1f;
+        if (part == "SlipperRim")
+        {
+            k = ModSettings.SlipperRimBrightness.Value;
+        }
+        else if (part == "SlipperUpper")
+        {
+            k = ModSettings.SlipperBrightness.Value;
+        }
+
         copy = new Material(src) { name = src.name + "_drop" };
         Color c = src.GetColor("_Color");
         copy.SetColor("_Color", new Color(c.r * k, c.g * k, c.b * k, c.a));

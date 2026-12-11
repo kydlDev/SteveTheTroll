@@ -79,8 +79,14 @@ internal static class TrollOrders
         bool result = TickCore(r);
         if (r.KeyPressed)
         {
+            string pressedBy = r.Pad ? "by the gamepad combo" : "real";
+            if (r.Fake)
+            {
+                pressedBy = "by a test";
+            }
+
             ModLog.Info("TrollOrders: key record - press " +
-                        (r.Fake ? "by a test" : r.Pad ? "by the gamepad combo" : "real") + ", player alive " + r.Alive +
+                        pressedBy + ", player alive " + r.Alive +
                         ", UI blocked " + r.Blocked + ", nearest troll " + r.Troll +
                         ", owner here " + r.Owner + ", steerable " + r.Steer + ", camera " + r.Camera + ", ray: " +
                         (_lastRay.Length > 0 ? _lastRay : "not cast") + ", creature " + r.Candidate +
@@ -172,8 +178,12 @@ internal static class TrollOrders
             if (steer)
             {
                 creature = TrollOrderTarget.Look(p, out source);
-                rec.Candidate = creature != null ? creature.name :
-                    source != null ? source.name + " (a source)" : "none";
+                rec.Candidate = source != null ? source.name + " (a source)" : "none";
+                if (creature != null)
+                {
+                    rec.Candidate = creature.name;
+                }
+
             }
         }
 

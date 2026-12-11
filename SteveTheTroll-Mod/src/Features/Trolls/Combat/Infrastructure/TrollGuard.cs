@@ -408,8 +408,17 @@ internal static partial class TrollGuard
             Vector3.Distance(t.transform.position, ai.transform.position) > KeepRange)
         {
             Forced.Remove(id);
-            ModLog.Decision("TrollGuard.forcedTarget", "released",
-                TrollTaming.Tag(ai) + ": " + (t == null ? "removed" : t.IsDead() ? "dead" : "tamed / far"));
+            string releasedWhy = "tamed / far";
+            if (t == null)
+            {
+                releasedWhy = "removed";
+            }
+            else if (t.IsDead())
+            {
+                releasedWhy = "dead";
+            }
+
+            ModLog.Decision("TrollGuard.forcedTarget", "released", TrollTaming.Tag(ai) + ": " + releasedWhy);
             {
                 if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:263", 2d))
                 {
@@ -598,12 +607,22 @@ internal static partial class TrollGuard
             chased = Engage(troll,
                 nearest); // until it is dead / gone; the end hands the troll back to its farmer (if it has one)
 
+        string chaseText = "";
+        if (noHit)
+        {
+            chaseText = ", no chase (bed no-hit zone)";
+        }
+        else if (chased)
+        {
+            chaseText = ", chases it";
+        }
+
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " (" + best.ToString("F1") +
                     " m) - it targets " + (Target(nearest.GetComponent<MonsterAI>()) == troll
                         ? "the troll"
                         : owner.GetPlayerName())
                     + ", " + Attackers.Count + " attacker(s)" + (farmer != null ? ", farming paused" : "") +
-                    (noHit ? ", no chase (bed no-hit zone)" : chased ? ", chases it" : ""));
+                    chaseText);
         TrollDefend.UnderAttack(Target(nearest.GetComponent<MonsterAI>()) == troll
             ? TrollOrders.Shown(troll)
             : owner.GetPlayerName()); // D-068: the one that is attacked

@@ -39,7 +39,20 @@ internal static class PlainRocks
         MineRock5 r5 = c.GetComponentInParent<MineRock5>();
         MineRock r = c.GetComponentInParent<MineRock>();
         Destructible des = c.GetComponentInParent<Destructible>();
-        GameObject root = r5 != null ? r5.gameObject : r != null ? r.gameObject : des != null ? des.gameObject : null;
+        GameObject root = null;
+        if (r5 != null)
+        {
+            root = r5.gameObject;
+        }
+        else if (r != null)
+        {
+            root = r.gameObject;
+        }
+        else if (des != null)
+        {
+            root = des.gameObject;
+        }
+
         if (root == null)
         {
             {

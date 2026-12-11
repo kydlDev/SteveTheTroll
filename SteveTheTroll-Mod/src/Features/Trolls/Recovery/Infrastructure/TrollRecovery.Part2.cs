@@ -76,10 +76,9 @@ internal sealed partial class TrollRecovery
                 dir = LegDir(side);
             }
 
-            ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber +
-                        (decision.HeadOn
-                            ? " (head on with " + (_other != null ? TrollTaming.Tag(_other) : "a troll") + ")"
-                            : "") + ", leg 1: " +
+            string otherName = _other != null ? TrollTaming.Tag(_other) : "a troll";
+            string headOnText = decision.HeadOn ? " (head on with " + otherName + ")" : "";
+            ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber + headOnText + ", leg 1: " +
                         (pick >= 0
                             ? "turns " + CandNames[pick] + " degrees, walks " + metres.ToString("F0") + " m"
                             : "no walkable candidate") + " - candidates:" + why);
@@ -231,9 +230,17 @@ internal sealed partial class TrollRecovery
             bool ok = StuckRules.StepOk(h - prevH, depth, blocked);
             if (!ok && reason.Length == 0)
             {
-                reason = (blocked ? "blocked" :
-                    depth > StuckRules.MaxWaterDepth ? "water " + depth.ToString("F1") + " m" :
-                    "height change " + (h - prevH).ToString("F1") + " m") + " at " + i + " m";
+                string stepWhy = "height change " + (h - prevH).ToString("F1") + " m";
+                if (blocked)
+                {
+                    stepWhy = "blocked";
+                }
+                else if (depth > StuckRules.MaxWaterDepth)
+                {
+                    stepWhy = "water " + depth.ToString("F1") + " m";
+                }
+
+                reason = stepWhy + " at " + i + " m";
             }
 
             steps.Add(ok);
@@ -549,7 +556,16 @@ internal sealed partial class TrollRecovery
         bool plain = breakable && ch == null && piece == null && PlainRocks.Is(c, out plainRock);
         _kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(), playerBuilt,
             breakable && !plain);
-        GameObject root = ch != null ? ch.gameObject : piece != null ? piece.gameObject : c.gameObject;
+        GameObject root = c.gameObject;
+        if (ch != null)
+        {
+            root = ch.gameObject;
+        }
+        else if (piece != null)
+        {
+            root = piece.gameObject;
+        }
+
         _obstacleName = root.name + " (" + c.name + ", " + bestD.ToString("F1") + " m)";
         rageable = StuckRules.Rageable(_kind);
         if (piece != null && _kind == Obstruction.Destructible && LoggedPieces.Add(piece.GetInstanceID()))

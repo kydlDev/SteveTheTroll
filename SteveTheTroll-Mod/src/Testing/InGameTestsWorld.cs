@@ -65,7 +65,13 @@ internal static partial class InGameTests
             GameObject p = zs.GetPrefab(n);
             bool good = p != null && p.GetComponent<ZNetView>() != null;
             ok &= good;
-            sb.Append(n + (good ? " ok; " : p == null ? " MISSING; " : " has no ZNetView; "));
+            string state = p == null ? " MISSING; " : " has no ZNetView; ";
+            if (good)
+            {
+                state = " ok; ";
+            }
+
+            sb.Append(n + state);
         }
 
         ModLog.Verbose("InGameTests: World_DepotAndHubPrefabs " + sb);

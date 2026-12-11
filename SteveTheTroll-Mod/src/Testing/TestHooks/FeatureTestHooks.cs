@@ -76,7 +76,13 @@ internal static class FeatureTestHooks
     {
         GameObject go = KyPrefabs.Get(HubData.PrefabName);
         Piece piece = go != null ? go.GetComponent<Piece>() : null;
-        return piece == null ? "no hub piece" : piece.m_icon == null ? "no icon" : piece.m_icon.name;
+        string iconText = "no hub piece";
+        if (piece != null)
+        {
+            iconText = piece.m_icon == null ? "no icon" : piece.m_icon.name;
+        }
+
+        return iconText;
     }
 
     /// T-201: has the local character worn the slippers once (the mark saved with the character)?
