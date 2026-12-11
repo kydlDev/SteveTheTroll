@@ -169,7 +169,7 @@ internal static class UiText
         { "stevethetroll_troll_coming", "{0} is coming!" },
         { "stevethetroll_hover_follow", "Follow" },
         { "stevethetroll_backpack_chest", "Backpack chest {0}" },
-        { "stevethetroll_backpack_hover", "{0}'s backpack - chest {1}" },
+        { "stevethetroll_backpack_hover", "{0}'s backpack" },
         { "stevethetroll_backpack_full", "{0}'s backpack is full - walking to {1}." },
         { "stevethetroll_backpack_dropped", "{0}'s backpack dropped in {1} cargo crate(s)." },
         { "stevethetroll_order_attack", "{0} attacks {1}!" },

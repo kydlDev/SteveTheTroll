@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
@@ -40,7 +40,8 @@ internal static partial class TrollDepot
         MaxSlopeLevelled = 2.5f,
         MaxSlopeRelaxed = 5f,
         MaxSlopeAsIs = 1f,
-        ColumnMatch = 0.5f;
+        ColumnMatch = 0.5f,
+        StructureRadius = 2.6f;
 
     internal const int Angles = 16;
     private const int MaxNewDepots = 6;
@@ -352,18 +353,48 @@ internal static partial class TrollDepot
         { var returnedAt352 = list; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:352", 2d)) ModLog.Every("TrollDepot.SortedChests:352", 2d, $"TrollDepot.SortedChests: returns {returnedAt352} (line 352)"); return returnedAt352; }
     }
 
-    // `sorted` = SortedChests of this unload (nearest first)
+    // `sorted` = SortedChests of this unload (nearest first). User 2026-12-11: the nearest depot STRUCTURE with a chest that takes the item decides, and inside it the chest with the
+    // fewest stacks (DepotSpread), so the 4 chests of one depot fill together. Chests of one structure: the same level (0.5 m) and within the frame's length of its first chest.
     internal static Container Room(List<Container> sorted, ItemDrop.ItemData item)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room", 2d)) ModLog.Every("TrollDepot.Room", 2d, $"TrollDepot.Room(sorted={sorted}, item={item})");
+        var rooms = new List<DepotRoom>(sorted.Count);
+        var anchors = new List<int>(); // index of the first chest of each structure
         foreach (Container c in sorted)
         {
-            if (c == null || c.IsInUse() || !c.GetInventory().CanAddItem(item))
+            int group = -1;
+            if (c != null)
             {
-                continue;
+                for (int g = 0; g < anchors.Count && group < 0; g++)
+                {
+                    Vector3 d = c.transform.position - sorted[anchors[g]].transform.position;
+                    if (Mathf.Abs(d.y) <= 0.5f && Flat(d) <= StructureRadius)
+                    {
+                        group = g;
+                    }
+                }
+
+                if (group < 0)
+                {
+                    anchors.Add(rooms.Count);
+                    group = anchors.Count - 1;
+                }
             }
 
-            ZNetView v = c.GetComponent<ZNetView>();
+            bool can = c != null && !c.IsInUse() && c.GetInventory().CanAddItem(item);
+            rooms.Add(new DepotRoom(can, can ? c.GetInventory().NrOfItems() : 0, group < 0 ? 0 : group));
+        }
+
+        Container taken = null;
+        for (int tries = 0; tries < rooms.Count && taken == null; tries++)
+        {
+            int pick = DepotSpread.Pick(rooms);
+            if (pick < 0)
+            {
+                break;
+            }
+
+            ZNetView v = sorted[pick].GetComponent<ZNetView>();
             if (!v.IsOwner())
             {
                 v.ClaimOwnership();
@@ -371,11 +402,14 @@ internal static partial class TrollDepot
 
             if (v.IsOwner())
             {
-                { var returnedAt374 = c; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:374", 2d)) ModLog.Every("TrollDepot.Room:374", 2d, $"TrollDepot.Room: returns {returnedAt374} (line 374)"); return returnedAt374; }
+                taken = sorted[pick];
+            }
+            else
+            {
+                rooms[pick] = new DepotRoom(false, 0, rooms[pick].Group); // not ours to fill: the next one
             }
         }
 
-        { if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:378", 2d)) ModLog.Every("TrollDepot.Room:378", 2d, $"TrollDepot.Room: returns null (line 378) - inputs (sorted={sorted}, item={item})"); return null; }
+        { var returnedAt = taken; if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", 2d)) ModLog.Every("TrollDepot.Room:ret", 2d, $"TrollDepot.Room: returns {(returnedAt != null ? returnedAt.name : "null")} ({rooms.Count} chests, {anchors.Count} structure(s))"); return returnedAt; }
     }
-
 }

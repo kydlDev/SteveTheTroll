@@ -1,0 +1,33 @@
+{
+  "name": "backpack-one-window",
+  "description": "User 2026-12-11: the troll backpack has ONE interact that opens all 4 chests in ONE window (16 rows, the game scrollbar scrolls them). Items keep their chest: a stack moved to row 9 is saved in chest 3. Pictures of the full window at the top and scrolled down.",
+  "timeout": 120,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": false, "slippers": false, "hub": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.worldReady", "expect": true }, "timeout": 30, "label": "the world is loaded", "stop": true },
+    { "do": "hook", "name": "stt.spawnTrollNear", "args": { "dz": 3, "dx": 0 }, "as": "troll" },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Wood", "count": 7 }, "expect": 0 },
+    { "do": "hook", "name": "stt.pack", "args": { "troll": "troll", "prefab": "Flint", "count": 10 }, "expect": 0 },
+    { "do": "hook", "name": "stt.openBackpack", "args": { "troll": "troll" }, "expect": true, "label": "one E opens the backpack" },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.backpackWindow", "args": { "troll": "troll" }, "expect": "16|2" }, "timeout": 10, "label": "ONE window: 16 rows (4 chests x 4 rows), the 2 stacks in it" },
+    { "do": "check", "check": "hook", "name": "stt.backpackWindowMove", "args": { "troll": "troll", "fromRow": 3, "toRow": 9 }, "expect": true, "label": "a stack dragged to row 9 (chest 3)" },
+    { "do": "hook", "name": "stt.closeBackpack" },
+    { "do": "check", "check": "hook", "name": "stt.backpackChestStacks", "args": { "troll": "troll", "chest": 2 }, "expect": 1, "label": "row 9 was saved into chest 3" },
+    { "do": "check", "check": "hook", "name": "stt.backpackChestStacks", "args": { "troll": "troll", "chest": 0 }, "expect": 1, "label": "the other stack stays in chest 1" },
+    { "do": "hook", "name": "stt.fillBackpack", "args": { "troll": "troll" } },
+    { "do": "hook", "name": "stt.openBackpack", "args": { "troll": "troll" }, "expect": true },
+    { "do": "wait", "until": { "check": "hook", "name": "stt.backpackWindow", "args": { "troll": "troll" }, "expect": "16|96" }, "timeout": 10, "label": "all 96 stacks of the 4 chests are in the one window" },
+    { "do": "hook", "name": "stt.scrollBackpack", "args": { "value": 1 } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "backpack-window-top" },
+    { "do": "hook", "name": "stt.scrollBackpack", "args": { "value": 0 } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "backpack-window-bottom" },
+    { "do": "hook", "name": "stt.closeBackpack" },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}

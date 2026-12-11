@@ -1,4 +1,4 @@
-using KydlCore.Common;
+﻿using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 using SteveTheTroll.Core;
@@ -22,7 +22,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName", 2d)) ModLog.Every("BackpackChest.GetHoverName", 2d, $"BackpackChest.GetHoverName: entered (tick {System.Environment.TickCount})");
         Tameable t = Troll != null ? Troll.GetComponent<Tameable>() : null;
         string n = t != null ? t.GetHoverName() : "Troll";
-        { var returnedAt25 = Loc.T("stevethetroll_backpack_hover", n, (Index + 1).ToString()); if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName:25", 2d)) ModLog.Every("BackpackChest.GetHoverName:25", 2d, $"BackpackChest.GetHoverName: returns {returnedAt25} (line 25)"); return returnedAt25; }
+        { var returnedAt25 = Loc.T("stevethetroll_backpack_hover", n); if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName:25", 2d)) ModLog.Every("BackpackChest.GetHoverName:25", 2d, $"BackpackChest.GetHoverName: returns {returnedAt25} (line 25)"); return returnedAt25; }
     }
 
     public string GetHoverText()
@@ -47,7 +47,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             { if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:47", 2d)) ModLog.Every("BackpackChest.Interact:47", 2d, $"BackpackChest.Interact: returns false (line 47) - inputs (user={user}, hold={hold}, alt={alt})"); return false; }
         }
 
-        { var returnedAt50 = BackpackStore.Open(Troll, Index, user); if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:50", 2d)) ModLog.Every("BackpackChest.Interact:50", 2d, $"BackpackChest.Interact: returns {returnedAt50} (line 50)"); return returnedAt50; }
+        { var returnedAt50 = BackpackStore.Open(Troll, user); if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:50", 2d)) ModLog.Every("BackpackChest.Interact:50", 2d, $"BackpackChest.Interact: returns {returnedAt50} (line 50)"); return returnedAt50; }
     }
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
