@@ -45,7 +45,7 @@ internal static class TrollLedger
     private static List<LedgerEntry> _previous = new();
 
     /// The entries the last read-back found missing from the world (the tests read it).
-    internal static List<LedgerEntry> LastMissing = new();
+    internal static List<LedgerEntry> LastMissing { get; set; } = new();
 
     private static bool _lastWritten;
 

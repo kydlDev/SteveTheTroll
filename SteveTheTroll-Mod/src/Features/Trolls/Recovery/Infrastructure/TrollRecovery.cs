@@ -53,15 +53,16 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     private static readonly HashSet<int>
         LoggedPieces = new(); // D-172: the Destructible-piece line once per piece, not every probe
 
-    private static int _mask, _blockMask;
-    private static float _nextPrune;
+    private static int _mask { get; set; }
+    private static int _blockMask { get; set; }
+    private static float _nextPrune { get; set; }
 
     // D-174 (run 170316: "R70 0 m (height change 18.2 m at 1 m)" with nothing in the way - ZoneSystem.GetSolidHeight
     // hits the troll's OWN colliders and backpack chests above a point within its body): the ground under `p` is the
     // highest solid hit that is not part of this troll; no hit -> the game's solid height, else p.y.
     private static readonly RaycastHit[] DownHits = new RaycastHit[16];
 
-    private static int _groundMask;
+    private static int _groundMask { get; set; }
 
     private static readonly List<float> CandMetres = new();
     private static readonly List<Vector3> CandDirs = new();

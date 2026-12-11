@@ -12,7 +12,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(Character), "UpdateSwimming")]
 internal static class TamedTrollSpeed_SwimUpdate
 {
-    private static void Prefix(Character __instance)
+    internal static void Prefix(Character __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed_SwimUpdate.Prefix", 2d))
         {
@@ -28,7 +28,7 @@ internal static class TamedTrollSpeed_SwimUpdate
 [HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.CustomFixedUpdate))]
 internal static class TamedTrollSpeed_Free
 {
-    private static void Postfix(CharacterAnimEvent __instance)
+    internal static void Postfix(CharacterAnimEvent __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed_Free.Postfix", 2d))
         {
@@ -43,7 +43,7 @@ internal static class TamedTrollSpeed_Free
 [HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.Speed))]
 internal static class TamedTrollSpeed_AttackClip
 {
-    private static void Postfix(CharacterAnimEvent __instance, float speedScale)
+    internal static void Postfix(CharacterAnimEvent __instance, float speedScale)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed_AttackClip.Postfix", 2d))
         {
@@ -59,7 +59,7 @@ internal static class TamedTrollSpeed_AttackClip
 [HarmonyPatch(typeof(Character), nameof(Character.GetMaxHealthBase))]
 internal static class TamedTrollStats_MaxHealthBase
 {
-    private static void Postfix(Character __instance, ref float __result)
+    internal static void Postfix(Character __instance, ref float __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_MaxHealthBase.Postfix", 2d))
         {
@@ -75,7 +75,7 @@ internal static class TamedTrollStats_MaxHealthBase
 [HarmonyPatch(typeof(Character), "UpdateHeatDamage")]
 internal static class TamedTrollStats_NoLava
 {
-    private static bool Prefix(Character __instance)
+    internal static bool Prefix(Character __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_NoLava.Prefix", 2d))
         {
@@ -100,7 +100,7 @@ internal static class TamedTrollStats_NoLava
 [HarmonyPatch(typeof(Character), nameof(Character.ApplyDamage))]
 internal static class TamedTrollStats_HitLog
 {
-    private static void Postfix(Character __instance, HitData hit)
+    internal static void Postfix(Character __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_HitLog.Postfix", 2d))
         {
@@ -116,7 +116,7 @@ internal static class TamedTrollStats_HitLog
 [HarmonyPatch(typeof(Attack), "GetLevelDamageFactor")]
 internal static class TamedTrollStats_DamageFactor
 {
-    private static void Postfix(Attack __instance, ref float __result)
+    internal static void Postfix(Attack __instance, ref float __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_DamageFactor.Postfix", 2d))
         {
@@ -132,7 +132,7 @@ internal static class TamedTrollStats_DamageFactor
 [HarmonyPatch(typeof(Character), nameof(Character.GetDamageModifiers))]
 internal static class TamedTrollStats_Resistances
 {
-    private static void Postfix(Character __instance, ref HitData.DamageModifiers __result)
+    internal static void Postfix(Character __instance, ref HitData.DamageModifiers __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_Resistances.Postfix", 2d))
         {
@@ -148,7 +148,7 @@ internal static class TamedTrollStats_Resistances
 [HarmonyPatch(typeof(Character), "AddStaggerDamage")]
 internal static class TamedTrollStats_NoStagger
 {
-    private static bool Prefix(Character __instance, float damage, ref bool __result)
+    internal static bool Prefix(Character __instance, float damage, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollStats_NoStagger.Prefix", 2d))
         {
@@ -173,7 +173,7 @@ internal static class TamedTrollStats_NoStagger
 [HarmonyPatch(typeof(Tameable), nameof(Tameable.GetHoverText))]
 internal static class TrollHoverHook
 {
-    private static void Postfix(Tameable __instance, ref string __result)
+    internal static void Postfix(Tameable __instance, ref string __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHoverHook.Postfix", 2d))
         {
@@ -189,7 +189,7 @@ internal static class TrollHoverHook
 [HarmonyPatch(typeof(Tameable), "TamingUpdate")]
 internal static class TrollTamingPatch_TamingUpdate
 {
-    private static bool Prefix(Tameable __instance)
+    internal static bool Prefix(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch_TamingUpdate.Prefix", 2d))
         {
@@ -214,7 +214,7 @@ internal static class TrollTamingPatch_TamingUpdate
 [HarmonyPatch(typeof(Tameable), nameof(Tameable.GetStatusString))]
 internal static class TrollTamingPatch_StatusString
 {
-    private static void Postfix(Tameable __instance, ref string __result)
+    internal static void Postfix(Tameable __instance, ref string __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch_StatusString.Postfix", 2d))
         {

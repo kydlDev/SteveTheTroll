@@ -244,7 +244,7 @@ internal static partial class CombatTestHooks
 
         if (any == null)
         {
-            throw new Exception("the player has no STT_TrollSlippers");
+            throw new InvalidOperationException("the player has no STT_TrollSlippers");
         }
 
         if (on && worn == null)

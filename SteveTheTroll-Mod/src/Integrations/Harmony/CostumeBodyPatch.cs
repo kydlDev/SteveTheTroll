@@ -34,7 +34,7 @@ internal static class CostumeBodyPatch
         C = CostumeItems.ChestName.GetStableHashCode(),
         L = CostumeItems.LegsName.GetStableHashCode();
 
-    private static void Postfix(VisEquipment __instance)
+    internal static void Postfix(VisEquipment __instance)
     {
         SkinnedMeshRenderer body = __instance.m_bodyModel;
         if (body == null)

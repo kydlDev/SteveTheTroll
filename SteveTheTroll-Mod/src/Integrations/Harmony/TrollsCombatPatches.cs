@@ -15,7 +15,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(WearNTear), nameof(WearNTear.Damage))]
 internal static class PlayerPieceGuard_GuardDamage
 {
-    private static bool Prefix(WearNTear __instance, HitData hit)
+    internal static bool Prefix(WearNTear __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("PlayerPieceGuard_GuardDamage.Prefix", 2d))
         {
@@ -40,7 +40,7 @@ internal static class PlayerPieceGuard_GuardDamage
 [HarmonyPatch(typeof(Character), nameof(Character.ApplyDamage))]
 internal static class TrollDefend_PlayerHit
 {
-    private static void Postfix(Character __instance, HitData hit)
+    internal static void Postfix(Character __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend_PlayerHit.Postfix", 2d))
         {
@@ -56,7 +56,7 @@ internal static class TrollDefend_PlayerHit
 [HarmonyPatch]
 internal static class TrollFarmHitsHook
 {
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -75,7 +75,7 @@ internal static class TrollFarmHitsHook
         }
     }
 
-    private static void Prefix(object __instance, HitData hit)
+    internal static void Prefix(object __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHitsHook.Prefix", 2d))
         {
@@ -91,7 +91,7 @@ internal static class TrollFarmHitsHook
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
 internal static class TrollNoHit_NoSwing
 {
-    private static bool Prefix(Humanoid __instance, ref bool __result)
+    internal static bool Prefix(Humanoid __instance, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit_NoSwing.Prefix", 2d))
         {
@@ -116,7 +116,7 @@ internal static class TrollNoHit_NoSwing
 [HarmonyPatch(typeof(WearNTear), nameof(WearNTear.Damage))]
 internal static class TrollWalls_WallHit
 {
-    private static void Prefix(WearNTear __instance, HitData hit)
+    internal static void Prefix(WearNTear __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls_WallHit.Prefix", 2d))
         {

@@ -55,7 +55,7 @@ internal static class RecoveryTestHooks
         GameObject wallPrefab = ZNetScene.instance.GetPrefab("stone_wall_4x2");
         if (treePrefab == null || wallPrefab == null)
         {
-            throw new Exception("Beech1 or stone_wall_4x2 prefab missing");
+            throw new InvalidOperationException("Beech1 or stone_wall_4x2 prefab missing");
         }
 
         GameObject tree = Object.Instantiate(treePrefab, centre, Quaternion.identity);
@@ -242,7 +242,7 @@ internal static class RecoveryTestHooks
             WearNTear wnt = w.GetComponent<WearNTear>();
             if (wnt == null)
             {
-                throw new Exception("ring wall #" + k +
+                throw new InvalidOperationException("ring wall #" + k +
                                     " has no WearNTear - fixture error, its damage cannot be measured");
             }
 
@@ -305,7 +305,7 @@ internal static class RecoveryTestHooks
         HubInfo hub = HubRegistry.For(troll.GetComponent<Character>());
         if (hub == null)
         {
-            throw new Exception("the troll has no hub");
+            throw new InvalidOperationException("the troll has no hub");
         }
 
         Vector3 to = hub.Pos - troll.transform.position;

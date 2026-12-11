@@ -12,7 +12,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(VisEquipment), "SetUtilityEquipped")]
 internal static class SlipperVisualPatchHook
 {
-    private static void Postfix(VisEquipment __instance, int hash)
+    internal static void Postfix(VisEquipment __instance, int hash)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatchHook.Postfix", 2d))
         {
@@ -28,7 +28,7 @@ internal static class SlipperVisualPatchHook
 [HarmonyPatch(typeof(Player), nameof(Player.GetBodyArmor))]
 internal static class SlipperStatsPatch_BodyArmor
 {
-    private static void Postfix(Player __instance, ref float __result)
+    internal static void Postfix(Player __instance, ref float __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch_BodyArmor.Postfix", 2d))
         {
@@ -44,7 +44,7 @@ internal static class SlipperStatsPatch_BodyArmor
 [HarmonyPatch(typeof(Player), "ApplyArmorDamageMods")]
 internal static class SlipperStatsPatch_ArmorDamageMods
 {
-    private static void Postfix(Player __instance, ref HitData.DamageModifiers mods)
+    internal static void Postfix(Player __instance, ref HitData.DamageModifiers mods)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch_ArmorDamageMods.Postfix", 2d))
         {
@@ -61,7 +61,7 @@ internal static class SlipperStatsPatch_ArmorDamageMods
     typeof(bool), typeof(float), typeof(int), typeof(bool))]
 internal static class SlipperStatsPatch_Tooltip
 {
-    private static void Postfix(ItemDrop.ItemData item, int qualityLevel, float worldLevel, ref string __result)
+    internal static void Postfix(ItemDrop.ItemData item, int qualityLevel, float worldLevel, ref string __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch_Tooltip.Postfix", 2d))
         {
@@ -78,7 +78,7 @@ internal static class SlipperStatsPatch_Tooltip
 [HarmonyPatch(typeof(Piece.Requirement), nameof(Piece.Requirement.GetAmount))]
 internal static class SlipperUpgradeCostPatch_GetAmount
 {
-    private static void Postfix(Piece.Requirement __instance, int qualityLevel, ref int __result)
+    internal static void Postfix(Piece.Requirement __instance, int qualityLevel, ref int __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch_GetAmount.Postfix", 2d))
         {

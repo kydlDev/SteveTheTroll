@@ -42,7 +42,7 @@ internal static class SlipperItem
     public const string FrostEffectName = "SE_STT_SlipperFrost";
 
     /// The slippers' shared item data once added (the costume set bonus adds the slippers to its set, D-076).
-    internal static ItemDrop.ItemData.SharedData Shared;
+    internal static ItemDrop.ItemData.SharedData Shared { get; set; }
 
     /// Expected outcome: the item is queued for when the vanilla prefabs exist (returns true once subscribed).
     private static bool _added;

@@ -202,7 +202,7 @@ internal static class PerfTestHooks
         internal readonly List<float> Frames = new(16384);
         internal float Elapsed, Worst;
 
-        private void Update()
+        internal void Update()
         {
             float dt = Time.unscaledDeltaTime;
             Elapsed += dt;

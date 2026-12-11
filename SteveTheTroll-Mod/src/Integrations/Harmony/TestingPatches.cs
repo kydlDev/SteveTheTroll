@@ -13,7 +13,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(TreeBase), "RPC_Damage")]
 internal static class TreeDamageLog_Patch
 {
-    private static void Prefix(TreeBase __instance, HitData hit)
+    internal static void Prefix(TreeBase __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TreeDamageLog_Patch.Prefix", 2d))
         {
@@ -48,7 +48,7 @@ internal static class CombatTestHooks_HoldStill
 [HarmonyPatch(typeof(SpawnSystem), "Spawn")]
 internal static class MobSpawnBlock_Patch
 {
-    private static bool Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
+    internal static bool Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix", 2d))
         {
@@ -74,7 +74,7 @@ internal static class MobSpawnBlock_Patch
 [HarmonyPatch(typeof(Character), "Awake")]
 internal static class MobSpawnBlock_Appeared
 {
-    private static void Postfix(Character __instance)
+    internal static void Postfix(Character __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Appeared.Postfix", 2d))
         {
@@ -90,7 +90,7 @@ internal static class MobSpawnBlock_Appeared
 [HarmonyPatch(typeof(WearNTear), "RPC_Damage")]
 internal static class RecoveryTestHooks_CountWallHits
 {
-    private static void Prefix(WearNTear __instance, HitData hit)
+    internal static void Prefix(WearNTear __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RecoveryTestHooks_CountWallHits.Prefix", 2d))
         {

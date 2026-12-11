@@ -30,7 +30,7 @@ internal static class FarmingTestHooks
         GameObject prefab = ZNetScene.instance.GetPrefab("Beech1");
         if (prefab == null)
         {
-            throw new Exception("Beech1 prefab missing");
+            throw new InvalidOperationException("Beech1 prefab missing");
         }
 
         GameObject tree = Object.Instantiate(prefab, at, Quaternion.identity);

@@ -60,10 +60,10 @@ public class Plugin : BaseUnityPlugin
     // and its worst single call; a single call over SlowTickMs is logged at once.
     private const double SlowTickMs = 15.0;
 
-    internal static Plugin Instance;
+    internal static Plugin Instance { get; set; }
 
     /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
-    internal static AssetBundle Bundle;
+    internal static AssetBundle Bundle { get; set; }
 
     // D-085 (TEST-037: one exception in TrollZones.Tick, every second, also stopped every tick after it): each tick
     // runs on its own; a failing tick is logged (once per name, then every 60 s) and the others still run.

@@ -30,7 +30,7 @@ internal static class HubMapPins
     private static float _next;
 
     /// True while this class removes a pin itself (the hub is gone); the patch lets that one through.
-    internal static bool Removing;
+    internal static bool Removing { get; set; }
 
     /// Is this pin a hub pin (the patch refuses the player's removal)? Expected outcome: true for a pin made here.
     internal static bool IsHubPin(Minimap.PinData pin)

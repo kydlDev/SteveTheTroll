@@ -42,15 +42,15 @@ internal static class TrollFrozenWatch
 
     /// Test override (stt.forceTravelling): every own loaded troll counts as "should be travelling". Reset by
     /// stt.reset.
-    internal static bool TestForceTravelling;
+    internal static bool TestForceTravelling { get; set; }
 
     /// How many ownerless loaded own trolls this session's watch claimed (the farm-friend-detour tests read it).
-    internal static int OwnerClaims;
+    internal static int OwnerClaims { get; set; }
 
     /// Is this troll (our stt_id) frozen now? Expected outcome: true from the first rung on (the map pin shows it). Set
     /// by the riding feature: true for a troll that must not be watched (it is ridden). Expected outcome: null =
     /// nothing excluded.
-    internal static Func<Character, bool> Excluded;
+    internal static Func<Character, bool> Excluded { get; set; }
 
     /// Test hook support: is the troll with this ZDO frozen now? Expected outcome: true from the first rung on.
     internal static bool IsFrozenZdo(ZDO z)

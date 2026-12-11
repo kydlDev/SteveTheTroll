@@ -13,7 +13,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(Tameable), "OnDeath")]
 internal static class BackpackDeathHook
 {
-    private static void Prefix(Tameable __instance)
+    internal static void Prefix(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeathHook.Prefix", 2d))
         {
@@ -28,7 +28,7 @@ internal static class BackpackDeathHook
 [HarmonyPatch(typeof(Container), "Load")]
 internal static class BackpackStore_LoadPatch
 {
-    private static bool Prefix(Container __instance, ref bool __result)
+    internal static bool Prefix(Container __instance, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore_LoadPatch.Prefix", 2d))
         {
@@ -53,7 +53,7 @@ internal static class BackpackStore_LoadPatch
 [HarmonyPatch(typeof(Container), "Save")]
 internal static class BackpackStore_SavePatch
 {
-    private static bool Prefix(Container __instance)
+    internal static bool Prefix(Container __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore_SavePatch.Prefix", 2d))
         {
@@ -78,7 +78,7 @@ internal static class BackpackStore_SavePatch
 [HarmonyPatch(typeof(Container), "Save")]
 internal static class TrollDepot_EmptyCheck
 {
-    private static void Postfix(Container __instance)
+    internal static void Postfix(Container __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot_EmptyCheck.Postfix", 2d))
         {
@@ -94,7 +94,7 @@ internal static class TrollDepot_EmptyCheck
 [HarmonyPatch(typeof(Container), "SetInUse")]
 internal static class TrollDepot_CloseCheck
 {
-    private static void Postfix(Container __instance, bool inUse)
+    internal static void Postfix(Container __instance, bool inUse)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot_CloseCheck.Postfix", 2d))
         {
@@ -110,7 +110,7 @@ internal static class TrollDepot_CloseCheck
 [HarmonyPatch(typeof(WearNTear), "Awake")]
 internal static class TrollDepot_ChestFlags
 {
-    private static void Postfix(WearNTear __instance)
+    internal static void Postfix(WearNTear __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot_ChestFlags.Postfix", 2d))
         {
@@ -128,7 +128,7 @@ internal static class TrollDepot_ChestFlags
 [HarmonyPatch(typeof(ObjectDB), "Awake")]
 internal static class DepotGround_RegisterOwn_Awake
 {
-    private static void Postfix()
+    internal static void Postfix()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround_RegisterOwn_Awake.Postfix", 2d))
         {
@@ -144,7 +144,7 @@ internal static class DepotGround_RegisterOwn_Awake
 [HarmonyPatch(typeof(ObjectDB), nameof(ObjectDB.CopyOtherDB))]
 internal static class DepotGround_RegisterOwn_Copy
 {
-    private static void Postfix()
+    internal static void Postfix()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround_RegisterOwn_Copy.Postfix", 2d))
         {

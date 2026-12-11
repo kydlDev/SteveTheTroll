@@ -45,9 +45,9 @@ internal static partial class TrollFarming
 
     /// Nearest source of `item` within range of `center` the troll's weapon tier can damage. Expected outcome: the
     /// source or null. The last search, for the in-game test World_FarmScan.
-    internal static string LastScan = "";
+    internal static string LastScan { get; set; } = "";
 
-    internal static bool LastScanFull;
+    internal static bool LastScanFull { get; set; }
 
     private static long _gatherTicks, _gatherWorst;
     private static int _gatherCalls, _gatherScene, _gatherCands, _gatherNear;
@@ -57,7 +57,7 @@ internal static partial class TrollFarming
     private static readonly Dictionary<long, bool> FarYields = new();
     private static readonly List<ZDO> FarZdos = new();
 
-    internal static string LastFar = "";
+    internal static string LastFar { get; set; } = "";
 
     // ZDOMan.FindObjects(sector, list, visitedSectorIndices) is private in the game: the ZDOs of ONE zone (loaded or
     // not), whatever this session knows of it

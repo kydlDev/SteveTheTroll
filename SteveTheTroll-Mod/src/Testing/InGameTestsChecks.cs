@@ -23,7 +23,7 @@ namespace SteveTheTroll.Testing;
 internal static partial class InGameTests
 {
     /// Every asset the mod loads (BundleAssets.All) loads from the real bundle with its type.
-    private static string World_BundleAssets()
+    internal static string World_BundleAssets()
     {
         if (Plugin.Bundle == null)
         {
@@ -47,7 +47,7 @@ internal static partial class InGameTests
     }
 
     /// Every English text of the mod is known to the game's localization (the player never sees a raw key).
-    private static string World_Texts()
+    internal static string World_Texts()
     {
         Localization l = Localization.instance;
         if (l == null)
@@ -73,7 +73,7 @@ internal static partial class InGameTests
 
     /// The game methods the bed / spawn / tooltip / costume rules hook into carry this mod's Harmony patch (a renamed
     /// game method would make a rule silently stop working).
-    private static string World_CriticalPatches()
+    internal static string World_CriticalPatches()
     {
         var want = new List<KeyValuePair<string, MethodBase>>
         {
@@ -124,7 +124,7 @@ internal static partial class InGameTests
 
     /// D-097: where trolls wait / are put on logout: at least HomeRadius from the bed, apart from each other, not under
     /// a roof.
-    private static string World_HomeSpots()
+    internal static string World_HomeSpots()
     {
         Vector3 bed;
         if (!TrollNoHit.Bed(out bed))
@@ -162,7 +162,7 @@ internal static partial class InGameTests
 
     /// D-097: the no-hit circle around the bed (inside at 5 m, outside past the radius) and the swing patch being in
     /// place.
-    private static string World_NoHitZone()
+    internal static string World_NoHitZone()
     {
         Vector3 bed;
         if (!TrollNoHit.Bed(out bed))
@@ -203,7 +203,7 @@ internal static partial class InGameTests
 
     // D-118 (D-160: EVERY loaded tamed troll, not the first): no elemental damage (fire, frost, lightning, poison,
     // spirit Immune), pierce / slash at least Resistant.
-    private static string World_TrollElementalImmune()
+    internal static string World_TrollElementalImmune()
     {
         int n = 0, bad = 0;
         var sb = new StringBuilder();

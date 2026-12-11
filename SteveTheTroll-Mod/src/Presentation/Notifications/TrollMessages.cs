@@ -13,7 +13,7 @@ namespace SteveTheTroll.Presentation.Notifications;
 internal static class TrollMessages
 {
     private static int _scope;
-    internal static bool Passing; // Notify's own messages: already left + coloured
+    internal static bool Passing { get; set; } // Notify's own messages: already left + coloured
 
     private static void Enter(Tameable t)
     {

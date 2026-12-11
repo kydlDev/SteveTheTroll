@@ -201,7 +201,7 @@ internal sealed class SignMenuView
         _content.Add(bottom);
     }
 
-    private static VisualElement Grow(VisualElement e)
+    internal static VisualElement Grow(VisualElement e)
     {
         e.style.flexGrow = 1;
         e.style.minWidth = 200;

@@ -14,7 +14,7 @@ internal static class TreeDamageLog
 {
     /// Hits the planted trees took from a tamed creature since the last stt.reset (a falling log / debris is not one):
     /// a farm test waits for THIS troll's hit, not for any damage. Counting only.
-    internal static int TrollHitsOnPlanted;
+    internal static int TrollHitsOnPlanted { get; set; }
 
     internal static void Prefix(TreeBase __instance, HitData hit)
     {

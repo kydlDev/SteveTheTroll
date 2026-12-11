@@ -56,7 +56,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     // re-created, the new TrollFarmer knew nothing of the walk and farmed where it stood, 60 m short): the walk is
     // flagged in the troll's ZDO (owner write); a new farm job with the flag set resumes the walk.
     internal const string SpotWalkKey = "stt_spot_walk";
-    internal static int ExploreStepsTotal; // D-189: the lab reads it
+    internal static int ExploreStepsTotal { get; set; } // D-189: the lab reads it
     private readonly ApproachMeter _approach = new();
 
     private readonly Dictionary<GameObject, float> _bad = new();

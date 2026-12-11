@@ -34,7 +34,7 @@ internal static partial class InGameTests
     private const string ExpectedName = "Fluffy Slippers";
 
     /// The player config is bound and the mod is switched on.
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (ModSettings.EnableMod == null)
         {
@@ -49,7 +49,7 @@ internal static partial class InGameTests
 
     /// D-166: the slippers and their trolls are baked into the bundle prefab SlipperSkinParts: the prefab loads, its
     /// attach_skin has the skinned mesh with the player's 53 bones, and the item carries it.
-    private static string World_SlipperSkinAsset()
+    internal static string World_SlipperSkinAsset()
     {
         GameObject parts = BundleAssets.Load<GameObject>(BundleAssets.SlipperSkinParts);
         Transform skin = parts != null ? parts.transform.Find("attach_skin/SlipperSkin") : null;
@@ -67,7 +67,7 @@ internal static partial class InGameTests
 
     /// T-007: the slipper item exists with its stats (armor 5, max quality 4, utility, frost resistant) and has a
     /// recipe.
-    private static string World_SlipperItem()
+    internal static string World_SlipperItem()
     {
         GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName) : null;
         ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
@@ -106,7 +106,7 @@ internal static partial class InGameTests
     }
 
     // D-075 / D-076 / D-080: the four costume items, their set, the plush feet, the ground looks and the club numbers.
-    private static string World_CostumeItems()
+    internal static string World_CostumeItems()
     {
         ObjectDB db = ObjectDB.instance;
         if (db == null)
@@ -174,7 +174,7 @@ internal static partial class InGameTests
 
     // D-076: our five recipes show once the player knows ANY of their materials (the pure rule + the local player's
     // known recipes).
-    private static string World_RecipeUnlock()
+    internal static string World_RecipeUnlock()
     {
         bool rule = RecipeUnlockPatch.AnyKnown(new[] { "$item_trollhide", "$item_deerhide" },
                         new HashSet<string> { "$item_deerhide" })
@@ -230,7 +230,7 @@ internal static partial class InGameTests
     // D-095 / D-097 (TEST-041: the level op was looked for in the wrong list and never found; TEST-040: the floor lift
     // was measured as 0.77 m): the game's level-ground op is found, the depot floors are lifted a few cm at most, the
     // depot ring is 15 .. 50 m.
-    private static string World_DepotGround()
+    internal static string World_DepotGround()
     {
         bool level = DepotGround.CanLevel;
         float lift = DepotPrefab.Lift;
@@ -247,7 +247,7 @@ internal static partial class InGameTests
 
     // D-085 (TEST-037: TrollZones passed a HashSet<int> where the game wants HashSet<SectorIndex> - an exception every
     // frame): every method the mod calls through reflection is called once here with the real argument types.
-    private static string World_ReflectionCalls()
+    internal static string World_ReflectionCalls()
     {
         string zones = TrollZones.SelfCheck();
         bool pins = typeof(Minimap).GetMethod("AddPin") != null ||
@@ -265,7 +265,7 @@ internal static partial class InGameTests
     // TEST-012 lesson: the patch class's reflection lookups (static m_tameDeltaTime) must load without an exception.
     /// D-169: the game runs the Architecture V2 build (not the pre-refactor DLL), and the V2 movement adapter found the
     /// game's private BaseAI.MoveTo / LookAt.
-    private static string Startup_Architecture()
+    internal static string Startup_Architecture()
     {
         bool v2 = Architecture.Version == 2 && Architecture.Marker == "STT-ARCH-V2";
         bool moves = ValheimTrollMovement.SelfCheck();
@@ -282,7 +282,7 @@ internal static partial class InGameTests
             : "FAIL: architecture V2 but ValheimTrollMovement did not find BaseAI.MoveTo / LookAt";
     }
 
-    private static string Startup_TamingReflection()
+    internal static string Startup_TamingReflection()
     {
         try
         {
@@ -310,7 +310,7 @@ internal static partial class InGameTests
 
     // D-050: a farming search around the player sees the sources (buffer not full) and ranks a log / rock before a
     // standing tree.
-    private static string World_FarmScan()
+    internal static string World_FarmScan()
     {
         Player p = Player.m_localPlayer;
         if (p == null)
@@ -334,7 +334,7 @@ internal static partial class InGameTests
     // Long-range farm search (FarmLongRange, 500 m default): the zone scan runs through the reflected private
     // ZDOMan.FindObjects without an exception, finds sources beyond the near range and stays cheap (one scan, not per
     // frame).
-    private static string World_FarmFar()
+    internal static string World_FarmFar()
     {
         Player p = Player.m_localPlayer;
         if (p == null)
@@ -370,7 +370,7 @@ internal static partial class InGameTests
     }
 
     // T-008a: the game's Troll prefab carries a Tameable with the taming time and E commands (follow / stay).
-    private static string World_TrollTameable()
+    internal static string World_TrollTameable()
     {
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab) : null;
         Tameable t = prefab != null ? prefab.GetComponent<Tameable>() : null;

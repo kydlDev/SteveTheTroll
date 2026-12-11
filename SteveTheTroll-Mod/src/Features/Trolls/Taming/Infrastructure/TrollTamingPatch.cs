@@ -36,7 +36,7 @@ internal static class TrollTamingPatch
     private static readonly AccessTools.FieldRef<Tameable, Character> TCharacter =
         AccessTools.FieldRefAccess<Tameable, Character>("m_character");
 
-    private static readonly AccessTools.FieldRef<Tameable, MonsterAI> TAI =
+    internal static readonly AccessTools.FieldRef<Tameable, MonsterAI> TAI =
         AccessTools.FieldRefAccess<Tameable, MonsterAI>("m_monsterAI");
 
     private static readonly AccessTools.FieldRef<Tameable, ZNetView> TView =

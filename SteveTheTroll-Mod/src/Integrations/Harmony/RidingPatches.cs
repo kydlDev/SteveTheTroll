@@ -62,7 +62,7 @@ internal static class RidingPatch_SkipAi
 [HarmonyPatch(typeof(Player), nameof(Player.SetControls))]
 internal static class RidingPatch_Controls
 {
-    private static void Prefix(Player __instance, ref bool attack, ref bool attackHold, ref bool secondaryAttack,
+    internal static void Prefix(Player __instance, ref bool attack, ref bool attackHold, ref bool secondaryAttack,
         ref bool secondaryAttackHold, ref bool dodge)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Controls.Prefix", 2d))
@@ -86,7 +86,7 @@ internal static class RidingPatch_Controls
 [HarmonyPatch(typeof(Tameable), nameof(Tameable.Interact))]
 internal static class RidingPatch_Interact
 {
-    private static bool Prefix(Tameable __instance, Humanoid user, bool hold, bool alt, ref bool __result)
+    internal static bool Prefix(Tameable __instance, Humanoid user, bool hold, bool alt, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Interact.Prefix", 2d))
         {
@@ -112,7 +112,7 @@ internal static class RidingPatch_Interact
 [HarmonyPatch(typeof(Tameable), nameof(Tameable.GetHoverText))]
 internal static class RidingPatch_Hover
 {
-    private static void Postfix(Tameable __instance, ref string __result)
+    internal static void Postfix(Tameable __instance, ref string __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Hover.Postfix", 2d))
         {
@@ -128,7 +128,7 @@ internal static class RidingPatch_Hover
 [HarmonyPatch(typeof(Player), "OnDeath")]
 internal static class RidingPatch_PlayerDeath
 {
-    private static void Prefix(Player __instance)
+    internal static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_PlayerDeath.Prefix", 2d))
         {
@@ -143,7 +143,7 @@ internal static class RidingPatch_PlayerDeath
 [HarmonyPatch(typeof(Character), "OnDeath")]
 internal static class RidingPatch_TrollDeath
 {
-    private static void Prefix(Character __instance)
+    internal static void Prefix(Character __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_TrollDeath.Prefix", 2d))
         {
@@ -161,7 +161,7 @@ internal static class RidingPatch_TrollDeath
 [HarmonyPatch(typeof(Player), nameof(Player.TeleportTo))]
 internal static class RidingPatch_Teleport
 {
-    private static void Prefix(Player __instance)
+    internal static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_Teleport.Prefix", 2d))
         {
@@ -177,7 +177,7 @@ internal static class RidingPatch_Teleport
 [HarmonyPatch(typeof(Character), nameof(Character.SetMoveDir))]
 internal static class RidingPatch_MoveDirTrace
 {
-    private static void Prefix(Character __instance, Vector3 dir)
+    internal static void Prefix(Character __instance, Vector3 dir)
     {
         if (!RideSession.IsRidden(__instance) || TrollSaddle.Setting)
         {
@@ -268,7 +268,7 @@ internal static class RidingBlock
 [HarmonyPatch(typeof(BaseAI), "MoveTo")]
 internal static class RidingPatch_BlockMoveTo
 {
-    private static bool Prefix(BaseAI __instance, ref bool __result)
+    internal static bool Prefix(BaseAI __instance, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockMoveTo.Prefix", 2d))
         {
@@ -307,7 +307,7 @@ internal static class RidingPatch_BlockMoveTo
 [HarmonyPatch(typeof(BaseAI), nameof(BaseAI.MoveTowards))]
 internal static class RidingPatch_BlockMoveTowards
 {
-    private static bool Prefix(BaseAI __instance)
+    internal static bool Prefix(BaseAI __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -331,7 +331,7 @@ internal static class RidingPatch_BlockMoveTowards
 [HarmonyPatch(typeof(BaseAI), nameof(BaseAI.StopMoving))]
 internal static class RidingPatch_BlockStop
 {
-    private static bool Prefix(BaseAI __instance)
+    internal static bool Prefix(BaseAI __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -354,7 +354,7 @@ internal static class RidingPatch_BlockStop
 [HarmonyPatch(typeof(BaseAI), "LookAt")]
 internal static class RidingPatch_BlockLookAt
 {
-    private static bool Prefix(BaseAI __instance)
+    internal static bool Prefix(BaseAI __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -378,7 +378,7 @@ internal static class RidingPatch_BlockLookAt
 [HarmonyPatch(typeof(BaseAI), nameof(BaseAI.LookTowards))]
 internal static class RidingPatch_BlockLookTowards
 {
-    private static bool Prefix(BaseAI __instance)
+    internal static bool Prefix(BaseAI __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -403,7 +403,7 @@ internal static class RidingPatch_BlockLookTowards
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
 internal static class RidingPatch_BlockAttack
 {
-    private static bool Prefix(Humanoid __instance, ref bool __result)
+    internal static bool Prefix(Humanoid __instance, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_BlockAttack.Prefix", 2d))
         {
@@ -443,7 +443,7 @@ internal static class RidingPatch_BlockAttack
 [HarmonyPatch(typeof(Character), nameof(Character.GetTopPoint))]
 internal static class RidingPatch_NameTag
 {
-    private static void Postfix(Character __instance, ref Vector3 __result)
+    internal static void Postfix(Character __instance, ref Vector3 __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RidingPatch_NameTag.Postfix", 2d))
         {
@@ -460,7 +460,7 @@ internal static class RidingPatch_NameTag
 [HarmonyPatch(typeof(GameCamera), "GetCameraPosition")]
 internal static class RidingPatch_Camera
 {
-    private static void Postfix(float dt, ref Vector3 pos, ref Quaternion rot)
+    internal static void Postfix(float dt, ref Vector3 pos, ref Quaternion rot)
     {
         if (RideSession.Troll == null)
         {

@@ -21,7 +21,10 @@ internal sealed partial class TrollRecovery
     private static readonly RaycastHit[] LedgeHits = new RaycastHit[8];
 
     /// Counters of every ledge walk of this session (the cliff tests read them): started, and how each one ended.
-    internal static int LedgeStarted, LedgeArrived, LedgeStalledEnds, LedgeTimeouts;
+    internal static int LedgeStarted { get; set; }
+    internal static int LedgeArrived { get; set; }
+    internal static int LedgeStalledEnds { get; set; }
+    internal static int LedgeTimeouts { get; set; }
 
     private bool _forcedLedge, _forcedStarted, _ledgeActive, _ledgeFar;
     private string _lastBlocker = "";

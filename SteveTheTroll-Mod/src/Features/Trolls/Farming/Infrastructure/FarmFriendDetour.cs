@@ -21,7 +21,9 @@ internal sealed class FarmFriendDetour
 
     /// Detours started / first (sideways) legs done / friends passed this session (the farm-friend-detour test logs
     /// them, so the log says whether the detour code ran at all).
-    internal static int Triggers, SidewaysDone, Passed;
+    internal static int Triggers { get; set; }
+    internal static int SidewaysDone { get; set; }
+    internal static int Passed { get; set; }
 
     private Vector3 _detourTo, _secondLeg;
     private float _detourUntil, _nextCheck, _nextLog, _nextNearLog;

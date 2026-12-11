@@ -15,7 +15,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch]
 internal static class ClubBreaksHook
 {
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -34,7 +34,7 @@ internal static class ClubBreaksHook
         }
     }
 
-    private static void Prefix(object __instance, HitData hit)
+    internal static void Prefix(object __instance, HitData hit)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaksHook.Prefix", 2d))
         {
@@ -49,7 +49,7 @@ internal static class ClubBreaksHook
 [HarmonyPatch(typeof(Player), "HaveRequirementItems")]
 internal static class RecipeUnlockPatchHook
 {
-    private static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
+    internal static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatchHook.Postfix", 2d))
         {
@@ -66,7 +66,7 @@ internal static class RecipeUnlockPatchHook
 [HarmonyPatch(typeof(Player), nameof(Player.GetMaxCarryWeight))]
 internal static class SetCarryPatchHook
 {
-    private static void Postfix(Player __instance, ref float __result)
+    internal static void Postfix(Player __instance, ref float __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatchHook.Postfix", 2d))
         {
@@ -82,7 +82,7 @@ internal static class SetCarryPatchHook
 [HarmonyPatch(typeof(SE_Stats), nameof(SE_Stats.GetTooltipString))]
 internal static class SetTooltipPatchHook
 {
-    private static void Postfix(SE_Stats __instance, ref string __result)
+    internal static void Postfix(SE_Stats __instance, ref string __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatchHook.Postfix", 2d))
         {
@@ -98,7 +98,7 @@ internal static class SetTooltipPatchHook
 [HarmonyPatch]
 internal static class SlipperSetSecretPatchHook
 {
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -117,7 +117,7 @@ internal static class SlipperSetSecretPatchHook
         }
     }
 
-    private static void Prefix(ItemDrop.ItemData item, out StatusEffect __state)
+    internal static void Prefix(ItemDrop.ItemData item, out StatusEffect __state)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatchHook.Prefix", 2d))
         {
@@ -127,7 +127,7 @@ internal static class SlipperSetSecretPatchHook
         SlipperSetSecretPatch.Prefix(item, out __state);
     }
 
-    private static void Finalizer(ItemDrop.ItemData item, StatusEffect __state)
+    internal static void Finalizer(ItemDrop.ItemData item, StatusEffect __state)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatchHook.Finalizer", 2d))
         {
@@ -143,7 +143,7 @@ internal static class SlipperSetSecretPatchHook
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.EquipItem))]
 internal static class CostumeUnlock_Equip
 {
-    private static void Postfix(Humanoid __instance, ItemDrop.ItemData item, bool __result)
+    internal static void Postfix(Humanoid __instance, ItemDrop.ItemData item, bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeUnlock_Equip.Postfix", 2d))
         {
