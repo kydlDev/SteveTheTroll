@@ -34,6 +34,7 @@
     <Compile Include="..\..\src\Features\Trolls\Farming\Infrastructure\TripRules.cs" Link="Mod\TripRules.cs" />
     <!-- D-135 Troll Hub: pure rules + the building's data -->
     <Compile Include="..\..\src\Features\Hubs\Domain\HubRules.cs" Link="Mod\HubRules.cs" />
+    <Compile Include="..\..\src\Features\Hubs\Domain\LandingRules.cs" Link="Mod\LandingRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\World\Domain\FirstTrollRules.cs" Link="Mod\FirstTrollRules.cs" />
     <Compile Include="..\..\src\Features\Hubs\Domain\HubUnlockRules.cs" Link="Mod\HubUnlockRules.cs" />
     <Compile Include="..\..\src\Features\Hubs\Application\*.cs" Link="Mod\Hubs\%(Filename)%(Extension)" />
