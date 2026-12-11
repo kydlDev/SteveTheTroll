@@ -289,14 +289,14 @@ public static partial class UiKit
         }
 
         {
-            Label returnedAt254 = Label(text, SizeOf(role), ColorOf(role),
+            Label textLabel = Label(text, SizeOf(role), ColorOf(role),
                 role == TextRole.Section || role == TextRole.SectionMuted);
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiKit.TextLabel: returns {UiLog.Shown(returnedAt254)} (line 254)");
+                UiLog.Verbose($"UiKit.TextLabel: returns {UiLog.Shown(textLabel)} (line 254)");
             }
 
-            return returnedAt254;
+            return textLabel;
         }
     }
 
@@ -311,13 +311,13 @@ public static partial class UiKit
         element.style.fontSize = SizeOf(role);
         element.style.color = ColorOf(role);
         {
-            T returnedAt262 = element;
+            T styleResult = element;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiKit.Style: returns {UiLog.Shown(returnedAt262)} (line 262)");
+                UiLog.Verbose($"UiKit.Style: returns {UiLog.Shown(styleResult)} (line 262)");
             }
 
-            return returnedAt262;
+            return styleResult;
         }
     }
 
@@ -334,13 +334,13 @@ public static partial class UiKit
 
         element.style.color = ColorOf(role);
         {
-            T returnedAt270 = element;
+            T tint = element;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiKit.Tint: returns {UiLog.Shown(returnedAt270)} (line 270)");
+                UiLog.Verbose($"UiKit.Tint: returns {UiLog.Shown(tint)} (line 270)");
             }
 
-            return returnedAt270;
+            return tint;
         }
     }
 
@@ -354,13 +354,13 @@ public static partial class UiKit
 
         element.style.fontSize = SizeOf(role);
         {
-            T returnedAt278 = element;
+            T sizeResult = element;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiKit.Size: returns {UiLog.Shown(returnedAt278)} (line 278)");
+                UiLog.Verbose($"UiKit.Size: returns {UiLog.Shown(sizeResult)} (line 278)");
             }
 
-            return returnedAt278;
+            return sizeResult;
         }
     }
 
@@ -420,13 +420,13 @@ public static partial class UiKit
         }
 
         {
-            Label returnedAt309 = l;
+            Label labelResult = l;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiKit.Label: returns {UiLog.Shown(returnedAt309)} (line 309)");
+                UiLog.Verbose($"UiKit.Label: returns {UiLog.Shown(labelResult)} (line 309)");
             }
 
-            return returnedAt309;
+            return labelResult;
         }
     }
 }

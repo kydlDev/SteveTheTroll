@@ -38,26 +38,26 @@ public static class UiPad
 
         if (element == null)
         {
-            T returnedAt38 = element;
+            T visualElement = element;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Mark: returns {returnedAt38} (line 38)");
+                UiLog.Verbose($"Actions.Mark: returns {visualElement} (line 38)");
             }
 
-            return returnedAt38;
+            return visualElement;
         }
 
         element.AddToClassList(PadClass);
         Table.Remove(element);
         Table.Add(element, new Actions { OnSubmit = submit, OnAdjust = adjust, OnDescribe = describe });
         {
-            T returnedAt42 = element;
+            T visualElementResult = element;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Mark: returns {returnedAt42} (line 42)");
+                UiLog.Verbose($"Actions.Mark: returns {visualElementResult} (line 42)");
             }
 
-            return returnedAt42;
+            return visualElementResult;
         }
     }
 
@@ -77,13 +77,13 @@ public static class UiPad
         bool ran = false;
         if (element == null)
         {
-            bool returnedAt52 = ran;
+            bool submitResult = ran;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Submit: returns {returnedAt52} (line 52)");
+                UiLog.Verbose($"Actions.Submit: returns {submitResult} (line 52)");
             }
 
-            return returnedAt52;
+            return submitResult;
         }
 
         if (Table.TryGetValue(element, out Actions a) && a.OnSubmit != null)
@@ -147,25 +147,25 @@ public static class UiPad
 
         if (Table.TryGetValue(element, out Actions a) && a.OnDescribe != null)
         {
-            string returnedAt82 = a.OnDescribe();
+            string onDescribe = a.OnDescribe();
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Describe: returns {returnedAt82} (line 82)");
+                UiLog.Verbose($"Actions.Describe: returns {onDescribe} (line 82)");
             }
 
-            return returnedAt82;
+            return onDescribe;
         }
 
         string fieldText = element is TextField f ? f.value : element.name;
         string text = element is TextElement t ? t.text : fieldText;
         {
-            string returnedAt84 = $"{element.GetType().Name} '{text}'";
+            string describeResult = $"{element.GetType().Name} '{text}'";
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Describe: returns {returnedAt84} (line 84)");
+                UiLog.Verbose($"Actions.Describe: returns {describeResult} (line 84)");
             }
 
-            return returnedAt84;
+            return describeResult;
         }
     }
 
@@ -183,13 +183,13 @@ public static class UiPad
         var list = new List<VisualElement>();
         if (scope == null)
         {
-            List<VisualElement> returnedAt92 = list;
+            List<VisualElement> targets = list;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Targets: returns {returnedAt92} (line 92)");
+                UiLog.Verbose($"Actions.Targets: returns {targets} (line 92)");
             }
 
-            return returnedAt92;
+            return targets;
         }
 
         scope.Query<VisualElement>().ForEach(e =>
@@ -200,13 +200,13 @@ public static class UiPad
             }
         });
         {
-            List<VisualElement> returnedAt97 = list;
+            List<VisualElement> targetsResult = list;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Targets: returns {returnedAt97} (line 97)");
+                UiLog.Verbose($"Actions.Targets: returns {targetsResult} (line 97)");
             }
 
-            return returnedAt97;
+            return targetsResult;
         }
     }
 
@@ -328,13 +328,13 @@ public static class UiPad
         VisualElement root = UiKit.Root;
         if (root == null)
         {
-            bool returnedAt125 = root != null;
+            bool ringResult = root != null;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Ring: returns {returnedAt125} (line 125)");
+                UiLog.Verbose($"Actions.Ring: returns {ringResult} (line 125)");
             }
 
-            return returnedAt125;
+            return ringResult;
         }
 
         if (_ring == null || _ring.parent != root)
@@ -350,13 +350,13 @@ public static class UiPad
         _ring.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
         if (!show)
         {
-            bool returnedAt136 = show;
+            bool showResult = show;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Ring: returns {returnedAt136} (line 136)");
+                UiLog.Verbose($"Actions.Ring: returns {showResult} (line 136)");
             }
 
-            return returnedAt136;
+            return showResult;
         }
 
         Rect r = root.WorldToLocal(target.worldBound);
@@ -366,13 +366,13 @@ public static class UiPad
         _ring.style.height = r.height + 6;
         _ring.BringToFront();
         {
-            bool returnedAt140 = show;
+            bool showValue = show;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Ring: returns {returnedAt140} (line 140)");
+                UiLog.Verbose($"Actions.Ring: returns {showValue} (line 140)");
             }
 
-            return returnedAt140;
+            return showValue;
         }
     }
 
@@ -395,13 +395,13 @@ public static class UiPad
 
         scroll?.Reveal(target);
         {
-            bool returnedAt150 = scroll != null;
+            bool reveal = scroll != null;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Reveal: returns {returnedAt150} (line 150)");
+                UiLog.Verbose($"Actions.Reveal: returns {reveal} (line 150)");
             }
 
-            return returnedAt150;
+            return reveal;
         }
     }
 
@@ -429,13 +429,13 @@ public static class UiPad
 
         scroll?.ScrollBy(pixels);
         {
-            bool returnedAt161 = scroll != null;
+            bool scrollResult = scroll != null;
             if (UiLog.On)
             {
-                UiLog.Verbose($"Actions.Scroll: returns {returnedAt161} (line 161)");
+                UiLog.Verbose($"Actions.Scroll: returns {scrollResult} (line 161)");
             }
 
-            return returnedAt161;
+            return scrollResult;
         }
     }
 

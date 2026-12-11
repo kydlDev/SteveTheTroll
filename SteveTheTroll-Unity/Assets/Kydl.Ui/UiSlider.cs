@@ -347,13 +347,13 @@ public sealed class UiSlider
         Value = Mathf.Clamp(v, Min, Max);
         Show();
         {
-            bool returnedAt138 = Mathf.Approximately(Value, Mathf.Clamp(v, Min, Max));
+            bool approximately = Mathf.Approximately(Value, Mathf.Clamp(v, Min, Max));
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiSlider.SetValueWithoutNotify: returns {UiLog.Shown(returnedAt138)} (line 138)");
+                UiLog.Verbose($"UiSlider.SetValueWithoutNotify: returns {UiLog.Shown(approximately)} (line 138)");
             }
 
-            return returnedAt138;
+            return approximately;
         }
     }
 
@@ -374,13 +374,13 @@ public sealed class UiSlider
         Value = Mathf.Clamp(Value, Min, Max);
         Show();
         {
-            bool returnedAt148 = Value >= Min && Value <= Max;
+            bool setRange = Value >= Min && Value <= Max;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiSlider.SetRange: returns {UiLog.Shown(returnedAt148)} (line 148)");
+                UiLog.Verbose($"UiSlider.SetRange: returns {UiLog.Shown(setRange)} (line 148)");
             }
 
-            return returnedAt148;
+            return setRange;
         }
     }
 }

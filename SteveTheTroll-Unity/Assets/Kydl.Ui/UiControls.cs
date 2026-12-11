@@ -87,13 +87,13 @@ public static partial class UiControls
             show();
         }).StartingIn(PressFeedbackMs));
         {
-            Button returnedAt43 = b;
+            Button buttonResult = b;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Button: returns {UiLog.Shown(returnedAt43)} (line 43)");
+                UiLog.Verbose($"UiControls.Button: returns {UiLog.Shown(buttonResult)} (line 43)");
             }
 
-            return returnedAt43;
+            return buttonResult;
         }
     }
 
@@ -121,13 +121,13 @@ public static partial class UiControls
         b.RegisterCallback<PointerEnterEvent>(e => UiKit.Borders(b, 1, UiKit.Gold));
         b.RegisterCallback<PointerLeaveEvent>(e => UiKit.Borders(b, 1, UiKit.Border));
         {
-            Button returnedAt57 = b;
+            Button fieldResult = b;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Field: returns {UiLog.Shown(returnedAt57)} (line 57)");
+                UiLog.Verbose($"UiControls.Field: returns {UiLog.Shown(fieldResult)} (line 57)");
             }
 
-            return returnedAt57;
+            return fieldResult;
         }
     }
 
@@ -155,13 +155,13 @@ public static partial class UiControls
         line.style.marginTop = 4;
         s.Add(line);
         {
-            VisualElement returnedAt71 = s;
+            VisualElement heading = s;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Heading: returns {UiLog.Shown(returnedAt71)} (line 71)");
+                UiLog.Verbose($"UiControls.Heading: returns {UiLog.Shown(heading)} (line 71)");
             }
 
-            return returnedAt71;
+            return heading;
         }
     }
 
@@ -179,13 +179,13 @@ public static partial class UiControls
         l.style.marginTop = 2;
         l.style.marginBottom = 2;
         {
-            Label returnedAt80 = l;
+            Label note = l;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Note: returns {UiLog.Shown(returnedAt80)} (line 80)");
+                UiLog.Verbose($"UiControls.Note: returns {UiLog.Shown(note)} (line 80)");
             }
 
-            return returnedAt80;
+            return note;
         }
     }
 
@@ -211,13 +211,13 @@ public static partial class UiControls
         control.style.flexShrink = 1;
         r.Add(control);
         {
-            VisualElement returnedAt94 = r;
+            VisualElement rowResult = r;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Row: returns {UiLog.Shown(returnedAt94)} (line 94)");
+                UiLog.Verbose($"UiControls.Row: returns {UiLog.Shown(rowResult)} (line 94)");
             }
 
-            return returnedAt94;
+            return rowResult;
         }
     }
 
@@ -240,13 +240,13 @@ public static partial class UiControls
         }
 
         {
-            VisualElement returnedAt104 = r;
+            VisualElement lineResult = r;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Line: returns {UiLog.Shown(returnedAt104)} (line 104)");
+                UiLog.Verbose($"UiControls.Line: returns {UiLog.Shown(lineResult)} (line 104)");
             }
 
-            return returnedAt104;
+            return lineResult;
         }
     }
 
@@ -268,13 +268,13 @@ public static partial class UiControls
         UiPad.Mark(f, () => f.Focus(), null,
             () => $"TextField '{f.value}'"); // D-176: A on a gamepad puts the typing focus in it
         {
-            TextField returnedAt116 = f;
+            TextField textField = f;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.TextField: returns {UiLog.Shown(returnedAt116)} (line 116)");
+                UiLog.Verbose($"UiControls.TextField: returns {UiLog.Shown(textField)} (line 116)");
             }
 
-            return returnedAt116;
+            return textField;
         }
     }
 
@@ -382,13 +382,13 @@ public static partial class UiControls
         }), null, () => $"Toggle '{text}' {(state ? "on" : "off")}"); // D-176
         Show();
         {
-            VisualElement returnedAt177 = row;
+            VisualElement toggleResult = row;
             if (UiLog.On)
             {
-                UiLog.Verbose($"UiControls.Toggle: returns {UiLog.Shown(returnedAt177)} (line 177)");
+                UiLog.Verbose($"UiControls.Toggle: returns {UiLog.Shown(toggleResult)} (line 177)");
             }
 
-            return returnedAt177;
+            return toggleResult;
         }
     }
 
