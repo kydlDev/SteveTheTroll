@@ -24,14 +24,14 @@ internal static partial class TestHooks
         fwd.y = 0f;
         if (Vector3.Dot(off, fwd) <= 0f || off.magnitude < 16f)
         {
-            throw new Exception("hub offset (" + dx + ", " + dz +
+            throw new InvalidOperationException("hub offset (" + dx + ", " + dz +
                                 ") must be in front of the player and at least 16 m away");
         }
 
         GameObject prefab = ZNetScene.instance.GetPrefab(HubData.PrefabName);
         if (prefab == null)
         {
-            throw new Exception(HubData.PrefabName + " prefab missing");
+            throw new InvalidOperationException(HubData.PrefabName + " prefab missing");
         }
 
         Vector3 at = p.transform.position + off;

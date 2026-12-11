@@ -12,7 +12,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(Tameable), "RPC_Command")]
 internal static class TrollMessages_Command
 {
-    private static void Prefix(Tameable __instance)
+    internal static void Prefix(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_Command.Prefix", 2d))
         {
@@ -22,7 +22,7 @@ internal static class TrollMessages_Command
         TrollMessages.Command.Prefix(__instance);
     }
 
-    private static void Finalizer(Tameable __instance)
+    internal static void Finalizer(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_Command.Finalizer", 2d))
         {
@@ -38,7 +38,7 @@ internal static class TrollMessages_Command
 [HarmonyPatch(typeof(Tameable), nameof(Tameable.Interact))]
 internal static class TrollMessages_Interact
 {
-    private static void Prefix(Tameable __instance)
+    internal static void Prefix(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_Interact.Prefix", 2d))
         {
@@ -49,7 +49,7 @@ internal static class TrollMessages_Interact
         TrollMessages.Interact.Prefix(__instance);
     }
 
-    private static void Finalizer(Tameable __instance)
+    internal static void Finalizer(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_Interact.Finalizer", 2d))
         {
@@ -65,7 +65,7 @@ internal static class TrollMessages_Interact
 [HarmonyPatch(typeof(Tameable), "Tame")]
 internal static class TrollMessages_Tame
 {
-    private static void Prefix(Tameable __instance)
+    internal static void Prefix(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_Tame.Prefix", 2d))
         {
@@ -75,7 +75,7 @@ internal static class TrollMessages_Tame
         TrollMessages.Tame.Prefix(__instance);
     }
 
-    private static void Finalizer(Tameable __instance)
+    internal static void Finalizer(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_Tame.Finalizer", 2d))
         {
@@ -90,7 +90,7 @@ internal static class TrollMessages_Tame
 [HarmonyPatch(typeof(Player), nameof(Player.Message))]
 internal static class TrollMessages_ToLeft
 {
-    private static bool Prefix(ref MessageHud.MessageType type, ref string msg)
+    internal static bool Prefix(ref MessageHud.MessageType type, ref string msg)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages_ToLeft.Prefix", 2d))
         {

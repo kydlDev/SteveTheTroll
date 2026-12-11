@@ -13,7 +13,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(Game), nameof(Game.Logout))]
 internal static class TrollHome_Logout
 {
-    private static void Prefix()
+    internal static void Prefix()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome_Logout.Prefix", 2d))
         {

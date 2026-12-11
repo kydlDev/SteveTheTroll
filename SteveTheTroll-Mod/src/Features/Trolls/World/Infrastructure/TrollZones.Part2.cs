@@ -16,7 +16,7 @@ internal static partial class TrollZones
     private static readonly Dictionary<ZDOID, string> LastKnown = new();
 
     /// How many own trolls without an owner the zone tick claimed directly this session (tests read it).
-    internal static int OwnTrollClaims;
+    internal static int OwnTrollClaims { get; set; }
 
     /// Sectors kept now (for the in-game check and the log).
     internal static int KeptCount => Kept.Count;

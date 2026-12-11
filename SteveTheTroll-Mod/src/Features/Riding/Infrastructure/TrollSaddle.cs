@@ -18,14 +18,14 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 {
     /// True while the saddle itself sets the troll's move direction (the trace patch ignores that).
-    internal static bool Setting;
+    internal static bool Setting { get; set; }
 
     /// True while the saddle itself starts an attack (the block patch lets that one through).
-    internal static bool Attacking;
+    internal static bool Attacking { get; set; }
 
     /// D-216: how many times something other than the saddle set the ridden troll's move direction (the trace patch
     /// counts them); must stay 0.
-    internal static int ForeignMoveSets;
+    internal static int ForeignMoveSets { get; set; }
 
     private readonly StringBuilder _big = new();
     private readonly List<float> _camSteps = new();

@@ -22,11 +22,11 @@ internal static class DepotPrefab
 
     /// Level height (m): the next depot of a stack stands here (top of the wood floors); measured when the prefab is
     /// built.
-    internal static float Height = 1.05f;
+    internal static float Height { get; set; } = 1.05f;
 
     /// D-090 / D-095: how far the floors were lifted above the chest lids at build (-1 = not built yet;
     /// World_DepotGround checks it).
-    internal static float Lift = -1f;
+    internal static float Lift { get; set; } = -1f;
 
     internal static void Install()
     {

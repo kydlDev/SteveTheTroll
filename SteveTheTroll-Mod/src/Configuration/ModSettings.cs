@@ -20,21 +20,27 @@ namespace SteveTheTroll.Configuration;
 internal static class ModSettings
 {
     // [General]: the mod switch and one Enable per functionality (PROJECT_RULES 11), all in one place (user 2026-11-15)
-    public static ConfigEntry<bool> EnableMod, SlippersEnable, CostumeEnable, TrollsEnable, HubEnable, RidingEnable;
+    public static ConfigEntry<bool> EnableMod { get; set; }
+    public static ConfigEntry<bool> SlippersEnable { get; set; }
+    public static ConfigEntry<bool> CostumeEnable { get; set; }
+    public static ConfigEntry<bool> TrollsEnable { get; set; }
+    public static ConfigEntry<bool> HubEnable { get; set; }
+    public static ConfigEntry<bool> RidingEnable { get; set; }
 
     // [TrollHub]: the Troll Hub building (D-135); its switch (General / Enable Troll Hub) needs Enable Trolls too
-    public static ConfigEntry<bool> HubAutoAssign;
+    public static ConfigEntry<bool> HubAutoAssign { get; set; }
 
     // [Trolls]: the attack key and two switches for what tamed trolls may break / mine (user 2026-11-15)
-    public static ConfigEntry<KeyCode> AttackKey;
+    public static ConfigEntry<KeyCode> AttackKey { get; set; }
 
     /// D-236 / KydlCore D-177: the attack order on a gamepad (hold LT + LB and press Y by default).
-    public static KyPadCombo AttackPad;
+    public static KyPadCombo AttackPad { get; set; }
 
-    public static ConfigEntry<bool> BreakWalls, MineGammeltroll;
+    public static ConfigEntry<bool> BreakWalls { get; set; }
+    public static ConfigEntry<bool> MineGammeltroll { get; set; }
 
     // [DebugLog]
-    public static ConfigEntry<bool> DebugLog;
+    public static ConfigEntry<bool> DebugLog { get; set; }
 
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- --- T-008a troll taming (D-037 / D-038): the user's numbers. ---

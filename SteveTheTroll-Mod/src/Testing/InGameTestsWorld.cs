@@ -20,7 +20,7 @@ namespace SteveTheTroll.Testing;
 internal static partial class InGameTests
 {
     /// The Harmony patches the gameplay depends on are installed by this mod.
-    private static string Startup_CriticalPatches()
+    internal static string Startup_CriticalPatches()
     {
         object[][] wanted = new[]
         {
@@ -50,7 +50,7 @@ internal static partial class InGameTests
     }
 
     /// The depot frame, its chest prefab and the hub piece exist with a ZNetView (a piece without one is never saved).
-    private static string World_DepotAndHubPrefabs()
+    internal static string World_DepotAndHubPrefabs()
     {
         ZNetScene zs = ZNetScene.instance;
         if (zs == null)
@@ -74,7 +74,7 @@ internal static partial class InGameTests
 
     /// EVERY loaded own tamed troll has its AI parts and readable data, and its hub assignment points at a hub that
     /// exists.
-    private static string World_OwnTrolls()
+    internal static string World_OwnTrolls()
     {
         Player p = Player.m_localPlayer;
         if (p == null)
@@ -134,7 +134,7 @@ internal static partial class InGameTests
     }
 
     /// The read-only runtime monitor (RuntimeHealth) has found nothing wrong with the player's trolls in its last pass.
-    private static string World_RuntimeHealth()
+    internal static string World_RuntimeHealth()
     {
         if (RuntimeHealth.Checked == 0)
         {

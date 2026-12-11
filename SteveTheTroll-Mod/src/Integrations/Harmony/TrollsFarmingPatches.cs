@@ -12,7 +12,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(MonsterAI), nameof(MonsterAI.UpdateAI))]
 internal static class TrollFarming_Steer
 {
-    private static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
+    internal static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix", 2d))
         {

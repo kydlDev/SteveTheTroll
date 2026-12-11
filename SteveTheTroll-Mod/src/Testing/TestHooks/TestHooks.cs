@@ -201,21 +201,21 @@ internal static partial class TestHooks
         GameObject prefab = ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab);
         if (prefab == null)
         {
-            throw new Exception("Troll prefab missing");
+            throw new InvalidOperationException("Troll prefab missing");
         }
 
         GameObject go = Object.Instantiate(prefab, position, Quaternion.identity);
         Tameable tame = go.GetComponent<Tameable>();
         if (tame == null)
         {
-            throw new Exception("the troll has no Tameable (taming not installed)");
+            throw new InvalidOperationException("the troll has no Tameable (taming not installed)");
         }
 
         AccessTools.Method(typeof(Tameable), "Tame").Invoke(tame, null);
         Character c = go.GetComponent<Character>();
         if (!TrollTaming.SetOwner(c, Player.m_localPlayer))
         {
-            throw new Exception("owner not set");
+            throw new InvalidOperationException("owner not set");
         }
 
         ZNetView mv = go.GetComponent<ZNetView>();
@@ -283,7 +283,7 @@ internal static partial class TestHooks
         Vector3 was;
         if (!Marks.TryGetValue(troll.GetInstanceID(), out was))
         {
-            throw new Exception("stt.mark was not called");
+            throw new InvalidOperationException("stt.mark was not called");
         }
 
         // 2026-11-07 (review of full runs 1-3): exact metres, not rounded to whole numbers (1.4 m passed "max 1")
@@ -311,7 +311,7 @@ internal static partial class TestHooks
     {
         if (troll == null)
         {
-            throw new Exception("no troll");
+            throw new InvalidOperationException("no troll");
         }
 
         troll.transform.position = position;
@@ -326,7 +326,7 @@ internal static partial class TestHooks
         GameObject p = ObjectDB.instance.GetItemPrefab(prefab);
         if (p == null)
         {
-            throw new Exception("item " + prefab + " not found");
+            throw new InvalidOperationException("item " + prefab + " not found");
         }
 
         ItemDrop.ItemData it = p.GetComponent<ItemDrop>().m_itemData.Clone();

@@ -14,7 +14,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(Player), nameof(Player.HaveRequirements), typeof(Piece), typeof(Player.RequirementMode))]
 internal static class HubPlacement_Visible
 {
-    private static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
+    internal static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Visible.Postfix", 2d))
         {
@@ -31,7 +31,7 @@ internal static class HubPlacement_Visible
 [HarmonyPatch(typeof(Player), "PlacePiece")]
 internal static class HubPlacement_Place
 {
-    private static bool Prefix(Player __instance, Piece piece, Vector3 pos)
+    internal static bool Prefix(Player __instance, Piece piece, Vector3 pos)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix", 2d))
         {
@@ -57,7 +57,7 @@ internal static class HubPlacement_Place
 [HarmonyPatch(typeof(Minimap), nameof(Minimap.RemovePin), typeof(Minimap.PinData))]
 internal static class HubsPatch_KeepHubPins
 {
-    private static bool Prefix(Minimap.PinData pin)
+    internal static bool Prefix(Minimap.PinData pin)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix", 2d))
         {

@@ -131,7 +131,7 @@ internal static partial class TestHooks
         GameObject frame = TrollDepotBuild.Place(position, Quaternion.identity, Me);
         if (frame == null)
         {
-            throw new Exception("depot prefab missing");
+            throw new InvalidOperationException("depot prefab missing");
         }
 
         return frame;
@@ -236,7 +236,7 @@ internal static partial class TestHooks
         List<Container> c = TrollDepotBuild.ChestsOf(frame);
         if (c.Count == 0)
         {
-            throw new Exception("no chests");
+            throw new InvalidOperationException("no chests");
         }
 
         AccessTools.Method(typeof(Container), "SetInUse").Invoke(c[0], new object[] { open });
@@ -418,7 +418,7 @@ internal static partial class TestHooks
         Vector3 was;
         if (!Marks.TryGetValue(troll.GetInstanceID(), out was))
         {
-            throw new Exception("stt.mark was not called");
+            throw new InvalidOperationException("stt.mark was not called");
         }
 
         Character c = troll.GetComponent<Character>();
@@ -443,14 +443,14 @@ internal static partial class TestHooks
         Vector3 was;
         if (!Marks.TryGetValue(troll.GetInstanceID(), out was))
         {
-            throw new Exception("stt.mark was not called");
+            throw new InvalidOperationException("stt.mark was not called");
         }
 
         HubRegistry.All(true);
         HubInfo hub = HubRegistry.For(troll.GetComponent<Character>());
         if (hub == null)
         {
-            throw new Exception("the troll has no hub");
+            throw new InvalidOperationException("the troll has no hub");
         }
 
         // 2026-11-07 (review of full runs 1-3): the metres were rounded to whole numbers, so 0.7 m passed "min 1" and

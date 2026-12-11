@@ -15,7 +15,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(SpawnSystem), "UpdateSpawnList")]
 internal static class TrollSpawnBoost_SpawnList
 {
-    private static void Prefix(SpawnSystem __instance, List<SpawnSystem.SpawnData> spawners, bool eventSpawners)
+    internal static void Prefix(SpawnSystem __instance, List<SpawnSystem.SpawnData> spawners, bool eventSpawners)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnList.Prefix", 2d))
         {
@@ -27,7 +27,7 @@ internal static class TrollSpawnBoost_SpawnList
         TrollSpawnBoost.SpawnList.Prefix(__instance, spawners, eventSpawners);
     }
 
-    private static void Finalizer()
+    internal static void Finalizer()
     {
         if (RuleLog.IsOn())
         {
@@ -42,7 +42,7 @@ internal static class TrollSpawnBoost_SpawnList
 [HarmonyPatch(typeof(SpawnSystem), "IsSpawnPointGood")]
 internal static class TrollSpawnBoost_SpawnRing
 {
-    private static void Postfix(SpawnSystem.SpawnData spawn, ref Vector3 spawnPoint, ref bool __result)
+    internal static void Postfix(SpawnSystem.SpawnData spawn, ref Vector3 spawnPoint, ref bool __result)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnRing.Postfix", 2d))
         {
@@ -58,7 +58,7 @@ internal static class TrollSpawnBoost_SpawnRing
 [HarmonyPatch(typeof(SpawnSystem), "Spawn")]
 internal static class TrollSpawnBoost_SpawnOne
 {
-    private static void Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
+    internal static void Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_SpawnOne.Prefix", 2d))
         {
@@ -74,7 +74,7 @@ internal static class TrollSpawnBoost_SpawnOne
 [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.GiveDefaultItems))]
 internal static class TrollSpawnBoost_LogForBoosted
 {
-    private static void Prefix(Humanoid __instance)
+    internal static void Prefix(Humanoid __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSpawnBoost_LogForBoosted.Prefix", 2d))
         {
@@ -90,7 +90,7 @@ internal static class TrollSpawnBoost_LogForBoosted
 [HarmonyPatch(typeof(ZNetScene), "CreateObjects")]
 internal static class TrollZones_Create
 {
-    private static void Postfix()
+    internal static void Postfix()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones_Create.Postfix", 2d))
         {
@@ -101,7 +101,7 @@ internal static class TrollZones_Create
         TrollZones.Create.Postfix();
     }
 
-    private static void Prefix(List<ZDO> currentNearObjects)
+    internal static void Prefix(List<ZDO> currentNearObjects)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones_Create.Prefix", 2d))
         {

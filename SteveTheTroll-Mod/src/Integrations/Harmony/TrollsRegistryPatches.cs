@@ -12,7 +12,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(Tameable), "OnDeath")]
 internal static class TrollRegistry_Death
 {
-    private static void Postfix(Tameable __instance)
+    internal static void Postfix(Tameable __instance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry_Death.Postfix", 2d))
         {

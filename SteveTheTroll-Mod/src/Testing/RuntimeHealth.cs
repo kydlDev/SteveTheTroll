@@ -24,8 +24,10 @@ internal static class RuntimeHealth
     private static float _next, _depotSaid = -999f;
     private static readonly Dictionary<int, float> FullSince = new();
     private static readonly Dictionary<string, float> Said = new();
-    internal static int Checked, Problems, LastProblems;
-    internal static string LastText = "";
+    internal static int Checked { get; set; }
+    internal static int Problems { get; set; }
+    internal static int LastProblems { get; set; }
+    internal static string LastText { get; set; } = "";
 
     /// D-160 (test hooks): one pass now, whatever the timer says.
     internal static void RunNow()

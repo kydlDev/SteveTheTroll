@@ -217,7 +217,7 @@ internal static class ArenaTestHooks
 
         if (best < 0)
         {
-            throw new Exception("no dry direction of " + metres.ToString("F0") + " m from the arena spot");
+            throw new InvalidOperationException("no dry direction of " + metres.ToString("F0") + " m from the arena spot");
         }
 
         float ang = best * Mathf.PI * 2f / 16f;

@@ -9,7 +9,7 @@ namespace SteveTheTroll.Features.Trolls.Contracts;
 /// </summary>
 internal static class TrollRiding
 {
-    internal static Func<Character, bool> Ridden;
+    internal static Func<Character, bool> Ridden { get; set; }
 
     /// Expected outcome: true while a player rides this troll.
     internal static bool Is(Character c)

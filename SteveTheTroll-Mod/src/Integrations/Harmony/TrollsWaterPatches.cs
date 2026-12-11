@@ -13,7 +13,7 @@ namespace SteveTheTroll.Integrations.Harmony;
 [HarmonyPatch(typeof(BaseAI), "Follow")]
 internal static class TrollWaterKeep_KeepAway
 {
-    private static bool Prefix(BaseAI __instance, GameObject go, float dt)
+    internal static bool Prefix(BaseAI __instance, GameObject go, float dt)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_KeepAway.Prefix", 2d))
         {

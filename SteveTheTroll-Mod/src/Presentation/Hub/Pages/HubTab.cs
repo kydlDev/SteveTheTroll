@@ -20,7 +20,7 @@ namespace SteveTheTroll.Presentation.Hub.Pages;
 /// </summary>
 internal static class HubTab
 {
-    internal static KyTab Tab;
+    internal static KyTab Tab { get; set; }
 
     /// <summary>
     ///     T-098: the hub list as a described page (hub name | distance | pen, the trolls of each hub, the troll -> hub

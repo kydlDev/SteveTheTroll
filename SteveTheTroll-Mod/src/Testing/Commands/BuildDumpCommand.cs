@@ -26,7 +26,7 @@ namespace SteveTheTroll.Testing.Commands;
 internal sealed class BuildDumpCommand : SttCommand
 {
     private const float DefaultRadius = 12f, MaxRadius = 40f, VerticalWindow = 30f;
-    private static Vector3? _anchor;
+    private static Vector3? _anchor { get; set; }
 
     public override string Name => "stt_dumpbuild";
 

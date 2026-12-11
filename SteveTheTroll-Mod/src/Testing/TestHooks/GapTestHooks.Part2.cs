@@ -54,7 +54,7 @@ internal static partial class GapTestHooks
             }
         }
 
-        throw new Exception("no water " + depth + " m deep within " + maxMetres + " m");
+        throw new InvalidOperationException("no water " + depth + " m deep within " + maxMetres + " m");
     }
 
     private static bool Deep(WorldGenerator wg, Vector3 q, float water, float depth)
@@ -149,7 +149,7 @@ internal static partial class GapTestHooks
         GameObject pf = ZNetScene.instance.GetPrefab(prefab);
         if (pf == null)
         {
-            throw new Exception("no prefab " + prefab);
+            throw new InvalidOperationException("no prefab " + prefab);
         }
 
         GameObject go = Object.Instantiate(pf, at, Quaternion.identity);
@@ -175,7 +175,7 @@ internal static partial class GapTestHooks
         IDestructible d = target.GetComponent<IDestructible>();
         if (d == null)
         {
-            throw new Exception(target.name + " cannot be damaged");
+            throw new InvalidOperationException(target.name + " cannot be damaged");
         }
 
         _lastHit = target;

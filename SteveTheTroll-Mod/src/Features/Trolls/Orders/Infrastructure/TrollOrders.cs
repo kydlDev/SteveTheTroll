@@ -28,28 +28,28 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 internal static class TrollOrders
 {
     internal const float RayMetres = 80f, OrderRange = 100f;
-    internal static int _mask;
+    internal static int _mask { get; set; }
     internal static readonly RaycastHit[] Hits = new RaycastHit[32];
 
     private static readonly OrderPipeline Pipeline = new();
 
     /// D-171: TestLab only (hook stt.aimAt) - the next attack-key ray aims from the camera at this object's centre;
     /// used up by one press. null in normal play.
-    internal static GameObject AimOverride;
+    internal static GameObject AimOverride { get; set; }
 
     /// D-171: TestLab only (hook stt.attackKeyPress) - presses of the attack key queued by a test, used up one per
     /// frame. 0 in normal play.
-    internal static int FakePresses;
+    internal static int FakePresses { get; set; }
 
     // What the player looks at: an enemy creature, or a farm source (tree, log, rock, vein, destructible). Expected
     // outcome: the creature or null (+ source). D-172 (review: "add a pre-press check that the actual GameCamera ray
     // intersects the target tree"): the test asks the SAME lookup the attack key uses, without an order
-    internal static bool _probing;
+    internal static bool _probing { get; set; }
 
     private static readonly KeyRecord Record = new();
 
     private static bool _fakeThisFrame;
-    internal static string _lastRay = "";
+    internal static string _lastRay { get; set; } = "";
     private static Character _watch;
     private static float _watchUntil, _nextWatch;
     private static string _watchLast = "";

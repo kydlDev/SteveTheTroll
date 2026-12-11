@@ -40,7 +40,7 @@ internal static class HomeTestHooks
         Player p = Player.m_localPlayer;
         if (p == null || p.m_customData == null)
         {
-            throw new Exception("no local player");
+            throw new InvalidOperationException("no local player");
         }
 
         string[] keys = { HubPlacement.UnlockKey, TrollTamingPatch.FirstTameKey, HubTabs.HubBuiltKey };
