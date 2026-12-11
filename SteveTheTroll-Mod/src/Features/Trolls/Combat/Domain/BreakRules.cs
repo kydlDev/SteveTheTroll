@@ -513,7 +513,7 @@ public static class BreakRules
 
         float pace = (playerSpeed > baseSwim ? playerSpeed : baseSwim) + (advantage > 0f ? advantage : 0f);
         float t = (distance - 3f) / 5f;
-        t = t < 0f ? 0f : t > 1f ? 1f : t;
+        t = Math.Max(0f, Math.Min(1f, t));
         float s = pace + (max - pace) * t;
         return s < max ? s : max;
     }

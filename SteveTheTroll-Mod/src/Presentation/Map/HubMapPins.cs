@@ -218,8 +218,17 @@ internal static class HubMapPins
         args[4] = false;
         for (int i = 5; i < ps.Length; i++)
         {
-            args[i] = ps[i].ParameterType == typeof(long) ? 0L :
-                ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null;
+            object defaultArg = null;
+            if (ps[i].ParameterType == typeof(long))
+            {
+                defaultArg = 0L;
+            }
+            else if (ps[i].ParameterType.IsValueType)
+            {
+                defaultArg = Activator.CreateInstance(ps[i].ParameterType);
+            }
+
+            args[i] = defaultArg;
         }
 
         {

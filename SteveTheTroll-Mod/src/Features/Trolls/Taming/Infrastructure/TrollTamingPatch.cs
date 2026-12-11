@@ -57,13 +57,29 @@ internal static class TrollTamingPatch
         FieldInfo f = AccessTools.Field(typeof(Tameable), "m_tameDeltaTime");
         try
         {
-            object v = f != null && f.IsLiteral ? f.GetRawConstantValue() :
-                f != null && f.IsStatic ? f.GetValue(null) : null;
+            object v = null;
+            if (f != null && f.IsLiteral)
+            {
+                v = f.GetRawConstantValue();
+            }
+            else if (f != null && f.IsStatic)
+            {
+                v = f.GetValue(null);
+            }
+
             float tick = v is float x && x > 0f ? x : FallbackTick;
+            string fieldKind = "instance";
+            if (f != null && f.IsLiteral)
+            {
+                fieldKind = "const";
+            }
+            else if (f != null && f.IsStatic)
+            {
+                fieldKind = "static";
+            }
+
             ModLog.Verbose("TrollTamingPatch: m_tameDeltaTime " +
-                           (f == null
-                               ? "not found"
-                               : (f.IsLiteral ? "const" : f.IsStatic ? "static" : "instance") + " = " + v) +
+                           (f == null ? "not found" : fieldKind + " = " + v) +
                            " -> tick " + tick + " s");
             {
                 float readTick = tick;

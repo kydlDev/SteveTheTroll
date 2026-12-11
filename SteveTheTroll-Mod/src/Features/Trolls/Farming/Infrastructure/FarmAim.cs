@@ -106,7 +106,12 @@ internal static class FarmAim
 
         Vector3 ls = c.transform.lossyScale;
         var world = new Vector3(Mathf.Abs(size.x * ls.x), Mathf.Abs(size.y * ls.y), Mathf.Abs(size.z * ls.z));
-        int k = world.x >= world.y && world.x >= world.z ? 0 : world.y >= world.z ? 1 : 2;
+        int k = world.y >= world.z ? 1 : 2;
+        if (world.x >= world.y && world.x >= world.z)
+        {
+            k = 0;
+        }
+
         float longest = world[k], other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
         if (longest < 1.5f * other)
         {

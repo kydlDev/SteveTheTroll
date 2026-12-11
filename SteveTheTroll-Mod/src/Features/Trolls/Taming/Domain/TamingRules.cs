@@ -508,7 +508,7 @@ internal static class TamingRules
 
         float t = ((px - ax) * dx + (pz - az) * dz) / len2;
         {
-            float segmentT = t < 0f ? 0f : t > 1f ? 1f : t;
+            float segmentT = Math.Max(0f, Math.Min(1f, t));
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TamingRules.SegmentT: returns {segmentT} (line 209)");

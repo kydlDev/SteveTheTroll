@@ -79,15 +79,18 @@ internal static partial class TestHooks
             Container inner = inst != null ? inst.GetComponentInChildren<Container>() : null;
             // 2026-11-06 (run 144859: 8 chests, all read 0 while the next test found 4800 Wood in them): one line per
             // chest says whether it is empty because nothing was saved, or because it was never read
+            string containerText = "none on it/children";
+            if (inner != null)
+            {
+                containerText = inner.GetInventory().GetAllItems().Count + " stack(s), " +
+                                inner.GetInventory().CountItems(shared) + " of it";
+            }
+
+            string sceneText = inst != null ? "yes, Container " + containerText : "no";
             ModLog.Info("TestHooks: depot chest ZDO " + z.m_uid + " at " + z.GetPosition().ToString("F1") +
                         ", saved items string " + data.Length + " chars, object loaded " + seen.Contains(z.m_uid) +
                         ", owner " + z.GetOwner() + ", persistent " + z.Persistent + ", scene instance " +
-                        (inst != null
-                            ? "yes, Container " + (inner != null
-                                ? inner.GetInventory().GetAllItems().Count + " stack(s), " +
-                                  inner.GetInventory().CountItems(shared) + " of it"
-                                : "none on it/children")
-                            : "no") + ", ZDO keys: items " + z.GetString(ZDOVars.s_items).Length +
+                        sceneText + ", ZDO keys: items " + z.GetString(ZDOVars.s_items).Length +
                         " / ZDO owner sector " + z.GetSector());
             if (data.Length == 0)
             {
@@ -378,7 +381,17 @@ internal static partial class TestHooks
         Character c = troll.GetComponent<Character>();
         TrollFarmer f = troll.GetComponent<TrollFarmer>();
         HubInfo hub = HubRegistry.For(c);
-        return (f == null ? "free" : f.Unloading ? "unloading" : "farming") + ", hub " +
+        string job = "farming";
+        if (f == null)
+        {
+            job = "free";
+        }
+        else if (f.Unloading)
+        {
+            job = "unloading";
+        }
+
+        return job + ", hub " +
                (hub != null ? hub.Number.ToString() : "none")
                + (hub != null ? " " + HubGeometry.Flat(hub.Pos - troll.transform.position).ToString("F0") + " m" : "") +
                ", full " + BackpackStore.IsFull(TrollTaming.Zdo(c));

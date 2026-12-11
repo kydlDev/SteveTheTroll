@@ -267,8 +267,17 @@ public class Plugin : BaseUnityPlugin
     {
         int ret = message.IndexOf(": returns", StringComparison.Ordinal);
         int open = message.IndexOf('(');
-        string key = "rule:" + (ret > 0 ? message.Substring(0, ret) + ":returns" :
-            open > 0 ? message.Substring(0, open) : message);
+        string keyText = message;
+        if (ret > 0)
+        {
+            keyText = message.Substring(0, ret) + ":returns";
+        }
+        else if (open > 0)
+        {
+            keyText = message.Substring(0, open);
+        }
+
+        string key = "rule:" + keyText;
         ModLog.Every(key, 2d, message);
     }
 

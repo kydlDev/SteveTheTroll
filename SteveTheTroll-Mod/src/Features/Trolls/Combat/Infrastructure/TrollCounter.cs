@@ -229,9 +229,13 @@ internal static class TrollCounter
         TrollFarmer f = troll.GetComponent<TrollFarmer>();
         bool ordered = f != null && f.Retarget();
 
-        ModLog.Info("TrollCounter: " + TrollOrders.Shown(troll) + " back to " +
-                    (f == null ? "what it did" :
-                        ordered ? "its ordered source" : "farming (nearest source from here)") + ", ignores hits for " +
+        string backTo = ordered ? "its ordered source" : "farming (nearest source from here)";
+        if (f == null)
+        {
+            backTo = "what it did";
+        }
+
+        ModLog.Info("TrollCounter: " + TrollOrders.Shown(troll) + " back to " + backTo + ", ignores hits for " +
                     ModSettings.CounterIgnoreSeconds.Value.ToString("0") + " s");
         {
             float ignoreUntil = s.IgnoreUntil;
@@ -272,9 +276,13 @@ internal static class TrollCounter
         TrollFarmer f = troll.GetComponent<TrollFarmer>();
         bool ordered = f != null && f.Retarget();
 
-        ModLog.Info("TrollCounter: " + TrollOrders.Shown(troll) + " guard chase over - back to " +
-                    (f == null ? "what it did" :
-                        ordered ? "its ordered source" : "farming (nearest source from here)"));
+        string backAfter = ordered ? "its ordered source" : "farming (nearest source from here)";
+        if (f == null)
+        {
+            backAfter = "what it did";
+        }
+
+        ModLog.Info("TrollCounter: " + TrollOrders.Shown(troll) + " guard chase over - back to " + backAfter);
         {
             bool guardDone = f != null;
             if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.GuardDone:173", 2d))
@@ -589,19 +597,30 @@ internal sealed class TrollChase : MonoBehaviour
 
         // D-176 (guard-mob-kills: the chase ran 60 s next to the mob with 0 swings): every reason the troll does not
         // swing is named, once every 2 s
-        string why = me.InAttack()
-            ? "already in an attack"
-            : TrollNoHit.InZone(transform.position)
-                ? "inside the bed no-hit zone"
-                : Time.time < _next
-                    ? "swing gap"
-                    : flat.magnitude > approach + SwingSlack
-                        ? _drySwings >= ChaseRules.DrySwingsBeforeClosing
-                            ? "closing in after swings that did not hurt it"
-                            : "out of reach"
-                        : !ai.IsLookingAt(point, LookAngle)
-                            ? "not facing it"
-                            : null;
+        string why = null;
+        if (me.InAttack())
+        {
+            why = "already in an attack";
+        }
+        else if (TrollNoHit.InZone(transform.position))
+        {
+            why = "inside the bed no-hit zone";
+        }
+        else if (Time.time < _next)
+        {
+            why = "swing gap";
+        }
+        else if (flat.magnitude > approach + SwingSlack)
+        {
+            why = _drySwings >= ChaseRules.DrySwingsBeforeClosing
+                ? "closing in after swings that did not hurt it"
+                : "out of reach";
+        }
+        else if (!ai.IsLookingAt(point, LookAngle))
+        {
+            why = "not facing it";
+        }
+
         if (why != null)
         {
             Note(me, why, flat.magnitude, reach);
@@ -790,13 +809,20 @@ internal sealed class TrollChase : MonoBehaviour
         _detourFromDistance = flat.magnitude;
         RaycastHit hit;
         Vector3 chest = transform.position + Vector3.up;
-        string blocker = Physics.Raycast(chest, dir, out hit, 4f)
-            ? hit.collider.name + " of " + hit.collider.transform.root.name + " at " + hit.distance.ToString("F1") +
-              " m"
-            : Physics.SphereCast(chest, 0.7f, dir, out hit, 15f)
-                ? "nothing within 4 m, a body-wide cast finds " + hit.collider.name + " of " +
-                  hit.collider.transform.root.name + " at " + hit.distance.ToString("F1") + " m"
-                : "nothing in the straight line (4 m ray, 15 m body-wide cast)";
+        string blocker = "nothing in the straight line (4 m ray, 15 m body-wide cast)";
+        if (Physics.Raycast(chest, dir, out hit, 4f))
+        {
+            blocker = hit.collider.name + " of " + hit.collider.transform.root.name + " at " +
+                      hit.distance.ToString("F1") + " m";
+        }
+        else if (Physics.SphereCast(chest, 0.7f, dir, out hit, 15f))
+        {
+            blocker = "nothing within 4 m, a body-wide cast finds " + hit.collider.name + " of " +
+                      hit.collider.transform.root.name + " at " + hit.distance.ToString("F1") + " m";
+        }
+
+        string detourSideText = goRight ? "right" : "left";
+        string detourWhere = feel ? " by the feelers" : " to the " + detourSideText;
         Character body = me;
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " makes no progress towards " + Target.name + " (" +
                     trigger + "; " + flat.magnitude.ToString("F1") + " m; troll at " +
@@ -807,7 +833,7 @@ internal sealed class TrollChase : MonoBehaviour
                     " m/s, in attack " + me.InAttack() + ", staggered " + body.IsStaggering() + ", " +
                     TrollHold.Describe(body) + ", " + TrollMoveDiag.Describe(body, point) + " - blocker probe: " +
                     what + " - " + feelerLog + " - detour " + _detours +
-                    (feel ? " by the feelers" : " to the " + (goRight ? "right" : "left")) +
+                    detourWhere +
                     " (free run right " + freeRight.ToString("F1") + " m, left " + freeLeft.ToString("F1") + " m" +
                     (_lastDetourFailed ? ", the side of the last failed detour is penalised" : "") + "), walking to " +
                     to.ToString("F0"));

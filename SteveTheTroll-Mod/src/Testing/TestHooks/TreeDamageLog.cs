@@ -24,8 +24,16 @@ internal static class TreeDamageLog
         }
 
         GameObject g = __instance.gameObject;
-        string which = RecoveryTestHooks.IsWalledTree(g) ? "walled tree" :
-            FarmingTestHooks.IsPlanted(g) ? "planted tree" : null;
+        string which = null;
+        if (RecoveryTestHooks.IsWalledTree(g))
+        {
+            which = "walled tree";
+        }
+        else if (FarmingTestHooks.IsPlanted(g))
+        {
+            which = "planted tree";
+        }
+
         if (which == null)
         {
             return;

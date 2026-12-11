@@ -189,11 +189,19 @@ internal static class TrollFrozenWatch
             Watch dropped;
             if (Watches.TryGetValue(id, out dropped))
             {
+                string leaveWhy = "it no longer belongs to this player";
+                if (z == null)
+                {
+                    leaveWhy = "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0") +
+                               ", stage " + dropped.Stage + ")";
+                }
+                else if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
+                {
+                    leaveWhy = "it is dead";
+                }
+
                 ModLog.Info("TrollFrozenWatch: troll " + id + " [" + dropped.SttId + "] leaves the watch - " +
-                            (z == null ? "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0") +
-                                         ", stage " + dropped.Stage + ")" :
-                                z.GetFloat(ZDOVars.s_health, 1f) <= 0f ? "it is dead" :
-                                "it no longer belongs to this player"));
+                            leaveWhy);
             }
 
             Watches.Remove(id);

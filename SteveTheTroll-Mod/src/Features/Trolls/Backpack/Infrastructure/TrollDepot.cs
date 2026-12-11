@@ -270,11 +270,12 @@ internal static partial class TrollDepot
             target = chosen.transform.position;
             Reserve(chosen, troll);
             PlanChests.Clear();
+            string noPathText = chosenReachable ? "" : " - this one has none either, walking there anyway";
             ModLog.Info($"TrollDepot: {TrollTaming.Tag(troll)} unloads at the depot chest {best:F1} m away" +
                         (busy > 0 ? $" ({busy} chest(s) skipped: another troll there)" : "") +
                         (unreachable > 0
                             ? $" ({unreachable} chest(s) with room have no path for the " +
-                              $"troll{(chosenReachable ? "" : " - this one has none either, walking there anyway")})"
+                              $"troll{noPathText})"
                             : ""));
             {
                 if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:199", 2d))

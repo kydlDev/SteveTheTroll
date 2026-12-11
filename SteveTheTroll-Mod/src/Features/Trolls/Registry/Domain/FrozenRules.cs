@@ -102,8 +102,19 @@ internal static class FrozenRules
             }
         }
 
-        return stillSeconds >= CatchUpSeconds ? FrozenStage.CatchUp :
-            stillSeconds >= RebuildSeconds ? FrozenStage.Rebuild : FrozenStage.Reclaim;
+        FrozenStage lateStage = stillSeconds >= RebuildSeconds ? FrozenStage.Rebuild : FrozenStage.Reclaim;
+        if (stillSeconds >= CatchUpSeconds)
+        {
+            lateStage = FrozenStage.CatchUp;
+        }
+
+        if (RuleLog.Due("FrozenRules.StageFor:117", 2d))
+        {
+            RuleLog.Every("FrozenRules.StageFor:117", 2d,
+                $"FrozenRules.StageFor: returns {lateStage} (line 117) - still {stillSeconds} s");
+        }
+
+        return lateStage;
     }
 
     /// How far the catch-up moves the troll along its route: CatchUpMetres, never past the destination. Expected

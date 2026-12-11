@@ -65,7 +65,12 @@ internal static class TrollOrderTarget
             GameObject source;
             Character ch = Look(p, out source);
             {
-                string aimedResult = ch != null ? ch.name : source != null ? source.name : "";
+                string aimedResult = source != null ? source.name : "";
+                if (ch != null)
+                {
+                    aimedResult = ch.name;
+                }
+
                 if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed:320", 2d))
                 {
                     ModLog.Every("KeyRecord.Aimed:320", 2d, $"KeyRecord.Aimed: returns {aimedResult} (line 320)");
@@ -155,9 +160,15 @@ internal static class TrollOrderTarget
             {
                 if (ch.IsDead() || ch.IsPlayer() || ch.IsTamed())
                 {
+                    string ignoredWhy = ch.IsPlayer() ? "a player" : "tamed";
+                    if (ch.IsDead())
+                    {
+                        ignoredWhy = "dead";
+                    }
+
                     TrollOrders._lastRay += "first hit " + ch.name + " at " +
                                             TrollOrders.Hits[i].distance.ToString("F1") + " m ignored (" +
-                                            (ch.IsDead() ? "dead" : ch.IsPlayer() ? "a player" : "tamed") + ")";
+                                            ignoredWhy + ")";
                     {
                         if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:395", 2d))
                         {

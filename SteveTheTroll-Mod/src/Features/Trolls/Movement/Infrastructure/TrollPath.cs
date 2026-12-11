@@ -164,17 +164,42 @@ internal static class TrollPath
         TreeLog log = c.GetComponentInParent<TreeLog>();
         Destructible dest = c.GetComponentInParent<Destructible>();
         bool rock = c.GetComponentInParent<MineRock>() != null || c.GetComponentInParent<MineRock5>() != null;
-        GameObject root = tree != null ? tree.gameObject :
-            log != null ? log.gameObject :
-            dest != null ? dest.gameObject :
-            piece != null ? piece.gameObject : c.transform.root.gameObject;
+        GameObject root = c.transform.root.gameObject;
+        if (tree != null)
+        {
+            root = tree.gameObject;
+        }
+        else if (log != null)
+        {
+            root = log.gameObject;
+        }
+        else if (dest != null)
+        {
+            root = dest.gameObject;
+        }
+        else if (piece != null)
+        {
+            root = piece.gameObject;
+        }
+
         string prefab = Utils.GetPrefabName(root);
         bool push = PathRules.PushThrough(prefab, c.GetComponentInParent<IDestructible>() != null, piece != null,
             ch != null, rock, log != null);
-        what = prefab + " at " + hit.distance.ToString("F1") + " m (" + (push ? "small and natural - breaks it" :
-            ch != null ? "a creature" :
-            piece != null ? "a piece" :
-            rock ? "a rock" : "not small") + ")";
+        string size = rock ? "a rock" : "not small";
+        if (push)
+        {
+            size = "small and natural - breaks it";
+        }
+        else if (ch != null)
+        {
+            size = "a creature";
+        }
+        else if (piece != null)
+        {
+            size = "a piece";
+        }
+
+        what = prefab + " at " + hit.distance.ToString("F1") + " m (" + size + ")";
         {
             GameObject smallBlocker = push ? root : null;
             if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.SmallBlocker:116", 2d))

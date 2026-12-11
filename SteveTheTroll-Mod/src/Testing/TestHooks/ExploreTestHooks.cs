@@ -208,10 +208,16 @@ internal static class ExploreTestHooks
 
             shown++;
             ZNetView v = c.G.GetComponentInParent<ZNetView>();
+            string viewText = "none";
+            if (v != null)
+            {
+                viewText = v.IsValid() ? "valid, owner here " + v.IsOwner() : "invalid";
+            }
+
             ModLog.Info("ExploreTestHooks: source left: " + c.G.name + " (" + TrollFarming.KindOf(c.G) + ") at " +
                         c.Pos.ToString("F0") + ", " + Vector3.Distance(p.transform.position, c.Pos).ToString("F0") +
                         " m from the player, ZNetView " +
-                        (v == null ? "none" : v.IsValid() ? "valid, owner here " + v.IsOwner() : "invalid"));
+                        viewText);
         }
 
         ModLog.Info("ExploreTestHooks: " + list.Count + " farm source(s) left within " + radius.ToString("F0") +

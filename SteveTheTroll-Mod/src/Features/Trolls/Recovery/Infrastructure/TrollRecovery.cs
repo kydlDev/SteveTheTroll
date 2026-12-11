@@ -385,8 +385,18 @@ internal sealed partial class TrollRecovery : MonoBehaviour
                        ", cycle failures " + Book.Failed(_troll, ka, kb) + ")");
         _pipeline.BeginCycle(Book.Failed(_troll, ka, kb));
         _meter.NewAttempt(d);
+        string goalKind = "a resource";
+        if (ka == -2L)
+        {
+            goalKind = "the hub";
+        }
+        else if (ka == -3L)
+        {
+            goalKind = "a far place";
+        }
+
         ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " walks to " +
-                       (ka == -2L ? "the hub" : ka == -3L ? "a far place" : "a resource") + " " + ka + "/" + kb + ", " +
+                       goalKind + " " + ka + "/" + kb + ", " +
                        d.ToString("F1") + " m, failed cycles so far "
                        + Book.Failed(_troll, ka, kb) + ", " + (_canAbandon ? "may be abandoned" : "never abandoned"));
     }
@@ -527,11 +537,12 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         else
         {
             ModLog.Info("TrollRecovery: " + tag + " cycle state - " + Snapshot(d));
+            string turning = M.RightFirst ? "right" : "left";
+            string nextCycle = _canAbandon
+                ? "one more cycle, turning " + turning + " first"
+                : "a hub is never abandoned, tries again turning " + turning + " first";
             ModLog.Info("TrollRecovery: " + tag + " complete recovery cycle failed (" + failed + " so far, " +
-                        d.ToString("F1") + " m from its goal) - " + (_canAbandon
-                            ? "one more cycle, turning " + (M.RightFirst ? "right" : "left") + " first"
-                            : "a hub is never abandoned, tries again turning " + (M.RightFirst ? "right" : "left") +
-                              " first"));
+                        d.ToString("F1") + " m from its goal) - " + nextCycle);
         }
     }
 

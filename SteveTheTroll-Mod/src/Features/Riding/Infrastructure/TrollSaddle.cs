@@ -343,7 +343,17 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         // camera for 2.5 s and swung the rider's hips +-5 cm): with no input the troll keeps its own heading; only the
         // rider's steering (and an attack, which aims where the camera looks) turns it.
         bool attacking = _human != null && _human.InAttack();
-        _troll.SetLookDir(attacking ? flat : world != Vector3.zero ? world : _troll.transform.forward);
+        Vector3 faceDir = _troll.transform.forward;
+        if (attacking)
+        {
+            faceDir = flat;
+        }
+        else if (world != Vector3.zero)
+        {
+            faceDir = world;
+        }
+
+        _troll.SetLookDir(faceDir);
         if (world == Vector3.zero)
         {
             CalmIdle();
@@ -387,8 +397,16 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         // the game stops doodad control when the rider is further than the interact distance from this point: the seat
         // is where the rider is, the troll's feet are 6 m below
         {
-            Vector3 getPosition = Seat != null ? Seat.position :
-                _troll != null ? _troll.transform.position : transform.position;
+            Vector3 getPosition = transform.position;
+            if (Seat != null)
+            {
+                getPosition = Seat.position;
+            }
+            else if (_troll != null)
+            {
+                getPosition = _troll.transform.position;
+            }
+
             if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:447", 2d))
             {
                 ModLog.Every("CameraProbe.GetPosition:447", 2d,

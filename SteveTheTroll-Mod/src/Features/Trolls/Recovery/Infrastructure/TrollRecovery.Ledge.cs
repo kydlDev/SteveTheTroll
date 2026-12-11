@@ -209,16 +209,23 @@ internal sealed partial class TrollRecovery
         {
             // 2026-11-06 (user: "check the log, how steep was the cliff"): the slope in degrees, the steepest single
             // metre, and WHICH rule allowed / refused the walk
-            string why = !cliff ? "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1") +
-                                  " m within " + (int)LedgeRules.CliffProbeMetres + " m"
-                : ok ? LedgeRules.IsFar(flat)
+            string why = "cliff but the goal is out of reach (" + flat.ToString("F0") + " m flat, " +
+                         toGoalHeight.ToString("F0") + " m height difference, limits " +
+                         LedgeRules.MaxFlatMetres.ToString("F0") + " m / " +
+                         LedgeRules.MaxHeightDifference.ToString("F0") + " m)";
+            if (!cliff)
+            {
+                why = "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1") +
+                      " m within " + (int)LedgeRules.CliffProbeMetres + " m";
+            }
+            else if (ok)
+            {
+                why = LedgeRules.IsFar(flat)
                     ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0") + " m so the walk goes " +
                       LedgeRules.FarWalkMetres.ToString("F0") + " m ahead only"
-                    : "cliff, goal within reach"
-                : "cliff but the goal is out of reach (" + flat.ToString("F0") + " m flat, " +
-                  toGoalHeight.ToString("F0") + " m height difference, limits " +
-                  LedgeRules.MaxFlatMetres.ToString("F0") + " m / " + LedgeRules.MaxHeightDifference.ToString("F0") +
-                  " m)";
+                    : "cliff, goal within reach";
+            }
+
             ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
                                        (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
                                        .ToString("F0") + " deg over " + (int)LedgeRules.CliffProbeMetres +

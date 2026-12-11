@@ -20,8 +20,13 @@ public static class TrollFur
         var list = new List<SkinnedMeshRenderer>();
         if (body == null || template == null || shells <= 0)
         {
-            TrollFitMath.Warn("TrollFur: AddShells without " +
-                              (body == null ? "body" : template == null ? "fur material" : "shells"));
+            string missing = template == null ? "fur material" : "shells";
+            if (body == null)
+            {
+                missing = "body";
+            }
+
+            TrollFitMath.Warn("TrollFur: AddShells without " + missing);
             return list;
         }
 

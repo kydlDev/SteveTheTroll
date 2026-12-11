@@ -216,7 +216,12 @@ internal static partial class GapTestHooks
 
         TreeBase t = target.GetComponent<TreeBase>();
         Destructible ds = target.GetComponent<Destructible>();
-        float full = t != null ? t.m_health : ds != null ? ds.m_health : 0f;
+        float full = ds != null ? ds.m_health : 0f;
+        if (t != null)
+        {
+            full = t.m_health;
+        }
+
         return ObjectHealth(target) < Mathf.RoundToInt(full);
     }
 
@@ -260,7 +265,12 @@ internal static partial class GapTestHooks
         ZNetView v = target.GetComponent<ZNetView>();
         TreeBase t = target.GetComponent<TreeBase>();
         Destructible ds = target.GetComponent<Destructible>();
-        float full = t != null ? t.m_health : ds != null ? ds.m_health : 0f;
+        float full = ds != null ? ds.m_health : 0f;
+        if (t != null)
+        {
+            full = t.m_health;
+        }
+
         if (v == null || !v.IsValid())
         {
             // A measurement hook never passes when it cannot measure (PLAN D3): -1 = unknown, not "the prefab's full
