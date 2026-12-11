@@ -35,20 +35,27 @@ internal static partial class TestHooks
         return hub;
     }
 
-    /// A tamed troll of the player, put `east` metres from the hub's middle at 0.7 m above its lowest stairs: inside the stone floors (y 0.5 .. 1.5).
+    /// A tamed troll of the player, put `east` metres from the hub's middle at 0.3 m above its lowest stairs: under the stone floors (y 0.5 .. 1.5).
     [TestHook("stt.spawnTrollInHub")]
     private static GameObject SpawnTrollInHub(GameObject hub, float east)
     {
-        Vector3 at = hub.transform.position + new Vector3(east, 0.7f, 0f);
+        Vector3 at = hub.transform.position + new Vector3(east, 0.3f, 0f);
         ModLog.Info("TestHooks: troll put inside the hub stone at " + at.ToString("F1"));
         return SpawnTrollAt(at);
     }
 
-    /// The troll's height over the hub's lowest stairs in centimetres (the top platform is about 150 .. 190).
+    /// The troll's height over the hub's lowest stairs in centimetres (the top platform measured about 200).
     [TestHook("stt.heightOverHubCm")]
     private static int HeightOverHubCm(GameObject troll, GameObject hub)
     {
         return Mathf.RoundToInt((troll.transform.position.y - hub.transform.position.y) * 100f);
+    }
+
+    /// How many trolls HubKeepOut has lifted out of a hub since the game started.
+    [TestHook("stt.hubKeepOutLifts")]
+    private static int HubKeepOutLifts()
+    {
+        return SteveTheTroll.Features.Hubs.Infrastructure.HubKeepOut.Lifts;
     }
 
     /// Removes a hub stt.buildHub made.
