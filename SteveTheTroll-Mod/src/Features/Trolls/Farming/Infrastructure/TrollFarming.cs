@@ -612,10 +612,10 @@ internal static partial class TrollFarming
             bool rock = prefab.GetComponent<MineRock5>() != null || prefab.GetComponent<MineRock>() != null;
             if (tree || log || rock)
             {
-                fi.Source = true;
+                fi.IsSource = true;
                 fi.Name = Utils.GetPrefabName(prefab);
-                fi.MinTier = MinTier(prefab);
-                fi.Young = !log && !rock && TamingRules.IsYoungGrowth(fi.Name);
+                fi.NeedTier = MinTier(prefab);
+                fi.IsYoung = !log && !rock && TamingRules.IsYoungGrowth(fi.Name);
             }
         }
 

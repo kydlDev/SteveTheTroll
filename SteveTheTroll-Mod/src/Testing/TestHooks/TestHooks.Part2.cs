@@ -53,9 +53,12 @@ internal static partial class TestHooks
         // unloaded ones: the inventory the game saved in the chest's ZDO
         var list = new List<ZDO>();
         int idx = 0, guard = 0;
-        while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx) && guard++ < 10000)
+        bool scanDone;
+        do
         {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
         }
+        while (!scanDone && guard++ < 10000);
 
         foreach (ZDO z in list)
         {

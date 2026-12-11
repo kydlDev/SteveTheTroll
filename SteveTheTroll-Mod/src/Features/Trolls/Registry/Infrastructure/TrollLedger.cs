@@ -481,9 +481,12 @@ internal static class TrollLedger
 
         var all = new List<ZDO>();
         int index = 0;
-        while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index))
+        bool scanDone;
+        do
         {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
         }
+        while (!scanDone);
 
         {
             HashSet<string> idsOf = IdsOf(all);

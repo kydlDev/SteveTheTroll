@@ -37,9 +37,12 @@ internal static class TrollDepotBuild
         int unseen = 0;
         var known = new List<ZDO>();
         int zi = 0, zg = 0;
-        while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, known, ref zi) && zg++ < 10000)
+        bool scanDone;
+        do
         {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, known, ref zi);
         }
+        while (!scanDone && zg++ < 10000);
 
         foreach (ZDO z in known)
         {

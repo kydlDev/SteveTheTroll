@@ -187,9 +187,12 @@ internal static partial class CombatTestHooks
     {
         var all = new List<ZDO>();
         int index = 0;
-        while (!ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index))
+        bool scanDone;
+        do
         {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
         }
+        while (!scanDone);
 
         int n = 0;
         foreach (ZDO z in all)

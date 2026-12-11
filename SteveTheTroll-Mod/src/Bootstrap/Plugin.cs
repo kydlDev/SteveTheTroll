@@ -31,6 +31,8 @@ using SteveTheTroll.Ui;
 using Unity.Profiling;
 using UnityEngine;
 
+[assembly: System.Reflection.AssemblyVersion(SteveTheTroll.Bootstrap.Plugin.ModVersion + ".0")]
+
 namespace SteveTheTroll.Bootstrap;
 
 /// <summary>

@@ -88,9 +88,12 @@ internal static class HubRegistry
 
         Scratch.Clear();
         int index = 0, guard = 0;
-        while (!zm.GetAllZDOsWithPrefabIterative(HubData.PrefabName, Scratch, ref index) && guard++ < 10000)
+        bool scanDone;
+        do
         {
+            scanDone = zm.GetAllZDOsWithPrefabIterative(HubData.PrefabName, Scratch, ref index);
         }
+        while (!scanDone && guard++ < 10000);
 
         foreach (ZDO z in Scratch)
         {

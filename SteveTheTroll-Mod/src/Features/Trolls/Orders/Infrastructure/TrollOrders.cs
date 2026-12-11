@@ -77,7 +77,7 @@ internal static class TrollOrders
         KeyRecord r = Record;
         r.Reset();
         bool result = TickCore(r);
-        if (r.Pressed)
+        if (r.KeyPressed)
         {
             ModLog.Info("TrollOrders: key record - press " +
                         (r.Fake ? "by a test" : r.Pad ? "by the gamepad combo" : "real") + ", player alive " + r.Alive +
@@ -138,7 +138,7 @@ internal static class TrollOrders
         _lastRay = "";
         bool padDown = ModSettings.AttackPad != null && ModSettings.AttackPad.Down();
         bool pressed = (key != KeyCode.None && Pressed(key)) || padDown;
-        rec.Pressed = pressed;
+        rec.KeyPressed = pressed;
         rec.Fake = _fakeThisFrame;
         rec.Pad = padDown;
         Player p = Player.m_localPlayer;
@@ -377,7 +377,7 @@ internal static class TrollOrders
     /// / chase).
     private sealed class KeyRecord
     {
-        internal bool Pressed, Fake, Pad, Alive, Blocked, Camera, Steer, Sent, SentKnown;
+        internal bool KeyPressed, Fake, Pad, Alive, Blocked, Camera, Steer, Sent, SentKnown;
         internal string Troll = "none", Owner = "-", Candidate = "none", Decision = "-", Now = "-";
 
         /// Back to the start values (one record is reused every frame instead of a new object per frame - performance
@@ -389,7 +389,7 @@ internal static class TrollOrders
                 ModLog.Every("KeyRecord.Reset", 2d, $"KeyRecord.Reset: entered (tick {Environment.TickCount})");
             }
 
-            Pressed = Fake = Pad = Alive = Blocked = Camera = Steer = Sent = SentKnown = false;
+            KeyPressed = Fake = Pad = Alive = Blocked = Camera = Steer = Sent = SentKnown = false;
             Troll = "none";
             Owner = "-";
             Candidate = "none";

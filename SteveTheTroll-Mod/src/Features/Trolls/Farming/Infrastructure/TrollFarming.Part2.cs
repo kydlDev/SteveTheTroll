@@ -133,7 +133,7 @@ internal static partial class TrollFarming
 
             int hash = z.GetPrefab();
             FarInfo info = FarOf(hash);
-            if (!info.Source || info.MinTier > tier || (info.Young && skipYoung) ||
+            if (!info.IsSource || info.NeedTier > tier || (info.IsYoung && skipYoung) ||
                 (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(info.Name)))
             {
                 continue;
@@ -378,9 +378,9 @@ internal static partial class TrollFarming
     // over.
     internal struct FarInfo
     {
-        internal bool Source, Young;
+        internal bool IsSource, IsYoung;
         internal string Name;
-        internal int MinTier;
+        internal int NeedTier;
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsFarmingPatches.cs, TrollFarming_Steer (MIGRATION_DECISIONS A5)

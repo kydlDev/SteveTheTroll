@@ -60,19 +60,9 @@ internal static class TrollTaming
         // his club and stood still (test run 011447). Never throw out of a name lookup. 2026-11-07: the exception is
         // AVOIDED, not caught - GetText reads Tameable.m_nview, which Tameable.Awake sets; until then the name is
         // empty. (A caught NRE still lands in the log and fails GameProbe's common.no-null-reference rule: run
-        // agent24-rebuild2, a troll rebuilt from its ZDO.) The catch stays as a safety net only.
+        // agent24-rebuild2, a troll rebuilt from its ZDO.)
         bool ready = t != null && (TameableView == null || TameableView(t) != null);
-        try
-        {
-            n = ready ? t.GetText() : "";
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Warn(
-                $"TrollTaming: Tameable.GetText threw {e.GetType().FullName}: {e.Message} (the troll is still in " +
-                $"Awake) - using an empty name");
-            n = "";
-        }
+        n = ready ? t.GetText() : "";
 
         {
             string shownName = string.IsNullOrEmpty(n) ? any != null ? any.gameObject.name : "?" : n;
@@ -121,17 +111,7 @@ internal static class TrollTaming
 
         string tag = any.gameObject.name;
         ZDO z = null;
-        try
-        {
-            z = Zdo(any.GetComponent<Character>());
-        }
-        catch (NullReferenceException ex)
-        {
-            // D-148: not ready yet (Awake)
-            ModLog.Warn(
-                $"TrollTaming: Zdo lookup threw {ex.GetType().FullName}: {ex.Message} (the troll is not ready yet) - " +
-                $"no id in the tag");
-        }
+        z = Zdo(any.GetComponent<Character>()); // null-safe: a troll still in Awake has no ZDO yet
 
         string shown = ShownName(any);
         string id = z != null ? z.GetString(TrollRegistry.IdKey) : "";

@@ -81,7 +81,6 @@ internal static partial class CostumeItems
     public const float
         SetStamina = -0.5f; // D-077: -50 % stamina use (run, jump, attack, block, dodge, swim, sneak, tools)
 
-    private static int _helmetHash, _chestHash, _clubHash;
     private static StatusEffect _set;
 
     /// Expected outcome: the items are queued for when the vanilla prefabs exist (returns true once subscribed).
@@ -156,10 +155,7 @@ internal static partial class CostumeItems
             ok++;
         }
 
-        _helmetHash = HelmetName.GetStableHashCode();
-        _chestHash = ChestName.GetStableHashCode();
         LegsHash = LegsName.GetStableHashCode();
-        _clubHash = ClubName.GetStableHashCode();
         if (SlipperItem.Shared != null)
         {
             SlipperItem.Shared.m_setName = SetName;

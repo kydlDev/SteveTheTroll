@@ -160,15 +160,15 @@ internal static class TamedTrollSpeed
             Speed = c.m_speed,
             Walk = c.m_walkSpeed,
             Run = c.m_runSpeed,
-            Factor = 1f,
-            Swim = c.m_swimSpeed,
+            FactorSet = 1f,
+            SwimSpeed = c.m_swimSpeed,
             SwimDepth = c.m_swimDepth,
             SwimAccel = c.m_swimAcceleration,
             SwimTurn = c.m_swimTurnSpeed
         };
         Bases[id] = b;
         ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " vanilla speeds jog " + b.Speed + ", walk " +
-                       b.Walk + ", run " + b.Run + " m/s, swim " + b.Swim + " m/s, swim acceleration "
+                       b.Walk + ", run " + b.Run + " m/s, swim " + b.SwimSpeed + " m/s, swim acceleration "
                        + b.SwimAccel + ", swim turn " + b.SwimTurn);
         {
             Base baseOfResult = b;
@@ -200,15 +200,15 @@ internal static class TamedTrollSpeed
         }
 
         Base b = BaseOf(c);
-        if (!Mathf.Approximately(b.Factor, factor))
+        if (!Mathf.Approximately(b.FactorSet, factor))
         {
             c.m_speed = b.Speed * factor;
             c.m_walkSpeed = b.Walk * factor;
             c.m_runSpeed = b.Run * factor;
             ModLog.Info("TamedTrollSpeed: " + TrollTaming.Tag(c) + " speed x" + factor.ToString("0.00") + " (was x" +
-                        b.Factor.ToString("0.00") + "): jog " + c.m_speed.ToString("F1")
+                        b.FactorSet.ToString("0.00") + "): jog " + c.m_speed.ToString("F1")
                         + ", walk " + c.m_walkSpeed.ToString("F1") + ", run " + c.m_runSpeed.ToString("F1") + " m/s");
-            b.Factor = factor;
+            b.FactorSet = factor;
             ModLog.Check("TamedTrollSpeed: " + TrollTaming.Tag(c) + " run speed", c.m_runSpeed, b.Run * factor, 0.001,
                 "m/s");
         }
@@ -312,7 +312,7 @@ internal static class TamedTrollSpeed
                 }
             }
 
-            c.m_swimSpeed = b.Swim;
+            c.m_swimSpeed = b.SwimSpeed;
             c.m_swimDepth = b.SwimDepth;
             c.m_swimAcceleration = b.SwimAccel;
             c.m_swimTurnSpeed = b.SwimTurn;
@@ -341,7 +341,7 @@ internal static class TamedTrollSpeed
                 ModSettings.WaterKeepDistance.Value); // D-131: catch up to the ring, not to the player
         }
 
-        float want = BreakRules.SwimSpeed(b.Swim, b.Run, ModSettings.SwimRunFactor.Value, player != null, playerSpeed,
+        float want = BreakRules.SwimSpeed(b.SwimSpeed, b.Run, ModSettings.SwimRunFactor.Value, player != null, playerSpeed,
             distance, ModSettings.SwimFollowAdvantage.Value);
         if (!Mathf.Approximately(c.m_swimSpeed, want))
         {
@@ -365,7 +365,7 @@ internal static class TamedTrollSpeed
             _nextSwimLog = Time.time + 5f;
             ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " swims at " + want.ToString("F1") +
                            " m/s, real " + c.GetVelocity().magnitude.ToString("F1") + " m/s (vanilla swim " +
-                           b.Swim.ToString("F1")
+                           b.SwimSpeed.ToString("F1")
                            + ", run " + b.Run.ToString("F1") + ", following " + (player != null
                                ? player.GetPlayerName() + " at " + playerSpeed.ToString("F1") + " m/s, " +
                                  distance.ToString("F1") + " m away"
@@ -388,7 +388,7 @@ internal static class TamedTrollSpeed
 
     private sealed class Base
     {
-        public float Speed, Walk, Run, Factor, Swim, SwimDepth, SwimAccel, SwimTurn;
+        public float Speed, Walk, Run, FactorSet, SwimSpeed, SwimDepth, SwimAccel, SwimTurn;
         public bool Wading;
     }
 
