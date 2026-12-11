@@ -330,6 +330,7 @@ internal static class TrollTamingPatch
         }
 
         ai.SetFollowTarget(wearer.gameObject);
+        TrollFollowTimeout.Touch(own);
         ModLog.Info("TrollTamingPatch: " + wearer.GetPlayerName() + " already has a tamed troll (" +
                     TrollTaming.Tag(own) + ") - no second taming, it now follows the wearer");
         ModLog.Check("TrollTamingPatch: called troll follows the wearer",

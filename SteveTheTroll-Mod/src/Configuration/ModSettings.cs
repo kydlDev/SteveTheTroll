@@ -130,6 +130,10 @@ internal static class ModSettings
     public static readonly Tunable<float> TamedSpeedFactor = new("TrollTamed", "SpeedFactor", 1.25f, 1f, 2f,
         "D-111: tamed trolls move and animate (walk, run, swings) this many times faster (user: +25 %).");
 
+    public static readonly Tunable<float> FollowSeconds = new("TrollTamed", "FollowSeconds", 30f, 0f, 600f,
+        "D-239: a follow order ends after this many seconds without another command to the troll, and the troll goes " +
+        "back to guarding / farming (0 = the follow never times out).");
+
     public static readonly Tunable<float> RageRange = new("TrollTamed", "RageRange", 15f, 0f, 30f,
         "D-238: metres around an own troll or around its owner: a hostile creature this close sends the troll into " +
         "rage (0 = rage off).");

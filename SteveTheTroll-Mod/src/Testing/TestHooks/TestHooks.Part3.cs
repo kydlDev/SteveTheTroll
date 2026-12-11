@@ -384,6 +384,14 @@ internal static partial class TestHooks
         return ai.GetFollowTarget() != null;
     }
 
+    /// D-239: "following" while the troll has a follow target, else "free".
+    [TestHook("stt.followState")]
+    private static string FollowState(GameObject troll)
+    {
+        MonsterAI ai = troll.GetComponent<MonsterAI>();
+        return ai != null && ai.GetFollowTarget() != null ? "following" : "free";
+    }
+
     // ---- health / figures
     // -----------------------------------------------------------------------------------------------------------------
 

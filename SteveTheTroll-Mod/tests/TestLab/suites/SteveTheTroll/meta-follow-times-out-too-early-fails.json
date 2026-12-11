@@ -1,0 +1,84 @@
+{
+  "name": "meta-follow-times-out-too-early-fails",
+  "description": "Negative test of follow-times-out (D-239): the follow must NOT be gone after 4 s, so waiting for 'free' MUST fail with the state still 'following'.",
+  "timeout": 45,
+  "expectFailure": "hook returned 'following'",
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.worldReady",
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "the world around the player is loaded and its ground has settled",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 16
+      },
+      "as": "troll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.follow",
+      "args": {
+        "troll": "troll",
+        "on": true
+      }
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.followState",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "following",
+      "label": "the troll follows the player"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.followState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "free"
+      },
+      "timeout": 4,
+      "label": "META: a fresh follow order must not end within 4 s",
+      "stop": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

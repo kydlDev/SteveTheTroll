@@ -65,7 +65,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private readonly SwingLadder _ladder = new();
     private MonsterAI _ai;
     private bool _announce, _saidNothing, _toSpot;
-    private Vector3 _centre, _stepTo, _travelTo;
     private TrollContext _ctx;
 
     private float
@@ -78,7 +77,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         _exploreHeading = float.NaN; // D-189: the direction a farmed-out troll walks on in (NaN = not exploring)
 
     private int _exploreSteps;
-    private string _focus = "";
     private Collider _hit;
     private Humanoid _me;
     private float _nextSearch, _nextAttack, _nextLog, _stepUntil, _nextFullCheck, _travelStart, _nextNothingLog;
@@ -86,6 +84,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private FarmingPipeline _pipeline;
 
     private GameObject _rememberedFor; // the source whose place was written as the spot (once per source)
+    private Vector3 _stepTo, _travelTo;
     private FarmTool _tool;
     private FarmHomeTrip _trip;
     private ItemDrop.ItemData _weapon;
@@ -105,6 +104,11 @@ internal sealed partial class TrollFarmer : MonoBehaviour
 
     /// Went farming on its own (D-058 / D-062: no "nothing found" / "home" messages).
     internal bool Auto { get; set; }
+
+    /// D-240: what it was told to farm and around where - the rage notes it to put the job back.
+    internal string Focus { get; private set; } = "";
+
+    internal Vector3 Centre { get; private set; }
 
     /// Walking to a far source or back to the remembered spot (test hooks and the status text).
     internal bool Travelling { get; private set; }
@@ -184,8 +188,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
                 false);
         }
 
-        _focus = focus ?? "";
-        _centre = centre;
+        Focus = focus ?? "";
+        Centre = centre;
         Target = null;
         _ordered = null; // a new order / setup ends the old ordered source
         _hit = null;
@@ -230,7 +234,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         _nextSearch = 0f;
         GoingHome = IsFull;
         ResetTries();
-        _centre = transform.position;
+        Centre = transform.position;
         {
             bool retarget = ordered != null && !IsFull && Force(ordered);
             if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Retarget:217", 2d))

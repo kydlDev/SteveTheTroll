@@ -1,7 +1,7 @@
 {
   "name": "rage-near-troll",
   "description": "D-238 (user 2026-12-11), replaces close-creature-attack (the 6 m rule of D-237): a hostile creature within 15 m of an own troll sends it into rage although the creature is 40 m from the player and ignores him (frozen: AI off, no target). While it rages the troll has the red glow, runs at RageSpeedFactor (x1.5) of a calm tamed troll, goes for the creature and swings. With no creature left the rage ends at once, without the 30 s lock. The hub stands 45 m behind the player (hubDz -45) so neither the troll nor the creature is inside it.",
-  "timeout": 60,
+  "timeout": 85,
   "steps": [
     {
       "do": "use",
@@ -125,10 +125,10 @@
         "args": {
           "troll": "troll"
         },
-        "expect": "calm"
+        "expect": "locked"
       },
-      "timeout": 5,
-      "label": "no creature left: the rage ends at once and WITHOUT the lock (not 'locked')"
+      "timeout": 20,
+      "label": "no creature left: the rage runs out its time, then the troll is calm and locked for 30 s (D-240)"
     },
     {
       "do": "wait",

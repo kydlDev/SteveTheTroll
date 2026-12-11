@@ -1,0 +1,83 @@
+{
+  "name": "follow-times-out",
+  "description": "D-239 (user 2026-12-11): a follow order ends after FollowSeconds (30) without another command; the troll is 'free' again and returns to its routine.",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.worldReady",
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "the world around the player is loaded and its ground has settled",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 16
+      },
+      "as": "troll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.follow",
+      "args": {
+        "troll": "troll",
+        "on": true
+      }
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.followState",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "following",
+      "label": "the troll follows the player"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.followState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "free"
+      },
+      "timeout": 45,
+      "label": "after 30 s without another command the follow is gone (free)",
+      "stop": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

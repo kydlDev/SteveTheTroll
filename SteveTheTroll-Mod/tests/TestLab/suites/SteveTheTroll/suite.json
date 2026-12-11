@@ -167,6 +167,8 @@
     "backpack-one-window",
     "depot-unload-spreads",
     "follow-spacing",
+    "follow-times-out",
+    "meta-follow-times-out-too-early-fails",
     "rage-near-troll",
     "ride-camera-steady",
     "language-fallback-english",
