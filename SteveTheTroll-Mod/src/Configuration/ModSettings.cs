@@ -131,11 +131,35 @@ internal static class ModSettings
         "D-111: tamed trolls move and animate (walk, run, swings) this many times faster (user: +25 %).");
 
     public static readonly Tunable<float> RageRange = new("TrollTamed", "RageRange", 15f, 0f, 30f,
-        "Metres: own trolls this close to the player go into rage when the player is hit - swinging non-stop at " +
-        "everything hostile around (D-082; 0 = off).");
+        "D-238: metres around an own troll or around its owner: a hostile creature this close sends the troll into " +
+        "rage (0 = rage off).");
 
-    public static readonly Tunable<float> RageCalmSeconds = new("TrollTamed", "RageCalmSeconds", 3f, 1f, 15f,
-        "Seconds without a hit on the player before an enraged troll calms down (D-082).");
+    public static readonly Tunable<float> RageSeconds = new("TrollTamed", "RageSeconds", 10f, 3f, 30f,
+        "D-238: how long a rage lasts at first, in seconds.");
+
+    public static readonly Tunable<float> RageExtendSeconds = new("TrollTamed", "RageExtendSeconds", 5f, 1f, 15f,
+        "D-238: seconds added when the time is up with an enemy still near, or when another enemy comes near.");
+
+    public static readonly Tunable<float> RageMaxSeconds = new("TrollTamed", "RageMaxSeconds", 30f, 10f, 120f,
+        "D-238: the longest a rage may last in total, in seconds.");
+
+    public static readonly Tunable<float> RageLockSeconds = new("TrollTamed", "RageLockSeconds", 30f, 0f, 300f,
+        "D-238: seconds a troll stays calm after a rage reached its longest time (it still defends at normal speed).");
+
+    public static readonly Tunable<float> RageSpeedFactor = new("TrollTamed", "RageSpeedFactor", 1.5f, 1f, 3f,
+        "D-238: a raging troll walks, runs and swings this many times faster than a calm tamed troll.");
+
+    public static readonly Tunable<int> RageAuraRed = new("TrollTamed", "RageAuraRed", 255, 0, 255,
+        "D-238: red part (0-255) of the glow around a raging troll.");
+
+    public static readonly Tunable<int> RageAuraGreen = new("TrollTamed", "RageAuraGreen", 30, 0, 255,
+        "D-238: green part (0-255) of the glow around a raging troll.");
+
+    public static readonly Tunable<int> RageAuraBlue = new("TrollTamed", "RageAuraBlue", 20, 0, 255,
+        "D-238: blue part (0-255) of the glow around a raging troll.");
+
+    public static readonly Tunable<float> RageAuraIntensity = new("TrollTamed", "RageAuraIntensity", 0.8f, 0f, 3f,
+        "D-238: brightness of the glow around a raging troll (0 = no glow).");
 
     public static readonly Tunable<float> CounterIgnoreSeconds = new("TrollTamed", "CounterIgnoreSeconds", 15f, 0f,
         120f,

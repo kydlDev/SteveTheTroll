@@ -61,29 +61,6 @@ public class CombatRulesTests
     }
 
     [Test]
-    public void Rage_Range_AndOff()
-    {
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(RageRules.Enrages(9.9f, 10f), Is.True);
-            Assert.That(RageRules.Enrages(10.1f, 10f), Is.False);
-            Assert.That(RageRules.Enrages(0f, 0f), Is.False, "0 = off");
-        }
-    }
-
-    [Test]
-    public void Rage_CalmsDown()
-    {
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(RageRules.CalmsDown(true, true, 5f, 10f), Is.False);
-            Assert.That(RageRules.CalmsDown(true, true, 10.1f, 10f), Is.True);
-            Assert.That(RageRules.CalmsDown(false, true, 0f, 10f), Is.True);
-            Assert.That(RageRules.CalmsDown(true, false, 0f, 10f), Is.True);
-        }
-    }
-
-    [Test]
     public void Rage_Reach_D084()
     {
         Assert.That(RageRules.Reach(1.5f, 2f), Is.EqualTo(6f));

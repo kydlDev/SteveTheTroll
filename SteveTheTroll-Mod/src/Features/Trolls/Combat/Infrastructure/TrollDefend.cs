@@ -246,7 +246,6 @@ internal static class TrollDefend
                 }
             }
 
-            TrollRage.OwnerHit(player, attacker); // D-082: trolls within 10 m go into rage
             Defend(player, attacker);
         }
     }
