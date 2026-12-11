@@ -18,7 +18,7 @@ with up to 5 trolls at your side.
   cannot break
   (Yggdrasil shoots, ancient and scorched trees, Timberwood, giant remains, petrified Gammeltrolls).
 - Trolls that scale to how you play: one near you with the slippers, up to 5 with the full costume, 15 living in total.
-- Hubs for far-away bases: trolls work, unload and heal at a hub up to 1000 m from your bed.
+- Hubs for far-away bases: trolls work, unload and heal at a hub up to 2000 m from your bed.
 - Everything has an in-game menu (F6) and can be switched off in the config, part by part.
 
 ## What you craft
@@ -61,6 +61,8 @@ boat. Tamed
 trolls never damage a ship.
 
 ### More trolls near home
+
+If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep about 3 m from you and from each other. A troll also takes on a hostile creature that stands within 6 m of it, even when the creature has not gone for anyone yet (slippers on, troll near you).
 
 With the slippers on, wild trolls spawn 200 - 500 m from your bed in any land biome (never closer to the house), up to 2
 at a time; with
@@ -119,7 +121,7 @@ way out:
 
 ### Protection
 
-Trolls defend you within 50 m. When you are hit with a troll within 10 m of you, it goes into a rage and swings at
+Trolls defend you within 50 m. When you are hit with a troll within 15 m of you, it goes into a rage and swings at
 everything around
 you until you are left alone. A troll that is hit answers with ground slams, then goes back to work.
 
@@ -178,21 +180,21 @@ has been
 active (50 wood, 20 copper ore, 20 tin ore, 20 resin, 50 stone); look for the HUB sign icon in the KY-Items category.
 Removing a hub with the hammer gives back what it cost.
 
-- Up to 10 hubs per player, at least 1000 m apart. Each serves a 500 m circle.
+- Up to 10 hubs per player, at least 2000 m apart. Each serves a 2000 m circle.
 - Every hub distance on this page counts from the hub's outer edge (the building reaches about 15 m from its middle), not from its middle.
 - Trolls go to their hub when you log out or take the slippers off, unload there and heal there like at the bed.
-- A troll uses the hub you assigned in the **Troll Hub** tab (F6), or the nearest one within 1000 m (
+- A troll uses the hub you assigned in the **Troll Hub** tab (F6), or the nearest one within 2000 m (
   `[TrollHub] AutoAssign`).
 - No wild creatures spawn within 50 m of a hub's outer edge, the same protected base area a workbench gives (`[TrollHub] NoSpawnRadius`, 0 = off, restart after a change).
 - Each hub has a sign (HUB 1, 2, 3 ...). Rename and style it with the pen in the tab or with E on the sign.
-- A troll with a hub does not farm further than 950 m from it. If it ends up more than 1000 m away (and you have not
+- A troll with a hub does not farm further than 1950 m from it. If it ends up more than 2000 m away (and you have not
   told it to
-  follow you) it walks back until it is inside 950 m, then goes back to work. It only stops for a new follow order or
+  follow you) it walks back until it is inside 1950 m, then goes back to work. It only stops for a new follow order or
   when it or you
   are attacked.
 - With hubs on and the set bonus active, trolls inside a hub circle are 50 % faster than vanilla (instead of 25 %).
   Trolls with no hub
-  within 1250 m work at half speed.
+  within 2250 m work at half speed.
 
 ## How to use
 
@@ -216,7 +218,7 @@ Removing a hub with the hammer gives back what it cost.
 | Trolls   | AttackKey        | Mouse 4 | Orders your nearest troll                                                                                                                                                                            |
 | Trolls   | Two star trolls break fortress walls | true | Your tamed trolls with two stars break Ashlands fortress walls. Off: they leave them alone                                                                                                  |
 | Trolls   | Trolls mine Petrified Gammeltroll | true | Your tamed trolls break and mine the Petrified Gammeltroll. Off: they leave it alone                                                                                                          |
-| TrollHub | AutoAssign       | true    | A troll without a chosen hub uses the nearest one within 1000 m                                                                                                                                      |
+| TrollHub | AutoAssign       | true    | A troll without a chosen hub uses the nearest one within 2000 m                                                                                                                                      |
 | DebugLog | Enable           | false   | Detailed lines in the BepInEx log for bug reports                                                                                                                                                    |
 
 Edits to the file are picked up while the game runs.

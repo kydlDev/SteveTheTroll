@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.5
+
+### New
+- A first troll for new players: when you have no tamed troll and you are 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers). It comes once each time you cross that distance.
+- Trolls that follow you keep about 3 m from you and from each other.
+
+### Changed
+- Needs KydlCore 1.2.4 or newer (see Fixed).
+- Troll Hub ranges are 1000 m larger: a hub serves a 2000 m circle (was 500 m) and reaches 2000 m (was 1000 m), two hubs must be at least 2000 m apart (was 1000 m), trolls with no hub within 2250 m work at half speed (was 1250 m) and a troll with a hub farms up to 1950 m from it (was 950 m). All still count from the hub's outer edge.
+- The rage radius is 15 m (was 10 m): a troll within 15 m of you goes into a rage when you are hit.
+
+### Fixed
+- Trolls did not attack a creature right in front of them unless it had gone for you. A troll now takes on any hostile creature within 6 m of it (slippers on or a raid, troll near you).
+- Some players saw the bare names of buttons, tabs and items (for example `[stevethetroll_tab_name]`) instead of the English text. The fix is in KydlCore 1.2.4. It could not be reproduced here, so please tell us if you still see it.
+
+### Testing
+- Unit tests: see the final run of this version (not run for the release yet).
+- TestLab tests: not run for this version yet.
+
 ## 2.0.4
 
 ### New

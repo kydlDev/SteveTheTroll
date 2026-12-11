@@ -1,6 +1,6 @@
 {
     "name": "hub-walk-back",
-    "description": "A troll past 1000 m from its hub's OUTER EDGE (D-217) with no follow order walks back into the 950 m farm zone (also from the edge) and farms again (D-162)",
+    "description": "A troll past 2000 m from its hub's OUTER EDGE (D-217) with no follow order walks back into the 1950 m farm zone (also from the edge) and farms again (D-162)",
     "timeout": 200,
     "steps": [
         {
@@ -18,7 +18,7 @@
             "args": {
                 "number": 1,
                 "dx": 0,
-                "dz": 1060
+                "dz": 3060
             }
         },
         { "do": "wait", "until": { "check": "hook", "name": "stt.worldReady", "expect": true }, "timeout": 30, "label": "D-231: the world around the player is loaded and its ground has settled (no fixed wait)", "stop": true },
@@ -58,7 +58,7 @@
                 "min": 1001
             },
             "timeout": 1,
-            "label": "D-217: the only hub is about 1028 m (middle) = about 1012 m (outer edge) from the troll - past the 1000 m reach, which counts from the edge; the troll stands about 32 m in front of the player so TrollHold does not hold it"
+            "label": "D-217: the only hub is about 2028 m (middle) = about 2012 m (outer edge) from the troll - past the 2000 m reach, which counts from the edge; the troll stands about 32 m in front of the player so TrollHold does not hold it"
         },
         {
             "do": "hook",
@@ -84,12 +84,12 @@
                 "check": "hook",
                 "name": "stt.followedWithinHubZone",
                 "args": {
-                    "metres": 950
+                    "metres": 1950
                 },
                 "expect": true
             },
             "timeout": 120,
-            "label": "the troll (read by ZDO, whichever object it has) walked back into the 950 m farm zone of the hub"
+            "label": "the troll (read by ZDO, whichever object it has) walked back into the 1950 m farm zone of the hub"
         },
         {
             "do": "hook",

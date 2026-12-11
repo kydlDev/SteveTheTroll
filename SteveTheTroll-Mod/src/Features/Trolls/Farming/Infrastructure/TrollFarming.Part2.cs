@@ -354,6 +354,7 @@ internal static partial class TrollFarming
             if (TrollSpacing.Step(__instance, dt))
             {
                 __result = true;
+                if (RuleLog.IsOn()) ModLog.Verbose($"Steer.Prefix: returns false (D-237 spacing) - inputs (__instance={__instance}, dt={dt})");
                 return false; // D-237: a following troll steps away from someone closer than 3 m
             }
 

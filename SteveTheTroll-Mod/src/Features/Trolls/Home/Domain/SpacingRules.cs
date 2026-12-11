@@ -53,7 +53,7 @@ internal static class SpacingRules
         {
             dirX = 0f;
             dirZ = 0f;
-            { if (RuleLog.IsOn()) RuleLog.Verbose("SpacingRules.Push: returns false - nobody too close"); return false; }
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"SpacingRules.Push: returns false - nobody within {limit} m of ({x}, {z}), {count} checked"); return false; }
         }
 
         dirX /= len;
