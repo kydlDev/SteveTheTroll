@@ -6,7 +6,7 @@
 - A first troll for new players: when you have no tamed troll and you are 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers). It comes once each time you cross that distance.
 - Trolls that follow you keep about 3 m from you and from each other.
 - A steady camera while you ride a troll (`[TrollRiding] CameraSteady`, on by default): the view no longer rolls with the leaning seat and no longer jerks sideways when the troll swings its club. Off = the game's own camera.
-- Translation files: KydlCore 1.2.4 writes an `English.json` per mod into `config/<Mod>-translation/`. Put a `<GameLanguage>.json` (for example `German.json`) next to it to translate; keys you leave out stay English. Nothing else is shipped.
+- Translation files: KydlCore 1.2.4 writes an `English.json` per mod into `config/<Mod>/translation/` (for SteveTheTroll: `config/SteveTheTroll/translation/`). Put a `<GameLanguage>.json` (for example `German.json`) next to it to translate; keys you leave out stay English. Nothing else is shipped.
 
 ### Changed
 - Needs KydlCore 1.2.4 or newer (see Fixed).
@@ -14,9 +14,10 @@
 - The rage radius is 15 m (was 10 m): a troll within 15 m of you goes into a rage when you are hit.
 
 ### Fixed
+- The troll history file (`trolls.json`) lives in `config/SteveTheTroll/trolls-history/<world>/`. A file from an older version is moved there the first time that world is loaded.
 - A troll that ends up under or inside a Troll Hub's stone platform (for example when you bring it to you while you stand on the hub) is put on top of the platform, so it can walk down the stairs again. Brought trolls land on the platform when you stand on it.
 - Trolls did not attack a creature right in front of them unless it had gone for you. A troll now takes on any hostile creature within 6 m of it (slippers on or a raid, troll near you).
-- Some players saw the bare names of buttons, tabs and items (for example `[stevethetroll_tab_name]`) instead of the English text. The fix is in KydlCore 1.2.4. It could not be reproduced here, so please tell us if you still see it.
+- Some players saw the bare names of buttons, tabs and items (for example `[stevethetroll_tab_name]`) instead of the English text. Cause found: after a language change the game had only part of the mod's texts, because the mod's two text tables replaced each other. Fixed in KydlCore 1.2.4; a language the mod has no translation for now shows English everywhere. Checked in game with all 36 game languages.
 
 ### Testing
 - Unit tests: see the final run of this version (not run for the release yet).

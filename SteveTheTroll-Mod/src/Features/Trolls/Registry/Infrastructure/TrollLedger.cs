@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -15,7 +15,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
 /// <summary>
-///     NEXT_STEPS item 4, step 4: the troll ledger, BepInEx/config/SteveTheTroll/&lt;world name&gt;_&lt;world uid&gt;/trolls.json - every own troll with its last known place, health and whether it is
+///     NEXT_STEPS item 4, step 4: the troll ledger, BepInEx/config/SteveTheTroll/trolls-history/&lt;world name&gt;_&lt;world uid&gt;/trolls.json - every own troll with its last known place, health and whether it is
 ///     frozen, written by the client that plays the troll's owner (every WriteSeconds, only when the content changed, never throws). The file survives a crash and a relog.
 ///     READ-BACK (2026-11-06): ReconcileDelay seconds after joining, the SERVER compares the file with the trolls that exist in the world (a client does not know every ZDO and does nothing):
 ///     an entry without a troll is reported once (log + a message, at the first read-back that misses it: LedgerRules.NewlyMissing) and kept in the file as "missing" (with the time it was first noticed) so the evidence survives. A file of another world
@@ -117,11 +117,46 @@ internal static class TrollLedger
         { var returnedAt117 = Safe(ZNet.instance.GetWorldName()) + "_" + ZNet.instance.GetWorldUID(); if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WorldFolder:117", 2d)) ModLog.Every("TrollLedger.WorldFolder:117", 2d, $"TrollLedger.WorldFolder: returns {returnedAt117} (line 117)"); return returnedAt117; }
     }
 
-    /// The full path of this world's ledger file. Expected outcome: .../config/SteveTheTroll/Name_UID/trolls.json
+    /// The full path of this world's ledger file. Expected outcome: .../config/SteveTheTroll/trolls-history/Name_UID/trolls.json (an older file in .../SteveTheTroll/Name_UID/ is moved there once).
     internal static string FilePath()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath", 2d)) ModLog.Every("TrollLedger.FilePath", 2d, $"TrollLedger.FilePath: entered (tick {System.Environment.TickCount})");
-        { var returnedAt124 = Path.Combine(Path.Combine(Path.Combine(Paths.ConfigPath, "SteveTheTroll"), WorldFolder()), "trolls.json"); if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath:124", 2d)) ModLog.Every("TrollLedger.FilePath:124", 2d, $"TrollLedger.FilePath: returns {returnedAt124} (line 124)"); return returnedAt124; }
+        { var returnedAt124 = MoveOld(Paths.ConfigPath, WorldFolder()); if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath:124", 2d)) ModLog.Every("TrollLedger.FilePath:124", 2d, $"TrollLedger.FilePath: returns {returnedAt124} (line 124)"); return returnedAt124; }
+    }
+
+    private static string _movedFor = "";
+
+    /// The ledger path of a world in the trolls-history folder; a file the older version wrote to config/SteveTheTroll/<world>/trolls.json is moved there once (the folder it leaves is removed when empty).
+    /// Expected outcome: the new path; the move is logged, a failed move leaves the old file where it is (never throws).
+    internal static string MoveOld(string config, string world)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.MoveOld", 2d)) ModLog.Every("TrollLedger.MoveOld", 2d, $"TrollLedger.MoveOld(config={config}, world={world})");
+        string root = Path.Combine(config, "SteveTheTroll");
+        string path = Path.Combine(Path.Combine(Path.Combine(root, "trolls-history"), world), "trolls.json");
+        string old = Path.Combine(Path.Combine(root, world), "trolls.json");
+        bool move = _movedFor != path && File.Exists(old) && !File.Exists(path);
+        _movedFor = path;
+        if (move)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.Move(old, path);
+                string oldDir = Path.GetDirectoryName(old);
+                if (Directory.GetFileSystemEntries(oldDir).Length == 0)
+                {
+                    Directory.Delete(oldDir);
+                }
+
+                ModLog.Info("TrollLedger: moved " + old + " to " + path + " (trolls-history folder)");
+            }
+            catch (Exception e)
+            {
+                ModLog.Warn("TrollLedger: could not move " + old + " to " + path + ": " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        { var returnedAt = path; if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.MoveOld:ret", 2d)) ModLog.Every("TrollLedger.MoveOld:ret", 2d, $"TrollLedger.MoveOld: returns {returnedAt} (moved {move}, old {old})"); return returnedAt; }
     }
 
     /// Reads the file of this world. Expected outcome: its entries; empty (with the reason in `why`) when there is no file, it is unreadable or it belongs to another world.
