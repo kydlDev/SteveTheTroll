@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KydlCore.Common;
+using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
@@ -25,7 +26,8 @@ namespace SteveTheTroll.Presentation.Hub.Commands;
 /// </summary>
 internal static class TrollCommands
 {
-    private const float BehindMetres = 4f, SideMetres = 2f, PendingSeconds = 20f;
+    private const float BehindMetres = 4f, SideMetres = 2f, PendingSeconds = 20f, LandingRayAbove = 3f, LandingRayBelow = 8f;
+    private static readonly int LandingMask = LayerMask.GetMask("piece", "static_solid", "Default", "Default_small", "terrain");
     private static readonly Dictionary<string, float> PendingKill = new(); // id -> give-up time
 
     /// The tab's hooks. Expected outcome: all three set.
@@ -200,7 +202,9 @@ internal static class TrollCommands
         Transform t = p.transform;
         Vector3 s = t.position - t.forward * BehindMetres + t.right * SideMetres;
         float ground = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(s) : s.y;
-        s.y = Mathf.Max(ground, t.position.y - 2f) + 0.2f;
+        // user 2026-12-11: a ray from above finds a Troll Hub's top platform (a piece) that the terrain height does not know about
+        bool hit = Physics.Raycast(new Vector3(s.x, t.position.y + LandingRayAbove, s.z), Vector3.down, out RaycastHit top, LandingRayAbove + LandingRayBelow, LandingMask);
+        s.y = LandingRules.StandY(hit, hit ? top.point.y : 0f, ground, t.position.y);
         { var returnedAt204 = s; if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Spot:204", 2d)) ModLog.Every("TrollCommands.Spot:204", 2d, $"TrollCommands.Spot: returns {returnedAt204} (line 204)"); return returnedAt204; }
     }
 

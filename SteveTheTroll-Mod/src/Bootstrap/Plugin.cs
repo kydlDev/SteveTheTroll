@@ -202,6 +202,7 @@ public class Plugin : BaseUnityPlugin
         Run("TrollHome", () => TrollHome.Tick()); // T-008e: slippers off -> own trolls wait at the bed
         Run("HubPlacement", () => HubPlacement.Tick()); // D-135: set bonus active once -> Troll Hub unlocked
         Run("HubTabs", () => HubTabs.Tick()); // 2026-11-04: Costume / Troll Hub / troll tabs open when their first-time gate is met
+        Run("HubKeepOut", () => HubKeepOut.Tick()); // 2026-12-11: a troll inside the hubs stone is put on its platform
         Run("HubSpeed", () => HubSpeed.Tick()); // D-135: half-speed notice
         Run("HubSignMenu", () => HubSignMenu.Tick()); // D-135: Escape closes the sign editor
         Run("TrollIdle", () => TrollIdle.Tick()); // D-062: no job for 2 min -> farms on its own
