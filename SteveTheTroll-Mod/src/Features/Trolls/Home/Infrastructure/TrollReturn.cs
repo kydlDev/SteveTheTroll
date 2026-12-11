@@ -24,9 +24,9 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
 /// <summary>
-///     D-162 (user 2026-10-31): a tamed troll that ends up further than 1000 m from its hub with no follow order (the
+///     D-162 (user 2026-10-31): a tamed troll that ends up further than 2000 m from its hub with no follow order (the
 ///     player let it go far away) walks back to the hub until it is
-///     inside the 950 m farm zone, then farms again. Only two things stop the walk: the troll or the player (in range) is
+///     inside the 1950 m farm zone, then farms again. Only two things stop the walk: the troll or the player (in range) is
 ///     attacked - the combat / rage code drives (at the 50 %
 ///     speed of HubSpeed when the hub is out of reach) and the walk goes on afterwards - and a new follow order. The
 ///     decisions are HubRules.ShouldReturn / ReturnNext.

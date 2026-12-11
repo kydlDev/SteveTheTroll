@@ -10,7 +10,7 @@ internal static class HealthRules
     /// A full backpack that has not started an unload this long is a problem (the idle check sends it within seconds; a full depot retries every RetryFullSeconds).
     internal const float FullGraceSeconds = 90f;
 
-    /// Farming further from the hub than the 950 m leash plus this slack (a troll finishing its last swing, a target moving) is a problem.
+    /// Farming further from the hub than the 1950 m leash plus this slack (a troll finishing its last swing, a target moving) is a problem.
     internal const float LeashSlack = 30f;
 
     /// A depot structure that is empty but still waiting to be removed this long is a problem.

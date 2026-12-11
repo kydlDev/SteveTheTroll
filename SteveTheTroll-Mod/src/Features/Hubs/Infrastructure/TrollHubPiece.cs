@@ -13,7 +13,7 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 ///     client numbers it
 ///     (HUB 1, 2, 3 ...: the smallest free number of that player), stores owner and name in the ZDO and levels the ground
 ///     around it.
-///     The rules (10 per player, 1000 m apart) are checked before it is placed (HubPlacement).
+///     The rules (10 per player, 2000 m apart) are checked before it is placed (HubPlacement).
 /// </summary>
 internal class TrollHubPiece : MonoBehaviour
 {

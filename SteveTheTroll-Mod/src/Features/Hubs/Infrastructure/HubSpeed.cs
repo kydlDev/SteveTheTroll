@@ -11,7 +11,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Hubs.Infrastructure;
 
 /// <summary>
-///     D-135 (user 2026-10-30): with Troll Hubs on and the set bonus active, a tamed troll with no hub within 1250 m works
+///     D-135 (user 2026-10-30): with Troll Hubs on and the set bonus active, a tamed troll with no hub within 2250 m works
 ///     at half its usual tamed
 ///     speed (the player is told), and inside a hub's 500 m circle it is 50 % faster than vanilla instead of 25 %. The
 ///     numbers are HubRules.SpeedFactor;
@@ -66,7 +66,7 @@ internal static class HubSpeed
     }
 
     /// The movement / animation factor of a tamed troll. Expected outcome: `tamed` unless hubs are on, the owner has the set bonus and
-    /// the troll is inside a hub circle (1.5) or has no hub within 1250 m (half).
+    /// the troll is inside a hub circle (1.5) or has no hub within 2250 m (half).
     internal static float Factor(Character c, float tamed)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor", 2d)) ModLog.Every("HubSpeed.Factor", 2d, $"HubSpeed.Factor(c={c}, tamed={tamed})");

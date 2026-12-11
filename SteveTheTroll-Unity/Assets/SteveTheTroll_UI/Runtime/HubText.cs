@@ -64,7 +64,7 @@ internal static class HubText
         { "stevethetroll_hub_tab_heading", "Your Troll Hubs" },
         {
             "stevethetroll_hub_tab_note",
-            "A Troll Hub serves a 500 m circle: trolls unload there, rest there when you log out and heal there. Hubs stand at least 1000 m apart; 10 at most."
+            "A Troll Hub serves a 2000 m circle: trolls unload there, rest there when you log out and heal there. Hubs stand at least 2000 m apart; 10 at most."
         },
         { "stevethetroll_hub_tab_none", "You have no Troll Hub yet. Build one with the hammer (KY-Items)." },
         {

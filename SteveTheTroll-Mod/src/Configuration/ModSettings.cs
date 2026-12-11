@@ -115,7 +115,7 @@ internal static class ModSettings
     public static readonly Tunable<float> TamedSpeedFactor = new("TrollTamed", "SpeedFactor", 1.25f, 1f, 2f,
         "D-111: tamed trolls move and animate (walk, run, swings) this many times faster (user: +25 %).");
 
-    public static readonly Tunable<float> RageRange = new("TrollTamed", "RageRange", 10f, 0f, 30f,
+    public static readonly Tunable<float> RageRange = new("TrollTamed", "RageRange", 15f, 0f, 30f,
         "Metres: own trolls this close to the player go into rage when the player is hit - swinging non-stop at everything hostile around (D-082; 0 = off).");
 
     public static readonly Tunable<float> RageCalmSeconds = new("TrollTamed", "RageCalmSeconds", 3f, 1f, 15f,
