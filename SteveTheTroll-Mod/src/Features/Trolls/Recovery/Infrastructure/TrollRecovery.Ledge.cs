@@ -148,32 +148,94 @@ internal sealed partial class TrollRecovery
         Vector3 to = _goal - p;
         to.y = 0f;
         float flat = to.magnitude;
-        if (zs == null || flat < 0.5f || !zs.IsZoneLoaded(ZoneSystem.GetZone(p)))
+        bool judged = zs != null && flat >= 0.5f && zs.IsZoneLoaded(ZoneSystem.GetZone(p));
+        if (judged)
         {
-            string key = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
-            if (ModLog.IsDue(key, 2d))
-            {
-                ModLog.Every(key, 2d, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
-                                          ? "no zone system"
-                                          : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
-                                            ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
-                                      ", " +
-                                      flat.ToString("F1") + " m flat to the goal");
-            }
-
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeFacts:171", 2d))
-                {
-                    ModLog.Every("TrollRecovery.LedgeFacts:98", 2d,
-                        $"TrollRecovery.LedgeFacts: returns (line 171) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            JudgeLedge(zs, p, to / flat, flat, out cliff, out ok);
+        }
+        else
+        {
+            SayNotJudged(zs, p, flat);
         }
 
-        Vector3 dir = to / flat;
-        float h0 = zs.GetGroundHeight(p), worst = 0f, steepestMetre = 0f, prevH = h0;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeFacts:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.LedgeFacts:0", 2d,
+                $"TrollRecovery.LedgeFacts: judged {judged}, cliff {cliff}, ok {ok} (tick {Environment.TickCount})");
+        }
+    }
+
+    // The ledge was not judged (no zone system, goal on the spot, or the troll's zone is not loaded): says why.
+    private void SayNotJudged(ZoneSystem zs, Vector3 p, float flat)
+    {
+        string key = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
+        if (ModLog.IsDue(key, 2d))
+        {
+            ModLog.Every(key, 2d, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
+                                      ? "no zone system"
+                                      : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
+                                        ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
+                                  ", " +
+                                  flat.ToString("F1") + " m flat to the goal");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SayNotJudged:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.SayNotJudged:0", 2d, $"TrollRecovery.SayNotJudged: done - flat {flat} - inputs (p={p})");
+        }
+    }
+
+    // Probes the ground ahead for a cliff and decides whether a ledge walk to the goal is possible.
+    private void JudgeLedge(ZoneSystem zs, Vector3 p, Vector3 dir, float flat, out bool cliff, out bool ok)
+    {
+        float h0 = zs.GetGroundHeight(p);
+        float worst, steepestMetre;
+        ProbeAhead(zs, p, dir, h0, out worst, out steepestMetre);
+        cliff = LedgeRules.IsCliff(worst);
+        // 2026-11-06 (lab run 171219, cliff-walk-mountain-down: "zone of the goal loaded False", the ledge was never
+        // judged and the troll stood at the cliff for 100 s while the hub was 72 m away in an unloaded zone): the troll
+        // only needs ITS OWN zone to see the cliff; the goal is a known position (a hub / chest / source ZDO), so its
+        // own height is used when the ground there is not loaded
+        bool goalLoaded = zs.IsZoneLoaded(ZoneSystem.GetZone(_goal));
+        float toGoalHeight = (goalLoaded ? zs.GetGroundHeight(_goal) : _goal.y) - h0;
+        ok = LedgeRules.IsFar(flat) || LedgeRules.Possible(flat, toGoalHeight);
+        string factsKey = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
+        if (ModLog.IsDue(factsKey, 2d))
+        {
+            // 2026-11-06 (user: "check the log, how steep was the cliff"): the slope in degrees, the steepest single
+            // metre, and WHICH rule allowed / refused the walk
+            string why = Verdict(cliff, ok, flat, toGoalHeight);
+            ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
+                                       (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
+                                       .ToString("F0") + " deg over " + (int)LedgeRules.CliffProbeMetres +
+                                       " m, steepest metre " + steepestMetre.ToString("F1") + " m (" +
+                                       (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0") +
+                                       " deg), verdict: " + why + "; " +
+                                       "the ground changes " + worst.ToString("F1") + " m within " +
+                                       (int)LedgeRules.CliffProbeMetres + " m ahead (cliff from " +
+                                       LedgeRules.CliffRise.ToString("F1") + " m) = cliff " + cliff + ", goal " +
+                                       flat.ToString("F1") + " m flat and " + toGoalHeight.ToString("F1") +
+                                       " m higher (goal height from " +
+                                       (goalLoaded ? "the loaded ground" : "its known position, zone not loaded") +
+                                       ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0") +
+                                       " m / " + LedgeRules.MaxHeightDifference.ToString("F0") + " m) = " + ok);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.JudgeLedge:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.JudgeLedge:0", 2d,
+                $"TrollRecovery.JudgeLedge: done - cliff {cliff}, ok {ok} - inputs (p={p}, dir={dir}, flat={flat})");
+        }
+    }
+
+    // The biggest height change from the start and the steepest single metre along the probe line ahead (it stops at
+    // the first zone that is not loaded).
+    private static void ProbeAhead(ZoneSystem zs, Vector3 p, Vector3 dir, float h0, out float worst,
+        out float steepestMetre)
+    {
+        worst = 0f;
+        steepestMetre = 0f;
+        float prevH = h0;
         for (int i = 1; i <= (int)LedgeRules.CliffProbeMetres; i++)
         {
             Vector3 q = p + dir * i;
@@ -196,51 +258,39 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        cliff = LedgeRules.IsCliff(worst);
-        // 2026-11-06 (lab run 171219, cliff-walk-mountain-down: "zone of the goal loaded False", the ledge was never
-        // judged and the troll stood at the cliff for 100 s while the hub was 72 m away in an unloaded zone): the troll
-        // only needs ITS OWN zone to see the cliff; the goal is a known position (a hub / chest / source ZDO), so its
-        // own height is used when the ground there is not loaded
-        bool goalLoaded = zs.IsZoneLoaded(ZoneSystem.GetZone(_goal));
-        float toGoalHeight = (goalLoaded ? zs.GetGroundHeight(_goal) : _goal.y) - h0;
-        ok = LedgeRules.IsFar(flat) || LedgeRules.Possible(flat, toGoalHeight);
-        string factsKey = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
-        if (ModLog.IsDue(factsKey, 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ProbeAhead:0", 2d))
         {
-            // 2026-11-06 (user: "check the log, how steep was the cliff"): the slope in degrees, the steepest single
-            // metre, and WHICH rule allowed / refused the walk
-            string why = "cliff but the goal is out of reach (" + flat.ToString("F0") + " m flat, " +
-                         toGoalHeight.ToString("F0") + " m height difference, limits " +
-                         LedgeRules.MaxFlatMetres.ToString("F0") + " m / " +
-                         LedgeRules.MaxHeightDifference.ToString("F0") + " m)";
-            if (!cliff)
-            {
-                why = "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1") +
-                      " m within " + (int)LedgeRules.CliffProbeMetres + " m";
-            }
-            else if (ok)
-            {
-                why = LedgeRules.IsFar(flat)
-                    ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0") + " m so the walk goes " +
-                      LedgeRules.FarWalkMetres.ToString("F0") + " m ahead only"
-                    : "cliff, goal within reach";
-            }
-
-            ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
-                                       (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
-                                       .ToString("F0") + " deg over " + (int)LedgeRules.CliffProbeMetres +
-                                       " m, steepest metre " + steepestMetre.ToString("F1") + " m (" +
-                                       (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0") +
-                                       " deg), verdict: " + why + "; " +
-                                       "the ground changes " + worst.ToString("F1") + " m within " +
-                                       (int)LedgeRules.CliffProbeMetres + " m ahead (cliff from " +
-                                       LedgeRules.CliffRise.ToString("F1") + " m) = cliff " + cliff + ", goal " +
-                                       flat.ToString("F1") + " m flat and " + toGoalHeight.ToString("F1") +
-                                       " m higher (goal height from " +
-                                       (goalLoaded ? "the loaded ground" : "its known position, zone not loaded") +
-                                       ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0") +
-                                       " m / " + LedgeRules.MaxHeightDifference.ToString("F0") + " m) = " + ok);
+            ModLog.Every("TrollRecovery.ProbeAhead:0", 2d,
+                $"TrollRecovery.ProbeAhead: done - worst {worst}, steepest {steepestMetre} - inputs (p={p}, dir={dir})");
         }
+    }
+
+    // Which rule allowed or refused the walk, in words.
+    private static string Verdict(bool cliff, bool ok, float flat, float toGoalHeight)
+    {
+        string why = "cliff but the goal is out of reach (" + flat.ToString("F0") + " m flat, " +
+                     toGoalHeight.ToString("F0") + " m height difference, limits " +
+                     LedgeRules.MaxFlatMetres.ToString("F0") + " m / " +
+                     LedgeRules.MaxHeightDifference.ToString("F0") + " m)";
+        if (!cliff)
+        {
+            why = "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1") +
+                  " m within " + (int)LedgeRules.CliffProbeMetres + " m";
+        }
+        else if (ok)
+        {
+            why = LedgeRules.IsFar(flat)
+                ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0") + " m so the walk goes " +
+                  LedgeRules.FarWalkMetres.ToString("F0") + " m ahead only"
+                : "cliff, goal within reach";
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Verdict:293", 2d))
+        {
+            ModLog.Every("TrollRecovery.Verdict:293", 2d, $"TrollRecovery.Verdict: returns {why} (line 293) - inputs (cliff={cliff}, ok={ok})");
+        }
+
+        return why;
     }
 
     private bool LedgeDone(float dt)
@@ -256,10 +306,10 @@ internal sealed partial class TrollRecovery
         _ledgeLast = pos;
         {
             bool ledgeDone = LedgeRules.Done(Flat(LedgeGoal), Time.time - _ledgeBegan, _ledgeStalled);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeDone:265", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeDone:315", 2d))
             {
                 ModLog.Every("TrollRecovery.LedgeDone:153", 2d,
-                    $"TrollRecovery.LedgeDone: returns {ledgeDone} (line 265)");
+                    $"TrollRecovery.LedgeDone: returns {ledgeDone} (line 315)");
             }
 
             return ledgeDone;
@@ -294,10 +344,10 @@ internal sealed partial class TrollRecovery
         if (!_ledgeActive)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:303", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:353", 2d))
                 {
                     ModLog.Every("TrollRecovery.EndLedgeReached:180", 2d,
-                        $"TrollRecovery.EndLedgeReached: returns false (line 303) (tick {Environment.TickCount})");
+                        $"TrollRecovery.EndLedgeReached: returns false (line 353) (tick {Environment.TickCount})");
                 }
 
                 return false;
@@ -315,10 +365,10 @@ internal sealed partial class TrollRecovery
                     " m from the goal point), height change " + (transform.position.y - _ledgeStart.y).ToString("F1") +
                     " m - RESULT arrived (" + LedgeStats() + ")");
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:324", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:374", 2d))
             {
                 ModLog.Every("TrollRecovery.EndLedgeReached:190", 2d,
-                    $"TrollRecovery.EndLedgeReached: returns true (line 324) (tick {Environment.TickCount})");
+                    $"TrollRecovery.EndLedgeReached: returns true (line 374) (tick {Environment.TickCount})");
             }
 
             return true;
@@ -365,10 +415,10 @@ internal sealed partial class TrollRecovery
         }
 
         bool result = !refused;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:374", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:424", 2d))
         {
             ModLog.Every("TrollRecovery.LedgeStep:0", 2d,
-                $"TrollRecovery.LedgeStep: returns {result} (line 374) - inputs (dt={dt}, mv={mv})");
+                $"TrollRecovery.LedgeStep: returns {result} (line 424) - inputs (dt={dt}, mv={mv})");
         }
 
         return result;
@@ -481,10 +531,10 @@ internal sealed partial class TrollRecovery
             _lastBlocker = c.name + " (" + LayerMask.LayerToName(c.gameObject.layer) + ") " +
                            LedgeHits[i].distance.ToString("F1") + " m ahead";
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:490", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:540", 2d))
                 {
                     ModLog.Every("TrollRecovery.Blocked:298", 2d,
-                        $"TrollRecovery.Blocked: returns true (line 490) - inputs (from={from}, to={to})");
+                        $"TrollRecovery.Blocked: returns true (line 540) - inputs (from={from}, to={to})");
                 }
 
                 return true;
@@ -492,10 +542,10 @@ internal sealed partial class TrollRecovery
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:501", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:551", 2d))
             {
                 ModLog.Every("TrollRecovery.Blocked:301", 2d,
-                    $"TrollRecovery.Blocked: returns false (line 501) - inputs (from={from}, to={to})");
+                    $"TrollRecovery.Blocked: returns false (line 551) - inputs (from={from}, to={to})");
             }
 
             return false;
