@@ -1,0 +1,408 @@
+using System;
+using KydlCore.Common;
+using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Combat.Domain;
+using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
+using UnityEngine;
+
+namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
+
+// One AI step of the chase (T-220, S3776: Step was one method of cognitive complexity 87). Step itself stays in
+// TrollCounter.cs next to the ridden gate; everything it does after the gate is here, one small method per decision.
+internal sealed partial class TrollChase
+{
+    /// What one step looks at: where the creature is, the flat vector to it, the troll's reach and the distance the
+    /// chase walks up to.
+    private readonly struct ChaseView
+    {
+        internal readonly Vector3 Point, Flat;
+        internal readonly float Reach, Approach;
+
+        internal ChaseView(Vector3 point, Vector3 flat, float reach, float approach)
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("ChaseView.ChaseView", 2d))
+            {
+                ModLog.Every("ChaseView.ChaseView", 2d, $"ChaseView.ChaseView(point={point}, reach={reach}, approach={approach})");
+            }
+
+            Point = point;
+            Flat = flat;
+            Reach = reach;
+            Approach = approach;
+        }
+    }
+
+    private bool StepNow(Humanoid me, MonsterAI ai, float dt)
+    {
+        bool drove = false;
+        if (IsOver(me))
+        {
+            EndChase(me);
+        }
+        else if (_guard && TrollNoHit.InZone(transform.position))
+        {
+            EndInNoHitZone(me);
+        }
+        else
+        {
+            Chase(me, ai, dt);
+            drove = true;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StepNow:58", 2d))
+        {
+            ModLog.Every("TrollChase.StepNow:58", 2d, $"TrollChase.StepNow: returns {drove} (line 58) - inputs (ai={ai}, dt={dt})");
+        }
+
+        return drove;
+    }
+
+    private bool IsOver(Humanoid me)
+    {
+        bool over = me == null || me.IsDead() || Target == null || Target.IsDead() ||
+                    Time.time - _start > ModSettings.CounterChaseSeconds.Value
+                    || Vector3.Distance(transform.position, Target.transform.position) > ChaseRange;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.IsOver:71", 2d))
+        {
+            ModLog.Every("TrollChase.IsOver:71", 2d, $"TrollChase.IsOver: returns {over} (line 71) - swings {Swings}");
+        }
+
+        return over;
+    }
+
+    private void EndChase(Humanoid me)
+    {
+        if (me != null)
+        {
+            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " done (" +
+                        (Target == null || Target.IsDead() ? "enemy dead" : "enemy gone / too long") + ", " +
+                        Swings + " swing(s), " + _detours + " detour(s), " + (Time.time - _start).ToString("F1") +
+                        " s, last blocker '" + LastBlocker + "')");
+            if (_guard)
+            {
+                TrollCounter.GuardDone(me);
+            }
+            else
+            {
+                TrollCounter.Done(me);
+            }
+        }
+
+        Destroy(this);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.EndChase", 2d))
+        {
+            ModLog.Every("TrollChase.EndChase", 2d, $"TrollChase.EndChase: ended after {Swings} swing(s), guard {_guard}");
+        }
+    }
+
+    // D-176: a troll never swings within NoHitRadius of the bed (TrollNoHit, user: no hit zone 15 m from bed). A
+    // guard chase there can only stand next to the creature (guard-mob-kills: 998 refused swings in 30 s), so it
+    // ends and the troll keeps the guard target as before; TrollGuard does not start one inside the zone.
+    private void EndInNoHitZone(Humanoid me)
+    {
+        ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " is inside the bed no-hit zone - cannot swing at " +
+                    Target.name + ", the guard chase ends (" + Swings + " swing(s))");
+        TrollCounter.GuardDone(me);
+        Destroy(this);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.EndInNoHitZone", 2d))
+        {
+            ModLog.Every("TrollChase.EndInNoHitZone", 2d, $"TrollChase.EndInNoHitZone: ended after {Swings} swing(s)");
+        }
+    }
+
+    private void Chase(Humanoid me, MonsterAI ai, float dt)
+    {
+        Vector3 point = Target.transform.position;
+        Vector3 flat = point - transform.position;
+        flat.y = 0f;
+        float reach = TrollRage.ReachTo(me, Target);
+        JudgeSwing(me);
+        ChaseView view = new ChaseView(point, flat, reach, ChaseRules.ApproachDistance(reach, _drySwings));
+        EndDetourIfDue(me, in view);
+        bool pushing = _pushUntil > 0f && PushStep(me);
+        if (!pushing)
+        {
+            Pursue(me, ai, dt, in view);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Chase", 2d))
+        {
+            ModLog.Every("TrollChase.Chase", 2d, $"TrollChase.Chase: pushing {pushing}, {view.Flat.magnitude:F1} m away, approach {view.Approach:F1}");
+        }
+    }
+
+    private void EndDetourIfDue(Humanoid me, in ChaseView view)
+    {
+        if (_detourOpen && Time.time >= _detourUntil)
+        {
+            _detourOpen = false;
+            _lastDetourFailed = !(view.Flat.magnitude < _detourFromDistance - 0.5f);
+            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " detour " + _detours + " over - " + Target.name +
+                        " was " + _detourFromDistance.ToString("F1") + " m away, is " +
+                        view.Flat.magnitude.ToString("F1") + " m now (" +
+                        (_lastDetourFailed ? "NOT closer - the other side is preferred next" : "closer") + ")");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.EndDetourIfDue", 2d))
+        {
+            ModLog.Every("TrollChase.EndDetourIfDue", 2d, $"TrollChase.EndDetourIfDue: detour open {_detourOpen}, failed {_lastDetourFailed}");
+        }
+    }
+
+    /// Walk (or detour), face the creature, then swing - or say why not.
+    private void Pursue(Humanoid me, MonsterAI ai, float dt, in ChaseView view)
+    {
+        bool detouring = Move(me, ai, dt, in view);
+        if (!detouring)
+        {
+            Mv().LookAt(view.Point);
+        }
+
+        string why = WhyNot(me, ai, in view);
+        if (why != null)
+        {
+            Note(me, why, view.Flat.magnitude, view.Reach);
+        }
+        else
+        {
+            SwingAtTarget(me, in view);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Pursue", 2d))
+        {
+            ModLog.Every("TrollChase.Pursue", 2d, $"TrollChase.Pursue: detouring {detouring}, why not '{why ?? "swing"}'");
+        }
+    }
+
+    private bool Move(Humanoid me, MonsterAI ai, float dt, in ChaseView view)
+    {
+        bool detouring = Time.time < _detourUntil;
+        if (view.Flat.magnitude > view.Approach)
+        {
+            detouring = Walk(me, dt, in view, detouring);
+        }
+        else
+        {
+            Settle(ai);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Move:195", 2d))
+        {
+            ModLog.Every("TrollChase.Move:195", 2d, $"TrollChase.Move: returns {detouring} (line 195) - inputs (dt={dt})");
+        }
+
+        return detouring;
+    }
+
+    /// In reach: the stall timers restart and the troll stops walking.
+    private void Settle(MonsterAI ai)
+    {
+        _stuckFor = 0f;
+        _winStart = Time.time;
+        _winPos = transform.position;
+        ai.StopMoving();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Settle", 2d))
+        {
+            ModLog.Every("TrollChase.Settle", 2d, $"TrollChase.Settle: window restarted at {_winPos}");
+        }
+    }
+
+    /// Out of reach: judges the stall, starts a detour when stuck and walks. Returns whether the troll detours now.
+    private bool Walk(Humanoid me, float dt, in ChaseView view, bool detouring)
+    {
+        _stuckFor = me.GetVelocity().magnitude < StuckSpeed ? _stuckFor + dt : 0f;
+        bool windowStuck = JudgeWindow(me, detouring);
+        bool now = detouring;
+        if (!detouring && (_stuckFor >= StuckSeconds || windowStuck))
+        {
+            StartDetour(me, view.Flat, view.Point, StuckReason(windowStuck));
+            now = true;
+        }
+
+        // D-176: the answer of the game's MoveTo is kept (it is false when it did not move the troll) and shows in
+        // the stall log
+        _lastMoveOk = now
+            ? Mv().MoveTo(dt, _detourTo, 0.5f, true)
+            : Mv().MoveTo(dt, view.Point, view.Approach * 0.8f, true);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Walk:233", 2d))
+        {
+            ModLog.Every("TrollChase.Walk:233", 2d, $"TrollChase.Walk: returns {now} (line 233) - moved {_lastMoveOk}, stuck {_stuckFor:F1} s");
+        }
+
+        return now;
+    }
+
+    // D-176 (fix10, guard-mob-kills: the window called a troll stalled 5.3 m from the creature while it was
+    // swinging - "in attack True" - and started a detour mid-swing): a troll in an attack is not stalled;
+    // neither timer runs while it swings
+    private bool JudgeWindow(Humanoid me, bool detouring)
+    {
+        bool windowStuck = false;
+        bool inAttack = me.InAttack();
+        if (inAttack)
+        {
+            _stuckFor = 0f;
+        }
+
+        if (detouring || inAttack)
+        {
+            _winStart = Time.time;
+            _winPos = transform.position;
+        }
+        else if (Time.time - _winStart >= WindowSeconds)
+        {
+            Vector3 moved = transform.position - _winPos;
+            moved.y = 0f;
+            _windowMoved = moved.magnitude;
+            windowStuck = _windowMoved < WindowMetres;
+            _winStart = Time.time;
+            _winPos = transform.position;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.JudgeWindow:268", 2d))
+        {
+            ModLog.Every("TrollChase.JudgeWindow:268", 2d, $"TrollChase.JudgeWindow: returns {windowStuck} (line 268) - moved {_windowMoved:F1} m");
+        }
+
+        return windowStuck;
+    }
+
+    private string StuckReason(bool windowStuck)
+    {
+        string reason = windowStuck
+            ? "moved only " + _windowMoved.ToString("F1") + " m in " + WindowSeconds.ToString("F0") + " s"
+            : "speed under " + StuckSpeed.ToString("F1") + " m/s for " + StuckSeconds.ToString("F1") + " s";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StuckReason:281", 2d))
+        {
+            ModLog.Every("TrollChase.StuckReason:281", 2d, $"TrollChase.StuckReason: returns {reason} (line 281)");
+        }
+
+        return reason;
+    }
+
+    // D-176 (guard-mob-kills: the chase ran 60 s next to the mob with 0 swings): every reason the troll does not
+    // swing is named, once every 2 s. Returns null when it may swing.
+    private string WhyNot(Humanoid me, MonsterAI ai, in ChaseView view)
+    {
+        string why = null;
+        if (me.InAttack())
+        {
+            why = "already in an attack";
+        }
+        else if (TrollNoHit.InZone(transform.position))
+        {
+            why = "inside the bed no-hit zone";
+        }
+        else if (Time.time < _next)
+        {
+            why = "swing gap";
+        }
+        else if (view.Flat.magnitude > view.Approach + SwingSlack)
+        {
+            why = _drySwings >= ChaseRules.DrySwingsBeforeClosing
+                ? "closing in after swings that did not hurt it"
+                : "out of reach";
+        }
+        else if (!ai.IsLookingAt(view.Point, LookAngle))
+        {
+            why = "not facing it";
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.WhyNot:317", 2d))
+        {
+            ModLog.Every("TrollChase.WhyNot:317", 2d, $"TrollChase.WhyNot: returns {why ?? "may swing"} (line 317)");
+        }
+
+        return why;
+    }
+
+    private void SwingAtTarget(Humanoid me, in ChaseView view)
+    {
+        // D-180 (fix12 attack-key-farming-creature: after a detour the troll stood 4 m ABOVE the frozen creature, 4.0 m
+        // away, and its horizontal swings passed over it - 7 swings, no damage): a creature well below the troll gets
+        // the downward swing first, as the farmer does for a low target
+        float dy = view.Point.y - transform.position.y;
+        // D-201 (g16b-2 guard-mob-kills-open: 1.2 - 1.5 m below, 5 horizontal swings, no hit): a slightly lower target
+        // that a swing missed gets the other swing type (ChaseRules.UseDownwardSwing)
+        bool low = ChaseRules.UseDownwardSwing(dy, _drySwings);
+        ItemDrop.ItemData weapon =
+            TrollWeapons.Pick(me, low ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal, false) ??
+            TrollWeapons.Pick(me, low ? Attack.AttackType.Horizontal : Attack.AttackType.Vertical, false);
+        NoteSwing(me, weapon, low, dy);
+        string refused = weapon == null ? "no melee item" : Equip(me, weapon);
+        if (refused != null)
+        {
+            Note(me, refused, view.Flat.magnitude, view.Reach);
+        }
+        else
+        {
+            StartSwing(me, weapon, in view);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.SwingAtTarget", 2d))
+        {
+            ModLog.Every("TrollChase.SwingAtTarget", 2d, $"TrollChase.SwingAtTarget: {LastSwing}, refused '{refused ?? "none"}'");
+        }
+    }
+
+    // every swing says which type it is and why (the g16b-2 log did not show the swing type of a level swing, so a
+    // "swings that do not hurt" case could not be told from a wrong type)
+    private void NoteSwing(Humanoid me, ItemDrop.ItemData weapon, bool low, float dy)
+    {
+        LastSwing = (low ? "downward" : "level") + " swing, target " + (-dy).ToString("F1") + " m below, " +
+                    _drySwings + " dry swing(s) before";
+        if ((low || _drySwings > 0) && Time.time >= _nextLowLog)
+        {
+            _nextLowLog = Time.time + 2f;
+            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is " + (-dy).ToString("F1") +
+                        " m below, " + _drySwings + " dry swing(s): " + (low ? "downward" : "level") +
+                        " swing (" + (weapon != null ? weapon.m_shared.m_name : "no weapon") + ")");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.NoteSwing", 2d))
+        {
+            ModLog.Every("TrollChase.NoteSwing", 2d, $"TrollChase.NoteSwing: {LastSwing}");
+        }
+    }
+
+    /// Puts the weapon in the hand. Returns the reason it could not (null = equipped).
+    private string Equip(Humanoid me, ItemDrop.ItemData weapon)
+    {
+        string failed = null;
+        if (!me.IsItemEquiped(weapon) && !me.EquipItem(weapon, false) && !me.IsItemEquiped(weapon))
+        {
+            _next = Time.time + RetryGap;
+            failed = "could not equip " + weapon.m_shared.m_name;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Equip:384", 2d))
+        {
+            ModLog.Every("TrollChase.Equip:384", 2d, $"TrollChase.Equip: returns {failed ?? "equipped"} (line 384)");
+        }
+
+        return failed;
+    }
+
+    private void StartSwing(Humanoid me, ItemDrop.ItemData weapon, in ChaseView view)
+    {
+        bool started = me.StartAttack(Target, false);
+        if (started)
+        {
+            Swings++;
+            _healthAtSwing = Target.GetHealth();
+            _next = Time.time + Gap;
+        }
+        else
+        {
+            _next = Time.time +
+                    RetryGap; // D-176: a refused attack is tried again in a quarter of a second, not at every AI step
+            Note(me, "StartAttack refused with " + weapon.m_shared.m_name, view.Flat.magnitude, view.Reach);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StartSwing", 2d))
+        {
+            ModLog.Every("TrollChase.StartSwing", 2d, $"TrollChase.StartSwing: started {started}, {Swings} swing(s)");
+        }
+    }
+}
