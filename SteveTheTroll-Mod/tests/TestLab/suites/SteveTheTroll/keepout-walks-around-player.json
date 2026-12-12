@@ -108,8 +108,9 @@
       "do": "hook",
       "name": "stt.observe",
       "args": {
-        "back": 15
-      }
+        "back": 0
+      },
+      "label": "the player stays where the troll has to walk round him (15 m back would put him 3 m from the tree, inside the 5 m circle)"
     },
     {
       "do": "wait",
