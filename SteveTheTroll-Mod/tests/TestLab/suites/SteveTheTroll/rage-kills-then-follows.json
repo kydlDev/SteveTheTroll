@@ -104,11 +104,11 @@
       "do": "wait",
       "until": {
         "check": "hook",
-        "name": "stt.mobDead",
+        "name": "stt.liveCount",
         "args": {
-          "mob": "mob"
+          "prefab": "Greydwarf"
         },
-        "expect": true
+        "expect": 1
       },
       "timeout": 30,
       "label": "the troll kills the creature it went for first",
@@ -118,11 +118,11 @@
       "do": "wait",
       "until": {
         "check": "hook",
-        "name": "stt.mobDead",
+        "name": "stt.liveCount",
         "args": {
-          "mob": "near"
+          "prefab": "Greydwarf"
         },
-        "expect": true
+        "expect": 0
       },
       "timeout": 45,
       "label": "then the troll comes to the player and kills the creature near him",

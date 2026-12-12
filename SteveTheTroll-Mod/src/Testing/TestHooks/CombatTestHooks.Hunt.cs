@@ -8,19 +8,27 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CombatTestHooks
 {
-    /// True when the creature is gone or dead. Expected outcome: true for a missing creature.
-    [TestHook("stt.mobDead")]
-    private static bool MobDead(GameObject mob)
+    /// How many creatures of this prefab are alive now (a killed creature is destroyed, so a test cannot keep its
+    /// handle). Expected outcome: 0 for an unknown prefab.
+    [TestHook("stt.liveCount")]
+    private static int LiveCount(string prefab)
     {
-        Character ch = mob != null ? mob.GetComponent<Character>() : null;
-        bool dead = mob == null || ch == null || ch.IsDead();
+        int alive = 0;
+        foreach (Character ch in Character.GetAllCharacters())
+        {
+            if (ch != null && !ch.IsDead() && ch.name.StartsWith(prefab))
+            {
+                alive++;
+            }
+        }
+
         if (Time.time >= _nextNearLog)
         {
             _nextNearLog = Time.time + 1f;
-            ModLog.Info($"CombatTestHooks.mobDead: {mob} dead or gone {dead}");
+            ModLog.Info($"CombatTestHooks.liveCount: {alive} alive of {prefab}");
         }
 
-        return dead;
+        return alive;
     }
 
     /// True when the troll is within `metres` (flat) of the local player. Expected outcome: false for a missing troll
