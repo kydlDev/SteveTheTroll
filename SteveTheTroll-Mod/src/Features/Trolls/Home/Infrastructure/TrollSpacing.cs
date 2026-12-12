@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KydlCore.Common;
+using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
@@ -62,6 +63,28 @@ internal static class TrollSpacing
         float dx, dz;
         bool pushed = SpacingRules.Push(pos.x, pos.z, new SpacingNeighbours(OtherX, OtherZ, n), self.GetInstanceID(),
             out dx, out dz);
+        if (pushed)
+        {
+            // 2026-12-12 (follow-spacing: a follower pushed away from another one slid into the player's circle): the
+            // step never has a part towards the player while the troll is near his circle
+            Player player = Player.m_localPlayer;
+            if (player != null)
+            {
+                float radius = ModSettings.PlayerKeepOutRange.Value;
+                Vector3 toPlayer = player.transform.position - pos;
+                toPlayer.y = 0f;
+                float inward = toPlayer.magnitude > 0.01f && toPlayer.magnitude < radius + 3f
+                    ? dx * toPlayer.normalized.x + dz * toPlayer.normalized.z
+                    : 0f;
+                if (inward > 0f)
+                {
+                    dx -= toPlayer.normalized.x * inward;
+                    dz -= toPlayer.normalized.z * inward;
+                    pushed = dx * dx + dz * dz > 0.01f;
+                }
+            }
+        }
+
         if (pushed)
         {
             bool moved = ValheimTrollMovement.MoveToFn(ai, dt, pos + new Vector3(dx, 0f, dz) * StepMetres, 0.3f, false);
