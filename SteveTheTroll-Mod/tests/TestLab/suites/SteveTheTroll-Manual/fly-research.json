@@ -1,0 +1,149 @@
+{
+  "name": "fly-research",
+  "description": "EXTRA research (2026-12-12, not part of the automatic suite): logs what a troll has (attacks, animator parameters, hand bones) and which rock / stone / projectile prefabs exist, and spawns a Gjall and a FallenValkyrie hovering above the ground.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 18
+      },
+      "as": "troll"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpTroll",
+      "args": {
+        "troll": "troll"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "rock"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "stone"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "throw"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "projectile"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "gjall"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "valkyrie"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "boulder"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.dumpPrefabs",
+      "args": {
+        "contains": "club"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnFlyer",
+      "args": {
+        "prefab": "Gjall",
+        "dx": 0,
+        "dz": 26,
+        "height": 8
+      },
+      "as": "gjall"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnFlyer",
+      "args": {
+        "prefab": "FallenValkyrie",
+        "dx": 6,
+        "dz": 26,
+        "height": 6
+      },
+      "as": "valk"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.heightAboveGroundDm",
+      "args": {
+        "mob": "gjall"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.heightAboveGroundDm",
+      "args": {
+        "mob": "valk"
+      }
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}
