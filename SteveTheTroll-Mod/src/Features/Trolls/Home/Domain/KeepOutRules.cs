@@ -51,7 +51,8 @@ internal static class KeepOutRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("KeepOutRules.Detour", 2d,
-                $"KeepOutRules.Detour: returns {changed} - troll ({tx}, {tz}), player ({px}, {pz}), goal ({gx}, {gz}), " +
+                $"KeepOutRules.Detour: returns {changed} - troll ({tx}, {tz}), player ({px}, {pz}), goal " +
+                    $"({gx}, {gz}), " +
                 $"radius {radius}, walk to ({wx}, {wz})");
         }
 
@@ -100,7 +101,8 @@ internal static class KeepOutRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Outside:ret", 2d, $"KeepOutRules.Outside: returns {changed} - walk to ({wx}, {wz})");
+            RuleLog.Every("KeepOutRules.Outside:ret", 2d,
+                $"KeepOutRules.Outside: returns {changed} - walk to ({wx}, {wz})");
         }
 
         return changed;
@@ -157,7 +159,8 @@ internal static class KeepOutRules
         float d = (float)Math.Sqrt(dx * dx + dz * dz);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Dist", 2d, $"KeepOutRules.Dist: returns {d} - from ({ax}, {az}) to ({bx}, {bz})");
+            RuleLog.Every("KeepOutRules.Dist", 2d,
+                $"KeepOutRules.Dist: returns {d} - from ({ax}, {az}) to ({bx}, {bz})");
         }
 
         return d;

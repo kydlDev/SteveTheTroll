@@ -9,19 +9,6 @@ namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 /// </summary>
 internal static class SkyRules
 {
-    /// <summary>The attack of a troll against an airborne target.</summary>
-    internal enum Plan
-    {
-        /// <summary>Not airborne: the normal fight.</summary>
-        None,
-
-        /// <summary>Too far: walk closer.</summary>
-        Approach,
-
-        /// <summary>In range: throw the stone / swing the club.</summary>
-        Attack
-    }
-
     /// <summary>
     ///     A creature is airborne when it flies or hovers at least `minHeight` metres above the ground. Expected
     ///     outcome: false for a creature on the ground.
@@ -32,7 +19,8 @@ internal static class SkyRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("SkyRules.IsAirborne", 2d,
-                $"SkyRules.IsAirborne: returns {airborne} - flies {flies}, height {heightAboveGround}, min {minHeight}");
+                $"SkyRules.IsAirborne: returns {airborne} - flies {flies}, height {heightAboveGround}, " +
+                    $"min {minHeight}");
         }
 
         return airborne;
@@ -49,15 +37,16 @@ internal static class SkyRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("SkyRules.Decide", 2d,
-                $"SkyRules.Decide: returns {plan} - club {club}, flat {flat}, throw {throwRange}, club reach {clubReach}");
+                $"SkyRules.Decide: returns {plan} - club {club}, flat {flat}, throw {throwRange}, club " +
+                    $"reach {clubReach}");
         }
 
         return plan;
     }
 
     /// <summary>
-    ///     Does the club reach? The target is within `reach` metres flat and its centre at most `maxHeight` metres above
-    ///     the troll's feet. Expected outcome: false when the target is too high or too far.
+    ///     Does the club reach? The target is within `reach` metres flat and its centre at most `maxHeight` metres
+    ///     above the troll's feet. Expected outcome: false when the target is too high or too far.
     /// </summary>
     internal static bool ClubReaches(float flat, float heightAboveFeet, float reach, float maxHeight)
     {
@@ -73,17 +62,31 @@ internal static class SkyRules
     }
 
     /// <summary>
-    ///     Flight time of the thrown stone: distance / 20 m per second, between half a second and two seconds.
-    ///     Expected outcome: 0.5 for a distance of 0.
+    ///     Flight time of the thrown stone: distance / 20 m per second, between half a second and two seconds. Expected
+    ///     outcome: 0.5 for a distance of 0.
     /// </summary>
     internal static float FlightSeconds(float distance)
     {
         float seconds = Math.Max(0.5f, Math.Min(2f, distance / 20f));
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SkyRules.FlightSeconds", 2d, $"SkyRules.FlightSeconds: returns {seconds} - distance {distance}");
+            RuleLog.Every("SkyRules.FlightSeconds", 2d,
+                $"SkyRules.FlightSeconds: returns {seconds} - distance {distance}");
         }
 
         return seconds;
+    }
+
+    /// <summary>The attack of a troll against an airborne target.</summary>
+    internal enum Plan
+    {
+        /// <summary>Not airborne: the normal fight.</summary>
+        None,
+
+        /// <summary>Too far: walk closer.</summary>
+        Approach,
+
+        /// <summary>In range: throw the stone / swing the club.</summary>
+        Attack
     }
 }

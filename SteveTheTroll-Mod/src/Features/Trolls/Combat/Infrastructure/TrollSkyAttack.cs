@@ -17,9 +17,27 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 internal sealed class TrollSkyAttack : MonoBehaviour
 {
     private const float ThrowDelay = 0.75f, SwingDelay = 0.7f, Cooldown = 2.6f;
-    private float _nextAt, _releaseAt, _nextLog;
     private bool _clubSwing;
+    private float _nextAt, _releaseAt, _nextLog;
     private Character _pending;
+
+    // The animation starts now, the stone / the club hit comes with the animation's release. Expected outcome: the
+    // attack is on its way.
+    private void Start(Humanoid me, bool club, Character target)
+    {
+        ZSyncAnimation anim = me.GetComponent<ZSyncAnimation>();
+        if (anim != null)
+        {
+            anim.SetTrigger(club ? "swing_logv" : "throw");
+        }
+
+        _pending = target;
+        _clubSwing = club;
+        _releaseAt = Time.time + (club ? SwingDelay : ThrowDelay);
+        _nextAt = Time.time + Cooldown;
+        ModLog.Info($"TrollSkyAttack.Start: {TrollTaming.Tag(me)} {(club ? "swings up at" : "throws a stone at")} " +
+                    $"{target.name}, releases in {_releaseAt - Time.time:F2} s");
+    }
 
     /// <summary>
     ///     Called by the rage fight and the chase every step. Expected outcome: true = the target is airborne and the
@@ -77,7 +95,8 @@ internal sealed class TrollSkyAttack : MonoBehaviour
             Release(me, club);
         }
 
-        SkyRules.Plan plan = SkyRules.Decide(club, flat, ModSettings.SkyThrowRange.Value, ModSettings.SkyClubReach.Value);
+        SkyRules.Plan plan =
+            SkyRules.Decide(club, flat, ModSettings.SkyThrowRange.Value, ModSettings.SkyClubReach.Value);
         if (plan == SkyRules.Plan.Approach)
         {
             float stop = club ? ModSettings.SkyClubReach.Value * 0.6f : ModSettings.SkyThrowRange.Value * 0.7f;
@@ -105,24 +124,6 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         }
     }
 
-    // The animation starts now, the stone / the club hit comes with the animation's release. Expected outcome: the
-    // attack is on its way.
-    private void Start(Humanoid me, bool club, Character target)
-    {
-        ZSyncAnimation anim = me.GetComponent<ZSyncAnimation>();
-        if (anim != null)
-        {
-            anim.SetTrigger(club ? "swing_logv" : "throw");
-        }
-
-        _pending = target;
-        _clubSwing = club;
-        _releaseAt = Time.time + (club ? SwingDelay : ThrowDelay);
-        _nextAt = Time.time + Cooldown;
-        ModLog.Info($"TrollSkyAttack.Start: {TrollTaming.Tag(me)} {(club ? "swings up at" : "throws a stone at")} " +
-                    $"{target.name}, releases in {_releaseAt - Time.time:F2} s");
-    }
-
     // The stone leaves the hand / the club comes down: the stone flies on its own; the club hits when the target is
     // within its reach and not too high.
     private void Release(Humanoid me, bool club)
@@ -145,8 +146,8 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         ModLog.Info($"TrollSkyAttack.Release: {TrollTaming.Tag(me)} {(club ? "club" : "stone")} released at {target}");
     }
 
-    // The club comes down on a target within reach; one that is too high is missed. Expected outcome: the swing did
-    // its damage.
+    // The club comes down on a target within reach; one that is too high is missed. Expected outcome: the swing did its
+    // damage.
     private void SwingHit(Humanoid me, Character target)
     {
         Vector3 point = target.GetCenterPoint();
@@ -170,8 +171,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
             }
         }
 
-        ModLog.Info($"TrollSkyAttack.SwingHit: {TrollTaming.Tag(me)} club vs {target.name}, {flatV.magnitude:F1} m flat, " +
-                    $"{up:F1} m up - {(reaches ? "HIT" : "missed (too high or too far)")}");
+        ModLog.Info(
+            $"TrollSkyAttack.SwingHit: {TrollTaming.Tag(me)} club vs {target.name}, {flatV.magnitude:F1} m flat, " +
+            $"{up:F1} m up - {(reaches ? "HIT" : "missed (too high or too far)")}");
     }
 
     // The troll's right hand (where the stone leaves). Expected outcome: a point above the troll when the bone is

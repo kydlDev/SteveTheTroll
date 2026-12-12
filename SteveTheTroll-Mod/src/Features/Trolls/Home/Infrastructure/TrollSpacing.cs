@@ -11,10 +11,10 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
 /// <summary>
 ///     D-237 (user 2026-12-11): a troll that follows the player keeps about 3 m from the other following trolls
-///     (SpacingRules; the player's own 5 m circle is TrollKeepOut). Called from the MonsterAI.UpdateAI prefix (TrollFarming.Steer) after the hold
-///     check: only a following troll with no creature to fight, only when someone is closer than the spacing; otherwise
-///     the game's own follow runs. The list of followers is rebuilt twice a second (rule 38: no Character scan per
-///     troll per frame).
+///     (SpacingRules; the player's own 5 m circle is TrollKeepOut). Called from the MonsterAI.UpdateAI prefix
+///     (TrollFarming.Steer) after the hold check: only a following troll with no creature to fight, only when someone
+///     is closer than the spacing; otherwise the game's own follow runs. The list of followers is rebuilt twice a
+///     second (rule 38: no Character scan per troll per frame).
 /// </summary>
 internal static class TrollSpacing
 {

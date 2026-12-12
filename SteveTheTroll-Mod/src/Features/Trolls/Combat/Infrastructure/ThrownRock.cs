@@ -1,23 +1,41 @@
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
-///     2026-12-12 (user: "the rock of the troll within a stone should always hit the target"): the stone a troll
-///     throws at a flying creature. It looks like the game's troll_throw_projectile (its meshes are copied), flies in
-///     an arc from the troll's hand and follows the target's centre, so it always arrives; there it does its damage and
-///     the game's hit effects. Not a networked object: only the troll's owner runs it.
+///     2026-12-12 (user: "the rock of the troll within a stone should always hit the target"): the stone a troll throws
+///     at a flying creature. It looks like the game's troll_throw_projectile (its meshes are copied), flies in an arc
+///     from the troll's hand and follows the target's centre, so it always arrives; there it does its damage and the
+///     game's hit effects. Not a networked object: only the troll's owner runs it.
 /// </summary>
 internal sealed class ThrownRock : MonoBehaviour
 {
     private const string PrefabName = "troll_throw_projectile";
     private Vector3 _start;
+    private float _startedAt, _seconds, _apex, _damage;
     private Character _target;
     private Character _thrower;
-    private float _startedAt, _seconds, _apex, _damage;
+
+    private void Update()
+    {
+        float t = (Time.time - _startedAt) / _seconds;
+        bool targetGone = _target == null || _target.IsDead();
+        if (targetGone || t >= 1f)
+        {
+            Land(targetGone);
+        }
+        else
+        {
+            Vector3 end = _target.GetCenterPoint();
+            Vector3 pos = Vector3.Lerp(_start, end, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * _apex);
+            transform.position = pos;
+            transform.Rotate(540f * Time.deltaTime, 360f * Time.deltaTime, 0f);
+            ModLog.Every("ThrownRock.Update", 0.5d,
+                $"ThrownRock.Update: stone at {pos:F1}, {(1f - t) * _seconds:F2} s from {_target}");
+        }
+    }
 
     /// <summary>
     ///     Throws a stone from `from` at `target`. Expected outcome: the stone, or null when the game's prefab is
@@ -43,8 +61,9 @@ internal sealed class ThrownRock : MonoBehaviour
             rock._startedAt = Time.time;
         }
 
-        ModLog.Info($"ThrownRock.Throw: {thrower} throws at {target} from {from:F1}, damage {damage}, rock {(rock != null)}" +
-                    (prefab == null ? ", prefab " + PrefabName + " missing" : ""));
+        ModLog.Info(
+            $"ThrownRock.Throw: {thrower} throws at {target} from {from:F1}, damage {damage}, rock {rock != null}" +
+            (prefab == null ? ", prefab " + PrefabName + " missing" : ""));
         return rock;
     }
 
@@ -73,25 +92,6 @@ internal sealed class ThrownRock : MonoBehaviour
         return copied;
     }
 
-    private void Update()
-    {
-        float t = (Time.time - _startedAt) / _seconds;
-        bool targetGone = _target == null || _target.IsDead();
-        if (targetGone || t >= 1f)
-        {
-            Land(targetGone);
-        }
-        else
-        {
-            Vector3 end = _target.GetCenterPoint();
-            Vector3 pos = Vector3.Lerp(_start, end, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * _apex);
-            transform.position = pos;
-            transform.Rotate(540f * Time.deltaTime, 360f * Time.deltaTime, 0f);
-            ModLog.Every("ThrownRock.Update", 0.5d,
-                $"ThrownRock.Update: stone at {pos:F1}, {(1f - t) * _seconds:F2} s from {_target}");
-        }
-    }
-
     // Arrives: damage and the game's hit effects at the target. Expected outcome: the stone is gone.
     private void Land(bool targetGone)
     {
@@ -113,8 +113,10 @@ internal sealed class ThrownRock : MonoBehaviour
             }
         }
 
-        ModLog.Info($"ThrownRock.Land: {(targetGone ? "target gone" : "hit " + _target)} after {Time.time - _startedAt:F2} s, " +
-                    $"damage {_damage}");
+        ModLog.Info(
+            $"ThrownRock.Land: {(targetGone ? "target gone" : "hit " + _target)} after {Time.time - _startedAt:F2} " +
+                $"s, " +
+            $"damage {_damage}");
         Destroy(gameObject);
     }
 }
