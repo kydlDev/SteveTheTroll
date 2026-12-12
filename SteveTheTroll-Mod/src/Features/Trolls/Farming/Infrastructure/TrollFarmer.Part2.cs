@@ -39,10 +39,10 @@ internal sealed partial class TrollFarmer
 
         {
             bool onNoWeapon = keep;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnNoWeapon:38", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnNoWeapon:48", 2d))
             {
                 ModLog.Every("TrollFarmer.OnNoWeapon:38", 2d,
-                    $"TrollFarmer.OnNoWeapon: returns {onNoWeapon} (line 38)");
+                    $"TrollFarmer.OnNoWeapon: returns {onNoWeapon} (line 48)");
             }
 
             return onNoWeapon;
@@ -63,9 +63,9 @@ internal sealed partial class TrollFarmer
         {
             {
                 bool goingHome = GoingHome;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:53", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:71", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Work:53", 2d, $"TrollFarmer.Work: returns {goingHome} (line 53)");
+                    ModLog.Every("TrollFarmer.Work:71", 2d, $"TrollFarmer.Work: returns {goingHome} (line 71)");
                 }
 
                 return goingHome;
@@ -76,9 +76,9 @@ internal sealed partial class TrollFarmer
         {
             {
                 bool workResult = Target != null || (Travelling && Travel(dt));
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:58", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:84", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Work:58", 2d, $"TrollFarmer.Work: returns {workResult} (line 58)");
+                    ModLog.Every("TrollFarmer.Work:84", 2d, $"TrollFarmer.Work: returns {workResult} (line 84)");
                 }
 
                 return workResult;
@@ -115,9 +115,9 @@ internal sealed partial class TrollFarmer
             Movement.MoveTo(dt, _stepTo, 0.3f, false);
             {
                 bool workValue = how == ApproachAction.Stepping;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:89", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:123", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Work:89", 2d, $"TrollFarmer.Work: returns {workValue} (line 89)");
+                    ModLog.Every("TrollFarmer.Work:123", 2d, $"TrollFarmer.Work: returns {workValue} (line 123)");
                 }
 
                 return workValue;
@@ -137,10 +137,10 @@ internal sealed partial class TrollFarmer
             {
                 {
                     bool work2 = how == ApproachAction.Walk;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:101", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:146", 2d))
                     {
                         ModLog.Every("TrollFarmer.Work:101", 2d,
-                            $"TrollFarmer.Work: returns {work2} (line 101)");
+                            $"TrollFarmer.Work: returns {work2} (line 146)");
                     }
 
                     return work2;
@@ -152,10 +152,10 @@ internal sealed partial class TrollFarmer
                 GiveUp("cannot reach it (" + d.ToString("F1") + " m, two complete recovery cycles failed)");
                 {
                     bool work3 = Target == null;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:107", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:161", 2d))
                     {
                         ModLog.Every("TrollFarmer.Work:107", 2d,
-                            $"TrollFarmer.Work: returns {work3} (line 107)");
+                            $"TrollFarmer.Work: returns {work3} (line 161)");
                     }
 
                     return work3;
@@ -168,10 +168,10 @@ internal sealed partial class TrollFarmer
                 Movement.MoveTo(dt, around, 0.6f, false);
                 {
                     bool work4 = how == ApproachAction.Walk;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:114", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:177", 2d))
                     {
                         ModLog.Every("TrollFarmer.Work:114", 2d,
-                            $"TrollFarmer.Work: returns {work4} (line 114)");
+                            $"TrollFarmer.Work: returns {work4} (line 177)");
                     }
 
                     return work4;
@@ -181,9 +181,9 @@ internal sealed partial class TrollFarmer
             Movement.MoveTo(dt, point, reach * 0.7f, false);
             {
                 bool work5 = how == ApproachAction.Walk;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:118", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:189", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Work:118", 2d, $"TrollFarmer.Work: returns {work5} (line 118)");
+                    ModLog.Every("TrollFarmer.Work:189", 2d, $"TrollFarmer.Work: returns {work5} (line 189)");
                 }
 
                 return work5;
@@ -214,9 +214,9 @@ internal sealed partial class TrollFarmer
                 _ladder);
             {
                 bool work6 = how == ApproachAction.AtTarget;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:137", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:222", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Work:137", 2d, $"TrollFarmer.Work: returns {work6} (line 137)");
+                    ModLog.Every("TrollFarmer.Work:222", 2d, $"TrollFarmer.Work: returns {work6} (line 222)");
                 }
 
                 return work6;
@@ -228,9 +228,9 @@ internal sealed partial class TrollFarmer
         OperationResponse<bool> swing = _executor.Execute(_ladder.Next(Revision()));
         {
             bool work7 = swing.IsSuccess ? swing.Value : swing.IsSuccess;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:143", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:236", 2d))
             {
-                ModLog.Every("TrollFarmer.Work:143", 2d, $"TrollFarmer.Work: returns {work7} (line 143)");
+                ModLog.Every("TrollFarmer.Work:236", 2d, $"TrollFarmer.Work: returns {work7} (line 236)");
             }
 
             return work7;
@@ -265,9 +265,9 @@ internal sealed partial class TrollFarmer
 
         {
             bool onSwing = Target != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnSwing:174", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnSwing:273", 2d))
             {
-                ModLog.Every("TrollFarmer.OnSwing:174", 2d, $"TrollFarmer.OnSwing: returns {onSwing} (line 174)");
+                ModLog.Every("TrollFarmer.OnSwing:273", 2d, $"TrollFarmer.OnSwing: returns {onSwing} (line 273)");
             }
 
             return onSwing;
@@ -281,10 +281,10 @@ internal sealed partial class TrollFarmer
                     StepMetres + " m forward, " + _ladder);
         {
             bool onStepForward = _stepUntil > Time.time;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStepForward:182", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStepForward:290", 2d))
             {
                 ModLog.Every("TrollFarmer.OnStepForward:182", 2d,
-                    $"TrollFarmer.OnStepForward: returns {onStepForward} (line 182)");
+                    $"TrollFarmer.OnStepForward: returns {onStepForward} (line 290)");
             }
 
             return onStepForward;
@@ -302,10 +302,10 @@ internal sealed partial class TrollFarmer
                _aimDy.ToString("F1") + " m)");
         {
             bool onGiveUpDry = Target == null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:190", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:311", 2d))
             {
                 ModLog.Every("TrollFarmer.OnGiveUpDry:190", 2d,
-                    $"TrollFarmer.OnGiveUpDry: returns {onGiveUpDry} (line 190)");
+                    $"TrollFarmer.OnGiveUpDry: returns {onGiveUpDry} (line 311)");
             }
 
             return onGiveUpDry;
@@ -323,10 +323,10 @@ internal sealed partial class TrollFarmer
         ZDO z = v != null && v.IsValid() ? v.GetZDO() : null;
         {
             uint revision = z != null ? z.DataRevision : 0u;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Revision:198", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Revision:332", 2d))
             {
                 ModLog.Every("TrollFarmer.Revision:198", 2d,
-                    $"TrollFarmer.Revision: returns {revision} (line 198)");
+                    $"TrollFarmer.Revision: returns {revision} (line 332)");
             }
 
             return revision;
@@ -369,54 +369,17 @@ internal sealed partial class TrollFarmer
         }
 
         float until;
-        if (g != null && !IdleRules.Reachable(g.transform.position.y - transform.position.y))
+        bool bad = g != null &&
+                   (!IdleRules.Reachable(g.transform.position.y - transform.position.y) // D-149: not across cliffs
+                    || FarmReservations.HeldByOther(g, Me) // D-151: another troll already works on it
+                    || RecoveryKeys.IsBlacklisted(GetComponent<Character>(), g) // D-167: two failed recovery cycles: 120 s
+                    || (_bad.TryGetValue(g, out until) && Time.time < until));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:382", 2d))
         {
-            {
-                bool isBad = g != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:230", 2d))
-                {
-                    ModLog.Every("TrollFarmer.IsBad:230", 2d, $"TrollFarmer.IsBad: returns {isBad} (line 230)");
-                }
-
-                return isBad;
-            } // D-149: not across cliffs
+            ModLog.Every("TrollFarmer.IsBad:382", 2d, $"TrollFarmer.IsBad: returns {bad} (line 382)");
         }
 
-        if (g != null && FarmReservations.HeldByOther(g, Me))
-        {
-            {
-                bool isBadResult = g != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:235", 2d))
-                {
-                    ModLog.Every("TrollFarmer.IsBad:235", 2d, $"TrollFarmer.IsBad: returns {isBadResult} (line 235)");
-                }
-
-                return isBadResult;
-            } // D-151: another troll already works on it
-        }
-
-        if (g != null && RecoveryKeys.IsBlacklisted(GetComponent<Character>(), g))
-        {
-            {
-                bool isBadValue = g != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:240", 2d))
-                {
-                    ModLog.Every("TrollFarmer.IsBad:240", 2d, $"TrollFarmer.IsBad: returns {isBadValue} (line 240)");
-                }
-
-                return isBadValue;
-            } // D-167: two failed recovery cycles for this troll + resource: 120 s
-        }
-
-        {
-            bool isBad2 = g != null && _bad.TryGetValue(g, out until) && Time.time < until;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:243", 2d))
-            {
-                ModLog.Every("TrollFarmer.IsBad:243", 2d, $"TrollFarmer.IsBad: returns {isBad2} (line 243)");
-            }
-
-            return isBad2;
-        }
+        return bad;
     }
 
     private void Release()
@@ -439,9 +402,9 @@ internal sealed partial class TrollFarmer
         {
             {
                 bool isFull = IsFull;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:450", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:410", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Full:450", 2d, $"TrollFarmer.Full: returns {isFull} (line 450)");
+                    ModLog.Every("TrollFarmer.Full:410", 2d, $"TrollFarmer.Full: returns {isFull} (line 410)");
                 }
 
                 return isFull;
@@ -476,9 +439,9 @@ internal sealed partial class TrollFarmer
 
         {
             bool fullResult = IsFull;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:479", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:447", 2d))
             {
-                ModLog.Every("TrollFarmer.Full:479", 2d, $"TrollFarmer.Full: returns {fullResult} (line 479)");
+                ModLog.Every("TrollFarmer.Full:447", 2d, $"TrollFarmer.Full: returns {fullResult} (line 447)");
             }
 
             return fullResult;
@@ -505,9 +468,9 @@ internal sealed partial class TrollFarmer
 
         {
             string shownName = TrollTaming.ShownName(this);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:492", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:476", 2d))
             {
-                ModLog.Every("TrollFarmer.Shown:492", 2d, $"TrollFarmer.Shown: returns {shownName} (line 492)");
+                ModLog.Every("TrollFarmer.Shown:476", 2d, $"TrollFarmer.Shown: returns {shownName} (line 476)");
             }
 
             return shownName;

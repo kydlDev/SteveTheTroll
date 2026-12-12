@@ -46,9 +46,9 @@ internal sealed class FarmTool
             ItemDrop.ItemData result = target != null
                 ? Pick(me, target.GetComponent<TreeBase>() == null)
                 : _last ?? Pick(me, false);
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:37", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:54", 2d))
             {
-                ModLog.Every("FarmTool.For:37", 2d, $"FarmTool.For: returns {result} (line 37)");
+                ModLog.Every("FarmTool.For:54", 2d, $"FarmTool.For: returns {result} (line 54)");
             }
 
             return result;
@@ -80,9 +80,9 @@ internal sealed class FarmTool
 
         {
             ItemDrop.ItemData pick = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:59", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:88", 2d))
             {
-                ModLog.Every("FarmTool.Pick:59", 2d, $"FarmTool.Pick: returns {pick} (line 59)");
+                ModLog.Every("FarmTool.Pick:88", 2d, $"FarmTool.Pick: returns {pick} (line 88)");
             }
 
             return pick;
@@ -100,74 +100,76 @@ internal sealed class FarmTool
             _noWeaponSince = Time.time;
         }
 
+        bool keep;
         if (!_triedDefaults)
         {
             _triedDefaults = true;
-            var items = new StringBuilder();
-            foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
+            TryDefaults(me);
+            keep = _triedDefaults;
+        }
+        else
+        {
+            keep = Time.time - _noWeaponSince < GiveUpNoWeaponSeconds;
+            if (!keep)
             {
-                items.Append(it.m_shared.m_name).Append(" (chop ").Append(it.m_shared.m_damages.m_chop.ToString("F0"))
-                    .Append(", pickaxe ").Append(it.m_shared.m_damages.m_pickaxe.ToString("F0"))
-                    .Append(", attack ")
-                    .Append(it.m_shared.m_attack != null ? it.m_shared.m_attack.m_attackType.ToString() : "none")
-                    .Append("); ");
+                ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " still has no tool after " +
+                            GiveUpNoWeaponSeconds.ToString("0") + " s - stops farming (tries again later)");
             }
+        }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:125", 2d))
+        {
+            ModLog.Every("FarmTool.Wait:125", 2d, $"FarmTool.Wait: returns {keep} (line 125) - inputs (me={me})");
+        }
+
+        return keep;
+    }
+
+    // First time without a tool: says what the troll carries and asks the game for its default items.
+    private void TryDefaults(Humanoid me)
+    {
+        var items = new StringBuilder();
+        foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
+        {
+            items.Append(it.m_shared.m_name).Append(" (chop ").Append(it.m_shared.m_damages.m_chop.ToString("F0"))
+                .Append(", pickaxe ").Append(it.m_shared.m_damages.m_pickaxe.ToString("F0"))
+                .Append(", attack ")
+                .Append(it.m_shared.m_attack != null ? it.m_shared.m_attack.m_attackType.ToString() : "none")
+                .Append("); ");
+        }
+
+        ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) +
+                    " has no melee item with chop / pickaxe damage - carries: " +
+                    (items.Length > 0 ? items.ToString() : "nothing") + " - asks the game for its default items");
+        try
+        {
+            me.GiveDefaultItems();
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " GiveDefaultItems failed: " +
+                        e.GetType().Name);
+        } // last resort: the game's own item setup
+
+        // D-175 (review): "tried" means an attempt was made, not that a tool came back - say which one the troll
+        // has now (the farmer still waits GiveUpNoWeaponSeconds for it)
+        ItemDrop.ItemData got = TrollWeapons.Pick(me, Attack.AttackType.Vertical, true) ??
+                                TrollWeapons.Pick(me, Attack.AttackType.Horizontal, true);
+        if (got != null)
+        {
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_troll) + " default items gave it " +
+                        got.m_shared.m_name + " - a usable farming tool");
+        }
+        else
+        {
             ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) +
-                        " has no melee item with chop / pickaxe damage - carries: " +
-                        (items.Length > 0 ? items.ToString() : "nothing") + " - asks the game for its default items");
-            try
-            {
-                me.GiveDefaultItems();
-            }
-            catch (Exception e)
-            {
-                ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " GiveDefaultItems failed: " +
-                            e.GetType().Name);
-            } // last resort: the game's own item setup
-
-            // D-175 (review): "tried" means an attempt was made, not that a tool came back - say which one the troll
-            // has now (the farmer still waits GiveUpNoWeaponSeconds for it)
-            ItemDrop.ItemData got = TrollWeapons.Pick(me, Attack.AttackType.Vertical, true) ??
-                                    TrollWeapons.Pick(me, Attack.AttackType.Horizontal, true);
-            if (got != null)
-            {
-                ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_troll) + " default items gave it " +
-                            got.m_shared.m_name + " - a usable farming tool");
-            }
-            else
-            {
-                ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) +
-                            " default items gave it no usable farming tool - waits up to " +
-                            GiveUpNoWeaponSeconds.ToString("0") + " s");
-            }
-
-            {
-                bool waitResult = _triedDefaults;
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:113", 2d))
-                {
-                    ModLog.Every("FarmTool.Wait:113", 2d, $"FarmTool.Wait: returns {waitResult} (line 113)");
-                }
-
-                return waitResult;
-            }
+                        " default items gave it no usable farming tool - waits up to " +
+                        GiveUpNoWeaponSeconds.ToString("0") + " s");
         }
 
-        bool keep = Time.time - _noWeaponSince < GiveUpNoWeaponSeconds;
-        if (!keep)
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.TryDefaults:0", 2d))
         {
-            ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " still has no tool after " +
-                        GiveUpNoWeaponSeconds.ToString("0") + " s - stops farming (tries again later)");
-        }
-
-        {
-            bool keepResult = keep;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:123", 2d))
-            {
-                ModLog.Every("FarmTool.Wait:123", 2d, $"FarmTool.Wait: returns {keepResult} (line 123)");
-            }
-
-            return keepResult;
+            ModLog.Every("FarmTool.TryDefaults:0", 2d, $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
         }
     }
 }
