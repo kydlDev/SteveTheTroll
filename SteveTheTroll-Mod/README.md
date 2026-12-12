@@ -38,7 +38,7 @@ mods.
 SteveTheTroll adds tabs to it: the slippers in 3D with their stats, the costume, your trolls, their work list, hubs and
 settings. The tabs open as you progress: Costume after the set bonus has been active once, Troll Hub after your first hub is
 built, My trolls / Troll work / Trolls after your first tamed troll.
-Needs the **KydlCore** mod (installed automatically by the mod manager).
+Needs the **KydlCore** mod, version 1.2.4 or newer (installed automatically by the mod manager).
 
 ## What the slippers do
 
@@ -188,6 +188,7 @@ Removing a hub with the hammer gives back what it cost.
 - Up to 10 hubs per player, at least 2000 m apart. Each serves a 2000 m circle.
 - Every hub distance on this page counts from the hub's outer edge (the building reaches about 15 m from its middle), not from its middle.
 - Trolls go to their hub when you log out or take the slippers off, unload there and heal there like at the bed.
+- A troll that ends up under or inside the hub's stone platform is put on top of it, so it can walk down the stairs again. Trolls you call to you land on the platform when you stand on it.
 - A troll uses the hub you assigned in the **Troll Hub** tab (F6), or the nearest one within 2000 m (
   `[TrollHub] AutoAssign`).
 - No wild creatures spawn within 50 m of a hub's outer edge, the same protected base area a workbench gives (`[TrollHub] NoSpawnRadius`, 0 = off, restart after a change).
@@ -221,12 +222,25 @@ Removing a hub with the hammer gives back what it cost.
 | General  | Enable Troll Hub  | true    | Troll hubs. Off: trolls use the bed and the Troll Hub tab goes away at once; turning it on needs a restart                                                                                           |
 | General  | Enable Riding    | true    | The Troll Halter and Seat (riding a tamed troll). Off: riding stops at once; turning it on needs a restart                                                                                         |
 | Trolls   | AttackKey        | Mouse 4 | Orders your nearest troll                                                                                                                                                                            |
+| Trolls   | AttackPad        | LT + LB + Y | Gamepad combo that orders your nearest troll (`None` = off)                                                                                                                                  |
+| TrollTamed | FollowSeconds  | 30      | A troll that follows you this many seconds without another command goes back to guarding and farming (0 = never)                                                                                    |
+| TrollTamed | RageRange      | 15      | A troll rages when a hostile creature comes this close (metres) to it or to you (0 = no rage). The other `Rage...` settings in the same section set the times, speed and the red glow               |
+| TrollRiding | CameraSteady  | true    | A level, steady camera while riding: no roll with the leaning seat, no sideways jerk when the troll swings its club. Off = the game's own camera                                                    |
+| TrollHub | NoSpawnRadius    | 50      | No wild creatures spawn this close (metres) to a hub's outer edge (0 = off, restart after a change)                                                                                                  |
 | Trolls   | Two star trolls break fortress walls | true | Your tamed trolls with two stars break Ashlands fortress walls. Off: they leave them alone                                                                                                  |
 | Trolls   | Trolls mine Petrified Gammeltroll | true | Your tamed trolls break and mine the Petrified Gammeltroll. Off: they leave it alone                                                                                                          |
 | TrollHub | AutoAssign       | true    | A troll without a chosen hub uses the nearest one within 2000 m                                                                                                                                      |
 | DebugLog | Enable           | false   | Detailed lines in the BepInEx log for bug reports                                                                                                                                                    |
 
 Edits to the file are picked up while the game runs.
+
+## Translation
+
+The mod's texts are English. KydlCore 1.2.4 writes an `English.json` into `BepInEx/config/SteveTheTroll/translation/`. To translate, put a `<GameLanguage>.json` next to it (for example `German.json`) with the same keys; a key you leave out stays English, and a language without a file shows English everywhere. Nothing else is shipped.
+
+## Where the mod keeps its files
+
+Each world's troll history is in `BepInEx/config/SteveTheTroll/trolls-history/<world>/trolls.json`. A file from an older version is moved there the first time that world is loaded.
 
 ## Multiplayer
 
