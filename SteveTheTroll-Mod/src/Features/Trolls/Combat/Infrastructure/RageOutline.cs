@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -8,10 +9,11 @@ using UnityEngine.Rendering;
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
-///     2026-12-12 (user): the rage aura is an outline like the one FocusFollowedPlayer draws around the followed player, not a tint
-///     of the troll's skin. Same technique: one shader (StTRageOutline, from the mod's asset bundle) and three clones of every body
-///     renderer - "clear" wipes the stencil around the troll, "mask" marks the troll's own pixels, "hull" draws the red ring of
-///     constant pixel width where the mask is not set. The clones follow the troll because they use its bones.
+///     2026-12-12 (user): the rage aura is an outline like the one FocusFollowedPlayer draws around the followed
+///     player, not a tint of the troll's skin. Same technique: one shader (StTRageOutline, from the mod's asset bundle)
+///     and three clones of every body renderer - "clear" wipes the stencil around the troll, "mask" marks the troll's
+///     own pixels, "hull" draws the red ring of constant pixel width where the mask is not set. The clones follow the
+///     troll because they use its bones.
 /// </summary>
 internal sealed class RageOutline : MonoBehaviour
 {
@@ -27,12 +29,77 @@ internal sealed class RageOutline : MonoBehaviour
 
     private static Material _clearMat, _maskMat, _hullMat;
     private static bool _failed;
+    private readonly List<Renderer[]> _clones = new();
 
     private readonly List<Renderer> _sources = new();
-    private readonly List<Renderer[]> _clones = new();
 
     /// How many body renderers carry the outline.
     internal int Count => _sources.Count;
+
+    private void Awake()
+    {
+        if (!EnsureMaterials())
+        {
+            return;
+        }
+
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            bool body = (r is SkinnedMeshRenderer || r is MeshRenderer) &&
+                        r.shadowCastingMode != ShadowCastingMode.ShadowsOnly &&
+                        !r.name.StartsWith(Prefix, StringComparison.Ordinal);
+            if (!body)
+            {
+                continue;
+            }
+
+            Renderer[] three =
+            {
+                Clone(r, _clearMat, Prefix + "Clear"), Clone(r, _maskMat, Prefix + "Mask"),
+                Clone(r, _hullMat, Prefix + "Hull")
+            };
+            if (three[0] != null && three[1] != null && three[2] != null)
+            {
+                _sources.Add(r);
+                _clones.Add(three);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"RageOutline.Awake: {gameObject.name} has {_sources.Count} outlined renderer(s)");
+        }
+    }
+
+    /// A clone shows only when its source does (a hidden club or a switched-off part gets no outline).
+    private void LateUpdate()
+    {
+        for (int i = 0; i < _sources.Count; i++)
+        {
+            bool on = _sources[i] != null && _sources[i].enabled;
+            foreach (Renderer clone in _clones[i])
+            {
+                if (clone != null)
+                {
+                    clone.enabled = on;
+                }
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (Renderer[] three in _clones)
+        {
+            foreach (Renderer clone in three)
+            {
+                if (clone != null)
+                {
+                    Destroy(clone.gameObject);
+                }
+            }
+        }
+    }
 
     /// The three materials, made once from the shader in the bundle. False (warned once) when the shader is missing.
     private static bool EnsureMaterials()
@@ -93,69 +160,6 @@ internal sealed class RageOutline : MonoBehaviour
         _clearMat.SetFloat(ZTestId, z);
     }
 
-    private void Awake()
-    {
-        if (!EnsureMaterials())
-        {
-            return;
-        }
-
-        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
-        {
-            bool body = (r is SkinnedMeshRenderer || r is MeshRenderer) && r.shadowCastingMode != ShadowCastingMode.ShadowsOnly &&
-                        !r.name.StartsWith(Prefix, System.StringComparison.Ordinal);
-            if (!body)
-            {
-                continue;
-            }
-
-            Renderer[] three =
-            {
-                Clone(r, _clearMat, Prefix + "Clear"), Clone(r, _maskMat, Prefix + "Mask"), Clone(r, _hullMat, Prefix + "Hull")
-            };
-            if (three[0] != null && three[1] != null && three[2] != null)
-            {
-                _sources.Add(r);
-                _clones.Add(three);
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"RageOutline.Awake: {gameObject.name} has {_sources.Count} outlined renderer(s)");
-        }
-    }
-
-    /// A clone shows only when its source does (a hidden club or a switched-off part gets no outline).
-    private void LateUpdate()
-    {
-        for (int i = 0; i < _sources.Count; i++)
-        {
-            bool on = _sources[i] != null && _sources[i].enabled;
-            foreach (Renderer clone in _clones[i])
-            {
-                if (clone != null)
-                {
-                    clone.enabled = on;
-                }
-            }
-        }
-    }
-
-    private void OnDestroy()
-    {
-        foreach (Renderer[] three in _clones)
-        {
-            foreach (Renderer clone in three)
-            {
-                if (clone != null)
-                {
-                    Destroy(clone.gameObject);
-                }
-            }
-        }
-    }
-
     /// A renderer with the same mesh (and bones) as the source, drawn with the given material only.
     private static Renderer Clone(Renderer src, Material mat, string name)
     {
@@ -195,7 +199,7 @@ internal sealed class RageOutline : MonoBehaviour
             subMeshes = filter.sharedMesh.subMeshCount;
         }
 
-        Material[] mats = new Material[subMeshes];
+        var mats = new Material[subMeshes];
         for (int i = 0; i < subMeshes; i++)
         {
             mats[i] = mat;
