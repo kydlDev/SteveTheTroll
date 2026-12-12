@@ -185,23 +185,21 @@ internal static class FarmingTestHooks
         int n = 0;
         foreach (GameObject g in Planted)
         {
-            if (g == null)
+            if (g != null)
             {
-                continue;
-            }
+                ZNetView v = g.GetComponent<ZNetView>();
+                if (v != null && v.IsValid())
+                {
+                    v.ClaimOwnership();
+                    ZNetScene.instance.Destroy(g);
+                }
+                else
+                {
+                    Object.Destroy(g);
+                }
 
-            ZNetView v = g.GetComponent<ZNetView>();
-            if (v != null && v.IsValid())
-            {
-                v.ClaimOwnership();
-                ZNetScene.instance.Destroy(g);
+                n++;
             }
-            else
-            {
-                Object.Destroy(g);
-            }
-
-            n++;
         }
 
         // D-176 (noweapon-farm, run 222441: the previous test's felled tree left a stump 2.5 m from the same planting
@@ -213,30 +211,10 @@ internal static class FarmingTestHooks
         {
             foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
             {
-                if (v == null || !v.IsValid())
+                if (RemoveLeftover(v, at))
                 {
-                    continue;
+                    debris++;
                 }
-
-                GameObject g = v.gameObject;
-                Vector3 d = g.transform.position - at;
-                d.y = 0f;
-                if (d.magnitude > DebrisRadius)
-                {
-                    continue;
-                }
-
-                bool leftover = g.GetComponent<TreeLog>() != null || g.GetComponent<TreeBase>() != null ||
-                                (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
-                                 g.GetComponent<Character>() == null);
-                if (!leftover)
-                {
-                    continue;
-                }
-
-                v.ClaimOwnership();
-                ZNetScene.instance.Destroy(g);
-                debris++;
             }
         }
 
@@ -250,5 +228,28 @@ internal static class FarmingTestHooks
         PlantedAt.Clear();
         Planted.Clear();
         return n;
+    }
+
+    // Removes the object when it is a stump / log / plain destructible within the debris radius of the planting spot.
+    private static bool RemoveLeftover(ZNetView v, Vector3 at)
+    {
+        bool removed = false;
+        if (v != null && v.IsValid())
+        {
+            GameObject g = v.gameObject;
+            Vector3 d = g.transform.position - at;
+            d.y = 0f;
+            bool leftover = g.GetComponent<TreeLog>() != null || g.GetComponent<TreeBase>() != null ||
+                            (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
+                             g.GetComponent<Character>() == null);
+            if (d.magnitude <= DebrisRadius && leftover)
+            {
+                v.ClaimOwnership();
+                ZNetScene.instance.Destroy(g);
+                removed = true;
+            }
+        }
+
+        return removed;
     }
 }

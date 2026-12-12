@@ -80,10 +80,10 @@ internal static class DepotPrefab
                     ") -> floors lifted " + lift.ToString("F3") + " m");
         {
             float floorLift = lift;
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.FloorLift:72", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.FloorLift:89", 2d))
             {
                 ModLog.Every("DepotPrefab.FloorLift:72", 2d,
-                    $"DepotPrefab.FloorLift: returns {floorLift} (line 72)");
+                    $"DepotPrefab.FloorLift: returns {floorLift} (line 89)");
             }
 
             return floorLift;
@@ -102,31 +102,9 @@ internal static class DepotPrefab
         top = float.MinValue;
         foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>(true))
         {
-            if (mf.sharedMesh == null)
+            if (Counts(mf, prefab))
             {
-                continue;
-            }
-
-            Renderer r = mf.GetComponent<Renderer>();
-            if (r == null || !r.enabled || !Drawn(mf.transform, prefab.transform))
-            {
-                continue;
-            }
-
-            string n = mf.gameObject.name.ToLowerInvariant();
-            if (n.Contains("lod1") || n.Contains("lod2") || n.Contains("lod3"))
-            {
-                continue;
-            }
-
-            Bounds b = mf.sharedMesh.bounds;
-            for (int k = 0; k < 8; k++)
-            {
-                Vector3 corner = b.center + Vector3.Scale(b.extents,
-                    new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
-                float y = prefab.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)).y;
-                bottom = Mathf.Min(bottom, y);
-                top = Mathf.Max(top, y);
+                Extend(mf, prefab, ref bottom, ref top);
             }
         }
 
@@ -134,6 +112,40 @@ internal static class DepotPrefab
         {
             bottom = 0f;
             top = 0f;
+        }
+    }
+
+    // A drawn mesh that is not one of the LOD copies.
+    private static bool Counts(MeshFilter mf, GameObject prefab)
+    {
+        Renderer r = mf.sharedMesh != null ? mf.GetComponent<Renderer>() : null;
+        string n = mf.gameObject.name.ToLowerInvariant();
+        bool counts = r != null && r.enabled && Drawn(mf.transform, prefab.transform) &&
+                      !(n.Contains("lod1") || n.Contains("lod2") || n.Contains("lod3"));
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Counts:130", 2d))
+        {
+            ModLog.Every("DepotPrefab.Counts:130", 2d, $"DepotPrefab.Counts: returns {counts} (line 130) - inputs (mf={mf})");
+        }
+
+        return counts;
+    }
+
+    // Widens the span by the 8 corners of the mesh bounds, in the prefab's space.
+    private static void Extend(MeshFilter mf, GameObject prefab, ref float bottom, ref float top)
+    {
+        Bounds b = mf.sharedMesh.bounds;
+        for (int k = 0; k < 8; k++)
+        {
+            Vector3 corner = b.center + Vector3.Scale(b.extents,
+                new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+            float y = prefab.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)).y;
+            bottom = Mathf.Min(bottom, y);
+            top = Mathf.Max(top, y);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Extend:0", 2d))
+        {
+            ModLog.Every("DepotPrefab.Extend:0", 2d, $"DepotPrefab.Extend: done - bottom {bottom}, top {top} - inputs (mf={mf})");
         }
     }
 
@@ -151,10 +163,10 @@ internal static class DepotPrefab
             if (!c.gameObject.activeSelf)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:126", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:172", 2d))
                     {
                         ModLog.Every("DepotPrefab.Drawn:126", 2d,
-                            $"DepotPrefab.Drawn: returns false (line 126) - inputs (t={t}, root={root})");
+                            $"DepotPrefab.Drawn: returns false (line 172) - inputs (t={t}, root={root})");
                     }
 
                     return false;
@@ -163,10 +175,10 @@ internal static class DepotPrefab
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:130", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:184", 2d))
             {
                 ModLog.Every("DepotPrefab.Drawn:130", 2d,
-                    $"DepotPrefab.Drawn: returns true (line 130) - inputs (t={t}, root={root})");
+                    $"DepotPrefab.Drawn: returns true (line 184) - inputs (t={t}, root={root})");
             }
 
             return true;
@@ -178,10 +190,10 @@ internal static class DepotPrefab
         if (KyPrefabs.Get(Name) != null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:137", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:199", 2d))
                 {
                     ModLog.Every("DepotPrefab.Build:137", 2d,
-                        $"DepotPrefab.Build: returns (line 137) (tick {Environment.TickCount})");
+                        $"DepotPrefab.Build: returns (line 199) (tick {Environment.TickCount})");
                 }
 
                 return;
