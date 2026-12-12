@@ -41,9 +41,9 @@ internal static class TrollOrderTarget
 
         {
             Character nearest = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Nearest:307", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Nearest:49", 2d))
             {
-                ModLog.Every("KeyRecord.Nearest:307", 2d, $"KeyRecord.Nearest: returns {nearest} (line 307)");
+                ModLog.Every("KeyRecord.Nearest:49", 2d, $"KeyRecord.Nearest: returns {nearest} (line 49)");
             }
 
             return nearest;
@@ -71,9 +71,9 @@ internal static class TrollOrderTarget
                     aimedResult = ch.name;
                 }
 
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed:320", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed:79", 2d))
                 {
-                    ModLog.Every("KeyRecord.Aimed:320", 2d, $"KeyRecord.Aimed: returns {aimedResult} (line 320)");
+                    ModLog.Every("KeyRecord.Aimed:79", 2d, $"KeyRecord.Aimed: returns {aimedResult} (line 79)");
                 }
 
                 return aimedResult;
@@ -100,9 +100,9 @@ internal static class TrollOrderTarget
         {
             TrollOrders._lastRay = "no camera";
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:341", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:108", 2d))
                 {
-                    ModLog.Every("KeyRecord.Look:341", 2d, $"KeyRecord.Look: returns null (line 341) - inputs (p={p})");
+                    ModLog.Every("KeyRecord.Look:108", 2d, $"KeyRecord.Look: returns null (line 108) - inputs (p={p})");
                 }
 
                 return null;
@@ -170,10 +170,10 @@ internal static class TrollOrderTarget
                                             TrollOrders.Hits[i].distance.ToString("F1") + " m ignored (" +
                                             ignoredWhy + ")";
                     {
-                        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:395", 2d))
+                        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:179", 2d))
                         {
                             ModLog.Every("KeyRecord.Look:395", 2d,
-                                $"KeyRecord.Look: returns null (line 395) - inputs (p={p})");
+                                $"KeyRecord.Look: returns null (line 179) - inputs (p={p})");
                         }
 
                         return null;
@@ -200,10 +200,10 @@ internal static class TrollOrderTarget
                 ModLog.Info(TrollOrders.KeyLog + g.name + " (" + TrollFarming.KindOf(g) + ") at " +
                             TrollOrders.Hits[i].distance.ToString("F1") + " m");
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:415", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:209", 2d))
                     {
                         ModLog.Every("KeyRecord.Look:415", 2d,
-                            $"KeyRecord.Look: returns null (line 415) - inputs (p={p})");
+                            $"KeyRecord.Look: returns null (line 209) - inputs (p={p})");
                     }
 
                     return null;
@@ -219,9 +219,9 @@ internal static class TrollOrderTarget
 
         TrollOrders._lastRay += "nothing hit within " + TrollOrders.RayMetres.ToString("F0") + " m";
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:424", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Look:227", 2d))
             {
-                ModLog.Every("KeyRecord.Look:424", 2d, $"KeyRecord.Look: returns null (line 424) - inputs (p={p})");
+                ModLog.Every("KeyRecord.Look:227", 2d, $"KeyRecord.Look: returns null (line 227) - inputs (p={p})");
             }
 
             return null;
@@ -235,72 +235,55 @@ internal static class TrollOrderTarget
             ModLog.Every("KeyRecord.Name", 2d, $"KeyRecord.Name(g={g})");
         }
 
-        HoverText h = g.GetComponent<HoverText>();
-        if (h != null && !string.IsNullOrEmpty(h.m_text))
-        {
-            {
-                string nameResult = h.m_text;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:433", 2d))
-                {
-                    ModLog.Every("KeyRecord.Name:433", 2d, $"KeyRecord.Name: returns {nameResult} (line 433)");
-                }
-
-                return nameResult;
-            }
-        }
-
         // D-214 (user 2026-11-10): the game's own names first (ore deposits, pieces), else the prefab turned into
         // English words - never the raw prefab
+        string name = HoverName(g) ?? GameName(g) ?? ReadableName.FromPrefab(Utils.GetPrefabName(g));
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:246", 2d))
+        {
+            ModLog.Every("KeyRecord.Name:246", 2d, $"KeyRecord.Name: returns {name} (line 246)");
+        }
+
+        return name;
+    }
+
+    // The text of the object's hover text; null when it has none.
+    private static string HoverName(GameObject g)
+    {
+        HoverText h = g.GetComponent<HoverText>();
+        string name = h != null && !string.IsNullOrEmpty(h.m_text) ? h.m_text : null;
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.HoverName:259", 2d))
+        {
+            ModLog.Every("KeyRecord.HoverName:259", 2d, $"KeyRecord.HoverName: returns {name} (line 259) - inputs (g={g})");
+        }
+
+        return name;
+    }
+
+    // The game's own name of an ore deposit or a piece; null when the object is neither.
+    private static string GameName(GameObject g)
+    {
         MineRock5 r5 = g.GetComponentInParent<MineRock5>();
+        MineRock r = g.GetComponentInParent<MineRock>();
+        Piece piece = g.GetComponentInParent<Piece>();
+        string name = null;
         if (r5 != null && !string.IsNullOrEmpty(r5.m_name))
         {
-            {
-                string m_nameResult = r5.m_name;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:440", 2d))
-                {
-                    ModLog.Every("KeyRecord.Name:440", 2d, $"KeyRecord.Name: returns {m_nameResult} (line 440)");
-                }
-
-                return m_nameResult;
-            }
+            name = r5.m_name;
         }
-
-        MineRock r = g.GetComponentInParent<MineRock>();
-        if (r != null && !string.IsNullOrEmpty(r.m_name))
+        else if (r != null && !string.IsNullOrEmpty(r.m_name))
         {
-            {
-                string m_nameValue = r.m_name;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:446", 2d))
-                {
-                    ModLog.Every("KeyRecord.Name:446", 2d, $"KeyRecord.Name: returns {m_nameValue} (line 446)");
-                }
-
-                return m_nameValue;
-            }
+            name = r.m_name;
         }
-
-        Piece piece = g.GetComponentInParent<Piece>();
-        if (piece != null && !string.IsNullOrEmpty(piece.m_name))
+        else if (piece != null && !string.IsNullOrEmpty(piece.m_name))
         {
-            {
-                string m_name2 = piece.m_name;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:452", 2d))
-                {
-                    ModLog.Every("KeyRecord.Name:452", 2d, $"KeyRecord.Name: returns {m_name2} (line 452)");
-                }
-
-                return m_name2;
-            }
+            name = piece.m_name;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.GameName:287", 2d))
         {
-            string fromPrefab = ReadableName.FromPrefab(Utils.GetPrefabName(g));
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:455", 2d))
-            {
-                ModLog.Every("KeyRecord.Name:455", 2d, $"KeyRecord.Name: returns {fromPrefab} (line 455)");
-            }
-
-            return fromPrefab;
+            ModLog.Every("KeyRecord.GameName:287", 2d, $"KeyRecord.GameName: returns {name} (line 287) - inputs (g={g})");
         }
+
+        return name;
     }
 }

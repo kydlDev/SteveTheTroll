@@ -73,61 +73,7 @@ internal static class RecoveryTestHooks
         // wall.
         for (int k = 0; k < 2 * n; k++)
         {
-            int i = k % n, layer = k / n;
-            float a = i * 2f * Mathf.PI / n;
-            var radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            float tanX = -radial.z, tanZ = radial.x;
-            var tangent = new Vector3(tanX, 0f, tanZ);
-            Vector3 at = centre + radial * radius;
-            float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
-                Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + tangent * 2f),
-                    ZoneSystem.instance.GetGroundHeight(at - tangent * 2f)));
-            at.y = low - 0.3f + layer * 2f;
-            GameObject wall = Object.Instantiate(wallPrefab, at, Quaternion.LookRotation(radial));
-            ZNetView view = wall.GetComponent<ZNetView>();
-            Piece piece = wall.GetComponent<Piece>();
-            long creator = Me != 0L ? Me : 4711L; // 0 would mean "not built by a player"
-            if (view == null || !view.IsValid())
-            {
-                ModLog.Warn("RecoveryTestHooks: wall " + i + " has no valid ZNetView - creator not set in the ZDO");
-            }
-            else
-            {
-                view.GetZDO().Set(ZDOVars.s_creator, creator);
-            }
-
-            if (piece != null)
-            {
-                CreatorField(piece) = creator;
-            }
-
-            // D-172 (run 143014: 5 of 24 walls lost health with no troll swing at a wall in the log - the second layer
-            // wore for lack of support): the ring tests the troll, not the game's building physics, so the test walls
-            // do not wear from missing support / rain
-            WearNTear wnt = wall.GetComponent<WearNTear>();
-            if (wnt != null)
-            {
-                wnt.m_noSupportWear = false;
-                wnt.m_noRoofWear = false;
-            }
-
-            if (k == 0) // one line is enough, they are all built the same way
-            {
-                ModLog.Info("RecoveryTestHooks: wall 0 creator in ZDO " + (view != null && view.IsValid()
-                                                                            ? view.GetZDO().GetLong(ZDOVars.s_creator)
-                                                                                .ToString()
-                                                                            : "no valid ZDO")
-                                                                        + ", Piece found " + (piece != null) +
-                                                                        ", GetCreator " +
-                                                                        (piece != null
-                                                                            ? piece.GetCreator().ToString()
-                                                                            : "-") + ", IsPlacedByPlayer " +
-                                                                        (piece != null && piece.IsPlacedByPlayer()));
-            }
-
-            Walls.Add(wall);
-            Built.Add(wall);
-            WallIds.Add(wall.GetInstanceID());
+            BuildWall(k, n, centre, radius, wallPrefab);
         }
 
         ModLog.Info("RecoveryTestHooks: walled tree created, " + TreeHealth(tree));
@@ -135,6 +81,79 @@ internal static class RecoveryTestHooks
                     " x 2 player-built walls, radius " + radius.ToString("F0") + " m, creator " +
                     (Me != 0L ? Me : 4711L));
         return tree;
+    }
+
+    // One wall of the ring (k runs over both layers) at the lowest ground of its length.
+    private static void BuildWall(int k, int n, Vector3 centre, float radius, GameObject wallPrefab)
+    {
+        int i = k % n, layer = k / n;
+        float a = i * 2f * Mathf.PI / n;
+        var radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+        float tanX = -radial.z, tanZ = radial.x;
+        var tangent = new Vector3(tanX, 0f, tanZ);
+        Vector3 at = centre + radial * radius;
+        float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
+            Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + tangent * 2f),
+                ZoneSystem.instance.GetGroundHeight(at - tangent * 2f)));
+        at.y = low - 0.3f + layer * 2f;
+        GameObject wall = Object.Instantiate(wallPrefab, at, Quaternion.LookRotation(radial));
+        Own(wall, i);
+        if (k == 0) // one line is enough, they are all built the same way
+        {
+            LogFirstWall(wall);
+        }
+
+        Walls.Add(wall);
+        Built.Add(wall);
+        WallIds.Add(wall.GetInstanceID());
+    }
+
+    // Marks the wall as player-built (creator in the ZDO and in the piece) and stops it from wearing.
+    private static void Own(GameObject wall, int i)
+    {
+        ZNetView view = wall.GetComponent<ZNetView>();
+        Piece piece = wall.GetComponent<Piece>();
+        long creator = Me != 0L ? Me : 4711L; // 0 would mean "not built by a player"
+        if (view == null || !view.IsValid())
+        {
+            ModLog.Warn("RecoveryTestHooks: wall " + i + " has no valid ZNetView - creator not set in the ZDO");
+        }
+        else
+        {
+            view.GetZDO().Set(ZDOVars.s_creator, creator);
+        }
+
+        if (piece != null)
+        {
+            CreatorField(piece) = creator;
+        }
+
+        // D-172 (run 143014: 5 of 24 walls lost health with no troll swing at a wall in the log - the second layer
+        // wore for lack of support): the ring tests the troll, not the game's building physics, so the test walls
+        // do not wear from missing support / rain
+        WearNTear wnt = wall.GetComponent<WearNTear>();
+        if (wnt != null)
+        {
+            wnt.m_noSupportWear = false;
+            wnt.m_noRoofWear = false;
+        }
+    }
+
+    // The one log line about how the first wall was built.
+    private static void LogFirstWall(GameObject wall)
+    {
+        ZNetView view = wall.GetComponent<ZNetView>();
+        Piece piece = wall.GetComponent<Piece>();
+        ModLog.Info("RecoveryTestHooks: wall 0 creator in ZDO " + (view != null && view.IsValid()
+                                                                    ? view.GetZDO().GetLong(ZDOVars.s_creator)
+                                                                        .ToString()
+                                                                    : "no valid ZDO")
+                                                                + ", Piece found " + (piece != null) +
+                                                                ", GetCreator " +
+                                                                (piece != null
+                                                                    ? piece.GetCreator().ToString()
+                                                                    : "-") + ", IsPlacedByPlayer " +
+                                                                (piece != null && piece.IsPlacedByPlayer()));
     }
 
     /// D-171: how many walls of the ring still stand (diagnosis of the flaky runs where the troll walked straight
