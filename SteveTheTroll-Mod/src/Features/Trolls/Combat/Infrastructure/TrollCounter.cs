@@ -287,7 +287,7 @@ internal static class TrollCounter
 ///     D-084: go to the creature and swing until it is dead (or gone, out of ChaseRange, or CounterChaseSeconds), then
 ///     TrollCounter.Done.
 /// </summary>
-internal sealed class TrollChase : MonoBehaviour
+internal sealed partial class TrollChase : MonoBehaviour
 {
     private const float ChaseRange = 40f, Gap = 0.05f, LookAngle = 40f, RetryGap = 0.25f;
 
@@ -422,273 +422,19 @@ internal sealed class TrollChase : MonoBehaviour
     internal bool Step(MonsterAI ai, float dt)
     {
         Humanoid me = GetComponent<Humanoid>();
+        bool drove = false;
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
-        if (RiddenGate.Refuses(me, "TrollChase.Step"))
+        if (!RiddenGate.Refuses(me, "TrollChase.Step"))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:435", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:289", 2d,
-                        $"TrollChase.Step: returns false (line 435) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return false;
-            }
+            drove = StepNow(me, ai, dt);
         }
 
-        bool over = me == null || me.IsDead() || Target == null || Target.IsDead() ||
-                    Time.time - _start > ModSettings.CounterChaseSeconds.Value
-                    || Vector3.Distance(transform.position, Target.transform.position) > ChaseRange;
-        if (over)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:437", 2d))
         {
-            if (me != null)
-            {
-                ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " done (" +
-                            (Target == null || Target.IsDead() ? "enemy dead" : "enemy gone / too long") + ", " +
-                            Swings + " swing(s), " + _detours + " detour(s), " + (Time.time - _start).ToString("F1") +
-                            " s, last blocker '" + LastBlocker + "')");
-            }
-
-            if (me != null && _guard)
-            {
-                TrollCounter.GuardDone(me);
-            }
-            else if (me != null)
-            {
-                TrollCounter.Done(me);
-            }
-
-            Destroy(this);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:469", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:314", 2d,
-                        $"TrollChase.Step: returns false (line 469) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollChase.Step:437", 2d, $"TrollChase.Step: returns {drove} (line 437) - inputs (ai={ai}, dt={dt})");
         }
 
-        // D-176: a troll never swings within NoHitRadius of the bed (TrollNoHit, user: no hit zone 15 m from bed). A
-        // guard chase there can only stand next to the creature (guard-mob-kills: 998 refused swings in 30 s), so it
-        // ends and the troll keeps the guard target as before; TrollGuard does not start one inside the zone.
-        if (_guard && TrollNoHit.InZone(transform.position))
-        {
-            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " is inside the bed no-hit zone - cannot swing at " +
-                        Target.name + ", the guard chase ends (" + Swings + " swing(s))");
-            TrollCounter.GuardDone(me);
-            Destroy(this);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:489", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:324", 2d,
-                        $"TrollChase.Step: returns false (line 489) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return false;
-            }
-        }
-
-        Vector3 point = Target.transform.position;
-        Vector3 flat = point - transform.position;
-        flat.y = 0f;
-        float reach = TrollRage.ReachTo(me, Target);
-        JudgeSwing(me);
-        float approach = ChaseRules.ApproachDistance(reach, _drySwings);
-        if (_detourOpen && Time.time >= _detourUntil)
-        {
-            _detourOpen = false;
-            _lastDetourFailed = !(flat.magnitude < _detourFromDistance - 0.5f);
-            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " detour " + _detours + " over - " + Target.name +
-                        " was " + _detourFromDistance.ToString("F1") + " m away, is " + flat.magnitude.ToString("F1") +
-                        " m now (" + (_lastDetourFailed ? "NOT closer - the other side is preferred next" : "closer") +
-                        ")");
-        }
-
-        if (_pushUntil > 0f && PushStep(me))
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:518", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:343", 2d,
-                        $"TrollChase.Step: returns true (line 518) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
-        }
-
-        bool detouring = Time.time < _detourUntil;
-        if (flat.magnitude > approach)
-        {
-            _stuckFor = me.GetVelocity().magnitude < StuckSpeed ? _stuckFor + dt : 0f;
-            bool windowStuck = false;
-            // D-176 (fix10, guard-mob-kills: the window called a troll stalled 5.3 m from the creature while it was
-            // swinging - "in attack True" - and started a detour mid-swing): a troll in an attack is not stalled;
-            // neither timer runs while it swings
-            if (me.InAttack())
-            {
-                _stuckFor = 0f;
-            }
-
-            if (detouring || me.InAttack())
-            {
-                _winStart = Time.time;
-                _winPos = transform.position;
-            }
-            else if (Time.time - _winStart >= WindowSeconds)
-            {
-                Vector3 moved = transform.position - _winPos;
-                moved.y = 0f;
-                _windowMoved = moved.magnitude;
-                windowStuck = _windowMoved < WindowMetres;
-                _winStart = Time.time;
-                _winPos = transform.position;
-            }
-
-            if (!detouring && (_stuckFor >= StuckSeconds || windowStuck))
-            {
-                StartDetour(me, flat, point,
-                    windowStuck
-                        ? "moved only " + _windowMoved.ToString("F1") + " m in " + WindowSeconds.ToString("F0") + " s"
-                        : "speed under " + StuckSpeed.ToString("F1") + " m/s for " + StuckSeconds.ToString("F1") +
-                          " s");
-                detouring = true;
-            }
-
-            // D-176: the answer of the game's MoveTo is kept (it is false when it did not move the troll) and shows in
-            // the stall log
-            _lastMoveOk = detouring
-                ? Mv().MoveTo(dt, _detourTo, 0.5f, true)
-                : Mv().MoveTo(dt, point, approach * 0.8f, true);
-        }
-        else
-        {
-            _stuckFor = 0f;
-            _winStart = Time.time;
-            _winPos = transform.position;
-            ai.StopMoving();
-        }
-
-        if (!detouring)
-        {
-            Mv().LookAt(point);
-        }
-
-        // D-176 (guard-mob-kills: the chase ran 60 s next to the mob with 0 swings): every reason the troll does not
-        // swing is named, once every 2 s
-        string why = null;
-        if (me.InAttack())
-        {
-            why = "already in an attack";
-        }
-        else if (TrollNoHit.InZone(transform.position))
-        {
-            why = "inside the bed no-hit zone";
-        }
-        else if (Time.time < _next)
-        {
-            why = "swing gap";
-        }
-        else if (flat.magnitude > approach + SwingSlack)
-        {
-            why = _drySwings >= ChaseRules.DrySwingsBeforeClosing
-                ? "closing in after swings that did not hurt it"
-                : "out of reach";
-        }
-        else if (!ai.IsLookingAt(point, LookAngle))
-        {
-            why = "not facing it";
-        }
-
-        if (why != null)
-        {
-            Note(me, why, flat.magnitude, reach);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:615", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:401", 2d,
-                        $"TrollChase.Step: returns true (line 615) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
-        }
-
-        // D-180 (fix12 attack-key-farming-creature: after a detour the troll stood 4 m ABOVE the frozen creature, 4.0 m
-        // away, and its horizontal swings passed over it - 7 swings, no damage): a creature well below the troll gets
-        // the downward swing first, as the farmer does for a low target
-        float dy = point.y - transform.position.y;
-        // D-201 (g16b-2 guard-mob-kills-open: 1.2 - 1.5 m below, 5 horizontal swings, no hit): a slightly lower target
-        // that a swing missed gets the other swing type (ChaseRules.UseDownwardSwing)
-        bool low = ChaseRules.UseDownwardSwing(dy, _drySwings);
-        ItemDrop.ItemData weapon =
-            TrollWeapons.Pick(me, low ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal, false) ??
-            TrollWeapons.Pick(me, low ? Attack.AttackType.Horizontal : Attack.AttackType.Vertical, false);
-        // every swing says which type it is and why (the g16b-2 log did not show the swing type of a level swing, so a
-        // "swings that do not hurt" case could not be told from a wrong type)
-        LastSwing = (low ? "downward" : "level") + " swing, target " + (-dy).ToString("F1") + " m below, " +
-                    _drySwings + " dry swing(s) before";
-        if ((low || _drySwings > 0) && Time.time >= _nextLowLog)
-        {
-            _nextLowLog = Time.time + 2f;
-            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is " + (-dy).ToString("F1") +
-                        " m below, " + _drySwings + " dry swing(s): " + (low ? "downward" : "level") +
-                        " swing (" + (weapon != null ? weapon.m_shared.m_name : "no weapon") + ")");
-        }
-
-        if (weapon == null)
-        {
-            Note(me, "no melee item", flat.magnitude, reach);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:651", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:423", 2d,
-                        $"TrollChase.Step: returns true (line 651) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
-        }
-
-        if (!me.IsItemEquiped(weapon) && !me.EquipItem(weapon, false) && !me.IsItemEquiped(weapon))
-        {
-            _next = Time.time + RetryGap;
-            Note(me, "could not equip " + weapon.m_shared.m_name, flat.magnitude, reach);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:666", 2d))
-                {
-                    ModLog.Every("TrollChase.Step:430", 2d,
-                        $"TrollChase.Step: returns true (line 666) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
-        }
-
-        if (me.StartAttack(Target, false))
-        {
-            Swings++;
-            _healthAtSwing = Target.GetHealth();
-            _next = Time.time + Gap;
-        }
-        else
-        {
-            _next = Time.time +
-                    RetryGap; // D-176: a refused attack is tried again in a quarter of a second, not at every AI step
-            Note(me, "StartAttack refused with " + weapon.m_shared.m_name, flat.magnitude, reach);
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:690", 2d))
-            {
-                ModLog.Every("TrollChase.Step:445", 2d,
-                    $"TrollChase.Step: returns true (line 690) - inputs (ai={ai}, dt={dt})");
-            }
-
-            return true;
-        }
+        return drove;
     }
 
     /// No progress towards the creature: names what is in the way and walks to a point beside the line (the side
@@ -705,10 +451,10 @@ internal sealed class TrollChase : MonoBehaviour
             _winStart = Time.time;
             _winPos = transform.position;
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:714", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:460", 2d))
                 {
                     ModLog.Every("TrollChase.PushStep:459", 2d,
-                        $"TrollChase.PushStep: returns false (line 714) - inputs (me={me})");
+                        $"TrollChase.PushStep: returns false (line 460) - inputs (me={me})");
                 }
 
                 return false;
@@ -730,10 +476,10 @@ internal sealed class TrollChase : MonoBehaviour
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:739", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:485", 2d))
             {
                 ModLog.Every("TrollChase.PushStep:476", 2d,
-                    $"TrollChase.PushStep: returns true (line 739) - inputs (me={me})");
+                    $"TrollChase.PushStep: returns true (line 485) - inputs (me={me})");
             }
 
             return true;
@@ -831,10 +577,10 @@ internal sealed class TrollChase : MonoBehaviour
         float scoreRight = freeRight - (_lastDetourFailed && _lastSideRight ? FailedSidePenalty : 0f),
             scoreLeft = freeLeft - (_lastDetourFailed && !_lastSideRight ? FailedSidePenalty : 0f);
         bool goRight = Mathf.Abs(scoreRight - scoreLeft) < 0.25f ? !_lastSideRight : scoreRight > scoreLeft;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:840", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:586", 2d))
         {
             ModLog.Every("TrollChase.PickSide:0", 2d,
-                $"TrollChase.PickSide: returns {goRight} (line 840) - inputs (freeRight={freeRight}, freeLeft={freeLeft})");
+                $"TrollChase.PickSide: returns {goRight} (line 586) - inputs (freeRight={freeRight}, freeLeft={freeLeft})");
         }
 
         return goRight;
@@ -856,10 +602,10 @@ internal sealed class TrollChase : MonoBehaviour
                       hit.collider.transform.root.name + " at " + hit.distance.ToString("F1") + " m";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:865", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:611", 2d))
         {
             ModLog.Every("TrollChase.BlockerText:0", 2d,
-                $"TrollChase.BlockerText: returns {blocker} (line 865) - inputs (chest={chest}, dir={dir})");
+                $"TrollChase.BlockerText: returns {blocker} (line 611) - inputs (chest={chest}, dir={dir})");
         }
 
         return blocker;
@@ -880,9 +626,9 @@ internal sealed class TrollChase : MonoBehaviour
             float freeRun = Physics.SphereCast(from, CastRadius, offset / length, out hit, length)
                 ? hit.distance
                 : length;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun:888", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun:634", 2d))
             {
-                ModLog.Every("TrollChase.FreeRun:888", 2d, $"TrollChase.FreeRun: returns {freeRun} (line 888)");
+                ModLog.Every("TrollChase.FreeRun:634", 2d, $"TrollChase.FreeRun: returns {freeRun} (line 634)");
             }
 
             return freeRun;
@@ -923,10 +669,10 @@ internal sealed class TrollChase : MonoBehaviour
         if (Time.time < _nextNote)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Note:933", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Note:679", 2d))
                 {
                     ModLog.Every("TrollChase.Note:571", 2d,
-                        $"TrollChase.Note: returns (line 933) - inputs (me={me}, why={why}, distance={distance}, " +
+                        $"TrollChase.Note: returns (line 679) - inputs (me={me}, why={why}, distance={distance}, " +
                         $"reach={reach})");
                 }
 
