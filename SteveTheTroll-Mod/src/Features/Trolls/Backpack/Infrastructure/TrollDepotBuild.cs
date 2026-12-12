@@ -143,49 +143,48 @@ internal static class TrollDepotBuild
         }
 
         var list = new List<Container>();
-        if (frame == null)
+        if (frame != null)
         {
+            foreach (DepotData.Part p in DepotData.Chests)
             {
-                List<Container> chestsOf = list;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:156", 2d))
-                {
-                    ModLog.Every("TrollDepotBuild.ChestsOf:462", 2d,
-                        $"TrollDepotBuild.ChestsOf: returns {chestsOf} (line 156)");
-                }
-
-                return chestsOf;
-            }
-        }
-
-        foreach (DepotData.Part p in DepotData.Chests)
-        {
-            Vector3 expected = frame.transform.position + frame.transform.rotation * new Vector3(p.X, p.Y, p.Z);
-            foreach (ZNetView v in TrollDepot.Near(frame.transform.position, DepotData.ChestPrefab))
-            {
-                if ((v.transform.position - expected).sqrMagnitude > 0.6f * 0.6f ||
-                    !v.GetZDO().GetBool(TrollDepot.FlagKey))
-                {
-                    continue;
-                }
-
-                Container c = v.GetComponent<Container>();
-                if (c != null && !list.Contains(c))
+                Vector3 expected = frame.transform.position + frame.transform.rotation * new Vector3(p.X, p.Y, p.Z);
+                Container c = FirstNew(frame, expected, list);
+                if (c != null)
                 {
                     list.Add(c);
-                    break;
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:164", 2d))
         {
-            List<Container> chestsOfResult = list;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:188", 2d))
-            {
-                ModLog.Every("TrollDepotBuild.ChestsOf:484", 2d,
-                    $"TrollDepotBuild.ChestsOf: returns {chestsOfResult} (line 188)");
-            }
-
-            return chestsOfResult;
+            ModLog.Every("TrollDepotBuild.ChestsOf:164", 2d, $"TrollDepotBuild.ChestsOf: returns {list} (line 164)");
         }
+
+        return list;
+    }
+
+    // The first flagged chest within 0.6 m of the expected spot that is not in the list yet (null when none).
+    private static Container FirstNew(GameObject frame, Vector3 expected, List<Container> list)
+    {
+        Container found = null;
+        foreach (ZNetView v in TrollDepot.Near(frame.transform.position, DepotData.ChestPrefab))
+        {
+            bool near = (v.transform.position - expected).sqrMagnitude <= 0.6f * 0.6f &&
+                        v.GetZDO().GetBool(TrollDepot.FlagKey);
+            Container c = near ? v.GetComponent<Container>() : null;
+            if (c != null && !list.Contains(c))
+            {
+                found = c;
+                break;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.FirstNew:188", 2d))
+        {
+            ModLog.Every("TrollDepotBuild.FirstNew:188", 2d, $"TrollDepotBuild.FirstNew: returns {found} (line 188)");
+        }
+
+        return found;
     }
 }

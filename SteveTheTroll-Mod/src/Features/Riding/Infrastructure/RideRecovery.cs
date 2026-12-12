@@ -32,60 +32,64 @@ internal static class RideRecovery
     /// Plugin.Update, once a second. Expected outcome: the step taken this time ("" = nothing to do).
     internal static string Tick()
     {
-        if (Time.time < _next || !ModSettings.On)
+        string result = "";
+        if (Time.time >= _next && ModSettings.On)
         {
+            _next = Time.time + 1f;
+            Player p = Player.m_localPlayer;
+            if (p != _player)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Tick:35", 2d))
-                {
-                    ModLog.Every("RideRecovery.Tick:35", 2d,
-                        $"RideRecovery.Tick: returns \"\" (line 35) (tick {Environment.TickCount})");
-                }
+                Login(p);
+            }
 
-                return "";
+            if (p != null && Pending.Length > 0)
+            {
+                result = Recover(p);
             }
         }
 
-        _next = Time.time + 1f;
-        Player p = Player.m_localPlayer;
-        if (p != _player)
+        if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Tick:57", 2d))
         {
-            _player = p;
-            Pending = p != null ? StoredTroll(p.GetPlayerID()) : "";
-            if (Pending.Length > 0)
-            {
-                ModLog.Info(
-                    $"RideRecovery: login of {p.GetPlayerName()} with a mount file for troll {Pending} (the game " +
-                    $"closed during a ride) - it is freed once it is loaded");
-            }
+            ModLog.Every("RideRecovery.Tick:0", 2d,
+                $"RideRecovery.Tick: returns {result} (line 57) (tick {Environment.TickCount})");
         }
 
-        if (p == null || Pending.Length == 0)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Tick:52", 2d))
-                {
-                    ModLog.Every("RideRecovery.Tick:52", 2d,
-                        $"RideRecovery.Tick: returns \"\" (line 52) (tick {Environment.TickCount})");
-                }
+        return result;
+    }
 
-                return "";
-            }
+    // A new local player: reads its mount file (a ride the game closed during).
+    private static void Login(Player p)
+    {
+        _player = p;
+        Pending = p != null ? StoredTroll(p.GetPlayerID()) : "";
+        if (Pending.Length > 0)
+        {
+            ModLog.Info(
+                $"RideRecovery: login of {p.GetPlayerName()} with a mount file for troll {Pending} (the game " +
+                $"closed during a ride) - it is freed once it is loaded");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Login:0", 2d))
+        {
+            ModLog.Every("RideRecovery.Login:0", 2d, $"RideRecovery.Login: pending '{Pending}' - inputs (p={p})");
+        }
+    }
+
+    // Frees the troll of the mount file once it is loaded. Expected outcome: the applied step (text).
+    private static string Recover(Player p)
+    {
         long me = p.GetPlayerID();
         bool newRide = RideSession.Troll != null;
         Character troll = newRide ? null : TrollRegistry.FindLoaded(Pending);
         LoginRecovery step = RideRules.OnLogin(true, newRide, troll != null,
             troll != null ? RideSession.RiderOf(troll) : 0L, me);
+        string apply = Apply(step, troll, me);
+        if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Recover:92", 2d))
         {
-            string apply = Apply(step, troll, me);
-            if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Tick:59", 2d))
-            {
-                ModLog.Every("RideRecovery.Tick:59", 2d, $"RideRecovery.Tick: returns {apply} (line 59)");
-            }
-
-            return apply;
+            ModLog.Every("RideRecovery.Recover:92", 2d, $"RideRecovery.Recover: returns {apply} (line 92)");
         }
+
+        return apply;
     }
 
     private static string Apply(LoginRecovery step, Character troll, long me)
@@ -98,9 +102,9 @@ internal static class RideRecovery
                     $"RideRecovery: troll {Pending} is not loaded yet (its zone is far away) - still waiting");
                 Last = "waiting";
                 string apply = Last;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:69", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:110", 2d))
                 {
-                    ModLog.Every("RideRecovery.Apply:69", 2d, $"RideRecovery.Apply: returns {apply} (line 69)");
+                    ModLog.Every("RideRecovery.Apply:110", 2d, $"RideRecovery.Apply: returns {apply} (line 110)");
                 }
 
                 return apply;
@@ -119,9 +123,9 @@ internal static class RideRecovery
                 bool freed = RideSession.Release(troll, me);
                 TrollIdle.ResumeNow("troll freed after a relog during a ride");
                 string applyResult = Done(freed ? "released" : "release failed", step);
-                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:79", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:131", 2d))
                 {
-                    ModLog.Every("RideRecovery.Apply:79", 2d, $"RideRecovery.Apply: returns {applyResult} (line 79)");
+                    ModLog.Every("RideRecovery.Apply:131", 2d, $"RideRecovery.Apply: returns {applyResult} (line 131)");
                 }
 
                 return applyResult;
@@ -129,9 +133,9 @@ internal static class RideRecovery
             default:
             {
                 string done = Done("", step);
-                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:81", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:141", 2d))
                 {
-                    ModLog.Every("RideRecovery.Apply:81", 2d, $"RideRecovery.Apply: returns {done} (line 81)");
+                    ModLog.Every("RideRecovery.Apply:141", 2d, $"RideRecovery.Apply: returns {done} (line 141)");
                 }
 
                 return done;
@@ -147,9 +151,9 @@ internal static class RideRecovery
         Last = what;
         {
             string done = what;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Done:91", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Done:159", 2d))
             {
-                ModLog.Every("RideRecovery.Done:91", 2d, $"RideRecovery.Done: returns {done} (line 91)");
+                ModLog.Every("RideRecovery.Done:159", 2d, $"RideRecovery.Done: returns {done} (line 159)");
             }
 
             return done;
@@ -167,10 +171,10 @@ internal static class RideRecovery
         string troll;
         {
             string storedTroll = MountFile.TryRead(RideSession.ReadMountFile(), playerId, out troll) ? troll : "";
-            if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.StoredTroll:99", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.StoredTroll:180", 2d))
             {
                 ModLog.Every("RideRecovery.StoredTroll:99", 2d,
-                    $"RideRecovery.StoredTroll: returns {storedTroll} (line 99)");
+                    $"RideRecovery.StoredTroll: returns {storedTroll} (line 180)");
             }
 
             return storedTroll;

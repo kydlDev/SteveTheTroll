@@ -24,71 +24,42 @@ internal static class PlayerPieceGuard
     {
         internal static bool Prefix(WearNTear __instance, HitData hit)
         {
-            if (hit == null || __instance == null || !ModSettings.On)
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:29", 2d))
-                    {
-                        ModLog.Every("GuardDamage.Prefix:29", 2d,
-                            $"GuardDamage.Prefix: returns true (line 29) - inputs (__instance={__instance}, " +
-                            $"hit={hit})");
-                    }
-
-                    return true;
-                }
-            }
-
-            Character attacker = hit.GetAttacker();
+            Character attacker = hit != null && __instance != null && ModSettings.On ? hit.GetAttacker() : null;
             bool troll = attacker != null && attacker.IsTamed() && TrollTaming.IsTroll(attacker);
-            if (!troll)
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:36", 2d))
-                    {
-                        ModLog.Every("GuardDamage.Prefix:36", 2d,
-                            $"GuardDamage.Prefix: returns true (line 36) - inputs (__instance={__instance}, " +
-                            $"hit={hit})");
-                    }
-
-                    return true;
-                }
-            }
-
-            Piece piece = __instance.GetComponent<Piece>();
+            Piece piece = troll ? __instance.GetComponent<Piece>() : null;
             bool playerBuilt = piece != null && piece.IsPlacedByPlayer();
-            if (BreakRules.TrollHitDamagesPiece(troll, playerBuilt))
+            bool pass = !troll || BreakRules.TrollHitDamagesPiece(troll, playerBuilt);
+            if (!pass)
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:43", 2d))
-                    {
-                        ModLog.Every("GuardDamage.Prefix:43", 2d,
-                            $"GuardDamage.Prefix: returns true (line 43) - inputs (__instance={__instance}, " +
-                            $"hit={hit})");
-                    }
-
-                    return true;
-                }
+                SayOnce(__instance, attacker);
             }
 
+            if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:43", 2d))
+            {
+                ModLog.Every("GuardDamage.Prefix:0", 2d,
+                    $"GuardDamage.Prefix: returns {pass} (line 43) - inputs (__instance={__instance}, hit={hit})");
+            }
+
+            return pass;
+        }
+
+        // A troll hit a player-built piece (no damage): says so once per piece.
+        private static void SayOnce(WearNTear piece, Character attacker)
+        {
             if (Said.Count > 500)
             {
                 Said.Clear();
             }
 
-            if (Said.Add(__instance.GetInstanceID()))
+            if (Said.Add(piece.GetInstanceID()))
             {
                 ModLog.Info("PlayerPieceGuard: " + TrollTaming.Tag(attacker) + " hit the player-built " +
-                            __instance.name + " - no damage (D-172)");
+                            piece.name + " - no damage (D-172)");
             }
 
+            if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.SayOnce:0", 2d))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:57", 2d))
-                {
-                    ModLog.Every("GuardDamage.Prefix:57", 2d,
-                        $"GuardDamage.Prefix: returns false (line 57) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return false;
+                ModLog.Every("GuardDamage.SayOnce:0", 2d, $"GuardDamage.SayOnce: said {Said.Count} piece(s)");
             }
         }
     }

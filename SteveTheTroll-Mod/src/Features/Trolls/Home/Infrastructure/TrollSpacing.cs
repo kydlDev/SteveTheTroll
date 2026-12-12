@@ -34,29 +34,19 @@ internal static class TrollSpacing
         }
 
         GameObject target = ai.GetFollowTarget();
-        if (target == null || ai.GetTargetCreature() != null)
+        Character self = target != null && ai.GetTargetCreature() == null ? ai.GetComponent<Character>() : null;
+        bool stepped = self != null && self.IsTamed() && TrollTaming.IsTroll(self) && Nudge(ai, dt, self, target);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"TrollSpacing.Step: returns false - follow target {target}, fight " +
-                    $"target {ai.GetTargetCreature()}");
-            }
-
-            return false;
+            ModLog.Verbose($"TrollSpacing.Step: returns {stepped} - follow target {target}, self {self}");
         }
 
-        Character self = ai.GetComponent<Character>();
-        if (self == null || !self.IsTamed() || !TrollTaming.IsTroll(self))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"TrollSpacing.Step: returns false - not a tamed troll (self={self})");
-            }
+        return stepped;
+    }
 
-            return false;
-        }
-
+    // Steps away from the nearest followers when one is too close. Expected outcome: true when it moved.
+    private static bool Nudge(MonsterAI ai, float dt, Character self, GameObject target)
+    {
         Refresh();
         Vector3 pos = self.transform.position;
         int n = 0;
@@ -64,40 +54,33 @@ internal static class TrollSpacing
         OtherZ[n++] = target.transform.position.z;
         foreach (Character other in Followers)
         {
-            if (other == null || other == self || n >= OtherX.Length)
+            if (other != null && other != self && n < OtherX.Length)
             {
-                continue;
+                OtherX[n] = other.transform.position.x;
+                OtherZ[n++] = other.transform.position.z;
             }
-
-            OtherX[n] = other.transform.position.x;
-            OtherZ[n++] = other.transform.position.z;
         }
 
-        if (!SpacingRules.Push(pos.x, pos.z, new SpacingNeighbours(OtherX, OtherZ, n), self.GetInstanceID(), out float dx, out float dz))
+        float dx, dz;
+        bool pushed = SpacingRules.Push(pos.x, pos.z, new SpacingNeighbours(OtherX, OtherZ, n), self.GetInstanceID(),
+            out dx, out dz);
+        if (pushed)
         {
-            if (RuleLog.IsOn())
+            bool moved = ValheimTrollMovement.MoveToFn(ai, dt, pos + new Vector3(dx, 0f, dz) * StepMetres, 0.3f, false);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSpacing.Step", 5d))
             {
-                ModLog.Verbose(
-                    $"TrollSpacing.Step: returns false - nobody too close to {TrollTaming.Tag(self)} ({n} checked)");
+                ModLog.Every("TrollSpacing.Step", 5d,
+                    "TrollSpacing: " + TrollTaming.Tag(self) + " steps away from someone too close (" + n +
+                    " near-checks, moved " + moved + ")");
             }
-
-            return false;
-        }
-
-        bool moved = ValheimTrollMovement.MoveToFn(ai, dt, pos + new Vector3(dx, 0f, dz) * StepMetres, 0.3f, false);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSpacing.Step", 5d))
-        {
-            ModLog.Every("TrollSpacing.Step", 5d,
-                "TrollSpacing: " + TrollTaming.Tag(self) + " steps away from someone too close (" + n +
-                " near-checks, moved " + moved + ")");
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"TrollSpacing.Step: returns true - {TrollTaming.Tag(self)} stepped away (dir {dx}, {dz})");
+            ModLog.Verbose($"TrollSpacing.Nudge: returns {pushed} - {TrollTaming.Tag(self)} ({n} checked, dir {dx}, {dz})");
         }
 
-        return true;
+        return pushed;
     }
 
     private static void Refresh()

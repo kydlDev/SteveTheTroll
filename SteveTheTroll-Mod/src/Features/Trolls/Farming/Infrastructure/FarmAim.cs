@@ -52,9 +52,9 @@ internal static class FarmAim
         p.y = Mathf.Clamp(me.y + 1.5f, b.min.y, b.max.y);
         {
             Vector3 pointResult = p;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:49", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:60", 2d))
             {
-                ModLog.Every("FarmAim.Point:49", 2d, $"FarmAim.Point: returns {pointResult} (line 49)");
+                ModLog.Every("FarmAim.Point:60", 2d, $"FarmAim.Point: returns {pointResult} (line 60)");
             }
 
             return pointResult;
@@ -72,9 +72,48 @@ internal static class FarmAim
 
         a = b = Vector3.zero;
         Vector3 centre, size;
+        bool longAxis;
+        if (Shape(c, out centre, out size))
+        {
+            Vector3 ls = c.transform.lossyScale;
+            var world = new Vector3(Mathf.Abs(size.x * ls.x), Mathf.Abs(size.y * ls.y), Mathf.Abs(size.z * ls.z));
+            int k = world.y >= world.z ? 1 : 2;
+            if (world.x >= world.y && world.x >= world.z)
+            {
+                k = 0;
+            }
+
+            float longest = world[k], other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
+            longAxis = longest >= 1.5f * other;
+            if (longAxis)
+            {
+                Vector3 dir = Vector3.zero;
+                dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * 0.5f;
+                a = c.transform.TransformPoint(centre - dir);
+                b = c.transform.TransformPoint(centre + dir);
+            }
+        }
+        else
+        {
+            longAxis = c == null;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:106", 2d))
+        {
+            ModLog.Every("FarmAim.LongAxis:106", 2d, $"FarmAim.LongAxis: returns {longAxis} (line 106)");
+        }
+
+        return longAxis;
+    }
+
+    // The local centre and size of a box, capsule or mesh collider. Expected outcome: false for any other collider.
+    private static bool Shape(Collider c, out Vector3 centre, out Vector3 size)
+    {
+        centre = size = Vector3.zero;
         var box = c as BoxCollider;
         var cap = c as CapsuleCollider;
         var mesh = c as MeshCollider;
+        bool known = true;
         if (box != null)
         {
             centre = box.center;
@@ -93,51 +132,14 @@ internal static class FarmAim
         }
         else
         {
-            {
-                bool longAxis = c == null;
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:79", 2d))
-                {
-                    ModLog.Every("FarmAim.LongAxis:79", 2d, $"FarmAim.LongAxis: returns {longAxis} (line 79)");
-                }
-
-                return longAxis;
-            }
+            known = false;
         }
 
-        Vector3 ls = c.transform.lossyScale;
-        var world = new Vector3(Mathf.Abs(size.x * ls.x), Mathf.Abs(size.y * ls.y), Mathf.Abs(size.z * ls.z));
-        int k = world.y >= world.z ? 1 : 2;
-        if (world.x >= world.y && world.x >= world.z)
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Shape:143", 2d))
         {
-            k = 0;
+            ModLog.Every("FarmAim.Shape:143", 2d, $"FarmAim.Shape: returns {known} (line 143) - inputs (c={c})");
         }
 
-        float longest = world[k], other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
-        if (longest < 1.5f * other)
-        {
-            {
-                bool longAxisResult = longest >= 1.5f * other;
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:88", 2d))
-                {
-                    ModLog.Every("FarmAim.LongAxis:88", 2d, $"FarmAim.LongAxis: returns {longAxisResult} (line 88)");
-                }
-
-                return longAxisResult;
-            }
-        }
-
-        Vector3 dir = Vector3.zero;
-        dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * 0.5f;
-        a = c.transform.TransformPoint(centre - dir);
-        b = c.transform.TransformPoint(centre + dir);
-        {
-            bool longAxisValue = longest >= 1.5f * other;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:95", 2d))
-            {
-                ModLog.Every("FarmAim.LongAxis:95", 2d, $"FarmAim.LongAxis: returns {longAxisValue} (line 95)");
-            }
-
-            return longAxisValue;
-        }
+        return known;
     }
 }
