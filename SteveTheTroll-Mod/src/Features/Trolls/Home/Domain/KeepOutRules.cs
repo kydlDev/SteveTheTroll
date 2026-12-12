@@ -17,8 +17,8 @@ internal static class KeepOutRules
     ///     lies inside it; a point on the way round the edge when the straight way crosses the circle. A troll already
     ///     inside the circle (the player walked up to it, or it was jostled in) backs out to the edge when the goal is
     ///     deeper inside, otherwise it walks on. `spread` (radians) turns the edge point a goal inside the circle is
-    ///     given along the circle, so several trolls that want the player do not all stand on the same spot.
-    ///     Expected outcome: true when the walk target was changed.
+    ///     given along the circle, so several trolls that want the player do not all stand on the same spot. Expected
+    ///     outcome: true when the walk target was changed.
     /// </summary>
     internal static bool Detour(Flat troll, Flat player, Flat goal, float radius, float spread, out Flat walk)
     {

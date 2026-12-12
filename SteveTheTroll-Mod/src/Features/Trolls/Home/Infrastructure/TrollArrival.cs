@@ -1,9 +1,9 @@
 using System;
 using KydlCore.Common;
+using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Configuration;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
