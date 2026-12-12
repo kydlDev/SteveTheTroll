@@ -3,6 +3,25 @@ using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 
+/// <summary>The other trolls' positions: the first Count entries of X and Z are valid.</summary>
+internal readonly struct SpacingNeighbours
+{
+    internal SpacingNeighbours(float[] x, float[] z, int count)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"SpacingNeighbours.SpacingNeighbours(count={count})");
+        }
+
+        X = x;
+        Z = z;
+        Count = count;
+    }
+
+    internal float[] X { get; }
+    internal float[] Z { get; }
+    internal int Count { get; }
+}
 /// <summary>
 ///     D-237 (user 2026-12-11): trolls that follow the player keep about 3 m from the player and from each other.
 ///     Game-free rule: which way a following troll steps to get out of the others' personal space. Flat metres (x / z).
@@ -24,9 +43,11 @@ internal static class SpacingRules
     ///     the direction when another one stands exactly on this one. Expected outcome: true with a unit direction
     ///     while someone is too close; false (direction 0) when nobody is or the pushes cancel out.
     /// </summary>
-    internal static bool Push(float x, float z, float[] otherX, float[] otherZ, int count, int tieBreak, out float dirX,
+    internal static bool Push(float x, float z, SpacingNeighbours others, int tieBreak, out float dirX,
         out float dirZ)
     {
+        float[] otherX = others.X, otherZ = others.Z;
+        int count = others.Count;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"SpacingRules.Push(x={x}, z={z}, count={count}, tieBreak={tieBreak})");
