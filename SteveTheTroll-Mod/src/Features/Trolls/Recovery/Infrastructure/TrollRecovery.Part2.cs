@@ -387,143 +387,95 @@ internal sealed partial class TrollRecovery
 
     private bool Drive(float dt, ITrollCombat combat)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive", 2d))
+        bool result = false;
+        if (!RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.Drive"))
         {
-            ModLog.Every("TrollRecovery.Drive", 2d, $"TrollRecovery.Drive(dt={dt}, combat={combat})");
-        }
-
-        if (RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.Drive"))
-        {
+            ITrollMovement mv = _ctx.Capabilities.Movement;
+            if (mv != null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:404", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:250", 2d,
-                        $"TrollRecovery.Drive: returns false (line 404) - inputs (dt={dt}, combat={combat})");
-                }
-
-                return false;
+                result = DriveStage(dt, combat, mv);
             }
         }
 
-        ITrollMovement mv = _ctx.Capabilities.Movement;
-        if (mv == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:405", 2d))
         {
-            {
-                bool drive = mv != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:419", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:256", 2d,
-                        $"TrollRecovery.Drive: returns {drive} (line 419)");
-                }
-
-                return drive;
-            }
+            ModLog.Every("TrollRecovery.Drive:405", 2d, $"TrollRecovery.Drive: returns {result} (line 405) - inputs (dt={dt}, combat={combat})");
         }
 
+        return result;
+    }
+
+    // One step of the running manoeuvre; true while it is still running.
+    private bool DriveStage(float dt, ITrollCombat combat, ITrollMovement mv)
+    {
+        bool running = false;
         if (M.Stage == RecoveryStage.Leg)
         {
             mv.MoveTo(dt, _legTarget, 0.4f, true);
-            {
-                bool driveResult = M.Stage == RecoveryStage.Leg;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:434", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:262", 2d,
-                        $"TrollRecovery.Drive: returns {driveResult} (line 434)");
-                }
-
-                return driveResult;
-            }
+            running = M.Stage == RecoveryStage.Leg;
+        }
+        else if (M.Stage == RecoveryStage.Ledge)
+        {
+            running = LedgeStep(dt, mv); // item 5
+        }
+        else if (M.Stage == RecoveryStage.Rage)
+        {
+            running = RageStep(dt, combat, mv);
         }
 
-        if (M.Stage == RecoveryStage.Ledge)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.DriveStage:431", 2d))
         {
-            {
-                bool ledgeStep = LedgeStep(dt, mv);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:448", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:267", 2d,
-                        $"TrollRecovery.Drive: returns {ledgeStep} (line 448)");
-                }
-
-                return ledgeStep;
-            } // item 5
+            ModLog.Every("TrollRecovery.DriveStage:431", 2d, $"TrollRecovery.DriveStage: returns {running} (line 431) - inputs (dt={dt}, stage={M.Stage})");
         }
 
-        if (M.Stage != RecoveryStage.Rage)
+        return running;
+    }
+
+    // Rage: walks up to the obstacle, looks at it and swings. Gone already: walks on to its goal while the 5 s run out.
+    private bool RageStep(float dt, ITrollCombat combat, ITrollMovement mv)
+    {
+        bool running = true;
+        if (_rageTarget != null)
         {
+            Collider c = _rageTarget.GetComponentInChildren<Collider>();
+            Vector3 point = c != null
+                ? ColliderPoints.Closest(c, transform.position + Vector3.up * ChestHeight,
+                    "TrollRecovery.Rage") // T-217 O3: a rock's base_model is a non-convex mesh
+                : _rageTarget.transform.position;
+            Vector3 flat = point - transform.position;
+            flat.y = 0f;
+            if (flat.magnitude > RageReach)
             {
-                bool driveValue = M.Stage == RecoveryStage.Rage;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:462", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:272", 2d,
-                        $"TrollRecovery.Drive: returns {driveValue} (line 462)");
-                }
-
-                return driveValue;
+                mv.MoveTo(dt, point, 1.5f, false);
             }
-        }
-
-        if (_rageTarget == null)
-        {
-            mv.MoveTo(dt, _goal, 1f, false);
+            else
             {
-                bool drive2 = _rageTarget == null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:477", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:278", 2d,
-                        $"TrollRecovery.Drive: returns {drive2} (line 477)");
-                }
-
-                return drive2;
+                mv.Stop();
             }
-        } // gone already: walks on to its goal while the 5 s run out
 
-        Collider c = _rageTarget.GetComponentInChildren<Collider>();
-        Vector3 point = c != null
-            ? ColliderPoints.Closest(c, transform.position + Vector3.up * ChestHeight,
-                "TrollRecovery.Rage") // T-217 O3: a rock's base_model is a non-convex mesh
-            : _rageTarget.transform.position;
-        Vector3 flat = point - transform.position;
-        flat.y = 0f;
-        if (flat.magnitude > RageReach)
-        {
-            mv.MoveTo(dt, point, 1.5f, false);
+            mv.LookAt(point);
+            if (!(combat.InAttack || Time.time < _nextSwing || !mv.IsLookingAt(point, 40f)))
+            {
+                bool low = c != null && c.bounds.max.y < transform.position.y + 1f;
+                if (combat.SwingAt(_rageTarget, low))
+                {
+                    _nextSwing = Time.time + SwingGap;
+                }
+            }
+
+            running = M.Stage == RecoveryStage.Rage;
         }
         else
         {
-            mv.Stop();
+            mv.MoveTo(dt, _goal, 1f, false);
         }
 
-        mv.LookAt(point);
-        if (combat.InAttack || Time.time < _nextSwing || !mv.IsLookingAt(point, 40f))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RageStep:478", 2d))
         {
-            {
-                bool drive3 = M.Stage == RecoveryStage.Rage;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:508", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Drive:299", 2d,
-                        $"TrollRecovery.Drive: returns {drive3} (line 508)");
-                }
-
-                return drive3;
-            }
+            ModLog.Every("TrollRecovery.RageStep:478", 2d, $"TrollRecovery.RageStep: returns {running} (line 478) - inputs (dt={dt})");
         }
 
-        bool low = c != null && c.bounds.max.y < transform.position.y + 1f;
-        if (combat.SwingAt(_rageTarget, low))
-        {
-            _nextSwing = Time.time + SwingGap;
-        }
-
-        {
-            bool drive4 = M.Stage == RecoveryStage.Rage;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:525", 2d))
-            {
-                ModLog.Every("TrollRecovery.Drive:525", 2d, $"TrollRecovery.Drive: returns {drive4} (line 525)");
-            }
-
-            return drive4;
-        }
+        return running;
     }
 
     // A sphere cast along the line to the goal, chest height: the nearest thing that is not the troll itself and not
@@ -544,56 +496,50 @@ internal sealed partial class TrollRecovery
 
         Vector3 dir = _goal - transform.position;
         dir.y = 0f;
-        if (dir.sqrMagnitude < 0.01f)
+        float bestD = float.MaxValue;
+        RaycastHit best = dir.sqrMagnitude < 0.01f ? default(RaycastHit) : NearestHit(dir.normalized, out bestD);
+        if (best.collider != null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:556", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Probe:330", 2d,
-                        $"TrollRecovery.Probe: returns (line 556) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            Classify(best, bestD, out rageable, out headOn);
         }
 
-        dir.Normalize();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.Probe:0", 2d,
+                $"TrollRecovery.Probe: done - rageable {rageable}, head on {headOn} - inputs (kind={_kind}, tick {Environment.TickCount})");
+        }
+    }
+
+    // The nearest thing in the way (not the troll itself, not its goal object); a default hit when nothing is.
+    private RaycastHit NearestHit(Vector3 dir, out float bestD)
+    {
         Vector3 origin = transform.position + Vector3.up * ChestHeight;
         var best = default(RaycastHit);
-        float bestD = float.MaxValue;
+        bestD = float.MaxValue;
         foreach (RaycastHit h in Physics.SphereCastAll(origin, ProbeRadius, dir, ProbeDistance, _mask,
                      QueryTriggerInteraction.Ignore))
         {
-            if (h.collider == null || h.collider.transform.IsChildOf(transform))
-            {
-                continue;
-            }
-
-            if (_goalObject != null && h.collider.transform.IsChildOf(_goalObject.transform))
-            {
-                continue;
-            }
-
-            if (h.distance < bestD)
+            bool mine = h.collider == null || h.collider.transform.IsChildOf(transform);
+            bool goalPart = _goalObject != null && h.collider != null && h.collider.transform.IsChildOf(_goalObject.transform);
+            if (!mine && !goalPart && h.distance < bestD)
             {
                 bestD = h.distance;
                 best = h;
             }
         }
 
-        if (best.collider == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.NearestHit:536", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:593", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Probe:359", 2d,
-                        $"TrollRecovery.Probe: returns (line 593) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            ModLog.Every("TrollRecovery.NearestHit:536", 2d, $"TrollRecovery.NearestHit: returns {best.collider} (line 536) - inputs (dir={dir}) - {bestD}");
         }
 
+        return best;
+    }
+
+    // What the hit is (character, player piece, destructible, plain rock ...), whether rage works on it and whether
+    // another troll meets this one head on.
+    private void Classify(RaycastHit best, float bestD, out bool rageable, out bool headOn)
+    {
         Collider c = best.collider;
         Character ch = c.GetComponentInParent<Character>();
         Piece piece = c.GetComponentInParent<Piece>();
@@ -605,6 +551,24 @@ internal sealed partial class TrollRecovery
         bool plain = breakable && ch == null && piece == null && PlainRocks.Is(c, out plainRock);
         _kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(), playerBuilt,
             breakable && !plain);
+        GameObject root = RootObject(c, ch, piece);
+        _obstacleName = root.name + " (" + c.name + ", " + bestD.ToString("F1") + " m)";
+        rageable = StuckRules.Rageable(_kind);
+        LogPiece(piece, c);
+        if (rageable)
+        {
+            _rageTarget = ch != null ? ch.gameObject : c.gameObject;
+        }
+
+        headOn = HeadOnWith(ch);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Classify:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.Classify:0", 2d, $"TrollRecovery.Classify: done - kind {_kind}, rageable {rageable}, head on {headOn} - inputs (c={c}, bestD={bestD})");
+        }
+    }
+
+    private static GameObject RootObject(Collider c, Character ch, Piece piece)
+    {
         GameObject root = c.gameObject;
         if (ch != null)
         {
@@ -615,27 +579,38 @@ internal sealed partial class TrollRecovery
             root = piece.gameObject;
         }
 
-        _obstacleName = root.name + " (" + c.name + ", " + bestD.ToString("F1") + " m)";
-        rageable = StuckRules.Rageable(_kind);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RootObject:587", 2d))
+        {
+            ModLog.Every("TrollRecovery.RootObject:587", 2d, $"TrollRecovery.RootObject: returns {root} (line 587) - inputs (c={c})");
+        }
+
+        return root;
+    }
+
+    // D-172 (user): a fortress wall / world piece as Destructible is normal; a wall a player built as Destructible
+    // (placedByPlayer false) is the anomaly.
+    private void LogPiece(Piece piece, Collider c)
+    {
         if (piece != null && _kind == Obstruction.Destructible && LoggedPieces.Add(piece.GetInstanceID()))
         {
-            // D-172 (user): a fortress wall / world piece as Destructible is normal; a wall a player built as
-            // Destructible (placedByPlayer false) is the anomaly
             ZNetView pv = piece.GetComponent<ZNetView>();
+            string creator = pv != null && pv.IsValid() ? pv.GetZDO().GetLong(ZDOVars.s_creator).ToString() : "no valid ZDO";
             ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " treats piece " + piece.name +
                         " as destructible: placedByPlayer " + piece.IsPlacedByPlayer() + ", GetCreator " +
-                        piece.GetCreator()
-                        + ", ZDO creator " +
-                        (pv != null && pv.IsValid()
-                            ? pv.GetZDO().GetLong(ZDOVars.s_creator).ToString()
-                            : "no valid ZDO") + ", layer " + LayerMask.LayerToName(c.gameObject.layer));
+                        piece.GetCreator() + ", ZDO creator " + creator + ", layer " +
+                        LayerMask.LayerToName(c.gameObject.layer));
         }
 
-        if (rageable)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LogPiece:0", 2d))
         {
-            _rageTarget = ch != null ? ch.gameObject : c.gameObject;
+            ModLog.Every("TrollRecovery.LogPiece:0", 2d, $"TrollRecovery.LogPiece: done - inputs (piece={piece}, c={c})");
         }
+    }
 
+    // Another tamed troll that walks towards this one: remembered as `_other`.
+    private bool HeadOnWith(Character ch)
+    {
+        bool headOn = false;
         if (ch != null && ch.IsTamed() && TrollTaming.IsTroll(ch))
         {
             Vector3 mf = transform.forward;
@@ -648,5 +623,12 @@ internal sealed partial class TrollRecovery
                 _other = ch;
             }
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.HeadOnWith:632", 2d))
+        {
+            ModLog.Every("TrollRecovery.HeadOnWith:632", 2d, $"TrollRecovery.HeadOnWith: returns {headOn} (line 632) - inputs (ch={ch})");
+        }
+
+        return headOn;
     }
 }
