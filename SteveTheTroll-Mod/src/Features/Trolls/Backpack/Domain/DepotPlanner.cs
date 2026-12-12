@@ -88,21 +88,45 @@ internal static class DepotPlanner
             RuleLog.Verbose($"DepotPlanner.Choose(chests={chests})");
         }
 
-        int nearestReachable = -1, nearestAny = -1, skipped = 0;
-        float bestReachable = float.MaxValue, bestAny = float.MaxValue;
         if (chests == null)
         {
             {
                 var choose = new DepotPlan(-1, 0);
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"DepotPlanner.Choose: returns {choose} (line 79)");
+                    RuleLog.Verbose($"DepotPlanner.Choose: returns {choose} (line 100)");
                 }
 
                 return choose;
             }
         }
 
+        int nearestReachable = Nearest(chests, true, out int skipped);
+        int nearest = nearestReachable >= 0 ? nearestReachable : Nearest(chests, false, out _);
+        {
+            var chooseResult = new DepotPlan(nearest, skipped);
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"DepotPlanner.Choose: returns {chooseResult} (line 113)");
+            }
+
+            return chooseResult;
+        }
+    }
+
+    /// The index of the nearest chest with room that no other troll is at or walks to (the first of equal distances),
+    /// -1 when none; `skipped` counts the chests with room left out for another troll. reachableOnly = only chests the
+    /// troll can find a way to. Expected outcome: -1 for an empty list.
+    private static int Nearest(IList<DepotCandidate> chests, bool reachableOnly, out int skipped)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotPlanner.Nearest(chests={chests.Count}, reachableOnly={reachableOnly})");
+        }
+
+        int nearest = -1;
+        skipped = 0;
+        float best = float.MaxValue;
         for (int i = 0; i < chests.Count; i++)
         {
             DepotCandidate c = chests[i];
@@ -117,31 +141,21 @@ internal static class DepotPlanner
                 continue;
             }
 
-            if (c.Distance < bestAny)
+            if ((c.Reachable || !reachableOnly) && c.Distance < best)
             {
-                bestAny = c.Distance;
-                nearestAny = i;
-            }
-
-            if (c.Reachable && c.Distance < bestReachable)
-            {
-                bestReachable = c.Distance;
-                nearestReachable = i;
+                best = c.Distance;
+                nearest = i;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            var chooseResult = new DepotPlan(nearestReachable >= 0 ? nearestReachable : nearestAny, skipped);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DepotPlanner.Choose: returns {chooseResult} (line 109)");
-            }
-
-            return chooseResult;
+            RuleLog.Verbose($"DepotPlanner.Nearest: returns {nearest} (line 156) - skipped {skipped}");
         }
+
+        return nearest;
     }
 }
-
 /// <summary>D-173 (P6): what the unload does with one backpack stack.</summary>
 internal enum UnloadStep
 {
@@ -174,7 +188,7 @@ internal static class UnloadRules
                 UnloadStep put = UnloadStep.Put;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"UnloadRules.ForStack: returns {put} (line 137)");
+                    RuleLog.Verbose($"UnloadRules.ForStack: returns {put} (line 194)");
                 }
 
                 return put;
@@ -185,7 +199,7 @@ internal static class UnloadRules
             UnloadStep forStack = built < maxNew ? UnloadStep.BuildDepot : UnloadStep.Leave;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"UnloadRules.ForStack: returns {forStack} (line 140)");
+                RuleLog.Verbose($"UnloadRules.ForStack: returns {forStack} (line 205)");
             }
 
             return forStack;
