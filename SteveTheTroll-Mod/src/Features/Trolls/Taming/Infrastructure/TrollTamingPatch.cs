@@ -55,7 +55,7 @@ internal static class TrollTamingPatch
     private static float ReadTick()
     {
         FieldInfo f = AccessTools.Field(typeof(Tameable), "m_tameDeltaTime");
-        float tick = FallbackTick;
+        float tick;
         try
         {
             object v = f != null && (f.IsLiteral || f.IsStatic) ? RawValue(f) : null;
@@ -94,10 +94,18 @@ internal static class TrollTamingPatch
 
     private static string FieldKind(FieldInfo f)
     {
-        string kind = f.IsLiteral ? "const" : f.IsStatic ? "static" : "instance";
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.FieldKind:103", 2d))
+        string kind = "instance";
+        if (f.IsLiteral)
         {
-            ModLog.Every("TrollTamingPatch.FieldKind:103", 2d, $"TrollTamingPatch.FieldKind: returns {kind} (line 103)");
+            kind = "const";
+        }
+        else if (f.IsStatic)
+        {
+            kind = "static";
+        }
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.FieldKind:111", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.FieldKind:111", 2d, $"TrollTamingPatch.FieldKind: returns {kind} (line 111)");
         }
 
         return kind;
@@ -130,10 +138,10 @@ internal static class TrollTamingPatch
         if (nview == null || !nview.IsValid() || !nview.IsOwner() || troll == null || troll.IsDead())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:139", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:147", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:103", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 139) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 147) - inputs (t={t})");
                 }
 
                 return;
@@ -144,10 +152,10 @@ internal static class TrollTamingPatch
         if (troll.IsTamed())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:153", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:161", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:109", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 153) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 161) - inputs (t={t})");
                 }
 
                 return;
@@ -181,10 +189,10 @@ internal static class TrollTamingPatch
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:190", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:198", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:137", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 190) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 198) - inputs (t={t})");
                 }
 
                 return;
@@ -207,10 +215,10 @@ internal static class TrollTamingPatch
         {
             CallTroll(own, wearer);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:216", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:224", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:155", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 216) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 224) - inputs (t={t})");
                 }
 
                 return;
@@ -220,10 +228,10 @@ internal static class TrollTamingPatch
         if (step != TamingRules.Step.CountDown)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:229", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:237", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:160", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 229) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 237) - inputs (t={t})");
                 }
 
                 return;
@@ -240,10 +248,10 @@ internal static class TrollTamingPatch
         if (!TamingRules.Done(left))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:249", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:257", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:172", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 249) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 257) - inputs (t={t})");
                 }
 
                 return;
@@ -358,10 +366,10 @@ internal static class TrollTamingPatch
             if (!TrollTaming.IsTroll(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:367", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:375", 2d))
                     {
                         ModLog.Every("TamingUpdate.Prefix:260", 2d,
-                            $"TamingUpdate.Prefix: returns true (line 367) - inputs (__instance={__instance})");
+                            $"TamingUpdate.Prefix: returns true (line 375) - inputs (__instance={__instance})");
                     }
 
                     return true;
@@ -374,10 +382,10 @@ internal static class TrollTamingPatch
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:383", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:391", 2d))
                 {
                     ModLog.Every("TamingUpdate.Prefix:268", 2d,
-                        $"TamingUpdate.Prefix: returns false (line 383) - inputs (__instance={__instance})");
+                        $"TamingUpdate.Prefix: returns false (line 391) - inputs (__instance={__instance})");
                 }
 
                 return false;
