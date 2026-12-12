@@ -26,9 +26,7 @@ internal sealed partial class TrollRage : MonoBehaviour
     private const float Gap = 0.05f,
         LookAngle = 40f,
         LogSeconds = 2f,
-        ScanSeconds = 0.2f,
-        AuraHeight = 2f,
-        AuraRange = 5f;
+        ScanSeconds = 0.2f;
 
     private const int PruneFromCount = 32;
 
@@ -69,10 +67,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             ModLog.Every("TrollRage.Update", 2d, $"TrollRage.Update: aura light {_light}, swings {_swings}");
         }
 
-        if (_light != null)
-        {
-            _light.intensity = ModSettings.RageAuraIntensity.Value * (0.85f + 0.15f * Mathf.Sin(Time.time * 6f));
-        }
+        UpdateAura();
     }
 
     private void OnDestroy()
@@ -83,6 +78,11 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         RagingIds.Remove(gameObject.GetInstanceID());
+        if (_outline != null)
+        {
+            Destroy(_outline);
+        }
+
         if (_aura != null)
         {
             Destroy(_aura);
@@ -384,6 +384,11 @@ internal sealed partial class TrollRage : MonoBehaviour
         else
         {
             state.Raging = false;
+        }
+
+        if (_forced)
+        {
+            state.Raging = true;
         }
 
         States[id] = state;

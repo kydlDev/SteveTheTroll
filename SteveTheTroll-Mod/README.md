@@ -124,7 +124,7 @@ way out:
 Trolls defend you within 50 m. A troll that is hit answers with ground slams, then goes back to work.
 
 **Rage.** When any hostile creature (bosses too) comes within 15 m of a troll or of you, the troll goes into a rage: it
-runs and swings 1.5 times as fast, uses its secondary attack, does not follow you and glows red. The rage lasts 10
+runs and swings 1.5 times as fast, uses its secondary attack, does not follow you and shows a red outline. The rage lasts 10
 seconds, 5 more while an enemy is still near or a new one comes near, at most 30 seconds. When its time is up and no
 enemy is left (or after 30 seconds) the troll is calm for 30 seconds: it still defends you at its normal speed but
 cannot rage again. Then the troll goes on with what it did before (follow, farming, guarding).
@@ -224,7 +224,7 @@ Removing a hub with the hammer gives back what it cost.
 | Trolls   | AttackKey        | Mouse 4 | Orders your nearest troll                                                                                                                                                                            |
 | Trolls   | AttackPad        | LT + LB + Y | Gamepad combo that orders your nearest troll (`None` = off)                                                                                                                                  |
 | TrollTamed | FollowSeconds  | 30      | A troll that follows you this many seconds without another command goes back to guarding and farming (0 = never)                                                                                    |
-| TrollTamed | RageRange      | 15      | A troll rages when a hostile creature comes this close (metres) to it or to you (0 = no rage). The other `Rage...` settings in the same section set the times, speed and the red glow               |
+| TrollTamed | RageRange      | 15      | A troll rages when a hostile creature comes this close (metres) to it or to you (0 = no rage). The other `Rage...` settings in the same section set the times, speed and the red outline (`RageAuraWidth`, `RageAuraRed` / `Green` / `Blue`, `RageAuraThroughWalls`, `RageAuraPulse`, `RageAuraPulseSpeed`; an optional red light `RageAuraIntensity` / `Size` / `Height`; `RageAuraPreview` spawns a raging test troll in front of you)               |
 | TrollRiding | CameraSteady  | true    | A level, steady camera while riding: no roll with the leaning seat, no sideways jerk when the troll swings its club. Off = the game's own camera                                                    |
 | TrollHub | NoSpawnRadius    | 50      | No wild creatures spawn this close (metres) to a hub's outer edge (0 = off, restart after a change)                                                                                                  |
 | Trolls   | Two star trolls break fortress walls | true | Your tamed trolls with two stars break Ashlands fortress walls. Off: they leave them alone                                                                                                  |
