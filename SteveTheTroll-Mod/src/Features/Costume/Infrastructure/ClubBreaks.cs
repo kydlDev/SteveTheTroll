@@ -55,10 +55,10 @@ internal static class ClubBreaks
         if (p == null || !(attacker is Player))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:56", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:64", 2d))
                 {
                     ModLog.Every("ClubBreaks.HoldsClub:56", 2d,
-                        $"ClubBreaks.HoldsClub: returns false (line 56) - inputs (attacker={attacker})");
+                        $"ClubBreaks.HoldsClub: returns false (line 64) - inputs (attacker={attacker})");
                 }
 
                 return false;
@@ -68,9 +68,9 @@ internal static class ClubBreaks
         ItemDrop.ItemData w = p.GetCurrentWeapon();
         {
             bool holdsClub = w != null && w.m_dropPrefab != null && w.m_dropPrefab.name == CostumeItems.ClubName;
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:60", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:76", 2d))
             {
-                ModLog.Every("ClubBreaks.HoldsClub:60", 2d, $"ClubBreaks.HoldsClub: returns {holdsClub} (line 60)");
+                ModLog.Every("ClubBreaks.HoldsClub:76", 2d, $"ClubBreaks.HoldsClub: returns {holdsClub} (line 76)");
             }
 
             return holdsClub;
@@ -83,10 +83,10 @@ internal static class ClubBreaks
         if (g == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:68", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:92", 2d))
                 {
                     ModLog.Every("ClubBreaks.DropsTimber:68", 2d,
-                        $"ClubBreaks.DropsTimber: returns false (line 68) - inputs (g={g})");
+                        $"ClubBreaks.DropsTimber: returns false (line 92) - inputs (g={g})");
                 }
 
                 return false;
@@ -99,10 +99,10 @@ internal static class ClubBreaks
         {
             {
                 bool dropsTimber = v;
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:75", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:108", 2d))
                 {
                     ModLog.Every("ClubBreaks.DropsTimber:75", 2d,
-                        $"ClubBreaks.DropsTimber: returns {dropsTimber} (line 75)");
+                        $"ClubBreaks.DropsTimber: returns {dropsTimber} (line 108)");
                 }
 
                 return dropsTimber;
@@ -118,10 +118,10 @@ internal static class ClubBreaks
 
         {
             bool dropsTimberResult = v;
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:85", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:127", 2d))
             {
                 ModLog.Every("ClubBreaks.DropsTimber:85", 2d,
-                    $"ClubBreaks.DropsTimber: returns {dropsTimberResult} (line 85)");
+                    $"ClubBreaks.DropsTimber: returns {dropsTimberResult} (line 127)");
             }
 
             return dropsTimberResult;
@@ -135,56 +135,27 @@ internal static class ClubBreaks
             ModLog.Every("ClubBreaks.Walk", 2d, $"ClubBreaks.Walk(g={g}, depth={depth})");
         }
 
-        if (g == null || depth > 4)
+        bool has = false;
+        if (g != null && depth <= 4)
         {
+            TreeBase tree = g.GetComponent<TreeBase>();
+            TreeLog log = tree != null ? null : g.GetComponent<TreeLog>();
+            if (tree != null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:93", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Walk:93", 2d,
-                        $"ClubBreaks.Walk: returns false (line 93) - inputs (g={g}, depth={depth})");
-                }
-
-                return false;
+                has = Has(tree.m_dropWhenDestroyed) || Walk(tree.m_logPrefab, depth + 1);
+            }
+            else if (log != null)
+            {
+                has = Has(log.m_dropWhenDestroyed) || Walk(log.m_subLogPrefab, depth + 1);
             }
         }
 
-        TreeBase tree = g.GetComponent<TreeBase>();
-        if (tree != null)
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:158", 2d))
         {
-            {
-                bool has = Has(tree.m_dropWhenDestroyed) || Walk(tree.m_logPrefab, depth + 1);
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:99", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Walk:99", 2d, $"ClubBreaks.Walk: returns {has} (line 99)");
-                }
-
-                return has;
-            }
+            ModLog.Every("ClubBreaks.Walk:158", 2d, $"ClubBreaks.Walk: returns {has} (line 158) - inputs (g={g}, depth={depth})");
         }
 
-        TreeLog log = g.GetComponent<TreeLog>();
-        if (log != null)
-        {
-            {
-                bool walk = Has(log.m_dropWhenDestroyed) || Walk(log.m_subLogPrefab, depth + 1);
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:105", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Walk:105", 2d, $"ClubBreaks.Walk: returns {walk} (line 105)");
-                }
-
-                return walk;
-            }
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:108", 2d))
-            {
-                ModLog.Every("ClubBreaks.Walk:108", 2d,
-                    $"ClubBreaks.Walk: returns false (line 108) - inputs (g={g}, depth={depth})");
-            }
-
-            return false;
-        }
+        return has;
     }
 
     private static bool Has(DropTable t)
@@ -194,112 +165,67 @@ internal static class ClubBreaks
             ModLog.Every("ClubBreaks.Has", 2d, $"ClubBreaks.Has(t={t})");
         }
 
-        if (t == null || t.m_drops == null)
+        bool found = false;
+        if (t != null && t.m_drops != null)
         {
+            foreach (DropTable.DropData d in t.m_drops)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:116", 2d))
+                if (d.m_item != null && BreakRules.TimberDrop(d.m_item.name))
                 {
-                    ModLog.Every("ClubBreaks.Has:116", 2d,
-                        $"ClubBreaks.Has: returns false (line 116) - inputs (t={t})");
-                }
-
-                return false;
-            }
-        }
-
-        foreach (DropTable.DropData d in t.m_drops)
-        {
-            if (d.m_item != null && BreakRules.TimberDrop(d.m_item.name))
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:123", 2d))
-                    {
-                        ModLog.Every("ClubBreaks.Has:123", 2d,
-                            $"ClubBreaks.Has: returns true (line 123) - inputs (t={t})");
-                    }
-
-                    return true;
+                    found = true;
+                    break;
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:186", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:127", 2d))
-            {
-                ModLog.Every("ClubBreaks.Has:127", 2d, $"ClubBreaks.Has: returns false (line 127) - inputs (t={t})");
-            }
-
-            return false;
+            ModLog.Every("ClubBreaks.Has:186", 2d, $"ClubBreaks.Has: returns {found} (line 186) - inputs (t={t})");
         }
+
+        return found;
     }
 
     internal static void Prefix(object __instance, HitData hit)
     {
-        if (hit == null || !ModSettings.On)
+        Character attacker = hit != null && ModSettings.On ? hit.GetAttacker() : null;
+        var c = attacker != null && HoldsClub(attacker) ? __instance as Component : null;
+        if (c != null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:134", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Prefix:134", 2d,
-                        $"ClubBreaks.Prefix: returns (line 134) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
-            }
+            Boost(c, hit);
         }
 
-        Character attacker = hit.GetAttacker();
-        if (attacker == null || !HoldsClub(attacker))
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:0", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:140", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Prefix:140", 2d,
-                        $"ClubBreaks.Prefix: returns (line 140) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
-            }
+            ModLog.Every("ClubBreaks.Prefix:0", 2d,
+                $"ClubBreaks.Prefix: done - inputs (__instance={__instance}, hit={hit})");
         }
+    }
 
-        var c = __instance as Component;
-        if (c == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:146", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Prefix:146", 2d,
-                        $"ClubBreaks.Prefix: returns (line 146) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
-            }
-        }
-
+    // A club hit on a breakable target: the hit counts as a tamed-tier tool with the club's blunt damage as chop and
+    // pickaxe damage. Expected outcome: nothing changes when the target is not a club target.
+    private static void Boost(Component c, HitData hit)
+    {
         bool timber = (c is TreeBase || c is TreeLog) && DropsTimber(c.gameObject);
-        if (!BreakRules.ClubTarget(c.name, timber))
+        if (BreakRules.ClubTarget(c.name, timber))
         {
+            short before = hit.m_toolTier;
+            float dmg = BreakRules.BreakDamage(hit.m_damage.m_blunt, hit.m_damage.m_chop, hit.m_damage.m_pickaxe);
+            hit.m_toolTier = TamingRules.TamedToolTier;
+            hit.m_damage.m_chop = dmg;
+            hit.m_damage.m_pickaxe = dmg;
+            if (Time.time >= _nextLog)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:152", 2d))
-                {
-                    ModLog.Every("ClubBreaks.Prefix:152", 2d,
-                        $"ClubBreaks.Prefix: returns (line 152) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
+                _nextLog = Time.time + 3f;
+                ModLog.Info("ClubBreaks: Troll Club hits " + c.name + " (" + c.GetType().Name +
+                            (timber ? ", timber" : "") + "): tool tier " + before + " -> " + hit.m_toolTier +
+                            ", chop / pickaxe " + dmg.ToString("0"));
             }
         }
 
-        short before = hit.m_toolTier;
-        float dmg = BreakRules.BreakDamage(hit.m_damage.m_blunt, hit.m_damage.m_chop, hit.m_damage.m_pickaxe);
-        hit.m_toolTier = TamingRules.TamedToolTier;
-        hit.m_damage.m_chop = dmg;
-        hit.m_damage.m_pickaxe = dmg;
-        if (Time.time >= _nextLog)
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Boost:0", 2d))
         {
-            _nextLog = Time.time + 3f;
-            ModLog.Info("ClubBreaks: Troll Club hits " + c.name + " (" + c.GetType().Name + (timber ? ", timber" : "") +
-                        "): tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0"));
+            ModLog.Every("ClubBreaks.Boost:0", 2d, $"ClubBreaks.Boost: done - inputs (c={c}, timber={timber})");
         }
     }
 }

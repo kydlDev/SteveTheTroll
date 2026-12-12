@@ -122,48 +122,50 @@ internal sealed partial class TrollSaddle
     private string ZeroAnimation()
     {
         Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
-        if (an == null)
+        string result = "none";
+        if (an != null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:none", 2d))
-                {
-                    ModLog.Every("TrollSaddle.ZeroAnimation:none", 2d,
-                        $"TrollSaddle.ZeroAnimation: returns none (no animator " +
-                        $"on {(_troll == null ? "none" : _troll.name)})");
-                }
-
-                return "none";
-            }
+            var all = new List<string>();
+            List<string> done = ZeroSpeedParameters(an, all);
+            result = done.Count == 0 ? "none" : string.Join("+", done);
+            ModLog.Info(
+                $"TrollSaddle: {_troll.name} animation speed parameters zeroed: {result} (animator " +
+                $"parameters: {string.Join(", ", all)})");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:end", 2d))
+        {
+            ModLog.Every("TrollSaddle.ZeroAnimation:end", 2d,
+                $"TrollSaddle.ZeroAnimation: returns {result} (line 142) (animator {an}, troll {(_troll == null ? "none" : _troll.name)})");
+        }
+
+        return result;
+    }
+
+    // Sets the float parameters forward_speed, sideway_speed and turn_speed to 0; `all` receives every parameter name.
+    // Expected outcome: the names that were zeroed.
+    private static List<string> ZeroSpeedParameters(Animator an, List<string> all)
+    {
         var done = new List<string>();
-        var all = new List<string>();
         foreach (AnimatorControllerParameter prm in an.parameters)
         {
             all.Add(prm.name);
-            if (prm.type == AnimatorControllerParameterType.Float && (prm.name == "forward_speed" ||
-                                                                      prm.name == "sideway_speed" ||
-                                                                      prm.name == "turn_speed"))
+            bool speed = prm.name == "forward_speed" || prm.name == "sideway_speed" || prm.name == "turn_speed";
+            if (speed && prm.type == AnimatorControllerParameterType.Float)
             {
                 an.SetFloat(prm.name, 0f);
                 done.Add(prm.name);
             }
         }
 
-        string result = done.Count == 0 ? "none" : string.Join("+", done);
-        ModLog.Info(
-            $"TrollSaddle: {_troll.name} animation speed parameters zeroed: {result} (animator " +
-            $"parameters: {string.Join(", ", all)})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroSpeedParameters:167", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:end", 2d))
-            {
-                ModLog.Every("TrollSaddle.ZeroAnimation:end", 2d, $"TrollSaddle.ZeroAnimation: returns {result}");
-            }
-
-            return result;
+            ModLog.Every("TrollSaddle.ZeroSpeedParameters:0", 2d,
+                $"TrollSaddle.ZeroSpeedParameters: returns {done.Count} zeroed (line 167)");
         }
-    }
 
+        return done;
+    }
     // Expected outcome: the animator's 'idle' variant value is 0 for the rest of this frame; true when the animator has
     // such a float.
     private bool CalmIdle()
