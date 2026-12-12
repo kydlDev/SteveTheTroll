@@ -57,7 +57,7 @@ public class RiddenGateRuleTests
             @"Features\Trolls\Home\Infrastructure\TrollReturn.cs", "bool Step(MonsterAI ai, float dt)",
             "TrollReturn.Step"
         },
-        new[] { @"Features\Trolls\Home\Infrastructure\TrollIdle.cs", "int Tick()", "TrollIdle.Tick" }
+        new[] { @"Features\Trolls\Home\Infrastructure\TrollIdle.cs", "bool Visit(", "TrollIdle.Tick" }
     };
 
     private static IEnumerable<TestCaseData> DriverCases()

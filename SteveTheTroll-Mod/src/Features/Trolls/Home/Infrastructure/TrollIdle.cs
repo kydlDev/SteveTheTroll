@@ -73,21 +73,29 @@ internal static class TrollIdle
     /// Plugin.Update. Expected outcome: how many trolls were sent farming this time.
     internal static int Tick()
     {
-        if (Time.time < _next || !ModSettings.On)
+        int sent = 0;
+        if (Time.time >= _next && ModSettings.On)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:85", 2d))
-                {
-                    ModLog.Every("TrollIdle.Tick:65", 2d,
-                        $"TrollIdle.Tick: returns 0 (line 85) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
+            _next = Time.time + 1f;
+            NoteLogin();
+            sent = VisitAll();
+            TrimCaches();
         }
 
-        _next = Time.time + 1f;
-        if (Player.m_localPlayer != _player)
+        int tickResult = sent;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:91", 2d))
+        {
+            ModLog.Every("TrollIdle.Tick:91", 2d, $"TrollIdle.Tick: returns {tickResult} (line 91)");
+        }
+
+        return tickResult;
+    }
+
+    // A new local player (login) opens the resume window.
+    private static void NoteLogin()
+    {
+        bool changed = Player.m_localPlayer != _player;
+        if (changed)
         {
             _player = Player.m_localPlayer;
             if (_player != null)
@@ -96,127 +104,275 @@ internal static class TrollIdle
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.NoteLogin:0", 2d))
+        {
+            ModLog.Every("TrollIdle.NoteLogin:0", 2d, $"TrollIdle.NoteLogin: changed {changed}");
+        }
+    }
+
+    // Looks at every own troll; stops after the first one that was sent (one per tick, D-142). Returns how many were sent.
+    private static int VisitAll()
+    {
         int sent = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c))
+            ZNetView view = OwnTrollView(c);
+            if (view == null)
             {
                 continue;
             }
 
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid() || !view.IsOwner())
-            {
-                continue;
-            }
-
-            int id = c.GetInstanceID();
-            // T-217 R1 / O6 (manual test 01:58:36: a ridden troll was reported as "wandered 14 m in 10 s with no job"):
-            // a ridden troll has a job - its rider. No wander watch, no walk-back check, no automatic farm / unload
-            // order while it is ridden; its idle clock starts again at the dismount
-            if (RiddenGate.Refuses(c, "TrollIdle.Tick"))
-            {
-                Since.Remove(id);
-                Seen.Remove(id);
-                continue;
-            }
-
-            TrollRegistry.IdOf(c); // D-145: every own troll has its permanent id (normally given at taming)
-            if (TrollReturn.Check(c, c.GetComponent<MonsterAI>()))
-            {
-                Since.Remove(id);
-                continue;
-            } // D-162: beyond the hub's reach -> walks back first
-
-            string why = BusyReason(c);
-            Watch(c, id, why == null);
-            bool full = BackpackStore.IsFullCached(view.GetZDO());
-            float tried;
-            bool triedRecently = FullTried.TryGetValue(id, out tried) && Time.time - tried < RetryFullSeconds;
-            IdleGate gate = IdleRules.Gate(why, full, triedRecently);
-            if (gate != IdleGate.Continue)
-            {
-                Since.Remove(id);
-            }
-
-            if (gate == IdleGate.Skip)
-            {
-                // D-144: a FULL troll that is not sent says why (the log must show it, not guesswork)
-                float said;
-                if (full && why != null && (!WhySaid.TryGetValue(id, out said) || Time.time - said > 30f))
-                {
-                    WhySaid[id] = Time.time;
-                    MonsterAI wai = c.GetComponent<MonsterAI>();
-                    Character wt = wai != null ? wai.GetTargetCreature() : null;
-                    // 2026-11-06 (cliff tests: "fighting" with nothing in the log - any target creature counts): name
-                    // it, with its distance and whether it is dead / tamed
-                    string who = why == IdleRules.FightReason && wt != null
-                        ? " (target " + wt.name + ", " +
-                          Vector3.Distance(wt.transform.position, c.transform.position).ToString("F0") +
-                          " m away, tamed " + wt.IsTamed() + ", dead " + wt.IsDead() + ")"
-                        : "";
-                    ModLog.Info("TrollIdle: " + Shown(c) + " has a full backpack but is not sent to the depot: " + why +
-                                who);
-                }
-
-                continue;
-            }
-
-            if (gate == IdleGate.Unload)
-            {
-                FullTried[id] = Time.time;
-                if (TrollOrderService.Send(new UnloadCommand(c)))
-                {
-                    sent++;
-                    ModLog.Info("TrollIdle: " + Shown(c) + " has a full backpack - walks to the depot on its own");
-                    break;
-                }
-
-                continue;
-            }
-
-            float since;
-            if (!Since.TryGetValue(id, out since))
-            {
-                Since[id] = Time.time;
-                continue;
-            }
-
-            bool resume = Time.time < _dueUntil;
-            // D-150: a troll that was farming when its object was re-created (far zones) goes back to work at once, it
-            // does not wait AutoFarmSeconds
-            bool wasFarming = view.GetZDO().GetBool(TrollFarmer.FarmingKey);
-            if (!resume && !wasFarming && Time.time - since < ModSettings.AutoFarmSeconds.Value)
-            {
-                continue;
-            }
-
-            Since.Remove(id);
-            // D-149 (user): a login / slippers-on with a PARTLY filled backpack goes straight on farming; only a FULL
-            // backpack is delivered (gate above)
-            string focus = TrollFocus.Normalize(view.GetZDO().GetString(TrollRegistry.FocusKey));
-            string idleWhy = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0") + " s";
-            if (resume)
-            {
-                idleWhy = " goes back to work (login / slippers on)";
-            }
-            else if (wasFarming)
-            {
-                idleWhy = " was farming before it was re-created - goes back to work";
-            }
-
-            ModLog.Info("TrollIdle: " + TrollTaming.Tag(c) + idleWhy +
-                        " - farms on its own (focus '" + focus + "')");
-            if (TrollOrderService.Send(new FarmFocusCommand(c, focus, true)))
+            bool sentOne;
+            bool stop = Visit(c, view, out sentOne);
+            if (sentOne)
             {
                 sent++;
             }
 
-            // D-142: Begin searches the surroundings (5 - 18 ms); one troll per tick, the others follow a second later
-            // (test run 235053: 17 ms at login)
-            break;
+            if (stop)
+            {
+                break;
+            }
         }
 
+        int visitResult = sent;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.VisitAll:144", 2d))
+        {
+            ModLog.Every("TrollIdle.VisitAll:144", 2d, $"TrollIdle.VisitAll: returns {visitResult} (line 144)");
+        }
+
+        return visitResult;
+    }
+
+    // The view of a living tamed troll this client owns, otherwise null.
+    private static ZNetView OwnTrollView(Character c)
+    {
+        ZNetView view = null;
+        if (c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c))
+        {
+            ZNetView own = c.GetComponent<ZNetView>();
+            if (own != null && own.IsValid() && own.IsOwner())
+            {
+                view = own;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.OwnTrollView:165", 2d))
+        {
+            ModLog.Every("TrollIdle.OwnTrollView:165", 2d, $"TrollIdle.OwnTrollView: returns {(view != null ? "view" : "null")} (line 165)");
+        }
+
+        return view;
+    }
+
+    // One own troll. Returns true when the loop must stop here; sentOne tells whether an order was sent.
+    private static bool Visit(Character c, ZNetView view, out bool sentOne)
+    {
+        sentOne = false;
+        bool stop = false;
+        int id = c.GetInstanceID();
+        // T-217 R1 / O6 (manual test 01:58:36: a ridden troll was reported as "wandered 14 m in 10 s with no job"):
+        // a ridden troll has a job - its rider. No wander watch, no walk-back check, no automatic farm / unload
+        // order while it is ridden; its idle clock starts again at the dismount
+        if (RiddenGate.Refuses(c, "TrollIdle.Tick"))
+        {
+            Since.Remove(id);
+            Seen.Remove(id);
+        }
+        else
+        {
+            TrollRegistry.IdOf(c); // D-145: every own troll has its permanent id (normally given at taming)
+            if (TrollReturn.Check(c, c.GetComponent<MonsterAI>()))
+            {
+                Since.Remove(id); // D-162: beyond the hub's reach -> walks back first
+            }
+            else
+            {
+                stop = Decide(c, view, id, out sentOne);
+            }
+        }
+
+        bool visitStop = stop;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Visit:201", 2d))
+        {
+            ModLog.Every("TrollIdle.Visit:201", 2d, $"TrollIdle.Visit: returns {visitStop} (line 201) - sentOne {sentOne}");
+        }
+
+        return visitStop;
+    }
+
+    // The idle gate of one troll: skip (busy), unload (full backpack) or go on to the idle clock.
+    private static bool Decide(Character c, ZNetView view, int id, out bool sentOne)
+    {
+        sentOne = false;
+        bool stop = false;
+        string why = BusyReason(c);
+        Watch(c, id, why == null);
+        bool full = BackpackStore.IsFullCached(view.GetZDO());
+        float tried;
+        bool triedRecently = FullTried.TryGetValue(id, out tried) && Time.time - tried < RetryFullSeconds;
+        IdleGate gate = IdleRules.Gate(why, full, triedRecently);
+        if (gate != IdleGate.Continue)
+        {
+            Since.Remove(id);
+        }
+
+        if (gate == IdleGate.Skip)
+        {
+            SaySkipped(c, id, why, full);
+        }
+        else if (gate == IdleGate.Unload)
+        {
+            sentOne = SendUnload(c, id);
+            stop = sentOne;
+        }
+        else
+        {
+            stop = StartFarm(c, view, id, out sentOne);
+        }
+
+        bool decideStop = stop;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Decide:240", 2d))
+        {
+            ModLog.Every("TrollIdle.Decide:240", 2d, $"TrollIdle.Decide: returns {decideStop} (line 240) - gate {gate}, sentOne {sentOne}");
+        }
+
+        return decideStop;
+    }
+
+    // D-144: a FULL troll that is not sent says why (the log must show it, not guesswork), at most every 30 s.
+    private static void SaySkipped(Character c, int id, string why, bool full)
+    {
+        float said;
+        bool say = full && why != null && (!WhySaid.TryGetValue(id, out said) || Time.time - said > 30f);
+        if (say)
+        {
+            WhySaid[id] = Time.time;
+            ModLog.Info("TrollIdle: " + Shown(c) + " has a full backpack but is not sent to the depot: " + why +
+                        TargetNote(c, why));
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.SaySkipped:0", 2d))
+        {
+            ModLog.Every("TrollIdle.SaySkipped:0", 2d, $"TrollIdle.SaySkipped: said {say}, why {why}, full {full}");
+        }
+    }
+
+    // 2026-11-06 (cliff tests: "fighting" with nothing in the log - any target creature counts): name it, with its
+    // distance and whether it is dead / tamed.
+    private static string TargetNote(Character c, string why)
+    {
+        string note = "";
+        MonsterAI wai = c.GetComponent<MonsterAI>();
+        Character wt = wai != null ? wai.GetTargetCreature() : null;
+        if (why == IdleRules.FightReason && wt != null)
+        {
+            note = " (target " + wt.name + ", " +
+                   Vector3.Distance(wt.transform.position, c.transform.position).ToString("F0") +
+                   " m away, tamed " + wt.IsTamed() + ", dead " + wt.IsDead() + ")";
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.TargetNote:280", 2d))
+        {
+            ModLog.Every("TrollIdle.TargetNote:280", 2d, $"TrollIdle.TargetNote: returns \"{note}\" (line 280)");
+        }
+
+        return note;
+    }
+
+    // A full backpack: walks to the depot on its own (once per RetryFullSeconds). Returns whether the order was sent.
+    private static bool SendUnload(Character c, int id)
+    {
+        FullTried[id] = Time.time;
+        bool ok = TrollOrderService.Send(new UnloadCommand(c));
+        if (ok)
+        {
+            ModLog.Info("TrollIdle: " + Shown(c) + " has a full backpack - walks to the depot on its own");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.SendUnload:298", 2d))
+        {
+            ModLog.Every("TrollIdle.SendUnload:298", 2d, $"TrollIdle.SendUnload: returns {ok} (line 298)");
+        }
+
+        return ok;
+    }
+
+    // The idle clock of a troll with a free backpack. Returns true when the loop must stop (an order was tried).
+    private static bool StartFarm(Character c, ZNetView view, int id, out bool sentOne)
+    {
+        sentOne = false;
+        bool stop = false;
+        float since;
+        if (!Since.TryGetValue(id, out since))
+        {
+            Since[id] = Time.time;
+        }
+        else
+        {
+            bool resume = Time.time < _dueUntil;
+            // D-150: a troll that was farming when its object was re-created (far zones) goes back to work at once, it
+            // does not wait AutoFarmSeconds
+            bool wasFarming = view.GetZDO().GetBool(TrollFarmer.FarmingKey);
+            if (resume || wasFarming || Time.time - since >= ModSettings.AutoFarmSeconds.Value)
+            {
+                Since.Remove(id);
+                sentOne = SendFarm(c, view, resume, wasFarming);
+                // D-142: Begin searches the surroundings (5 - 18 ms); one troll per tick, the others follow a second
+                // later (test run 235053: 17 ms at login)
+                stop = true;
+            }
+        }
+
+        bool farmStop = stop;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.StartFarm:333", 2d))
+        {
+            ModLog.Every("TrollIdle.StartFarm:333", 2d, $"TrollIdle.StartFarm: returns {farmStop} (line 333) - sentOne {sentOne}");
+        }
+
+        return farmStop;
+    }
+
+    // D-149 (user): a login / slippers-on with a PARTLY filled backpack goes straight on farming; only a FULL
+    // backpack is delivered (gate in Decide). Returns whether the order was sent.
+    private static bool SendFarm(Character c, ZNetView view, bool resume, bool wasFarming)
+    {
+        string focus = TrollFocus.Normalize(view.GetZDO().GetString(TrollRegistry.FocusKey));
+        string idleWhy = IdleWhy(resume, wasFarming);
+        ModLog.Info("TrollIdle: " + TrollTaming.Tag(c) + idleWhy + " - farms on its own (focus '" + focus + "')");
+        bool ok = TrollOrderService.Send(new FarmFocusCommand(c, focus, true));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.SendFarm:349", 2d))
+        {
+            ModLog.Every("TrollIdle.SendFarm:349", 2d, $"TrollIdle.SendFarm: returns {ok} (line 349)");
+        }
+
+        return ok;
+    }
+
+    // Why the troll starts farming, for the log.
+    private static string IdleWhy(bool resume, bool wasFarming)
+    {
+        string text = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0") + " s";
+        if (resume)
+        {
+            text = " goes back to work (login / slippers on)";
+        }
+        else if (wasFarming)
+        {
+            text = " was farming before it was re-created - goes back to work";
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.IdleWhy:370", 2d))
+        {
+            ModLog.Every("TrollIdle.IdleWhy:370", 2d, $"TrollIdle.IdleWhy: returns \"{text}\" (line 370)");
+        }
+
+        return text;
+    }
+
+    // The caches never grow without bound.
+    private static void TrimCaches()
+    {
         if (Since.Count > 200)
         {
             Since.Clear();
@@ -232,14 +388,9 @@ internal static class TrollIdle
             WhySaid.Clear();
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.TrimCaches:0", 2d))
         {
-            int tickResult = sent;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:242", 2d))
-            {
-                ModLog.Every("TrollIdle.Tick:242", 2d, $"TrollIdle.Tick: returns {tickResult} (line 242)");
-            }
-
-            return tickResult;
+            ModLog.Every("TrollIdle.TrimCaches:0", 2d, $"TrollIdle.TrimCaches: since {Since.Count}, fullTried {FullTried.Count}, whySaid {WhySaid.Count}");
         }
     }
 
@@ -252,9 +403,9 @@ internal static class TrollIdle
 
         {
             string tag = TrollTaming.Tag(c);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown:260", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown:411", 2d))
             {
-                ModLog.Every("TrollIdle.Shown:260", 2d, $"TrollIdle.Shown: returns {tag} (line 260)");
+                ModLog.Every("TrollIdle.Shown:411", 2d, $"TrollIdle.Shown: returns {tag} (line 411)");
             }
 
             return tag;
@@ -330,10 +481,10 @@ internal static class TrollIdle
         if (ai == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason:339", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason:490", 2d))
                 {
                     ModLog.Every("TrollIdle.BusyReason:257", 2d,
-                        $"TrollIdle.BusyReason: returns \"no MonsterAI\" (line 339) - inputs (c={c})");
+                        $"TrollIdle.BusyReason: returns \"no MonsterAI\" (line 490) - inputs (c={c})");
                 }
 
                 return "no MonsterAI";
