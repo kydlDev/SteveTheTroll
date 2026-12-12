@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using KydlCore.Common;
@@ -113,25 +113,26 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
     private void Update()
     {
         SuspendBehaviours();
-        if (_human == null || _troll == null || !InputFree())
+        bool live = _human != null && _troll != null && InputFree();
+        if (live)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.Update:338", 2d))
-                {
-                    ModLog.Every("CameraProbe.Update:338", 2d,
-                        $"CameraProbe.Update: returns (line 122) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            Watch();
+            FireAttack();
         }
 
-        // T-217 R2 / R5: the root is watched while nothing is asked of the troll (a zero move direction does not prove
-        // it stands)
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.Update:0", 2d))
+        {
+            ModLog.Every("CameraProbe.Update:0", 2d, $"CameraProbe.Update: live {live} (tick {Environment.TickCount})");
+        }
+    }
+
+    // T-217 R2 / R5: the root is watched while nothing is asked of the troll (a zero move direction does not prove it
+    // stands). T-217 R8: the two status texts are only built when they are due (they were formatted every frame).
+    private void Watch()
+    {
         bool movementExpected = LastMove != Vector3.zero || AutoRunOn || _human.InAttack() || _troll.IsStaggering() ||
                                 !_troll.IsOnGround() || _troll.IsSwimming();
         StillVerdict still = Still.Tick(_troll, movementExpected, Time.time);
-        // T-217 R8: the two status texts are only built when they are due (they were formatted every frame)
         if (ModLog.IsDue("TrollSaddle.detail", 2d))
         {
             ZNetView view = _troll.GetComponent<ZNetView>();
@@ -154,7 +155,15 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
         }
 
-        // the mouse buttons attack with the troll's own weapon; held = keeps attacking
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Watch:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.Watch:0", 2d, $"TrollSaddle.Watch: done - verdict {still}");
+        }
+    }
+
+    // The mouse buttons attack with the troll's own weapon; held = keeps attacking.
+    private void FireAttack()
+    {
         bool primary = ZInput.GetButton("Attack") || ZInput.GetButton("JoyAttack") || TestAttack;
         bool secondary = ZInput.GetButton("SecondaryAttack") ||
                          (ZInput.GetButton("JoyAltKeys") && ZInput.GetButton("JoyAttack"));
@@ -178,6 +187,11 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, " +
                 $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FireAttack:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.FireAttack:0", 2d, $"TrollSaddle.FireAttack: done - primary {primary}, secondary {secondary}");
+        }
     }
 
     private void LateUpdate()
@@ -192,10 +206,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (!_sampling || p == null || _troll == null || Seat == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.LateUpdate:168", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.LateUpdate:215", 2d))
                 {
                     ModLog.Every("TrollSaddle.LateUpdate:168", 2d,
-                        $"TrollSaddle.LateUpdate: returns (line 198) (tick {Environment.TickCount})");
+                        $"TrollSaddle.LateUpdate: returns (line 215) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -281,10 +295,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (_troll == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls:385", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls:305", 2d))
                 {
                     ModLog.Every("CameraProbe.ApplyControlls:385", 2d,
-                        $"CameraProbe.ApplyControlls: returns (line 287) - inputs (moveDir={moveDir}, " +
+                        $"CameraProbe.ApplyControlls: returns (line 305) - inputs (moveDir={moveDir}, " +
                         $"lookDir={lookDir}, run={run}, autoRun={autoRun}, block={block})");
                 }
 
@@ -379,7 +393,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             Character getControlledComponent = _troll;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"TrollSaddle.GetControlledComponent: returns {getControlledComponent} (line 369)");
+                ModLog.Verbose($"TrollSaddle.GetControlledComponent: returns {getControlledComponent} (line 399)");
             }
 
             return getControlledComponent;
@@ -407,10 +421,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 getPosition = _troll.transform.position;
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:447", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:430", 2d))
             {
                 ModLog.Every("CameraProbe.GetPosition:447", 2d,
-                    $"CameraProbe.GetPosition: returns {getPosition} (line 388)");
+                    $"CameraProbe.GetPosition: returns {getPosition} (line 430)");
             }
 
             return getPosition;
@@ -423,7 +437,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             bool isValid = _troll != null && !_troll.IsDead();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollSaddle.IsValid:398", 2d, $"TrollSaddle.IsValid: returns {isValid} (line 398)");
+                ModLog.Every("TrollSaddle.IsValid:443", 2d, $"TrollSaddle.IsValid: returns {isValid} (line 443)");
             }
 
             return isValid;
@@ -444,10 +458,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (an == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:47", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:467", 2d))
                 {
                     ModLog.Every("TrollSaddle.AnimState:47", 2d,
-                        $"TrollSaddle.AnimState: returns \"no animator\" (line 418) (tick {Environment.TickCount})");
+                        $"TrollSaddle.AnimState: returns \"no animator\" (line 467) (tick {Environment.TickCount})");
                 }
 
                 return "no animator";
@@ -462,10 +476,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 $"{(an.IsInTransition(0) ? " (in transition)" : "")}" +
                 $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, " +
                 $"speed {_troll.GetVelocity().magnitude:F2} m/s";
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:52", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:485", 2d))
             {
                 ModLog.Every("TrollSaddle.AnimState:52", 2d,
-                    $"TrollSaddle.AnimState: returns {animState} (line 436)");
+                    $"TrollSaddle.AnimState: returns {animState} (line 485)");
             }
 
             return animState;
@@ -485,10 +499,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (!_sampling || GameCamera.instance == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:209", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:508", 2d))
                 {
                     ModLog.Every("TrollSaddle.CameraFrame:209", 2d,
-                        $"TrollSaddle.CameraFrame: returns (line 459) (tick {Environment.TickCount})");
+                        $"TrollSaddle.CameraFrame: returns (line 508) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -545,10 +559,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (Time.time < _nextSuspend || _troll == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:284", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:568", 2d))
                 {
                     ModLog.Every("CameraProbe.SuspendBehaviours:284", 2d,
-                        $"CameraProbe.SuspendBehaviours: returns (line 519) (tick {Environment.TickCount})");
+                        $"CameraProbe.SuspendBehaviours: returns (line 568) (tick {Environment.TickCount})");
                 }
 
                 return;

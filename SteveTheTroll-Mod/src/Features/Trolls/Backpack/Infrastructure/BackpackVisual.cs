@@ -218,6 +218,29 @@ internal sealed class BackpackVisual : MonoBehaviour
                 $"BackpackVisual.CopyRenderers(from={from}, src={src}, to={to})");
         }
 
+        HashSet<Renderer> lowerLods = LowerLods(src);
+        int n = 0;
+        foreach (Renderer r in from.GetComponentsInChildren<Renderer>(true))
+        {
+            Mesh mesh = lowerLods.Contains(r) ? null : MeshOf(r);
+            if (mesh != null)
+            {
+                CopyPart(r, mesh, src, to);
+                n++;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:238", 2d))
+        {
+            ModLog.Every("BackpackVisual.CopyRenderers:238", 2d, $"BackpackVisual.CopyRenderers: returns {n} (line 238)");
+        }
+
+        return n;
+    }
+
+    // The renderers of the lower LOD levels (not copied).
+    private static HashSet<Renderer> LowerLods(Transform src)
+    {
         var lowerLods = new HashSet<Renderer>();
         foreach (LODGroup lod in src.GetComponentsInChildren<LODGroup>(true))
         {
@@ -234,54 +257,54 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        int n = 0;
-        foreach (Renderer r in from.GetComponentsInChildren<Renderer>(true))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LowerLods:265", 2d))
         {
-            if (lowerLods.Contains(r))
-            {
-                continue;
-            }
-
-            Mesh mesh = null;
-            if (r is MeshRenderer)
-            {
-                MeshFilter mf = r.GetComponent<MeshFilter>();
-                if (mf != null)
-                {
-                    mesh = mf.sharedMesh;
-                }
-            }
-            else if (r is SkinnedMeshRenderer)
-            {
-                mesh = ((SkinnedMeshRenderer)r).sharedMesh;
-            }
-
-            if (mesh == null)
-            {
-                continue;
-            }
-
-            var part = new GameObject(r.name);
-            part.transform.SetParent(to, false);
-            part.transform.localPosition = src.InverseTransformPoint(r.transform.position);
-            part.transform.localRotation = Quaternion.Inverse(src.rotation) * r.transform.rotation;
-            Vector3 ls = r.transform.lossyScale;
-            Vector3 ps = src.lossyScale;
-            part.transform.localScale = new Vector3(ls.x / ps.x, ls.y / ps.y, ls.z / ps.z);
-            part.AddComponent<MeshFilter>().sharedMesh = mesh;
-            part.AddComponent<MeshRenderer>().sharedMaterials = r.sharedMaterials;
-            n++;
+            ModLog.Every("BackpackVisual.LowerLods:265", 2d, $"BackpackVisual.LowerLods: returns {lowerLods} (line 265) - inputs (src={src})");
         }
 
-        {
-            int copyRenderers = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:284", 2d))
-            {
-                ModLog.Every("BackpackVisual.CopyRenderers:227", 2d,
-                    $"BackpackVisual.CopyRenderers: returns {copyRenderers} (line 284)");
-            }
+        return lowerLods;
+    }
 
-            return copyRenderers;
+    // The mesh of a mesh or skinned mesh renderer; null when it has none.
+    private static Mesh MeshOf(Renderer r)
+    {
+        Mesh mesh = null;
+        if (r is MeshRenderer)
+        {
+            MeshFilter mf = r.GetComponent<MeshFilter>();
+            if (mf != null)
+            {
+                mesh = mf.sharedMesh;
+            }
+        }
+        else if (r is SkinnedMeshRenderer)
+        {
+            mesh = ((SkinnedMeshRenderer)r).sharedMesh;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.MeshOf:290", 2d))
+        {
+            ModLog.Every("BackpackVisual.MeshOf:290", 2d, $"BackpackVisual.MeshOf: returns {mesh} (line 290) - inputs (r={r})");
+        }
+
+        return mesh;
+    }
+
+    // A static copy of the renderer under `to`, in the space of `src`.
+    private static void CopyPart(Renderer r, Mesh mesh, Transform src, Transform to)
+    {
+        var part = new GameObject(r.name);
+        part.transform.SetParent(to, false);
+        part.transform.localPosition = src.InverseTransformPoint(r.transform.position);
+        part.transform.localRotation = Quaternion.Inverse(src.rotation) * r.transform.rotation;
+        Vector3 ls = r.transform.lossyScale;
+        Vector3 ps = src.lossyScale;
+        part.transform.localScale = new Vector3(ls.x / ps.x, ls.y / ps.y, ls.z / ps.z);
+        part.AddComponent<MeshFilter>().sharedMesh = mesh;
+        part.AddComponent<MeshRenderer>().sharedMaterials = r.sharedMaterials;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyPart:0", 2d))
+        {
+            ModLog.Every("BackpackVisual.CopyPart:0", 2d, $"BackpackVisual.CopyPart: done - inputs (r={r}, mesh={mesh})");
         }
     }
 

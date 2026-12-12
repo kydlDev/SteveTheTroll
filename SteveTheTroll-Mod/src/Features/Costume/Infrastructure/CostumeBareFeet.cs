@@ -49,19 +49,22 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             Build();
         }
 
-        if (_feet == null)
+        if (_feet != null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.LateUpdate:51", 2d))
-                {
-                    ModLog.Every("CostumeBareFeet.LateUpdate:51", 2d,
-                        $"CostumeBareFeet.LateUpdate: returns (line 51) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            Apply(show);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.LateUpdate:0", 2d))
+        {
+            ModLog.Every("CostumeBareFeet.LateUpdate:0", 2d,
+                $"CostumeBareFeet.LateUpdate: show {show}, feet {_feet != null} (tick {Environment.TickCount})");
+        }
+    }
+
+    // Shows or hides the own feet and, while shown, gives them the body's material (the game may swap it: skin colour
+    // instance) and property block.
+    private void Apply(bool show)
+    {
         if (_feet.enabled != show)
         {
             _feet.enabled = show;
@@ -75,32 +78,27 @@ internal sealed class CostumeBareFeet : MonoBehaviour
                            (show ? "shown (costume hides the body)" : "hidden"));
         }
 
-        if (!show)
+        if (show)
         {
+            Material[] mats = _body.sharedMaterials;
+            if (_feet.sharedMaterials.Length != mats.Length || (mats.Length > 0 && _feet.sharedMaterials[0] != mats[0]))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.LateUpdate:69", 2d))
-                {
-                    ModLog.Every("CostumeBareFeet.LateUpdate:69", 2d,
-                        $"CostumeBareFeet.LateUpdate: returns (line 69) (tick {Environment.TickCount})");
-                }
-
-                return;
+                _feet.sharedMaterials = mats;
             }
+
+            if (_block == null)
+            {
+                _block = new MaterialPropertyBlock();
+            }
+
+            _body.GetPropertyBlock(_block);
+            _feet.SetPropertyBlock(_block);
         }
 
-        Material[] mats = _body.sharedMaterials; // the game may swap the body material (skin colour instance)
-        if (_feet.sharedMaterials.Length != mats.Length || (mats.Length > 0 && _feet.sharedMaterials[0] != mats[0]))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Apply:0", 2d))
         {
-            _feet.sharedMaterials = mats;
+            ModLog.Every("CostumeBareFeet.Apply:0", 2d, $"CostumeBareFeet.Apply: done - inputs (show={show})");
         }
-
-        if (_block == null)
-        {
-            _block = new MaterialPropertyBlock();
-        }
-
-        _body.GetPropertyBlock(_block);
-        _feet.SetPropertyBlock(_block);
     }
 
     private void OnDestroy()
@@ -131,10 +129,10 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             ModLog.Warn("CostumeBareFeet: " + name + " body mesh " +
                         (src == null ? "missing" : "'" + src.name + "' not readable") + " - no feet under the costume");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:110", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:138", 2d))
                 {
                     ModLog.Every("CostumeBareFeet.Build:110", 2d,
-                        $"CostumeBareFeet.Build: returns (line 110) (tick {Environment.TickCount})");
+                        $"CostumeBareFeet.Build: returns (line 138) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -171,10 +169,10 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             ModLog.Warn("CostumeBareFeet: " + name + " no foot bones / vertices in '" + src.name + "' (" + footBones +
                         " bone(s), " + kept + " vertex(es)) - no feet under the costume");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:142", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:178", 2d))
                 {
                     ModLog.Every("CostumeBareFeet.Build:142", 2d,
-                        $"CostumeBareFeet.Build: returns (line 142) (tick {Environment.TickCount})");
+                        $"CostumeBareFeet.Build: returns (line 178) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -296,10 +294,10 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         {
             float footWeight = s;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootWeight:244", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootWeight:303", 2d))
             {
                 ModLog.Every("CostumeBareFeet.FootWeight:244", 2d,
-                    $"CostumeBareFeet.FootWeight: returns {footWeight} (line 244)");
+                    $"CostumeBareFeet.FootWeight: returns {footWeight} (line 303)");
             }
 
             return footWeight;
@@ -315,9 +313,9 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         {
             bool result = i >= 0 && i < foot.Length && foot[i];
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.In:250", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.In:321", 2d))
             {
-                ModLog.Every("CostumeBareFeet.In:250", 2d, $"CostumeBareFeet.In: returns {result} (line 250)");
+                ModLog.Every("CostumeBareFeet.In:321", 2d, $"CostumeBareFeet.In: returns {result} (line 321)");
             }
 
             return result;
