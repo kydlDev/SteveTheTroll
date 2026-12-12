@@ -32,49 +32,39 @@ internal static class TrollBedHeal
                 $"TrollBedHeal.InRange(at={at}, bed={bed}, hasBed={hasBed}, hubs={hubs}, range2={range2})");
         }
 
-        if (hasBed && HomeRules.InHealRange(at.x - bed.x, at.z - bed.z, range2))
+        bool inRange = hasBed && HomeRules.InHealRange(at.x - bed.x, at.z - bed.z, range2); // D-171: the rule is game-free
+        if (!inRange)
         {
-            {
-                bool inRange = hasBed;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.InRange:32", 2d))
-                {
-                    ModLog.Every("TrollBedHeal.InRange:32", 2d,
-                        $"TrollBedHeal.InRange: returns {inRange} (line 32)");
-                }
-
-                return inRange;
-            } // D-171: the rule is game-free
+            inRange = hubs != null ? AnyHub(at, hubs, range2) : !hasBed && range2 < 0f;
         }
 
-        if (hubs != null)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.InRange:46", 2d))
         {
-            foreach (HubInfo h in hubs)
-            {
-                if (HomeRules.InHealRange(at.x - h.Pos.x, at.z - h.Pos.z, range2))
-                {
-                    {
-                        bool inRangeResult = hubs != null;
-                        if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.InRange:41", 2d))
-                        {
-                            ModLog.Every("TrollBedHeal.InRange:41", 2d,
-                                $"TrollBedHeal.InRange: returns {inRangeResult} (line 41)");
-                        }
+            ModLog.Every("TrollBedHeal.InRange:46", 2d, $"TrollBedHeal.InRange: returns {inRange} (line 46)");
+        }
 
-                        return inRangeResult;
-                    }
-                }
+        return inRange;
+    }
+
+    // True when the troll is in heal range of one of the hubs.
+    private static bool AnyHub(Vector3 at, IList<HubInfo> hubs, float range2)
+    {
+        bool any = false;
+        foreach (HubInfo h in hubs)
+        {
+            if (HomeRules.InHealRange(at.x - h.Pos.x, at.z - h.Pos.z, range2))
+            {
+                any = true;
+                break;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.AnyHub:67", 2d))
         {
-            bool inRangeValue = hubs == null && !hasBed && range2 < 0f;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.InRange:46", 2d))
-            {
-                ModLog.Every("TrollBedHeal.InRange:46", 2d, $"TrollBedHeal.InRange: returns {inRangeValue} (line 46)");
-            }
-
-            return inRangeValue;
+            ModLog.Every("TrollBedHeal.AnyHub:67", 2d, $"TrollBedHeal.AnyHub: returns {any} (line 67) - inputs (at={at}, range2={range2})");
         }
+
+        return any;
     }
 
     /// Plugin.Update. Expected outcome: how many trolls were healed this second (-1 = nothing done this frame).
@@ -83,10 +73,10 @@ internal static class TrollBedHeal
         if (Time.time < _next)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:54", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:82", 2d))
                 {
                     ModLog.Every("TrollBedHeal.Tick:54", 2d,
-                        $"TrollBedHeal.Tick: returns -1 (line 54) (tick {Environment.TickCount})");
+                        $"TrollBedHeal.Tick: returns -1 (line 82) (tick {Environment.TickCount})");
                 }
 
                 return -1;
@@ -100,10 +90,10 @@ internal static class TrollBedHeal
         if (p == null || ModSettings.BedHealPerSecond.Value <= 0f)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:63", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:99", 2d))
                 {
                     ModLog.Every("TrollBedHeal.Tick:63", 2d,
-                        $"TrollBedHeal.Tick: returns 0 (line 63) (tick {Environment.TickCount})");
+                        $"TrollBedHeal.Tick: returns 0 (line 99) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -120,10 +110,10 @@ internal static class TrollBedHeal
         if (!hasBed && (hubs == null || hubs.Count == 0))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:75", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:119", 2d))
                 {
                     ModLog.Every("TrollBedHeal.Tick:75", 2d,
-                        $"TrollBedHeal.Tick: returns 0 (line 75) (tick {Environment.TickCount})");
+                        $"TrollBedHeal.Tick: returns 0 (line 119) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -169,9 +159,9 @@ internal static class TrollBedHeal
 
         {
             int tickResult = healed;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:115", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:167", 2d))
             {
-                ModLog.Every("TrollBedHeal.Tick:115", 2d, $"TrollBedHeal.Tick: returns {tickResult} (line 115)");
+                ModLog.Every("TrollBedHeal.Tick:167", 2d, $"TrollBedHeal.Tick: returns {tickResult} (line 167)");
             }
 
             return tickResult;

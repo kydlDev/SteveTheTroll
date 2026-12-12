@@ -285,77 +285,70 @@ internal static partial class TrollFarming
             ModLog.Every("TrollFarming.MinTier", 2d, $"TrollFarming.MinTier(g={g})");
         }
 
+        int tier = TreeTier(g);
+        if (tier < 0)
+        {
+            tier = RockTier(g);
+        }
+
+        if (tier < 0)
+        {
+            Destructible d = g.GetComponent<Destructible>();
+            tier = d != null ? d.m_minToolTier : 0;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:305", 2d))
+        {
+            ModLog.Every("TrollFarming.MinTier:305", 2d, $"TrollFarming.MinTier: returns {tier} (line 305)");
+        }
+
+        return tier;
+    }
+
+    // The tool tier of a tree or a log; -1 when the object is neither.
+    private static int TreeTier(GameObject g)
+    {
+        int tier = -1;
         TreeBase tree = g.GetComponent<TreeBase>();
+        TreeLog log = tree == null ? g.GetComponent<TreeLog>() : null;
         if (tree != null)
         {
-            {
-                int minTier = tree.m_minToolTier;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:299", 2d))
-                {
-                    ModLog.Every("TrollFarming.MinTier:177", 2d,
-                        $"TrollFarming.MinTier: returns {minTier} (line 299)");
-                }
-
-                return minTier;
-            }
+            tier = tree.m_minToolTier;
         }
-
-        TreeLog log = g.GetComponent<TreeLog>();
-        if (log != null)
+        else if (log != null)
         {
-            {
-                int minTierResult = log.m_minToolTier;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:314", 2d))
-                {
-                    ModLog.Every("TrollFarming.MinTier:183", 2d,
-                        $"TrollFarming.MinTier: returns {minTierResult} (line 314)");
-                }
-
-                return minTierResult;
-            }
+            tier = log.m_minToolTier;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TreeTier:328", 2d))
+        {
+            ModLog.Every("TrollFarming.TreeTier:328", 2d, $"TrollFarming.TreeTier: returns {tier} (line 328) - inputs (g={g})");
+        }
+
+        return tier;
+    }
+
+    // The tool tier of a rock (big or small); -1 when the object is neither.
+    private static int RockTier(GameObject g)
+    {
+        int tier = -1;
         MineRock5 r5 = g.GetComponent<MineRock5>();
+        MineRock r = r5 == null ? g.GetComponent<MineRock>() : null;
         if (r5 != null)
         {
-            {
-                int m_minToolTierResult = r5.m_minToolTier;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:329", 2d))
-                {
-                    ModLog.Every("TrollFarming.MinTier:189", 2d,
-                        $"TrollFarming.MinTier: returns {m_minToolTierResult} (line 329)");
-                }
-
-                return m_minToolTierResult;
-            }
+            tier = r5.m_minToolTier;
         }
-
-        MineRock r = g.GetComponent<MineRock>();
-        if (r != null)
+        else if (r != null)
         {
-            {
-                int m_minToolTierValue = r.m_minToolTier;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:344", 2d))
-                {
-                    ModLog.Every("TrollFarming.MinTier:195", 2d,
-                        $"TrollFarming.MinTier: returns {m_minToolTierValue} (line 344)");
-                }
-
-                return m_minToolTierValue;
-            }
+            tier = r.m_minToolTier;
         }
 
-        Destructible d = g.GetComponent<Destructible>();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.RockTier:351", 2d))
         {
-            int minTierValue = d != null ? d.m_minToolTier : 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.MinTier:357", 2d))
-            {
-                ModLog.Every("TrollFarming.MinTier:199", 2d,
-                    $"TrollFarming.MinTier: returns {minTierValue} (line 357)");
-            }
-
-            return minTierValue;
+            ModLog.Every("TrollFarming.RockTier:351", 2d, $"TrollFarming.RockTier: returns {tier} (line 351) - inputs (g={g})");
         }
+
+        return tier;
     }
 
     /// D-084 performance: every farm source within range of center in ONE pass over the scene (a search used to walk
@@ -371,10 +364,10 @@ internal static partial class TrollFarming
         {
             {
                 List<Candidate> gather = into;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:380", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:373", 2d))
                 {
                     ModLog.Every("TrollFarming.Gather:212", 2d,
-                        $"TrollFarming.Gather: returns {gather} (line 380)");
+                        $"TrollFarming.Gather: returns {gather} (line 373)");
                 }
 
                 return gather;
@@ -455,9 +448,9 @@ internal static partial class TrollFarming
 
         {
             List<Candidate> gatherResult = into;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:463", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:456", 2d))
             {
-                ModLog.Every("TrollFarming.Gather:463", 2d, $"TrollFarming.Gather: returns {gatherResult} (line 463)");
+                ModLog.Every("TrollFarming.Gather:456", 2d, $"TrollFarming.Gather: returns {gatherResult} (line 456)");
             }
 
             return gatherResult;
@@ -549,9 +542,9 @@ internal static partial class TrollFarming
         {
             {
                 FarInfo farOf = fi;
-                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:557", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:550", 2d))
                 {
-                    ModLog.Every("SearchRange.FarOf:557", 2d, $"SearchRange.FarOf: returns {farOf} (line 557)");
+                    ModLog.Every("SearchRange.FarOf:550", 2d, $"SearchRange.FarOf: returns {farOf} (line 550)");
                 }
 
                 return farOf;
@@ -575,9 +568,9 @@ internal static partial class TrollFarming
         FarKnown[hash] = fi;
         {
             FarInfo farOfResult = fi;
-            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:583", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:576", 2d))
             {
-                ModLog.Every("SearchRange.FarOf:583", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 583)");
+                ModLog.Every("SearchRange.FarOf:576", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 576)");
             }
 
             return farOfResult;
@@ -653,10 +646,10 @@ internal sealed class FarmSourceCache : MonoBehaviour
 
         {
             bool yieldsResult = y;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:662", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:655", 2d))
             {
                 ModLog.Every("FarmSourceCache.Yields:424", 2d,
-                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 662)");
+                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 655)");
             }
 
             return yieldsResult;
