@@ -28,10 +28,7 @@ internal static class TripRules
     /// 2026-11-10 (a26rep2 ledge-forced-medium-down, 3 of 5 repeats: the depot was built exactly at the ledge walk's
     /// goal, the walk stopped 1.9 m short at the depot's wall and ran into its 40 s timeout while the troll stood
     /// inside the unload range): the troll is close enough to unload. Recovery must not hold the troll back from here.
-    /// Expected outcome: true at `flatMetres`
-    /// <
-    /// =
-    /// UnloadMetres.
+    /// Expected outcome: true at `flatMetres` &lt;= UnloadMetres.
     internal static bool InUnloadRange(float flatMetres)
     {
         if (RuleLog.IsOn())
