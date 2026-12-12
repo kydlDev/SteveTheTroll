@@ -543,106 +543,142 @@ internal static partial class TrollZones
         internal static void Prefix(List<ZDO> currentNearObjects)
         {
             _started = Stopwatch.GetTimestamp();
-            if (_broken || Cached.Count == 0 || currentNearObjects == null || ZNet.instance == null ||
-                ZoneSystem.instance == null)
+            bool run = !(_broken || Cached.Count == 0 || currentNearObjects == null || ZNet.instance == null ||
+                         ZoneSystem.instance == null);
+            if (run)
             {
+                try
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Create.Prefix:556", 2d))
-                    {
-                        ModLog.Every("Create.Prefix:251", 2d,
-                            $"Create.Prefix: returns (line 556) - inputs (currentNearObjects={currentNearObjects})");
-                    }
-
-                    return;
+                    Hand(currentNearObjects);
+                }
+                catch (Exception e)
+                {
+                    ModLog.Warn(
+                        $"TrollZones: CreateObjects threw {e.GetType().FullName}: {e.Message} - the run is broken off");
+                    Break("CreateObjects", e);
                 }
             }
 
-            try
+            if (RuleLog.IsOn() && ModLog.IsDue("Create.Prefix:0", 2d))
             {
-                Clock.Reset();
-                Clock.Start();
-                Sim sim = ReadSim();
-                Vector2s centre = ZoneSystem.GetZone(ZNet.instance.GetReferencePosition());
-                int notLoaded = 0,
-                    nearZones = 0,
-                    farZones = 0,
-                    outZones = 0,
-                    before = currentNearObjects.Count,
-                    added = 0;
-                // the zone's band is decided on every call (the player moves between ticks); only the search is cached
-                foreach (ZoneObjects zo in Cached)
-                {
-                    if (Within(centre, zo.Zone, sim.Near, sim.Classic, false))
-                    {
-                        nearZones++;
-                        continue;
-                    }
-
-                    List<ZDO> list;
-                    if (Within(centre, zo.Zone, sim.Total, sim.Classic, true))
-                    {
-                        farZones++;
-                        list = zo.NotDistant;
-                    }
-                    else
-                    {
-                        outZones++;
-                        list = zo.All;
-                    }
-
-                    // D-150 (test run 014829: 134 NullReferenceExceptions in TerrainComp.Load, "Terrain compiler could
-                    // not find hmap"): objects of a kept zone are only handed to the game once that zone's terrain is
-                    // loaded (we poke it every second, it loads a moment later) - a TerrainComp created before its
-                    // heightmap throws every frame.
-                    if (!ZoneSystem.instance.IsZoneLoaded(zo.Zone))
-                    {
-                        notLoaded++;
-                        continue;
-                    }
-
-                    for (int k = 0; k < list.Count; k++)
-                    {
-                        ZDO z = list[k];
-                        if (z == null || !z.IsValid())
-                        {
-                            continue; // destroyed since the last search
-                        }
-
-                        currentNearObjects.Add(z);
-                        added++;
-                    }
-                }
-
-                Clock.Stop();
-                double ms = Clock.Elapsed.TotalMilliseconds;
-                _createMs += ms;
-                _createCount++;
-                if (ms > _createMaxMs)
-                {
-                    _createMaxMs = ms;
-                }
-
-                if (Time.time >= _nextLog)
-                {
-                    _nextLog = Time.time + 5f;
-                    ModLog.Verbose("TrollZones: CreateObjects - simulation near " + sim.Near +
-                                   " / total " + sim.Total + (sim.Classic ? " classic" : "")
-                                   + ", game listed " + before + " ZDO(s); kept zones " + Cached.Count + ": " +
-                                   nearZones + " already in the game's near list, " + farZones +
-                                   " in its far band (Distant ZDOs left to the game), "
-                                   + outZones + " beyond; " + notLoaded + " not loaded yet (skipped); added " + added +
-                                   " from the cache");
-                }
-
-                ModLog.Check("TrollZones: near list grew by the added ZDOs only", currentNearObjects.Count - before,
-                    added, 0f, "ZDO(s)");
+                ModLog.Every("Create.Prefix:0", 2d,
+                    $"Create.Prefix: run {run} - inputs (currentNearObjects={currentNearObjects})");
             }
-            catch (Exception e)
+        }
+
+        // How many zones of the cache fell into each band, and how many ZDOs were handed over.
+        private sealed class Tally
+        {
+            public int NearZones;
+            public int FarZones;
+            public int OutZones;
+            public int NotLoaded;
+            public int Added;
+        }
+
+        // Adds the cached ZDOs of the kept zones to the game's near list and logs what was done.
+        private static void Hand(List<ZDO> currentNearObjects)
+        {
+            Clock.Reset();
+            Clock.Start();
+            Sim sim = ReadSim();
+            Vector2s centre = ZoneSystem.GetZone(ZNet.instance.GetReferencePosition());
+            int before = currentNearObjects.Count;
+            var tally = new Tally();
+            // the zone's band is decided on every call (the player moves between ticks); only the search is cached
+            foreach (ZoneObjects zo in Cached)
             {
-                ModLog.Warn(
-                    $"TrollZones: CreateObjects threw {e.GetType().FullName}: {e.Message} - the run is broken off");
-                Break("CreateObjects", e);
+                Take(zo, centre, sim, tally, currentNearObjects);
             }
+
+            Clock.Stop();
+            double ms = Clock.Elapsed.TotalMilliseconds;
+            _createMs += ms;
+            _createCount++;
+            if (ms > _createMaxMs)
+            {
+                _createMaxMs = ms;
+            }
+
+            if (Time.time >= _nextLog)
+            {
+                _nextLog = Time.time + 5f;
+                ModLog.Verbose("TrollZones: CreateObjects - simulation near " + sim.Near +
+                               " / total " + sim.Total + (sim.Classic ? " classic" : "")
+                               + ", game listed " + before + " ZDO(s); kept zones " + Cached.Count + ": " +
+                               tally.NearZones + " already in the game's near list, " + tally.FarZones +
+                               " in its far band (Distant ZDOs left to the game), "
+                               + tally.OutZones + " beyond; " + tally.NotLoaded + " not loaded yet (skipped); added " +
+                               tally.Added + " from the cache");
+            }
+
+            ModLog.Check("TrollZones: near list grew by the added ZDOs only", currentNearObjects.Count - before,
+                tally.Added, 0f, "ZDO(s)");
+        }
+
+        // One kept zone: counts its band and hands its ZDOs over, unless the game has it near already or its terrain is
+        // not loaded yet.
+        private static void Take(ZoneObjects zo, Vector2s centre, Sim sim, Tally tally, List<ZDO> target)
+        {
+            if (Within(centre, zo.Zone, sim.Near, sim.Classic, false))
+            {
+                tally.NearZones++;
+            }
+            else
+            {
+                List<ZDO> list;
+                if (Within(centre, zo.Zone, sim.Total, sim.Classic, true))
+                {
+                    tally.FarZones++;
+                    list = zo.NotDistant;
+                }
+                else
+                {
+                    tally.OutZones++;
+                    list = zo.All;
+                }
+
+                // D-150 (test run 014829: 134 NullReferenceExceptions in TerrainComp.Load, "Terrain compiler could
+                // not find hmap"): objects of a kept zone are only handed to the game once that zone's terrain is
+                // loaded (we poke it every second, it loads a moment later) - a TerrainComp created before its
+                // heightmap throws every frame.
+                if (ZoneSystem.instance.IsZoneLoaded(zo.Zone))
+                {
+                    tally.Added += AddValid(list, target);
+                }
+                else
+                {
+                    tally.NotLoaded++;
+                }
+            }
+
+            if (RuleLog.IsOn() && ModLog.IsDue("Create.Take:0", 2d))
+            {
+                ModLog.Every("Create.Take:0", 2d,
+                    $"Create.Take: done - added {tally.Added}, not loaded {tally.NotLoaded} - inputs (zone={zo.Zone})");
+            }
+        }
+
+        // Adds the ZDOs that are still valid (not destroyed since the last search). Expected outcome: how many.
+        private static int AddValid(List<ZDO> list, List<ZDO> target)
+        {
+            int added = 0;
+            for (int k = 0; k < list.Count; k++)
+            {
+                ZDO z = list[k];
+                if (z != null && z.IsValid())
+                {
+                    target.Add(z);
+                    added++;
+                }
+            }
+
+            if (RuleLog.IsOn() && ModLog.IsDue("Create.AddValid:681", 2d))
+            {
+                ModLog.Every("Create.AddValid:681", 2d, $"Create.AddValid: returns {added} (line 681) - inputs (list={list})");
+            }
+
+            return added;
         }
     }
 }

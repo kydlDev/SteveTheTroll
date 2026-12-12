@@ -47,10 +47,10 @@ internal static class TrollHome
         if (p == null || TrollTaming.Owner(troll) != p.GetPlayerID())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:47", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:56", 2d))
                 {
                     ModLog.Every("TrollHome.OwnerWears:47", 2d,
-                        $"TrollHome.OwnerWears: returns true (line 47) - inputs (troll={troll})");
+                        $"TrollHome.OwnerWears: returns true (line 56) - inputs (troll={troll})");
                 }
 
                 return true;
@@ -59,9 +59,9 @@ internal static class TrollHome
 
         {
             bool ownerWears = TrollTaming.Wears(p);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:50", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:67", 2d))
             {
-                ModLog.Every("TrollHome.OwnerWears:50", 2d, $"TrollHome.OwnerWears: returns {ownerWears} (line 50)");
+                ModLog.Every("TrollHome.OwnerWears:67", 2d, $"TrollHome.OwnerWears: returns {ownerWears} (line 67)");
             }
 
             return ownerWears;
@@ -78,9 +78,9 @@ internal static class TrollHome
 
         {
             bool haveActiveEvent = RandEventSystem.HaveActiveEvent();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Raid:57", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Raid:86", 2d))
             {
-                ModLog.Every("TrollHome.Raid:57", 2d, $"TrollHome.Raid: returns {haveActiveEvent} (line 57)");
+                ModLog.Every("TrollHome.Raid:86", 2d, $"TrollHome.Raid: returns {haveActiveEvent} (line 86)");
             }
 
             return haveActiveEvent;
@@ -93,10 +93,10 @@ internal static class TrollHome
         if (Time.time < _next || !ModSettings.On)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:65", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:102", 2d))
                 {
                     ModLog.Every("TrollHome.Tick:65", 2d,
-                        $"TrollHome.Tick: returns 0 (line 65) (tick {Environment.TickCount})");
+                        $"TrollHome.Tick: returns 0 (line 102) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -108,10 +108,10 @@ internal static class TrollHome
         if (p == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:72", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:117", 2d))
                 {
                     ModLog.Every("TrollHome.Tick:72", 2d,
-                        $"TrollHome.Tick: returns 0 (line 72) (tick {Environment.TickCount})");
+                        $"TrollHome.Tick: returns 0 (line 117) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -135,10 +135,10 @@ internal static class TrollHome
         {
             Sent.Clear();
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:91", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:144", 2d))
                 {
                     ModLog.Every("TrollHome.Tick:91", 2d,
-                        $"TrollHome.Tick: returns 0 (line 91) (tick {Environment.TickCount})");
+                        $"TrollHome.Tick: returns 0 (line 144) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -188,9 +188,9 @@ internal static class TrollHome
 
         {
             int tickResult = sent;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:135", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:196", 2d))
             {
-                ModLog.Every("TrollHome.Tick:135", 2d, $"TrollHome.Tick: returns {tickResult} (line 135)");
+                ModLog.Every("TrollHome.Tick:196", 2d, $"TrollHome.Tick: returns {tickResult} (line 196)");
             }
 
             return tickResult;
@@ -204,60 +204,77 @@ internal static class TrollHome
     private static int Unloaded(long me, Vector3 bed, bool hasBed, int already)
     {
         ZDOMan zm = ZDOMan.instance;
-        if (zm == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:146", 2d))
-                {
-                    ModLog.Every("TrollHome.Unloaded:146", 2d,
-                        $"TrollHome.Unloaded: returns 0 (line 146) - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
-                        $"already={already})");
-                }
-
-                return 0;
-            }
-        }
-
-        var list = new List<ZDO>();
-        int index = 0, guard = 0;
-        bool scanDone;
-        do
-        {
-            scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-        }
-        while (!scanDone && guard++ < 10000);
-
         int moved = 0;
-        foreach (ZDO z in list)
+        if (zm != null)
         {
-            if (z == null || Done.Contains(z.m_uid) || !z.GetBool(ZDOVars.s_tamed) ||
-                z.GetLong(TrollTaming.OwnerKey) != me)
+            var list = new List<ZDO>();
+            int index = 0, guard = 0;
+            bool scanDone;
+            do
             {
-                continue;
+                scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
+            }
+            while (!scanDone && guard++ < 10000);
+
+            foreach (ZDO z in list)
+            {
+                if (Relocate(z, me, bed, hasBed, already + moved))
+                {
+                    moved++;
+                }
             }
 
+            ModLog.Verbose("TrollHome: logout - " + list.Count + " troll ZDO(s) known here, " + moved +
+                           " unloaded own one(s) moved");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:238", 2d))
+        {
+            ModLog.Every("TrollHome.Unloaded:0", 2d,
+                $"TrollHome.Unloaded: returns {moved} (line 238) - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
+                $"already={already})");
+        }
+
+        return moved;
+    }
+
+    // One unloaded troll ZDO: when it is an own, tamed, living troll that no other client runs, it is moved to its hub
+    // (else the bed). Expected outcome: true when it was moved.
+    private static bool Relocate(ZDO z, long me, Vector3 bed, bool hasBed, int slot)
+    {
+        bool moved = false;
+        if (z != null && !Done.Contains(z.m_uid) && z.GetBool(ZDOVars.s_tamed) &&
+            z.GetLong(TrollTaming.OwnerKey) == me)
+        {
             if (z.HasOwner() && !z.IsOwner())
             {
                 ModLog.Info("TrollHome: logout - unloaded troll " + z.GetString(ZDOVars.s_tamedName, "?") +
                             " is run by another client - left");
-                continue;
             }
-
-            if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
+            else if (z.GetFloat(ZDOVars.s_health, 1f) > 0f)
             {
-                continue;
+                moved = Place(z, me, bed, hasBed, slot);
             }
+        }
 
-            Vector3 was = z.GetPosition();
-            HubInfo hub =
-                HubRegistry.For(me, was, z.GetInt(HubRegistry.AssignKey)); // D-135: its Troll Hub, else the bed
-            if (hub == null && !hasBed)
-            {
-                continue;
-            }
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:265", 2d))
+        {
+            ModLog.Every("TrollHome.Relocate:265", 2d, $"TrollHome.Relocate: returns {moved} (line 265) - inputs (z={z}, slot={slot})");
+        }
 
+        return moved;
+    }
+
+    // Moves the troll ZDO to a spot near its hub (else the bed). Expected outcome: false when it has neither.
+    private static bool Place(ZDO z, long me, Vector3 bed, bool hasBed, int slot)
+    {
+        Vector3 was = z.GetPosition();
+        HubInfo hub = HubRegistry.For(me, was, z.GetInt(HubRegistry.AssignKey)); // D-135: its Troll Hub, else the bed
+        bool placed = hub != null || hasBed;
+        if (placed)
+        {
             Vector3 anchor = hub != null ? hub.Pos : bed;
-            Vector3 spot = TrollHomeSpot.Spot(anchor, already + moved); // D-097: 15 m out, not in the house
+            Vector3 spot = TrollHomeSpot.Spot(anchor, slot); // D-097: 15 m out, not in the house
             z.SetPosition(spot);
             z.Set(ZDOVars.s_follow, "");
             z.Set(ZDOVars.s_patrolPoint, spot);
@@ -266,23 +283,17 @@ internal static class TrollHome
                 // for 9 min); a full backpack goes to the depot by TrollIdle
                 false);
             TrollRegistry.MovedTo(z.GetString(TrollRegistry.IdKey), spot);
-            moved++;
             ModLog.Info("TrollHome: logout - unloaded " + z.GetString(ZDOVars.s_tamedName, "?") + " moved from " +
                         was.ToString("F0") + " (" + Vector3.Distance(was, anchor).ToString("F0") + " m from the " +
                         (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1"));
         }
 
-        ModLog.Verbose("TrollHome: logout - " + list.Count + " troll ZDO(s) known here, " + moved +
-                       " unloaded own one(s) moved");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:296", 2d))
         {
-            int unloadedResult = moved;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:200", 2d))
-            {
-                ModLog.Every("TrollHome.Unloaded:200", 2d, $"TrollHome.Unloaded: returns {unloadedResult} (line 200)");
-            }
-
-            return unloadedResult;
+            ModLog.Every("TrollHome.Place:296", 2d, $"TrollHome.Place: returns {placed} (line 296) - inputs (z={z}, slot={slot})");
         }
+
+        return placed;
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsHomePatches.cs, TrollHome_Logout (MIGRATION_DECISIONS A5)
@@ -296,10 +307,10 @@ internal static class TrollHome
             if (p == null || (!hasBed && !ModSettings.HubsOn))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:213", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:316", 2d))
                     {
                         ModLog.Every("Logout.Prefix:213", 2d,
-                            $"Logout.Prefix: returns (line 213) (tick {Environment.TickCount})");
+                            $"Logout.Prefix: returns (line 316) (tick {Environment.TickCount})");
                     }
 
                     return;

@@ -24,79 +24,38 @@ internal static class Notify
             ModLog.Every("Notify.Colour", 2d, $"Notify.Colour(k={k})");
         }
 
+        string colour;
         switch (k)
         {
             case Kind.Good:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:24", 2d))
-                {
-                    ModLog.Every("Notify.Colour:24", 2d,
-                        $"Notify.Colour: returns \"#9BE07A\" (line 24) - inputs (k={k})");
-                }
-
-                return "#9BE07A";
-            }
+                colour = "#9BE07A";
+                break;
             case Kind.Warn:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:25", 2d))
-                {
-                    ModLog.Every("Notify.Colour:25", 2d,
-                        $"Notify.Colour: returns \"#FFB347\" (line 25) - inputs (k={k})");
-                }
-
-                return "#FFB347";
-            }
+                colour = "#FFB347";
+                break;
             case Kind.Bad:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:26", 2d))
-                {
-                    ModLog.Every("Notify.Colour:26", 2d,
-                        $"Notify.Colour: returns \"#FF6B6B\" (line 26) - inputs (k={k})");
-                }
-
-                return "#FF6B6B";
-            }
+                colour = "#FF6B6B";
+                break;
             case Kind.Farm:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:27", 2d))
-                {
-                    ModLog.Every("Notify.Colour:27", 2d,
-                        $"Notify.Colour: returns \"#C9A227\" (line 27) - inputs (k={k})");
-                }
-
-                return "#C9A227";
-            }
+                colour = "#C9A227";
+                break;
             case Kind.Attack:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:28", 2d))
-                {
-                    ModLog.Every("Notify.Colour:28", 2d,
-                        $"Notify.Colour: returns \"#FF4040\" (line 28) - inputs (k={k})");
-                }
-
-                return "#FF4040";
-            }
+                colour = "#FF4040";
+                break;
             case Kind.Death:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:29", 2d))
-                {
-                    ModLog.Every("Notify.Colour:29", 2d,
-                        $"Notify.Colour: returns \"#5AA9FF\" (line 29) - inputs (k={k})");
-                }
-
-                return "#5AA9FF";
-            }
+                colour = "#5AA9FF";
+                break;
             default:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:30", 2d))
-                {
-                    ModLog.Every("Notify.Colour:30", 2d,
-                        $"Notify.Colour: returns \"#E8E0D0\" (line 30) - inputs (k={k})");
-                }
-
-                return "#E8E0D0";
-            }
+                colour = "#E8E0D0";
+                break;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:58", 2d))
+        {
+            ModLog.Every("Notify.Colour:58", 2d, $"Notify.Colour: returns {colour} (line 58) - inputs (k={k})");
+        }
+
+        return colour;
     }
 
     /// The text with the kind's colour (rich text, MessageHud shows it).
@@ -109,9 +68,9 @@ internal static class Notify
 
         {
             string paint = "<color=" + Colour(kind) + ">" + text + "</color>";
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint:38", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint:76", 2d))
             {
-                ModLog.Every("Notify.Paint:38", 2d, $"Notify.Paint: returns {paint} (line 38)");
+                ModLog.Every("Notify.Paint:76", 2d, $"Notify.Paint: returns {paint} (line 76)");
             }
 
             return paint;
@@ -127,9 +86,9 @@ internal static class Notify
         {
             {
                 bool show = p != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:48", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:94", 2d))
                 {
-                    ModLog.Every("Notify.Show:48", 2d, $"Notify.Show: returns {show} (line 48)");
+                    ModLog.Every("Notify.Show:94", 2d, $"Notify.Show: returns {show} (line 94)");
                 }
 
                 return show;
@@ -148,9 +107,9 @@ internal static class Notify
 
         {
             bool showResult = p != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:61", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:115", 2d))
             {
-                ModLog.Every("Notify.Show:61", 2d, $"Notify.Show: returns {showResult} (line 61)");
+                ModLog.Every("Notify.Show:115", 2d, $"Notify.Show: returns {showResult} (line 115)");
             }
 
             return showResult;
@@ -167,9 +126,9 @@ internal static class Notify
         {
             {
                 bool bigResult = p != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:72", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:134", 2d))
                 {
-                    ModLog.Every("Notify.Big:72", 2d, $"Notify.Big: returns {bigResult} (line 72)");
+                    ModLog.Every("Notify.Big:134", 2d, $"Notify.Big: returns {bigResult} (line 134)");
                 }
 
                 return bigResult;
@@ -188,9 +147,9 @@ internal static class Notify
 
         {
             bool bigValue = p != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:85", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:155", 2d))
             {
-                ModLog.Every("Notify.Big:85", 2d, $"Notify.Big: returns {bigValue} (line 85)");
+                ModLog.Every("Notify.Big:155", 2d, $"Notify.Big: returns {bigValue} (line 155)");
             }
 
             return bigValue;
@@ -206,10 +165,10 @@ internal static class Notify
         if (hud == null || hud.m_messageText == null || Player.m_localPlayer == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:96", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:175", 2d))
                 {
                     ModLog.Every("Notify.Timed:96", 2d,
-                        $"Notify.Timed: returns false (line 96) - inputs (text={text}, kind={kind}, " +
+                        $"Notify.Timed: returns false (line 175) - inputs (text={text}, kind={kind}, " +
                         $"seconds={seconds})");
                 }
 
@@ -240,10 +199,10 @@ internal static class Notify
         _timed.gameObject.SetActive(true);
         _timedUntil = Time.time + seconds;
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:120", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:208", 2d))
             {
                 ModLog.Every("Notify.Timed:120", 2d,
-                    $"Notify.Timed: returns true (line 120) - inputs (text={text}, kind={kind}, seconds={seconds})");
+                    $"Notify.Timed: returns true (line 208) - inputs (text={text}, kind={kind}, seconds={seconds})");
             }
 
             return true;
