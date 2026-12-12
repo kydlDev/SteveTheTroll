@@ -454,15 +454,7 @@ internal sealed partial class TrollRecovery
             }
 
             mv.LookAt(point);
-            if (!(combat.InAttack || Time.time < _nextSwing || !mv.IsLookingAt(point, 40f)))
-            {
-                bool low = c != null && c.bounds.max.y < transform.position.y + 1f;
-                if (combat.SwingAt(_rageTarget, low))
-                {
-                    _nextSwing = Time.time + SwingGap;
-                }
-            }
-
+            SwingIfReady(combat, mv, c, point);
             running = M.Stage == RecoveryStage.Rage;
         }
         else
@@ -470,12 +462,31 @@ internal sealed partial class TrollRecovery
             mv.MoveTo(dt, _goal, 1f, false);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RageStep:478", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RageStep:470", 2d))
         {
-            ModLog.Every("TrollRecovery.RageStep:478", 2d, $"TrollRecovery.RageStep: returns {running} (line 478) - inputs (dt={dt})");
+            ModLog.Every("TrollRecovery.RageStep:470", 2d, $"TrollRecovery.RageStep: returns {running} (line 470) - inputs (dt={dt})");
         }
 
         return running;
+    }
+
+    // Swings at the rage target when it is not busy, the swing gap is over and it looks at the target.
+    private void SwingIfReady(ITrollCombat combat, ITrollMovement mv, Collider c, Vector3 point)
+    {
+        bool busy = combat.InAttack || Time.time < _nextSwing || !mv.IsLookingAt(point, 40f);
+        if (!busy)
+        {
+            bool low = c != null && c.bounds.max.y < transform.position.y + 1f;
+            if (combat.SwingAt(_rageTarget, low))
+            {
+                _nextSwing = Time.time + SwingGap;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SwingIfReady:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.SwingIfReady:0", 2d, $"TrollRecovery.SwingIfReady: done - busy {busy} - inputs (point={point})");
+        }
     }
 
     // A sphere cast along the line to the goal, chest height: the nearest thing that is not the troll itself and not
@@ -528,9 +539,9 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.NearestHit:536", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.NearestHit:547", 2d))
         {
-            ModLog.Every("TrollRecovery.NearestHit:536", 2d, $"TrollRecovery.NearestHit: returns {best.collider} (line 536) - inputs (dir={dir}) - {bestD}");
+            ModLog.Every("TrollRecovery.NearestHit:547", 2d, $"TrollRecovery.NearestHit: returns {best.collider} (line 547) - inputs (dir={dir}) - {bestD}");
         }
 
         return best;
@@ -579,9 +590,9 @@ internal sealed partial class TrollRecovery
             root = piece.gameObject;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RootObject:587", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RootObject:598", 2d))
         {
-            ModLog.Every("TrollRecovery.RootObject:587", 2d, $"TrollRecovery.RootObject: returns {root} (line 587) - inputs (c={c})");
+            ModLog.Every("TrollRecovery.RootObject:598", 2d, $"TrollRecovery.RootObject: returns {root} (line 598) - inputs (c={c})");
         }
 
         return root;
@@ -624,9 +635,9 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.HeadOnWith:632", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.HeadOnWith:643", 2d))
         {
-            ModLog.Every("TrollRecovery.HeadOnWith:632", 2d, $"TrollRecovery.HeadOnWith: returns {headOn} (line 632) - inputs (ch={ch})");
+            ModLog.Every("TrollRecovery.HeadOnWith:643", 2d, $"TrollRecovery.HeadOnWith: returns {headOn} (line 643) - inputs (ch={ch})");
         }
 
         return headOn;

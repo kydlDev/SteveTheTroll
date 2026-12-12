@@ -408,11 +408,9 @@ internal static partial class TrollFarming
         int tier, out Collider hit, Func<GameObject, bool> skip = null)
     {
         Vector3 center = area.Center;
-        float range = area.Range;
-        string item = goal.Item;
         hit = null;
         GameObject best = null;
-        float bestD = float.MaxValue, r2 = range * range;
+        float bestD = float.MaxValue, r2 = area.Range * area.Range;
         int[] counts = new int[3];
         int seen = 0, skipped = 0;
         foreach (Candidate c in cands)
@@ -420,54 +418,77 @@ internal static partial class TrollFarming
             if (c.G != null && (c.Pos - center).sqrMagnitude <= r2)
             {
                 seen++;
-                FarmSourceCache src = c.Src;
-                if (Wanted(c.G, src, goal, tier, skip))
+                int verdict = Consider(c, from, goal, tier, skip, counts, ref bestD, ref best, ref hit);
+                skipped += verdict == 1 ? 1 : 0;
+            }
+        }
+
+        ReportScan(best, bestD, goal, area, new[] { seen, skipped, counts[0], counts[1], counts[2] });
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindIn:432", 2d))
+        {
+            ModLog.Every("TrollFarming.FindIn:432", 2d, $"TrollFarming.FindIn: returns {best} (line 432) - inputs (item={goal.Item}, tier={tier}, from={from}) - {LastScan}");
+        }
+
+        return best;
+    }
+
+    // One candidate in range: 0 = not wanted, 1 = too small, 2 = counted (and the best one so far when it scores best).
+    private static int Consider(Candidate c, Vector3 from, TrollFocus.Goal goal, int tier, Func<GameObject, bool> skip,
+        int[] counts, ref float bestD, ref GameObject best, ref Collider hit)
+    {
+        int verdict = 0;
+        FarmSourceCache src = c.Src;
+        if (Wanted(c.G, src, goal, tier, skip))
+        {
+            verdict = TooSmall(src) ? 1 : 2;
+            if (verdict == 2)
+            {
+                counts[src.Tier]++;
+                float d = TamingRules.SourceScore(src.Tier,
+                    Vector3.Distance(from, src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
+                if (d < bestD)
                 {
-                    if (TooSmall(src))
-                    {
-                        skipped++;
-                    }
-                    else
-                    {
-                        counts[src.Tier]++;
-                        float d = TamingRules.SourceScore(src.Tier,
-                            Vector3.Distance(from, src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
-                        if (d < bestD)
-                        {
-                            bestD = d;
-                            best = c.G;
-                            hit = src.Collider;
-                        }
-                    }
+                    bestD = d;
+                    best = c.G;
+                    hit = src.Collider;
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Consider:463", 2d))
+        {
+            ModLog.Every("TrollFarming.Consider:463", 2d, $"TrollFarming.Consider: returns {verdict} (line 463) - inputs (c={c.G}, tier={tier}, best={best})");
+        }
+
+        return verdict;
+    }
+
+    // The text of the last search (the debug one carries the counts: seen, too small, logs/rocks, trees, other).
+    private static void ReportScan(GameObject best, float bestD, TrollFocus.Goal goal, SearchSphere area, int[] n)
+    {
         LastScanFull = false;
+        string bestText = best != null ? best.name : "none";
         if (ModLog.DebugOn)
         {
-            LastScan = "sources " + seen + ", logs/rocks " + counts[0] + ", trees " + counts[1] + ", other " +
-                       counts[2] + ", too small " + skipped
-                       + ", best " + (best != null ? best.name + " (" + KindOf(best) + ")" : "none");
+            LastScan = "sources " + n[0] + ", logs/rocks " + n[2] + ", trees " + n[3] + ", other " + n[4] +
+                       ", too small " + n[1] + ", best " + (best != null ? bestText + " (" + KindOf(best) + ")" : bestText);
             if (best != null)
             {
-                ModLog.Verbose("TrollFarming: search '" + item + "'" +
+                ModLog.Verbose("TrollFarming: search '" + goal.Item + "'" +
                                (goal.Sources.Length > 0 ? " from " + string.Join(" / ", goal.Sources) : "") +
-                               " within " + range + " m of " + center.ToString("F0") + ": " + LastScan +
+                               " within " + area.Range + " m of " + area.Center.ToString("F0") + ": " + LastScan +
                                " score " + bestD.ToString("F1"));
             }
         }
         else
         {
-            LastScan = "best " + (best != null ? best.name : "none");
+            LastScan = "best " + bestText;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindIn:470", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.ReportScan:0", 2d))
         {
-            ModLog.Every("TrollFarming.FindIn:470", 2d, $"TrollFarming.FindIn: returns {best} (line 470) - inputs (item={item}, tier={tier}, from={from}) - {LastScan}");
+            ModLog.Every("TrollFarming.ReportScan:0", 2d, $"TrollFarming.ReportScan: done - inputs (best={best}, bestD={bestD}) - {LastScan}");
         }
-
-        return best;
     }
 
     // Is the candidate one this troll may farm for the goal: not skipped by the caller, within its tier, and it yields
@@ -476,9 +497,9 @@ internal static partial class TrollFarming
     {
         bool wanted = !(skip != null && skip(g)) && src.MinTier <= tier && src.Yields(goal.Item) &&
                       TrollFocus.SourceMatches(goal, src.PrefabName);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Wanted:484", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Wanted:505", 2d))
         {
-            ModLog.Every("TrollFarming.Wanted:484", 2d, $"TrollFarming.Wanted: returns {wanted} (line 484) - inputs (g={g}, tier={tier})");
+            ModLog.Every("TrollFarming.Wanted:505", 2d, $"TrollFarming.Wanted: returns {wanted} (line 505) - inputs (g={g}, tier={tier})");
         }
 
         return wanted;
@@ -489,9 +510,9 @@ internal static partial class TrollFarming
     {
         bool small = src.Tier == TamingRules.TierNone || (src.Young && ModSettings.FarmSkipYoung.Value) ||
                      (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TooSmall:497", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TooSmall:518", 2d))
         {
-            ModLog.Every("TrollFarming.TooSmall:497", 2d, $"TrollFarming.TooSmall: returns {small} (line 497) - inputs (src={src})");
+            ModLog.Every("TrollFarming.TooSmall:518", 2d, $"TrollFarming.TooSmall: returns {small} (line 518) - inputs (src={src})");
         }
 
         return small;
@@ -509,9 +530,9 @@ internal static partial class TrollFarming
         {
             {
                 FarInfo farOf = fi;
-                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:517", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:538", 2d))
                 {
-                    ModLog.Every("SearchRange.FarOf:517", 2d, $"SearchRange.FarOf: returns {farOf} (line 517)");
+                    ModLog.Every("SearchRange.FarOf:538", 2d, $"SearchRange.FarOf: returns {farOf} (line 538)");
                 }
 
                 return farOf;
@@ -535,9 +556,9 @@ internal static partial class TrollFarming
         FarKnown[hash] = fi;
         {
             FarInfo farOfResult = fi;
-            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:543", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:564", 2d))
             {
-                ModLog.Every("SearchRange.FarOf:543", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 543)");
+                ModLog.Every("SearchRange.FarOf:564", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 564)");
             }
 
             return farOfResult;
@@ -613,10 +634,10 @@ internal sealed class FarmSourceCache : MonoBehaviour
 
         {
             bool yieldsResult = y;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:622", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:643", 2d))
             {
                 ModLog.Every("FarmSourceCache.Yields:424", 2d,
-                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 622)");
+                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 643)");
             }
 
             return yieldsResult;

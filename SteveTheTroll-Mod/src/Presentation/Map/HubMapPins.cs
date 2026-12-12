@@ -137,33 +137,41 @@ internal static class HubMapPins
         if (known)
         {
             pin.m_pos = h.Pos;
-            if (pin.m_name != label)
-            {
-                pin.m_name = label;
-            }
+            pin.m_name = label;
         }
         else
         {
-            pin = Add(map, h.Pos, label);
-            if (pin != null)
-            {
-                if (icon != null)
-                {
-                    pin.m_icon = icon;
-                }
-
-                Pins[key] = pin;
-                ModLog.Info("HubMapPins: pin '" + label + "' at " + h.Pos.ToString("F0") + " (icon " + (icon != null) +
-                            ")");
-            }
+            NewPin(map, h, key, icon);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:166", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:152", 2d))
         {
-            ModLog.Every("HubMapPins.SyncHub:166", 2d, $"HubMapPins.SyncHub: returns {key} (line 166) - inputs (h={h})");
+            ModLog.Every("HubMapPins.SyncHub:152", 2d, $"HubMapPins.SyncHub: returns {key} (line 152) - inputs (h={h})");
         }
 
         return key;
+    }
+
+    // Puts a pin for the hub on the map (when the map takes it) and remembers it.
+    private static void NewPin(Minimap map, HubInfo h, string key, Sprite icon)
+    {
+        Minimap.PinData pin = Add(map, h.Pos, h.Name);
+        if (pin != null)
+        {
+            if (icon != null)
+            {
+                pin.m_icon = icon;
+            }
+
+            Pins[key] = pin;
+            ModLog.Info("HubMapPins: pin '" + h.Name + "' at " + h.Pos.ToString("F0") + " (icon " + (icon != null) +
+                        ")");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.NewPin:0", 2d))
+        {
+            ModLog.Every("HubMapPins.NewPin:0", 2d, $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
+        }
     }
 
     private static Sprite Icon()
@@ -172,9 +180,9 @@ internal static class HubMapPins
         {
             {
                 Sprite iconResult = _icon;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:180", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:188", 2d))
                 {
-                    ModLog.Every("HubMapPins.Icon:180", 2d, $"HubMapPins.Icon: returns {iconResult} (line 180)");
+                    ModLog.Every("HubMapPins.Icon:188", 2d, $"HubMapPins.Icon: returns {iconResult} (line 188)");
                 }
 
                 return iconResult;
@@ -192,9 +200,9 @@ internal static class HubMapPins
 
         {
             Sprite _iconResult = _icon;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:200", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:208", 2d))
             {
-                ModLog.Every("HubMapPins.Icon:200", 2d, $"HubMapPins.Icon: returns {_iconResult} (line 200)");
+                ModLog.Every("HubMapPins.Icon:208", 2d, $"HubMapPins.Icon: returns {_iconResult} (line 208)");
             }
 
             return _iconResult;
@@ -233,9 +241,9 @@ internal static class HubMapPins
 
         {
             var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:241", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:249", 2d))
             {
-                ModLog.Every("HubMapPins.Add:241", 2d, $"HubMapPins.Add: returns {addResult} (line 241)");
+                ModLog.Every("HubMapPins.Add:249", 2d, $"HubMapPins.Add: returns {addResult} (line 249)");
             }
 
             return addResult;
