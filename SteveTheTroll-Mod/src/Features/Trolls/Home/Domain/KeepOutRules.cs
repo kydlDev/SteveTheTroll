@@ -34,8 +34,12 @@ internal static class KeepOutRules
                 changed = dGoal < dTroll;
                 if (changed)
                 {
-                    wx = tx;
-                    wz = tz;
+                    // 2026-12-12 (follow-spacing: a follower jostled into the circle stayed there for good): it backs
+                    // out to the edge, straight away from the player
+                    float len = dTroll > 0.05f ? dTroll : 1f;
+                    float ax = dTroll > 0.05f ? tx - px : 1f, az = dTroll > 0.05f ? tz - pz : 0f;
+                    wx = px + ax / len * edge;
+                    wz = pz + az / len * edge;
                 }
             }
             else

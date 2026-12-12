@@ -89,14 +89,15 @@ public class KeepOutRulesTests
     }
 
     [Test]
-    public void Detour_TrollInsideTheCircle_DoesNotGoDeeper_ButMayWalkOut()
+    public void Detour_TrollInsideTheCircle_BacksOutToTheEdge_OrWalksOn()
     {
         (bool deeper, float x, float z) = Go(3f, 0f, 1f, 0f);
         (bool outward, float ox, _) = Go(3f, 0f, 20f, 0f);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(deeper, Is.True, "goal deeper inside: stays");
-            Assert.That((x, z), Is.EqualTo((3f, 0f)));
+            Assert.That(deeper, Is.True, "goal deeper inside: backs out");
+            Assert.That(x, Is.EqualTo(6f).Within(0.01f), "to the edge, away from the player");
+            Assert.That(z, Is.EqualTo(0f).Within(0.01f));
             Assert.That(outward, Is.False, "goal outside: walks on");
             Assert.That(ox, Is.EqualTo(20f));
         }
