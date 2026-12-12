@@ -89,9 +89,8 @@ internal static class ViewerMath
         return (float)y;
     }
 
-    /// Magnification after `steps` zoom steps (positive = closer) of `factor` each, kept within min..max (min <
-    /// =
-    /// max is enforced ) .
+    /// Magnification after `steps` zoom steps (positive = closer) of `factor` each, kept within min..max (min &lt;= max
+    /// is enforced).
     internal static float StepZoom(float zoom, float steps, float factor, float min, float max)
     {
         if (!(min > 0f))

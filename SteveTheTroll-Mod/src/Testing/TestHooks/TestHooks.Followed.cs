@@ -162,10 +162,9 @@ internal static partial class TestHooks
         return s;
     }
 
-    /// D-174: nothing was lost (a farming troll may add more Wood): Wood put in by stt.fillBackpack <
-    /// =
-    /// Wood still in the backpack + Wood the owner 's depots gained since stt.followTroll. Expected outcome: true when
-    /// conserved (the numbers are logged either way).
+    /// D-174: nothing was lost (a farming troll may add more Wood): Wood put in by stt.fillBackpack &lt;= Wood still in
+    /// the backpack + Wood the owner's depots gained since stt.followTroll. Expected outcome: true when conserved (the
+    /// numbers are logged either way).
     [TestHook("stt.followedConserved")]
     private static bool FollowedConserved()
     {
