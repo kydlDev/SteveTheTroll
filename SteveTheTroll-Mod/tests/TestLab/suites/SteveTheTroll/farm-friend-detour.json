@@ -13,6 +13,15 @@
                                }
                   },
                   {
+                      "do":  "wait",
+                      "seconds":  1.5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.noResume",
+                      "label":  "the slippers' farm-at-once window would send the test trolls farming before the hook gives them their own source"
+                  },
+                  {
                       "do":  "hook",
                       "name":  "stt.resetDetourStats",
                       "expect":  true,
