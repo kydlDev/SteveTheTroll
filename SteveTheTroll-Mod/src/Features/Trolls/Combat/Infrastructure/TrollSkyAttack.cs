@@ -160,7 +160,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         {
             var hit = new HitData
             {
-                m_point = point, m_dir = (point - transform.position).normalized, m_attacker = me.GetZDOID()
+                m_point = point,
+                m_dir = (point - transform.position).normalized,
+                m_attacker = me.GetZDOID()
             };
             hit.m_damage.m_blunt = ModSettings.SkyClubDamage.Value;
             target.Damage(hit);

@@ -6,8 +6,9 @@ using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do against
-/// them.</summary>
+/// <summary>
+///     2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do against them.
+/// </summary>
 internal static partial class CombatTestHooks
 {
     /// A flying creature (Gjall, FallenValkyrie ...) hovering `height` metres above the ground at (dx, dz) from the
@@ -21,7 +22,7 @@ internal static partial class CombatTestHooks
         Character ch = mob.GetComponent<Character>();
         ModLog.Info(
             $"CombatTestHooks.spawnFlyer: {prefab} at {mob.transform.position:F1}, " +
-                $"flying {ch != null && ch.IsFlying()}, " +
+            $"flying {ch != null && ch.IsFlying()}, " +
             $"frozen {frozen}");
         return mob;
     }
@@ -77,9 +78,9 @@ internal static partial class CombatTestHooks
                 Attack a = item.m_itemData.m_shared.m_attack;
                 sb.Append(
                     $"[default {d.name}: attack {a.m_attackType}, anim '{a.m_attackAnimation}', " +
-                        $"range {a.m_attackRange}, " +
+                    $"range {a.m_attackRange}, " +
                     $"height {a.m_attackHeight}, " +
-                        $"projectile {(a.m_attackProjectile != null ? a.m_attackProjectile.name : "none")}] ");
+                    $"projectile {(a.m_attackProjectile != null ? a.m_attackProjectile.name : "none")}] ");
             }
         }
 

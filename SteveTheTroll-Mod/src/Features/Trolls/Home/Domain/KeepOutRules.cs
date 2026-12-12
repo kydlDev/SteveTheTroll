@@ -52,7 +52,7 @@ internal static class KeepOutRules
         {
             RuleLog.Every("KeepOutRules.Detour", 2d,
                 $"KeepOutRules.Detour: returns {changed} - troll ({tx}, {tz}), player ({px}, {pz}), goal " +
-                    $"({gx}, {gz}), " +
+                $"({gx}, {gz}), " +
                 $"radius {radius}, walk to ({wx}, {wz})");
         }
 

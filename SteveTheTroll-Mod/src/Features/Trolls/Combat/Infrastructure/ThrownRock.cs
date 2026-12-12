@@ -115,7 +115,7 @@ internal sealed class ThrownRock : MonoBehaviour
 
         ModLog.Info(
             $"ThrownRock.Land: {(targetGone ? "target gone" : "hit " + _target)} after {Time.time - _startedAt:F2} " +
-                $"s, " +
+            $"s, " +
             $"damage {_damage}");
         Destroy(gameObject);
     }
