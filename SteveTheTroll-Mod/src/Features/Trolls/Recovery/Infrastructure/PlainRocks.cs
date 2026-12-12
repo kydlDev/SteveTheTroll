@@ -31,7 +31,7 @@ internal static class PlainRocks
                 List<string> drops = DropsOf(r5, r, des);
                 string prefab = Utils.GetPrefabName(root);
                 plain = StuckRules.IsPlainRock(prefab, r5 != null || r != null, drops);
-                what = prefab + (drops.Count > 0 ? " (drops " + string.Join(", ", drops.ToArray()) + ")" : " (no drops known)");
+                what = Describe(prefab, drops);
             }
         }
 
@@ -41,6 +41,23 @@ internal static class PlainRocks
         }
 
         return plain;
+    }
+
+    // "prefab (drops a, b)" or "prefab (no drops known)".
+    private static string Describe(string prefab, List<string> drops)
+    {
+        string text = prefab + " (no drops known)";
+        if (drops.Count > 0)
+        {
+            text = prefab + " (drops " + string.Join(", ", drops.ToArray()) + ")";
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Describe:60", 2d))
+        {
+            ModLog.Every("PlainRocks.Describe:60", 2d, $"PlainRocks.Describe: returns {text} (line 60) - inputs (prefab={prefab})");
+        }
+
+        return text;
     }
 
     // What the rock drops: a mine rock's items, a destructible's items and (for a boulder that breaks into smaller
@@ -57,9 +74,9 @@ internal static class PlainRocks
             AddSpawned(des, drops);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.DropsOf:65", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.DropsOf:82", 2d))
         {
-            ModLog.Every("PlainRocks.DropsOf:65", 2d, $"PlainRocks.DropsOf: returns {drops.Count} drop(s) (line 65)");
+            ModLog.Every("PlainRocks.DropsOf:82", 2d, $"PlainRocks.DropsOf: returns {drops.Count} drop(s) (line 82)");
         }
 
         return drops;
@@ -99,9 +116,9 @@ internal static class PlainRocks
             root = des.gameObject;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.RootOf:107", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.RootOf:124", 2d))
         {
-            ModLog.Every("PlainRocks.RootOf:107", 2d, $"PlainRocks.RootOf: returns {root} (line 107)");
+            ModLog.Every("PlainRocks.RootOf:124", 2d, $"PlainRocks.RootOf: returns {root} (line 124)");
         }
 
         return root;
@@ -117,10 +134,10 @@ internal static class PlainRocks
         if (table == null || table.m_drops == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:126", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:143", 2d))
                 {
                     ModLog.Every("PlainRocks.Collect:61", 2d,
-                        $"PlainRocks.Collect: returns (line 126) - inputs (table={table}, into={into})");
+                        $"PlainRocks.Collect: returns (line 143) - inputs (table={table}, into={into})");
                 }
 
                 return;
