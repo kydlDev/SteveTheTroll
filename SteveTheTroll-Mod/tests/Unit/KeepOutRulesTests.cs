@@ -123,7 +123,7 @@ public class KeepOutRulesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(FromPlayer(x1, z1), Is.EqualTo(6f).Within(0.01f), "still on the edge");
-            Assert.That(System.Math.Abs(x1 - x0) + System.Math.Abs(z1 - z0), Is.GreaterThan(1.5f), "another spot");
+            Assert.That(Math.Abs(x1 - x0) + Math.Abs(z1 - z0), Is.GreaterThan(1.5f), "another spot");
         }
     }
 }

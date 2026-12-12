@@ -35,8 +35,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         _clubSwing = club;
         _releaseAt = Time.time + (club ? SwingDelay : ThrowDelay);
         _nextAt = Time.time + Cooldown;
-        ModLog.Info($"TrollSkyAttack.BeginAttack: {TrollTaming.Tag(me)} {(club ? "swings up at" : "throws a stone at")} " +
-                    $"{target.name}, releases in {_releaseAt - Time.time:F2} s");
+        ModLog.Info(
+            $"TrollSkyAttack.BeginAttack: {TrollTaming.Tag(me)} {(club ? "swings up at" : "throws a stone at")} " +
+            $"{target.name}, releases in {_releaseAt - Time.time:F2} s");
     }
 
     /// <summary>
