@@ -14,7 +14,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
 ///     D-238 (user 2026-12-11), replaces the rage of D-082 and the close-creature rule of D-237: a hostile creature
-///     (bosses too) within RageRange of an own troll or of its owner sends the troll into RAGE. A raging troll runs and
+///     (bosses too) within RageRange of an own troll, or of its owner while the troll is within RageOwnerRange of
+///     the owner, sends the troll into RAGE. A raging troll runs and
 ///     swings at RageSpeedFactor x the speed of a calm tamed troll, uses its secondary attack, ignores a follow command
 ///     and carries a red glow. RageRules holds the clock: RageSeconds at first, RageExtendSeconds more while an enemy
 ///     is still near or another one comes near, at most RageMaxSeconds, then RageLockSeconds of calm. The troll calms
@@ -154,7 +155,7 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         var seen = new HashSet<int>();
-        Character first = Nearest(troll, owner, seen, out _);
+        Character first = Nearest(troll, owner, seen, false, out _);
         if (first == null)
         {
             {
@@ -212,11 +213,11 @@ internal sealed partial class TrollRage : MonoBehaviour
     /// The nearest hostile creature within range of the troll or its owner. `seen` collects the instance ids of all
     /// that are in range; `newEnemy` tells that one of them was not in `seen` before. Expected outcome: null when none
     /// is in range.
-    private static Character Nearest(Character me, Player owner, HashSet<int> seen, out bool newEnemy)
+    private static Character Nearest(Character me, Player owner, HashSet<int> seen, bool raging, out bool newEnemy)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.Nearest", 2d, $"TrollRage.Nearest(me={me}, owner={owner}, seen={seen})");
+            ModLog.Every("TrollRage.Nearest", 2d, $"TrollRage.Nearest(me={me}, owner={owner}, seen={seen}, raging={raging})");
         }
 
         newEnemy = false;
@@ -236,7 +237,8 @@ internal sealed partial class TrollRage : MonoBehaviour
             Vector3 at = c.transform.position;
             float toTroll = Vector3.Distance(mine, at);
             float toOwner = ownerThere ? Vector3.Distance(theirs, at) : -1f;
-            if (!RageRules.InRange(toTroll, toOwner, range))
+            if (!RageRules.Protects(toTroll, toOwner, ownerThere ? Vector3.Distance(mine, theirs) : -1f, range,
+                    ModSettings.RageOwnerRange.Value, raging))
             {
                 continue;
             }
@@ -373,7 +375,7 @@ internal sealed partial class TrollRage : MonoBehaviour
         if (alive && (Time.time >= _nextScan || _target == null || _target.IsDead()))
         {
             _nextScan = Time.time + ScanSeconds;
-            _target = Nearest(me, OwnerPlayer(), _engaged, out newEnemy);
+            _target = Nearest(me, OwnerPlayer(), _engaged, true, out newEnemy);
         }
 
         if (alive)

@@ -1,0 +1,92 @@
+{
+  "name": "rage-protects-owner-troll-too-far",
+  "description": "Rule of the user 2026-12-12: a troll rages to protect the player only when the player is within 20 m of the troll AND an enemy is within 15 m of the player; an enemy within 15 m of the troll itself always sends it into rage. Here the troll stands 25 m from the player (more than 20 m) and the enemy 12 m from the player (37 m from the troll): no rage.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageRange",
+      "value": "15",
+      "label": "this test turns the rage on (the suite baseline has it off)"
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageOwnerRange",
+      "value": "20",
+      "label": "protecting the player reaches 20 m"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 25
+      },
+      "as": "troll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnMob",
+      "args": {
+        "prefab": "Greydwarf",
+        "dx": 0,
+        "dz": -12
+      },
+      "as": "mob"
+    },
+    {
+      "do": "hook",
+      "name": "stt.freezeMob",
+      "args": {
+        "mob": "mob"
+      },
+      "expect": true,
+      "label": "the Greydwarf stands still (AI off)"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageState",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "calm",
+      "label": "the troll 25 m from the player (more than 20 m) stays calm",
+      "stop": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "name": "rage-kills-then-follows",
+  "description": "2026-12-12 (user): once a raging troll targets a creature it kills it before it goes on to the player who walked away, and then it protects the player: a Greydwarf stands 10 m from the troll (RageRange 15), the troll rages, the player runs 30 m away and a second creature stands 8 m from the player's new place. The first creature dies first, then the troll comes and kills the second one near the player.",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageRange",
+      "value": "15",
+      "label": "this test turns the rage on (the suite baseline has it off)"
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageOwnerRange",
+      "value": "20",
+      "label": "protecting the player reaches 20 m"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 17
+      },
+      "as": "troll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnMob",
+      "args": {
+        "prefab": "Greydwarf",
+        "dx": 0,
+        "dz": 27
+      },
+      "as": "mob"
+    },
+    {
+      "do": "hook",
+      "name": "stt.freezeMob",
+      "args": {
+        "mob": "mob"
+      },
+      "expect": true,
+      "label": "the first Greydwarf stands still (AI off)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "raging"
+      },
+      "timeout": 10,
+      "label": "the Greydwarf 10 m from the troll starts its rage",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.teleport",
+      "args": {
+        "dx": 0,
+        "dz": -30
+      },
+      "label": "the player runs 30 m away"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnMob",
+      "args": {
+        "prefab": "Greydwarf",
+        "dx": 0,
+        "dz": -8
+      },
+      "as": "near"
+    },
+    {
+      "do": "hook",
+      "name": "stt.freezeMob",
+      "args": {
+        "mob": "near"
+      },
+      "expect": true,
+      "label": "a second Greydwarf stands 8 m from the player's new place"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.mobDead",
+        "args": {
+          "mob": "mob"
+        },
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "the troll kills the creature it went for first",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.mobDead",
+        "args": {
+          "mob": "near"
+        },
+        "expect": true
+      },
+      "timeout": 45,
+      "label": "then the troll comes to the player and kills the creature near him",
+      "stop": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.trollWithinOfPlayer",
+      "args": {
+        "troll": "troll",
+        "metres": 20
+      },
+      "expect": true,
+      "label": "the troll stands within 20 m of the player"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

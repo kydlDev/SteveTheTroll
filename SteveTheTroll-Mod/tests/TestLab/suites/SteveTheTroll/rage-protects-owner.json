@@ -1,0 +1,124 @@
+{
+  "name": "rage-protects-owner",
+  "description": "Rule of the user 2026-12-12: a troll rages to protect the player only when the player is within 20 m of the troll AND an enemy is within 15 m of the player; an enemy within 15 m of the troll itself always sends it into rage. Here the troll stands 17 m from the player and the enemy 12 m from the player (29 m from the troll). Precondition: with RageOwnerRange 0 (off) the troll stays calm; then 20 m: the troll rages and goes for it.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageRange",
+      "value": "15",
+      "label": "this test turns the rage on (the suite baseline has it off)"
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageOwnerRange",
+      "value": "0",
+      "label": "protecting the player is off for the precondition"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 17
+      },
+      "as": "troll"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnMob",
+      "args": {
+        "prefab": "Greydwarf",
+        "dx": 0,
+        "dz": -12
+      },
+      "as": "mob"
+    },
+    {
+      "do": "hook",
+      "name": "stt.freezeMob",
+      "args": {
+        "mob": "mob"
+      },
+      "expect": true,
+      "label": "the Greydwarf stands still (AI off)"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageState",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "calm",
+      "label": "precondition: the enemy is 29 m from the troll and the player protection is off - no rage",
+      "stop": true
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageOwnerRange",
+      "value": "20",
+      "label": "protecting the player is on (the troll must be within 20 m of him)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "raging"
+      },
+      "timeout": 10,
+      "label": "the enemy 12 m from the player sends the troll 17 m from him into rage",
+      "stop": true
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.rageTarget",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": "Greydwarf",
+      "label": "the rage goes for the Greydwarf"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}
