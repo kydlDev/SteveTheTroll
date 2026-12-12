@@ -356,75 +356,70 @@ internal static partial class TrollFarming
     /// filled (cleared first).
     internal static List<Candidate> Gather(Vector3 center, float range, List<Candidate> into)
     {
-        const float GatherSlackMetres = 4f;
         into.Clear();
         ZNetScene scene = ZNetScene.instance;
         Dictionary<ZDO, ZNetView> all = scene != null ? Instances(scene) : null;
-        if (all == null)
+        if (all != null)
         {
-            {
-                List<Candidate> gather = into;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:373", 2d))
-                {
-                    ModLog.Every("TrollFarming.Gather:212", 2d,
-                        $"TrollFarming.Gather: returns {gather} (line 373)");
-                }
-
-                return gather;
-            }
+            long t0 = Stopwatch.GetTimestamp();
+            int near = Collect(all, center, range, into);
+            TimeGather(Stopwatch.GetTimestamp() - t0, all.Count, into.Count, near);
         }
 
-        long t0 = Stopwatch.GetTimestamp();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:374", 2d))
+        {
+            ModLog.Every("TrollFarming.Gather:374", 2d, $"TrollFarming.Gather: returns {into} (line 374) - inputs (center={center}, range={range})");
+        }
+
+        return into;
+    }
+
+    // The farmable objects within the range. Returns how many objects lay within the coarse range by their ZDO
+    // position. T-217 O5 (manual test 20261110: 13 .. 25 ms per call with 24,000 .. 29,000 scene objects): the far
+    // objects are thrown out by their ZDO position - a plain field, no call into the engine - before the object itself
+    // is touched; only what lies within the range (plus the slack for an object that moved since its last sync, e.g. a
+    // rolling log) pays for the Unity null check and transform.position.
+    private static int Collect(Dictionary<ZDO, ZNetView> all, Vector3 center, float range, List<Candidate> into)
+    {
+        const float GatherSlackMetres = 4f;
         float r2 = range * range;
         List<NoHitCircle> noHitCircles = TrollNoHit.Circles(); // D-214: the bed's circle and every Troll Hub's
         bool noHit = noHitCircles.Count > 0;
-        // T-217 O5 (manual test 20261110: 13 .. 25 ms per call with 24,000 .. 29,000 scene objects): the far objects
-        // are thrown out by their ZDO position - a plain field, no call into the engine - before the object itself is
-        // touched; only what lies within the range (plus GatherSlackMetres for an object that moved since its last
-        // sync, e.g. a rolling log) pays for the Unity null check and transform.position
         float coarse2 = (range + GatherSlackMetres) * (range + GatherSlackMetres);
         int near = 0;
         foreach (KeyValuePair<ZDO, ZNetView> kv in all)
         {
-            if ((kv.Key.GetPosition() - center).sqrMagnitude > coarse2)
-            {
-                continue;
-            }
-
             ZNetView v = kv.Value;
-            if (v == null)
+            if ((kv.Key.GetPosition() - center).sqrMagnitude <= coarse2 && v != null)
             {
-                continue;
+                near++;
+                Vector3 pos = v.transform.position;
+                FarmSourceCache src = (pos - center).sqrMagnitude > r2 || (noHit && TrollNoHit.InsideAny(noHitCircles, pos))
+                    ? null // D-097 / D-214: nothing near the house or a hub is farmed
+                    : Source(v);
+                if (src != null && src.Collider != null)
+                {
+                    into.Add(new Candidate { G = v.gameObject, Src = src, Pos = pos });
+                }
             }
-
-            near++;
-            Vector3 pos = v.transform.position;
-            if ((pos - center).sqrMagnitude > r2)
-            {
-                continue;
-            }
-
-            if (noHit && TrollNoHit.InsideAny(noHitCircles, pos))
-            {
-                continue; // D-097 / D-214: nothing near the house or a hub is farmed
-            }
-
-            FarmSourceCache src = Source(v);
-            if (src == null || src.Collider == null)
-            {
-                continue;
-            }
-
-            into.Add(new Candidate { G = v.gameObject, Src = src, Pos = pos });
         }
 
-        // D-141 (review: Gather was never timed): every 5 s, how often it ran, how long it took and how big the scene
-        // dictionary was
-        long took = Stopwatch.GetTimestamp() - t0;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Collect:412", 2d))
+        {
+            ModLog.Every("TrollFarming.Collect:412", 2d, $"TrollFarming.Collect: returns {near} (line 412) - {into.Count} candidate(s) - inputs (center={center}, range={range})");
+        }
+
+        return near;
+    }
+
+    // D-141 (review: Gather was never timed): every 5 s, how often it ran, how long it took and how big the scene
+    // dictionary was.
+    private static void TimeGather(long took, int scene, int cands, int near)
+    {
         _gatherTicks += took;
         _gatherCalls++;
-        _gatherScene += all.Count;
-        _gatherCands += into.Count;
+        _gatherScene += scene;
+        _gatherCands += cands;
         _gatherNear += near;
         if (took > _gatherWorst)
         {
@@ -446,14 +441,9 @@ internal static partial class TrollFarming
             _gatherCalls = _gatherScene = _gatherCands = _gatherNear = 0;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TimeGather:0", 2d))
         {
-            List<Candidate> gatherResult = into;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:456", 2d))
-            {
-                ModLog.Every("TrollFarming.Gather:456", 2d, $"TrollFarming.Gather: returns {gatherResult} (line 456)");
-            }
-
-            return gatherResult;
+            ModLog.Every("TrollFarming.TimeGather:0", 2d, $"TrollFarming.TimeGather: done - took {took}, scene {scene}, cands {cands}, near {near}");
         }
     }
 
@@ -542,9 +532,9 @@ internal static partial class TrollFarming
         {
             {
                 FarInfo farOf = fi;
-                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:550", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:540", 2d))
                 {
-                    ModLog.Every("SearchRange.FarOf:550", 2d, $"SearchRange.FarOf: returns {farOf} (line 550)");
+                    ModLog.Every("SearchRange.FarOf:540", 2d, $"SearchRange.FarOf: returns {farOf} (line 540)");
                 }
 
                 return farOf;
@@ -568,9 +558,9 @@ internal static partial class TrollFarming
         FarKnown[hash] = fi;
         {
             FarInfo farOfResult = fi;
-            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:576", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:566", 2d))
             {
-                ModLog.Every("SearchRange.FarOf:576", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 576)");
+                ModLog.Every("SearchRange.FarOf:566", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 566)");
             }
 
             return farOfResult;
@@ -646,10 +636,10 @@ internal sealed class FarmSourceCache : MonoBehaviour
 
         {
             bool yieldsResult = y;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:655", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:645", 2d))
             {
                 ModLog.Every("FarmSourceCache.Yields:424", 2d,
-                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 655)");
+                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 645)");
             }
 
             return yieldsResult;

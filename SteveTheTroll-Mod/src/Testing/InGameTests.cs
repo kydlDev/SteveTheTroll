@@ -216,15 +216,25 @@ internal static partial class InGameTests
                      CostumeItems.ClubName
                  })
         {
-            ItemDrop drop = db.GetItemPrefab(n) != null ? db.GetItemPrefab(n).GetComponent<ItemDrop>() : null;
-            Recipe recipe = drop != null ? db.GetRecipe(drop.m_itemData) : null;
-            if (recipe == null)
-            {
-                sb.Append(n + " no recipe; ");
-                ok = false;
-                continue;
-            }
+            ok &= RecipeLine(p, db, known, station, n, sb);
+        }
 
+        ModLog.Verbose("InGameTests: World_RecipeUnlock " + sb);
+        return (ok ? "PASS: " : "FAIL: ") + sb;
+    }
+
+    // One item: with the workbench known and a material known the recipe must be known. Appends the finding.
+    private static bool RecipeLine(Player p, ObjectDB db, HashSet<string> known, bool station, string n, StringBuilder sb)
+    {
+        ItemDrop drop = db.GetItemPrefab(n) != null ? db.GetItemPrefab(n).GetComponent<ItemDrop>() : null;
+        Recipe recipe = drop != null ? db.GetRecipe(drop.m_itemData) : null;
+        bool good = false;
+        if (recipe == null)
+        {
+            sb.Append(n + " no recipe; ");
+        }
+        else
+        {
             var mats = new List<string>();
             foreach (Piece.Requirement r in recipe.m_resources)
             {
@@ -236,14 +246,11 @@ internal static partial class InGameTests
 
             bool any = RecipeUnlockPatch.AnyKnown(mats, known);
             bool isKnown = p.IsRecipeKnown(drop.m_itemData.m_shared.m_name);
-            bool good = !station || !any ||
-                        isKnown; // with the workbench known and a material known the recipe must be known
+            good = !station || !any || isKnown;
             sb.Append(n + " material known " + any + ", recipe known " + isKnown + (good ? "; " : " WRONG; "));
-            ok &= good;
         }
 
-        ModLog.Verbose("InGameTests: World_RecipeUnlock " + sb);
-        return (ok ? "PASS: " : "FAIL: ") + sb;
+        return good;
     }
 
     // D-095 / D-097 (TEST-041: the level op was looked for in the wrong list and never found; TEST-040: the floor lift
