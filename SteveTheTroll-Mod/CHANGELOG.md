@@ -22,9 +22,16 @@
 - With the debug log on, the first-troll check and the Troll Hub stone check wrote three lines to the log every frame (about a quarter of the whole log). They now write at most one line every 2 seconds while they wait.
 - Some players saw the bare names of buttons, tabs and items (for example `[stevethetroll_tab_name]`) instead of the English text. Cause found: after a language change the game had only part of the mod's texts, because the mod's two text tables replaced each other. Fixed in KydlCore 1.2.4; a language the mod has no translation for now shows English everywhere. Checked in game with all 36 game languages.
 
+### Docs
+- README: the new settings (`AttackPad`, `FollowSeconds`, `RageRange`, `CameraSteady`, `NoSpawnRadius`), a Translation section, where the troll history file lives, the hub platform rule and KydlCore 1.2.4.
+- The FAQ has 18 questions (new: first troll, red glow / rage, follow ends after 30 seconds, names in square brackets instead of text, translating the mod).
+
 ### Testing
-- Unit tests: see the final run of this version (not run for the release yet).
-- TestLab tests: not run for this version yet.
+- Unit tests: 1641 passed.
+- Integration tests: 91 passed.
+- Static analysis (SonarQube): no Medium or High issues.
+- TestLab tests (in game with DrakesTestLab): the full suite of 122 tests per run, run 3 times in a row on the release build, all green (the release requirement). New or changed for this version: first troll, follow spacing, follow ends after 30 seconds, hub choice ranges, hub landing, steady riding camera, the three rage tests, Gammeltroll attack key, language fallback and the trolls-history folder.
+- Visual tests: 1 (screenshots of icons and views, looked at in the test run).
 
 ## 2.0.4
 
