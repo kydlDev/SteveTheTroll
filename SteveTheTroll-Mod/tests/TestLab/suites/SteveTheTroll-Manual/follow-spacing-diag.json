@@ -1,0 +1,457 @@
+{
+  "name": "follow-spacing-diag",
+  "description": "EXTRA diagnosis (2026-12-12, manual): follow-spacing, sampling the distance of both followers to the player every 2 s.",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.worldReady",
+        "expect": true
+      },
+      "timeout": 30,
+      "label": "the world around the player is loaded and its ground has settled",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 16
+      },
+      "as": "a"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0.4,
+        "dz": 16.5
+      },
+      "as": "b"
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "max": 120,
+      "label": "they start close together (under 1.2 m)"
+    },
+    {
+      "do": "hook",
+      "name": "stt.follow",
+      "args": {
+        "troll": "a",
+        "on": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.follow",
+      "args": {
+        "troll": "b",
+        "on": true
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.trackGap",
+      "args": {
+        "troll": "a"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "stt.trackGap",
+      "args": {
+        "troll": "b"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t0"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t0"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t0"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t1"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t1"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t1"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t2"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t2"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t2"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t3"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t3"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t3"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t4"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t4"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t4"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t5"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t5"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t5"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t6"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t6"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t6"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t7"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t7"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t7"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t8"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t8"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t8"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t9"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t9"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t9"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t10"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t10"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t10"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "a"
+      },
+      "label": "a to player t11"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapToPlayerCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b to player t11"
+    },
+    {
+      "do": "hook",
+      "name": "stt.gapCm",
+      "args": {
+        "a": "a",
+        "b": "b"
+      },
+      "label": "a-b t11"
+    },
+    {
+      "do": "hook",
+      "name": "stt.minGapCm",
+      "args": {
+        "troll": "b"
+      },
+      "label": "b min"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}
