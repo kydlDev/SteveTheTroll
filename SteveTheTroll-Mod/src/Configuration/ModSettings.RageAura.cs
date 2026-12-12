@@ -1,3 +1,4 @@
+using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 
@@ -22,31 +23,6 @@ internal enum RageAuraLook
 
 internal static partial class ModSettings
 {
-    /// [Trolls] RageAura (F6): how strong the red outline of a raging troll is (user 2026-12-12: players can reduce it to 2 px or
-    /// switch it off). The width of Normal is the RageAuraWidth Tunable.
-    public static ConfigEntry<RageAuraLook> RageAura { get; set; }
-
-    /// The outline width in screen pixels for this frame: Off 0, Thin 2, Normal RageAuraWidth.
-    public static float RageOutlineWidth
-    {
-        get
-        {
-            RageAuraLook look = RageAura == null ? RageAuraLook.Normal : RageAura.Value;
-            if (look == RageAuraLook.Off)
-            {
-                return 0f;
-            }
-
-            return look == RageAuraLook.Thin ? System.Math.Min(2f, RageAuraWidth.Value) : RageAuraWidth.Value;
-        }
-    }
-
-    internal static void BindRageAura(ConfigFile c)
-    {
-        RageAura = c.Bind("Trolls", "RageAura", RageAuraLook.Normal,
-            "The red outline around a raging troll. Normal: 4 px wide. Thin: 2 px. Off: no outline.");
-    }
-
     public static readonly Tunable<int> RageAuraRed = new("TrollTamed", "RageAuraRed", 255, 0, 255,
         "D-238: red part (0-255) of the outline and light around a raging troll.");
 
@@ -84,4 +60,29 @@ internal static partial class ModSettings
     public static readonly Tunable<bool> RageAuraPreview = new("TrollTamed", "RageAuraPreview", false,
         "2026-12-12: switch on to get a tame troll 8 m in front of you that stays enraged, so you can change the " +
         "RageAura values and see the glow at once. Switch off to remove it again.");
+
+    /// [Trolls] RageAura (F6): how strong the red outline of a raging troll is (user 2026-12-12: players can reduce it
+    /// to 2 px or switch it off). The width of Normal is the RageAuraWidth Tunable.
+    public static ConfigEntry<RageAuraLook> RageAura { get; set; }
+
+    /// The outline width in screen pixels for this frame: Off 0, Thin 2, Normal RageAuraWidth.
+    public static float RageOutlineWidth
+    {
+        get
+        {
+            RageAuraLook look = RageAura == null ? RageAuraLook.Normal : RageAura.Value;
+            if (look == RageAuraLook.Off)
+            {
+                return 0f;
+            }
+
+            return look == RageAuraLook.Thin ? Math.Min(2f, RageAuraWidth.Value) : RageAuraWidth.Value;
+        }
+    }
+
+    internal static void BindRageAura(ConfigFile c)
+    {
+        RageAura = c.Bind("Trolls", "RageAura", RageAuraLook.Normal,
+            "The red outline around a raging troll. Normal: 4 px wide. Thin: 2 px. Off: no outline.");
+    }
 }

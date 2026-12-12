@@ -13,7 +13,8 @@ namespace SteveTheTroll.EditorTools
     {
         private const string OutDir = @"E:\Projects\Valheim\Photos\SteveTheTroll";
 
-        private static Material Make(Shader s, int queue, CullMode cull, CompareFunction comp, StencilOp op, float mask, float width)
+        private static Material Make(Shader s, int queue, CullMode cull, CompareFunction comp, StencilOp op, float mask,
+            float width)
         {
             Material m = new Material(s) { renderQueue = queue };
             m.SetFloat("_Cull", (float)cull);
@@ -35,7 +36,10 @@ namespace SteveTheTroll.EditorTools
             if (smr != null)
             {
                 SkinnedMeshRenderer c = go.AddComponent<SkinnedMeshRenderer>();
-                c.sharedMesh = smr.sharedMesh; c.bones = smr.bones; c.rootBone = smr.rootBone; c.localBounds = smr.localBounds;
+                c.sharedMesh = smr.sharedMesh;
+                c.bones = smr.bones;
+                c.rootBone = smr.rootBone;
+                c.localBounds = smr.localBounds;
                 clone = c; subs = smr.sharedMesh.subMeshCount;
             }
             else
@@ -80,9 +84,12 @@ namespace SteveTheTroll.EditorTools
                 Renderer[] rs = troll.GetComponentsInChildren<Renderer>();
                 if (width > 0f)
                 {
-                    Material clear = Make(shader, 3099, CullMode.Off, CompareFunction.Always, StencilOp.Zero, 0f, width + 2f);
-                    Material mask = Make(shader, 3100, CullMode.Back, CompareFunction.Always, StencilOp.Replace, 0f, 0f);
-                    Material hull = Make(shader, 3101, CullMode.Front, CompareFunction.NotEqual, StencilOp.Keep, 15f, width);
+                    Material clear = Make(shader, 3099, CullMode.Off, CompareFunction.Always, StencilOp.Zero, 0f,
+                        width + 2f);
+                    Material mask = Make(shader, 3100, CullMode.Back, CompareFunction.Always, StencilOp.Replace, 0f,
+                        0f);
+                    Material hull = Make(shader, 3101, CullMode.Front, CompareFunction.NotEqual, StencilOp.Keep, 15f,
+                        width);
                     hull.SetColor("_Color", (Color)v[2]);
                     foreach (Renderer r in rs)
                     {
