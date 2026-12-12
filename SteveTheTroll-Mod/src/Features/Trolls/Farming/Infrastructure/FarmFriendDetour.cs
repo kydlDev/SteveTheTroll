@@ -41,44 +41,12 @@ internal sealed class FarmFriendDetour
     internal bool Check(GameObject self, Vector3 goal, string targetName, out Vector3 around)
     {
         around = goal;
+        bool detour = false;
         if (Time.time < _detourUntil)
         {
-            Vector3 left = _detourTo - self.transform.position;
-            left.y = 0f;
-            if (_onFirstLeg && left.magnitude <= ArriveMetres)
-            {
-                _onFirstLeg = false; // sideways step done: now parallel past the friend
-                SidewaysDone++;
-                ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: sideways leg done at " +
-                            self.transform.position.ToString("F1") + ", now past the friend (" + SidewaysDone +
-                            " sideways leg(s) done)");
-                _detourTo = _secondLeg;
-                _detourUntil = Time.time + LegTime(self.transform.position, _detourTo);
-            }
-            else if (!_onFirstLeg && left.magnitude <= ArriveMetres)
-            {
-                _detourUntil = 0f; // past the friend: straight on to the goal
-                Passed++;
-                ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: past the friend at " +
-                            self.transform.position.ToString("F1") + ", straight on to " + goal.ToString("F1") + " (" +
-                            Passed + " passed)");
-                return false;
-            }
-
-            around = _detourTo;
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:57", 2d))
-                {
-                    ModLog.Every("FarmFriendDetour.Check:57", 2d,
-                        $"FarmFriendDetour.Check: returns true (line 57) - inputs (self={self}, goal={goal}, " +
-                        $"targetName={targetName})");
-                }
-
-                return true;
-            }
+            detour = Walk(self, goal, ref around);
         }
-
-        if (_onFirstLeg)
+        else if (_onFirstLeg)
         {
             // the sideways leg ran out of time before it arrived: the second leg still follows, so the walker never
             // turns back into the friend
@@ -86,95 +54,126 @@ internal sealed class FarmFriendDetour
             _detourTo = _secondLeg;
             _detourUntil = Time.time + LegTime(self.transform.position, _detourTo);
             around = _detourTo;
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:67", 2d))
-                {
-                    ModLog.Every("FarmFriendDetour.Check:67", 2d,
-                        $"FarmFriendDetour.Check: returns true (line 67) - inputs (self={self}, goal={goal}, " +
-                        $"targetName={targetName})");
-                }
-
-                return true;
-            }
+            detour = true;
         }
-
-        if (Time.time < _nextCheck)
+        else if (Time.time >= _nextCheck)
         {
-            {
-                bool check = Time.time >= _nextCheck;
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:72", 2d))
-                {
-                    ModLog.Every("FarmFriendDetour.Check:72", 2d,
-                        $"FarmFriendDetour.Check: returns {check} (line 72)");
-                }
-
-                return check;
-            }
+            detour = FindBlocker(self, goal, targetName, ref around);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:70", 2d))
+        {
+            ModLog.Every("FarmFriendDetour.Check:0", 2d,
+                $"FarmFriendDetour.Check: returns {detour} (line 70) - inputs (self={self}, goal={goal}, targetName={targetName})");
+        }
+
+        return detour;
+    }
+
+    // A detour is under way: the first leg turns into the second one on arrival, the second ends the detour. Returns
+    // true while the walker still goes around the friend.
+    private bool Walk(GameObject self, Vector3 goal, ref Vector3 around)
+    {
+        bool going = true;
+        Vector3 left = _detourTo - self.transform.position;
+        left.y = 0f;
+        if (_onFirstLeg && left.magnitude <= ArriveMetres)
+        {
+            _onFirstLeg = false; // sideways step done: now parallel past the friend
+            SidewaysDone++;
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: sideways leg done at " +
+                        self.transform.position.ToString("F1") + ", now past the friend (" + SidewaysDone +
+                        " sideways leg(s) done)");
+            _detourTo = _secondLeg;
+            _detourUntil = Time.time + LegTime(self.transform.position, _detourTo);
+        }
+        else if (!_onFirstLeg && left.magnitude <= ArriveMetres)
+        {
+            _detourUntil = 0f; // past the friend: straight on to the goal
+            Passed++;
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: past the friend at " +
+                        self.transform.position.ToString("F1") + ", straight on to " + goal.ToString("F1") + " (" +
+                        Passed + " passed)");
+            going = false;
+        }
+
+        if (going)
+        {
+            around = _detourTo;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Walk:110", 2d))
+        {
+            ModLog.Every("FarmFriendDetour.Walk:110", 2d, $"FarmFriendDetour.Walk: returns {going} (line 110) - inputs (self={self}, goal={goal})");
+        }
+
+        return going;
+    }
+
+    // Looks for another troll that stands in the way to the goal; the first one starts a detour. Returns true then.
+    private bool FindBlocker(GameObject self, Vector3 goal, string targetName, ref Vector3 around)
+    {
         _nextCheck = Time.time + DetourCheckSeconds;
         Vector3 p = self.transform.position;
+        bool found = false;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || c.gameObject == self || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c))
+            bool other = c != null && c.gameObject != self && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c);
+            if (!found && other)
             {
-                continue;
-            }
-
-            Vector3 o = c.transform.position;
-            var me = new GroundPoint(p.x, p.z);
-            var goalPoint = new GroundPoint(goal.x, goal.z);
-            var other = new GroundPoint(o.x, o.z);
-            bool blocked = TargetRules.Blocked(me, goalPoint, other, TargetRules.Ahead, TargetRules.HalfWidth);
-            Near(self, c, p, goal, o, blocked);
-            if (!blocked)
-            {
-                continue;
-            }
-
-            GroundPoint step = TargetRules.SideStep(me, goalPoint, other, TargetRules.Side);
-            GroundPoint way = TargetRules.Waypoint(me, goalPoint, other, TargetRules.Side);
-            _detourTo = new Vector3(step.X, p.y, step.Z);
-            _secondLeg = new Vector3(way.X, p.y, way.Z);
-            _onFirstLeg = true;
-            _detourUntil = Time.time + LegTime(p, _detourTo);
-            _detours++;
-            Triggers++;
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour started (trigger " + Triggers +
-                        "): me " + p.ToString("F1") + ", goal " + goal.ToString("F1") + ", friend " + o.ToString("F1") +
-                        ", first leg to " + _detourTo.ToString("F1") + ", second leg to " + _secondLeg.ToString("F1"));
-            if (Time.time >= _nextLog)
-            {
-                _nextLog = Time.time + LogSeconds;
-                ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " steps around " + TrollTaming.Tag(c) +
-                            " standing " + new Vector2(o.x - p.x, o.z - p.z).magnitude.ToString("F1") +
-                            " m ahead on the way to "
-                            + targetName + " - sideways " + TargetRules.Side.ToString("0") + " m, then past it (" +
-                            _detours + " detour(s) so far)");
-            }
-
-            around = _detourTo;
-            {
-                bool checkResult = around == _detourTo;
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:115", 2d))
+                Vector3 o = c.transform.position;
+                var me = new GroundPoint(p.x, p.z);
+                var goalPoint = new GroundPoint(goal.x, goal.z);
+                var friend = new GroundPoint(o.x, o.z);
+                bool blocked = TargetRules.Blocked(me, goalPoint, friend, TargetRules.Ahead, TargetRules.HalfWidth);
+                Near(self, c, p, goal, o, blocked);
+                if (blocked)
                 {
-                    ModLog.Every("FarmFriendDetour.Check:115", 2d,
-                        $"FarmFriendDetour.Check: returns {checkResult} (line 115)");
+                    Begin(self, c, p, goal, o, targetName);
+                    around = _detourTo;
+                    found = true;
                 }
-
-                return checkResult;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.FindBlocker:144", 2d))
         {
-            bool checkValue = around != goal;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:118", 2d))
-            {
-                ModLog.Every("FarmFriendDetour.Check:118", 2d,
-                    $"FarmFriendDetour.Check: returns {checkValue} (line 118)");
-            }
+            ModLog.Every("FarmFriendDetour.FindBlocker:144", 2d, $"FarmFriendDetour.FindBlocker: returns {found} (line 144) - inputs (self={self}, goal={goal})");
+        }
 
-            return checkValue;
+        return found;
+    }
+
+    // The detour around the friend `c` starts: the sideways step first, then the waypoint past it.
+    private void Begin(GameObject self, Character c, Vector3 p, Vector3 goal, Vector3 o, string targetName)
+    {
+        var me = new GroundPoint(p.x, p.z);
+        var goalPoint = new GroundPoint(goal.x, goal.z);
+        var friend = new GroundPoint(o.x, o.z);
+        GroundPoint step = TargetRules.SideStep(me, goalPoint, friend, TargetRules.Side);
+        GroundPoint way = TargetRules.Waypoint(me, goalPoint, friend, TargetRules.Side);
+        _detourTo = new Vector3(step.X, p.y, step.Z);
+        _secondLeg = new Vector3(way.X, p.y, way.Z);
+        _onFirstLeg = true;
+        _detourUntil = Time.time + LegTime(p, _detourTo);
+        _detours++;
+        Triggers++;
+        ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour started (trigger " + Triggers +
+                    "): me " + p.ToString("F1") + ", goal " + goal.ToString("F1") + ", friend " + o.ToString("F1") +
+                    ", first leg to " + _detourTo.ToString("F1") + ", second leg to " + _secondLeg.ToString("F1"));
+        if (Time.time >= _nextLog)
+        {
+            _nextLog = Time.time + LogSeconds;
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " steps around " + TrollTaming.Tag(c) +
+                        " standing " + new Vector2(o.x - p.x, o.z - p.z).magnitude.ToString("F1") +
+                        " m ahead on the way to "
+                        + targetName + " - sideways " + TargetRules.Side.ToString("0") + " m, then past it (" +
+                        _detours + " detour(s) so far)");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Begin:0", 2d))
+        {
+            ModLog.Every("FarmFriendDetour.Begin:0", 2d, $"FarmFriendDetour.Begin: done - inputs (self={self}, c={c}, goal={goal})");
         }
     }
 
@@ -190,10 +189,10 @@ internal sealed class FarmFriendDetour
         d.y = 0f;
         {
             float legSeconds = TargetRules.LegSeconds(d.magnitude);
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.LegTime:127", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.LegTime:198", 2d))
             {
                 ModLog.Every("FarmFriendDetour.LegTime:127", 2d,
-                    $"FarmFriendDetour.LegTime: returns {legSeconds} (line 127)");
+                    $"FarmFriendDetour.LegTime: returns {legSeconds} (line 198)");
             }
 
             return legSeconds;
@@ -210,10 +209,10 @@ internal sealed class FarmFriendDetour
         if (rel.magnitude > 6f || Time.time < _nextNearLog)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Near:138", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Near:219", 2d))
                 {
                     ModLog.Every("FarmFriendDetour.Near:138", 2d,
-                        $"FarmFriendDetour.Near: returns (line 138) - inputs (self={self}, c={c}, p={p}, " +
+                        $"FarmFriendDetour.Near: returns (line 219) - inputs (self={self}, c={c}, p={p}, " +
                         $"goal={goal}, o={o}, blocked={blocked})");
                 }
 

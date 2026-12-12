@@ -18,53 +18,35 @@ internal static class PlainRocks
     /// stuck rage); `what` names it for the log.
     internal static bool Is(Collider c, out string what)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is", 2d))
-        {
-            ModLog.Every("PlainRocks.Is", 2d, $"PlainRocks.Is(c={c})");
-        }
-
         what = "";
-        if (c == null)
+        bool plain = false;
+        if (c != null)
         {
+            MineRock5 r5 = c.GetComponentInParent<MineRock5>();
+            MineRock r = c.GetComponentInParent<MineRock>();
+            Destructible des = c.GetComponentInParent<Destructible>();
+            GameObject root = r5 != null ? r5.gameObject : r != null ? r.gameObject : des != null ? des.gameObject : null;
+            if (root != null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:22", 2d))
-                {
-                    ModLog.Every("PlainRocks.Is:22", 2d, $"PlainRocks.Is: returns false (line 22) - inputs (c={c})");
-                }
-
-                return false;
+                List<string> drops = DropsOf(r5, r, des);
+                string prefab = Utils.GetPrefabName(root);
+                plain = StuckRules.IsPlainRock(prefab, r5 != null || r != null, drops);
+                what = prefab + (drops.Count > 0 ? " (drops " + string.Join(", ", drops.ToArray()) + ")" : " (no drops known)");
             }
         }
 
-        MineRock5 r5 = c.GetComponentInParent<MineRock5>();
-        MineRock r = c.GetComponentInParent<MineRock>();
-        Destructible des = c.GetComponentInParent<Destructible>();
-        GameObject root = null;
-        if (r5 != null)
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:43", 2d))
         {
-            root = r5.gameObject;
-        }
-        else if (r != null)
-        {
-            root = r.gameObject;
-        }
-        else if (des != null)
-        {
-            root = des.gameObject;
+            ModLog.Every("PlainRocks.Is:43", 2d, $"PlainRocks.Is: returns {plain} (line 43) - inputs (c={c}) - {what}");
         }
 
-        if (root == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:31", 2d))
-                {
-                    ModLog.Every("PlainRocks.Is:31", 2d, $"PlainRocks.Is: returns false (line 31) - inputs (c={c})");
-                }
+        return plain;
+    }
 
-                return false;
-            }
-        }
-
+    // What the rock drops: a mine rock's items, a destructible's items and (for a boulder that breaks into smaller
+    // rocks) what those drop too.
+    private static List<string> DropsOf(MineRock5 r5, MineRock r, Destructible des)
+    {
         var drops = new List<string>();
         Collect(r5 != null ? r5.m_dropItems : null, drops);
         Collect(r != null ? r.m_dropItems : null, drops);
@@ -72,8 +54,7 @@ internal static class PlainRocks
         {
             DropOnDestroyed dod = des.GetComponent<DropOnDestroyed>();
             Collect(dod != null ? dod.m_dropWhenDestroyed : null, drops);
-            if (des.m_spawnWhenDestroyed !=
-                null) // a boulder that breaks into smaller rocks: what those drop counts too
+            if (des.m_spawnWhenDestroyed != null)
             {
                 DropOnDestroyed next = des.m_spawnWhenDestroyed.GetComponent<DropOnDestroyed>();
                 Collect(next != null ? next.m_dropWhenDestroyed : null, drops);
@@ -82,18 +63,12 @@ internal static class PlainRocks
             }
         }
 
-        string prefab = Utils.GetPrefabName(root);
-        bool plain = StuckRules.IsPlainRock(prefab, r5 != null || r != null, drops);
-        what = prefab + (drops.Count > 0 ? " (drops " + string.Join(", ", drops.ToArray()) + ")" : " (no drops known)");
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.DropsOf:71", 2d))
         {
-            bool isResult = plain;
-            if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:53", 2d))
-            {
-                ModLog.Every("PlainRocks.Is:53", 2d, $"PlainRocks.Is: returns {isResult} (line 53)");
-            }
-
-            return isResult;
+            ModLog.Every("PlainRocks.DropsOf:71", 2d, $"PlainRocks.DropsOf: returns {drops.Count} drop(s) (line 71)");
         }
+
+        return drops;
     }
 
     private static void Collect(DropTable table, List<string> into)
@@ -106,10 +81,10 @@ internal static class PlainRocks
         if (table == null || table.m_drops == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:61", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:90", 2d))
                 {
                     ModLog.Every("PlainRocks.Collect:61", 2d,
-                        $"PlainRocks.Collect: returns (line 61) - inputs (table={table}, into={into})");
+                        $"PlainRocks.Collect: returns (line 90) - inputs (table={table}, into={into})");
                 }
 
                 return;
