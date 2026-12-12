@@ -479,78 +479,114 @@ internal static partial class TrollGuard
         // attackers count only while the troll itself is within DefendRange of the player (as TrollDefend), and no
         // attacker further than KeepRange from the troll
         bool ownerNear = Vector3.Distance(owner.transform.position, troll.transform.position) <= range;
-        Attackers.Clear();
-        Vector3 trollPos = troll.transform.position;
-        Vector3 ownerPos = owner.transform.position;
-        float keep2 = KeepRange * KeepRange,
-            range2 = range * range,
-            guard2 = ModSettings.GuardOwnerRange.Value * ModSettings.GuardOwnerRange.Value;
         bool defends = TamingRules.DefendsOwner(wears, raid);
-        foreach (Character m in Hunters)
-        {
-            if (m == null || m.IsDead() || m.IsTamed())
-            {
-                continue; // Hunters were collected this tick; one may have died / been tamed since
-            }
-
-            // T-008e: slippers off -> it defends the player only during a raid; D-078: only while the troll is near the
-            // player; D-081 (TEST-034: a farming Steve ran 60 m back home to a greydwarf that only aimed at the
-            // player): a creature that goes for the player is taken on only when it is near the troll. D-171:
-            // GuardRules decides.
-            KeyValuePair<int, float> ign;
-            if (Ignored.TryGetValue(troll.GetInstanceID(), out ign) && ign.Key == m.GetInstanceID() &&
-                Time.time < ign.Value)
-            {
-                continue; // released as unreachable (item 2): the troll farms on
-            }
-
-            Vector3 mp = m.transform.position;
-            if (!GuardRules.Eligible(defends, ownerNear, (mp - trollPos).sqrMagnitude, (mp - ownerPos).sqrMagnitude,
-                    guard2, keep2, range2))
-            {
-                continue;
-            }
-
-            Attackers.Add(m);
-        }
-
+        CollectAttackers(troll, owner, defends, ownerNear);
+        bool result = false;
         if (Attackers.Count == 0)
         {
             if (Hunters.Count > 0)
             {
-                NotTaken(troll, owner, ownerNear, defends, range, trollPos, ownerPos);
-            }
-
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:531", 2d))
-                {
-                    ModLog.Every("TrollGuard.Guard:393", 2d,
-                        $"TrollGuard.Guard: returns false (line 531) - inputs (troll={troll}, ai={ai}, owner={owner})");
-                }
-
-                return false;
+                NotTaken(troll, owner, ownerNear, defends, range, troll.transform.position, owner.transform.position);
             }
         }
-
-        int id = troll.GetInstanceID();
-        // D-084: no crowd slams here any more (TrollCounter answers hits on the troll, TrollRage hits on the player)
-        Character cur;
-        Forced.TryGetValue(id, out cur);
-        if (cur != null && Attackers.Contains(cur))
+        else
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:548", 2d))
-                {
-                    ModLog.Every("TrollGuard.Guard:402", 2d,
-                        $"TrollGuard.Guard: returns false (line 548) - inputs (troll={troll}, ai={ai}, owner={owner})");
-                }
-
-                return false;
-            } // keeps the one it fights while that one still attacks
+            // D-084: no crowd slams here any more (TrollCounter answers hits on the troll, TrollRage hits on the player)
+            Character cur;
+            Forced.TryGetValue(troll.GetInstanceID(), out cur);
+            bool keeps = cur != null && Attackers.Contains(cur); // keeps the one it fights while that one still attacks
+            result = !keeps && TakeNearest(troll, ai, owner);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:507", 2d))
+        {
+            ModLog.Every("TrollGuard.Guard:0", 2d,
+                $"TrollGuard.Guard: returns {result} (line 507) - inputs (troll={troll}, ai={ai}, owner={owner})");
+        }
+
+        return result;
+    }
+
+    // Fills `Attackers` with the hunters the troll takes on (GuardRules decides).
+    private static void CollectAttackers(Character troll, Player owner, bool defends, bool ownerNear)
+    {
+        Attackers.Clear();
+        Vector3 trollPos = troll.transform.position;
+        Vector3 ownerPos = owner.transform.position;
+        float range = ModSettings.DefendRange.Value;
+        float keep2 = KeepRange * KeepRange,
+            range2 = range * range,
+            guard2 = ModSettings.GuardOwnerRange.Value * ModSettings.GuardOwnerRange.Value;
+        foreach (Character m in Hunters)
+        {
+            // Hunters were collected this tick; one may have died / been tamed since
+            if (m != null && !m.IsDead() && !m.IsTamed() && !IgnoredBy(troll, m))
+            {
+                // T-008e: slippers off -> it defends the player only during a raid; D-078: only while the troll is near
+                // the player; D-081 (TEST-034: a farming Steve ran 60 m back home to a greydwarf that only aimed at the
+                // player): a creature that goes for the player is taken on only when it is near the troll. D-171:
+                // GuardRules decides.
+                Vector3 mp = m.transform.position;
+                if (GuardRules.Eligible(defends, ownerNear, (mp - trollPos).sqrMagnitude, (mp - ownerPos).sqrMagnitude,
+                        guard2, keep2, range2))
+                {
+                    Attackers.Add(m);
+                }
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.CollectAttackers:0", 2d))
+        {
+            ModLog.Every("TrollGuard.CollectAttackers:0", 2d,
+                $"TrollGuard.CollectAttackers: done - {Attackers.Count} attacker(s) - inputs (troll={troll}, defends={defends}, ownerNear={ownerNear})");
+        }
+    }
+
+    // Released as unreachable (item 2): the troll farms on.
+    private static bool IgnoredBy(Character troll, Character m)
+    {
+        KeyValuePair<int, float> ign;
+        bool ignored = Ignored.TryGetValue(troll.GetInstanceID(), out ign) && ign.Key == m.GetInstanceID() &&
+                       Time.time < ign.Value;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.IgnoredBy:556", 2d))
+        {
+            ModLog.Every("TrollGuard.IgnoredBy:556", 2d, $"TrollGuard.IgnoredBy: returns {ignored} (line 556) - inputs (troll={troll}, m={m})");
+        }
+
+        return ignored;
+    }
+
+    // Targets the nearest attacker; false when the AI did not take it.
+    private static bool TakeNearest(Character troll, MonsterAI ai, Player owner)
+    {
+        float best;
+        Character nearest = Nearest(troll, out best);
+        Trim();
+        Forced[troll.GetInstanceID()] = nearest;
+        bool taken = ApplyTarget(ai, nearest);
+        if (taken)
+        {
+            Announce(troll, owner, nearest, best);
+        }
+        else
+        {
+            ModLog.Warn("TrollGuard: " + TrollTaming.Tag(troll) + " - the AI did not take " + nearest.name +
+                        " as its target");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.TakeNearest:583", 2d))
+        {
+            ModLog.Every("TrollGuard.TakeNearest:0", 2d,
+                $"TrollGuard.TakeNearest: returns {taken} (line 583) - inputs (troll={troll}, ai={ai}, nearest={nearest})");
+        }
+
+        return taken;
+    }
+
+    private static Character Nearest(Character troll, out float best)
+    {
         Character nearest = null;
-        float best = float.MaxValue;
+        best = float.MaxValue;
         foreach (Character m in Attackers)
         {
             float d = Vector3.Distance(m.transform.position, troll.transform.position);
@@ -561,31 +597,22 @@ internal static partial class TrollGuard
             }
         }
 
-        Trim();
-        Forced[id] = nearest;
-        if (!ApplyTarget(ai, nearest))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Nearest:605", 2d))
         {
-            ModLog.Warn("TrollGuard: " + TrollTaming.Tag(troll) + " - the AI did not take " + nearest.name +
-                        " as its target");
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:577", 2d))
-                {
-                    ModLog.Every("TrollGuard.Guard:423", 2d,
-                        $"TrollGuard.Guard: returns false (line 577) - inputs (troll={troll}, ai={ai}, owner={owner})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollGuard.Nearest:605", 2d, $"TrollGuard.Nearest: returns {nearest} (line 605) - inputs (troll={troll}, best={best})");
         }
 
+        return nearest;
+    }
+
+    // Chases the target and says so (log, and the toast of who is attacked).
+    private static void Announce(Character troll, Player owner, Character nearest, float best)
+    {
         TrollFarmer farmer = troll.GetComponent<TrollFarmer>();
         // D-176: inside the bed no-hit zone (TrollNoHit) the troll cannot swing, so there is nothing to chase for - the
         // troll or the creature in the circle: the guard target stays (as before), no chase
         bool noHit = TrollNoHit.InZone(troll.transform.position) || TrollNoHit.InZone(nearest.transform.position);
-        bool
-            chased = Engage(troll,
-                nearest); // until it is dead / gone; the end hands the troll back to its farmer (if it has one)
-
+        bool chased = Engage(troll, nearest); // until it is dead / gone; the end hands the troll back to its farmer
         string chaseText = "";
         if (noHit)
         {
@@ -596,23 +623,16 @@ internal static partial class TrollGuard
             chaseText = ", chases it";
         }
 
+        bool onTroll = Target(nearest.GetComponent<MonsterAI>()) == troll;
+        string attacked = onTroll ? TrollOrders.Shown(troll) : owner.GetPlayerName();
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " (" + best.ToString("F1") +
-                    " m) - it targets " + (Target(nearest.GetComponent<MonsterAI>()) == troll
-                        ? "the troll"
-                        : owner.GetPlayerName())
+                    " m) - it targets " + (onTroll ? "the troll" : owner.GetPlayerName())
                     + ", " + Attackers.Count + " attacker(s)" + (farmer != null ? ", farming paused" : "") +
                     chaseText);
-        TrollDefend.UnderAttack(Target(nearest.GetComponent<MonsterAI>()) == troll
-            ? TrollOrders.Shown(troll)
-            : owner.GetPlayerName()); // D-068: the one that is attacked
+        TrollDefend.UnderAttack(attacked); // D-068: the one that is attacked
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Announce:0", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:615", 2d))
-            {
-                ModLog.Every("TrollGuard.Guard:439", 2d,
-                    $"TrollGuard.Guard: returns true (line 615) - inputs (troll={troll}, ai={ai}, owner={owner})");
-            }
-
-            return true;
+            ModLog.Every("TrollGuard.Announce:0", 2d, $"TrollGuard.Announce: done - inputs (troll={troll}, nearest={nearest}, best={best})");
         }
     }
 }
