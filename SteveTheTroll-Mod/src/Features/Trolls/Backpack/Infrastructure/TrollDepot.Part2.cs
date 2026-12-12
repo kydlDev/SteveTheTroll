@@ -52,6 +52,43 @@ internal static partial class TrollDepot
     {
         at = bed;
         rot = Quaternion.identity;
+        bool placed = false;
+        List<ZNetView> frames = OwnedFrames(bed, owner);
+        if (frames.Count > 0)
+        {
+            frames.Sort((a, b) => Flat(a.transform.position - bed).CompareTo(Flat(b.transform.position - bed)));
+            float ringMin = MinFrom(bed), ringMax = MaxFrom(bed);
+            foreach (ZNetView bottom in frames)
+            {
+                if (!placed && StackCandidate(bottom, bed, ringMin, ringMax, avoidFor))
+                {
+                    int levels;
+                    Transform top = ColumnTop(frames, bottom, out levels);
+                    if (levels < DepotData.MaxStack)
+                    {
+                        at = top.position + Vector3.up * DepotPrefab.Height;
+                        rot = top.rotation;
+                        placed = true;
+                        ModLog.Info("TrollDepot: stacks level " + (levels + 1) + " of " + DepotData.MaxStack + " at " +
+                                    at.ToString("F1"));
+                    }
+                }
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:86", 2d))
+        {
+            ModLog.Every("TrollDepot.OnStack:0", 2d,
+                $"TrollDepot.OnStack: returns {placed} (line 86) - inputs (bed={bed}, owner={owner}, " +
+                $"avoidFor={avoidFor})");
+        }
+
+        return placed;
+    }
+
+    // The owner's depot frames near the bed.
+    private static List<ZNetView> OwnedFrames(Vector3 bed, long owner)
+    {
         var frames = new List<ZNetView>();
         foreach (ZNetView v in Near(bed, DepotPrefab.Name))
         {
@@ -61,85 +98,52 @@ internal static partial class TrollDepot
             }
         }
 
-        if (frames.Count == 0)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OwnedFrames:106", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:63", 2d))
-                {
-                    ModLog.Every("TrollDepot.OnStack:63", 2d,
-                        $"TrollDepot.OnStack: returns false (line 63) - inputs (bed={bed}, owner={owner}, " +
-                        $"avoidFor={avoidFor})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollDepot.OwnedFrames:106", 2d, $"TrollDepot.OwnedFrames: returns {frames.Count} frame(s) (line 106) - inputs (bed={bed}, owner={owner})");
         }
 
-        frames.Sort((a, b) => Flat(a.transform.position - bed).CompareTo(Flat(b.transform.position - bed)));
-        float ringMin = MinFrom(bed), ringMax = MaxFrom(bed);
-        foreach (ZNetView bottom in frames)
+        return frames;
+    }
+
+    // TEST-043: stacks from before the 15 .. 50 m ring (5 - 7 m from the bed) kept growing next to the house - only
+    // stacks inside the ring get more levels (the old ones stay as they are and are still used for unloading). D-225:
+    // a hub's ring counts from its outer edge. A stack that somebody is busy with is skipped.
+    private static bool StackCandidate(ZNetView bottom, Vector3 bed, float ringMin, float ringMax, Character avoidFor)
+    {
+        bool ok = DepotRules.InRing(Flat(bottom.transform.position - bed), ringMin, ringMax) &&
+                  !(avoidFor != null && Busy(bottom.transform.position, avoidFor));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.StackCandidate:121", 2d))
         {
-            // TEST-043: stacks from before the 15 .. 50 m ring (5 - 7 m from the bed) kept growing next to the house -
-            // only stacks inside the ring get more levels (the old ones stay as they are and are still used for
-            // unloading)
-            if (!DepotRules.InRing(Flat(bottom.transform.position - bed), ringMin,
-                    ringMax)) // D-225: a hub's ring counts from its outer edge
-            {
-                continue;
-            }
+            ModLog.Every("TrollDepot.StackCandidate:121", 2d, $"TrollDepot.StackCandidate: returns {ok} (line 121) - inputs (bottom={bottom})");
+        }
 
-            if (avoidFor != null && Busy(bottom.transform.position, avoidFor))
-            {
-                continue;
-            }
+        return ok;
+    }
 
-            int levels = 0;
-            Transform top = null;
-            foreach (ZNetView f in frames)
+    // The number of frames in the column over `bottom` and the highest of them.
+    private static Transform ColumnTop(List<ZNetView> frames, ZNetView bottom, out int levels)
+    {
+        levels = 0;
+        Transform top = null;
+        foreach (ZNetView f in frames)
+        {
+            if (Flat(f.transform.position - bottom.transform.position) <= ColumnMatch)
             {
-                if (Flat(f.transform.position - bottom.transform.position) > ColumnMatch)
-                {
-                    continue;
-                }
-
                 levels++;
                 if (top == null || f.transform.position.y > top.position.y)
                 {
                     top = f.transform;
                 }
             }
-
-            if (levels >= DepotData.MaxStack)
-            {
-                continue;
-            }
-
-            at = top.position + Vector3.up * DepotPrefab.Height;
-            rot = top.rotation;
-            ModLog.Info("TrollDepot: stacks level " + (levels + 1) + " of " + DepotData.MaxStack + " at " +
-                        at.ToString("F1"));
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:107", 2d))
-                {
-                    ModLog.Every("TrollDepot.OnStack:107", 2d,
-                        $"TrollDepot.OnStack: returns true (line 107) - inputs (bed={bed}, owner={owner}, " +
-                        $"avoidFor={avoidFor})");
-                }
-
-                return true;
-            }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ColumnTop:146", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:110", 2d))
-            {
-                ModLog.Every("TrollDepot.OnStack:110", 2d,
-                    $"TrollDepot.OnStack: returns false (line 110) - inputs (bed={bed}, owner={owner}, " +
-                    $"avoidFor={avoidFor})");
-            }
-
-            return false;
+            ModLog.Every("TrollDepot.ColumnTop:146", 2d, $"TrollDepot.ColumnTop: returns {top} (line 146) - {levels} level(s) - inputs (bottom={bottom})");
         }
+
+        return top;
     }
 
     internal static float Flat(Vector3 v)
@@ -152,9 +156,9 @@ internal static partial class TrollDepot
         v.y = 0f;
         {
             float flat = v.magnitude;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat:117", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat:164", 2d))
             {
-                ModLog.Every("TrollDepot.Flat:117", 2d, $"TrollDepot.Flat: returns {flat} (line 117)");
+                ModLog.Every("TrollDepot.Flat:164", 2d, $"TrollDepot.Flat: returns {flat} (line 164)");
             }
 
             return flat;
@@ -169,10 +173,10 @@ internal static partial class TrollDepot
         if (!ModSettings.DepotRemoveEmpty.Value || saved == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:126", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:182", 2d))
                 {
                     ModLog.Every("TrollDepot.RemoveIfEmpty:126", 2d,
-                        $"TrollDepot.RemoveIfEmpty: returns (line 126) - inputs (saved={saved})");
+                        $"TrollDepot.RemoveIfEmpty: returns (line 182) - inputs (saved={saved})");
                 }
 
                 return;
@@ -183,10 +187,10 @@ internal static partial class TrollDepot
         if (sv == null || !sv.IsValid() || !sv.GetZDO().GetBool(FlagKey) || !sv.IsOwner())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:132", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:196", 2d))
                 {
                     ModLog.Every("TrollDepot.RemoveIfEmpty:132", 2d,
-                        $"TrollDepot.RemoveIfEmpty: returns (line 132) - inputs (saved={saved})");
+                        $"TrollDepot.RemoveIfEmpty: returns (line 196) - inputs (saved={saved})");
                 }
 
                 return;
@@ -282,10 +286,10 @@ internal static partial class TrollDepot
                                mine.Count + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
                                ", frameAbove " + above + ")");
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:223", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:295", 2d))
                     {
                         ModLog.Every("TrollDepot.RemoveIfEmpty:223", 2d,
-                            $"TrollDepot.RemoveIfEmpty: returns (line 223) - inputs (saved={saved})");
+                            $"TrollDepot.RemoveIfEmpty: returns (line 295) - inputs (saved={saved})");
                     }
 
                     return;
@@ -301,10 +305,10 @@ internal static partial class TrollDepot
 
             Remove(f.gameObject);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:234", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:314", 2d))
                 {
                     ModLog.Every("TrollDepot.RemoveIfEmpty:234", 2d,
-                        $"TrollDepot.RemoveIfEmpty: returns (line 234) - inputs (saved={saved})");
+                        $"TrollDepot.RemoveIfEmpty: returns (line 314) - inputs (saved={saved})");
                 }
 
                 return;
@@ -340,10 +344,10 @@ internal static partial class TrollDepot
 
         {
             float longestWait = worst;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:260", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:353", 2d))
             {
                 ModLog.Every("TrollDepot.LongestWait:260", 2d,
-                    $"TrollDepot.LongestWait: returns {longestWait} (line 260)");
+                    $"TrollDepot.LongestWait: returns {longestWait} (line 353)");
             }
 
             return longestWait;
@@ -364,10 +368,10 @@ internal static partial class TrollDepot
         if (Retry.Count == 0 || Time.time < _nextRetry)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:274", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:377", 2d))
                 {
                     ModLog.Every("TrollDepot.Tick:274", 2d,
-                        $"TrollDepot.Tick: returns (line 274) (tick {Environment.TickCount})");
+                        $"TrollDepot.Tick: returns (line 377) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -411,10 +415,10 @@ internal static partial class TrollDepot
         if (v == null || !v.IsValid())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:309", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:424", 2d))
                 {
                     ModLog.Every("TrollDepot.Remove:309", 2d,
-                        $"TrollDepot.Remove: returns (line 309) - inputs (go={go})");
+                        $"TrollDepot.Remove: returns (line 424) - inputs (go={go})");
                 }
 
                 return;
@@ -450,10 +454,10 @@ internal static partial class TrollDepot
             if (inUse)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:340", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:464", 2d))
                     {
                         ModLog.Every("CloseCheck.Postfix:340", 2d,
-                            $"CloseCheck.Postfix: returns (line 340) - inputs (__instance={__instance}, " +
+                            $"CloseCheck.Postfix: returns (line 464) - inputs (__instance={__instance}, " +
                             $"inUse={inUse})");
                     }
 
@@ -486,10 +490,10 @@ internal static partial class TrollDepot
             if (v == null || !v.IsValid() || !v.GetZDO().GetBool(FlagKey))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:363", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:499", 2d))
                     {
                         ModLog.Every("ChestFlags.Postfix:363", 2d,
-                            $"ChestFlags.Postfix: returns (line 363) - inputs (__instance={__instance})");
+                            $"ChestFlags.Postfix: returns (line 499) - inputs (__instance={__instance})");
                     }
 
                     return;

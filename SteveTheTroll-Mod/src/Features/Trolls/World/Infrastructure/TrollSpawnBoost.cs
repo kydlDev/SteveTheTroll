@@ -455,33 +455,66 @@ internal static class TrollSpawnBoost
     {
         internal static void Prefix(Humanoid __instance)
         {
-            if (!TrollTaming.IsTroll(__instance))
+            if (TrollTaming.IsTroll(__instance))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:467", 2d))
-                    {
-                        ModLog.Every("LogForBoosted.Prefix:322", 2d,
-                            $"LogForBoosted.Prefix: returns (line 467) - inputs (__instance={__instance})");
-                    }
-
-                    return;
-                }
+                Apply(__instance);
             }
 
-            ZDO zdo = TrollTaming.Zdo(__instance);
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:0", 2d))
+            {
+                ModLog.Every("LogForBoosted.Prefix:0", 2d, $"LogForBoosted.Prefix: done - inputs (__instance={__instance})");
+            }
+        }
+
+        // Gives the troll its item set: the stored one, or the one of a boosted spawn; nothing when it has none.
+        private static void Apply(Humanoid inst)
+        {
+            ZDO zdo = TrollTaming.Zdo(inst);
+            string want = StoredSet(zdo);
+            bool boosted = false;
+            if (want.Length == 0)
+            {
+                want = TakePending(inst, out boosted);
+            }
+
+            if (want.Length > 0)
+            {
+                Restrict(inst, zdo, want, boosted);
+            }
+
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Apply:0", 2d))
+            {
+                ModLog.Every("LogForBoosted.Apply:0", 2d, $"LogForBoosted.Apply: done - set '{want}', boosted {boosted} - inputs (inst={inst})");
+            }
+        }
+
+        // The set stored in the ZDO; a Steve tamed before D-063 has none: his name says he had the log.
+        private static string StoredSet(ZDO zdo)
+        {
             string want = zdo != null ? zdo.GetString(SetKey) : "";
-            // a Steve tamed before D-063 has no stored set: his name says he had the log
             if (want.Length == 0 && zdo != null && zdo.GetString(ZDOVars.s_tamedName).StartsWith("Steve"))
             {
                 want = LogSet;
             }
 
-            bool boosted = false;
-            if (want.Length == 0 && Pending.Count > 0)
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.StoredSet:505", 2d))
+            {
+                ModLog.Every("LogForBoosted.StoredSet:505", 2d, $"LogForBoosted.StoredSet: returns '{want}' (line 505) - inputs (zdo={zdo})");
+            }
+
+            return want;
+        }
+
+        // A troll that spawned at a boosted spawn point takes the pending boost: its set ("" when none).
+        private static string TakePending(Humanoid inst, out bool boosted)
+        {
+            string want = "";
+            boosted = false;
+            if (Pending.Count > 0)
             {
                 Pending.RemoveAll(p => Time.time - p.Value > PendingSeconds);
                 int hit = Pending.FindIndex(p =>
-                    Vector3.Distance(p.Key, __instance.transform.position) <= PendingMatchMetres);
+                    Vector3.Distance(p.Key, inst.transform.position) <= PendingMatchMetres);
                 if (hit >= 0)
                 {
                     Pending.RemoveAt(hit);
@@ -493,57 +526,54 @@ internal static class TrollSpawnBoost
                 }
             }
 
-            if (want.Length == 0)
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.TakePending:534", 2d))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:505", 2d))
-                    {
-                        ModLog.Every("LogForBoosted.Prefix:352", 2d,
-                            $"LogForBoosted.Prefix: returns (line 505) - inputs (__instance={__instance})");
-                    }
-
-                    return;
-                }
+                ModLog.Every("LogForBoosted.TakePending:534", 2d, $"LogForBoosted.TakePending: returns '{want}' (line 534) - boosted {boosted} - inputs (inst={inst})");
             }
 
-            Humanoid.ItemSet[] sets = __instance.m_randomSets;
+            return want;
+        }
+
+        // The troll keeps only the wanted item set (this instance only), remembers it in the ZDO and, for a boosted
+        // spawn, gets its star level.
+        private static void Restrict(Humanoid inst, ZDO zdo, string want, bool boosted)
+        {
+            Humanoid.ItemSet[] sets = inst.m_randomSets;
             Humanoid.ItemSet[] keep = sets != null
                 ? Array.FindAll(sets, s => s != null && s.m_name == want)
                 : new Humanoid.ItemSet[0];
             if (keep.Length == 0)
             {
-                ModLog.Warn("TrollSpawnBoost: " + TrollTaming.Tag(__instance) + " has no '" + want + "' item set (" +
+                ModLog.Warn("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " has no '" + want + "' item set (" +
                             (sets != null ? sets.Length : 0) + " set(s)) - spawns as usual");
+            }
+            else
+            {
+                inst.m_randomSets = keep; // the prefab keeps its array
+                if (zdo != null && zdo.GetString(SetKey) != want &&
+                    (boosted || inst.GetComponent<ZNetView>().IsOwner()))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:524", 2d))
-                    {
-                        ModLog.Every("LogForBoosted.Prefix:363", 2d,
-                            $"LogForBoosted.Prefix: returns (line 524) - inputs (__instance={__instance})");
-                    }
-
-                    return;
+                    zdo.Set(SetKey, want);
                 }
+
+                if (boosted)
+                {
+                    int stars = TamingRules.BoostedStars(Random.value); // D-068: 50 % none, 25 % one, 25 % two stars
+                    int before = inst.GetLevel();
+                    inst.SetLevel(stars + 1);
+                    ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " boosted spawn level " + before +
+                                " -> " + (stars + 1) + " (" + stars + " star(s))");
+                }
+
+                ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
+                            inst.transform.position.ToString("F0") + " gets the " + want + " set (" +
+                            (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
             }
 
-            __instance.m_randomSets = keep; // this instance only (the prefab keeps its array)
-            if (zdo != null && zdo.GetString(SetKey) != want &&
-                (boosted || __instance.GetComponent<ZNetView>().IsOwner()))
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Restrict:0", 2d))
             {
-                zdo.Set(SetKey, want);
+                ModLog.Every("LogForBoosted.Restrict:0", 2d, $"LogForBoosted.Restrict: done - kept {keep.Length} set(s) - inputs (inst={inst}, want={want})");
             }
-
-            if (boosted)
-            {
-                int stars = TamingRules.BoostedStars(Random.value); // D-068: 50 % none, 25 % one, 25 % two stars
-                int before = __instance.GetLevel();
-                __instance.SetLevel(stars + 1);
-                ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(__instance) + " boosted spawn level " + before +
-                            " -> " + (stars + 1) + " (" + stars + " star(s))");
-            }
-
-            ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(__instance) + " at " +
-                        __instance.transform.position.ToString("F0") + " gets the " + want + " set (" +
-                        (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
         }
     }
 }
