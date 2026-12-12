@@ -30,8 +30,9 @@
             "do": "use",
             "block": "rideMount",
             "args": {
-                "settle": 0
-            }
+                "settle": 2
+            },
+            "label": "the mount finishes BEFORE the sampling starts: the tilt probe takes its reference pose in the first sampled frame, and the rider still turns 5 to 9 degrees in the first 40 ms after the mount (lab runs g16c-1, g16c-2, rl10, rl12: ride-long red in about 1 of 3 runs with settle 0, every over-limit frame was within 8 frames of the reference)"
         },
         {
             "do": "hook",
