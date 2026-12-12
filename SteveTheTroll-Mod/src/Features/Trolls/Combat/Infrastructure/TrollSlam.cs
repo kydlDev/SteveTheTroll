@@ -61,35 +61,34 @@ internal sealed class TrollSlam : MonoBehaviour
 
     internal bool Step(MonsterAI ai)
     {
+        bool drives = false;
         Humanoid me = GetComponent<Humanoid>();
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
-        if (RiddenGate.Refuses(me, "TrollSlam.Step"))
+        if (!RiddenGate.Refuses(me, "TrollSlam.Step"))
         {
+            if (me == null || me.IsDead())
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:71", 2d))
-                {
-                    ModLog.Every("TrollSlam.Step:71", 2d,
-                        $"TrollSlam.Step: returns false (line 71) - inputs (ai={ai})");
-                }
-
-                return false;
+                Destroy(this);
+            }
+            else
+            {
+                drives = Slam(ai, me);
             }
         }
 
-        if (me == null || me.IsDead())
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:84", 2d))
         {
-            Destroy(this);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:77", 2d))
-                {
-                    ModLog.Every("TrollSlam.Step:77", 2d,
-                        $"TrollSlam.Step: returns false (line 77) - inputs (ai={ai})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollSlam.Step:84", 2d, $"TrollSlam.Step: returns {drives} (line 84) - inputs (ai={ai})");
         }
 
+        return drives;
+    }
+
+    // One step of the slam sequence: done (and gone), waiting for the aim / the gap, or a swing. Returns false when the
+    // slam ended.
+    private bool Slam(MonsterAI ai, Humanoid me)
+    {
+        bool drives;
         bool late = Time.time - _start > MaxSeconds;
         if (SlamRules.Done(_left, me.InAttack(), Time.time - _start, MaxSeconds))
         {
@@ -101,17 +100,26 @@ internal sealed class TrollSlam : MonoBehaviour
             }
 
             Destroy(this);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:91", 2d))
-                {
-                    ModLog.Every("TrollSlam.Step:91", 2d,
-                        $"TrollSlam.Step: returns false (line 91) - inputs (ai={ai})");
-                }
-
-                return false;
-            }
+            drives = false;
+        }
+        else
+        {
+            Vector3 point = Aim(ai);
+            drives = !SlamRules.Ready(_left, me.InAttack(), Time.time >= _next, ai.IsLookingAt(point, LookAngle)) ||
+                     Strike(me);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Slam:117", 2d))
+        {
+            ModLog.Every("TrollSlam.Slam:117", 2d, $"TrollSlam.Slam: returns {drives} (line 117) - inputs (ai={ai}, me={me})");
+        }
+
+        return drives;
+    }
+
+    // The troll stands still and looks at the slam point. Returns the point.
+    private Vector3 Aim(MonsterAI ai)
+    {
         ai.StopMoving();
         Vector3 point = _towards != null ? _towards.transform.position : _aim;
         if (_ctx == null)
@@ -125,55 +133,46 @@ internal sealed class TrollSlam : MonoBehaviour
             mv.LookAt(point);
         }
 
-        if (!SlamRules.Ready(_left, me.InAttack(), Time.time >= _next, ai.IsLookingAt(point, LookAngle)))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Aim:141", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:109", 2d))
-                {
-                    ModLog.Every("TrollSlam.Step:109", 2d,
-                        $"TrollSlam.Step: returns true (line 109) - inputs (ai={ai})");
-                }
-
-                return true;
-            }
+            ModLog.Every("TrollSlam.Aim:141", 2d, $"TrollSlam.Aim: returns {point} (line 141) - inputs (ai={ai})");
         }
 
+        return point;
+    }
+
+    // Starts the swing with the troll's overhead attack. Returns false (and ends the slam) when it has no melee attack.
+    private bool Strike(Humanoid me)
+    {
+        bool ok = true;
         ItemDrop.ItemData weapon = TrollWeapons.Pick(me, Attack.AttackType.Vertical, false);
         if (weapon == null)
         {
             ModLog.Warn("TrollSlam: " + TrollTaming.Tag(this) + " has no melee attack");
             Destroy(this);
+            ok = false;
+        }
+        else
+        {
+            if (!me.IsItemEquiped(weapon))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:117", 2d))
-                {
-                    ModLog.Every("TrollSlam.Step:117", 2d,
-                        $"TrollSlam.Step: returns false (line 117) - inputs (ai={ai})");
-                }
+                me.EquipItem(weapon, false);
+            }
 
-                return false;
+            if (me.StartAttack(null, false))
+            {
+                _left--;
+                _next = Time.time + Gap;
+                ModLog.Verbose("TrollSlam: " + TrollTaming.Tag(this) + " slam " + (_count - _left) + " / " + _count +
+                               " (" + weapon.m_shared.m_name + ")");
             }
         }
 
-        if (!me.IsItemEquiped(weapon))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Strike:176", 2d))
         {
-            me.EquipItem(weapon, false);
+            ModLog.Every("TrollSlam.Strike:176", 2d, $"TrollSlam.Strike: returns {ok} (line 176) - inputs (me={me})");
         }
 
-        if (me.StartAttack(null, false))
-        {
-            _left--;
-            _next = Time.time + Gap;
-            ModLog.Verbose("TrollSlam: " + TrollTaming.Tag(this) + " slam " + (_count - _left) + " / " + _count + " (" +
-                           weapon.m_shared.m_name + ")");
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:133", 2d))
-            {
-                ModLog.Every("TrollSlam.Step:133", 2d, $"TrollSlam.Step: returns true (line 133) - inputs (ai={ai})");
-            }
-
-            return true;
-        }
+        return ok;
     }
 }

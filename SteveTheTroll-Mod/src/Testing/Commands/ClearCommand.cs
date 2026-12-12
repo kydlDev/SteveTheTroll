@@ -55,52 +55,69 @@ internal sealed class ClearCommand : SttCommand
         if (p == null || ZNetScene.instance == null || ZDOMan.instance == null)
         {
             Console.instance.Print("stt_clear: no player / world");
-            return;
         }
-
-        if (!Terminal.m_cheat)
+        else if (!Terminal.m_cheat)
         {
             Console.instance.Print("stt_clear: needs devcommands");
-            return;
         }
+        else
+        {
+            ClearAround(p.transform.position, radius, drops);
+        }
+    }
 
-        Vector3 at = p.transform.position;
-
-        int killed = 0, removed = 0, far = 0;
+    // Kills or removes the loaded creatures around the point (players stay), then removes the unloaded ones.
+    private static void ClearAround(Vector3 at, float radius, bool drops)
+    {
+        int killed, removed;
         var loaded = new HashSet<ZDO>();
+        ClearLoaded(at, radius, drops, loaded, out killed, out removed);
+        int far = ClearUnloaded(at, radius, loaded);
+        string msg =
+            $"stt_clear: {(drops ? $"{killed} killed, " : "")}{removed} removed nearby, {far} removed in unloaded " +
+            $"areas (radius {radius.ToString("0", CultureInfo.InvariantCulture)} m, players kept)";
+        Console.instance.Print(msg);
+        ModLog.Info($"ClearCommand: {msg}");
+    }
+
+    private static void ClearLoaded(Vector3 at, float radius, bool drops, HashSet<ZDO> loaded, out int killed,
+        out int removed)
+    {
+        killed = 0;
+        removed = 0;
         foreach (Character c in new List<Character>(Character.GetAllCharacters()))
         {
-            if (c == null || c is Player)
+            if (c != null && !(c is Player))
             {
-                continue;
-            }
+                ZNetView view = c.GetComponent<ZNetView>();
+                if (view != null && view.GetZDO() != null)
+                {
+                    loaded.Add(view.GetZDO());
+                }
 
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (view != null && view.GetZDO() != null)
-            {
-                loaded.Add(view.GetZDO());
-            }
-
-            if (!Within(at, c.transform.position, radius))
-            {
-                continue;
-            }
-
-            if (drops && !c.IsDead())
-            {
-                var hit = new HitData { m_point = c.transform.position };
-                hit.m_damage.m_damage = 1e10f;
-                c.Damage(hit);
-                killed++;
-            }
-            else if (view != null && view.IsValid())
-            {
-                view.ClaimOwnership();
-                ZNetScene.instance.Destroy(c.gameObject);
-                removed++;
+                if (Within(at, c.transform.position, radius))
+                {
+                    if (drops && !c.IsDead())
+                    {
+                        var hit = new HitData { m_point = c.transform.position };
+                        hit.m_damage.m_damage = 1e10f;
+                        c.Damage(hit);
+                        killed++;
+                    }
+                    else if (view != null && view.IsValid())
+                    {
+                        view.ClaimOwnership();
+                        ZNetScene.instance.Destroy(c.gameObject);
+                        removed++;
+                    }
+                }
             }
         }
+    }
 
+    // Removes the creature ZDOs around the point that are not loaded. Returns how many.
+    private static int ClearUnloaded(Vector3 at, float radius, HashSet<ZDO> loaded)
+    {
         HashSet<int> creatures = CreaturePrefabs();
         var gone = new List<ZDO>();
         foreach (ZDO z in Objects(ZDOMan.instance).Values)
@@ -112,24 +129,19 @@ internal sealed class ClearCommand : SttCommand
             }
         }
 
+        int far = 0;
         long me = ZDOMan.GetSessionID();
         foreach (ZDO z in gone)
         {
-            if (ZNetScene.instance.FindInstance(z) != null)
+            if (ZNetScene.instance.FindInstance(z) == null) // loaded meanwhile: handled above / next run
             {
-                continue; // loaded meanwhile: handled above / next run
+                z.SetOwner(me);
+                ZDOMan.instance.DestroyZDO(z);
+                far++;
             }
-
-            z.SetOwner(me);
-            ZDOMan.instance.DestroyZDO(z);
-            far++;
         }
 
-        string msg =
-            $"stt_clear: {(drops ? $"{killed} killed, " : "")}{removed} removed nearby, {far} removed in unloaded " +
-            $"areas (radius {radius.ToString("0", CultureInfo.InvariantCulture)} m, players kept)";
-        Console.instance.Print(msg);
-        ModLog.Info($"ClearCommand: {msg}");
+        return far;
     }
 
     /// Pure: flat (x / z) distance within the radius, inclusive.

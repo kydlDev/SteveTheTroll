@@ -65,6 +65,14 @@ internal static partial class CombatTestHooks
         // D-172 (run 141510: a club troll had ONLY its two log swings - after the disarm it had nothing, not the slap a
         // club-less troll farms with): give it the slap of its own default / random item sets, so "unarmed" means what
         // a Spencer is - slap only.
+        bool slap = HasSlap(inv) || AddSlap(h, inv);
+        ModLog.Info("CombatTestHooks: " + TrollTaming.Tag(h) + " disarmed (" + n + " log item(s) removed, " +
+                    inv.GetAllItems().Count + " left, slap " + slap + ")");
+        return n;
+    }
+
+    private static bool HasSlap(Inventory inv)
+    {
         bool slap = false;
         foreach (ItemDrop.ItemData it in inv.GetAllItems())
         {
@@ -74,47 +82,46 @@ internal static partial class CombatTestHooks
             }
         }
 
-        if (!slap)
+        return slap;
+    }
+
+    // Adds the first slap item of the troll's default / random weapon / random sets. Returns true when one was added.
+    private static bool AddSlap(Humanoid h, Inventory inv)
+    {
+        var all = new List<GameObject>();
+        if (h.m_defaultItems != null)
         {
-            var all = new List<GameObject>();
-            if (h.m_defaultItems != null)
-            {
-                all.AddRange(h.m_defaultItems);
-            }
+            all.AddRange(h.m_defaultItems);
+        }
 
-            if (h.m_randomWeapon != null)
-            {
-                all.AddRange(h.m_randomWeapon);
-            }
+        if (h.m_randomWeapon != null)
+        {
+            all.AddRange(h.m_randomWeapon);
+        }
 
-            if (h.m_randomSets != null)
+        if (h.m_randomSets != null)
+        {
+            foreach (Humanoid.ItemSet set in h.m_randomSets)
             {
-                foreach (Humanoid.ItemSet set in h.m_randomSets)
+                if (set != null && set.m_items != null)
                 {
-                    if (set != null && set.m_items != null)
-                    {
-                        all.AddRange(set.m_items);
-                    }
+                    all.AddRange(set.m_items);
                 }
-            }
-
-            foreach (GameObject g in all)
-            {
-                ItemDrop drop = g != null ? g.GetComponent<ItemDrop>() : null;
-                if (drop == null || !drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains("slap"))
-                {
-                    continue;
-                }
-
-                inv.AddItem(g, 1);
-                slap = true;
-                break;
             }
         }
 
-        ModLog.Info("CombatTestHooks: " + TrollTaming.Tag(h) + " disarmed (" + n + " log item(s) removed, " +
-                    inv.GetAllItems().Count + " left, slap " + slap + ")");
-        return n;
+        bool added = false;
+        foreach (GameObject g in all)
+        {
+            ItemDrop drop = g != null ? g.GetComponent<ItemDrop>() : null;
+            if (!added && drop != null && drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains("slap"))
+            {
+                inv.AddItem(g, 1);
+                added = true;
+            }
+        }
+
+        return added;
     }
 
     /// The troll loses EVERY item (no attack at all). Expected outcome: how many items were removed.
