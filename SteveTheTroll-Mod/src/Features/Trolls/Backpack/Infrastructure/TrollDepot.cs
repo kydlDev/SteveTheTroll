@@ -578,73 +578,103 @@ internal static partial class TrollDepot
     // chest.
     internal static Container Room(List<Container> sorted, ItemDrop.ItemData item)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room", 2d))
-        {
-            ModLog.Every("TrollDepot.Room", 2d, $"TrollDepot.Room(sorted={sorted}, item={item})");
-        }
-
         var rooms = new List<DepotRoom>(sorted.Count);
         var anchors = new List<int>(); // index of the first chest of each structure
         foreach (Container c in sorted)
         {
-            int group = -1;
-            if (c != null)
-            {
-                for (int g = 0; g < anchors.Count && group < 0; g++)
-                {
-                    Vector3 d = c.transform.position - sorted[anchors[g]].transform.position;
-                    if (Mathf.Abs(d.y) <= 0.5f && Flat(d) <= StructureRadius)
-                    {
-                        group = g;
-                    }
-                }
-
-                if (group < 0)
-                {
-                    anchors.Add(rooms.Count);
-                    group = anchors.Count - 1;
-                }
-            }
-
-            bool can = c != null && !c.IsInUse() && c.GetInventory().CanAddItem(item);
-            rooms.Add(new DepotRoom(can, can ? c.GetInventory().NrOfItems() : 0, group < 0 ? 0 : group));
+            rooms.Add(RoomOf(c, sorted, anchors, rooms.Count, item));
         }
 
+        Container taken = TakeRoom(sorted, rooms);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", 2d))
+        {
+            ModLog.Every("TrollDepot.Room:ret", 2d,
+                $"TrollDepot.Room: returns {(taken != null ? taken.name : "null")} ({rooms.Count} " +
+                $"chests, {anchors.Count} structure(s))");
+        }
+
+        return taken;
+    }
+
+    // The room of one chest: whether it can take the item (and how full it is) and which structure it belongs to.
+    private static DepotRoom RoomOf(Container c, List<Container> sorted, List<int> anchors, int index,
+        ItemDrop.ItemData item)
+    {
+        int group = c != null ? GroupOf(c, sorted, anchors, index) : -1;
+        bool can = c != null && !c.IsInUse() && c.GetInventory().CanAddItem(item);
+        var room = new DepotRoom(can, can ? c.GetInventory().NrOfItems() : 0, group < 0 ? 0 : group);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RoomOf:611", 2d))
+        {
+            ModLog.Every("TrollDepot.RoomOf:611", 2d, $"TrollDepot.RoomOf: returns {room} (line 611) - inputs (c={c}, index={index})");
+        }
+
+        return room;
+    }
+
+    // The structure of a chest: the first one within the structure radius (and height) of an earlier anchor, else a new
+    // structure with this chest as its anchor.
+    private static int GroupOf(Container c, List<Container> sorted, List<int> anchors, int index)
+    {
+        int group = -1;
+        for (int g = 0; g < anchors.Count && group < 0; g++)
+        {
+            Vector3 d = c.transform.position - sorted[anchors[g]].transform.position;
+            if (Mathf.Abs(d.y) <= 0.5f && Flat(d) <= StructureRadius)
+            {
+                group = g;
+            }
+        }
+
+        if (group < 0)
+        {
+            anchors.Add(index);
+            group = anchors.Count - 1;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.GroupOf:639", 2d))
+        {
+            ModLog.Every("TrollDepot.GroupOf:639", 2d, $"TrollDepot.GroupOf: returns {group} (line 639) - inputs (c={c}, index={index})");
+        }
+
+        return group;
+    }
+
+    // The chest with the most room by DepotSpread that this game owns (or can claim); null when none.
+    private static Container TakeRoom(List<Container> sorted, List<DepotRoom> rooms)
+    {
         Container taken = null;
-        for (int tries = 0; tries < rooms.Count && taken == null; tries++)
+        bool noMore = false;
+        for (int tries = 0; tries < rooms.Count && taken == null && !noMore; tries++)
         {
             int pick = DepotSpread.Pick(rooms);
             if (pick < 0)
             {
-                break;
-            }
-
-            ZNetView v = sorted[pick].GetComponent<ZNetView>();
-            if (!v.IsOwner())
-            {
-                v.ClaimOwnership();
-            }
-
-            if (v.IsOwner())
-            {
-                taken = sorted[pick];
+                noMore = true;
             }
             else
             {
-                rooms[pick] = new DepotRoom(false, 0, rooms[pick].Group); // not ours to fill: the next one
+                ZNetView v = sorted[pick].GetComponent<ZNetView>();
+                if (!v.IsOwner())
+                {
+                    v.ClaimOwnership();
+                }
+
+                if (v.IsOwner())
+                {
+                    taken = sorted[pick];
+                }
+                else
+                {
+                    rooms[pick] = new DepotRoom(false, 0, rooms[pick].Group); // not ours to fill: the next one
+                }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.TakeRoom:678", 2d))
         {
-            Container roomResult = taken;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", 2d))
-            {
-                ModLog.Every("TrollDepot.Room:ret", 2d,
-                    $"TrollDepot.Room: returns {(roomResult != null ? roomResult.name : "null")} ({rooms.Count} " +
-                    $"chests, {anchors.Count} structure(s))");
-            }
-
-            return roomResult;
+            ModLog.Every("TrollDepot.TakeRoom:678", 2d, $"TrollDepot.TakeRoom: returns {taken} (line 678) - {rooms.Count} room(s)");
         }
+
+        return taken;
     }
 }
