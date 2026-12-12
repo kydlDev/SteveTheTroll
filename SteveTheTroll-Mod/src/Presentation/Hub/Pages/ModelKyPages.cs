@@ -25,44 +25,40 @@ internal static class ModelKyPages
                 $"ModelKyPages.Details(page={page}, groups={groups}, q1={q1}, qMax={qMax}, state={state})");
         }
 
-        if (groups == null)
+        if (groups != null)
         {
+            foreach (DetailGroup g in groups)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details:26", 2d))
-                {
-                    ModLog.Every("ModelKyPages.Details:26", 2d,
-                        $"ModelKyPages.Details: returns (line 26) - inputs (page={page}, groups={groups}, q1={q1}, " +
-                        $"qMax={qMax}, state={state})");
-                }
-
-                return;
+                AddGroup(page, g, q1, qMax, state);
             }
         }
+    }
 
-        foreach (DetailGroup g in groups)
+    // One group: its section, the column header when a row has a maximum, and the rows.
+    private static void AddGroup(KyPage page, DetailGroup g, string q1, string qMax, StringBuilder state)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.AddGroup", 2d))
         {
-            KySection s = page.Section(g.Title);
-            state.Append(g.Title).Append('|');
-            bool hasMax = false;
-            foreach (DetailRow r in g.Rows)
-            {
-                if (r.HasMax)
-                {
-                    hasMax = true;
-                    break;
-                }
-            }
+            ModLog.Every("ModelKyPages.AddGroup", 2d, $"ModelKyPages.AddGroup(page={page}, g={g}, q1={q1}, qMax={qMax})");
+        }
 
-            if (hasMax)
-            {
-                s.Columns(q1, qMax);
-            }
+        KySection s = page.Section(g.Title);
+        state.Append(g.Title).Append('|');
+        bool hasMax = false;
+        foreach (DetailRow r in g.Rows)
+        {
+            hasMax |= r.HasMax;
+        }
 
-            foreach (DetailRow r in g.Rows)
-            {
-                s.Value(r.Label, r.Value, hasMax && r.HasMax ? r.MaxValue : "");
-                state.Append(r.Label).Append('=').Append(r.Value).Append('/').Append(r.MaxValue).Append('|');
-            }
+        if (hasMax)
+        {
+            s.Columns(q1, qMax);
+        }
+
+        foreach (DetailRow r in g.Rows)
+        {
+            s.Value(r.Label, r.Value, hasMax && r.HasMax ? r.MaxValue : "");
+            state.Append(r.Label).Append('=').Append(r.Value).Append('/').Append(r.MaxValue).Append('|');
         }
     }
 
@@ -93,10 +89,10 @@ internal static class ModelKyPages
             page.State = "none";
             {
                 KyPage slippersResult = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:77", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:98", 2d))
                 {
                     ModLog.Every("ModelKyPages.Slippers:77", 2d,
-                        $"ModelKyPages.Slippers: returns {slippersResult} (line 77)");
+                        $"ModelKyPages.Slippers: returns {slippersResult} (line 98)");
                 }
 
                 return slippersResult;
@@ -111,10 +107,10 @@ internal static class ModelKyPages
         page.State = state.ToString();
         {
             KyPage pageResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:86", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:116", 2d))
             {
                 ModLog.Every("ModelKyPages.Slippers:86", 2d,
-                    $"ModelKyPages.Slippers: returns {pageResult} (line 86)");
+                    $"ModelKyPages.Slippers: returns {pageResult} (line 116)");
             }
 
             return pageResult;
@@ -144,10 +140,10 @@ internal static class ModelKyPages
             page.State = inWorld ? "locked" : "none";
             {
                 KyPage costumeResult = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:106", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:149", 2d))
                 {
                     ModLog.Every("ModelKyPages.Costume:106", 2d,
-                        $"ModelKyPages.Costume: returns {costumeResult} (line 106)");
+                        $"ModelKyPages.Costume: returns {costumeResult} (line 149)");
                 }
 
                 return costumeResult;
@@ -166,10 +162,10 @@ internal static class ModelKyPages
         page.State = state.ToString();
         {
             KyPage pageResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:119", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:171", 2d))
             {
                 ModLog.Every("ModelKyPages.Costume:119", 2d,
-                    $"ModelKyPages.Costume: returns {pageResult} (line 119)");
+                    $"ModelKyPages.Costume: returns {pageResult} (line 171)");
             }
 
             return pageResult;
