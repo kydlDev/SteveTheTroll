@@ -197,7 +197,7 @@ internal static class PerfTestHooks
         return s == null ? -1 : (int)s.MeanBytes;
     }
 
-    private sealed class PerfMeter : MonoBehaviour
+    internal sealed class PerfMeter : MonoBehaviour
     {
         internal readonly List<float> Frames = new(16384);
         internal float Elapsed, Worst;

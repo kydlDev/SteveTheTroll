@@ -81,12 +81,12 @@ public static class SlipperFit
 
         if (foot == null)
         {
-            throw new ArgumentNullException(nameof(foot));
+            throw new ArgumentNullException(nameof(rig), "SlipperFit.Build: the rig has no foot");
         }
 
         if (toe == null)
         {
-            throw new ArgumentNullException(nameof(toe));
+            throw new ArgumentNullException(nameof(rig), "SlipperFit.Build: the rig has no toe");
         }
 
         return Build(partsPrefab, parent, rig, pose, null, out root);

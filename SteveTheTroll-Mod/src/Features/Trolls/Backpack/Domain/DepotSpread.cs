@@ -45,28 +45,8 @@ internal static class DepotSpread
             RuleLog.Verbose($"DepotSpread.Pick(chests={chests})");
         }
 
-        int group = -1, best = -1;
-        if (chests != null)
-        {
-            for (int i = 0; i < chests.Count; i++)
-            {
-                if (!chests[i].CanAdd)
-                {
-                    continue;
-                }
-
-                if (group < 0)
-                {
-                    group = chests[i].Group;
-                }
-
-                if (chests[i].Group == group && (best < 0 || chests[i].Used < chests[best].Used))
-                {
-                    best = i;
-                }
-            }
-        }
-
+        int group = chests != null ? FirstGroup(chests) : -1;
+        int best = group >= 0 ? FewestStacks(chests, group) : -1;
         {
             int pick = best;
             if (RuleLog.IsOn())
@@ -78,5 +58,56 @@ internal static class DepotSpread
 
             return pick;
         }
+    }
+
+    /// The structure (group) of the first chest that can take the stack. Expected outcome: -1 when none can.
+    private static int FirstGroup(IList<DepotRoom> chests)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotSpread.FirstGroup(chests={chests.Count})");
+        }
+
+        int group = -1;
+        for (int i = 0; group < 0 && i < chests.Count; i++)
+        {
+            if (chests[i].CanAdd)
+            {
+                group = chests[i].Group;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotSpread.FirstGroup: returns {group} (line 85)");
+        }
+
+        return group;
+    }
+
+    /// Of the chests of `group` that can take the stack, the index of the one with the fewest stacks (the first of
+    /// equals). Expected outcome: -1 when none can.
+    private static int FewestStacks(IList<DepotRoom> chests, int group)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotSpread.FewestStacks(chests={chests.Count}, group={group})");
+        }
+
+        int best = -1;
+        for (int i = 0; i < chests.Count; i++)
+        {
+            if (chests[i].CanAdd && chests[i].Group == group && (best < 0 || chests[i].Used < chests[best].Used))
+            {
+                best = i;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DepotSpread.FewestStacks: returns {best} (line 111)");
+        }
+
+        return best;
     }
 }

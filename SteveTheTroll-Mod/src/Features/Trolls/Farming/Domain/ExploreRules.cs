@@ -76,13 +76,7 @@ internal static class ExploreRules
         float limit = leash - EdgeMargin;
         for (int i = 0; i < Candidates; i++)
         {
-            float turn = (i + 1) / 2 * TurnDegrees * (i % 2 == 1 ? 1f : -1f);
-            if (i == 0)
-            {
-                turn = 0f;
-            }
-
-            float h = headingDeg + turn;
+            float h = headingDeg + TurnFor(i);
             float rad = h * (float)Math.PI / 180f;
             float x = px + (float)Math.Cos(rad) * StepMetres, z = pz + (float)Math.Sin(rad) * StepMetres;
             float dx = x - hx, dz = z - hz;
@@ -94,7 +88,7 @@ internal static class ExploreRules
             }
 
             float gx = x - px, gz = z - pz;
-            if ((float)Math.Sqrt(gx * gx + gz * gz) < MinProgress || (blocked != null && blocked(x, z)))
+            if (!Usable(gx, gz, x, z, blocked))
             {
                 continue;
             }
@@ -106,7 +100,7 @@ internal static class ExploreRules
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"ExploreRules.Next: returns true (line 113) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                        $"ExploreRules.Next: returns true (line 107) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
                         $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
                 }
 
@@ -118,7 +112,7 @@ internal static class ExploreRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"ExploreRules.Next: returns false (line 125) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                    $"ExploreRules.Next: returns false (line 119) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
                     $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
             }
 
@@ -141,10 +135,37 @@ internal static class ExploreRules
                 dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading} (line 147)");
+                RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading} (line 141)");
             }
 
             return startHeading;
         }
+    }
+
+    /// The turn (degrees) of the i-th candidate: 0, then +60, -60, +120, -120, 180. Expected outcome: 0 for i = 0.
+    private static float TurnFor(int i)
+    {
+        float turn = i == 0 ? 0f : (i + 1) / 2 * TurnDegrees * (i % 2 == 1 ? 1f : -1f);
+        if (RuleLog.Due("ExploreRules.TurnFor:154", 2d))
+        {
+            RuleLog.Every("ExploreRules.TurnFor:154", 2d, $"ExploreRules.TurnFor(i={i}): returns {turn} (line 154)");
+        }
+
+        return turn;
+    }
+
+    /// A candidate is usable when the walk gains MinProgress m and the point is not blocked. Expected outcome: false
+    /// for a short walk or a blocked point.
+    private static bool Usable(float gx, float gz, float x, float z, Func<float, float, bool> blocked)
+    {
+        bool far = (float)Math.Sqrt(gx * gx + gz * gz) >= MinProgress;
+        bool usable = far && (blocked == null || !blocked(x, z));
+        if (RuleLog.Due("ExploreRules.Usable:169", 2d))
+        {
+            RuleLog.Every("ExploreRules.Usable:0", 2d,
+                $"ExploreRules.Usable(x={x}, z={z}): returns {usable} (line 169) - far {far}");
+        }
+
+        return usable;
     }
 }
