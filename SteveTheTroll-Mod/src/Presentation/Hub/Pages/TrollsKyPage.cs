@@ -31,6 +31,32 @@ internal static class TrollsKyPage
 
         var page = new KyPage();
         List<TrollInfo> trolls = TrollRegistry.Trolls();
+        if (AnyAlive(trolls))
+        {
+            Fill(page, trolls);
+        }
+        else
+        {
+            page.Section("").Note(Loc.T("stevethetroll_troll_none"));
+            page.State = "none";
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:49", 2d))
+        {
+            ModLog.Every("TrollsKyPage.Build:49", 2d, $"TrollsKyPage.Build: returns {page} (line 49)");
+        }
+
+        return page;
+    }
+
+    // True when at least one troll of the list is alive.
+    private static bool AnyAlive(List<TrollInfo> trolls)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.AnyAlive", 2d))
+        {
+            ModLog.Every("TrollsKyPage.AnyAlive", 2d, $"TrollsKyPage.AnyAlive(trolls={trolls})");
+        }
+
         bool any = false;
         if (trolls != null)
         {
@@ -44,19 +70,20 @@ internal static class TrollsKyPage
             }
         }
 
-        if (!any)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.AnyAlive:78", 2d))
         {
-            page.Section("").Note(Loc.T("stevethetroll_troll_none"));
-            page.State = "none";
-            {
-                KyPage build = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:47", 2d))
-                {
-                    ModLog.Every("TrollsKyPage.Build:47", 2d, $"TrollsKyPage.Build: returns {build} (line 47)");
-                }
+            ModLog.Every("TrollsKyPage.AnyAlive:78", 2d, $"TrollsKyPage.AnyAlive: returns {any} (line 78)");
+        }
 
-                return build;
-            }
+        return any;
+    }
+
+    // The troll picker and the details of the picked troll.
+    private static void Fill(KyPage page, List<TrollInfo> trolls)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Fill", 2d))
+        {
+            ModLog.Every("TrollsKyPage.Fill", 2d, $"TrollsKyPage.Fill(page={page}, trolls={trolls})");
         }
 
         Func<string, string> text = k => Loc.T(k);
@@ -88,14 +115,5 @@ internal static class TrollsKyPage
         }
 
         page.State = pick.Id + "|" + pick.Encode() + pick.Loaded + "|" + choices.Count;
-        {
-            KyPage buildResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:79", 2d))
-            {
-                ModLog.Every("TrollsKyPage.Build:79", 2d, $"TrollsKyPage.Build: returns {buildResult} (line 79)");
-            }
-
-            return buildResult;
-        }
     }
 }

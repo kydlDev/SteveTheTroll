@@ -18,50 +18,54 @@ internal static class TrollWeapons
         }
 
         ItemDrop.ItemData best = null;
-        if (me == null)
+        if (me != null)
         {
+            foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:30", 2d))
+                if (Usable(it, tool) && Better(best, it, want))
                 {
-                    ModLog.Every("TrollWeapons.Pick:16", 2d,
-                        $"TrollWeapons.Pick: returns null (line 30) - inputs (me={me}, want={want}, tool={tool})");
+                    best = it;
                 }
-
-                return null;
             }
         }
 
-        foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:37", 2d))
         {
-            ItemDrop.ItemData.SharedData s = it.m_shared;
-            if (s.m_attack == null || (tool && s.m_damages.m_chop + s.m_damages.m_pickaxe <= 0f))
-            {
-                continue;
-            }
-
-            Attack.AttackType type = s.m_attack.m_attackType;
-            if (type == Attack.AttackType.Projectile || type == Attack.AttackType.TriggerProjectile)
-            {
-                continue;
-            }
-
-            if (best == null || type == want || (best.m_shared.m_attack.m_attackType != want &&
-                                                 (type == Attack.AttackType.Horizontal ||
-                                                  type == Attack.AttackType.Vertical)))
-            {
-                best = it;
-            }
+            ModLog.Every("TrollWeapons.Pick:37", 2d, $"TrollWeapons.Pick: returns {best} (line 37)");
         }
 
+        return best;
+    }
+
+    // A melee item with an attack (and chop / pickaxe damage when a tool is wanted).
+    private static bool Usable(ItemDrop.ItemData it, bool tool)
+    {
+        ItemDrop.ItemData.SharedData s = it.m_shared;
+        bool usable = s.m_attack != null && (!tool || s.m_damages.m_chop + s.m_damages.m_pickaxe > 0f) &&
+                      s.m_attack.m_attackType != Attack.AttackType.Projectile &&
+                      s.m_attack.m_attackType != Attack.AttackType.TriggerProjectile;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Usable:52", 2d))
         {
-            ItemDrop.ItemData pick = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:63", 2d))
-            {
-                ModLog.Every("TrollWeapons.Pick:63", 2d, $"TrollWeapons.Pick: returns {pick} (line 63)");
-            }
-
-            return pick;
+            ModLog.Every("TrollWeapons.Usable:52", 2d, $"TrollWeapons.Usable: returns {usable} (line 52) - inputs (tool={tool})");
         }
+
+        return usable;
+    }
+
+    // The candidate replaces the best one when there is none yet, it has the wanted attack type, or it is a plain swing
+    // and the best one is not of the wanted type.
+    private static bool Better(ItemDrop.ItemData best, ItemDrop.ItemData it, Attack.AttackType want)
+    {
+        Attack.AttackType type = it.m_shared.m_attack.m_attackType;
+        bool better = best == null || type == want || (best.m_shared.m_attack.m_attackType != want &&
+                                                      (type == Attack.AttackType.Horizontal ||
+                                                       type == Attack.AttackType.Vertical));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Better:68", 2d))
+        {
+            ModLog.Every("TrollWeapons.Better:68", 2d, $"TrollWeapons.Better: returns {better} (line 68) - inputs (want={want})");
+        }
+
+        return better;
     }
 
     /// Steve (the log / club troll). Expected outcome: true when it carries a troll_log item.
@@ -85,9 +89,9 @@ internal static class TrollWeapons
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:93", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:97", 2d))
         {
-            ModLog.Every("TrollWeapons.HasClub:93", 2d, $"TrollWeapons.HasClub: returns {has} (line 93) - inputs (me={me})");
+            ModLog.Every("TrollWeapons.HasClub:97", 2d, $"TrollWeapons.HasClub: returns {has} (line 97) - inputs (me={me})");
         }
 
         return has;

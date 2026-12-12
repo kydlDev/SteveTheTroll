@@ -430,56 +430,79 @@ internal static partial class TrollRegistry
     private static void Load()
     {
         Player p = Player.m_localPlayer;
-        if (p == null || _loadedFor == p.GetPlayerID())
+        bool reload = p != null && _loadedFor != p.GetPlayerID();
+        if (reload)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Load:442", 2d))
-                {
-                    ModLog.Every("TrollRegistry.Load:268", 2d,
-                        $"TrollRegistry.Load: returns (line 442) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            ReadProfile(p);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Load:0", 2d))
+        {
+            ModLog.Every("TrollRegistry.Load:0", 2d, $"TrollRegistry.Load: reload {reload} (tick {Environment.TickCount})");
+        }
+    }
+
+    // Reads the player's troll list from the profile (a character switch).
+    private static void ReadProfile(Player p)
+    {
         _loadedFor = p.GetPlayerID();
         Known.Clear();
         PendingFocus.Clear();
         string data;
-        int bad = 0;
-        if (p.m_customData.TryGetValue(DataKey, out data))
-        {
-            foreach (string line in data.Split('\n'))
-            {
-                if (line.Length == 0)
-                {
-                    continue;
-                }
-
-                var t = TrollInfo.Decode(line);
-                if (t != null && t.Status == "stevethetroll_status_dead" && t.DiedTicks <= 0)
-                {
-                    t.DiedTicks = Math.Max(1L, t.LastSeenTicks);
-                    ModLog.Info("TrollRegistry: " + t.Shown(null) + " [" + t.Id +
-                                "] was dead without a death time (old entry) - removed with the next refresh");
-                }
-
-                if (t != null)
-                {
-                    t.Loaded = false;
-                    Known.Add(t);
-                }
-                else
-                {
-                    bad++;
-                }
-            }
-        }
-
+        int bad = p.m_customData.TryGetValue(DataKey, out data) ? DecodeLines(data) : 0;
         ModLog.Verbose("TrollRegistry: loaded " + Known.Count + " troll(s) of " + p.GetPlayerName() +
                        " from the profile" + (bad > 0 ? ", " + bad + " bad line(s) dropped" : ""));
         ModLog.Check("TrollRegistry: bad profile lines", bad, 0, 0, "");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ReadProfile:0", 2d))
+        {
+            ModLog.Every("TrollRegistry.ReadProfile:0", 2d, $"TrollRegistry.ReadProfile: bad {bad} - inputs (p={p})");
+        }
+    }
+
+    // Decodes the profile lines into Known. Expected outcome: how many lines were bad.
+    private static int DecodeLines(string data)
+    {
+        int bad = 0;
+        foreach (string line in data.Split('\n'))
+        {
+            if (line.Length > 0 && !AddLine(line))
+            {
+                bad++;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.DecodeLines:479", 2d))
+        {
+            ModLog.Every("TrollRegistry.DecodeLines:479", 2d, $"TrollRegistry.DecodeLines: returns {bad} (line 479)");
+        }
+
+        return bad;
+    }
+
+    // One profile line into Known. Expected outcome: false when the line cannot be decoded.
+    private static bool AddLine(string line)
+    {
+        var t = TrollInfo.Decode(line);
+        if (t != null && t.Status == "stevethetroll_status_dead" && t.DiedTicks <= 0)
+        {
+            t.DiedTicks = Math.Max(1L, t.LastSeenTicks);
+            ModLog.Info("TrollRegistry: " + t.Shown(null) + " [" + t.Id +
+                        "] was dead without a death time (old entry) - removed with the next refresh");
+        }
+
+        if (t != null)
+        {
+            t.Loaded = false;
+            Known.Add(t);
+        }
+
+        bool ok = t != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.AddLine:505", 2d))
+        {
+            ModLog.Every("TrollRegistry.AddLine:505", 2d, $"TrollRegistry.AddLine: returns {ok} (line 505) - inputs (line={line})");
+        }
+
+        return ok;
     }
 
     private static void Save()
@@ -493,10 +516,10 @@ internal static partial class TrollRegistry
         if (p == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Save:502", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Save:525", 2d))
                 {
                     ModLog.Every("TrollRegistry.Save:316", 2d,
-                        $"TrollRegistry.Save: returns (line 502) (tick {Environment.TickCount})");
+                        $"TrollRegistry.Save: returns (line 525) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -527,10 +550,10 @@ internal static partial class TrollRegistry
                 TrollTaming.Owner(c) != Player.m_localPlayer.GetPlayerID())
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Death.Postfix:536", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Death.Postfix:559", 2d))
                     {
                         ModLog.Every("Death.Postfix:338", 2d,
-                            $"Death.Postfix: returns (line 536) - inputs (__instance={__instance})");
+                            $"Death.Postfix: returns (line 559) - inputs (__instance={__instance})");
                     }
 
                     return;

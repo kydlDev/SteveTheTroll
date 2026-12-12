@@ -113,10 +113,10 @@ internal static partial class CostumeItems
         if (_added)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:114", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:122", 2d))
                 {
                     ModLog.Every("CostumeItems.Add:114", 2d,
-                        $"CostumeItems.Add: returns (line 114) (tick {Environment.TickCount})");
+                        $"CostumeItems.Add: returns (line 122) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -183,9 +183,9 @@ internal static partial class CostumeItems
         string lowerIcon = type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestIcon
             : BundleAssets.CostumeLegsIcon;
         string icon = type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon : lowerIcon;
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf:185", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf:191", 2d))
         {
-            ModLog.Every("CostumeItems.IconOf:185", 2d, $"CostumeItems.IconOf: returns {icon} (line 186)");
+            ModLog.Every("CostumeItems.IconOf:191", 2d, $"CostumeItems.IconOf: returns {icon} (line 191)");
         }
 
         return icon;
@@ -252,9 +252,9 @@ internal static partial class CostumeItems
 
         {
             GameObject partResult = c != null ? c.gameObject : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:232", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:260", 2d))
             {
-                ModLog.Every("CostumeItems.Part:232", 2d, $"CostumeItems.Part: returns {partResult} (line 232)");
+                ModLog.Every("CostumeItems.Part:260", 2d, $"CostumeItems.Part: returns {partResult} (line 260)");
             }
 
             return partResult;
@@ -265,12 +265,20 @@ internal static partial class CostumeItems
         ItemDrop.ItemData.ItemType type)
     {
         GameObject part = Part(partsPrefab, partChild);
-        if (part == null)
+        bool added = part != null && CloneArmor(name, basePrefab, token, part, partChild, type);
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddArmor:276", 2d))
         {
-            return false;
+            ModLog.Every("CostumeItems.AddArmor:0", 2d,
+                $"CostumeItems.AddArmor: returns {added} (line 276) - inputs (name={name}, basePrefab={basePrefab}, " +
+                $"token={token}, partsPrefab={partsPrefab}, partChild={partChild}, type={type})");
         }
 
-        string key = token.Replace("stevethetroll_", "").Replace('_', '-');
+        return added;
+    }
+
+    // The item's recipe: the slipper recipe (SlipperItem) for every piece (D-070).
+    private static ItemSpec SpecOf(string token)
+    {
         var cfg = new ItemSpec
         {
             Name = "$" + token,
@@ -278,28 +286,95 @@ internal static partial class CostumeItems
             CraftingStation = "piece_workbench",
             MinStationLevel = 1
         };
-        // D-070: the slipper recipe (SlipperItem) for every piece
         cfg.AddRequirement("TrollHide", SlipperItem.TrollHideCost, SlipperItem.UpgradeCostPerItem);
         cfg.AddRequirement("DeerHide", 4);
         cfg.AddRequirement("Blueberries", 6, SlipperItem.UpgradeCostPerItem, false);
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.SpecOf:297", 2d))
+        {
+            ModLog.Every("CostumeItems.SpecOf:297", 2d, $"CostumeItems.SpecOf: returns {cfg} (line 297) - inputs (token={token})");
+        }
+
+        return cfg;
+    }
+
+    // Clones the base item, puts our part on it and publishes it. Expected outcome: true when it was added.
+    private static bool CloneArmor(string name, string basePrefab, string token, GameObject part, string partChild,
+        ItemDrop.ItemData.ItemType type)
+    {
+        string key = token.Replace("stevethetroll_", "").Replace('_', '-');
+        ItemSpec cfg = SpecOf(token);
         Icon(cfg, IconOf(type));
         ClonedItem item = ItemKit.Clone(name, basePrefab, cfg);
+        bool added = false;
         if (item.ItemPrefab == null || item.ItemDrop == null)
         {
             ModLog.Error("CostumeItems: could not clone " + basePrefab + " for " + name);
-            return false;
+        }
+        else
+        {
+            int removed;
+            GameObject mine = MountPart(item, part, partChild, out removed);
+            int groundRemoved;
+            GameObject ground = GroundLook(item, mine, type, name, out groundRemoved);
+            string collider = FitCollider(item.ItemPrefab, ground);
+            if (type == ItemDrop.ItemData.ItemType.Legs)
+            {
+                // 2026-11-04 (user): the costume has no shoes of its own - the legs piece must NOT carry plush feet
+                // (the player's own feet show, see CostumeBareFeet)
+                ModLog.Check("CostumeItems: legs have no plush feet", mine.transform.Find("CostumeFeet") == null ? 1 : 0,
+                    1, 0, "");
+            }
+
+            ItemDrop.ItemData.SharedData s = ArmorStats(item, type);
+            added = ItemKit.Publish(key, item, cfg, KyKind.Item);
+            SlipperUpgradeCostPatch.Track(name, 3);
+            int renderers = mine.GetComponentsInChildren<Renderer>(true).Length;
+            ModLog.Verbose("CostumeItems: " + name + " (" + type + ", from " + basePrefab + ") added " + added +
+                           ": vanilla worn parts removed " + removed + ", vanilla ground renderers removed " +
+                           groundRemoved + ", ground look " + (ground != null ? ground.name : "none") + ", " +
+                           collider + ", ours '" + partChild
+                           + "' with " + renderers + " renderer(s), armor " + s.m_armor + " +" + s.m_armorPerLevel +
+                           "/quality, max quality " + s.m_maxQuality
+                           + (type == ItemDrop.ItemData.ItemType.Helmet
+                               ? ", hair " + s.m_helmetHideHair + ", beard " + s.m_helmetHideBeard
+                               : ""));
+            ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor + s.m_armorPerLevel * 3, 35f, 0.001,
+                "");
         }
 
-        int removed = StripWorn(item.ItemPrefab);
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.CloneArmor:352", 2d))
+        {
+            ModLog.Every("CostumeItems.CloneArmor:0", 2d,
+                $"CostumeItems.CloneArmor: returns {added} (line 352) - inputs (name={name}, basePrefab={basePrefab}, " +
+                $"token={token}, partChild={partChild}, type={type})");
+        }
+
+        return added;
+    }
+
+    // The vanilla worn parts go, our part goes on. As vanilla: attach_skin is inactive in the item (VisEquipment
+    // activates its copy), a helmet's "attach" is active and is also the ground look (HelmetBronze).
+    private static GameObject MountPart(ClonedItem item, GameObject part, string partChild, out int removed)
+    {
+        removed = StripWorn(item.ItemPrefab);
         GameObject mine = Object.Instantiate(part, item.ItemPrefab.transform, false);
         mine.name = partChild;
-        // as vanilla: attach_skin is inactive in the item (VisEquipment activates its copy), a helmet's "attach" is
-        // active and is also the ground look (HelmetBronze) - so the helmet's vanilla ground model goes
         mine.SetActive(partChild != "attach_skin");
-        // D-080: the vanilla ground model goes for every piece; chest / legs get our laid-down suit / trousers (bundle
-        // CostumeChestGround / CostumeLegsGround), the helmet shows its 'attach' head; one box collider fitted to our
-        // ground look (so it rests on the ground)
-        int groundRemoved = 0;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.MountPart:369", 2d))
+        {
+            ModLog.Every("CostumeItems.MountPart:0", 2d,
+                $"CostumeItems.MountPart: returns {mine} (line 369) - removed {removed} - inputs (partChild={partChild})");
+        }
+
+        return mine;
+    }
+
+    // D-080: the vanilla ground model goes for every piece; chest / legs get our laid-down suit / trousers (bundle
+    // CostumeChestGround / CostumeLegsGround), the helmet shows its 'attach' head. Expected outcome: the ground look.
+    private static GameObject GroundLook(ClonedItem item, GameObject mine, ItemDrop.ItemData.ItemType type, string name,
+        out int groundRemoved)
+    {
+        groundRemoved = 0;
         foreach (Renderer r in item.ItemPrefab.GetComponentsInChildren<Renderer>(true))
         {
             if (!r.transform.IsChildOf(mine.transform))
@@ -333,15 +408,19 @@ internal static partial class CostumeItems
             }
         }
 
-        string collider = FitCollider(item.ItemPrefab, ground);
-        if (type == ItemDrop.ItemData.ItemType.Legs)
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.GroundLook:418", 2d))
         {
-            // 2026-11-04 (user): the costume has no shoes of its own - the legs piece must NOT carry plush feet (the
-            // player's own feet show, see CostumeBareFeet)
-            ModLog.Check("CostumeItems: legs have no plush feet", mine.transform.Find("CostumeFeet") == null ? 1 : 0, 1,
-                0, "");
+            ModLog.Every("CostumeItems.GroundLook:0", 2d,
+                $"CostumeItems.GroundLook: returns {ground} (line 418) - removed {groundRemoved} - inputs (name={name}, " +
+                $"type={type})");
         }
 
+        return ground;
+    }
+
+    // The armor values of the piece. Expected outcome: its shared data.
+    private static ItemDrop.ItemData.SharedData ArmorStats(ClonedItem item, ItemDrop.ItemData.ItemType type)
+    {
         ItemDrop.ItemData.SharedData s = item.ItemDrop.m_itemData.m_shared;
         s.m_itemType = type;
         s.m_armor = Armor;
@@ -359,21 +438,13 @@ internal static partial class CostumeItems
             s.m_helmetHideBeard = ItemDrop.ItemData.HelmetHairType.Hidden;
         }
 
-        bool added = ItemKit.Publish(key, item, cfg, KyKind.Item);
-        SlipperUpgradeCostPatch.Track(name, 3);
-        int renderers = mine.GetComponentsInChildren<Renderer>(true).Length;
-        ModLog.Verbose("CostumeItems: " + name + " (" + type + ", from " + basePrefab + ") added " + added +
-                       ": vanilla worn parts removed " + removed + ", vanilla ground renderers removed " +
-                       groundRemoved + ", ground look " + (ground != null ? ground.name : "none") + ", " + collider +
-                       ", ours '" + partChild
-                       + "' with " + renderers + " renderer(s), armor " + s.m_armor + " +" + s.m_armorPerLevel +
-                       "/quality, max quality " + s.m_maxQuality
-                       + (type == ItemDrop.ItemData.ItemType.Helmet
-                           ? ", hair " + s.m_helmetHideHair + ", beard " + s.m_helmetHideBeard
-                           : ""));
-        ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor + s.m_armorPerLevel * 3, 35f, 0.001,
-            "");
-        return added;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ArmorStats:447", 2d))
+        {
+            ModLog.Every("CostumeItems.ArmorStats:0", 2d,
+                $"CostumeItems.ArmorStats: returns {s} (line 447) - inputs (type={type})");
+        }
+
+        return s;
     }
 
     /// D-080: replaces the item's colliders with one box around our ground look (mesh bounds in the item's space; the
@@ -389,10 +460,10 @@ internal static partial class CostumeItems
         if (look == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:354", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:470", 2d))
                 {
                     ModLog.Every("CostumeItems.FitCollider:354", 2d,
-                        $"CostumeItems.FitCollider: returns \"no collider (no ground look)\" (line 354) - inputs " +
+                        $"CostumeItems.FitCollider: returns \"no collider (no ground look)\" (line 470) - inputs " +
                         $"(item={item}, look={look})");
                 }
 
@@ -432,10 +503,10 @@ internal static partial class CostumeItems
         if (!any)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:388", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:513", 2d))
                 {
                     ModLog.Every("CostumeItems.FitCollider:388", 2d,
-                        $"CostumeItems.FitCollider: returns \"no collider (no mesh)\" (line 388) - inputs " +
+                        $"CostumeItems.FitCollider: returns \"no collider (no mesh)\" (line 513) - inputs " +
                         $"(item={item}, look={look})");
                 }
 
@@ -477,10 +548,10 @@ internal static partial class CostumeItems
 
         {
             int count = doomed.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:423", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:557", 2d))
             {
                 ModLog.Every("CostumeItems.StripWorn:423", 2d,
-                    $"CostumeItems.StripWorn: returns {count} (line 423)");
+                    $"CostumeItems.StripWorn: returns {count} (line 557)");
             }
 
             return count;
@@ -534,10 +605,10 @@ internal sealed class ClubPose : MonoBehaviour
             Mathf.Approximately(sl, _s))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:467", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:614", 2d))
                 {
                     ModLog.Every("ClubPose.LateUpdate:467", 2d,
-                        $"ClubPose.LateUpdate: returns (line 467) (tick {Environment.TickCount})");
+                        $"ClubPose.LateUpdate: returns (line 614) (tick {Environment.TickCount})");
                 }
 
                 return;
