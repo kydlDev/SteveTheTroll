@@ -30,67 +30,13 @@ internal sealed partial class TrollRecovery
 
         Vector3 dir;
         float metres;
-        Side side = decision.LegSide;
         if (decision.Leg == 0)
         {
-            // D-174: a search over CandidateAngles on both sides (preferred side first), each candidate checked metre
-            // by metre and by the path search; the reason every rejected candidate failed is logged (the log of the
-            // far-troll run only said "right 0 m / left 0 m")
-            CandMetres.Clear();
-            CandDirs.Clear();
-            CandNames.Clear();
-            var why = new StringBuilder();
-            for (int pass = 0; pass < 2; pass++)
-            {
-                Side sd = pass == 0 ? side : StuckRules.Opposite(side);
-                foreach (float a in StuckRules.CandidateAngles)
-                {
-                    float cx, cz;
-                    StuckRules.Rotate(_intended.x, _intended.z, sd, a, out cx, out cz);
-                    var cdir = new Vector3(cx, 0f, cz);
-                    string reason;
-                    float m = PlanMetres(from, cdir, StuckRules.CandidateMetres(a), out reason);
-                    CandMetres.Add(m);
-                    CandDirs.Add(cdir);
-                    CandNames.Add(sd + " " + a.ToString("0"));
-                    why.Append(" ").Append(sd == Side.Right ? "R" : "L").Append(a.ToString("0")).Append(" ")
-                        .Append(m.ToString("0")).Append(" m");
-                    if (reason.Length > 0)
-                    {
-                        why.Append(" (").Append(reason).Append(")");
-                    }
-
-                    why.Append(";");
-                }
-            }
-
-            int pick = StuckRules.PickCandidate(CandMetres);
-            if (pick >= 0)
-            {
-                metres = CandMetres[pick];
-                dir = CandDirs[pick];
-            }
-            else
-            {
-                metres = 0f;
-                dir = LegDir(side);
-            }
-
-            string otherName = _other != null ? TrollTaming.Tag(_other) : "a troll";
-            string headOnText = decision.HeadOn ? " (head on with " + otherName + ")" : "";
-            ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber + headOnText + ", leg 1: " +
-                        (pick >= 0
-                            ? "turns " + CandNames[pick] + " degrees, walks " + metres.ToString("F0") + " m"
-                            : "no walkable candidate") + " - candidates:" + why);
+            FirstLeg(decision, from, tag, out dir, out metres);
         }
         else
         {
-            dir = _intended; // the second leg of the L: turn back (90 degrees the other way) to the intended direction
-            string reason2;
-            metres = PlanMetres(from, dir, StuckRules.LegMetres, out reason2);
-            ModLog.Info("TrollRecovery: " + tag +
-                        " detour 2, leg 2: turns back to its intended direction, valid ground " +
-                        metres.ToString("F0") + " m" + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
+            SecondLeg(from, tag, out dir, out metres);
         }
 
         _legStart = from;
@@ -99,6 +45,87 @@ internal sealed partial class TrollRecovery
         _legBegan = Time.time;
         _legStalled = 0f;
         _legTarget = from + dir * metres;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.StartLeg:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.StartLeg:0", 2d, $"TrollRecovery.StartLeg: done - leg {decision.Leg}, {metres} m - inputs (from={from}, dir={dir})");
+        }
+    }
+
+    // Leg 1 of a detour: the best of the candidate directions (D-174), or no walk at all when none can be walked.
+    private void FirstLeg(RecoveryDecision decision, Vector3 from, string tag, out Vector3 dir, out float metres)
+    {
+        Side side = decision.LegSide;
+        string why = SearchCandidates(from, side);
+        int pick = StuckRules.PickCandidate(CandMetres);
+        metres = pick >= 0 ? CandMetres[pick] : 0f;
+        dir = pick >= 0 ? CandDirs[pick] : LegDir(side);
+        string otherName = _other != null ? TrollTaming.Tag(_other) : "a troll";
+        string headOnText = decision.HeadOn ? " (head on with " + otherName + ")" : "";
+        ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber + headOnText + ", leg 1: " +
+                    (pick >= 0
+                        ? "turns " + CandNames[pick] + " degrees, walks " + metres.ToString("F0") + " m"
+                        : "no walkable candidate") + " - candidates:" + why);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.FirstLeg:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.FirstLeg:0", 2d, $"TrollRecovery.FirstLeg: done - pick {pick}, {metres} m - inputs (from={from})");
+        }
+    }
+
+    // D-174: a search over CandidateAngles on both sides (preferred side first), each candidate checked metre by metre
+    // and by the path search; the reason every rejected candidate failed is logged (the log of the far-troll run only
+    // said "right 0 m / left 0 m"). Fills the candidate lists; returns the text of all candidates.
+    private string SearchCandidates(Vector3 from, Side side)
+    {
+        CandMetres.Clear();
+        CandDirs.Clear();
+        CandNames.Clear();
+        var why = new StringBuilder();
+        for (int pass = 0; pass < 2; pass++)
+        {
+            Side sd = pass == 0 ? side : StuckRules.Opposite(side);
+            foreach (float a in StuckRules.CandidateAngles)
+            {
+                float cx, cz;
+                StuckRules.Rotate(_intended.x, _intended.z, sd, a, out cx, out cz);
+                var cdir = new Vector3(cx, 0f, cz);
+                string reason;
+                float m = PlanMetres(from, cdir, StuckRules.CandidateMetres(a), out reason);
+                CandMetres.Add(m);
+                CandDirs.Add(cdir);
+                CandNames.Add(sd + " " + a.ToString("0"));
+                why.Append(" ").Append(sd == Side.Right ? "R" : "L").Append(a.ToString("0")).Append(" ")
+                    .Append(m.ToString("0")).Append(" m");
+                if (reason.Length > 0)
+                {
+                    why.Append(" (").Append(reason).Append(")");
+                }
+
+                why.Append(";");
+            }
+        }
+
+        string text = why.ToString();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SearchCandidates:113", 2d))
+        {
+            ModLog.Every("TrollRecovery.SearchCandidates:113", 2d, $"TrollRecovery.SearchCandidates: returns {text} (line 113) - inputs (from={from}, side={side})");
+        }
+
+        return text;
+    }
+
+    // The second leg of the L: turn back (90 degrees the other way) to the intended direction.
+    private void SecondLeg(Vector3 from, string tag, out Vector3 dir, out float metres)
+    {
+        dir = _intended;
+        string reason2;
+        metres = PlanMetres(from, dir, StuckRules.LegMetres, out reason2);
+        ModLog.Info("TrollRecovery: " + tag +
+                    " detour 2, leg 2: turns back to its intended direction, valid ground " +
+                    metres.ToString("F0") + " m" + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SecondLeg:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.SecondLeg:0", 2d, $"TrollRecovery.SecondLeg: done - {metres} m - inputs (from={from}, tag={tag})");
+        }
     }
 
     private Vector3 LegDir(Side s)
@@ -112,10 +139,10 @@ internal sealed partial class TrollRecovery
         StuckRules.Direction(_intended.x, _intended.z, s, out dx, out dz);
         {
             var legDir = new Vector3(dx, 0f, dz);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LegDir:121", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LegDir:148", 2d))
             {
                 ModLog.Every("TrollRecovery.LegDir:114", 2d,
-                    $"TrollRecovery.LegDir: returns {legDir} (line 121)");
+                    $"TrollRecovery.LegDir: returns {legDir} (line 148)");
             }
 
             return legDir;
@@ -152,9 +179,9 @@ internal sealed partial class TrollRecovery
             groundY = SolidOrSame(p);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.GroundY:160", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.GroundY:187", 2d))
         {
-            ModLog.Every("TrollRecovery.GroundY:160", 2d, $"TrollRecovery.GroundY: returns {groundY} (line 160)");
+            ModLog.Every("TrollRecovery.GroundY:187", 2d, $"TrollRecovery.GroundY: returns {groundY} (line 187)");
         }
 
         return groundY;
@@ -195,9 +222,9 @@ internal sealed partial class TrollRecovery
     {
         float h;
         float y = ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(p, out h) ? h : p.y;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SolidOrSame:203", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SolidOrSame:230", 2d))
         {
-            ModLog.Every("TrollRecovery.SolidOrSame:203", 2d, $"TrollRecovery.SolidOrSame: returns {y} (line 203) - inputs (p={p})");
+            ModLog.Every("TrollRecovery.SolidOrSame:230", 2d, $"TrollRecovery.SolidOrSame: returns {y} (line 230) - inputs (p={p})");
         }
 
         return y;
@@ -223,9 +250,9 @@ internal sealed partial class TrollRecovery
         float result = metres < StuckRules.MinLegMetres || Pathfinding.instance == null || ai == null
             ? Mathf.Max(0f, metres)
             : ByPathSearch(from, dir, metres, ai, ref reason);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.PlanMetres:231", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.PlanMetres:258", 2d))
         {
-            ModLog.Every("TrollRecovery.PlanMetres:231", 2d, $"TrollRecovery.PlanMetres: returns {result} (line 231) - reason {reason}");
+            ModLog.Every("TrollRecovery.PlanMetres:258", 2d, $"TrollRecovery.PlanMetres: returns {result} (line 258) - reason {reason}");
         }
 
         return result;
@@ -261,10 +288,10 @@ internal sealed partial class TrollRecovery
             prevH = h;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ProbeSteps:270", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ProbeSteps:297", 2d))
         {
             ModLog.Every("TrollRecovery.ProbeSteps:0", 2d,
-                $"TrollRecovery.ProbeSteps: returns {steps} (line 270) - reason {reason} - inputs (from={from}, dir={dir}, max={max})");
+                $"TrollRecovery.ProbeSteps: returns {steps} (line 297) - reason {reason} - inputs (from={from}, dir={dir}, max={max})");
         }
 
         return steps;
@@ -283,9 +310,9 @@ internal sealed partial class TrollRecovery
             why = "water " + depth.ToString("F1") + " m";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.StepWhy:291", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.StepWhy:318", 2d))
         {
-            ModLog.Every("TrollRecovery.StepWhy:291", 2d, $"TrollRecovery.StepWhy: returns {why} (line 291)");
+            ModLog.Every("TrollRecovery.StepWhy:318", 2d, $"TrollRecovery.StepWhy: returns {why} (line 318)");
         }
 
         return why;
@@ -322,9 +349,9 @@ internal sealed partial class TrollRecovery
             result = ground;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ByPathSearch:330", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ByPathSearch:357", 2d))
         {
-            ModLog.Every("TrollRecovery.ByPathSearch:330", 2d, $"TrollRecovery.ByPathSearch: returns {result} (line 330) - reason {reason}");
+            ModLog.Every("TrollRecovery.ByPathSearch:357", 2d, $"TrollRecovery.ByPathSearch: returns {result} (line 357) - reason {reason}");
         }
 
         return result;
@@ -346,10 +373,10 @@ internal sealed partial class TrollRecovery
                      StuckRules.HeadOnClear(Vector3.Distance(pos, _other.transform.position));
         {
             bool legDone = clear || StuckRules.LegDone(walked, _legPlanned, Time.time - _legBegan, _legStalled);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LegDone:355", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LegDone:382", 2d))
             {
                 ModLog.Every("TrollRecovery.LegDone:240", 2d,
-                    $"TrollRecovery.LegDone: returns {legDone} (line 355)");
+                    $"TrollRecovery.LegDone: returns {legDone} (line 382)");
             }
 
             return legDone;
@@ -368,10 +395,10 @@ internal sealed partial class TrollRecovery
         if (RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.Drive"))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:377", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:404", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:250", 2d,
-                        $"TrollRecovery.Drive: returns false (line 377) - inputs (dt={dt}, combat={combat})");
+                        $"TrollRecovery.Drive: returns false (line 404) - inputs (dt={dt}, combat={combat})");
                 }
 
                 return false;
@@ -383,10 +410,10 @@ internal sealed partial class TrollRecovery
         {
             {
                 bool drive = mv != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:392", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:419", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:256", 2d,
-                        $"TrollRecovery.Drive: returns {drive} (line 392)");
+                        $"TrollRecovery.Drive: returns {drive} (line 419)");
                 }
 
                 return drive;
@@ -398,10 +425,10 @@ internal sealed partial class TrollRecovery
             mv.MoveTo(dt, _legTarget, 0.4f, true);
             {
                 bool driveResult = M.Stage == RecoveryStage.Leg;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:407", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:434", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:262", 2d,
-                        $"TrollRecovery.Drive: returns {driveResult} (line 407)");
+                        $"TrollRecovery.Drive: returns {driveResult} (line 434)");
                 }
 
                 return driveResult;
@@ -412,10 +439,10 @@ internal sealed partial class TrollRecovery
         {
             {
                 bool ledgeStep = LedgeStep(dt, mv);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:421", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:448", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:267", 2d,
-                        $"TrollRecovery.Drive: returns {ledgeStep} (line 421)");
+                        $"TrollRecovery.Drive: returns {ledgeStep} (line 448)");
                 }
 
                 return ledgeStep;
@@ -426,10 +453,10 @@ internal sealed partial class TrollRecovery
         {
             {
                 bool driveValue = M.Stage == RecoveryStage.Rage;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:435", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:462", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:272", 2d,
-                        $"TrollRecovery.Drive: returns {driveValue} (line 435)");
+                        $"TrollRecovery.Drive: returns {driveValue} (line 462)");
                 }
 
                 return driveValue;
@@ -441,10 +468,10 @@ internal sealed partial class TrollRecovery
             mv.MoveTo(dt, _goal, 1f, false);
             {
                 bool drive2 = _rageTarget == null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:450", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:477", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:278", 2d,
-                        $"TrollRecovery.Drive: returns {drive2} (line 450)");
+                        $"TrollRecovery.Drive: returns {drive2} (line 477)");
                 }
 
                 return drive2;
@@ -472,10 +499,10 @@ internal sealed partial class TrollRecovery
         {
             {
                 bool drive3 = M.Stage == RecoveryStage.Rage;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:481", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:508", 2d))
                 {
                     ModLog.Every("TrollRecovery.Drive:299", 2d,
-                        $"TrollRecovery.Drive: returns {drive3} (line 481)");
+                        $"TrollRecovery.Drive: returns {drive3} (line 508)");
                 }
 
                 return drive3;
@@ -490,9 +517,9 @@ internal sealed partial class TrollRecovery
 
         {
             bool drive4 = M.Stage == RecoveryStage.Rage;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:498", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Drive:525", 2d))
             {
-                ModLog.Every("TrollRecovery.Drive:498", 2d, $"TrollRecovery.Drive: returns {drive4} (line 498)");
+                ModLog.Every("TrollRecovery.Drive:525", 2d, $"TrollRecovery.Drive: returns {drive4} (line 525)");
             }
 
             return drive4;
@@ -520,10 +547,10 @@ internal sealed partial class TrollRecovery
         if (dir.sqrMagnitude < 0.01f)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:529", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:556", 2d))
                 {
                     ModLog.Every("TrollRecovery.Probe:330", 2d,
-                        $"TrollRecovery.Probe: returns (line 529) (tick {Environment.TickCount})");
+                        $"TrollRecovery.Probe: returns (line 556) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -557,10 +584,10 @@ internal sealed partial class TrollRecovery
         if (best.collider == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:566", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:593", 2d))
                 {
                     ModLog.Every("TrollRecovery.Probe:359", 2d,
-                        $"TrollRecovery.Probe: returns (line 566) (tick {Environment.TickCount})");
+                        $"TrollRecovery.Probe: returns (line 593) (tick {Environment.TickCount})");
                 }
 
                 return;

@@ -357,45 +357,51 @@ internal static partial class TrollGuard
     {
         Character t;
         int id = ai.GetComponent<Character>() != null ? ai.GetComponent<Character>().GetInstanceID() : 0;
-        if (id == 0 || !Forced.TryGetValue(id, out t))
+        bool keep = id != 0 && Forced.TryGetValue(id, out t) && KeepTarget(ai, id, t);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:366", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:369", 2d))
-                {
-                    ModLog.Every("TrollGuard.Keep:254", 2d,
-                        $"TrollGuard.Keep: returns false (line 369) - inputs (ai={ai})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollGuard.Keep:366", 2d, $"TrollGuard.Keep: returns {keep} (line 366) - inputs (ai={ai})");
         }
 
+        return keep;
+    }
+
+    // The forced target stays while it is alive, wild, near and can be chased; the game's AI drops it sometimes and it
+    // is applied again. Returns false when it was released.
+    private static bool KeepTarget(MonsterAI ai, int id, Character t)
+    {
+        bool keep;
         if (t == null || t.IsDead() || t.IsTamed() ||
             Vector3.Distance(t.transform.position, ai.transform.position) > KeepRange)
         {
             Forced.Remove(id);
-            string releasedWhy = "tamed / far";
-            if (t == null)
-            {
-                releasedWhy = "removed";
-            }
-            else if (t.IsDead())
-            {
-                releasedWhy = "dead";
-            }
-
+            string releasedWhy = t == null ? "removed" : t.IsDead() ? "dead" : "tamed / far";
             ModLog.Decision("TrollGuard.forcedTarget", "released", TrollTaming.Tag(ai) + ": " + releasedWhy);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:395", 2d))
-                {
-                    ModLog.Every("TrollGuard.Keep:263", 2d,
-                        $"TrollGuard.Keep: returns false (line 395) - inputs (ai={ai})");
-                }
-
-                return false;
-            }
+            keep = false;
+        }
+        else if (ReleaseUnchasable(ai, id, t))
+        {
+            keep = false;
+        }
+        else
+        {
+            Reapply(ai, t);
+            keep = true;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.KeepTarget:397", 2d))
+        {
+            ModLog.Every("TrollGuard.KeepTarget:397", 2d, $"TrollGuard.KeepTarget: returns {keep} (line 397) - inputs (ai={ai}, t={t})");
+        }
+
+        return keep;
+    }
+
+    // A target in the bed's no-hit zone cannot be chased: after ReleaseSeconds it is released and not taken again for a
+    // while. Returns true when it was released.
+    private static bool ReleaseUnchasable(MonsterAI ai, int id, Character t)
+    {
+        bool released = false;
         bool cannotChase = TrollNoHit.InZone(ai.transform.position) || TrollNoHit.InZone(t.transform.position);
         if (!cannotChase)
         {
@@ -419,22 +425,24 @@ internal static partial class TrollGuard
                     TrollTaming.Tag(ai) + ": " + t.name + " in the bed no-hit zone for " +
                     (Time.time - since).ToString("F0") + " s, not taken again for " +
                     IgnoreSeconds.ToString("F0") + " s");
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:429", 2d))
-                    {
-                        ModLog.Every("TrollGuard.Keep:288", 2d,
-                            $"TrollGuard.Keep: returns false (line 429) - inputs (ai={ai})");
-                    }
-
-                    return false;
-                }
+                released = true;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ReleaseUnchasable:437", 2d))
+        {
+            ModLog.Every("TrollGuard.ReleaseUnchasable:437", 2d, $"TrollGuard.ReleaseUnchasable: returns {released} (line 437) - inputs (ai={ai}, t={t})");
+        }
+
+        return released;
+    }
+
+    // D-176 (attack-key-creature, run 213113: the target was gone a few frames after it was set): the game's AI dropped
+    // the forced target between two steps - counted and logged, and applied again.
+    private static void Reapply(MonsterAI ai, Character t)
+    {
         if (Target(ai) != t)
         {
-            // D-176 (attack-key-creature, run 213113: the target was gone a few frames after it was set): the game's AI
-            // dropped the forced target between two steps - counted and logged
             _dropped++;
             if (Time.time >= _nextDropLog)
             {
@@ -447,13 +455,9 @@ internal static partial class TrollGuard
             Target(ai) = t;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Reapply:0", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:456", 2d))
-            {
-                ModLog.Every("TrollGuard.Keep:456", 2d, $"TrollGuard.Keep: returns true (line 456) - inputs (ai={ai})");
-            }
-
-            return true;
+            ModLog.Every("TrollGuard.Reapply:0", 2d, $"TrollGuard.Reapply: done - dropped {_dropped} - inputs (ai={ai}, t={t})");
         }
     }
 
@@ -509,10 +513,10 @@ internal static partial class TrollGuard
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:518", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:522", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:393", 2d,
-                        $"TrollGuard.Guard: returns false (line 518) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 522) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -526,10 +530,10 @@ internal static partial class TrollGuard
         if (cur != null && Attackers.Contains(cur))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:535", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:539", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:402", 2d,
-                        $"TrollGuard.Guard: returns false (line 535) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 539) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -555,10 +559,10 @@ internal static partial class TrollGuard
             ModLog.Warn("TrollGuard: " + TrollTaming.Tag(troll) + " - the AI did not take " + nearest.name +
                         " as its target");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:564", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:568", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:423", 2d,
-                        $"TrollGuard.Guard: returns false (line 564) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 568) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -593,10 +597,10 @@ internal static partial class TrollGuard
             ? TrollOrders.Shown(troll)
             : owner.GetPlayerName()); // D-068: the one that is attacked
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:602", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:606", 2d))
             {
                 ModLog.Every("TrollGuard.Guard:439", 2d,
-                    $"TrollGuard.Guard: returns true (line 602) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                    $"TrollGuard.Guard: returns true (line 606) - inputs (troll={troll}, ai={ai}, owner={owner})");
             }
 
             return true;
