@@ -31,10 +31,10 @@ internal static class SlipperMenuData
             ModLog.Verbose("SlipperMenuData: no ObjectDB / item yet (db " + (db != null) + ", prefab " +
                            (prefab != null) + ") - no details");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Read:32", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Read:40", 2d))
                 {
                     ModLog.Every("SlipperMenuData.Read:32", 2d,
-                        $"SlipperMenuData.Read: returns null (line 32) (tick {Environment.TickCount})");
+                        $"SlipperMenuData.Read: returns null (line 40) (tick {Environment.TickCount})");
                 }
 
                 return null;
@@ -58,17 +58,8 @@ internal static class SlipperMenuData
                 ? Localization.instance.Localize(recipe.m_craftingStation.m_name)
                 : "-";
             d.StationLevel = recipe.m_minStationLevel;
-            foreach (Piece.Requirement r in recipe.m_resources)
-            {
-                if (r == null || r.m_resItem == null)
-                {
-                    continue;
-                }
+            CostumeMenuData.AddIngredients(d.Recipe, recipe);
 
-                d.Recipe.Add(new SlipperData.Ingredient(
-                    Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
-                    r.GetAmount(2)));
-            }
         }
 
         ItemDrop.ItemData worn = SlipperStatsPatch.Worn(Player.m_localPlayer);
@@ -94,10 +85,10 @@ internal static class SlipperMenuData
             ModLog.Warn("SlipperMenuData: no ground model 'attach' on " + SlipperItem.PrefabName + " (prefab " +
                         (prefab != null) + ")");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:86", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:94", 2d))
                 {
                     ModLog.Every("SlipperMenuData.MakeModel:86", 2d,
-                        $"SlipperMenuData.MakeModel: returns null (line 86) - inputs (id={id})");
+                        $"SlipperMenuData.MakeModel: returns null (line 94) - inputs (id={id})");
                 }
 
                 return null;
@@ -119,10 +110,10 @@ internal static class SlipperMenuData
                                worn.GetComponentsInChildren<Renderer>(true).Length + " renderer(s)");
                 {
                     GameObject makeModel = worn;
-                    if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:101", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:119", 2d))
                     {
                         ModLog.Every("SlipperMenuData.MakeModel:101", 2d,
-                            $"SlipperMenuData.MakeModel: returns {makeModel} (line 101)");
+                            $"SlipperMenuData.MakeModel: returns {makeModel} (line 119)");
                     }
 
                     return makeModel;
@@ -149,10 +140,10 @@ internal static class SlipperMenuData
                        " behaviour(s) off");
         {
             GameObject makeModelResult = copy;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:120", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:149", 2d))
             {
                 ModLog.Every("SlipperMenuData.MakeModel:120", 2d,
-                    $"SlipperMenuData.MakeModel: returns {makeModelResult} (line 120)");
+                    $"SlipperMenuData.MakeModel: returns {makeModelResult} (line 149)");
             }
 
             return makeModelResult;
@@ -171,10 +162,10 @@ internal static class SlipperMenuData
         if (p != null && p.m_customData.ContainsKey(TrollTamingPatch.FirstTameKey))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:130", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:171", 2d))
                 {
                     ModLog.Every("SlipperMenuData.TamedOnce:130", 2d,
-                        $"SlipperMenuData.TamedOnce: returns true (line 130) (tick {Environment.TickCount})");
+                        $"SlipperMenuData.TamedOnce: returns true (line 171) (tick {Environment.TickCount})");
                 }
 
                 return true;
@@ -183,10 +174,10 @@ internal static class SlipperMenuData
 
         {
             bool tamedOnce = TrollRegistry.Trolls().Count > 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:133", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:183", 2d))
             {
                 ModLog.Every("SlipperMenuData.TamedOnce:133", 2d,
-                    $"SlipperMenuData.TamedOnce: returns {tamedOnce} (line 133)");
+                    $"SlipperMenuData.TamedOnce: returns {tamedOnce} (line 183)");
             }
 
             return tamedOnce;
@@ -245,10 +236,10 @@ internal static class SlipperMenuData
         if (!following || v.Length == 0)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:181", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:245", 2d))
                 {
                     ModLog.Every("SlipperMenuData.FocusChosen:181", 2d,
-                        $"SlipperMenuData.FocusChosen: returns false (line 181) - inputs (id={id}, value={value})");
+                        $"SlipperMenuData.FocusChosen: returns false (line 245) - inputs (id={id}, value={value})");
                 }
 
                 return false;

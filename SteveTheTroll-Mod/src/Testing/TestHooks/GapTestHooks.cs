@@ -370,13 +370,11 @@ internal static partial class GapTestHooks
         foreach (TrollFarmer f in Object.FindObjectsByType<TrollFarmer>(FindObjectsSortMode.None))
         {
             GameObject g = f != null ? f.Target : null;
-            if (g == null)
+            if (g != null)
             {
-                continue;
+                int n;
+                on[g] = on.TryGetValue(g, out n) ? n + 1 : 1;
             }
-
-            int n;
-            on[g] = on.TryGetValue(g, out n) ? n + 1 : 1;
         }
 
         int most = 0;
@@ -385,10 +383,7 @@ internal static partial class GapTestHooks
             if (kv.Value > most)
             {
                 most = kv.Value;
-                if (most > 1)
-                {
-                    _maxWhere = kv.Key.name + " at " + kv.Key.transform.position.ToString("F0");
-                }
+                _maxWhere = kv.Key.name + " at " + kv.Key.transform.position.ToString("F0");
             }
         }
 
