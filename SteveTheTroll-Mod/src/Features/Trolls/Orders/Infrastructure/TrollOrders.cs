@@ -23,7 +23,6 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 /// </summary>
 internal static class TrollOrders
 {
-    internal const float RayMetres = 80f, OrderRange = 100f;
     internal static readonly RaycastHit[] Hits = new RaycastHit[32];
 
     private static readonly OrderPipeline Pipeline = new();
@@ -34,6 +33,12 @@ internal static class TrollOrders
     private static Character _watch;
     private static float _watchUntil, _nextWatch;
     private static string _watchLast = "";
+
+    /// User 2026-12-12: the attack key reaches 30 m (F6 [Trolls] AttackRange: 30 / 20 / 15 m), for the creature you
+    /// look at and for the troll that gets the order.
+    internal static float RayMetres => ModSettings.AttackRangeMetres;
+
+    internal static float OrderRange => ModSettings.AttackRangeMetres;
     internal static int _mask { get; set; }
 
     /// D-171: TestLab only (hook stt.aimAt) - the next attack-key ray aims from the camera at this object's centre;

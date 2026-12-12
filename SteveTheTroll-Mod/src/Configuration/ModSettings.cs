@@ -461,6 +461,7 @@ internal static partial class ModSettings
             "while playing normally.");
 
         BindRageAura(c);
+        BindAttackRange(c);
         ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
         ConfigTools.DropRemoved(c);
 
