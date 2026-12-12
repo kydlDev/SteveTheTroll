@@ -1,0 +1,203 @@
+{
+  "name": "fly-stone-valkyrie",
+  "description": "2026-12-12 (user): same with a Fallen Valkyrie hovering 6 m up: the stone thrown by the club-less troll hits it.",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageRange",
+      "value": "15",
+      "label": "this test turns the rage on (the suite baseline has it off)"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 16
+      },
+      "as": "troll"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "stt.disarm",
+      "args": {
+        "troll": "troll"
+      },
+      "label": "no club: the troll throws stones"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnFlyer",
+      "args": {
+        "prefab": "FallenValkyrie",
+        "dx": 0,
+        "dz": 24,
+        "height": 6
+      },
+      "as": "fly"
+    },
+    {
+      "do": "hook",
+      "name": "stt.heightAboveGroundDm",
+      "args": {
+        "mob": "fly"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "raging"
+      },
+      "timeout": 10,
+      "label": "the flying enemy near the troll sends it into rage",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "TrollSkyAttack.Start",
+        "expect": true
+      },
+      "timeout": 20,
+      "label": "the troll starts its attack on the flying creature",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-stone-valkyrie-a-start"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.35
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-stone-valkyrie-b-windup"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.45
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-stone-valkyrie-c-release"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "ThrownRock.Land: hit",
+        "expect": true
+      },
+      "timeout": 12,
+      "label": "the thrown stone hit the Fallen Valkyrie",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-stone-valkyrie-d-hit"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-stone-valkyrie-e-after"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

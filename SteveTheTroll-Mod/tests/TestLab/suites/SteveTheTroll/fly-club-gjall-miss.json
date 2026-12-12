@@ -1,0 +1,207 @@
+{
+  "name": "fly-club-gjall-miss",
+  "description": "2026-12-12 (user): a troll with a club cannot reach a Gjall hovering 14 m up: it walks under it, swings and misses (the log says missed: too high).",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true,
+        "hubDz": -45,
+        "clearMobs": true
+      }
+    },
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageRange",
+      "value": "15",
+      "label": "this test turns the rage on (the suite baseline has it off)"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": 0,
+        "dz": 16
+      },
+      "as": "troll"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnFlyer",
+      "args": {
+        "prefab": "Gjall",
+        "dx": 0,
+        "dz": 24,
+        "height": 14
+      },
+      "as": "fly"
+    },
+    {
+      "do": "hook",
+      "name": "stt.heightAboveGroundDm",
+      "args": {
+        "mob": "fly"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.rageState",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "raging"
+      },
+      "timeout": 10,
+      "label": "the flying enemy near the troll sends it into rage",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "TrollSkyAttack.Start",
+        "expect": true
+      },
+      "timeout": 20,
+      "label": "the troll starts its attack on the flying creature",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-club-gjall-miss-a-start"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.35
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-club-gjall-miss-b-windup"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.45
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-club-gjall-miss-c-release"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "club vs Gjall",
+        "expect": true
+      },
+      "timeout": 12,
+      "label": "the club swing came down (and missed the high Gjall)",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-club-gjall-miss-d-hit"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "stt.lookAt",
+      "args": {
+        "target": "troll",
+        "height": 5
+      }
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "fly-club-gjall-miss-e-after"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "missed (too high or too far)",
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "the club swing says: missed (too high or too far)",
+      "stop": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
+}

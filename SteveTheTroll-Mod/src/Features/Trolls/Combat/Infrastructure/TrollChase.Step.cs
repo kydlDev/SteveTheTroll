@@ -93,6 +93,12 @@ internal sealed partial class TrollChase
 
     private void Chase(Humanoid me, MonsterAI ai, float dt)
     {
+        if (TrollSkyAttack.Drive(me, ai, dt, Target))
+        {
+            ModLog.Every("TrollChase.Chase:sky", 2d, $"TrollChase.Chase: returns - flying target {Target} (stone / club swing up)");
+            return;
+        }
+
         Vector3 point = Target.transform.position;
         Vector3 flat = point - transform.position;
         flat.y = 0f;
