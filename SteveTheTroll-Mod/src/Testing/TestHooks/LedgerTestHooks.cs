@@ -82,6 +82,14 @@ internal static class LedgerTestHooks
         return changed != text;
     }
 
+    /// The full path of the running world's ledger file (2.0.5: config/SteveTheTroll/trolls-history/name_uid/
+    /// trolls.json). Expected outcome: the path.
+    [TestHook("stt.ledgerFilePath")]
+    private static string FileLocation()
+    {
+        return TrollLedger.FilePath();
+    }
+
     /// The folder name of the running world's ledger (name_uid). Expected outcome: the folder name.
     [TestHook("stt.ledgerFolder")]
     private static string Folder()
