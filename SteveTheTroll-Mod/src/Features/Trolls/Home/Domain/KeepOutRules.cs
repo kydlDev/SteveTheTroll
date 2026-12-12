@@ -16,9 +16,11 @@ internal static class KeepOutRules
     ///     free: the goal itself when the straight way is free; the nearest point of the circle's edge when the goal
     ///     lies inside it; a point on the way round the edge when the straight way crosses the circle. A troll already
     ///     inside the circle (the player walked up to it, or it was jostled in) backs out to the edge when the goal is
-    ///     deeper inside, otherwise it walks on. Expected outcome: true when the walk target was changed.
+    ///     deeper inside, otherwise it walks on. `spread` (radians) turns the edge point a goal inside the circle is
+    ///     given along the circle, so several trolls that want the player do not all stand on the same spot.
+    ///     Expected outcome: true when the walk target was changed.
     /// </summary>
-    internal static bool Detour(Flat troll, Flat player, Flat goal, float radius, out Flat walk)
+    internal static bool Detour(Flat troll, Flat player, Flat goal, float radius, float spread, out Flat walk)
     {
         walk = goal;
         bool changed = false;
@@ -27,7 +29,7 @@ internal static class KeepOutRules
             float edge = radius + Margin;
             changed = Dist(troll, player) < radius
                 ? Inside(troll, player, goal, edge, out walk)
-                : Outside(troll, player, goal, radius, out walk);
+                : Outside(troll, player, goal, radius, spread, out walk);
         }
 
         if (RuleLog.IsOn())
@@ -58,7 +60,7 @@ internal static class KeepOutRules
     }
 
     // The troll is outside the circle. Expected outcome: true when the walk target differs from the goal.
-    private static bool Outside(Flat troll, Flat player, Flat goal, float radius, out Flat walk)
+    private static bool Outside(Flat troll, Flat player, Flat goal, float radius, float spread, out Flat walk)
     {
         float edge = radius + Margin;
         float dTroll = Dist(troll, player), dGoal = Dist(goal, player);
@@ -69,8 +71,8 @@ internal static class KeepOutRules
             // the goal is inside: stop at the edge, on the side the goal lies (the player himself: on the troll's side)
             Flat from = dGoal > 0.05f ? goal : troll;
             float ax = from.X - player.X, az = from.Z - player.Z;
-            float len = (float)Math.Sqrt(ax * ax + az * az);
-            target = new Flat(player.X + ax / len * edge, player.Z + az / len * edge);
+            float angle = (float)Math.Atan2(az, ax) + spread;
+            target = new Flat(player.X + (float)Math.Cos(angle) * edge, player.Z + (float)Math.Sin(angle) * edge);
             changed = true;
         }
 

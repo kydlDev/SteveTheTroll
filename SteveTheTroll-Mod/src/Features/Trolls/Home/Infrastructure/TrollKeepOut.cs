@@ -1,3 +1,4 @@
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -36,7 +37,7 @@ internal static class TrollKeepOut
         {
             Vector3 me = body.transform.position, p = player.transform.position;
             if (KeepOutRules.Detour(new KeepOutRules.Flat(me.x, me.z), new KeepOutRules.Flat(p.x, p.z),
-                    new KeepOutRules.Flat(point.x, point.z), radius, out KeepOutRules.Flat walk))
+                    new KeepOutRules.Flat(point.x, point.z), radius, Spread(body), out KeepOutRules.Flat walk))
             {
                 float wx = walk.X, wz = walk.Z;
                 if (Time.time >= _nextLog)
@@ -59,6 +60,19 @@ internal static class TrollKeepOut
         }
 
         return true;
+    }
+
+    // Every troll gets its own place on the circle: -40 .. +40 degrees from the straight line to the player, by id.
+    // Expected outcome: the turn in radians.
+    private static float Spread(Character body)
+    {
+        float turn = (Math.Abs(body.GetInstanceID()) % 5 - 2) * 0.35f;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.Spread", 2d))
+        {
+            ModLog.Every("TrollKeepOut.Spread", 2d, $"TrollKeepOut.Spread: returns {turn} - body {body}");
+        }
+
+        return turn;
     }
 
     // A troll with a creature to fight walks to it wherever it is. Expected outcome: false for any other AI.

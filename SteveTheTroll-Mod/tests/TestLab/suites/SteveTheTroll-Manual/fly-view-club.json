@@ -71,7 +71,7 @@
       "until": {
         "check": "logContains",
         "source": "SteveTheTroll",
-        "text": "TrollSkyAttack.Start",
+        "text": "TrollSkyAttack.BeginAttack",
         "expect": true
       },
       "timeout": 25,

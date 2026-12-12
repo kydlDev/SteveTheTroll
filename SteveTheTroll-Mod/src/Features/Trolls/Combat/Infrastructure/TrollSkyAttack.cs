@@ -23,7 +23,7 @@ internal sealed class TrollSkyAttack : MonoBehaviour
 
     // The animation starts now, the stone / the club hit comes with the animation's release. Expected outcome: the
     // attack is on its way.
-    private void Start(Humanoid me, bool club, Character target)
+    private void BeginAttack(Humanoid me, bool club, Character target)
     {
         ZSyncAnimation anim = me.GetComponent<ZSyncAnimation>();
         if (anim != null)
@@ -35,7 +35,7 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         _clubSwing = club;
         _releaseAt = Time.time + (club ? SwingDelay : ThrowDelay);
         _nextAt = Time.time + Cooldown;
-        ModLog.Info($"TrollSkyAttack.Start: {TrollTaming.Tag(me)} {(club ? "swings up at" : "throws a stone at")} " +
+        ModLog.Info($"TrollSkyAttack.BeginAttack: {TrollTaming.Tag(me)} {(club ? "swings up at" : "throws a stone at")} " +
                     $"{target.name}, releases in {_releaseAt - Time.time:F2} s");
     }
 
@@ -112,7 +112,7 @@ internal sealed class TrollSkyAttack : MonoBehaviour
                      ai.IsLookingAt(point, 25f);
         if (ready)
         {
-            Start(me, club, target);
+            BeginAttack(me, club, target);
         }
 
         if (Time.time >= _nextLog)

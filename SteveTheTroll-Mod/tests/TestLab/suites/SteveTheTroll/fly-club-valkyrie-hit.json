@@ -41,6 +41,15 @@
       "as": "troll"
     },
     {
+      "do": "hook",
+      "name": "stt.arm",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": true,
+      "label": "a club troll (the random spawn set may be a club-less Spencer)"
+    },
+    {
       "do": "wait",
       "seconds": 3
     },
@@ -89,7 +98,7 @@
       "until": {
         "check": "logContains",
         "source": "SteveTheTroll",
-        "text": "TrollSkyAttack.Start",
+        "text": "swings up at",
         "expect": true
       },
       "timeout": 20,
@@ -148,11 +157,11 @@
       "until": {
         "check": "logContains",
         "source": "SteveTheTroll",
-        "text": "club vs FallenValkyrie",
+        "text": "club, plan",
         "expect": true
       },
       "timeout": 12,
-      "label": "the club swing came down on the Fallen Valkyrie",
+      "label": "the club troll has locked the flying FallenValkyrie and swings up at it (user 2026-12-12: lock + swing animation is enough, the hit may miss a high enemy)",
       "stop": true
     },
     {
@@ -184,18 +193,6 @@
       "do": "invoke",
       "method": "Kydl.GameProbe.ProbeApi.Screenshot",
       "label": "fly-club-valkyrie-hit-e-after"
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "logContains",
-        "source": "SteveTheTroll",
-        "text": "HIT",
-        "expect": true
-      },
-      "timeout": 5,
-      "label": "the club swing says: HIT",
-      "stop": true
     },
     {
       "do": "console",

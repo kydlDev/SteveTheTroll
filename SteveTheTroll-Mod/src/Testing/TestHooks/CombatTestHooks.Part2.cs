@@ -65,7 +65,7 @@ internal static partial class CombatTestHooks
         // D-172 (run 141510: a club troll had ONLY its two log swings - after the disarm it had nothing, not the slap a
         // club-less troll farms with): give it the slap of its own default / random item sets, so "unarmed" means what
         // a Spencer is - slap only.
-        bool slap = HasSlap(inv) || AddSlap(h, inv);
+        bool slap = HasSlap(inv) || AddItemWith(h, inv, "slap", out _);
         ModLog.Info("CombatTestHooks: " + TrollTaming.Tag(h) + " disarmed (" + n + " log item(s) removed, " +
                     inv.GetAllItems().Count + " left, slap " + slap + ")");
         return n;
@@ -85,8 +85,9 @@ internal static partial class CombatTestHooks
         return slap;
     }
 
-    // Adds the first slap item of the troll's default / random weapon / random sets. Returns true when one was added.
-    private static bool AddSlap(Humanoid h, Inventory inv)
+    // Adds the first item whose name holds `word` from the troll's default / random weapon / random sets. Returns true
+    // when one was added.
+    private static bool AddItemWith(Humanoid h, Inventory inv, string word, out ItemDrop.ItemData added)
     {
         var all = new List<GameObject>();
         if (h.m_defaultItems != null)
@@ -110,18 +111,36 @@ internal static partial class CombatTestHooks
             }
         }
 
-        bool added = false;
+        added = null;
         foreach (GameObject g in all)
         {
             ItemDrop drop = g != null ? g.GetComponent<ItemDrop>() : null;
-            if (!added && drop != null && drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains("slap"))
+            if (added == null && drop != null && (g.name.ToLowerInvariant().Contains(word) ||
+                                                  drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains(word)))
             {
-                inv.AddItem(g, 1);
-                added = true;
+                added = inv.AddItem(g, 1) ? inv.GetAllItems()[inv.GetAllItems().Count - 1] : null;
             }
         }
 
-        return added;
+        return added != null;
+    }
+
+    /// The troll carries its log (club troll "Steve"): the club tests must not depend on the random spawn set. Expected
+    /// outcome: true when the troll has a log afterwards.
+    [TestHook("stt.arm")]
+    private static bool Arm(GameObject troll)
+    {
+        Humanoid h = troll.GetComponent<Humanoid>();
+        Inventory inv = h.GetInventory();
+        bool has = TrollWeapons.HasClub(h);
+        if (!has && AddItemWith(h, inv, "troll_log", out ItemDrop.ItemData log))
+        {
+            h.EquipItem(log, false);
+            has = true;
+        }
+
+        ModLog.Info("CombatTestHooks: " + TrollTaming.Tag(h) + " armed (club " + has + ")");
+        return has;
     }
 
     /// The troll loses EVERY item (no attack at all). Expected outcome: how many items were removed.

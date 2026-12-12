@@ -1,92 +1,98 @@
 {
-    "name":  "troll-arrival",
-    "description":  "D-043 / D-177: a wild troll tamed by the mod\u0027s own countdown (TrollTamingPatch) walks to its tamer and, within 5 m, stays and waits for orders (follow off, patrol point here)",
-    "timeout":  120,
-    "steps":  [
-                  {
-                      "do":  "use",
-                      "block":  "start",
-                      "args":  {
-                                   "clearTrolls":  true,
-                                   "slippers":  true,
-                                   "hub":  false
-                               }
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  1
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "stt.spawnWildTroll",
-                      "args":  {
-                                   "dx":  0,
-                                   "dz":  30
-                               },
-                      "as":  "troll"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  1
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "stt.tameSoon",
-                      "args":  {
-                                   "seconds":  0.5,
-                                   "troll":  "troll"
-                               }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "stt.isTamed",
-                                    "args":  {
-                                                 "troll":  "troll"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  15,
-                      "label":  "the mod\u0027s taming countdown tames it (the game\u0027s tick is 3 s)"
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "stt.arrival",
-                                    "args":  {
-                                                 "troll":  "troll"
-                                             },
-                                    "expect":  "arrived"
-                                },
-                      "timeout":  60,
-                      "label":  "it walks to the player and stays within 5 m with no follow order"
-                  },
+  "name": "troll-arrival",
+  "description": "D-043 / D-177: a wild troll tamed by the mod's own countdown (TrollTamingPatch) walks to its tamer and, within 5 m, stays and waits for orders (follow off, patrol point here)",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": false
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnWildTroll",
+      "args": {
+        "dx": 0,
+        "dz": 30
+      },
+      "as": "troll"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "stt.tameSoon",
+      "args": {
+        "seconds": 0.5,
+        "troll": "troll"
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.isTamed",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": true
+      },
+      "timeout": 15,
+      "label": "the mod's taming countdown tames it (the game's tick is 3 s)"
+    },
+    {
+      "label": "TrollTamingPatch tamed it",
+      "expect": true,
+      "source": "SteveTheTroll",
+      "text": "tamed by",
+      "check": "logContains",
+      "do": "check"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "stt.arrival",
+        "args": {
+          "troll": "troll"
+        },
+        "expect": "arrived"
+      },
+      "timeout": 60,
+      "label": "it walks to the player and stays within 7 m (the 5 m circle plus 2 m) with no follow order"
+    },
+    {
+      "label": "TrollArrival ended with the arrival",
+      "expect": true,
+      "source": "SteveTheTroll",
+      "text": "stays and waits for orders",
+      "check": "logContains",
+      "do": "check"
+    },
     {
       "do": "console",
       "command": "killall"
     }
   ],
-    "asserts":  [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
-                    {
-                        "label":  "TrollTamingPatch tamed it",
-                        "expect":  true,
-                        "source":  "SteveTheTroll",
-                        "text":  "tamed by",
-                        "check":  "logContains"
-                    },
-                    {
-                        "label":  "TrollArrival ended with the arrival",
-                        "expect":  true,
-                        "source":  "SteveTheTroll",
-                        "text":  "stays and waits for orders",
-                        "check":  "logContains"
-                    },
-                    {
-                        "check":  "noErrors",
-                        "source":  "SteveTheTroll"
-                    }
-                ]
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    }
+  ]
 }
