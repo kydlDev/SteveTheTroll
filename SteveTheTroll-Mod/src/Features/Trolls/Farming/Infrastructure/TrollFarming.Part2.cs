@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using System.Collections;
 using System.Collections.Generic;
@@ -34,10 +34,10 @@ internal static partial class TrollFarming
         {
             {
                 bool farYieldsItem = y;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem:42", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem:43", 2d))
                 {
                     ModLog.Every("TrollFarming.FarYieldsItem:31", 2d,
-                        $"TrollFarming.FarYieldsItem: returns {farYieldsItem} (line 42)");
+                        $"TrollFarming.FarYieldsItem: returns {farYieldsItem} (line 43)");
                 }
 
                 return farYieldsItem;
@@ -49,10 +49,10 @@ internal static partial class TrollFarming
         FarYields[key] = y;
         {
             bool farYieldsItemResult = y;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem:57", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem:58", 2d))
             {
                 ModLog.Every("TrollFarming.FarYieldsItem:37", 2d,
-                    $"TrollFarming.FarYieldsItem: returns {farYieldsItemResult} (line 57)");
+                    $"TrollFarming.FarYieldsItem: returns {farYieldsItemResult} (line 58)");
             }
 
             return farYieldsItemResult;
@@ -68,21 +68,48 @@ internal static partial class TrollFarming
         float range = band.Range, nearRange = band.NearRange;
         pos = Vector3.zero;
         item = "";
+        bool found = false;
         ZDOMan man = ZDOMan.instance;
-        if (man == null || ZNetScene.instance == null || FindObjectsMethod == null)
+        if (man != null && ZNetScene.instance != null && FindObjectsMethod != null)
         {
-            return false;
+            var gl = new List<TrollFocus.Goal>(goals);
+            float[] bestD = new float[gl.Count];
+            var bestP = new Vector3[gl.Count];
+            for (int i = 0; i < bestD.Length; i++)
+            {
+                bestD[i] = float.MaxValue;
+            }
+
+            long t0 = Stopwatch.GetTimestamp();
+            if (LoadFar(man, from, range))
+            {
+                int sources = ScanFar(from, range, nearRange, tier, gl, skip, bestD, bestP);
+                double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
+                LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0") +
+                          " .. " + range.ToString("0") + " m, " + ms.ToString("F1") + " ms";
+                int win = FarWinner(bestD);
+                if (win >= 0)
+                {
+                    pos = bestP[win];
+                    item = gl[win].Item;
+                    LastFar += ", best " + item + " " + Mathf.Sqrt(bestD[win]).ToString("F0") + " m away";
+                    found = true;
+                }
+            }
         }
 
-        var gl = new List<TrollFocus.Goal>(goals);
-        float[] bestD = new float[gl.Count];
-        var bestP = new Vector3[gl.Count];
-        for (int i = 0; i < bestD.Length; i++)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindFar:106", 2d))
         {
-            bestD[i] = float.MaxValue;
+            ModLog.Every("TrollFarming.FindFar:106", 2d, $"TrollFarming.FindFar: returns {found} (line 106) - inputs (from={from}, tier={tier}) - {LastFar}");
         }
 
-        long t0 = Stopwatch.GetTimestamp();
+        return found;
+    }
+
+    // Asks the game for the ZDOs of every zone within the range. Returns false (and says so once) when that fails.
+    private static bool LoadFar(ZDOMan man, Vector3 from, float range)
+    {
+        bool ok = true;
         FarZdos.Clear();
         Vector2s zone = ZoneSystem.GetZone(from);
         int reachZones = Mathf.CeilToInt(range / ZoneSystem.c_ZoneSize);
@@ -112,69 +139,100 @@ internal static partial class TrollFarming
             }
 
             FarZdos.Clear();
-            return false;
+            ok = false;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LoadFar:150", 2d))
+        {
+            ModLog.Every("TrollFarming.LoadFar:150", 2d, $"TrollFarming.LoadFar: returns {ok} (line 150) - inputs (from={from}, range={range})");
+        }
+
+        return ok;
+    }
+
+    // The nearest source for every goal within the band; returns how many sources were within it.
+    private static int ScanFar(Vector3 from, float range, float nearRange, int tier, List<TrollFocus.Goal> gl,
+        Func<Vector3, bool> skip, float[] bestD, Vector3[] bestP)
+    {
         float r2 = range * range, n2 = nearRange * nearRange;
         bool skipYoung = ModSettings.FarmSkipYoung.Value;
         int sources = 0;
         foreach (ZDO z in FarZdos)
         {
-            if (z == null)
+            if (z != null)
             {
-                continue;
-            }
-
-            Vector3 zp = z.GetPosition();
-            float dx = zp.x - from.x, dz = zp.z - from.z, d2 = dx * dx + dz * dz;
-            if (d2 > r2 || d2 <= n2)
-            {
-                continue;
-            }
-
-            int hash = z.GetPrefab();
-            FarInfo info = FarOf(hash);
-            if (!info.IsSource || info.NeedTier > tier || (info.IsYoung && skipYoung) ||
-                (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(info.Name)))
-            {
-                continue;
-            }
-
-            sources++;
-            for (int i = 0; i < gl.Count; i++)
-            {
-                if (d2 >= bestD[i] || !FarYieldsItem(hash, gl[i].Item) || !TrollFocus.SourceMatches(gl[i], info.Name))
+                Vector3 zp = z.GetPosition();
+                float dx = zp.x - from.x, dz = zp.z - from.z, d2 = dx * dx + dz * dz;
+                int hash = z.GetPrefab();
+                if (d2 <= r2 && d2 > n2 && FarAccepts(FarOf(hash), tier, skipYoung))
                 {
-                    continue;
+                    sources++;
+                    OfferFar(gl, skip, bestD, bestP, d2, zp, hash);
                 }
+            }
+        }
 
-                if (skip != null && skip(zp))
-                {
-                    continue;
-                }
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.ScanFar:180", 2d))
+        {
+            ModLog.Every("TrollFarming.ScanFar:180", 2d, $"TrollFarming.ScanFar: returns {sources} (line 180) - inputs (from={from}, range={range}, tier={tier})");
+        }
 
+        return sources;
+    }
+
+    // Is the far object a source this troll may farm (tier, young trees, the petrified Gammeltroll)?
+    private static bool FarAccepts(FarInfo info, int tier, bool skipYoung)
+    {
+        bool ok = info.IsSource && info.NeedTier <= tier && !(info.IsYoung && skipYoung) &&
+                  (ModSettings.GammeltrollOn || !BreakRules.PetrifiedGammeltroll(info.Name));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarAccepts:193", 2d))
+        {
+            ModLog.Every("TrollFarming.FarAccepts:193", 2d, $"TrollFarming.FarAccepts: returns {ok} (line 193) - inputs (tier={tier}, skipYoung={skipYoung})");
+        }
+
+        return ok;
+    }
+
+    // The source at `zp` becomes the best one of every goal that it yields and that it is nearer than the best so far.
+    private static void OfferFar(List<TrollFocus.Goal> gl, Func<Vector3, bool> skip, float[] bestD, Vector3[] bestP,
+        float d2, Vector3 zp, int hash)
+    {
+        FarInfo info = FarOf(hash);
+        for (int i = 0; i < gl.Count; i++)
+        {
+            bool better = d2 < bestD[i] && FarYieldsItem(hash, gl[i].Item) && TrollFocus.SourceMatches(gl[i], info.Name) &&
+                          !(skip != null && skip(zp));
+            if (better)
+            {
                 bestD[i] = d2;
                 bestP[i] = zp;
             }
         }
 
-        double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
-        LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0") + " .. " +
-                  range.ToString("0") + " m, " + ms.ToString("F1") + " ms";
-        for (int i = 0; i < gl.Count; i++)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.OfferFar:0", 2d))
         {
-            if (bestD[i] >= float.MaxValue)
-            {
-                continue;
-            }
+            ModLog.Every("TrollFarming.OfferFar:0", 2d, $"TrollFarming.OfferFar: done - d2 {d2} - inputs (zp={zp}, hash={hash})");
+        }
+    }
 
-            pos = bestP[i];
-            item = gl[i].Item;
-            LastFar += ", best " + item + " " + Mathf.Sqrt(bestD[i]).ToString("F0") + " m away";
-            return true;
+    // The index of the first goal that found a source (-1 when none did).
+    private static int FarWinner(float[] bestD)
+    {
+        int win = -1;
+        for (int i = 0; i < bestD.Length; i++)
+        {
+            if (win < 0 && bestD[i] < float.MaxValue)
+            {
+                win = i;
+            }
         }
 
-        return false;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarWinner:235", 2d))
+        {
+            ModLog.Every("TrollFarming.FarWinner:235", 2d, $"TrollFarming.FarWinner: returns {win} (line 235) - {bestD.Length} goal(s)");
+        }
+
+        return win;
     }
 
     // The source data of a networked object (null = not a farm source), cached per object.
@@ -192,9 +250,9 @@ internal static partial class TrollFarming
             c = Classify(v, id);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source:199", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source:258", 2d))
         {
-            ModLog.Every("TrollFarming.Source:199", 2d, $"TrollFarming.Source: returns {c} (line 199) - inputs (v={v})");
+            ModLog.Every("TrollFarming.Source:258", 2d, $"TrollFarming.Source: returns {c} (line 258) - inputs (v={v})");
         }
 
         return c;
@@ -230,9 +288,9 @@ internal static partial class TrollFarming
         }
 
         Known[id] = c;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Classify:237", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Classify:296", 2d))
         {
-            ModLog.Every("TrollFarming.Classify:237", 2d, $"TrollFarming.Classify: returns {c} (line 237) - inputs (v={v})");
+            ModLog.Every("TrollFarming.Classify:296", 2d, $"TrollFarming.Classify: returns {c} (line 296) - inputs (v={v})");
         }
 
         return c;
@@ -265,9 +323,9 @@ internal static partial class TrollFarming
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:272", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:331", 2d))
         {
-            ModLog.Every("TrollFarming.LiveArea:272", 2d, $"TrollFarming.LiveArea: returns {best} (line 272) - inputs (source={source}, from={from})");
+            ModLog.Every("TrollFarming.LiveArea:331", 2d, $"TrollFarming.LiveArea: returns {best} (line 331) - inputs (source={source}, from={from})");
         }
 
         return best;
@@ -290,9 +348,9 @@ internal static partial class TrollFarming
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveCollider:297", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveCollider:356", 2d))
         {
-            ModLog.Every("TrollFarming.LiveCollider:297", 2d, $"TrollFarming.LiveCollider: returns {col} (line 297) - inputs (a={a})");
+            ModLog.Every("TrollFarming.LiveCollider:356", 2d, $"TrollFarming.LiveCollider: returns {col} (line 356) - inputs (a={a})");
         }
 
         return col;
@@ -324,10 +382,10 @@ internal static partial class TrollFarming
 
         {
             Collider biggestResult = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Biggest:332", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Biggest:391", 2d))
             {
                 ModLog.Every("TrollFarming.Biggest:265", 2d,
-                    $"TrollFarming.Biggest: returns {biggestResult} (line 332)");
+                    $"TrollFarming.Biggest: returns {biggestResult} (line 391)");
             }
 
             return biggestResult;
@@ -372,10 +430,10 @@ internal static partial class TrollFarming
             if (__instance == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:381", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:440", 2d))
                     {
                         ModLog.Every("Steer.Prefix:296", 2d,
-                            $"Steer.Prefix: returns true (line 381) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 440) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -389,10 +447,10 @@ internal static partial class TrollFarming
             if (!TrollTaming.IsTroll(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:398", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:457", 2d))
                     {
                         ModLog.Every("Steer.Prefix:303", 2d,
-                            $"Steer.Prefix: returns true (line 398) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 457) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -404,10 +462,10 @@ internal static partial class TrollFarming
             if (view0 == null || !view0.IsValid() || !view0.IsOwner())
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:413", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:472", 2d))
                     {
                         ModLog.Every("Steer.Prefix:309", 2d,
-                            $"Steer.Prefix: returns true (line 413) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 472) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -420,10 +478,10 @@ internal static partial class TrollFarming
             if (RiddenGate.Refuses(__instance.GetComponent<Character>(), "TrollFarming.Steer"))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:429", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:488", 2d))
                     {
                         ModLog.Every("Steer.Prefix:315", 2d,
-                            $"Steer.Prefix: returns true (line 429) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 488) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -436,10 +494,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:445", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:504", 2d))
                     {
                         ModLog.Every("Steer.Prefix:322", 2d,
-                            $"Steer.Prefix: returns false (line 445) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 504) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -452,10 +510,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:461", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:520", 2d))
                     {
                         ModLog.Every("Steer.Prefix:329", 2d,
-                            $"Steer.Prefix: returns false (line 461) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 520) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -468,10 +526,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:477", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:536", 2d))
                     {
                         ModLog.Every("Steer.Prefix:336", 2d,
-                            $"Steer.Prefix: returns false (line 477) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 536) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -492,10 +550,10 @@ internal static partial class TrollFarming
                 __instance.StopMoving();
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:501", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:560", 2d))
                     {
                         ModLog.Every("Steer.Prefix:351", 2d,
-                            $"Steer.Prefix: returns false (line 501) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 560) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -520,10 +578,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:529", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:588", 2d))
                     {
                         ModLog.Every("Steer.Prefix:358", 2d,
-                            $"Steer.Prefix: returns false (line 529) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 588) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -535,10 +593,10 @@ internal static partial class TrollFarming
             if (f == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:544", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:603", 2d))
                     {
                         ModLog.Every("Steer.Prefix:364", 2d,
-                            $"Steer.Prefix: returns true (line 544) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 603) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -550,10 +608,10 @@ internal static partial class TrollFarming
             if (view == null || !view.IsValid() || !view.IsOwner())
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:559", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:618", 2d))
                     {
                         ModLog.Every("Steer.Prefix:370", 2d,
-                            $"Steer.Prefix: returns true (line 559) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 618) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -569,9 +627,9 @@ internal static partial class TrollFarming
 
             {
                 bool prefixResult = !drove;
-                if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:576", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:635", 2d))
                 {
-                    ModLog.Every("Steer.Prefix:576", 2d, $"Steer.Prefix: returns {prefixResult} (line 576)");
+                    ModLog.Every("Steer.Prefix:635", 2d, $"Steer.Prefix: returns {prefixResult} (line 635)");
                 }
 
                 return prefixResult;
