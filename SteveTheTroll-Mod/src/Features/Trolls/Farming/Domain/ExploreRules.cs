@@ -3,6 +3,45 @@ using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
+/// <summary>Where the troll stands and which way it walks (0 = +x, 90 = +z).</summary>
+internal readonly struct ExploreStart
+{
+    internal ExploreStart(float x, float z, float headingDeg)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ExploreStart.ExploreStart(x={x}, z={z}, headingDeg={headingDeg})");
+        }
+
+        X = x;
+        Z = z;
+        HeadingDeg = headingDeg;
+    }
+
+    internal float X { get; }
+    internal float Z { get; }
+    internal float HeadingDeg { get; }
+}
+
+/// <summary>The hub (x, z) and the leash radius round it.</summary>
+internal readonly struct ExploreHub
+{
+    internal ExploreHub(float x, float z, float leash)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ExploreHub.ExploreHub(x={x}, z={z}, leash={leash})");
+        }
+
+        X = x;
+        Z = z;
+        Leash = leash;
+    }
+
+    internal float X { get; }
+    internal float Z { get; }
+    internal float Leash { get; }
+}
 /// <summary>
 ///     D-189 (user 2026-11-06 14:10: when everything within the hub's farm range is farmed, the troll "continues
 ///     walking forward, loads zones as it goes, and is stopped only at 1950 m from the hub"): the game-free choice of
@@ -19,9 +58,11 @@ internal static class ExploreRules
     /// the point is blocked (a place the troll gave up) or the walk gains less than MinProgress m. Tries the heading,
     /// then +60, -60, +120, -120, 180. Expected outcome: true with the point and the heading that worked; false when
     /// every direction is spent (the troll waits).
-    internal static bool Next(float px, float pz, float hx, float hz, float headingDeg, float leash,
-        Func<float, float, bool> blocked, out float tx, out float tz, out float usedHeading)
+    internal static bool Next(ExploreStart start, ExploreHub hub, Func<float, float, bool> blocked, out float tx,
+        out float tz, out float usedHeading)
     {
+        float px = start.X, pz = start.Z, headingDeg = start.HeadingDeg;
+        float hx = hub.X, hz = hub.Z, leash = hub.Leash;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
@@ -65,7 +106,7 @@ internal static class ExploreRules
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"ExploreRules.Next: returns true (line 53) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                        $"ExploreRules.Next: returns true (line 113) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
                         $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
                 }
 
@@ -77,7 +118,7 @@ internal static class ExploreRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"ExploreRules.Next: returns false (line 56) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                    $"ExploreRules.Next: returns false (line 125) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
                     $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
             }
 
@@ -100,7 +141,7 @@ internal static class ExploreRules
                 dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading} (line 64)");
+                RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading} (line 147)");
             }
 
             return startHeading;

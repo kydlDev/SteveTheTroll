@@ -234,8 +234,8 @@ internal sealed partial class TrollFarmer
         }
 
         float tx, tz, used;
-        if (!ExploreRules.Next(p.x, p.z, hub.Pos.x, hub.Pos.z, _exploreHeading,
-                HubRules.RadiusFromMiddle(HubRules.FarmLeash), (x, z) => Spots.IsBad(new Vector3(x, p.y, z)), out tx,
+        if (!ExploreRules.Next(new ExploreStart(p.x, p.z, _exploreHeading),
+                new ExploreHub(hub.Pos.x, hub.Pos.z, HubRules.RadiusFromMiddle(HubRules.FarmLeash)), (x, z) => Spots.IsBad(new Vector3(x, p.y, z)), out tx,
                 out tz, out used))
         {
             if (Time.time >= _nextNothingLog)
