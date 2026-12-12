@@ -55,59 +55,52 @@ internal static class TrollTamingPatch
     private static float ReadTick()
     {
         FieldInfo f = AccessTools.Field(typeof(Tameable), "m_tameDeltaTime");
+        float tick = FallbackTick;
         try
         {
-            object v = null;
-            if (f != null && f.IsLiteral)
-            {
-                v = f.GetRawConstantValue();
-            }
-            else if (f != null && f.IsStatic)
-            {
-                v = f.GetValue(null);
-            }
-
-            float tick = v is float x && x > 0f ? x : FallbackTick;
-            string fieldKind = "instance";
-            if (f != null && f.IsLiteral)
-            {
-                fieldKind = "const";
-            }
-            else if (f != null && f.IsStatic)
-            {
-                fieldKind = "static";
-            }
-
+            object v = f != null && (f.IsLiteral || f.IsStatic) ? RawValue(f) : null;
+            tick = v is float x && x > 0f ? x : FallbackTick;
             ModLog.Verbose("TrollTamingPatch: m_tameDeltaTime " +
-                           (f == null ? "not found" : fieldKind + " = " + v) +
+                           (f == null ? "not found" : FieldKind(f) + " = " + v) +
                            " -> tick " + tick + " s");
-            {
-                float readTick = tick;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.ReadTick:69", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.ReadTick:69", 2d,
-                        $"TrollTamingPatch.ReadTick: returns {readTick} (line 69)");
-                }
-
-                return readTick;
-            }
         }
         catch (InvalidOperationException e)
         {
             ModLog.Warn(
                 "TrollTamingPatch: m_tameDeltaTime unreadable (" + e.GetType().FullName + ": " + e.Message +
                 ") - tick " + FallbackTick + " s");
-            {
-                float fallbackTick = FallbackTick;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.ReadTick:75", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.ReadTick:75", 2d,
-                        $"TrollTamingPatch.ReadTick: returns {fallbackTick} (line 75)");
-                }
-
-                return fallbackTick;
-            }
+            tick = FallbackTick;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.ReadTick:80", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.ReadTick:80", 2d, $"TrollTamingPatch.ReadTick: returns {tick} (line 80)");
+        }
+
+        return tick;
+    }
+
+    // The value of a constant or static field.
+    private static object RawValue(FieldInfo f)
+    {
+        object v = f.IsLiteral ? f.GetRawConstantValue() : f.GetValue(null);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.RawValue:92", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.RawValue:92", 2d, $"TrollTamingPatch.RawValue: returns {v} (line 92)");
+        }
+
+        return v;
+    }
+
+    private static string FieldKind(FieldInfo f)
+    {
+        string kind = f.IsLiteral ? "const" : f.IsStatic ? "static" : "instance";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.FieldKind:103", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.FieldKind:103", 2d, $"TrollTamingPatch.FieldKind: returns {kind} (line 103)");
+        }
+
+        return kind;
     }
 
     /// For the in-game test Startup_TamingReflection: touching this runs the type initializer (all reflection lookups).
@@ -137,10 +130,10 @@ internal static class TrollTamingPatch
         if (nview == null || !nview.IsValid() || !nview.IsOwner() || troll == null || troll.IsDead())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:103", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:139", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:103", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 103) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 139) - inputs (t={t})");
                 }
 
                 return;
@@ -151,10 +144,10 @@ internal static class TrollTamingPatch
         if (troll.IsTamed())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:109", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:153", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:109", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 109) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 153) - inputs (t={t})");
                 }
 
                 return;
@@ -188,10 +181,10 @@ internal static class TrollTamingPatch
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:137", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:190", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:137", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 137) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 190) - inputs (t={t})");
                 }
 
                 return;
@@ -214,10 +207,10 @@ internal static class TrollTamingPatch
         {
             CallTroll(own, wearer);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:155", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:216", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:155", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 155) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 216) - inputs (t={t})");
                 }
 
                 return;
@@ -227,10 +220,10 @@ internal static class TrollTamingPatch
         if (step != TamingRules.Step.CountDown)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:160", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:229", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:160", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 160) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 229) - inputs (t={t})");
                 }
 
                 return;
@@ -247,10 +240,10 @@ internal static class TrollTamingPatch
         if (!TamingRules.Done(left))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:172", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:249", 2d))
                 {
                     ModLog.Every("TrollTamingPatch.Tick:172", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 172) - inputs (t={t})");
+                        $"TrollTamingPatch.Tick: returns (line 249) - inputs (t={t})");
                 }
 
                 return;
@@ -302,55 +295,46 @@ internal static class TrollTamingPatch
     {
         MonsterAI ai = own != null ? own.GetComponent<MonsterAI>() : null;
         ZNetView view = own != null ? own.GetComponent<ZNetView>() : null;
+        bool called = false;
         if (ai == null || wearer == null)
         {
             ModLog.VerboseWarn("TrollTamingPatch: cannot call the own troll (ai " + (ai != null) + ", wearer " +
                                (wearer != null) + ")");
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CallTroll:223", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.CallTroll:223", 2d,
-                        $"TrollTamingPatch.CallTroll: returns (line 223) - inputs (own={own}, wearer={wearer})");
-                }
-
-                return;
-            }
         }
-
-        if (ai.GetFollowTarget() == wearer.gameObject)
+        else if (ai.GetFollowTarget() != wearer.gameObject)
         {
+            if (view == null || !view.IsValid() || !view.IsOwner())
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CallTroll:228", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.CallTroll:228", 2d,
-                        $"TrollTamingPatch.CallTroll: returns (line 228) - inputs (own={own}, wearer={wearer})");
-                }
-
-                return;
+                ModLog.Verbose("TrollTamingPatch: own troll " + TrollTaming.Tag(own) +
+                               " is owned by another client - it is called on that client");
+            }
+            else
+            {
+                Follow(own, wearer, ai);
+                called = true;
             }
         }
 
-        if (view == null || !view.IsValid() || !view.IsOwner())
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CallTroll:0", 2d))
         {
-            ModLog.Verbose("TrollTamingPatch: own troll " + TrollTaming.Tag(own) +
-                           " is owned by another client - it is called on that client");
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CallTroll:235", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.CallTroll:235", 2d,
-                        $"TrollTamingPatch.CallTroll: returns (line 235) - inputs (own={own}, wearer={wearer})");
-                }
-
-                return;
-            }
+            ModLog.Every("TrollTamingPatch.CallTroll:0", 2d,
+                $"TrollTamingPatch.CallTroll: called {called} - inputs (own={own}, wearer={wearer})");
         }
+    }
 
+    // The own troll follows the wearer from now on (no second taming).
+    private static void Follow(Character own, Player wearer, MonsterAI ai)
+    {
         ai.SetFollowTarget(wearer.gameObject);
         TrollFollowTimeout.Touch(own);
         ModLog.Info("TrollTamingPatch: " + wearer.GetPlayerName() + " already has a tamed troll (" +
                     TrollTaming.Tag(own) + ") - no second taming, it now follows the wearer");
         ModLog.Check("TrollTamingPatch: called troll follows the wearer",
             ai.GetFollowTarget() == wearer.gameObject ? 1 : 0, 1, 0, "");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Follow:0", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.Follow:0", 2d, $"TrollTamingPatch.Follow: own={own}, wearer={wearer}");
+        }
     }
 
     private static void Diag(Character troll, string what)
@@ -374,10 +358,10 @@ internal static class TrollTamingPatch
             if (!TrollTaming.IsTroll(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:260", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:367", 2d))
                     {
                         ModLog.Every("TamingUpdate.Prefix:260", 2d,
-                            $"TamingUpdate.Prefix: returns true (line 260) - inputs (__instance={__instance})");
+                            $"TamingUpdate.Prefix: returns true (line 367) - inputs (__instance={__instance})");
                     }
 
                     return true;
@@ -390,10 +374,10 @@ internal static class TrollTamingPatch
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:268", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:383", 2d))
                 {
                     ModLog.Every("TamingUpdate.Prefix:268", 2d,
-                        $"TamingUpdate.Prefix: returns false (line 268) - inputs (__instance={__instance})");
+                        $"TamingUpdate.Prefix: returns false (line 383) - inputs (__instance={__instance})");
                 }
 
                 return false;

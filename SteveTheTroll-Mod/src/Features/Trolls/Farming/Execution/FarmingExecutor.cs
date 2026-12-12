@@ -51,97 +51,42 @@ internal sealed class FarmingExecutor
             RuleLog.Every("FarmingExecutor.Execute", 2d, $"FarmingExecutor.Execute(action={action})");
         }
 
+        Func<bool> job;
         switch (action)
         {
             case FarmAction.Stop:
-            {
-                OperationResponse<bool> run = Run(_a.Stop, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:47", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:47", 2d,
-                        $"FarmingExecutor.Execute: returns {run} (line 47)");
-                }
-
-                return run;
-            }
+                job = _a.Stop;
+                break;
             case FarmAction.StopFollow:
-            {
-                OperationResponse<bool> execute = Run(_a.StopFollow, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:48", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:48", 2d,
-                        $"FarmingExecutor.Execute: returns {execute} (line 48)");
-                }
-
-                return execute;
-            }
+                job = _a.StopFollow;
+                break;
             case FarmAction.YieldToFight:
-            {
-                OperationResponse<bool> executeResult = Run(_a.YieldToFight, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:49", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:49", 2d,
-                        $"FarmingExecutor.Execute: returns {executeResult} (line 49)");
-                }
-
-                return executeResult;
-            }
+                job = _a.YieldToFight;
+                break;
             case FarmAction.RecoveryDrives:
-            {
-                OperationResponse<bool> runResult = Run(_a.RecoveryDrives, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:50", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:50", 2d,
-                        $"FarmingExecutor.Execute: returns {runResult} (line 50)");
-                }
-
-                return runResult;
-            }
+                job = _a.RecoveryDrives;
+                break;
             case FarmAction.CheckFull:
-            {
-                OperationResponse<bool> runValue = Run(_a.CheckFull, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:51", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:51", 2d,
-                        $"FarmingExecutor.Execute: returns {runValue} (line 51)");
-                }
-
-                return runValue;
-            }
+                job = _a.CheckFull;
+                break;
             case FarmAction.GoHome:
-            {
-                OperationResponse<bool> run2 = Run(_a.GoHome, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:52", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:52", 2d,
-                        $"FarmingExecutor.Execute: returns {run2} (line 52)");
-                }
-
-                return run2;
-            }
+                job = _a.GoHome;
+                break;
             case FarmAction.NoWeapon:
-            {
-                OperationResponse<bool> run3 = Run(_a.NoWeapon, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:53", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:53", 2d,
-                        $"FarmingExecutor.Execute: returns {run3} (line 53)");
-                }
-
-                return run3;
-            }
+                job = _a.NoWeapon;
+                break;
             default:
-            {
-                OperationResponse<bool> run4 = Run(_a.Work, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:54", 2d))
-                {
-                    RuleLog.Every("FarmingExecutor.Execute:54", 2d,
-                        $"FarmingExecutor.Execute: returns {run4} (line 54)");
-                }
-
-                return run4;
-            }
+                job = _a.Work;
+                break;
         }
+
+        OperationResponse<bool> run = Run(job, action);
+        if (RuleLog.Due("FarmingExecutor.Execute:89", 2d))
+        {
+            RuleLog.Every("FarmingExecutor.Execute:89", 2d, $"FarmingExecutor.Execute: returns {run} (line 89)");
+        }
+
+        return run;
     }
 
     /// Expected outcome: as Execute, for the swing ladder's answer.
@@ -157,10 +102,10 @@ internal sealed class FarmingExecutor
             case SwingAction.StepForward:
             {
                 OperationResponse<bool> run = Run(_a.StepForward, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:64", 2d))
+                if (RuleLog.Due("FarmingExecutor.Execute:111", 2d))
                 {
                     RuleLog.Every("FarmingExecutor.Execute:64", 2d,
-                        $"FarmingExecutor.Execute: returns {run} (line 64)");
+                        $"FarmingExecutor.Execute: returns {run} (line 111)");
                 }
 
                 return run;
@@ -168,10 +113,10 @@ internal sealed class FarmingExecutor
             case SwingAction.GiveUp:
             {
                 OperationResponse<bool> execute = Run(_a.GiveUp, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:65", 2d))
+                if (RuleLog.Due("FarmingExecutor.Execute:122", 2d))
                 {
                     RuleLog.Every("FarmingExecutor.Execute:65", 2d,
-                        $"FarmingExecutor.Execute: returns {execute} (line 65)");
+                        $"FarmingExecutor.Execute: returns {execute} (line 122)");
                 }
 
                 return execute;
@@ -179,10 +124,10 @@ internal sealed class FarmingExecutor
             default:
             {
                 OperationResponse<bool> executeResult = Run(_a.Swing, action);
-                if (RuleLog.Due("FarmingExecutor.Execute:66", 2d))
+                if (RuleLog.Due("FarmingExecutor.Execute:133", 2d))
                 {
                     RuleLog.Every("FarmingExecutor.Execute:66", 2d,
-                        $"FarmingExecutor.Execute: returns {executeResult} (line 66)");
+                        $"FarmingExecutor.Execute: returns {executeResult} (line 133)");
                 }
 
                 return executeResult;
@@ -202,9 +147,9 @@ internal sealed class FarmingExecutor
         {
             OperationResponse<bool> run =
                 f == null && Mine ? OperationResponse<bool>.Ignored("no action bound for " + a) : Run(f);
-            if (RuleLog.Due("FarmingExecutor.Run:74", 2d))
+            if (RuleLog.Due("FarmingExecutor.Run:155", 2d))
             {
-                RuleLog.Every("FarmingExecutor.Run:74", 2d, $"FarmingExecutor.Run: returns {run} (line 74)");
+                RuleLog.Every("FarmingExecutor.Run:155", 2d, $"FarmingExecutor.Run: returns {run} (line 155)");
             }
 
             return run;
@@ -221,9 +166,9 @@ internal sealed class FarmingExecutor
         {
             OperationResponse<bool> run =
                 f == null && Mine ? OperationResponse<bool>.Ignored("no action bound for " + a) : Run(f);
-            if (RuleLog.Due("FarmingExecutor.Run:80", 2d))
+            if (RuleLog.Due("FarmingExecutor.Run:174", 2d))
             {
-                RuleLog.Every("FarmingExecutor.Run:80", 2d, $"FarmingExecutor.Run: returns {run} (line 80)");
+                RuleLog.Every("FarmingExecutor.Run:174", 2d, $"FarmingExecutor.Run: returns {run} (line 174)");
             }
 
             return run;
@@ -241,10 +186,10 @@ internal sealed class FarmingExecutor
         {
             {
                 var rejected = OperationResponse<bool>.Rejected(NotOwner);
-                if (RuleLog.Due("FarmingExecutor.Run:88", 2d))
+                if (RuleLog.Due("FarmingExecutor.Run:195", 2d))
                 {
                     RuleLog.Every("FarmingExecutor.Run:88", 2d,
-                        $"FarmingExecutor.Run: returns {rejected} (line 88)");
+                        $"FarmingExecutor.Run: returns {rejected} (line 195)");
                 }
 
                 return rejected;
@@ -253,9 +198,9 @@ internal sealed class FarmingExecutor
 
         {
             var success = OperationResponse<bool>.Success(f());
-            if (RuleLog.Due("FarmingExecutor.Run:91", 2d))
+            if (RuleLog.Due("FarmingExecutor.Run:206", 2d))
             {
-                RuleLog.Every("FarmingExecutor.Run:91", 2d, $"FarmingExecutor.Run: returns {success} (line 91)");
+                RuleLog.Every("FarmingExecutor.Run:206", 2d, $"FarmingExecutor.Run: returns {success} (line 206)");
             }
 
             return success;

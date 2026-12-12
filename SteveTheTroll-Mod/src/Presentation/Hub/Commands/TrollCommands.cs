@@ -340,55 +340,28 @@ internal static class TrollCommands
             ModLog.Every("TrollCommands.Find", 2d, $"TrollCommands.Find(id={id})");
         }
 
+        ZDO found = null;
         ZDOMan zm = ZDOMan.instance;
-        if (zm == null)
+        if (zm != null)
         {
+            var list = new List<ZDO>();
+            int index = 0, guard = 0;
+            bool scanDone;
+            do
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Find:353", 2d))
-                {
-                    ModLog.Every("TrollCommands.Find:213", 2d,
-                        $"TrollCommands.Find: returns null (line 353) - inputs (id={id})");
-                }
-
-                return null;
+                scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
             }
+            while (!scanDone && guard++ < 10000);
+
+            found = list.Find(z => z != null && z.GetString(TrollRegistry.IdKey) == id);
         }
 
-        var list = new List<ZDO>();
-        int index = 0, guard = 0;
-        bool scanDone;
-        do
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Find:364", 2d))
         {
-            scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-        }
-        while (!scanDone && guard++ < 10000);
-
-        foreach (ZDO z in list)
-        {
-            if (z != null && z.GetString(TrollRegistry.IdKey) == id)
-            {
-                {
-                    ZDO find = z;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Find:378", 2d))
-                    {
-                        ModLog.Every("TrollCommands.Find:226", 2d,
-                            $"TrollCommands.Find: returns {find} (line 378)");
-                    }
-
-                    return find;
-                }
-            }
+            ModLog.Every("TrollCommands.Find:364", 2d, $"TrollCommands.Find: returns {found} (line 364) - inputs (id={id})");
         }
 
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Find:390", 2d))
-            {
-                ModLog.Every("TrollCommands.Find:230", 2d,
-                    $"TrollCommands.Find: returns null (line 390) - inputs (id={id})");
-            }
-
-            return null;
-        }
+        return found;
     }
 
     /// Metres from the player to the troll (live position when loaded, else the last known one); -1 unknown.
@@ -403,10 +376,10 @@ internal static class TrollCommands
         if (p == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:412", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:385", 2d))
                 {
                     ModLog.Every("TrollCommands.Distance:240", 2d,
-                        $"TrollCommands.Distance: returns -1f (line 412) - inputs (id={id})");
+                        $"TrollCommands.Distance: returns -1f (line 385) - inputs (id={id})");
                 }
 
                 return -1f;
@@ -418,10 +391,10 @@ internal static class TrollCommands
         {
             {
                 float distanceResult = Vector3.Distance(troll.transform.position, p.transform.position);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:427", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:400", 2d))
                 {
                     ModLog.Every("TrollCommands.Distance:246", 2d,
-                        $"TrollCommands.Distance: returns {distanceResult} (line 427)");
+                        $"TrollCommands.Distance: returns {distanceResult} (line 400)");
                 }
 
                 return distanceResult;
@@ -433,10 +406,10 @@ internal static class TrollCommands
             float distanceValue = info != null
                 ? Vector3.Distance(new Vector3(info.X, info.Y, info.Z), p.transform.position)
                 : -1f;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:442", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:415", 2d))
             {
                 ModLog.Every("TrollCommands.Distance:250", 2d,
-                    $"TrollCommands.Distance: returns {distanceValue} (line 442)");
+                    $"TrollCommands.Distance: returns {distanceValue} (line 415)");
             }
 
             return distanceValue;
@@ -450,10 +423,10 @@ internal static class TrollCommands
         if (PendingKill.Count == 0)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:459", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:432", 2d))
                 {
                     ModLog.Every("TrollCommands.Tick:258", 2d,
-                        $"TrollCommands.Tick: returns 0 (line 459) (tick {Environment.TickCount})");
+                        $"TrollCommands.Tick: returns 0 (line 432) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -490,9 +463,9 @@ internal static class TrollCommands
 
         {
             int count = PendingKill.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:498", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:471", 2d))
             {
-                ModLog.Every("TrollCommands.Tick:498", 2d, $"TrollCommands.Tick: returns {count} (line 498)");
+                ModLog.Every("TrollCommands.Tick:471", 2d, $"TrollCommands.Tick: returns {count} (line 471)");
             }
 
             return count;

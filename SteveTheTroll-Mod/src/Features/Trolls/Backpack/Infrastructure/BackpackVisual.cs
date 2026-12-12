@@ -87,10 +87,10 @@ internal sealed class BackpackVisual : MonoBehaviour
         if (_root == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LateUpdate:90", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LateUpdate:96", 2d))
                 {
                     ModLog.Every("BackpackVisual.LateUpdate:90", 2d,
-                        $"BackpackVisual.LateUpdate: returns (line 90) (tick {Environment.TickCount})");
+                        $"BackpackVisual.LateUpdate: returns (line 96) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -117,20 +117,25 @@ internal sealed class BackpackVisual : MonoBehaviour
     /// tamed. Expected outcome: returns how many backpacks were added this time.
     internal static int Tick()
     {
-        if (Time.time < _nextScan || !ModSettings.On)
+        int added = 0;
+        if (Time.time >= _nextScan && ModSettings.On)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:111", 2d))
-                {
-                    ModLog.Every("BackpackVisual.Tick:111", 2d,
-                        $"BackpackVisual.Tick: returns 0 (line 111) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
+            _nextScan = Time.time + ScanSeconds;
+            added = Sync();
         }
 
-        _nextScan = Time.time + ScanSeconds;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:133", 2d))
+        {
+            ModLog.Every("BackpackVisual.Tick:0", 2d,
+                $"BackpackVisual.Tick: returns {added} (line 133) (tick {Environment.TickCount})");
+        }
+
+        return added;
+    }
+
+    // Every tamed living troll gets a backpack, every other one loses it. Expected outcome: how many were added.
+    private static int Sync()
+    {
         int added = 0;
         Trolls.Clear();
         foreach (Character c in Character.GetAllCharacters())
@@ -157,15 +162,12 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Sync:170", 2d))
         {
-            int tickResult = added;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:141", 2d))
-            {
-                ModLog.Every("BackpackVisual.Tick:141", 2d, $"BackpackVisual.Tick: returns {tickResult} (line 141)");
-            }
-
-            return tickResult;
+            ModLog.Every("BackpackVisual.Sync:170", 2d, $"BackpackVisual.Sync: returns {added} (line 170)");
         }
+
+        return added;
     }
 
     // A renderer-only copy of a piece: the WearNTear "new" look (or the whole prefab), no lower LODs. Nothing networked
@@ -196,10 +198,10 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         {
             GameObject visualCopy = go;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy:165", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy:207", 2d))
             {
                 ModLog.Every("BackpackVisual.VisualCopy:165", 2d,
-                    $"BackpackVisual.VisualCopy: returns {visualCopy} (line 165)");
+                    $"BackpackVisual.VisualCopy: returns {visualCopy} (line 207)");
             }
 
             return visualCopy;
@@ -273,10 +275,10 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         {
             int copyRenderers = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:227", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:284", 2d))
             {
                 ModLog.Every("BackpackVisual.CopyRenderers:227", 2d,
-                    $"BackpackVisual.CopyRenderers: returns {copyRenderers} (line 227)");
+                    $"BackpackVisual.CopyRenderers: returns {copyRenderers} (line 284)");
             }
 
             return copyRenderers;

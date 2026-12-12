@@ -137,35 +137,42 @@ internal static class FeatureTestHooks
         int removed = 0, mats = 0;
         foreach (string prefab in CostumePrefabs)
         {
-            GameObject go = ObjectDB.instance.GetItemPrefab(prefab);
-            ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
-            if (drop == null)
-            {
-                continue;
-            }
-
-            if (recipes.Remove(drop.m_itemData.m_shared.m_name))
-            {
-                removed++;
-            }
-
-            Recipe recipe = ObjectDB.instance.GetRecipe(drop.m_itemData);
-            if (recipe == null || recipe.m_resources == null)
-            {
-                continue;
-            }
-
-            foreach (Piece.Requirement r in recipe.m_resources)
-            {
-                if (r != null && r.m_resItem != null && materials.Add(r.m_resItem.m_itemData.m_shared.m_name))
-                {
-                    mats++;
-                }
-            }
+            ForgetPrefab(prefab, recipes, materials, ref removed, ref mats);
         }
 
         CostumeUnlock.RefreshRecipes(p);
         return "forgotten: " + removed + " recipe(s) removed, " + mats + " material(s) newly known, worn once " +
                CostumeUnlock.WornOnce(p);
+    }
+
+    // Drops the costume piece's recipe from the known ones and makes its materials known.
+    private static void ForgetPrefab(string prefab, HashSet<string> recipes, HashSet<string> materials, ref int removed,
+        ref int mats)
+    {
+        GameObject go = ObjectDB.instance.GetItemPrefab(prefab);
+        ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
+        if (drop == null)
+        {
+            return;
+        }
+
+        if (recipes.Remove(drop.m_itemData.m_shared.m_name))
+        {
+            removed++;
+        }
+
+        Recipe recipe = ObjectDB.instance.GetRecipe(drop.m_itemData);
+        if (recipe == null || recipe.m_resources == null)
+        {
+            return;
+        }
+
+        foreach (Piece.Requirement r in recipe.m_resources)
+        {
+            if (r != null && r.m_resItem != null && materials.Add(r.m_resItem.m_itemData.m_shared.m_name))
+            {
+                mats++;
+            }
+        }
     }
 }

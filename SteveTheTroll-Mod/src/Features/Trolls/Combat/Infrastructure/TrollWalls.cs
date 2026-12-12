@@ -52,9 +52,9 @@ internal static class TrollWalls
 
         {
             bool isWall = g != null && g.GetComponent<WearNTear>() != null && BreakRules.FortressWall(g.name);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.IsWall:45", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.IsWall:60", 2d))
             {
-                ModLog.Every("TrollWalls.IsWall:45", 2d, $"TrollWalls.IsWall: returns {isWall} (line 45)");
+                ModLog.Every("TrollWalls.IsWall:60", 2d, $"TrollWalls.IsWall: returns {isWall} (line 60)");
             }
 
             return isWall;
@@ -71,10 +71,10 @@ internal static class TrollWalls
                         (troll != null ? troll.GetLevel() : 0) + ") cannot break " + (wall != null ? wall.name : "?") +
                         " - only 2-star trolls break fortress walls");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.Order:56", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.Order:81", 2d))
                 {
                     ModLog.Every("TrollWalls.Order:56", 2d,
-                        $"TrollWalls.Order: returns false (line 56) - inputs (troll={troll}, wall={wall}, " +
+                        $"TrollWalls.Order: returns false (line 81) - inputs (troll={troll}, wall={wall}, " +
                         $"focus={focus})");
                 }
 
@@ -91,63 +91,66 @@ internal static class TrollWalls
     // every 5 s).
     private static int Assist(GameObject wall)
     {
-        if (Time.time < _nextAssist)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.Assist:69", 2d))
-                {
-                    ModLog.Every("TrollWalls.Assist:69", 2d,
-                        $"TrollWalls.Assist: returns 0 (line 69) - inputs (wall={wall})");
-                }
-
-                return 0;
-            }
-        }
-
-        _nextAssist = Time.time + AssistSeconds;
-        Player p = Player.m_localPlayer;
         int sent = 0;
-        foreach (Character c in Character.GetAllCharacters())
+        if (Time.time >= _nextAssist)
         {
-            if (c == null || c.IsDead() || !Breaks(c) || TrollTaming.Owner(c) != p.GetPlayerID())
+            _nextAssist = Time.time + AssistSeconds;
+            Player p = Player.m_localPlayer;
+            foreach (Character c in Character.GetAllCharacters())
             {
-                continue;
+                if (Joins(c, p) && SendBreak(c, wall))
+                {
+                    sent++;
+                }
             }
 
-            if (Vector3.Distance(c.transform.position, p.transform.position) > ModSettings.DefendRange.Value)
+            if (sent > 0)
             {
-                continue;
+                ModLog.Info("TrollWalls: " + p.GetPlayerName() + " hits fortress wall " + wall.name + " - " + sent +
+                            " own 2-star troll(s) join in");
             }
+        }
 
-            MonsterAI ai = c.GetComponent<MonsterAI>();
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (ai == null || ai.GetTargetCreature() != null || view == null || !view.IsValid() || !view.IsOwner())
-            {
-                continue;
-            }
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.Assist:119", 2d))
+        {
+            ModLog.Every("TrollWalls.Assist:119", 2d, $"TrollWalls.Assist: returns {sent} (line 119)");
+        }
 
+        return sent;
+    }
+
+    // A living breaker troll of the player that is in defend range.
+    private static bool Joins(Character c, Player p)
+    {
+        bool joins = c != null && !c.IsDead() && Breaks(c) && TrollTaming.Owner(c) == p.GetPlayerID() &&
+                     Vector3.Distance(c.transform.position, p.transform.position) <= ModSettings.DefendRange.Value;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.Joins:132", 2d))
+        {
+            ModLog.Every("TrollWalls.Joins:132", 2d, $"TrollWalls.Joins: returns {joins} (line 132) - inputs (c={c})");
+        }
+
+        return joins;
+    }
+
+    // Orders an idle troll this client owns to break the wall. Expected outcome: whether the order was sent.
+    private static bool SendBreak(Character c, GameObject wall)
+    {
+        MonsterAI ai = c.GetComponent<MonsterAI>();
+        ZNetView view = c.GetComponent<ZNetView>();
+        bool idle = ai != null && ai.GetTargetCreature() == null && view != null && view.IsValid() && view.IsOwner();
+        bool sent = false;
+        if (idle)
+        {
             string focus = TrollFocus.Normalize(view.GetZDO().GetString(TrollRegistry.FocusKey));
-            if (TrollOrderService.Send(new BreakSourceCommand(c, wall, focus)))
-            {
-                sent++;
-            }
+            sent = TrollOrderService.Send(new BreakSourceCommand(c, wall, focus));
         }
 
-        if (sent > 0)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.SendBreak:153", 2d))
         {
-            ModLog.Info("TrollWalls: " + p.GetPlayerName() + " hits fortress wall " + wall.name + " - " + sent +
-                        " own 2-star troll(s) join in");
+            ModLog.Every("TrollWalls.SendBreak:153", 2d, $"TrollWalls.SendBreak: returns {sent} (line 153) - idle {idle}");
         }
 
-        {
-            int assist = sent;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.Assist:107", 2d))
-            {
-                ModLog.Every("TrollWalls.Assist:107", 2d, $"TrollWalls.Assist: returns {assist} (line 107)");
-            }
-
-            return assist;
-        }
+        return sent;
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsCombatPatches.cs, TrollWalls_WallHit (MIGRATION_DECISIONS A5)
@@ -155,60 +158,29 @@ internal static class TrollWalls
     {
         internal static void Prefix(WearNTear __instance, HitData hit)
         {
-            if (hit == null || __instance == null || !ModSettings.On || !BreakRules.FortressWall(__instance.name))
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Prefix:117", 2d))
-                    {
-                        ModLog.Every("WallHit.Prefix:117", 2d,
-                            $"WallHit.Prefix: returns (line 117) - inputs (__instance={__instance}, hit={hit})");
-                    }
-
-                    return;
-                }
-            }
-
-            Character attacker = hit.GetAttacker();
-            if (attacker == null)
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Prefix:123", 2d))
-                    {
-                        ModLog.Every("WallHit.Prefix:123", 2d,
-                            $"WallHit.Prefix: returns (line 123) - inputs (__instance={__instance}, hit={hit})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (attacker == Player.m_localPlayer)
+            Character attacker = hit != null && __instance != null && ModSettings.On &&
+                                 BreakRules.FortressWall(__instance.name)
+                ? hit.GetAttacker()
+                : null;
+            if (attacker != null && attacker == Player.m_localPlayer)
             {
                 Assist(__instance.gameObject);
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Prefix:129", 2d))
-                    {
-                        ModLog.Every("WallHit.Prefix:129", 2d,
-                            $"WallHit.Prefix: returns (line 129) - inputs (__instance={__instance}, hit={hit})");
-                    }
-
-                    return;
-                }
             }
-
-            if (!Breaks(attacker))
+            else if (attacker != null && Breaks(attacker))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Prefix:134", 2d))
-                    {
-                        ModLog.Every("WallHit.Prefix:134", 2d,
-                            $"WallHit.Prefix: returns (line 134) - inputs (__instance={__instance}, hit={hit})");
-                    }
-
-                    return;
-                }
+                Boost(attacker, __instance, hit);
             }
 
+            if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Prefix:0", 2d))
+            {
+                ModLog.Every("WallHit.Prefix:0", 2d,
+                    $"WallHit.Prefix: done - inputs (__instance={__instance}, hit={hit}), attacker {attacker}");
+            }
+        }
+
+        // A breaker troll's hit on a fortress wall counts as a tamed-tier tool with the break damage.
+        private static void Boost(Character attacker, WearNTear wall, HitData hit)
+        {
             short before = hit.m_toolTier;
             float dmg = BreakRules.BreakDamage(hit.m_damage.m_blunt, hit.m_damage.m_chop, hit.m_damage.m_pickaxe);
             hit.m_toolTier = TamingRules.TamedToolTier;
@@ -218,8 +190,13 @@ internal static class TrollWalls
             {
                 _nextLog = Time.time + 3f;
                 ModLog.Info("TrollWalls: " + attacker.name + " (level " + attacker.GetLevel() +
-                            ") hits fortress wall " + __instance.name + ": tool tier " + before + " -> " +
+                            ") hits fortress wall " + wall.name + ": tool tier " + before + " -> " +
                             hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0"));
+            }
+
+            if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Boost:0", 2d))
+            {
+                ModLog.Every("WallHit.Boost:0", 2d, $"WallHit.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
             }
         }
     }

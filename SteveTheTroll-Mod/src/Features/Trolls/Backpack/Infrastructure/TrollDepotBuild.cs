@@ -18,22 +18,45 @@ internal static class TrollDepotBuild
         at = bed;
         Quaternion rot;
         bool level = false;
+        bool built = false;
         if (!TrollDepot.OnStack(bed, owner, out at, out rot, avoidBusy ? troll : null) &&
             !DepotSpots.FindSpot(troll, bed, out at, out rot, out level))
         {
             ModLog.Warn("TrollDepot: no spot for a troll depot near the bed at " + bed.ToString("F0"));
-            return false;
         }
-
-        if (level)
+        else
         {
-            DepotGround.Flatten(at, rot); // D-095: uneven spot -> the ground is levelled first
+            if (level)
+            {
+                DepotGround.Flatten(at, rot); // D-095: uneven spot -> the ground is levelled first
+            }
+
+            WarnDuplicate(troll, at, owner);
+            built = Place(at, rot, owner) != null;
+            if (built)
+            {
+                ModLog.Info("TrollDepot: depot built at " + at.ToString("F1") + " (" + DepotData.Chests.Length +
+                            " chests) for " + TrollTaming.Tag(troll));
+            }
         }
 
-        // 2026-11-06 (lab runs 144859 / 152341: "depot built" twice at the same spot 10-14 s apart, 8 chest ZDOs on 4
-        // places): the first depot's chests were no longer scene objects (the zone round the player unloads them),
-        // TrollDepot.Room() found none, so a second frame went on top. Logged here so the log says it was a duplicate
-        // and how many chests already stand there as ZDOs.
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:50", 2d))
+        {
+            ModLog.Every("TrollDepotBuild.Build:0", 2d,
+                $"TrollDepotBuild.Build: returns {built} (line 50) - inputs (troll={troll}, bed={bed}, owner={owner}, " +
+                $"avoidBusy={avoidBusy})");
+        }
+
+        return built;
+    }
+
+    // 2026-11-06 (lab runs 144859 / 152341: "depot built" twice at the same spot 10-14 s apart, 8 chest ZDOs on 4
+    // places): the first depot's chests were no longer scene objects (the zone round the player unloads them),
+    // TrollDepot.Room() found none, so a second frame went on top. Logged here so the log says it was a duplicate
+    // and how many chests already stand there as ZDOs. Expected outcome: a warning when chests of this owner already
+    // stand at `at`.
+    private static void WarnDuplicate(Character troll, Vector3 at, long owner)
+    {
         int unseen = 0;
         var known = new List<ZDO>();
         int zi = 0, zg = 0;
@@ -61,31 +84,10 @@ internal static class TrollDepotBuild
                         "player is too far) - a DUPLICATE, the old chests keep their items");
         }
 
-        if (Place(at, rot, owner) == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.WarnDuplicate:0", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:422", 2d))
-                {
-                    ModLog.Every("TrollDepotBuild.Build:422", 2d,
-                        $"TrollDepotBuild.Build: returns false (line 422) - inputs (troll={troll}, bed={bed}, " +
-                        $"owner={owner}, avoidBusy={avoidBusy})");
-                }
-
-                return false;
-            }
-        }
-
-        ModLog.Info("TrollDepot: depot built at " + at.ToString("F1") + " (" + DepotData.Chests.Length +
-                    " chests) for " + TrollTaming.Tag(troll));
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:427", 2d))
-            {
-                ModLog.Every("TrollDepotBuild.Build:427", 2d,
-                    $"TrollDepotBuild.Build: returns true (line 427) - inputs (troll={troll}, bed={bed}, " +
-                    $"owner={owner}, avoidBusy={avoidBusy})");
-            }
-
-            return true;
+            ModLog.Every("TrollDepotBuild.WarnDuplicate:0", 2d,
+                $"TrollDepotBuild.WarnDuplicate: unseen {unseen} - inputs (troll={troll}, at={at}, owner={owner})");
         }
     }
 
@@ -100,10 +102,10 @@ internal static class TrollDepotBuild
             ModLog.Warn("TrollDepot: prefab missing (frame " + (framePrefab != null) + ", chest " +
                         (chestPrefab != null) + ")");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:439", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:111", 2d))
                 {
                     ModLog.Every("TrollDepotBuild.Place:439", 2d,
-                        $"TrollDepotBuild.Place: returns null (line 439) - inputs (at={at}, rot={rot}, owner={owner})");
+                        $"TrollDepotBuild.Place: returns null (line 111) - inputs (at={at}, rot={rot}, owner={owner})");
                 }
 
                 return null;
@@ -122,10 +124,10 @@ internal static class TrollDepotBuild
 
         {
             GameObject place = frame;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:452", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:133", 2d))
             {
                 ModLog.Every("TrollDepotBuild.Place:452", 2d,
-                    $"TrollDepotBuild.Place: returns {place} (line 452)");
+                    $"TrollDepotBuild.Place: returns {place} (line 133)");
             }
 
             return place;
@@ -145,10 +147,10 @@ internal static class TrollDepotBuild
         {
             {
                 List<Container> chestsOf = list;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:462", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:156", 2d))
                 {
                     ModLog.Every("TrollDepotBuild.ChestsOf:462", 2d,
-                        $"TrollDepotBuild.ChestsOf: returns {chestsOf} (line 462)");
+                        $"TrollDepotBuild.ChestsOf: returns {chestsOf} (line 156)");
                 }
 
                 return chestsOf;
@@ -177,10 +179,10 @@ internal static class TrollDepotBuild
 
         {
             List<Container> chestsOfResult = list;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:484", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:188", 2d))
             {
                 ModLog.Every("TrollDepotBuild.ChestsOf:484", 2d,
-                    $"TrollDepotBuild.ChestsOf: returns {chestsOfResult} (line 484)");
+                    $"TrollDepotBuild.ChestsOf: returns {chestsOfResult} (line 188)");
             }
 
             return chestsOfResult;
