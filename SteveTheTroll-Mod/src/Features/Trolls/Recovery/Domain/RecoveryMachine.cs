@@ -98,86 +98,158 @@ internal sealed class RecoveryMachine
     /// One frame. stuck = seconds without progress, sustained = seconds of continuous progress, rageable = the
     /// obstruction may be attacked, headOn = a troll faces me in my way, legDone = the running leg is over
     /// (StuckRules.LegDone / HeadOnClear). Expected outcome: the command the game side must execute (None most frames).
-    internal RecoveryCmd Step(float now, float stuck, float sustained, bool rageable, bool headOn, bool legDone,
-        bool cliffAhead = false, bool ledgeOk = false, bool ledgeDone = false)
+    internal RecoveryCmd Step(RecoveryInput frame)
     {
-        switch (Stage)
+        if (RuleLog.Due("RecoveryMachine.Step", 2d))
         {
-            case RecoveryStage.Ledge:
-                if (!ledgeDone)
-                {
-                    return RecoveryCmd.None;
-                }
-
-                Stage = RecoveryStage.Travel;
-                return RecoveryCmd.EndLedge;
-            case RecoveryStage.Rage:
-                if (now - _stageStart < StuckRules.RageSeconds)
-                {
-                    return RecoveryCmd.None;
-                }
-
-                Stage = RecoveryStage.Travel;
-                return RecoveryCmd.EndRage;
-            case RecoveryStage.Leg:
-                if (!legDone)
-                {
-                    return RecoveryCmd.None;
-                }
-
-                if (DetourNumber == 2 && Leg == 0)
-                {
-                    Leg = 1;
-                    _stageStart = now;
-                    return RecoveryCmd.StartLeg;
-                }
-
-                DetoursDone = DetourNumber;
-                DetourNumber = 0;
-                Leg = 0;
-                HeadOn = false;
-                Stage = RecoveryStage.Travel;
-                return RecoveryCmd.EndLeg;
+            RuleLog.Every("RecoveryMachine.Step", 2d, $"RecoveryMachine.Step(frame={frame}, stage={Stage})");
         }
 
-        if (sustained >= StuckRules.SustainedReset)
+        bool running = Stage == RecoveryStage.Ledge || Stage == RecoveryStage.Rage || Stage == RecoveryStage.Leg;
+        RecoveryCmd cmd = running ? StepRunning(frame) : StepTravel(frame);
+        if (RuleLog.Due("RecoveryMachine.Step:115", 2d))
         {
-            return Dirty ? RecoveryCmd.CycleReset : RecoveryCmd.None;
+            RuleLog.Every("RecoveryMachine.Step:115", 2d, $"RecoveryMachine.Step: returns {cmd} (line 115)");
         }
 
-        if (stuck < StuckRules.StuckTrigger)
+        return cmd;
+    }
+
+    /// A ledge walk, a rage or a detour leg is running: None until it is over, then its End command.
+    private RecoveryCmd StepRunning(RecoveryInput frame)
+    {
+        if (RuleLog.Due("RecoveryMachine.StepRunning", 2d))
         {
-            return RecoveryCmd.None;
+            RuleLog.Every("RecoveryMachine.StepRunning", 2d, $"RecoveryMachine.StepRunning(stage={Stage})");
         }
 
-        if (rageable && !Raged)
+        RecoveryCmd cmd = RecoveryCmd.None;
+        if (Stage == RecoveryStage.Ledge && frame.LedgeDone)
+        {
+            Stage = RecoveryStage.Travel;
+            cmd = RecoveryCmd.EndLedge;
+        }
+        else if (Stage == RecoveryStage.Rage && frame.Now - _stageStart >= StuckRules.RageSeconds)
+        {
+            Stage = RecoveryStage.Travel;
+            cmd = RecoveryCmd.EndRage;
+        }
+        else if (Stage == RecoveryStage.Leg && frame.LegDone)
+        {
+            cmd = EndOfLeg(frame.Now);
+        }
+
+        if (RuleLog.Due("RecoveryMachine.StepRunning:147", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.StepRunning:147", 2d, $"RecoveryMachine.StepRunning: returns {cmd} (line 147)");
+        }
+
+        return cmd;
+    }
+
+    /// The running leg is over: detour 2 starts its second leg, otherwise the detour ends.
+    private RecoveryCmd EndOfLeg(float now)
+    {
+        if (RuleLog.Due("RecoveryMachine.EndOfLeg", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.EndOfLeg", 2d, $"RecoveryMachine.EndOfLeg(now={now}, detour={DetourNumber})");
+        }
+
+        RecoveryCmd cmd;
+        if (DetourNumber == 2 && Leg == 0)
+        {
+            Leg = 1;
+            _stageStart = now;
+            cmd = RecoveryCmd.StartLeg;
+        }
+        else
+        {
+            DetoursDone = DetourNumber;
+            DetourNumber = 0;
+            Leg = 0;
+            HeadOn = false;
+            Stage = RecoveryStage.Travel;
+            cmd = RecoveryCmd.EndLeg;
+        }
+
+        if (RuleLog.Due("RecoveryMachine.EndOfLeg:180", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.EndOfLeg:180", 2d, $"RecoveryMachine.EndOfLeg: returns {cmd} (line 180)");
+        }
+
+        return cmd;
+    }
+
+    /// Nothing is running: the troll travels, and when it is stuck it climbs the rungs - rage, ledge walk, detours.
+    private RecoveryCmd StepTravel(RecoveryInput frame)
+    {
+        if (RuleLog.Due("RecoveryMachine.StepTravel", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.StepTravel", 2d, $"RecoveryMachine.StepTravel(frame={frame})");
+        }
+
+        RecoveryCmd cmd;
+        if (frame.SustainedSeconds >= StuckRules.SustainedReset)
+        {
+            cmd = Dirty ? RecoveryCmd.CycleReset : RecoveryCmd.None;
+        }
+        else if (frame.StuckSeconds < StuckRules.StuckTrigger)
+        {
+            cmd = RecoveryCmd.None;
+        }
+        else if (frame.Rageable && !Raged)
         {
             Raged = true;
             Stage = RecoveryStage.Rage;
-            _stageStart = now;
-            return RecoveryCmd.StartRage;
+            _stageStart = frame.Now;
+            cmd = RecoveryCmd.StartRage;
         }
-
-        // Item 5: a cliff on the way is not a thing to turn around - the troll walks over it first; after both detours
-        // the ledge walk is the last rung before the cycle fails
-        if (ledgeOk && !LedgeUsed && (cliffAhead || DetoursDone >= 2))
+        else if (frame.LedgeOk && !LedgeUsed && (frame.CliffAhead || DetoursDone >= 2))
         {
+            // Item 5: a cliff on the way is not a thing to turn around - the troll walks over it first; after both
+            // detours the ledge walk is the last rung before the cycle fails
             LedgeUsed = true;
             Stage = RecoveryStage.Ledge;
-            _stageStart = now;
-            return RecoveryCmd.StartLedge;
+            _stageStart = frame.Now;
+            cmd = RecoveryCmd.StartLedge;
+        }
+        else if (DetoursDone >= 2)
+        {
+            cmd = RecoveryCmd.CycleFailed;
+        }
+        else
+        {
+            cmd = BeginDetour(frame);
         }
 
-        if (DetoursDone >= 2)
+        if (RuleLog.Due("RecoveryMachine.StepTravel:230", 2d))
         {
-            return RecoveryCmd.CycleFailed;
+            RuleLog.Every("RecoveryMachine.StepTravel:230", 2d, $"RecoveryMachine.StepTravel: returns {cmd} (line 230)");
+        }
+
+        return cmd;
+    }
+
+    /// The next detour starts with its first leg.
+    private RecoveryCmd BeginDetour(RecoveryInput frame)
+    {
+        if (RuleLog.Due("RecoveryMachine.BeginDetour", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.BeginDetour", 2d,
+                $"RecoveryMachine.BeginDetour(now={frame.Now}, headOn={frame.HeadOn}, done={DetoursDone})");
         }
 
         DetourNumber = DetoursDone + 1;
         Leg = 0;
-        HeadOn = headOn && DetoursDone == 0;
+        HeadOn = frame.HeadOn && DetoursDone == 0;
         Stage = RecoveryStage.Leg;
-        _stageStart = now;
-        return RecoveryCmd.StartLeg;
+        _stageStart = frame.Now;
+        RecoveryCmd cmd = RecoveryCmd.StartLeg;
+        if (RuleLog.Due("RecoveryMachine.BeginDetour:253", 2d))
+        {
+            RuleLog.Every("RecoveryMachine.BeginDetour:253", 2d, $"RecoveryMachine.BeginDetour: returns {cmd} (line 253)");
+        }
+
+        return cmd;
     }
 }

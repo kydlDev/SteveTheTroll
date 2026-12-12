@@ -6,6 +6,19 @@ using SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Execution;
 
+/// <summary>The game-side actions a recovery decision can run (any may be null: that command then does nothing).</summary>
+internal sealed class RecoveryActions
+{
+    internal Action StartRage { get; set; }
+    internal Action EndRage { get; set; }
+    internal Action<RecoveryDecision> StartLeg { get; set; }
+    internal Action EndLeg { get; set; }
+    internal Action CycleFailed { get; set; }
+    internal Action CycleReset { get; set; }
+    internal Action StartLedge { get; set; }
+    internal Action EndLedge { get; set; }
+}
+
 /// <summary>
 ///     Architecture V2 (D-169), recovery slice: turns a RecoveryDecision into the one side effect it stands for. It
 ///     owns the delegates (bound once by TrollRecovery to its own methods: no closure per frame), the decision only
@@ -21,20 +34,22 @@ internal sealed class RecoveryExecutor
     private readonly Action<RecoveryDecision> _startLeg;
     private readonly Action _startRage, _endRage, _endLeg, _cycleFailed, _cycleReset, _startLedge, _endLedge;
 
-    internal RecoveryExecutor(ITrollOwnership owner, Action startRage, Action endRage,
-        Action<RecoveryDecision> startLeg, Action endLeg, Action cycleFailed, Action cycleReset,
-        Action startLedge = null,
-        Action endLedge = null)
+    internal RecoveryExecutor(ITrollOwnership owner, RecoveryActions actions)
     {
-        _startLedge = startLedge;
-        _endLedge = endLedge;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"RecoveryExecutor.RecoveryExecutor(owner={owner}, actions={actions})");
+        }
+
         _owner = owner;
-        _startRage = startRage;
-        _endRage = endRage;
-        _startLeg = startLeg;
-        _endLeg = endLeg;
-        _cycleFailed = cycleFailed;
-        _cycleReset = cycleReset;
+        _startLedge = actions.StartLedge;
+        _endLedge = actions.EndLedge;
+        _startRage = actions.StartRage;
+        _endRage = actions.EndRage;
+        _startLeg = actions.StartLeg;
+        _endLeg = actions.EndLeg;
+        _cycleFailed = actions.CycleFailed;
+        _cycleReset = actions.CycleReset;
     }
 
     /// Expected outcome: Success(command) when its action ran; Ignored for None (or a command without an action);
@@ -54,7 +69,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Execute:47", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Execute:47", 2d,
-                        $"RecoveryExecutor.Execute: returns {ignored} (line 47)");
+                        $"RecoveryExecutor.Execute: returns {ignored} (line 70)");
                 }
 
                 return ignored;
@@ -68,7 +83,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Execute:52", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Execute:52", 2d,
-                        $"RecoveryExecutor.Execute: returns {rejected} (line 52)");
+                        $"RecoveryExecutor.Execute: returns {rejected} (line 84)");
                 }
 
                 return rejected;
@@ -96,7 +111,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:66", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:66", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke} (line 66)");
+                        $"RecoveryExecutor.Run: returns {invoke} (line 112)");
                 }
 
                 return invoke;
@@ -107,7 +122,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:67", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:67", 2d,
-                        $"RecoveryExecutor.Run: returns {run} (line 67)");
+                        $"RecoveryExecutor.Run: returns {run} (line 123)");
                 }
 
                 return run;
@@ -121,7 +136,7 @@ internal sealed class RecoveryExecutor
                         if (RuleLog.Due("RecoveryExecutor.Run:71", 2d))
                         {
                             RuleLog.Every("RecoveryExecutor.Run:71", 2d,
-                                $"RecoveryExecutor.Run: returns {runResult} (line 71)");
+                                $"RecoveryExecutor.Run: returns {runResult} (line 137)");
                         }
 
                         return runResult;
@@ -133,7 +148,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:75", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:75", 2d,
-                        $"RecoveryExecutor.Run: returns {runValue} (line 75)");
+                        $"RecoveryExecutor.Run: returns {runValue} (line 149)");
                 }
 
                 return runValue;
@@ -144,7 +159,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:76", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:76", 2d,
-                        $"RecoveryExecutor.Run: returns {invokeResult} (line 76)");
+                        $"RecoveryExecutor.Run: returns {invokeResult} (line 160)");
                 }
 
                 return invokeResult;
@@ -155,7 +170,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:77", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:77", 2d,
-                        $"RecoveryExecutor.Run: returns {invokeValue} (line 77)");
+                        $"RecoveryExecutor.Run: returns {invokeValue} (line 171)");
                 }
 
                 return invokeValue;
@@ -166,7 +181,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:78", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:78", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke2} (line 78)");
+                        $"RecoveryExecutor.Run: returns {invoke2} (line 182)");
                 }
 
                 return invoke2;
@@ -177,7 +192,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:79", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:79", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke3} (line 79)");
+                        $"RecoveryExecutor.Run: returns {invoke3} (line 193)");
                 }
 
                 return invoke3;
@@ -188,7 +203,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:80", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:80", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke4} (line 80)");
+                        $"RecoveryExecutor.Run: returns {invoke4} (line 204)");
                 }
 
                 return invoke4;
@@ -199,7 +214,7 @@ internal sealed class RecoveryExecutor
                 if (RuleLog.Due("RecoveryExecutor.Run:81", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Run:81", 2d,
-                        $"RecoveryExecutor.Run: returns {run2} (line 81)");
+                        $"RecoveryExecutor.Run: returns {run2} (line 215)");
                 }
 
                 return run2;
@@ -224,7 +239,7 @@ internal sealed class RecoveryExecutor
             if (RuleLog.Due("RecoveryExecutor.Invoke:93", 2d))
             {
                 RuleLog.Every("RecoveryExecutor.Invoke:93", 2d,
-                    $"RecoveryExecutor.Invoke: returns {invoke} (line 93)");
+                    $"RecoveryExecutor.Invoke: returns {invoke} (line 240)");
             }
 
             return invoke;

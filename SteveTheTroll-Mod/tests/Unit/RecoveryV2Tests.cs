@@ -147,7 +147,7 @@ public class RecoveryV2Tests
         var p = new RecoveryPipeline();
         foreach (RecoveryInput f in frames)
         {
-            RecoveryCmd expected = m.Step(f.Now, f.StuckSeconds, f.SustainedSeconds, f.Rageable, f.HeadOn, f.LegDone);
+            RecoveryCmd expected = m.Step(f);
             OperationResponse<RecoveryDecision> got = p.Evaluate(f);
             using (Assert.EnterMultipleScope())
             {
@@ -176,9 +176,12 @@ public class RecoveryV2Tests
 
     private static RecoveryExecutor Exec(Owner o, List<string> log)
     {
-        return new RecoveryExecutor(o, () => log.Add("rage"), () => log.Add("endRage"),
-            d => log.Add("leg" + d.DetourNumber + "." + d.Leg), () => log.Add("endLeg"), () => log.Add("failed"),
-            () => log.Add("reset"));
+        return new RecoveryExecutor(o, new RecoveryActions
+        {
+            StartRage = () => log.Add("rage"), EndRage = () => log.Add("endRage"),
+            StartLeg = d => log.Add("leg" + d.DetourNumber + "." + d.Leg), EndLeg = () => log.Add("endLeg"),
+            CycleFailed = () => log.Add("failed"), CycleReset = () => log.Add("reset")
+        });
     }
 
     private static RecoveryDecision Decide(RecoveryPipeline p, RecoveryInput i)
@@ -248,7 +251,7 @@ public class RecoveryV2Tests
     {
         var log = new List<string>();
         Assert.That(
-            new RecoveryExecutor(null, null, null, null, null, null, null)
+            new RecoveryExecutor(null, new RecoveryActions())
                 .Execute(Decide(new RecoveryPipeline(), In(0f, Stuck))).Status, Is.EqualTo(ResponseStatus.Rejected));
     }
 
@@ -256,7 +259,7 @@ public class RecoveryV2Tests
     public void Executor_MissingAction_Ignored()
     {
         OperationResponse<RecoveryCmd> r =
-            new RecoveryExecutor(new Owner(), null, null, null, null, null, null).Execute(Decide(new RecoveryPipeline(),
+            new RecoveryExecutor(new Owner(), new RecoveryActions()).Execute(Decide(new RecoveryPipeline(),
                 In(0f, Stuck)));
         Assert.That(r.Status, Is.EqualTo(ResponseStatus.Ignored));
     }

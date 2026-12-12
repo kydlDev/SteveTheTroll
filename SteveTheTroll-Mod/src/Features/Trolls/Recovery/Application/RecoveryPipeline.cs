@@ -49,7 +49,7 @@ internal sealed class RecoveryPipeline
             if (RuleLog.Due("RecoveryPipeline.Evaluate:38", 2d))
             {
                 RuleLog.Every("RecoveryPipeline.Evaluate:38", 2d,
-                    $"RecoveryPipeline.Evaluate: returns {run} (line 38)");
+                    $"RecoveryPipeline.Evaluate: returns {run} (line 55)");
             }
 
             return run;
@@ -73,7 +73,7 @@ internal sealed class RecoveryPipeline
             if (RuleLog.Due("RecoveryPipeline.BeginCycle:46", 2d))
             {
                 RuleLog.Every("RecoveryPipeline.BeginCycle:46", 2d,
-                    $"RecoveryPipeline.BeginCycle: returns {stage} (line 46)");
+                    $"RecoveryPipeline.BeginCycle: returns {stage} (line 79)");
             }
 
             return stage;
@@ -97,7 +97,7 @@ internal sealed class RecoveryPipeline
             if (RuleLog.Due("RecoveryPipeline.Abort:54", 2d))
             {
                 RuleLog.Every("RecoveryPipeline.Abort:54", 2d,
-                    $"RecoveryPipeline.Abort: returns {stage} (line 54)");
+                    $"RecoveryPipeline.Abort: returns {stage} (line 103)");
             }
 
             return stage;
@@ -111,14 +111,13 @@ internal sealed class RecoveryPipeline
             RuleLog.Every("RecoveryPipeline.Decide", 2d, $"RecoveryPipeline.Decide(i={i})");
         }
 
-        RecoveryCmd cmd = Machine.Step(i.Now, i.StuckSeconds, i.SustainedSeconds, i.Rageable, i.HeadOn, i.LegDone,
-            i.CliffAhead, i.LedgeOk, i.LedgeDone);
+        RecoveryCmd cmd = Machine.Step(i);
         {
             var success = OperationResponse<RecoveryDecision>.Success(RecoveryDecision.Of(cmd, Machine));
             if (RuleLog.Due("RecoveryPipeline.Decide:62", 2d))
             {
                 RuleLog.Every("RecoveryPipeline.Decide:62", 2d,
-                    $"RecoveryPipeline.Decide: returns {success} (line 62)");
+                    $"RecoveryPipeline.Decide: returns {success} (line 123)");
             }
 
             return success;
