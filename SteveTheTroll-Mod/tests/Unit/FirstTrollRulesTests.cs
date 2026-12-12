@@ -54,7 +54,7 @@ public class FirstTrollRulesTests
     [TestCase(0f, 0f, 0f, 1f, -90f, -50f, 0f)] // turned 90 degrees to the left: -X
     public void AheadPoint(float x, float z, float fx, float fz, float turn, float expectX, float expectZ)
     {
-        FirstTrollRules.AheadPoint(x, z, fx, fz, 50f, turn, out float ox, out float oz);
+        FirstTrollRules.AheadPoint(new AheadStart(x, z, fx, fz), 50f, turn, out float ox, out float oz);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ox, Is.EqualTo(expectX).Within(0.01f));
@@ -67,7 +67,7 @@ public class FirstTrollRulesTests
     {
         foreach (float turn in FirstTrollRules.HeadingTurns)
         {
-            FirstTrollRules.AheadPoint(100f, 200f, 3f, -4f, 50f, turn, out float ox, out float oz);
+            FirstTrollRules.AheadPoint(new AheadStart(100f, 200f, 3f, -4f), 50f, turn, out float ox, out float oz);
             double d = Math.Sqrt((ox - 100f) * (ox - 100f) + (oz - 200f) * (oz - 200f));
             Assert.That(d, Is.EqualTo(50d).Within(0.01), "turn " + turn);
         }

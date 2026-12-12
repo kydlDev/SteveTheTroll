@@ -73,7 +73,7 @@ internal static class TrollSpacing
             OtherZ[n++] = other.transform.position.z;
         }
 
-        if (!SpacingRules.Push(pos.x, pos.z, OtherX, OtherZ, n, self.GetInstanceID(), out float dx, out float dz))
+        if (!SpacingRules.Push(pos.x, pos.z, new SpacingNeighbours(OtherX, OtherZ, n), self.GetInstanceID(), out float dx, out float dz))
         {
             if (RuleLog.IsOn())
             {

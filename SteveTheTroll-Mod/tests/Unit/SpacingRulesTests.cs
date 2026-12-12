@@ -8,7 +8,7 @@ public class SpacingRulesTests
 {
     private static bool Push(float x, float z, float[] ox, float[] oz, int tie, out float dx, out float dz)
     {
-        return SpacingRules.Push(x, z, ox, oz, ox.Length, tie, out dx, out dz);
+        return SpacingRules.Push(x, z, new SpacingNeighbours(ox, oz, ox.Length), tie, out dx, out dz);
     }
 
     [Test]
@@ -70,6 +70,6 @@ public class SpacingRulesTests
     public void CountLimitsTheOthersRead()
     {
         // the second entry is stale data beyond `count`
-        Assert.That(SpacingRules.Push(0f, 0f, new[] { 10f, 1f }, new[] { 0f, 0f }, 1, 1, out _, out _), Is.False);
+        Assert.That(SpacingRules.Push(0f, 0f, new SpacingNeighbours(new[] { 10f, 1f }, new[] { 0f, 0f }, 1), 1, out _, out _), Is.False);
     }
 }

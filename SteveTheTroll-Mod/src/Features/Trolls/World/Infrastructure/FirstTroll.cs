@@ -118,7 +118,7 @@ internal static class FirstTroll
         Vector3 fwd = p.transform.forward;
         foreach (float turn in FirstTrollRules.HeadingTurns)
         {
-            FirstTrollRules.AheadPoint(pos.x, pos.z, fwd.x, fwd.z, FirstTrollRules.Ahead, turn, out float x,
+            FirstTrollRules.AheadPoint(new AheadStart(pos.x, pos.z, fwd.x, fwd.z), FirstTrollRules.Ahead, turn, out float x,
                 out float z);
             var spot = new Vector3(x, 0f, z);
             if (!ZoneSystem.instance.IsZoneLoaded(spot) || !ZoneSystem.instance.GetSolidHeight(spot, out float h) ||

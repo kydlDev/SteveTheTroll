@@ -3,6 +3,27 @@ using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.World.Domain;
 
+/// <summary>Where the player stands (x, z) and looks (forward x, z; any length, zero = north).</summary>
+internal readonly struct AheadStart
+{
+    internal AheadStart(float x, float z, float forwardX, float forwardZ)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"AheadStart.AheadStart(x={x}, z={z}, forward=({forwardX}, {forwardZ}))");
+        }
+
+        X = x;
+        Z = z;
+        ForwardX = forwardX;
+        ForwardZ = forwardZ;
+    }
+
+    internal float X { get; }
+    internal float Z { get; }
+    internal float ForwardX { get; }
+    internal float ForwardZ { get; }
+}
 /// <summary>
 ///     D-237 (user 2026-12-11): a player with no tamed troll gets one wild troll 50 m in front of them as soon as they
 ///     cross 200 m from their bed. Game-free rules: when it fires, and where the troll stands. Flat metres.
@@ -40,10 +61,10 @@ internal static class FirstTrollRules
         armedAfter = inside || (armed && !spawn);
         {
             bool stepResult = spawn;
-            if (RuleLog.Due("FirstTrollRules.Step:22", 2d))
+            if (RuleLog.Due("FirstTrollRules.Step:71", 2d))
             {
-                RuleLog.Every("FirstTrollRules.Step:22", 2d,
-                    $"FirstTrollRules.Step: returns {stepResult} (line 22) - armedAfter={armedAfter}, " +
+                RuleLog.Every("FirstTrollRules.Step:71", 2d,
+                    $"FirstTrollRules.Step: returns {stepResult} (line 71) - armedAfter={armedAfter}, " +
                     $"usable={usable}, inside={inside}");
             }
 
@@ -56,9 +77,10 @@ internal static class FirstTrollRules
     ///     above). `forwardX` / `forwardZ` is the player's look direction (any length; a zero vector means north, +Z).
     ///     Expected outcome: a point exactly `ahead` metres from the player.
     /// </summary>
-    internal static void AheadPoint(float x, float z, float forwardX, float forwardZ, float ahead, float turnDegrees,
-        out float outX, out float outZ)
+    internal static void AheadPoint(AheadStart from, float ahead, float turnDegrees, out float outX,
+        out float outZ)
     {
+        float x = from.X, z = from.Z, forwardX = from.ForwardX, forwardZ = from.ForwardZ;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
