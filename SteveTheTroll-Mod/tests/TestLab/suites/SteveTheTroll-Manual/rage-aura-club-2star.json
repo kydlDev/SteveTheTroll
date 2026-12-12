@@ -1,0 +1,199 @@
+{
+    "name":  "rage-aura-club-2star",
+    "description":  "EXTRA visual check (user 2026-12-12, not part of the automatic suite): a raging troll (club-2star) carries the red aura. A frozen Greydwarf stands near the troll so it rages; stt.rageAura must say ok and three screenshots (aura-club-2star-a/b/c) are taken for a person to LOOK at. Run by hand: lab-chain -Tests with the six rage-aura-* tests of SteveTheTroll-Manual.",
+    "timeout":  120,
+    "steps":  [
+                  {
+                      "do":  "use",
+                      "block":  "start",
+                      "args":  {
+                                   "clearTrolls":  true,
+                                   "slippers":  true,
+                                   "hub":  true,
+                                   "hubDz":  -45,
+                                   "clearMobs":  true
+                               }
+                  },
+                  {
+                      "do":  "setConfig",
+                      "guid":  "com.kydldev.KydlTools",
+                      "section":  "SteveTheTroll - TrollTamed",
+                      "key":  "RageRange",
+                      "value":  "15",
+                      "label":  "club-2star : rage on (the suite baseline has it off)"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "guid":  "com.kydldev.KydlTools",
+                      "section":  "SteveTheTroll - TrollTamed",
+                      "key":  "RageAuraIntensity",
+                      "value":  "3",
+                      "label":  "club-2star : aura at its strongest setting (3) so it can be seen"
+                  },
+                  {
+                      "do":  "console",
+                      "command":  "env Crypt",
+                      "label":  "club-2star : dark lighting, so the red light shows"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.spawnTroll",
+                      "args":  {
+                                   "dx":  0,
+                                   "dz":  10
+                               },
+                      "as":  "troll"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.setLevel",
+                      "args":  {
+                                   "troll":  "troll",
+                                   "level":  3
+                               },
+                      "label":  "club-2star : 2 star(s)"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.weaponOf",
+                      "args":  {
+                                   "troll":  "troll"
+                               },
+                      "regex":  ".*",
+                      "label":  "club-2star : the weapon the troll swings (logged)"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.spawnMob",
+                      "args":  {
+                                   "prefab":  "Greydwarf",
+                                   "dx":  4,
+                                   "dz":  8
+                               },
+                      "as":  "mob"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.freezeMob",
+                      "args":  {
+                                   "mob":  "mob"
+                               },
+                      "expect":  true
+                  },
+                  {
+                      "do":  "wait",
+                      "until":  {
+                                    "check":  "hook",
+                                    "name":  "stt.rageState",
+                                    "args":  {
+                                                 "troll":  "troll"
+                                             },
+                                    "expect":  "raging"
+                                },
+                      "timeout":  8,
+                      "label":  "club-2star : the troll rages",
+                      "stop":  true
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  1
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.lookAt",
+                      "args":  {
+                                   "target":  "troll",
+                                   "height":  3
+                               }
+                  },
+                  {
+                      "do":  "check",
+                      "check":  "hook",
+                      "name":  "stt.rageAura",
+                      "args":  {
+                                   "troll":  "troll"
+                               },
+                      "expect":  "ok",
+                      "label":  "club-2star : the red rage light is on"
+                  },
+                  {
+                      "do":  "invoke",
+                      "method":  "Kydl.GameProbe.ProbeApi.Screenshot",
+                      "label":  "aura-club-2star-a"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.7
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.lookAt",
+                      "args":  {
+                                   "target":  "troll",
+                                   "height":  3
+                               }
+                  },
+                  {
+                      "do":  "invoke",
+                      "method":  "Kydl.GameProbe.ProbeApi.Screenshot",
+                      "label":  "aura-club-2star-b"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.7
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.lookAt",
+                      "args":  {
+                                   "target":  "troll",
+                                   "height":  3
+                               }
+                  },
+                  {
+                      "do":  "invoke",
+                      "method":  "Kydl.GameProbe.ProbeApi.Screenshot",
+                      "label":  "aura-club-2star-c"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.7
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.lookAt",
+                      "args":  {
+                                   "target":  "troll",
+                                   "height":  3
+                               }
+                  },
+                  {
+                      "do":  "console",
+                      "command":  "killenemies"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "stt.clearTrolls",
+                      "label":  "club-2star : the troll is removed (not killed), so no body blocks the next view"
+                  },
+                  {
+                      "do":  "console",
+                      "command":  "env Clear"
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "hook",
+                        "name":  "kc.errorsThisTest",
+                        "expect":  "errors 0"
+                    },
+                    {
+                        "check":  "noErrors",
+                        "source":  "SteveTheTroll"
+                    }
+                ]
+}
