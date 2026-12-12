@@ -21,69 +21,33 @@ internal static class ColliderPoints
 
     internal static ColliderShape ShapeOf(Collider c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf", 2d))
-        {
-            ModLog.Every("ColliderPoints.ShapeOf", 2d, $"ColliderPoints.ShapeOf(c={c})");
-        }
-
+        ColliderShape shape;
         switch (c)
         {
             case BoxCollider:
-            {
-                ColliderShape box = ColliderShape.Box;
-                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:27", 2d))
-                {
-                    ModLog.Every("ColliderPoints.ShapeOf:27", 2d,
-                        $"ColliderPoints.ShapeOf: returns {box} (line 27)");
-                }
-
-                return box;
-            }
+                shape = ColliderShape.Box;
+                break;
             case SphereCollider:
-            {
-                ColliderShape sphere = ColliderShape.Sphere;
-                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:29", 2d))
-                {
-                    ModLog.Every("ColliderPoints.ShapeOf:29", 2d,
-                        $"ColliderPoints.ShapeOf: returns {sphere} (line 29)");
-                }
-
-                return sphere;
-            }
+                shape = ColliderShape.Sphere;
+                break;
             case CapsuleCollider:
-            {
-                ColliderShape capsule = ColliderShape.Capsule;
-                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:31", 2d))
-                {
-                    ModLog.Every("ColliderPoints.ShapeOf:31", 2d,
-                        $"ColliderPoints.ShapeOf: returns {capsule} (line 31)");
-                }
-
-                return capsule;
-            }
+                shape = ColliderShape.Capsule;
+                break;
             case MeshCollider mesh:
-            {
-                ColliderShape shapeOf = mesh.convex ? ColliderShape.ConvexMesh : ColliderShape.ConcaveMesh;
-                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:33", 2d))
-                {
-                    ModLog.Every("ColliderPoints.ShapeOf:33", 2d,
-                        $"ColliderPoints.ShapeOf: returns {shapeOf} (line 33)");
-                }
-
-                return shapeOf;
-            }
+                shape = mesh.convex ? ColliderShape.ConvexMesh : ColliderShape.ConcaveMesh;
+                break;
             default:
-            {
-                ColliderShape other = ColliderShape.Other;
-                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:35", 2d))
-                {
-                    ModLog.Every("ColliderPoints.ShapeOf:35", 2d,
-                        $"ColliderPoints.ShapeOf: returns {other} (line 35)");
-                }
-
-                return other;
-            }
+                shape = ColliderShape.Other;
+                break;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:50", 2d))
+        {
+            ModLog.Every("ColliderPoints.ShapeOf:0", 2d,
+                $"ColliderPoints.ShapeOf: returns {shape} (line 50) - inputs (c={c})");
+        }
+
+        return shape;
     }
 
     /// Expected outcome: the point of `c` nearest to `from` - exact for the four shapes Unity supports, the nearest
@@ -96,10 +60,10 @@ internal static class ColliderPoints
         {
             {
                 Vector3 closestPoint = c.ClosestPoint(from);
-                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:46", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:69", 2d))
                 {
                     ModLog.Every("ColliderPoints.Closest:46", 2d,
-                        $"ColliderPoints.Closest: returns {closestPoint} (line 46)");
+                        $"ColliderPoints.Closest: returns {closestPoint} (line 69)");
                 }
 
                 return closestPoint;
@@ -118,10 +82,10 @@ internal static class ColliderPoints
 
         {
             Vector3 closestResult = onBounds;
-            if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:56", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:91", 2d))
             {
                 ModLog.Every("ColliderPoints.Closest:56", 2d,
-                    $"ColliderPoints.Closest: returns {closestResult} (line 56)");
+                    $"ColliderPoints.Closest: returns {closestResult} (line 91)");
             }
 
             return closestResult;

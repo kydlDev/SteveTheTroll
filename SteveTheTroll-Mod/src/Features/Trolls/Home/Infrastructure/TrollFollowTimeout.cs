@@ -36,68 +36,88 @@ internal static class TrollFollowTimeout
     /// <summary>Plugin.Update, once a second. Expected outcome: how many follow orders ended this time.</summary>
     internal static int Tick()
     {
-        if (Time.time < _next || !ModSettings.On)
+        int ended = 0;
+        bool due = Time.time >= _next && ModSettings.On;
+        if (due)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Tick:47", 2d))
+            _next = Time.time + 1f;
+            float timeout = ModSettings.FollowSeconds.Value;
+            foreach (Character c in Character.GetAllCharacters())
             {
-                ModLog.Every("TrollFollowTimeout.Tick:47", 2d,
-                    $"TrollFollowTimeout.Tick: returns 0 (line 47) - not due yet or the mod is off (now {Time.time}, " +
-                    $"next {_next})");
+                if (Expire(c, timeout))
+                {
+                    ended++;
+                }
             }
-
-            return 0;
         }
 
-        _next = Time.time + 1f;
-        float timeout = ModSettings.FollowSeconds.Value;
-        int ended = 0;
-        foreach (Character c in Character.GetAllCharacters())
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Tick:60", 2d))
         {
-            if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c))
-            {
-                continue;
-            }
+            ModLog.Every("TrollFollowTimeout.Tick:0", 2d,
+                $"TrollFollowTimeout.Tick: returns {ended} (line 60) - due {due} (now {Time.time}, next {_next})");
+        }
 
+        return ended;
+    }
+
+    // One character: ends the follow when it is an own tamed troll whose follow ran out. Expected outcome: true when
+    // the follow was ended now.
+    private static bool Expire(Character c, float timeout)
+    {
+        bool ended = false;
+        if (c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c))
+        {
             ZNetView view = c.GetComponent<ZNetView>();
             MonsterAI ai = c.GetComponent<MonsterAI>();
-            if (view == null || !view.IsValid() || !view.IsOwner() || ai == null)
+            if (view != null && view.IsValid() && view.IsOwner() && ai != null)
             {
-                continue;
+                ended = Judge(c, ai, timeout);
             }
+        }
 
-            int id = c.GetInstanceID();
-            if (TrollRage.IsRaging(c))
-            {
-                Since[id] = Time.time; // D-240: the clock waits while the troll rages
-                continue;
-            }
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Expire:84", 2d))
+        {
+            ModLog.Every("TrollFollowTimeout.Expire:0", 2d,
+                $"TrollFollowTimeout.Expire: returns {ended} (line 84) - inputs (c={c}, timeout={timeout})");
+        }
 
-            if (ai.GetFollowTarget() == null)
-            {
-                Since.Remove(id);
-                continue;
-            }
+        return ended;
+    }
 
-            if (!Since.TryGetValue(id, out float start))
-            {
-                Since[id] = Time.time;
-                continue;
-            }
-
-            if (!FollowTimeoutRules.Expired(Time.time - start, timeout))
-            {
-                continue;
-            }
-
+    // The follow clock of one troll: waits while it rages, resets without a follow target, ends the follow when the
+    // time is up. Expected outcome: true when the follow was ended.
+    private static bool Judge(Character c, MonsterAI ai, float timeout)
+    {
+        bool ended = false;
+        int id = c.GetInstanceID();
+        if (TrollRage.IsRaging(c))
+        {
+            Since[id] = Time.time; // D-240: the clock waits while the troll rages
+        }
+        else if (ai.GetFollowTarget() == null)
+        {
+            Since.Remove(id);
+        }
+        else if (!Since.TryGetValue(id, out float start))
+        {
+            Since[id] = Time.time;
+        }
+        else if (FollowTimeoutRules.Expired(Time.time - start, timeout))
+        {
             Since.Remove(id);
             TrollTaming.StopFollow(ai);
-            ended++;
+            ended = true;
             ModLog.Info("TrollFollowTimeout: " + TrollTaming.Tag(c) + " followed for " +
                         (Time.time - start).ToString("F0") + " s without another command - follow ended, back to " +
                         "its routine (timeout " + timeout.ToString("F0") + " s)");
         }
 
-        ModLog.Every("TrollFollowTimeout.Tick:end", 10d, "TrollFollowTimeout.Tick: returns " + ended);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Judge:121", 2d))
+        {
+            ModLog.Every("TrollFollowTimeout.Judge:0", 2d,
+                $"TrollFollowTimeout.Judge: returns {ended} (line 121) - inputs (c={c}, timeout={timeout})");
+        }
+
         return ended;
     }
 }
