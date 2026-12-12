@@ -95,24 +95,38 @@ internal sealed class ClearCommand : SttCommand
                     loaded.Add(view.GetZDO());
                 }
 
-                if (Within(at, c.transform.position, radius))
+                int how = Within(at, c.transform.position, radius) ? Dispose(c, view, drops) : 0;
+                if (how == 1)
                 {
-                    if (drops && !c.IsDead())
-                    {
-                        var hit = new HitData { m_point = c.transform.position };
-                        hit.m_damage.m_damage = 1e10f;
-                        c.Damage(hit);
-                        killed++;
-                    }
-                    else if (view != null && view.IsValid())
-                    {
-                        view.ClaimOwnership();
-                        ZNetScene.instance.Destroy(c.gameObject);
-                        removed++;
-                    }
+                    killed++;
+                }
+                else if (how == 2)
+                {
+                    removed++;
                 }
             }
         }
+    }
+
+    // Kills the creature (1) when asked to and it is alive, else removes it from the world (2); 0 = nothing done.
+    private static int Dispose(Character c, ZNetView view, bool drops)
+    {
+        int how = 0;
+        if (drops && !c.IsDead())
+        {
+            var hit = new HitData { m_point = c.transform.position };
+            hit.m_damage.m_damage = 1e10f;
+            c.Damage(hit);
+            how = 1;
+        }
+        else if (view != null && view.IsValid())
+        {
+            view.ClaimOwnership();
+            ZNetScene.instance.Destroy(c.gameObject);
+            how = 2;
+        }
+
+        return how;
     }
 
     // Removes the creature ZDOs around the point that are not loaded. Returns how many.

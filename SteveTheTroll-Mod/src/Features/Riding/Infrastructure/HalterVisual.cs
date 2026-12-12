@@ -148,50 +148,59 @@ internal sealed class HalterVisual : MonoBehaviour
     internal static HalterVisual Attach(Character troll, Player rider)
     {
         GameObject prefab = BundleAssets.Load<GameObject>(BundleAssets.HalterParts);
-        if (prefab == null)
+        HalterVisual v = prefab != null ? AttachParts(prefab, troll, rider) : null;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:157", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:160", 2d))
-                {
-                    ModLog.Every("HalterVisual.Attach:73", 2d,
-                        $"HalterVisual.Attach: returns null (line 160) - inputs (troll={troll}, rider={rider})");
-                }
-
-                return null;
-            }
+            ModLog.Every("HalterVisual.Attach:157", 2d, $"HalterVisual.Attach: returns {v} (line 157) - inputs (troll={troll}, rider={rider})");
         }
 
-        bool hasSpine = TryFindDeep(troll.transform, "Spine1", out Transform spine);
-        bool hasHead = TryFindDeep(troll.transform, "Head", out Transform head);
+        return v;
+    }
+
+    // Puts the halter parts on the troll's spine and head bones. Returns null (and says why) when a bone or a part is
+    // missing.
+    private static HalterVisual AttachParts(GameObject prefab, Character troll, Player rider)
+    {
+        HalterVisual v = null;
+        Transform spine, head;
+        bool hasSpine = TryFindDeep(troll.transform, "Spine1", out spine);
+        bool hasHead = TryFindDeep(troll.transform, "Head", out head);
         if (!hasSpine || !hasHead)
         {
             ModLog.Error($"HalterVisual: troll bones not found (Spine1 {spine != null}, Head {head != null})");
-            return null;
         }
-
-        GameObject shell = Instantiate(prefab);
-        Transform body = shell.transform.Find("BodyParts");
-        Transform headParts = shell.transform.Find("HeadParts");
-        if (body == null || headParts == null)
+        else
         {
-            ModLog.Error($"HalterVisual: HalterParts has no BodyParts / HeadParts (tick {Environment.TickCount})");
-            Destroy(shell);
+            GameObject shell = Instantiate(prefab);
+            Transform body = shell.transform.Find("BodyParts");
+            Transform headParts = shell.transform.Find("HeadParts");
+            if (body == null || headParts == null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:186", 2d))
-                {
-                    ModLog.Every("HalterVisual.Attach:91", 2d,
-                        $"HalterVisual.Attach: returns null (line 186) - inputs (troll={troll}, rider={rider})");
-                }
-
-                return null;
+                ModLog.Error($"HalterVisual: HalterParts has no BodyParts / HeadParts (tick {Environment.TickCount})");
+                Destroy(shell);
+            }
+            else
+            {
+                FixShaders(body);
+                FixShaders(headParts);
+                body.SetParent(spine, false);
+                headParts.SetParent(head, false);
+                Destroy(shell);
+                v = Assemble(troll, rider, body, headParts);
             }
         }
 
-        FixShaders(body);
-        FixShaders(headParts);
-        body.SetParent(spine, false);
-        headParts.SetParent(head, false);
-        Destroy(shell);
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.AttachParts:198", 2d))
+        {
+            ModLog.Every("HalterVisual.AttachParts:198", 2d, $"HalterVisual.AttachParts: returns {v} (line 198) - inputs (troll={troll}, rider={rider})");
+        }
+
+        return v;
+    }
+
+    // The component with the seat, the centring, the reins and the first look.
+    private static HalterVisual Assemble(Character troll, Player rider, Transform body, Transform headParts)
+    {
         HalterVisual v = troll.gameObject.AddComponent<HalterVisual>();
         v._troll = troll;
         v.TopOffset = troll.GetTopPoint().y - troll.transform.position.y;
@@ -215,62 +224,84 @@ internal sealed class HalterVisual : MonoBehaviour
         v.SeatPoint = new GameObject("STT_RideSeatPoint").transform;
         v.SeatPoint.SetParent(troll.transform, false);
         v._seatSmooth = troll.transform.InverseTransformPoint(v.SeatAnchor.position);
-        string[] hand = { "LeftHand", "RightHand" };
-        string[] anchor = { "STT_LeashL", "STT_LeashR" };
         for (int i = 0; i < 2; i++)
         {
-            v._leashFrom[i] = headParts.Find(anchor[i]);
-            Transform riderHand = null;
-            if (rider != null)
-            {
-                TryFindDeep(rider.transform, hand[i], out riderHand);
-            }
-
-            v._leashTo[i] = riderHand;
-            v._lines[i] = v._leashFrom[i] != null ? v._leashFrom[i].GetComponent<LineRenderer>() : null;
-            if (v._lines[i] == null || v._leashTo[i] == null)
-            {
-                ModLog.Warn(
-                    $"HalterVisual: leash {i} not complete (anchor {v._leashFrom[i] != null}, " +
-                    $"line {v._lines[i] != null}, hand {v._leashTo[i] != null})");
-            }
-            else
-            {
-                v._lines[i].useWorldSpace = true;
-                v._lines[i].positionCount = 28;
-            }
+            SetLeash(v, i, headParts, rider);
         }
 
         v.Apply();
-        // 2026-11-06 (user: the reins are not in the rider's hands): which attach animations the player's animator has
-        // - the sitting pose decides where the hands are
-        if (rider != null)
-        {
-            Animator an = rider.GetComponentInChildren<Animator>();
-            if (an != null)
-            {
-                var names = new StringBuilder();
-                foreach (AnimatorControllerParameter ap in an.parameters)
-                {
-                    if (ap.name.IndexOf("attach", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        ap.name.IndexOf("ride", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        ap.name.IndexOf("lox", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        ap.name.IndexOf("saddle", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        names.Append(ap.name).Append(" (").Append(ap.type).Append(") ");
-                    }
-                }
-
-                ModLog.Info(
-                    $"HalterVisual: rider animator parameters about attaching: {names}; IK pass on " +
-                    $"layers: {an.layerCount}");
-            }
-        }
-
+        LogRiderAnimator(rider);
         ModLog.Info(
             $"HalterVisual: halter on {troll.name} (parts {body.childCount} + {headParts.childCount}, leash " +
             $"hands {v._leashTo[0] != null && v._leashTo[1] != null})");
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Assemble:242", 2d))
+        {
+            ModLog.Every("HalterVisual.Assemble:242", 2d, $"HalterVisual.Assemble: returns {v} (line 242) - inputs (troll={troll}, rider={rider})");
+        }
+
         return v;
+    }
+
+    // Leash `i` runs from the halter's anchor on the head to the rider's hand.
+    private static void SetLeash(HalterVisual v, int i, Transform headParts, Player rider)
+    {
+        string[] hand = { "LeftHand", "RightHand" };
+        string[] anchor = { "STT_LeashL", "STT_LeashR" };
+        v._leashFrom[i] = headParts.Find(anchor[i]);
+        Transform riderHand = null;
+        if (rider != null)
+        {
+            TryFindDeep(rider.transform, hand[i], out riderHand);
+        }
+
+        v._leashTo[i] = riderHand;
+        v._lines[i] = v._leashFrom[i] != null ? v._leashFrom[i].GetComponent<LineRenderer>() : null;
+        if (v._lines[i] == null || v._leashTo[i] == null)
+        {
+            ModLog.Warn(
+                $"HalterVisual: leash {i} not complete (anchor {v._leashFrom[i] != null}, " +
+                $"line {v._lines[i] != null}, hand {v._leashTo[i] != null})");
+        }
+        else
+        {
+            v._lines[i].useWorldSpace = true;
+            v._lines[i].positionCount = 28;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SetLeash:0", 2d))
+        {
+            ModLog.Every("HalterVisual.SetLeash:0", 2d, $"HalterVisual.SetLeash: done - inputs (i={i}, rider={rider})");
+        }
+    }
+
+    // 2026-11-06 (user: the reins are not in the rider's hands): which attach animations the player's animator has -
+    // the sitting pose decides where the hands are.
+    private static void LogRiderAnimator(Player rider)
+    {
+        Animator an = rider != null ? rider.GetComponentInChildren<Animator>() : null;
+        if (an != null)
+        {
+            var names = new StringBuilder();
+            foreach (AnimatorControllerParameter ap in an.parameters)
+            {
+                if (ap.name.IndexOf("attach", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    ap.name.IndexOf("ride", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    ap.name.IndexOf("lox", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    ap.name.IndexOf("saddle", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    names.Append(ap.name).Append(" (").Append(ap.type).Append(") ");
+                }
+            }
+
+            ModLog.Info(
+                $"HalterVisual: rider animator parameters about attaching: {names}; IK pass on " +
+                $"layers: {an.layerCount}");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LogRiderAnimator:0", 2d))
+        {
+            ModLog.Every("HalterVisual.LogRiderAnimator:0", 2d, $"HalterVisual.LogRiderAnimator: done - inputs (rider={rider})");
+        }
     }
 
     /// Lab: the rider's hips off the chair's middle line, in cm (+ = to the troll's right); 0 when there is no hips
@@ -281,7 +312,7 @@ internal sealed class HalterVisual : MonoBehaviour
             float sideCm = _centring.SideCm();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"HalterVisual.HipsSideCm: returns {sideCm} (line 287)");
+                ModLog.Verbose($"HalterVisual.HipsSideCm: returns {sideCm} (line 318)");
             }
 
             return sideCm;
@@ -295,7 +326,7 @@ internal sealed class HalterVisual : MonoBehaviour
             float intoBackCm = _centring.IntoBackCm();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"HalterVisual.HipsIntoBackCm: returns {intoBackCm} (line 301)");
+                ModLog.Verbose($"HalterVisual.HipsIntoBackCm: returns {intoBackCm} (line 332)");
             }
 
             return intoBackCm;
@@ -393,9 +424,9 @@ internal sealed class HalterVisual : MonoBehaviour
         Transform t = _troll.transform;
         {
             Vector3 world = t.right * x + t.up * y + t.forward * z;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:401", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:432", 2d))
             {
-                ModLog.Every("HalterVisual.World:401", 2d, $"HalterVisual.World: returns {world} (line 401)");
+                ModLog.Every("HalterVisual.World:432", 2d, $"HalterVisual.World: returns {world} (line 432)");
             }
 
             return world;
@@ -414,10 +445,10 @@ internal sealed class HalterVisual : MonoBehaviour
         {
             Vector3 catmullRom = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
                                          (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:423", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:454", 2d))
             {
                 ModLog.Every("HalterVisual.CatmullRom:274", 2d,
-                    $"HalterVisual.CatmullRom: returns {catmullRom} (line 423)");
+                    $"HalterVisual.CatmullRom: returns {catmullRom} (line 454)");
             }
 
             return catmullRom;
@@ -621,7 +652,7 @@ internal sealed class HalterVisual : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep:result", 2d))
         {
             ModLog.Every("HalterVisual.TryFindDeep:result", 2d,
-                $"HalterVisual.TryFindDeep: returns {hasFound} (line 627) - name={name}, found={found}");
+                $"HalterVisual.TryFindDeep: returns {hasFound} (line 658) - name={name}, found={found}");
         }
 
         return hasFound;
