@@ -1,3 +1,4 @@
+﻿using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -27,10 +28,10 @@ internal static class RideInteract
         {
             {
                 MountVerdict notRideable = MountVerdict.NotRideable;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:24", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:36", 2d))
                 {
                     ModLog.Every("RideInteract.VerdictFor:24", 2d,
-                        $"RideInteract.VerdictFor: returns {notRideable} (line 24)");
+                        $"RideInteract.VerdictFor: returns {notRideable} (line 36)");
                 }
 
                 return notRideable;
@@ -42,10 +43,10 @@ internal static class RideInteract
         {
             MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p),
                 new TrollRideState(t.IsTamed(), true, c.IsDead(), other), RideSession.RidingId(), c.GetInstanceID());
-            if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:29", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:51", 2d))
             {
                 ModLog.Every("RideInteract.VerdictFor:29", 2d,
-                    $"RideInteract.VerdictFor: returns {decide} (line 29)");
+                    $"RideInteract.VerdictFor: returns {decide} (line 51)");
             }
 
             return decide;
@@ -59,10 +60,10 @@ internal static class RideInteract
         if (!alt || hold || !ModSettings.TrollsOn || !TrollTaming.IsTroll(__instance))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:37", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:69", 2d))
                 {
                     ModLog.Every("RideInteract.Prefix:37", 2d,
-                        $"RideInteract.Prefix: returns true (line 37) - inputs (__instance={__instance}, " +
+                        $"RideInteract.Prefix: returns true (line 69) - inputs (__instance={__instance}, " +
                         $"user={user}, hold={hold}, alt={alt}, __result={__result})");
                 }
 
@@ -74,10 +75,10 @@ internal static class RideInteract
         if (p == null || p != Player.m_localPlayer)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:43", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:84", 2d))
                 {
                     ModLog.Every("RideInteract.Prefix:43", 2d,
-                        $"RideInteract.Prefix: returns true (line 43) - inputs (__instance={__instance}, " +
+                        $"RideInteract.Prefix: returns true (line 84) - inputs (__instance={__instance}, " +
                         $"user={user}, hold={hold}, alt={alt}, __result={__result})");
                 }
 
@@ -93,10 +94,10 @@ internal static class RideInteract
             case MountVerdict.Mount:
             {
                 __result = RideSession.Mount(p, c);
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:53", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:103", 2d))
                 {
                     ModLog.Every("RideInteract.Prefix:53", 2d,
-                        $"RideInteract.Prefix: returns false (line 53) - inputs (__instance={__instance}, " +
+                        $"RideInteract.Prefix: returns false (line 103) - inputs (__instance={__instance}, " +
                         $"user={user}, hold={hold}, alt={alt}, __result={__result})");
                 }
 
@@ -105,10 +106,10 @@ internal static class RideInteract
             case MountVerdict.Dismount:
             {
                 __result = RideSession.End(p, EndReason.PlayerDismounted);
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:56", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:115", 2d))
                 {
                     ModLog.Every("RideInteract.Prefix:56", 2d,
-                        $"RideInteract.Prefix: returns false (line 56) - inputs (__instance={__instance}, " +
+                        $"RideInteract.Prefix: returns false (line 115) - inputs (__instance={__instance}, " +
                         $"user={user}, hold={hold}, alt={alt}, __result={__result})");
                 }
 
@@ -117,10 +118,10 @@ internal static class RideInteract
             case MountVerdict.RidingAnother:
             {
                 __result = false;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:59", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:127", 2d))
                 {
                     ModLog.Every("RideInteract.Prefix:59", 2d,
-                        $"RideInteract.Prefix: returns false (line 59) - inputs (__instance={__instance}, " +
+                        $"RideInteract.Prefix: returns false (line 127) - inputs (__instance={__instance}, " +
                         $"user={user}, hold={hold}, alt={alt}, __result={__result})");
                 }
 
@@ -128,10 +129,10 @@ internal static class RideInteract
             }
             default:
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:61", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:138", 2d))
                 {
                     ModLog.Every("RideInteract.Prefix:61", 2d,
-                        $"RideInteract.Prefix: returns true (line 61) - inputs (__instance={__instance}, " +
+                        $"RideInteract.Prefix: returns true (line 138) - inputs (__instance={__instance}, " +
                         $"user={user}, hold={hold}, alt={alt}, __result={__result})");
                 }
 
@@ -149,59 +150,46 @@ internal static class RideInteract
         }
 
         Player p = Player.m_localPlayer;
-        if (p == null || string.IsNullOrEmpty(__result) || !ModSettings.TrollsOn || !TrollTaming.IsTroll(__instance) ||
-            !__instance.IsTamed())
+        bool applies = p != null && !string.IsNullOrEmpty(__result) && ModSettings.TrollsOn &&
+                       TrollTaming.IsTroll(__instance) && __instance.IsTamed();
+        MountVerdict v = applies ? VerdictFor(__instance, p) : default;
+        bool shown = applies && RideRules.PromptVisible(v);
+        if (shown)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:72", 2d))
-                {
-                    ModLog.Every("RideInteract.Hover:72", 2d,
-                        $"RideInteract.Hover: returns (line 72) - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return;
-            }
+            __result = WithRideLine(__result, v);
         }
 
-        MountVerdict v = VerdictFor(__instance, p);
-        if (!RideRules.PromptVisible(v))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:192", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:78", 2d))
-                {
-                    ModLog.Every("RideInteract.Hover:78", 2d,
-                        $"RideInteract.Hover: returns (line 78) - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return;
-            }
+            ModLog.Every("RideInteract.Hover:0", 2d,
+                $"RideInteract.Hover: shown {shown} (line 192) - inputs (__instance={__instance}, __result={__result})");
         }
+    }
 
+    // The hover text with the ride line: it replaces the rename line, or is added at the end.
+    private static string WithRideLine(string text, MountVerdict v)
+    {
         string key = Localization.instance.Localize("[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ");
         string line = key + (v == MountVerdict.Mount ? "Ride" : "Get off");
         string rename = Localization.instance.Localize("$hud_rename");
-        string[] lines = __result.Split('\n');
-        for (int i = 0; i < lines.Length; i++)
+        string[] lines = text.Split('\n');
+        int at = rename.Length > 0 ? Array.FindIndex(lines, l => l.Contains(rename)) : -1;
+        string result;
+        if (at >= 0)
         {
-            if (rename.Length > 0 && lines[i].Contains(rename))
-            {
-                lines[i] = line;
-                __result = string.Join("\n", lines);
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:91", 2d))
-                    {
-                        ModLog.Every("RideInteract.Hover:91", 2d,
-                            $"RideInteract.Hover: returns (line 91) - inputs (__instance={__instance}, " +
-                            $"__result={__result})");
-                    }
-
-                    return;
-                }
-            }
+            lines[at] = line;
+            result = string.Join("\n", lines);
+        }
+        else
+        {
+            result = text + $"\n{line}";
         }
 
-        __result += $"\n{line}";
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.WithRideLine:192", 2d))
+        {
+            ModLog.Every("RideInteract.WithRideLine:192", 2d, $"RideInteract.WithRideLine: returns {result} (line 192)");
+        }
+
+        return result;
     }
 }

@@ -34,24 +34,38 @@ internal sealed partial class TrollFarmer
                                          ", position " + transform.position.ToString("F0"));
         }
 
-        // user 2026-11-05: debug log only; a pause the troll is meant to make (a fight, rage, the walk back to the hub)
-        // is not a stall
-        if (Target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds ||
-            Time.time < _nextStepStallLog ||
-            GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
-            GetComponent<TrollReturn>() != null)
+        bool stalled = Stalled();
+        if (stalled)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:37", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Update:37", 2d,
-                        $"TrollFarmer.Update: returns (line 37) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            ReportStall();
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:0", 2d))
+        {
+            ModLog.Every("TrollFarmer.Update:0", 2d,
+                $"TrollFarmer.Update: stalled {stalled} (tick {Environment.TickCount})");
+        }
+    }
+
+    // The farming step has not run for a while (user 2026-11-05: debug log only; a pause the troll is meant to make -
+    // a fight, rage, the walk back to the hub - is not a stall).
+    private bool Stalled()
+    {
+        bool stalled = !(Target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds ||
+                         Time.time < _nextStepStallLog ||
+                         GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
+                         GetComponent<TrollReturn>() != null);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Stalled:63", 2d))
+        {
+            ModLog.Every("TrollFarmer.Stalled:63", 2d, $"TrollFarmer.Stalled: returns {stalled} (line 63)");
+        }
+
+        return stalled;
+    }
+
+    // Dumps the flight recorder and logs what the troll's AI and body look like while its farming step is stalled.
+    private void ReportStall()
+    {
         _nextStepStallLog = Time.time + StepStallLogSeconds;
         _stallLogged = true;
         FlightRecorder.Dump("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
@@ -81,5 +95,9 @@ internal sealed partial class TrollFarmer
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
                        ", position " + transform.position.ToString("F0") + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ReportStall:0", 2d))
+        {
+            ModLog.Every("TrollFarmer.ReportStall:0", 2d, $"TrollFarmer.ReportStall: ai {aiState}");
+        }
     }
 }
