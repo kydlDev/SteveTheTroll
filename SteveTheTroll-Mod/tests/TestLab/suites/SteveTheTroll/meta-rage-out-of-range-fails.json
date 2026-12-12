@@ -15,6 +15,7 @@
         "clearMobs": true
       }
     },
+    { "do": "setConfig", "guid": "com.kydldev.KydlTools", "section": "SteveTheTroll - TrollTamed", "key": "RageRange", "value": "15", "label": "this test turns the rage on (the suite baseline has it off, so the older chase tests keep their old behaviour)" },
     {
       "do": "hook",
       "name": "stt.spawnTroll",

@@ -17,6 +17,12 @@
   ],
   "configOverrides": [
     {
+      "guid": "com.kydldev.KydlTools",
+      "section": "SteveTheTroll - TrollTamed",
+      "key": "RageRange",
+      "value": "0"
+    },
+    {
       "guid": "com.kydldev.SteveTheTroll",
       "section": "General",
       "key": "Enable Mod",

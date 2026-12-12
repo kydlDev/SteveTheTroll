@@ -8,6 +8,7 @@
     { "do": "hook", "name": "stt.buildHub", "args": { "dx": 0, "dz": 30 }, "as": "hub" },
     { "do": "wait", "seconds": 2 },
     { "do": "hook", "name": "stt.spawnTrollInHub", "args": { "hub": "hub", "east": 4 }, "as": "troll" },
+    { "do": "hook", "name": "stt.freezeMob", "args": { "mob": "troll" }, "expect": true, "label": "the troll stands still (its farming walked it off the platform within 3 s in the full run 20261212-054158_g16b-1; this test is about the lift, not about what the troll does afterwards)" },
     {
       "do": "wait",
       "until": { "check": "hook", "name": "stt.heightOverHubCm", "args": { "troll": "troll", "hub": "hub" }, "min": 140 },
