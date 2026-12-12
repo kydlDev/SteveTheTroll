@@ -36,7 +36,7 @@ internal static class TrollSpacing
 
         GameObject target = ai.GetFollowTarget();
         Character self = target != null && ai.GetTargetCreature() == null ? ai.GetComponent<Character>() : null;
-        bool stepped = self != null && self.IsTamed() && TrollTaming.IsTroll(self) && Nudge(ai, dt, self, target);
+        bool stepped = self != null && self.IsTamed() && TrollTaming.IsTroll(self) && Nudge(ai, dt, self);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"TrollSpacing.Step: returns {stepped} - follow target {target}, self {self}");
@@ -46,7 +46,7 @@ internal static class TrollSpacing
     }
 
     // Steps away from the nearest followers when one is too close. Expected outcome: true when it moved.
-    private static bool Nudge(MonsterAI ai, float dt, Character self, GameObject target)
+    private static bool Nudge(MonsterAI ai, float dt, Character self)
     {
         Refresh();
         Vector3 pos = self.transform.position;
@@ -65,24 +65,7 @@ internal static class TrollSpacing
             out dx, out dz);
         if (pushed)
         {
-            // 2026-12-12 (follow-spacing: a follower pushed away from another one slid into the player's circle): the
-            // step never has a part towards the player while the troll is near his circle
-            Player player = Player.m_localPlayer;
-            if (player != null)
-            {
-                float radius = ModSettings.PlayerKeepOutRange.Value;
-                Vector3 toPlayer = player.transform.position - pos;
-                toPlayer.y = 0f;
-                float inward = toPlayer.magnitude > 0.01f && toPlayer.magnitude < radius + 3f
-                    ? dx * toPlayer.normalized.x + dz * toPlayer.normalized.z
-                    : 0f;
-                if (inward > 0f)
-                {
-                    dx -= toPlayer.normalized.x * inward;
-                    dz -= toPlayer.normalized.z * inward;
-                    pushed = dx * dx + dz * dz > 0.01f;
-                }
-            }
+            pushed = KeepOutward(pos, ref dx, ref dz);
         }
 
         if (pushed)
@@ -103,6 +86,36 @@ internal static class TrollSpacing
         }
 
         return pushed;
+    }
+
+    // 2026-12-12 (follow-spacing: a follower pushed away from another one slid into the player's circle): the step
+    // never has a part towards the player while the troll is near his circle. Expected outcome: false when nothing is
+    // left of the step.
+    private static bool KeepOutward(Vector3 pos, ref float dx, ref float dz)
+    {
+        Player player = Player.m_localPlayer;
+        if (player != null)
+        {
+            float radius = ModSettings.PlayerKeepOutRange.Value;
+            Vector3 toPlayer = player.transform.position - pos;
+            toPlayer.y = 0f;
+            float inward = toPlayer.magnitude > 0.01f && toPlayer.magnitude < radius + 3f
+                ? dx * toPlayer.normalized.x + dz * toPlayer.normalized.z
+                : 0f;
+            if (inward > 0f)
+            {
+                dx -= toPlayer.normalized.x * inward;
+                dz -= toPlayer.normalized.z * inward;
+            }
+        }
+
+        bool left = dx * dx + dz * dz > 0.01f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollSpacing.KeepOutward", 2d, $"TrollSpacing.KeepOutward: returns {left} - step {dx}, {dz}");
+        }
+
+        return left;
     }
 
     private static void Refresh()

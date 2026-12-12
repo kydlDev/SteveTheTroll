@@ -230,16 +230,8 @@ internal sealed partial class TrollRage : MonoBehaviour
         Vector3 theirs = ownerThere ? owner.transform.position : mine;
         foreach (Character c in Enemies)
         {
-            if (c == null || c == me || c.IsDead() || c.IsTamed())
-            {
-                continue;
-            }
-
-            Vector3 at = c.transform.position;
-            float toTroll = Vector3.Distance(mine, at);
-            float toOwner = ownerThere ? Vector3.Distance(theirs, at) : -1f;
-            if (!RageRules.Protects(toTroll, toOwner, ownerThere ? Vector3.Distance(mine, theirs) : -1f, range,
-                    ModSettings.RageOwnerRange.Value, raging))
+            float toTroll = Threat(c, me, mine, ownerThere ? theirs : null, raging);
+            if (toTroll < 0f)
             {
                 continue;
             }
@@ -265,6 +257,32 @@ internal sealed partial class TrollRage : MonoBehaviour
 
             return nearestResult;
         }
+    }
+
+    // Is `c` a hostile creature the troll must protect itself or its owner from? Expected outcome: the distance to the
+    // troll, or -1 when it is no threat.
+    private static float Threat(Character c, Character me, Vector3 mine, Vector3? owner, bool raging)
+    {
+        float result = -1f;
+        if (c != null && c != me && !c.IsDead() && !c.IsTamed())
+        {
+            Vector3 at = c.transform.position;
+            float toTroll = Vector3.Distance(mine, at);
+            float toOwner = owner.HasValue ? Vector3.Distance(owner.Value, at) : -1f;
+            float trollToOwner = owner.HasValue ? Vector3.Distance(mine, owner.Value) : -1f;
+            if (RageRules.Protects(toTroll, toOwner, trollToOwner, ModSettings.RageRange.Value,
+                    ModSettings.RageOwnerRange.Value, raging))
+            {
+                result = toTroll;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollRage.Threat", 2d, $"TrollRage.Threat: returns {result} - creature {c}");
+        }
+
+        return result;
     }
 
     private Player OwnerPlayer()

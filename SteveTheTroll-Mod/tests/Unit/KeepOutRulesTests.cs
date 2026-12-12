@@ -15,8 +15,9 @@ public class KeepOutRulesTests
     private static (bool changed, float x, float z) Go(float tx, float tz, float gx, float gz, float px = 0f,
         float pz = 0f, float radius = R)
     {
-        bool c = KeepOutRules.Detour(tx, tz, px, pz, gx, gz, radius, out float wx, out float wz);
-        return (c, wx, wz);
+        bool c = KeepOutRules.Detour(new KeepOutRules.Flat(tx, tz), new KeepOutRules.Flat(px, pz),
+            new KeepOutRules.Flat(gx, gz), radius, out KeepOutRules.Flat walk);
+        return (c, walk.X, walk.Z);
     }
 
     private static float FromPlayer(float x, float z)

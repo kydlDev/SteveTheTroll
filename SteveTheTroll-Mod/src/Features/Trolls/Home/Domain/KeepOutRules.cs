@@ -12,100 +12,106 @@ internal static class KeepOutRules
     private const float Margin = 1f, NearEdge = 1.5f, MaxArcDegrees = 50f;
 
     /// <summary>
-    ///     The point the troll at (tx, tz) walks to on its way to the goal (gx, gz) while the circle of `radius` around
-    ///     the player (px, pz) stays free: the goal itself when the straight way is free; the nearest point of the
-    ///     circle's edge when the goal lies inside it; a point on the way round the edge when the straight way crosses
-    ///     the circle. A troll already inside the circle (the player walked up to it) stays where it is when the goal
-    ///     is deeper inside, otherwise it walks on. Expected outcome: true when the walk target was changed.
+    ///     The point the troll walks to on its way to the goal while the circle of `radius` around the player stays
+    ///     free: the goal itself when the straight way is free; the nearest point of the circle's edge when the goal
+    ///     lies inside it; a point on the way round the edge when the straight way crosses the circle. A troll already
+    ///     inside the circle (the player walked up to it, or it was jostled in) backs out to the edge when the goal is
+    ///     deeper inside, otherwise it walks on. Expected outcome: true when the walk target was changed.
     /// </summary>
-    internal static bool Detour(float tx, float tz, float px, float pz, float gx, float gz, float radius,
-        out float wx, out float wz)
+    internal static bool Detour(Flat troll, Flat player, Flat goal, float radius, out Flat walk)
     {
-        wx = gx;
-        wz = gz;
+        walk = goal;
         bool changed = false;
         if (radius > 0f)
         {
             float edge = radius + Margin;
-            float dTroll = Dist(tx, tz, px, pz);
-            float dGoal = Dist(gx, gz, px, pz);
-            if (dTroll < radius)
-            {
-                changed = dGoal < dTroll;
-                if (changed)
-                {
-                    // 2026-12-12 (follow-spacing: a follower jostled into the circle stayed there for good): it backs
-                    // out to the edge, straight away from the player
-                    float len = dTroll > 0.05f ? dTroll : 1f;
-                    float ax = dTroll > 0.05f ? tx - px : 1f, az = dTroll > 0.05f ? tz - pz : 0f;
-                    wx = px + ax / len * edge;
-                    wz = pz + az / len * edge;
-                }
-            }
-            else
-            {
-                changed = Outside(tx, tz, px, pz, ref wx, ref wz, radius, edge, dTroll, dGoal);
-            }
+            changed = Dist(troll, player) < radius
+                ? Inside(troll, player, goal, edge, out walk)
+                : Outside(troll, player, goal, radius, out walk);
         }
 
         if (RuleLog.IsOn())
         {
             RuleLog.Every("KeepOutRules.Detour", 2d,
-                $"KeepOutRules.Detour: returns {changed} - troll ({tx}, {tz}), player ({px}, {pz}), goal " +
-                $"({gx}, {gz}), " +
-                $"radius {radius}, walk to ({wx}, {wz})");
+                $"KeepOutRules.Detour: returns {changed} - troll {troll}, player {player}, goal {goal}, " +
+                $"radius {radius}, walk to {walk}");
         }
 
         return changed;
     }
 
-    // The troll is outside the circle. Expected outcome: true when (wx, wz) differs from the goal.
-    private static bool Outside(float tx, float tz, float px, float pz, ref float wx, ref float wz, float radius,
-        float edge, float dTroll, float dGoal)
+    // The troll is inside the circle: it backs out when the goal is deeper. Expected outcome: true when it backs out.
+    private static bool Inside(Flat troll, Flat player, Flat goal, float edge, out Flat walk)
     {
-        float gx = wx, gz = wz;
-        bool changed = false;
+        float dTroll = Dist(troll, player);
+        bool deeper = Dist(goal, player) < dTroll;
+        float len = dTroll > 0.05f ? dTroll : 1f;
+        float ax = dTroll > 0.05f ? troll.X - player.X : 1f, az = dTroll > 0.05f ? troll.Z - player.Z : 0f;
+        walk = deeper ? new Flat(player.X + ax / len * edge, player.Z + az / len * edge) : goal;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Outside", 2d,
-                $"KeepOutRules.Outside(troll=({tx}, {tz}), goal=({gx}, {gz}), dTroll={dTroll}, dGoal={dGoal})");
+            RuleLog.Every("KeepOutRules.Inside", 2d,
+                $"KeepOutRules.Inside: returns {deeper} - dTroll {dTroll}, walk to {walk}");
         }
 
+        return deeper;
+    }
+
+    // The troll is outside the circle. Expected outcome: true when the walk target differs from the goal.
+    private static bool Outside(Flat troll, Flat player, Flat goal, float radius, out Flat walk)
+    {
+        float edge = radius + Margin;
+        float dTroll = Dist(troll, player), dGoal = Dist(goal, player);
+        Flat target = goal;
+        bool changed = false;
         if (dGoal < radius)
         {
             // the goal is inside: stop at the edge, on the side the goal lies (the player himself: on the troll's side)
-            float ax = dGoal > 0.05f ? gx - px : tx - px, az = dGoal > 0.05f ? gz - pz : tz - pz;
+            Flat from = dGoal > 0.05f ? goal : troll;
+            float ax = from.X - player.X, az = from.Z - player.Z;
             float len = (float)Math.Sqrt(ax * ax + az * az);
-            wx = px + ax / len * edge;
-            wz = pz + az / len * edge;
-            gx = wx;
-            gz = wz;
+            target = new Flat(player.X + ax / len * edge, player.Z + az / len * edge);
             changed = true;
         }
 
-        if (Crosses(tx, tz, gx, gz, px, pz, radius) && dTroll > 0.01f)
+        walk = target;
+        if (Crosses(troll.X, troll.Z, target.X, target.Z, player.X, player.Z, radius) && dTroll > 0.01f)
         {
-            float a = (float)Math.Atan2(tz - pz, tx - px);
-            float b = (float)Math.Atan2(gz - pz, gx - px);
-            float turn = Wrap(b - a);
-            float sign = turn >= 0f ? 1f : -1f;
-            float step = dTroll > edge + NearEdge
-                ? (float)Math.Acos(edge / dTroll)
-                : Math.Min(Math.Abs(turn), MaxArcDegrees * (float)Math.PI / 180f);
-            float at = a + sign * step;
-            float rad = dTroll > edge + NearEdge ? edge : Math.Max(edge, dTroll);
-            wx = px + (float)Math.Cos(at) * rad;
-            wz = pz + (float)Math.Sin(at) * rad;
+            walk = Round(troll, player, target, edge, dTroll);
             changed = true;
         }
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Outside:ret", 2d,
-                $"KeepOutRules.Outside: returns {changed} - walk to ({wx}, {wz})");
+            RuleLog.Every("KeepOutRules.Outside", 2d,
+                $"KeepOutRules.Outside: returns {changed} - troll {troll}, goal {goal}, dTroll {dTroll}, " +
+                $"dGoal {dGoal}, " +
+                $"walk to {walk}");
         }
 
         return changed;
+    }
+
+    // A point on the way round the circle towards the goal's side. Expected outcome: a point at least `edge` from the
+    // player.
+    private static Flat Round(Flat troll, Flat player, Flat target, float edge, float dTroll)
+    {
+        float a = (float)Math.Atan2(troll.Z - player.Z, troll.X - player.X);
+        float b = (float)Math.Atan2(target.Z - player.Z, target.X - player.X);
+        float turn = Wrap(b - a);
+        float sign = turn >= 0f ? 1f : -1f;
+        float step = dTroll > edge + NearEdge
+            ? (float)Math.Acos(edge / dTroll)
+            : Math.Min(Math.Abs(turn), MaxArcDegrees * (float)Math.PI / 180f);
+        float at = a + sign * step;
+        float rad = dTroll > edge + NearEdge ? edge : Math.Max(edge, dTroll);
+        var point = new Flat(player.X + (float)Math.Cos(at) * rad, player.Z + (float)Math.Sin(at) * rad);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("KeepOutRules.Round", 2d, $"KeepOutRules.Round: returns {point} - step {step}, radius {rad}");
+        }
+
+        return point;
     }
 
     // Does the straight way (t to g) come closer than `radius` to the player? Expected outcome: false when it stays
@@ -153,6 +159,17 @@ internal static class KeepOutRules
         return a;
     }
 
+    private static float Dist(Flat a, Flat b)
+    {
+        float d = Dist(a.X, a.Z, b.X, b.Z);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("KeepOutRules.Dist2", 2d, $"KeepOutRules.Dist: returns {d} - from {a} to {b}");
+        }
+
+        return d;
+    }
+
     private static float Dist(float ax, float az, float bx, float bz)
     {
         float dx = ax - bx, dz = az - bz;
@@ -164,5 +181,34 @@ internal static class KeepOutRules
         }
 
         return d;
+    }
+
+    /// <summary>A point on the ground: flat metres (x / z).</summary>
+    internal readonly struct Flat
+    {
+        internal Flat(float x, float z)
+        {
+            X = x;
+            Z = z;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("KeepOutRules.Flat", 2d, $"KeepOutRules.Flat: made at x {x}, z {z}");
+            }
+        }
+
+        internal float X { get; }
+
+        internal float Z { get; }
+
+        public override string ToString()
+        {
+            string text = $"({X}, {Z})";
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("KeepOutRules.ToString", 2d, $"KeepOutRules.ToString: returns {text} - x {X}, z {Z}");
+            }
+
+            return text;
+        }
     }
 }
