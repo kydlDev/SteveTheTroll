@@ -35,96 +35,56 @@ internal static class HubTab
         if (p == null)
         {
             page.State = "noplayer";
-            {
-                KyPage build = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:40", 2d))
-                {
-                    ModLog.Every("HubTab.Build:40", 2d, $"HubTab.Build: returns {build} (line 40)");
-                }
-
-                return build;
-            }
         }
-
-        if (!ModSettings.HubsOn)
+        else if (!ModSettings.HubsOn)
         {
             head.Note(Loc.T("stevethetroll_hub_tab_hubs_off"));
             page.State = "off";
-            {
-                KyPage buildResult = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:47", 2d))
-                {
-                    ModLog.Every("HubTab.Build:47", 2d, $"HubTab.Build: returns {buildResult} (line 47)");
-                }
-
-                return buildResult;
-            }
+        }
+        else
+        {
+            Fill(page, head, p);
         }
 
-        var state = new StringBuilder("hubs|");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:54", 2d))
+        {
+            ModLog.Every("HubTab.Build:54", 2d, $"HubTab.Build: returns {page} (line 54) - state {page.State}");
+        }
+
+        return page;
+    }
+
+    // The hub count, and either the "no hubs" note or the hubs with their trolls and the assignment choices.
+    private static void Fill(KyPage page, KySection head, Player p)
+    {
         List<HubInfo> hubs = HubRegistry.Own(p.GetPlayerID());
         head.Note(Loc.T("stevethetroll_hub_tab_count", hubs.Count.ToString(), HubRules.MaxHubs.ToString()));
         if (hubs.Count == 0)
         {
             head.Note(Loc.T(HubPlacement.Unlocked(p) ? "stevethetroll_hub_tab_none" : "stevethetroll_hub_tab_locked"));
             page.State = "none|" + HubPlacement.Unlocked(p);
-            {
-                KyPage pageResult = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:57", 2d))
-                {
-                    ModLog.Every("HubTab.Build:57", 2d, $"HubTab.Build: returns {pageResult} (line 57)");
-                }
-
-                return pageResult;
-            }
         }
-
-        List<TrollInfo> trolls = TrollRegistry.Trolls();
-        var byHub = new Dictionary<int, List<string>>();
-        foreach (TrollInfo t in trolls)
+        else
         {
-            if (t.DiedTicks > 0)
-            {
-                continue;
-            }
-
-            HubInfo h = HubRegistry.For(p.GetPlayerID(), new Vector3(t.X, t.Y, t.Z), Assigned(t));
-            if (h == null)
-            {
-                continue;
-            }
-
-            List<string> l;
-            if (!byHub.TryGetValue(h.Number, out l))
-            {
-                byHub[h.Number] = l = new List<string>();
-            }
-
-            l.Add(t.Shown(k => Loc.T(k)));
+            ListHubs(page, p, hubs);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Fill:0", 2d))
+        {
+            ModLog.Every("HubTab.Fill:0", 2d, $"HubTab.Fill: done - {hubs.Count} hub(s) - inputs (p={p})");
+        }
+    }
+
+    // One section row per hub (with the names of its trolls) and one assignment choice per living troll.
+    private static void ListHubs(KyPage page, Player p, List<HubInfo> hubs)
+    {
+        var state = new StringBuilder("hubs|");
+        List<TrollInfo> trolls = TrollRegistry.Trolls();
+        Dictionary<int, List<string>> byHub = TrollsByHub(trolls, p);
         KySection hubSection = page.Section("");
         foreach (HubInfo h in hubs)
         {
-            HubInfo hub = h;
-            string styled = Styled(hub);
-            var rows = new List<IList<KyCell>>
-            {
-                new List<KyCell>
-                {
-                    KyCell.Rich(styled),
-                    KyCell.Label(Loc.T("stevethetroll_hub_tab_where",
-                        HubGeometry.FromEdge(hub.Pos, p.transform.position).ToString("0"))),
-                    KyCell.Button("✎", () => HubSignMenu.Open(hub))
-                }
-            };
-            hubSection.Table(new string[0], rows);
-            List<string> names;
-            string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (byHub.TryGetValue(hub.Number, out names)
-                ? string.Join(", ", names.ToArray())
-                : Loc.T("stevethetroll_hub_tab_no_trolls"));
-            hubSection.Note(trollText);
-            state.Append(hub.Number).Append(':').Append(styled).Append(':').Append(trollText).Append('|');
+            AddHub(hubSection, h, p, byHub, state);
         }
 
         KySection assign = page.Section(Loc.T("stevethetroll_hub_tab_assign"));
@@ -136,15 +96,13 @@ internal static class HubTab
 
         foreach (TrollInfo t in trolls)
         {
-            if (t.DiedTicks > 0)
+            if (t.DiedTicks <= 0)
             {
-                continue;
+                TrollInfo troll = t;
+                string current = Assigned(t).ToString();
+                assign.Choice(t.Shown(k => Loc.T(k)), options, current, o => Assign(troll, int.Parse(o)));
+                state.Append(t.Id).Append('=').Append(current).Append('|');
             }
-
-            TrollInfo troll = t;
-            string current = Assigned(t).ToString();
-            assign.Choice(t.Shown(k => Loc.T(k)), options, current, o => Assign(troll, int.Parse(o)));
-            state.Append(t.Id).Append('=').Append(current).Append('|');
         }
 
         foreach (KyChoice o in options)
@@ -154,7 +112,65 @@ internal static class HubTab
 
         page.State = state.ToString();
         ModLog.Verbose("HubTab: page built, " + hubs.Count + " hub(s), " + trolls.Count + " troll(s)");
-        return page;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ListHubs:0", 2d))
+        {
+            ModLog.Every("HubTab.ListHubs:0", 2d, $"HubTab.ListHubs: done - {hubs.Count} hub(s) - inputs (p={p})");
+        }
+    }
+
+    // The names of the living trolls, by the number of the hub they belong to.
+    private static Dictionary<int, List<string>> TrollsByHub(List<TrollInfo> trolls, Player p)
+    {
+        var byHub = new Dictionary<int, List<string>>();
+        foreach (TrollInfo t in trolls)
+        {
+            HubInfo h = t.DiedTicks > 0 ? null : HubRegistry.For(p.GetPlayerID(), new Vector3(t.X, t.Y, t.Z), Assigned(t));
+            if (h != null)
+            {
+                List<string> l;
+                if (!byHub.TryGetValue(h.Number, out l))
+                {
+                    byHub[h.Number] = l = new List<string>();
+                }
+
+                l.Add(t.Shown(k => Loc.T(k)));
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.TrollsByHub:145", 2d))
+        {
+            ModLog.Every("HubTab.TrollsByHub:145", 2d, $"HubTab.TrollsByHub: returns {byHub.Count} hub(s) (line 145) - inputs (p={p})");
+        }
+
+        return byHub;
+    }
+
+    // The table row of a hub and the note with its trolls; both go into the page state.
+    private static void AddHub(KySection hubSection, HubInfo hub, Player p, Dictionary<int, List<string>> byHub,
+        StringBuilder state)
+    {
+        string styled = Styled(hub);
+        var rows = new List<IList<KyCell>>
+        {
+            new List<KyCell>
+            {
+                KyCell.Rich(styled),
+                KyCell.Label(Loc.T("stevethetroll_hub_tab_where",
+                    HubGeometry.FromEdge(hub.Pos, p.transform.position).ToString("0"))),
+                KyCell.Button("\u270E", () => HubSignMenu.Open(hub))
+            }
+        };
+        hubSection.Table(new string[0], rows);
+        List<string> names;
+        string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (byHub.TryGetValue(hub.Number, out names)
+            ? string.Join(", ", names.ToArray())
+            : Loc.T("stevethetroll_hub_tab_no_trolls"));
+        hubSection.Note(trollText);
+        state.Append(hub.Number).Append(':').Append(styled).Append(':').Append(trollText).Append('|');
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.AddHub:0", 2d))
+        {
+            ModLog.Every("HubTab.AddHub:0", 2d, $"HubTab.AddHub: done - hub {hub.Number}, trolls '{trollText}' - inputs (p={p})");
+        }
     }
 
     private static string Styled(HubInfo h)
@@ -167,9 +183,9 @@ internal static class HubTab
         var style = SignStyle.Parse(h.Zdo != null ? h.Zdo.GetString(HubRegistry.StyleKey) : "");
         {
             string renderForUi = style.RenderForUi(h.Name);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled:142", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled:191", 2d))
             {
-                ModLog.Every("HubTab.Styled:142", 2d, $"HubTab.Styled: returns {renderForUi} (line 142)");
+                ModLog.Every("HubTab.Styled:191", 2d, $"HubTab.Styled: returns {renderForUi} (line 191)");
             }
 
             return renderForUi;
@@ -190,9 +206,9 @@ internal static class HubTab
             ZDOMan.instance == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:154", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:214", 2d))
                 {
-                    ModLog.Every("HubTab.ZdoOf:154", 2d, $"HubTab.ZdoOf: returns null (line 154) - inputs (t={t})");
+                    ModLog.Every("HubTab.ZdoOf:214", 2d, $"HubTab.ZdoOf: returns null (line 214) - inputs (t={t})");
                 }
 
                 return null;
@@ -201,9 +217,9 @@ internal static class HubTab
 
         {
             ZDO zDO = ZDOMan.instance.GetZDO(new ZDOID(user, id));
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:157", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:225", 2d))
             {
-                ModLog.Every("HubTab.ZdoOf:157", 2d, $"HubTab.ZdoOf: returns {zDO} (line 157)");
+                ModLog.Every("HubTab.ZdoOf:225", 2d, $"HubTab.ZdoOf: returns {zDO} (line 225)");
             }
 
             return zDO;
@@ -220,9 +236,9 @@ internal static class HubTab
         ZDO z = ZdoOf(t);
         {
             int assigned = z != null ? z.GetInt(HubRegistry.AssignKey) : 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned:164", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned:244", 2d))
             {
-                ModLog.Every("HubTab.Assigned:164", 2d, $"HubTab.Assigned: returns {assigned} (line 164)");
+                ModLog.Every("HubTab.Assigned:244", 2d, $"HubTab.Assigned: returns {assigned} (line 244)");
             }
 
             return assigned;

@@ -24,25 +24,35 @@ internal static class TrollMoveDiag
     /// One line of facts about the troll's movement towards `goal`. Expected outcome: the text (never throws).
     internal static string Describe(Character body, Vector3 goal)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Describe", 2d))
+        string text = body == null ? "movement unknown (no character)" : Facts(body, goal);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Describe:33", 2d))
         {
-            ModLog.Every("TrollMoveDiag.Describe", 2d, $"TrollMoveDiag.Describe(body={body}, goal={goal})");
+            ModLog.Every("TrollMoveDiag.Describe:33", 2d, $"TrollMoveDiag.Describe: returns '{text}' (line 33) - inputs (body={body}, goal={goal})");
         }
 
-        if (body == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Describe:26", 2d))
-                {
-                    ModLog.Every("TrollMoveDiag.Describe:26", 2d,
-                        $"TrollMoveDiag.Describe: returns \"movement unknown (no character)\" (line 26) - inputs " +
-                        $"(body={body}, goal={goal})");
-                }
+        return text;
+    }
 
-                return "movement unknown (no character)";
-            }
+    // Who owns the troll, the navmesh path, the ground, the physics and the AI state, in one line.
+    private static string Facts(Character body, Vector3 goal)
+    {
+        BaseAI ai = body.GetComponent<BaseAI>();
+        string path = PathText(body, ai, goal) + ", " + LastFind(ai, goal);
+        string text = OwnerText(body) + ", " + path + ", " + GroundText(body) + ", on ground " + body.IsOnGround() +
+                      ", move dir " + body.GetMoveDir().ToString("F1") + ", running " + body.IsRunning() +
+                      ", " + PhysicsText(body) + ", " + (ai == null ? "no AI" : "AI sleeping " + ai.IsSleeping() + ", alerted " + ai.IsAlerted()) +
+                      ", dead " + body.IsDead() + ", encumbered " + body.IsEncumbered() +
+                      ", time scale " + Time.timeScale.ToString("F2");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Facts:51", 2d))
+        {
+            ModLog.Every("TrollMoveDiag.Facts:51", 2d, $"TrollMoveDiag.Facts: returns '{text}' (line 51) - inputs (body={body}, goal={goal})");
         }
 
+        return text;
+    }
+
+    private static string OwnerText(Character body)
+    {
         string owner = "no network view";
         ZNetView view = body.GetComponent<ZNetView>();
         if (view != null && view.IsValid())
@@ -50,8 +60,18 @@ internal static class TrollMoveDiag
             owner = view.IsOwner() ? "owner here" : "OWNED BY ANOTHER PEER";
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.OwnerText:68", 2d))
+        {
+            ModLog.Every("TrollMoveDiag.OwnerText:68", 2d, $"TrollMoveDiag.OwnerText: returns '{owner}' (line 68) - inputs (body={body})");
+        }
+
+        return owner;
+    }
+
+    // Is there a navmesh path to the goal (and to the ground under it)?
+    private static string PathText(Character body, BaseAI ai, Vector3 goal)
+    {
         string path = "navmesh path unknown";
-        BaseAI ai = body.GetComponent<BaseAI>();
         if (ai != null && Pathfinding.instance != null)
         {
             bool have = Pathfinding.instance.HavePath(body.transform.position, goal, ai.m_pathAgentType);
@@ -70,6 +90,16 @@ internal static class TrollMoveDiag
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.PathText:98", 2d))
+        {
+            ModLog.Every("TrollMoveDiag.PathText:98", 2d, $"TrollMoveDiag.PathText: returns '{path}' (line 98) - inputs (body={body}, goal={goal})");
+        }
+
+        return path;
+    }
+
+    private static string GroundText(Character body)
+    {
         string ground = "ground not found";
         RaycastHit hit;
         if (Physics.Raycast(body.transform.position + Vector3.up * 2f, Vector3.down, out hit, 5f,
@@ -79,8 +109,18 @@ internal static class TrollMoveDiag
                      hit.collider.name + ")";
         }
 
-        // 2026-11-07: the game's own path-search memory (BaseAI.FindPath keeps the last answer and does not ask again
-        // for ~5 s when the same target failed) - read-only, by name
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.GroundText:117", 2d))
+        {
+            ModLog.Every("TrollMoveDiag.GroundText:117", 2d, $"TrollMoveDiag.GroundText: returns '{ground}' (line 117) - inputs (body={body})");
+        }
+
+        return ground;
+    }
+
+    // 2026-11-07: the game's own path-search memory (BaseAI.FindPath keeps the last answer and does not ask again for
+    // ~5 s when the same target failed) - read-only, by name.
+    private static string LastFind(BaseAI ai, Vector3 goal)
+    {
         string lastFind = "path search memory unknown";
         if (ai != null && FindResult != null && FindTime != null && FindTarget != null)
         {
@@ -89,7 +129,16 @@ internal static class TrollMoveDiag
                        Vector3.Distance((Vector3)FindTarget.GetValue(ai), goal).ToString("F1") + " m from this goal";
         }
 
-        path += ", " + lastFind;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.LastFind:137", 2d))
+        {
+            ModLog.Every("TrollMoveDiag.LastFind:137", 2d, $"TrollMoveDiag.LastFind: returns '{lastFind}' (line 137) - inputs (goal={goal})");
+        }
+
+        return lastFind;
+    }
+
+    private static string PhysicsText(Character body)
+    {
         string physics = "no rigidbody";
         Rigidbody rb = body.GetComponent<Rigidbody>();
         if (rb != null)
@@ -98,10 +147,11 @@ internal static class TrollMoveDiag
                       (rb.IsSleeping() ? ", asleep" : "");
         }
 
-        string brain = ai == null ? "no AI" : "AI sleeping " + ai.IsSleeping() + ", alerted " + ai.IsAlerted();
-        return owner + ", " + path + ", " + ground + ", on ground " + body.IsOnGround() + ", move dir " +
-               body.GetMoveDir().ToString("F1") + ", running " + body.IsRunning() +
-               ", " + physics + ", " + brain + ", dead " + body.IsDead() + ", encumbered " + body.IsEncumbered() +
-               ", time scale " + Time.timeScale.ToString("F2");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.PhysicsText:155", 2d))
+        {
+            ModLog.Every("TrollMoveDiag.PhysicsText:155", 2d, $"TrollMoveDiag.PhysicsText: returns '{physics}' (line 155) - inputs (body={body})");
+        }
+
+        return physics;
     }
 }

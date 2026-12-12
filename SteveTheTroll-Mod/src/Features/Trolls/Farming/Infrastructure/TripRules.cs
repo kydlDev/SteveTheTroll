@@ -42,7 +42,7 @@ internal static class TripRules
             bool inUnloadRange = flatMetres <= UnloadMetres;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripRules.InUnloadRange: returns {inUnloadRange} (line 32)");
+                RuleLog.Verbose($"TripRules.InUnloadRange: returns {inUnloadRange} (line 48)");
             }
 
             return inUnloadRange;
@@ -66,7 +66,7 @@ internal static class TripRules
                 ResumeDecision noSpot = ResumeDecision.NoSpot;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"TripRules.Resume: returns {noSpot} (line 42)");
+                    RuleLog.Verbose($"TripRules.Resume: returns {noSpot} (line 72)");
                 }
 
                 return noSpot;
@@ -79,7 +79,7 @@ internal static class TripRules
                 ResumeDecision tooClose = ResumeDecision.TooClose;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"TripRules.Resume: returns {tooClose} (line 47)");
+                    RuleLog.Verbose($"TripRules.Resume: returns {tooClose} (line 85)");
                 }
 
                 return tooClose;
@@ -90,7 +90,7 @@ internal static class TripRules
             ResumeDecision resume = farmAllowed ? ResumeDecision.Walk : ResumeDecision.OutsideLeash;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripRules.Resume: returns {resume} (line 50)");
+                RuleLog.Verbose($"TripRules.Resume: returns {resume} (line 96)");
             }
 
             return resume;
@@ -109,7 +109,7 @@ internal static class TripRules
             string eventOf = d == ResumeDecision.Walk ? TripGrammar.SpotWalk : TripGrammar.SpotSkipped;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripRules.EventOf: returns {eventOf} (line 57)");
+                RuleLog.Verbose($"TripRules.EventOf: returns {eventOf} (line 115)");
             }
 
             return eventOf;
@@ -159,7 +159,7 @@ internal static class TripGrammar
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Verbose($"TripGrammar.Valid: returns false (line 92) - inputs (events={events})");
+                        RuleLog.Verbose($"TripGrammar.Valid: returns false (line 165) - inputs (events={events})");
                     }
 
                     return false;
@@ -173,7 +173,7 @@ internal static class TripGrammar
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripGrammar.Valid: returns true (line 99) - inputs (events={events})");
+                RuleLog.Verbose($"TripGrammar.Valid: returns true (line 179) - inputs (events={events})");
             }
 
             return true;
@@ -183,96 +183,45 @@ internal static class TripGrammar
     /// The phase after `e` from `phase`, -1 when not allowed.
     internal static int Next(int phase, string e)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"TripGrammar.Next(phase={phase}, e={e})");
-        }
-
+        int next;
         switch (e)
         {
             case SpotRemembered:
-            {
-                int nextResult = phase;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns {nextResult} (line 109)");
-                }
-
-                return nextResult;
-            }
+                next = phase;
+                break;
             case Full:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns 1 (line 111) - inputs (phase={phase}, e={e})");
-                }
-
-                return 1;
-            }
+                next = 1;
+                break;
             case DepotWalk:
-            {
-                int nextValue = phase == 0 || phase == 1 ? 2 : -1;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns {nextValue} (line 113)");
-                }
-
-                return nextValue;
-            }
+                next = phase == 0 || phase == 1 ? 2 : -1;
+                break;
             case Unloaded:
-            {
-                int next2 = phase == 2 ? 3 : -1;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns {next2} (line 115)");
-                }
-
-                return next2;
-            }
+                next = phase == 2 ? 3 : -1;
+                break;
             case SpotWalk:
-            {
-                int next3 = phase == 3 ? 4 : -1;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns {next3} (line 117)");
-                }
-
-                return next3;
-            }
+                next = phase == 3 ? 4 : -1;
+                break;
             case SpotSkipped:
             case TripDone:
-            {
-                int next4 = phase == 3 ? 0 : -1;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns {next4} (line 120)");
-                }
-
-                return next4;
-            }
+                next = phase == 3 ? 0 : -1;
+                break;
             case SpotArrived:
             case SpotGaveUp:
             case SpotCancelled:
             case SpotSource:
-            {
-                int next5 = phase == 4 ? 0 : -1;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns {next5} (line 125)");
-                }
-
-                return next5;
-            }
+                next = phase == 4 ? 0 : -1;
+                break;
             default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.Next: returns -1 (line 127) - inputs (phase={phase}, e={e})");
-                }
-
-                return -1;
-            }
+                next = -1;
+                break;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"TripGrammar.Next: returns {next} (line 224) - inputs (phase={phase}, e={e})");
+        }
+
+        return next;
     }
 
     internal static string PhaseName(int phase)
@@ -288,7 +237,7 @@ internal static class TripGrammar
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"idle\" (line 137) - inputs (phase={phase})");
+                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"idle\" (line 243) - inputs (phase={phase})");
                 }
 
                 return "idle";
@@ -297,7 +246,7 @@ internal static class TripGrammar
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"full\" (line 139) - inputs (phase={phase})");
+                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"full\" (line 252) - inputs (phase={phase})");
                 }
 
                 return "full";
@@ -307,7 +256,7 @@ internal static class TripGrammar
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"walking to the depot\" (line 141) - inputs (phase={phase})");
+                        $"TripGrammar.PhaseName: returns \"walking to the depot\" (line 262) - inputs (phase={phase})");
                 }
 
                 return "walking to the depot";
@@ -317,7 +266,7 @@ internal static class TripGrammar
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"unloaded (decision due)\" (line 143) - inputs " +
+                        $"TripGrammar.PhaseName: returns \"unloaded (decision due)\" (line 273) - inputs " +
                         $"(phase={phase})");
                 }
 
@@ -328,7 +277,7 @@ internal static class TripGrammar
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"walking to the spot\" (line 145) - inputs (phase={phase})");
+                        $"TripGrammar.PhaseName: returns \"walking to the spot\" (line 283) - inputs (phase={phase})");
                 }
 
                 return "walking to the spot";
@@ -352,7 +301,7 @@ internal static class TripGrammar
                     string lastDecision = events[i];
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Verbose($"TripGrammar.LastDecision: returns {lastDecision} (line 157)");
+                        RuleLog.Verbose($"TripGrammar.LastDecision: returns {lastDecision} (line 307)");
                     }
 
                     return lastDecision;
@@ -363,7 +312,7 @@ internal static class TripGrammar
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripGrammar.LastDecision: returns \"\" (line 161) - inputs (events={events})");
+                RuleLog.Verbose($"TripGrammar.LastDecision: returns \"\" (line 318) - inputs (events={events})");
             }
 
             return "";
@@ -388,7 +337,7 @@ internal static class TripGrammar
                     string lastSpotEnd = e;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns {lastSpotEnd} (line 173)");
+                        RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns {lastSpotEnd} (line 343)");
                     }
 
                     return lastSpotEnd;
@@ -400,7 +349,7 @@ internal static class TripGrammar
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" (line 178) - inputs (events={events})");
+                        RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" (line 355) - inputs (events={events})");
                     }
 
                     return "";
@@ -411,7 +360,7 @@ internal static class TripGrammar
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" (line 182) - inputs (events={events})");
+                RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" (line 366) - inputs (events={events})");
             }
 
             return "";

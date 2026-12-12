@@ -37,68 +37,83 @@ internal static class CostumeBodyPatch
     internal static void Postfix(VisEquipment __instance)
     {
         SkinnedMeshRenderer body = __instance.m_bodyModel;
-        if (body == null)
+        if (body != null)
         {
+            bool full = ModSettings.On && Helmet(__instance) == H && Chest(__instance) == C && Legs(__instance) == L;
+            object o;
+            bool was = Hidden.TryGetValue(__instance, out o);
+            // D-079 (TEST-033: the player froze in place with the suit on): a disabled body renderer let the Animator
+            // cull itself (no root motion = no walking). The body stays enabled and only stops drawing
+            // (forceRenderingOff), and the Animator always animates while the costume is on (its culling mode is put
+            // back after).
+            Animator anim = __instance.GetComponentInChildren<Animator>();
+            if (full)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:42", 2d))
-                {
-                    ModLog.Every("CostumeBodyPatch.Postfix:42", 2d,
-                        $"CostumeBodyPatch.Postfix: returns (line 42) - inputs (__instance={__instance})");
-                }
-
-                return;
+                HideBody(__instance, body, anim, was);
+            }
+            else if (was)
+            {
+                ShowBody(__instance, body, anim, o);
             }
         }
 
-        bool full = ModSettings.On && Helmet(__instance) == H && Chest(__instance) == C && Legs(__instance) == L;
-        object o;
-        bool was = Hidden.TryGetValue(__instance, out o);
-        // D-079 (TEST-033: the player froze in place with the suit on): a disabled body renderer let the Animator cull
-        // itself (no root motion = no walking). The body stays enabled and only stops drawing (forceRenderingOff), and
-        // the Animator always animates while the costume is on (its culling mode is put back after).
-        Animator anim = __instance.GetComponentInChildren<Animator>();
-        if (full)
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:0", 2d))
         {
-            if (!body.forceRenderingOff)
-            {
-                body.forceRenderingOff = true;
-            }
-
-            if (!body.enabled)
-            {
-                body.enabled = true;
-            }
-
-            if (__instance.GetComponent<CostumeBareFeet>() == null)
-            {
-                __instance.gameObject.AddComponent<CostumeBareFeet>(); // D-089: own feet in the slippers
-            }
-
-            if (!was)
-            {
-                Hidden.Add(__instance, anim != null ? anim.cullingMode : new object());
-                if (anim != null)
-                {
-                    anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                }
-
-                ModLog.Verbose("CostumeBodyPatch: " + __instance.name +
-                               " wears the whole costume - own body hidden, animator " +
-                               (anim != null ? "always animates" : "not found"));
-            }
+            ModLog.Every("CostumeBodyPatch.Postfix:0", 2d, $"CostumeBodyPatch.Postfix: done - body {body} - inputs (__instance={__instance})");
         }
-        else if (was)
+    }
+
+    // The whole costume is on: the own body stops drawing (it stays enabled) and the animator always animates.
+    private static void HideBody(VisEquipment inst, SkinnedMeshRenderer body, Animator anim, bool was)
+    {
+        if (!body.forceRenderingOff)
         {
-            Hidden.Remove(__instance);
-            body.forceRenderingOff = false;
-            if (anim != null && o is AnimatorCullingMode)
+            body.forceRenderingOff = true;
+        }
+
+        if (!body.enabled)
+        {
+            body.enabled = true;
+        }
+
+        if (inst.GetComponent<CostumeBareFeet>() == null)
+        {
+            inst.gameObject.AddComponent<CostumeBareFeet>(); // D-089: own feet in the slippers
+        }
+
+        if (!was)
+        {
+            Hidden.Add(inst, anim != null ? anim.cullingMode : new object());
+            if (anim != null)
             {
-                anim.cullingMode = (AnimatorCullingMode)o;
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
 
-            ModLog.Verbose("CostumeBodyPatch: " + __instance.name +
-                           " costume incomplete - own body shown again, animator culling " +
-                           (anim != null ? anim.cullingMode.ToString() : "-"));
+            ModLog.Verbose("CostumeBodyPatch: " + inst.name + " wears the whole costume - own body hidden, animator " +
+                           (anim != null ? "always animates" : "not found"));
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.HideBody:0", 2d))
+        {
+            ModLog.Every("CostumeBodyPatch.HideBody:0", 2d, $"CostumeBodyPatch.HideBody: done - was {was} - inputs (inst={inst})");
+        }
+    }
+
+    // The costume is incomplete again: the own body draws and the animator gets its culling mode back.
+    private static void ShowBody(VisEquipment inst, SkinnedMeshRenderer body, Animator anim, object saved)
+    {
+        Hidden.Remove(inst);
+        body.forceRenderingOff = false;
+        if (anim != null && saved is AnimatorCullingMode)
+        {
+            anim.cullingMode = (AnimatorCullingMode)saved;
+        }
+
+        ModLog.Verbose("CostumeBodyPatch: " + inst.name + " costume incomplete - own body shown again, animator culling " +
+                       (anim != null ? anim.cullingMode.ToString() : "-"));
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.ShowBody:0", 2d))
+        {
+            ModLog.Every("CostumeBodyPatch.ShowBody:0", 2d, $"CostumeBodyPatch.ShowBody: done - inputs (inst={inst}, saved={saved})");
         }
     }
 }
