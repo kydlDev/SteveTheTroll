@@ -75,8 +75,13 @@ public class LedgeRulesTests
     {
         return m.Step(new RecoveryInput
         {
-            Now = now, StuckSeconds = stuck, Rageable = rageable, LegDone = legDone, CliffAhead = cliffAhead,
-            LedgeOk = ledgeOk, LedgeDone = ledgeDone
+            Now = now,
+            StuckSeconds = stuck,
+            Rageable = rageable,
+            LegDone = legDone,
+            CliffAhead = cliffAhead,
+            LedgeOk = ledgeOk,
+            LedgeDone = ledgeDone
         });
     }
 

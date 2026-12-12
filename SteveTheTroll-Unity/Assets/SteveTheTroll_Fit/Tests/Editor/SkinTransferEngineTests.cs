@@ -164,7 +164,8 @@ namespace SteveTheTroll.Fit.Tests
                 0.08f, 0.15f));
             part.AddComponent<MeshRenderer>();
             Transform root;
-            var parts = SlipperFit.Build(prefab, _root, new FootRig(_foot, _toe, Vector3.forward, true), new SlipperPose(0.05f, 0f, -0.1f, 0f, 1f, 0.8f), skin, out root);
+            var parts = SlipperFit.Build(prefab, _root, new FootRig(_foot, _toe, Vector3.forward, true),
+                new SlipperPose(0.05f, 0f, -0.1f, 0f, 1f, 0.8f), skin, out root);
             Track(root.gameObject);
             Assert.That(parts.Count, Is.EqualTo(1));
             Near(new Vector3(0.8f, 1f, 1f), root.localScale, 1e-5f, "width only across the foot");
@@ -201,7 +202,8 @@ namespace SteveTheTroll.Fit.Tests
                 0.08f, 0.15f));
             part.AddComponent<MeshRenderer>();
             Transform root;
-            var parts = SlipperFit.Build(prefab, _root, new FootRig(_foot, _toe, Vector3.forward, true), new SlipperPose(0.05f, 0f, -0.1f, 0f, 1f, 1f), skin, out root);
+            var parts = SlipperFit.Build(prefab, _root, new FootRig(_foot, _toe, Vector3.forward, true),
+                new SlipperPose(0.05f, 0f, -0.1f, 0f, 1f, 1f), skin, out root);
             Track(root.gameObject);
             Track(parts[0].Renderer.sharedMesh);
             SameBones(new[] { _foot, _toe }, parts[0].Renderer.bones);

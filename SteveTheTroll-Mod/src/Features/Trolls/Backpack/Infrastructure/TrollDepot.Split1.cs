@@ -23,7 +23,11 @@ internal static partial class TrollDepot
         long t0 = Stopwatch.GetTimestamp();
         var st = new UnloadState
         {
-            Troll = troll, Bed = bed, Owner = owner, TrollOwner = trollOwner, From = troll.transform.position
+            Troll = troll,
+            Bed = bed,
+            Owner = owner,
+            TrollOwner = trollOwner,
+            From = troll.transform.position
         };
         st.InReach = SortedChests(bed, owner, st.From);
         int moved = 0;

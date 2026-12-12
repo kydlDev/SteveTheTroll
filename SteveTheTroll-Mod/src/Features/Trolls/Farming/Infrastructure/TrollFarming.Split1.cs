@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;

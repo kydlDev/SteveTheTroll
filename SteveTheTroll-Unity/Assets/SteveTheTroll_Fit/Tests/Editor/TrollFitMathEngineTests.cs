@@ -119,7 +119,8 @@ namespace SteveTheTroll.Fit.Tests
         {
             Vector3 pos; Quaternion rot;
             var fwd = new Vector3(0.3f, -0.5f, 1f);
-            TrollFitMath.Place(new FootFrame(new Vector3(1f, 0.2f, 3f), fwd, true), new FigureOffset(0.1f, 0.05f, 0.02f, 15f, 0.04f), out pos, out rot);
+            TrollFitMath.Place(new FootFrame(new Vector3(1f, 0.2f, 3f), fwd, true), new FigureOffset(0.1f, 0.05f,
+                0.02f, 15f, 0.04f), out pos, out rot);
             Near(FitGeometry.FootFramePosition(new Vector3(1f, 0.2f, 3f), fwd, true, 0.1f, 0.05f, 0.02f, 0.04f), pos);
             Assert.That(pos.y, Is.EqualTo(0.26f).Within(1e-5f));
             Near(Vector3.up, rot * Vector3.up);
@@ -222,7 +223,8 @@ namespace SteveTheTroll.Fit.Tests
             Figure();
             var offset = new Vector3(0.1f, -0.05f, 0.2f);
             var euler = new Vector3(10f, 20f, 30f);
-            float length = TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f, offset, euler));
+            float length = TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f,
+                0.5f, offset, euler));
             Assert.That(length, Is.EqualTo(0.15f).Within(1e-4f));
             Assert.That(_logMesh.transform.lossyScale.x, Is.EqualTo(0.15f).Within(1e-4f), "1 m mesh scaled to 0.15 m");
             Near(_hand.position + _figure.rotation * (offset * 0.3f), LogCentre(), 1e-4f, "centre");
@@ -236,7 +238,8 @@ namespace SteveTheTroll.Fit.Tests
             var offset = new Vector3(0.1f, 0f, 0f);
             var extra = new Vector3(0.03f, -0.01f, 0f);
             var turn = TrollFitMath.LogTurn(15f, -5f, 20f);
-            TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f, offset, Vector3.zero), extra, turn);
+            TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f, offset,
+                Vector3.zero), extra, turn);
             Near(_hand.position + _figure.rotation * (offset * 0.3f + extra), LogCentre(), 1e-4f, "centre");
             Near(_figure.rotation * turn, _logRoot.rotation);
         }
@@ -245,9 +248,11 @@ namespace SteveTheTroll.Fit.Tests
         public void PlaceLog_AgainDoesNotDrift()
         {
             Figure();
-            TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f, new Vector3(0.1f, 0f, 0.1f), new Vector3(0f, 0f, 80f)));
+            TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f,
+                new Vector3(0.1f, 0f, 0.1f), new Vector3(0f, 0f, 80f)));
             var pos = _logRoot.position; var scale = _logRoot.localScale;
-            float length = TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f, new Vector3(0.1f, 0f,
+            float length = TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, _hand, new LogFit(0.3f,
+                0.5f, new Vector3(0.1f, 0f,
                 0.1f), new Vector3(0f, 0f, 80f)));
             Assert.That(length, Is.EqualTo(0.15f).Within(1e-4f));
             Near(pos, _logRoot.position, 1e-5f, "position");
@@ -258,8 +263,10 @@ namespace SteveTheTroll.Fit.Tests
         public void PlaceLog_MissingPart_ReturnsZero()
         {
             Figure();
-            Assert.That(TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, null, new LogFit(0.3f, 0.5f, Vector3.zero, Vector3.zero)), Is.EqualTo(0f));
-            Assert.That(TrollFitMath.PlaceLog(new LogParts(null, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f, Vector3.zero, Vector3.zero)),
+            Assert.That(TrollFitMath.PlaceLog(new LogParts(_logRoot, _logMesh), _figure, null, new LogFit(0.3f, 0.5f,
+                Vector3.zero, Vector3.zero)), Is.EqualTo(0f));
+            Assert.That(TrollFitMath.PlaceLog(new LogParts(null, _logMesh), _figure, _hand, new LogFit(0.3f, 0.5f,
+                Vector3.zero, Vector3.zero)),
                 Is.EqualTo(0f));
         }
 
