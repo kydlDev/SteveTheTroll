@@ -458,8 +458,9 @@ internal static class TrollLedger
     /// The ids of every troll ZDO of this world, scanned NOW in one go (the forced read-back of the tests; the game
     /// uses the background scan). Expected outcome: the set on the server / in single player; null on a client (it does
     /// not know every ZDO).
-    internal static HashSet<string> ExistingIds()
+    internal static bool TryExistingIds(out HashSet<string> existing)
     {
+        existing = null;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds", 2d))
         {
             ModLog.Every("TrollLedger.ExistingIds", 2d,
@@ -472,10 +473,10 @@ internal static class TrollLedger
                 if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:238", 2d))
                 {
                     ModLog.Every("TrollLedger.ExistingIds:238", 2d,
-                        $"TrollLedger.ExistingIds: returns null (line 468) (tick {Environment.TickCount})");
+                        $"TrollLedger.ExistingIds: returns false (line 468) (tick {Environment.TickCount})");
                 }
 
-                return null;
+                return false;
             }
         }
 
@@ -490,18 +491,31 @@ internal static class TrollLedger
 
         {
             HashSet<string> idsOf = IdsOf(all);
+            existing = idsOf;
             if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:247", 2d))
             {
                 ModLog.Every("TrollLedger.ExistingIds:247", 2d,
-                    $"TrollLedger.ExistingIds: returns {idsOf} (line 486)");
+                    $"TrollLedger.ExistingIds: returns {idsOf} (line 501)");
             }
 
-            return idsOf;
+            return true;
         }
     }
 
     /// The read-back: the file against the world. `force` skips the join delay and the once-per-world rule (tests).
     /// Expected outcome: how many troll(s) of the file are missing; -1 = not due.
+    private static HashSet<string> KnownOrNull(List<string> loaded)
+    {
+        HashSet<string> known;
+        bool ok = LedgerRules.TryKnownIds(_scanIds, loaded, out known);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.KnownOrNull", 2d))
+        {
+            ModLog.Every("TrollLedger.KnownOrNull", 2d, $"TrollLedger.KnownOrNull: scan known {ok}, set {known}");
+        }
+
+        return known;
+    }
+
     internal static int Reconcile(bool force)
     {
         if (!force && _reconciled)
@@ -523,7 +537,13 @@ internal static class TrollLedger
         List<LedgerEntry> file = ReadFile(out why);
         _read = true;
         // forced (tests): scanned now and remembered; otherwise the last finished background scan
-        HashSet<string> ids = force ? RememberScan(ExistingIds()) : _scanIds;
+        HashSet<string> found = null;
+        if (force)
+        {
+            TryExistingIds(out found);
+        }
+
+        HashSet<string> ids = force ? RememberScan(found) : _scanIds;
         if (ids == null)
         {
             ModLog.Info(
@@ -644,7 +664,7 @@ internal static class TrollLedger
         }
 
         List<LedgerEntry> all =
-            LedgerRules.Merge(_previous, live, LedgerRules.KnownIds(_scanIds, loaded), DateTime.UtcNow);
+            LedgerRules.Merge(_previous, live, KnownOrNull(loaded), DateTime.UtcNow);
         _previous = all;
         return LedgerRules.Format(ZNet.instance != null ? ZNet.instance.GetWorldName() : "",
             ZNet.instance != null ? ZNet.instance.GetWorldUID() : 0L,

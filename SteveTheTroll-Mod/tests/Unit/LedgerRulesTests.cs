@@ -45,14 +45,17 @@ public class LedgerRulesTests
     [Test]
     public void KnownIds_NoFinishedScan_IsNull_NothingFlagged()
     {
-        Assert.That(LedgerRules.KnownIds(null, new[] { "a" }), Is.Null);
+        HashSet<string> none;
+        Assert.That(LedgerRules.TryKnownIds(null, new[] { "a" }, out none), Is.False);
+        Assert.That(none, Is.Null);
     }
 
     [Test]
     public void KnownIds_AddsTheLoadedTrolls_ToAnOlderScan()
     {
         // the ledger-readback case: a troll spawned after the last scan must not be written as missing
-        HashSet<string> ids = LedgerRules.KnownIds(new HashSet<string> { "old" }, new[] { "new", "", null });
+        HashSet<string> ids;
+        LedgerRules.TryKnownIds(new HashSet<string> { "old" }, new[] { "new", "", null }, out ids);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ids, Is.EquivalentTo(new[] { "old", "new" }));
@@ -66,7 +69,8 @@ public class LedgerRulesTests
     public void KnownIds_DoesNotChangeTheScanSet()
     {
         var scanned = new HashSet<string> { "old" };
-        LedgerRules.KnownIds(scanned, new[] { "new" });
+        HashSet<string> known;
+        LedgerRules.TryKnownIds(scanned, new[] { "new" }, out known);
         Assert.That(scanned, Is.EquivalentTo(new[] { "old" }));
     }
 

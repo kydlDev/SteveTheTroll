@@ -45,10 +45,13 @@ internal static class TreeDamageLog
             TrollHitsOnPlanted++;
         }
 
-        string who = a == null
-            ? "no attacker"
-            : a.name + (a.IsTamed() ? " (tamed)" : "") + ", " +
-              Vector3.Distance(a.transform.position, g.transform.position).ToString("F1") + " m away";
+        string who = "no attacker";
+        if (a != null)
+        {
+            string tamed = a.IsTamed() ? " (tamed)" : "";
+            who = a.name + tamed + ", " + Vector3.Distance(a.transform.position, g.transform.position).ToString("F1") +
+                  " m away";
+        }
         ModLog.Info("TreeDamageLog: " + which + " takes " + hit.GetTotalDamage().ToString("F1") + " (chop " +
                     hit.m_damage.m_chop.ToString("F1") + ", blunt " + hit.m_damage.m_blunt.ToString("F1") + ", type " +
                     hit.m_hitType + ", tool tier " + hit.m_toolTier + ") from " + who + ", hit point " +

@@ -87,7 +87,8 @@ internal static class TamingRules
             }
         }
 
-        return ownNear >= (limit < 1 ? 1 : limit)
+        int cap = limit < 1 ? 1 : limit;
+        return ownNear >= cap
             ? Step.Nothing
             : Step.CountDown; // D-084: at the limit the wild troll is left alone (no follow call)
     }

@@ -180,8 +180,15 @@ internal static partial class CostumeItems
             ModLog.Every("CostumeItems.IconOf", 2d, $"CostumeItems.IconOf(type={type})");
         }
 
-        return type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon :
-            type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestIcon : BundleAssets.CostumeLegsIcon;
+        string lowerIcon = type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestIcon
+            : BundleAssets.CostumeLegsIcon;
+        string icon = type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon : lowerIcon;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf:185", 2d))
+        {
+            ModLog.Every("CostumeItems.IconOf:185", 2d, $"CostumeItems.IconOf: returns {icon} (line 186)");
+        }
+
+        return icon;
     }
 
     /// Our icon from the bundle (rendered by scripts/costume_icon.py); the vanilla icon stays when it is missing.
@@ -309,8 +316,8 @@ internal static partial class CostumeItems
         }
 
         GameObject ground = mine;
-        string groundName = type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestGround :
-            type == ItemDrop.ItemData.ItemType.Legs ? BundleAssets.CostumeLegsGround : null;
+        string legsGround = type == ItemDrop.ItemData.ItemType.Legs ? BundleAssets.CostumeLegsGround : null;
+        string groundName = type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestGround : legsGround;
         if (groundName != null)
         {
             GameObject gp = BundleAssets.Load<GameObject>(groundName);
