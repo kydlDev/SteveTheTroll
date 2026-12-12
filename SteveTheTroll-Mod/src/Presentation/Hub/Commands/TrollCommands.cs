@@ -197,23 +197,27 @@ internal static class TrollCommands
     {
         Vector3 spot = Spot(p);
         Character troll = TrollRegistry.FindLoaded(id);
-        if (troll != null)
+        bool ok = troll != null ? BringLoaded(troll, id, p, shown, follow, spot) : BringStored(id, p, shown, follow, spot);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Bring:207", 2d))
         {
-            ZNetView view = troll.GetComponent<ZNetView>();
-            if (view == null || !view.IsOwner())
-            {
-                {
-                    bool other = Other(shown);
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Bring:213", 2d))
-                    {
-                        ModLog.Every("TrollCommands.Bring:136", 2d,
-                            $"TrollCommands.Bring: returns {other} (line 213)");
-                    }
+            ModLog.Every("TrollCommands.Bring:0", 2d,
+                $"TrollCommands.Bring: returns {ok} (line 207) - inputs (id={id}, p={p}, shown={shown}, follow={follow})");
+        }
 
-                    return other;
-                }
-            }
+        return ok;
+    }
 
+    // A troll in the loaded area is moved to the spot (when this game owns it) and told to follow or to die.
+    private static bool BringLoaded(Character troll, string id, Player p, string shown, bool follow, Vector3 spot)
+    {
+        bool ok;
+        ZNetView view = troll.GetComponent<ZNetView>();
+        if (view == null || !view.IsOwner())
+        {
+            ok = Other(shown);
+        }
+        else
+        {
             Vector3 was = troll.transform.position;
             troll.transform.position = spot;
             Rigidbody body = troll.GetComponent<Rigidbody>();
@@ -233,63 +237,55 @@ internal static class TrollCommands
             TrollRegistry.MovedTo(id, spot);
             ModLog.Info("TrollCommands: " + shown + " (loaded, outside the player's area) moved from " +
                         was.ToString("F0") + " to " + spot.ToString("F1") + (follow ? ", follows" : ", to die"));
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Bring:244", 2d))
-                {
-                    ModLog.Every("TrollCommands.Bring:157", 2d,
-                        $"TrollCommands.Bring: returns true (line 244) - inputs (id={id}, p={p}, shown={shown}, " +
-                        $"follow={follow})");
-                }
-
-                return true;
-            }
+            ok = true;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.BringLoaded:248", 2d))
+        {
+            ModLog.Every("TrollCommands.BringLoaded:248", 2d, $"TrollCommands.BringLoaded: returns {ok} (line 248) - inputs (id={id}, shown={shown})");
+        }
+
+        return ok;
+    }
+
+    // A troll that is not loaded: its ZDO gets the new position and the follow or patrol data.
+    private static bool BringStored(string id, Player p, string shown, bool follow, Vector3 spot)
+    {
+        bool ok = false;
         ZDO z = Find(id);
         if (z == null)
         {
             Notify.Show(Loc.T("stevethetroll_order_unknown"), Notify.Kind.Warn);
             ModLog.Warn("TrollCommands: no troll data with id " + id + " in this world");
-            return false;
         }
-
-        if (z.HasOwner() && !z.IsOwner())
+        else if (z.HasOwner() && !z.IsOwner())
         {
+            ok = Other(shown);
+        }
+        else
+        {
+            Vector3 from = z.GetPosition();
+            z.SetPosition(spot);
+            z.Set(ZDOVars.s_follow, follow ? p.GetPlayerName() : "");
+            z.Set(ZDOVars.s_patrol, !follow);
+            if (!follow)
             {
-                bool bring = Other(shown);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Bring:266", 2d))
-                {
-                    ModLog.Every("TrollCommands.Bring:170", 2d,
-                        $"TrollCommands.Bring: returns {bring} (line 266)");
-                }
-
-                return bring;
-            }
-        }
-
-        Vector3 from = z.GetPosition();
-        z.SetPosition(spot);
-        z.Set(ZDOVars.s_follow, follow ? p.GetPlayerName() : "");
-        z.Set(ZDOVars.s_patrol, !follow);
-        if (!follow)
-        {
-            z.Set(ZDOVars.s_patrolPoint, spot);
-        }
-
-        TrollRegistry.MovedTo(id, spot);
-        ModLog.Info("TrollCommands: " + shown + " (not loaded) moved from " + from.ToString("F0") + " (" +
-                    Vector3.Distance(from, p.transform.position).ToString("F0") + " m) to " + spot.ToString("F1")
-                    + (follow ? ", follow target '" + p.GetPlayerName() + "'" : ", to die when loaded"));
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Bring:291", 2d))
-            {
-                ModLog.Every("TrollCommands.Bring:186", 2d,
-                    $"TrollCommands.Bring: returns true (line 291) - inputs (id={id}, p={p}, shown={shown}, " +
-                    $"follow={follow})");
+                z.Set(ZDOVars.s_patrolPoint, spot);
             }
 
-            return true;
+            TrollRegistry.MovedTo(id, spot);
+            ModLog.Info("TrollCommands: " + shown + " (not loaded) moved from " + from.ToString("F0") + " (" +
+                        Vector3.Distance(from, p.transform.position).ToString("F0") + " m) to " + spot.ToString("F1")
+                        + (follow ? ", follow target '" + p.GetPlayerName() + "'" : ", to die when loaded"));
+            ok = true;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.BringStored:288", 2d))
+        {
+            ModLog.Every("TrollCommands.BringStored:288", 2d, $"TrollCommands.BringStored: returns {ok} (line 288) - inputs (id={id}, shown={shown})");
+        }
+
+        return ok;
     }
 
     private static bool Other(string shown)
@@ -317,9 +313,9 @@ internal static class TrollCommands
         s.y = LandingRules.StandY(hit, hit ? top.point.y : 0f, ground, t.position.y);
         {
             Vector3 spotResult = s;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Spot:325", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Spot:321", 2d))
             {
-                ModLog.Every("TrollCommands.Spot:325", 2d, $"TrollCommands.Spot: returns {spotResult} (line 325)");
+                ModLog.Every("TrollCommands.Spot:321", 2d, $"TrollCommands.Spot: returns {spotResult} (line 321)");
             }
 
             return spotResult;
@@ -349,9 +345,9 @@ internal static class TrollCommands
             found = list.Find(z => z != null && z.GetString(TrollRegistry.IdKey) == id);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Find:357", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Find:353", 2d))
         {
-            ModLog.Every("TrollCommands.Find:357", 2d, $"TrollCommands.Find: returns {found} (line 357) - inputs (id={id})");
+            ModLog.Every("TrollCommands.Find:353", 2d, $"TrollCommands.Find: returns {found} (line 353) - inputs (id={id})");
         }
 
         return found;
@@ -369,10 +365,10 @@ internal static class TrollCommands
         if (p == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:378", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:374", 2d))
                 {
                     ModLog.Every("TrollCommands.Distance:240", 2d,
-                        $"TrollCommands.Distance: returns -1f (line 378) - inputs (id={id})");
+                        $"TrollCommands.Distance: returns -1f (line 374) - inputs (id={id})");
                 }
 
                 return -1f;
@@ -384,10 +380,10 @@ internal static class TrollCommands
         {
             {
                 float distanceResult = Vector3.Distance(troll.transform.position, p.transform.position);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:393", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:389", 2d))
                 {
                     ModLog.Every("TrollCommands.Distance:246", 2d,
-                        $"TrollCommands.Distance: returns {distanceResult} (line 393)");
+                        $"TrollCommands.Distance: returns {distanceResult} (line 389)");
                 }
 
                 return distanceResult;
@@ -399,10 +395,10 @@ internal static class TrollCommands
             float distanceValue = info != null
                 ? Vector3.Distance(new Vector3(info.X, info.Y, info.Z), p.transform.position)
                 : -1f;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:408", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Distance:404", 2d))
             {
                 ModLog.Every("TrollCommands.Distance:250", 2d,
-                    $"TrollCommands.Distance: returns {distanceValue} (line 408)");
+                    $"TrollCommands.Distance: returns {distanceValue} (line 404)");
             }
 
             return distanceValue;
@@ -416,10 +412,10 @@ internal static class TrollCommands
         if (PendingKill.Count == 0)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:425", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:421", 2d))
                 {
                     ModLog.Every("TrollCommands.Tick:258", 2d,
-                        $"TrollCommands.Tick: returns 0 (line 425) (tick {Environment.TickCount})");
+                        $"TrollCommands.Tick: returns 0 (line 421) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -456,9 +452,9 @@ internal static class TrollCommands
 
         {
             int count = PendingKill.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:464", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Tick:460", 2d))
             {
-                ModLog.Every("TrollCommands.Tick:464", 2d, $"TrollCommands.Tick: returns {count} (line 464)");
+                ModLog.Every("TrollCommands.Tick:460", 2d, $"TrollCommands.Tick: returns {count} (line 460)");
             }
 
             return count;

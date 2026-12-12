@@ -128,32 +128,76 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             _failed = true;
             ModLog.Warn("CostumeBareFeet: " + name + " body mesh " +
                         (src == null ? "missing" : "'" + src.name + "' not readable") + " - no feet under the costume");
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:138", 2d))
-                {
-                    ModLog.Every("CostumeBareFeet.Build:110", 2d,
-                        $"CostumeBareFeet.Build: returns (line 138) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+        }
+        else
+        {
+            BuildFeet(src);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:0", 2d))
+        {
+            ModLog.Every("CostumeBareFeet.Build:0", 2d, $"CostumeBareFeet.Build: done - src {src}, failed {_failed} (tick {Environment.TickCount})");
+        }
+    }
+
+    // The feet mesh: the vertices that hang on the lower leg / foot bones, and a skinned renderer for it.
+    private void BuildFeet(Mesh src)
+    {
         Transform[] bones = _body.bones;
+        int footBones;
+        bool[] foot = FootFlags(bones, out footBones);
+        BoneWeight[] weights = src.boneWeights;
+        int kept;
+        bool[] keep = KeepFlags(weights, foot, out kept);
+        if (footBones == 0 || kept == 0)
+        {
+            _failed = true;
+            ModLog.Warn("CostumeBareFeet: " + name + " no foot bones / vertices in '" + src.name + "' (" + footBones +
+                        " bone(s), " + kept + " vertex(es)) - no feet under the costume");
+        }
+        else
+        {
+            int tris = BuildMesh(src, weights, keep);
+            PlaceFeet(bones);
+            ModLog.Verbose("CostumeBareFeet: " + name + " feet from '" + src.name + "': " + footBones +
+                           " foot / toe bone(s), " + kept + " of " + weights.Length + " vertices, " + tris +
+                           " triangle(s)");
+            ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, 20, 20000, "");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.BuildFeet:0", 2d))
+        {
+            ModLog.Every("CostumeBareFeet.BuildFeet:0", 2d, $"CostumeBareFeet.BuildFeet: done - {footBones} foot bone(s), {kept} kept - inputs (src={src})");
+        }
+    }
+
+    // Which bones are lower leg / foot bones; `count` says how many.
+    private static bool[] FootFlags(Transform[] bones, out int count)
+    {
         bool[] foot = new bool[bones.Length];
-        int footBones = 0;
+        count = 0;
         for (int i = 0; i < bones.Length; i++)
         {
             if (bones[i] != null && IsLowerLegBone(bones[i].name))
             {
                 foot[i] = true;
-                footBones++;
+                count++;
             }
         }
 
-        BoneWeight[] weights = src.boneWeights;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootFlags:193", 2d))
+        {
+            ModLog.Every("CostumeBareFeet.FootFlags:193", 2d, $"CostumeBareFeet.FootFlags: returns {foot.Length} flag(s) (line 193) - {count} foot bone(s)");
+        }
+
+        return foot;
+    }
+
+    // Which vertices hang mostly on the foot bones; `kept` says how many.
+    private static bool[] KeepFlags(BoneWeight[] weights, bool[] foot, out int kept)
+    {
         bool[] keep = new bool[weights.Length];
-        int kept = 0;
+        kept = 0;
         for (int v = 0; v < weights.Length; v++)
         {
             keep[v] = FootWeight(weights[v], foot) >= MinFootWeight;
@@ -163,22 +207,17 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             }
         }
 
-        if (footBones == 0 || kept == 0)
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.KeepFlags:215", 2d))
         {
-            _failed = true;
-            ModLog.Warn("CostumeBareFeet: " + name + " no foot bones / vertices in '" + src.name + "' (" + footBones +
-                        " bone(s), " + kept + " vertex(es)) - no feet under the costume");
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:178", 2d))
-                {
-                    ModLog.Every("CostumeBareFeet.Build:142", 2d,
-                        $"CostumeBareFeet.Build: returns (line 178) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            ModLog.Every("CostumeBareFeet.KeepFlags:215", 2d, $"CostumeBareFeet.KeepFlags: returns {keep.Length} flag(s) (line 215) - {kept} kept");
         }
 
+        return keep;
+    }
+
+    // Copies the body mesh and keeps only the triangles whose three vertices are kept. Returns the triangle count.
+    private int BuildMesh(Mesh src, BoneWeight[] weights, bool[] keep)
+    {
         if (_mesh != null)
         {
             Destroy(_mesh);
@@ -212,7 +251,17 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         }
 
         _mesh.RecalculateBounds();
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.BuildMesh:259", 2d))
+        {
+            ModLog.Every("CostumeBareFeet.BuildMesh:259", 2d, $"CostumeBareFeet.BuildMesh: returns {tris} (line 259) - inputs (src={src})");
+        }
 
+        return tris;
+    }
+
+    // The feet renderer sits on the body renderer's transform, with its bones and materials.
+    private void PlaceFeet(Transform[] bones)
+    {
         if (_feet == null)
         {
             var go = new GameObject("SteveTheTroll_BareFeet");
@@ -232,10 +281,10 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         _feet.updateWhenOffscreen = true;
         _feet.shadowCastingMode = _body.shadowCastingMode;
         _feet.enabled = false;
-        ModLog.Verbose("CostumeBareFeet: " + name + " feet from '" + src.name + "': " + footBones +
-                       " foot / toe bone(s), " + kept + " of " + weights.Length + " vertices, " + tris +
-                       " triangle(s)");
-        ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, 20, 20000, "");
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.PlaceFeet:0", 2d))
+        {
+            ModLog.Every("CostumeBareFeet.PlaceFeet:0", 2d, $"CostumeBareFeet.PlaceFeet: done - {bones.Length} bone(s)");
+        }
     }
 
     /// The player's foot and toe bones (LeftFoot, LeftToeBase, RightFoot, RightToeBase, ...).
@@ -294,10 +343,10 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         {
             float footWeight = s;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootWeight:303", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootWeight:352", 2d))
             {
                 ModLog.Every("CostumeBareFeet.FootWeight:244", 2d,
-                    $"CostumeBareFeet.FootWeight: returns {footWeight} (line 303)");
+                    $"CostumeBareFeet.FootWeight: returns {footWeight} (line 352)");
             }
 
             return footWeight;
@@ -313,9 +362,9 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         {
             bool result = i >= 0 && i < foot.Length && foot[i];
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.In:321", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.In:370", 2d))
             {
-                ModLog.Every("CostumeBareFeet.In:321", 2d, $"CostumeBareFeet.In: returns {result} (line 321)");
+                ModLog.Every("CostumeBareFeet.In:370", 2d, $"CostumeBareFeet.In: returns {result} (line 370)");
             }
 
             return result;

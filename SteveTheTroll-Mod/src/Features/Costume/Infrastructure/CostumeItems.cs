@@ -452,68 +452,71 @@ internal static partial class CostumeItems
     /// ("no collider" when no mesh).
     private static string FitCollider(GameObject item, GameObject look)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider", 2d))
-        {
-            ModLog.Every("CostumeItems.FitCollider", 2d, $"CostumeItems.FitCollider(item={item}, look={look})");
-        }
-
+        string result;
         if (look == null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:470", 2d))
-                {
-                    ModLog.Every("CostumeItems.FitCollider:354", 2d,
-                        $"CostumeItems.FitCollider: returns \"no collider (no ground look)\" (line 470) - inputs " +
-                        $"(item={item}, look={look})");
-                }
-
-                return "no collider (no ground look)";
-            }
+            result = "no collider (no ground look)";
+        }
+        else
+        {
+            List<Vector3> points = LookPoints(item.transform, look);
+            result = points.Count == 0 ? "no collider (no mesh)" : ReplaceColliders(item, BoxAround(points));
         }
 
-        Transform root = item.transform;
-        bool any = false;
-        var b = new Bounds();
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:471", 2d))
+        {
+            ModLog.Every("CostumeItems.FitCollider:471", 2d, $"CostumeItems.FitCollider: returns {result} (line 471) - inputs (item={item}, look={look})");
+        }
+
+        return result;
+    }
+
+    // The 8 corners of every mesh of the look, in the space of the item.
+    private static List<Vector3> LookPoints(Transform root, GameObject look)
+    {
+        var points = new List<Vector3>();
         foreach (MeshFilter mf in look.GetComponentsInChildren<MeshFilter>(true))
         {
-            if (mf.sharedMesh == null)
+            if (mf.sharedMesh != null)
             {
-                continue;
-            }
-
-            Matrix4x4 m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
-            Bounds mb = mf.sharedMesh.bounds;
-            for (int i = 0; i < 8; i++)
-            {
-                Vector3 c = mb.center + Vector3.Scale(mb.extents,
-                    new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                Vector3 p = m.MultiplyPoint3x4(c);
-                if (!any)
+                Matrix4x4 m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                Bounds mb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
                 {
-                    b = new Bounds(p, Vector3.zero);
-                    any = true;
-                }
-                else
-                {
-                    b.Encapsulate(p);
+                    Vector3 c = mb.center + Vector3.Scale(mb.extents,
+                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    points.Add(m.MultiplyPoint3x4(c));
                 }
             }
         }
 
-        if (!any)
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.LookPoints:498", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:513", 2d))
-                {
-                    ModLog.Every("CostumeItems.FitCollider:388", 2d,
-                        $"CostumeItems.FitCollider: returns \"no collider (no mesh)\" (line 513) - inputs " +
-                        $"(item={item}, look={look})");
-                }
-
-                return "no collider (no mesh)";
-            }
+            ModLog.Every("CostumeItems.LookPoints:498", 2d, $"CostumeItems.LookPoints: returns {points.Count} point(s) (line 498) - inputs (look={look})");
         }
 
+        return points;
+    }
+
+    private static Bounds BoxAround(List<Vector3> points)
+    {
+        var b = new Bounds(points[0], Vector3.zero);
+        for (int i = 1; i < points.Count; i++)
+        {
+            b.Encapsulate(points[i]);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.BoxAround:514", 2d))
+        {
+            ModLog.Every("CostumeItems.BoxAround:514", 2d, $"CostumeItems.BoxAround: returns {b} (line 514) - {points.Count} point(s)");
+        }
+
+        return b;
+    }
+
+    // The vanilla colliders of the item go; one box of the look's size takes their place.
+    private static string ReplaceColliders(GameObject item, Bounds b)
+    {
         int removed = 0;
         foreach (Collider c in item.GetComponentsInChildren<Collider>(true))
         {
@@ -524,8 +527,14 @@ internal static partial class CostumeItems
         BoxCollider box = item.AddComponent<BoxCollider>();
         box.center = b.center;
         box.size = Vector3.Max(b.size, Vector3.one * 0.1f);
-        return "box collider " + box.size.ToString("F2") + " m at " + box.center.ToString("F2") +
-               " (vanilla colliders removed " + removed + ")";
+        string text = "box collider " + box.size.ToString("F2") + " m at " + box.center.ToString("F2") +
+                      " (vanilla colliders removed " + removed + ")";
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:537", 2d))
+        {
+            ModLog.Every("CostumeItems.ReplaceColliders:537", 2d, $"CostumeItems.ReplaceColliders: returns {text} (line 537) - inputs (item={item})");
+        }
+
+        return text;
     }
 
     /// Removes the vanilla worn visual: children named attach / attach_* (the ground model stays).
@@ -548,10 +557,10 @@ internal static partial class CostumeItems
 
         {
             int count = doomed.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:557", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:566", 2d))
             {
                 ModLog.Every("CostumeItems.StripWorn:423", 2d,
-                    $"CostumeItems.StripWorn: returns {count} (line 557)");
+                    $"CostumeItems.StripWorn: returns {count} (line 566)");
             }
 
             return count;
@@ -605,10 +614,10 @@ internal sealed class ClubPose : MonoBehaviour
             Mathf.Approximately(sl, _s))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:614", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:623", 2d))
                 {
                     ModLog.Every("ClubPose.LateUpdate:467", 2d,
-                        $"ClubPose.LateUpdate: returns (line 614) (tick {Environment.TickCount})");
+                        $"ClubPose.LateUpdate: returns (line 623) (tick {Environment.TickCount})");
                 }
 
                 return;
