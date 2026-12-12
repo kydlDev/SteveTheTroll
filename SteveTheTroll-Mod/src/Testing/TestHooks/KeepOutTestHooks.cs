@@ -1,4 +1,5 @@
 using KydlCore.Common;
+using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
@@ -56,5 +57,15 @@ internal static class KeepOutTestHooks
         int cm = t != null && t.MinMetres < float.MaxValue ? Mathf.RoundToInt(t.MinMetres * 100f) : 0;
         ModLog.Info($"KeepOutTestHooks.minGapCm: {troll} came {cm} cm close to the player");
         return cm;
+    }
+
+    /// <summary>
+    ///     2026-12-12: the slippers start the farm-at-once window of idle trolls (TrollIdle.ResumeNow, 60 s), so a test
+    ///     troll walks off to a tree. This ends the window. Expected outcome: the seconds that were left.
+    /// </summary>
+    [TestHook("stt.noResume")]
+    private static float NoResume()
+    {
+        return TrollIdle.CancelResume();
     }
 }

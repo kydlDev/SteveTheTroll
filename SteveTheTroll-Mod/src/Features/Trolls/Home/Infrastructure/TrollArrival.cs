@@ -3,6 +3,7 @@ using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
+using SteveTheTroll.Configuration;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
@@ -56,7 +57,7 @@ internal sealed class TrollArrival : MonoBehaviour
     {
         float d = Vector3.Distance(transform.position, _player.transform.position);
         bool late = Time.time - _start > GiveUpSeconds;
-        if (d <= ArriveMetres || late)
+        if (d <= Math.Max(ArriveMetres, ModSettings.PlayerKeepOutRange.Value + 2f) || late)
         {
             TrollTaming.StopFollow(_ai);
             _ai.SetPatrolPoint();

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -42,6 +43,18 @@ internal static class TrollIdle
     // walked to the depot and unloaded - the job was looked at only at the END of the window): a troll that had a job
     // at any moment of the window is not reported
     private static readonly HashSet<int> BusyInWindow = new();
+
+    /// <summary>
+    ///     For the lab: ends the "slippers on, idle trolls farm at once" window, so a test troll stays where the test
+    ///     put it. Expected outcome: the seconds that were left of the window.
+    /// </summary>
+    internal static float CancelResume()
+    {
+        float left = Math.Max(0f, _dueUntil - Time.time);
+        _dueUntil = 0f;
+        ModLog.Info($"TrollIdle.CancelResume: the farm-at-once window ends ({left:F0} s were left)");
+        return left;
+    }
 
     /// D-077 (TEST-032: "after I logged back in, Spencer has not gone back to farming"): for the next minute idle
     /// trolls start farming at once instead of after AutoFarmSeconds. Called when the owner wears the slippers again
