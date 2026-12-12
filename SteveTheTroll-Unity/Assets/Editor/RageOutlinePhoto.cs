@@ -11,7 +11,9 @@ namespace SteveTheTroll.EditorTools
 {
     public static class RageOutlinePhoto
     {
-        private const string OutDir = @"E:\Projects\Valheim\Photos\SteveTheTroll";
+        // Photos\SteveTheTroll next to the mod folder (Assets -> Unity project -> mod root -> Valheim).
+        private static readonly string OutDir =
+            Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Photos", "SteveTheTroll"));
 
         private static Material Make(Shader s, int queue, CullMode cull, CompareFunction comp, StencilOp op, float mask,
             float width)

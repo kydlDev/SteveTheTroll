@@ -40,7 +40,16 @@ internal sealed class RageOutline : MonoBehaviour
     {
         if (!EnsureMaterials())
         {
-            return;
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("RageOutline.Awake:43", 2d,
+                        $"RageOutline.Awake: returns (line 43) - {gameObject.name} gets no outline, materials " +
+                        $"missing (failed={_failed})");
+                }
+
+                return;
+            }
         }
 
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
@@ -74,6 +83,12 @@ internal sealed class RageOutline : MonoBehaviour
     /// A clone shows only when its source does (a hidden club or a switched-off part gets no outline).
     private void LateUpdate()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RageOutline.LateUpdate", 2d,
+                $"RageOutline.LateUpdate: {_sources.Count} outlined renderer(s) of {gameObject.name}");
+        }
+
         for (int i = 0; i < _sources.Count; i++)
         {
             bool on = _sources[i] != null && _sources[i].enabled;
@@ -89,6 +104,11 @@ internal sealed class RageOutline : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"RageOutline.OnDestroy: {_clones.Count} clone set(s) of {gameObject.name}");
+        }
+
         foreach (Renderer[] three in _clones)
         {
             foreach (Renderer clone in three)
@@ -106,19 +126,36 @@ internal sealed class RageOutline : MonoBehaviour
     {
         if (_hullMat != null)
         {
-            return true;
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("RageOutline.EnsureMaterials:111", 2d,
+                        $"RageOutline.EnsureMaterials: returns true (line 111) - materials exist (hull={_hullMat})");
+                }
+
+                return true;
+            }
         }
 
         if (_failed)
         {
-            return false;
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("RageOutline.EnsureMaterials:116", 2d,
+                        $"RageOutline.EnsureMaterials: returns false (line 116) - shader missing before " +
+                        $"(failed={_failed})");
+                }
+
+                return false;
+            }
         }
 
         Shader shader = BundleAssets.Load<Shader>(BundleAssets.RageOutlineShader);
         if (shader == null)
         {
             _failed = true;
-            ModLog.Warn("RageOutline: the outline shader is not in the bundle, no outline for raging trolls");
+            ModLog.Warn($"RageOutline: shader {BundleAssets.RageOutlineShader} is not in the bundle, no outline");
             return false;
         }
 
@@ -140,15 +177,38 @@ internal sealed class RageOutline : MonoBehaviour
         _hullMat.SetFloat(StencilCompId, (float)CompareFunction.NotEqual);
         _hullMat.SetFloat(StencilOpId, (float)StencilOp.Keep);
         _hullMat.SetFloat(ColorMaskId, 15f);
-        return true;
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("RageOutline.EnsureMaterials:145", 2d,
+                    $"RageOutline.EnsureMaterials: returns true (line 145) - materials made (hull={_hullMat})");
+            }
+
+            return true;
+        }
     }
 
     /// Colour, width (screen pixels) and depth test of every outline, once per frame from the troll's rage.
     internal static void Apply(Color color, float width, bool throughWalls)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RageOutline.Apply", 2d,
+                $"RageOutline.Apply(color={color}, width={width}, throughWalls={throughWalls})");
+        }
+
         if (_hullMat == null)
         {
-            return;
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("RageOutline.Apply:154", 2d,
+                        $"RageOutline.Apply: returns (line 154) - inputs (color={color}, width={width}, " +
+                        $"throughWalls={throughWalls})");
+                }
+
+                return;
+            }
         }
 
         float z = throughWalls ? (float)CompareFunction.Always : (float)CompareFunction.LessEqual;
@@ -163,6 +223,11 @@ internal sealed class RageOutline : MonoBehaviour
     /// A renderer with the same mesh (and bones) as the source, drawn with the given material only.
     private static Renderer Clone(Renderer src, Material mat, string name)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RageOutline.Clone", 2d, $"RageOutline.Clone(src={src}, mat={mat}, name={name})");
+        }
+
         GameObject go = new(name);
         go.transform.SetParent(src.transform, false);
         go.layer = src.gameObject.layer;
@@ -173,7 +238,15 @@ internal sealed class RageOutline : MonoBehaviour
             if (smr.sharedMesh == null)
             {
                 Destroy(go);
-                return null;
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("RageOutline.Clone:180", 2d,
+                            $"RageOutline.Clone: returns null (line 180) - inputs (src={src}, mat={mat}, name={name})");
+                    }
+
+                    return null;
+                }
             }
 
             SkinnedMeshRenderer c = go.AddComponent<SkinnedMeshRenderer>();
@@ -191,7 +264,15 @@ internal sealed class RageOutline : MonoBehaviour
             if (filter == null || filter.sharedMesh == null)
             {
                 Destroy(go);
-                return null;
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("RageOutline.Clone:198", 2d,
+                            $"RageOutline.Clone: returns null (line 198) - inputs (src={src}, mat={mat}, name={name})");
+                    }
+
+                    return null;
+                }
             }
 
             go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
@@ -212,6 +293,14 @@ internal sealed class RageOutline : MonoBehaviour
         clone.reflectionProbeUsage = ReflectionProbeUsage.Off;
         clone.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         clone.enabled = src.enabled;
-        return clone;
+        {
+            Renderer cloneResult = clone;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("RageOutline.Clone:219", 2d, $"RageOutline.Clone: returns {cloneResult} (line 219)");
+            }
+
+            return cloneResult;
+        }
     }
 }

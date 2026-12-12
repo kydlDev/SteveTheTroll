@@ -23,6 +23,11 @@ internal sealed partial class TrollRage
     /// RageAuraHeight). Every value is read again each frame, so the F7 menu changes it while the troll rages.
     private void BuildAura()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollRage.BuildAura", 2d, $"TrollRage.BuildAura: aura for {gameObject.name}");
+        }
+
         _aura = new GameObject("StT_RageAura");
         _aura.transform.SetParent(transform, false);
         _light = _aura.AddComponent<Light>();
@@ -34,9 +39,22 @@ internal sealed partial class TrollRage
     /// The F7 preview (RagePreview): the troll rages and keeps raging, no enemy needed.
     internal static void Force(Character troll, Player owner)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollRage.Force", 2d, $"TrollRage.Force(troll={troll}, owner={owner})");
+        }
+
         if (troll == null || owner == null || troll.GetComponent<TrollRage>() != null)
         {
-            return;
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("TrollRage.Force:41", 2d,
+                        $"TrollRage.Force: returns (line 41) - inputs (troll={troll}, owner={owner})");
+                }
+
+                return;
+            }
         }
 
         int id = troll.gameObject.GetInstanceID();
@@ -51,6 +69,11 @@ internal sealed partial class TrollRage
     /// The red the settings describe, as a colour.
     private static Color AuraColor()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollRage.AuraColor", 2d, $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
+        }
+
         return new Color(ModSettings.RageAuraRed.Value / 255f, ModSettings.RageAuraGreen.Value / 255f,
             ModSettings.RageAuraBlue.Value / 255f);
     }
@@ -58,6 +81,11 @@ internal sealed partial class TrollRage
     /// Every frame of a rage: outline and light follow the settings, with the pulse.
     private void UpdateAura()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollRage.UpdateAura", 2d, $"TrollRage.UpdateAura: aura of {gameObject.name}");
+        }
+
         float depth = ModSettings.RageAuraPulse.Value;
         float pulse = 1f - depth + depth * Mathf.Sin(Time.time * ModSettings.RageAuraPulseSpeed.Value);
         Color color = AuraColor();
@@ -107,7 +135,15 @@ internal sealed partial class TrollRage
             ModLog.Verbose($"TrollRage.StateOf: {troll} is {state} (time {Time.time})");
         }
 
-        return state;
+        {
+            string stateOf = state;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"TrollRage.StateOf: returns {stateOf} (line 114)");
+            }
+
+            return stateOf;
+        }
     }
 
     /// D-238 tests (stt.rageTarget / stt.rageSwings): the creature the rage goes for and its swings so far (primary and
@@ -124,6 +160,14 @@ internal sealed partial class TrollRage
                            $"secondary {secondary}");
         }
 
-        return target;
+        {
+            Character targetOf = target;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"TrollRage.TargetOf: returns {targetOf} (line 131)");
+            }
+
+            return targetOf;
+        }
     }
 }
