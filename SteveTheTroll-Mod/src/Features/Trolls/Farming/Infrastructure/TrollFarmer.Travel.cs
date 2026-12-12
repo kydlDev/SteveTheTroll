@@ -58,10 +58,10 @@ internal sealed partial class TrollFarmer
         if (v == null || !v.IsValid() || !v.GetZDO().GetBool(SpotWalkKey))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:62", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:67", 2d))
                 {
                     ModLog.Every("TrollFarmer.ResumeSpotWalk:62", 2d,
-                        $"TrollFarmer.ResumeSpotWalk: returns false (line 62) (tick {Environment.TickCount})");
+                        $"TrollFarmer.ResumeSpotWalk: returns false (line 67) (tick {Environment.TickCount})");
                 }
 
                 return false;
@@ -73,10 +73,10 @@ internal sealed partial class TrollFarmer
         {
             SetSpotWalk(false);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:69", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:82", 2d))
                 {
                     ModLog.Every("TrollFarmer.ResumeSpotWalk:69", 2d,
-                        $"TrollFarmer.ResumeSpotWalk: returns false (line 69) (tick {Environment.TickCount})");
+                        $"TrollFarmer.ResumeSpotWalk: returns false (line 82) (tick {Environment.TickCount})");
                 }
 
                 return false;
@@ -88,10 +88,10 @@ internal sealed partial class TrollFarmer
                     spot.ToString("F0") + " (" + HubGeometry.Flat(spot - transform.position).ToString("F0") +
                     " m, the walk survived a reload)");
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:76", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:97", 2d))
             {
                 ModLog.Every("TrollFarmer.ResumeSpotWalk:76", 2d,
-                    $"TrollFarmer.ResumeSpotWalk: returns true (line 76) (tick {Environment.TickCount})");
+                    $"TrollFarmer.ResumeSpotWalk: returns true (line 97) (tick {Environment.TickCount})");
             }
 
             return true;
@@ -130,6 +130,7 @@ internal sealed partial class TrollFarmer
         Vector3 flat = _travelTo - transform.position;
         flat.y = 0f;
         float d = flat.magnitude;
+        bool result;
         if (d <= TravelArriveMetres)
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " arrived at the far farm place " +
@@ -142,85 +143,64 @@ internal sealed partial class TrollFarmer
             }
 
             EndTravel(false);
-            {
-                bool travel = d <= TravelArriveMetres;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:119", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Travel:119", 2d,
-                        $"TrollFarmer.Travel: returns {travel} (line 119)");
-                }
-
-                return travel;
-            }
+            result = true;
         }
-
-        if (Time.time - _travelStart > TravelMaxSeconds)
+        else if (Time.time - _travelStart > TravelMaxSeconds)
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to " + _travelTo.ToString("F0") +
                         " (" + d.ToString("F0") + " m left, walked too long) - gives that place up for " +
                         FarmSpotMemory.FarBadSeconds.ToString("0") + " s");
             EndTravel(true);
-            {
-                bool travelResult = !Travelling;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:128", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Travel:128", 2d,
-                        $"TrollFarmer.Travel: returns {travelResult} (line 128)");
-                }
-
-                return travelResult;
-            }
+            result = !Travelling;
+        }
+        else
+        {
+            result = Walk(dt, d);
         }
 
-        // D-167: stuck detection, rage and detours are TrollRecovery; a far place that fails two complete cycles is
-        // given up (spec 3: 120 s)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:166", 2d))
+        {
+            ModLog.Every("TrollFarmer.Travel:166", 2d, $"TrollFarmer.Travel: returns {result} (line 166) - inputs (dt={dt})");
+        }
+
+        return result;
+    }
+
+    // One step of the walk to the far place: the recovery drives it when stuck, a place that fails two complete cycles
+    // is given up (D-167, spec 3: 120 s), else the troll walks on. Expected outcome: true while it is travelling.
+    private bool Walk(float dt, float d)
+    {
+        // D-167: stuck detection, rage and detours are TrollRecovery
         long ka, kb;
         RecoveryKeys.KeyOfPlace(_travelTo, out ka, out kb);
         var rec = TrollRecovery.Of(this);
         bool drove = rec.Tick(dt, _travelTo, ka, kb, true, true, null);
+        bool result;
         if (drove)
         {
-            {
-                bool droveResult = drove;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:138", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Travel:138", 2d,
-                        $"TrollFarmer.Travel: returns {droveResult} (line 138)");
-                }
-
-                return droveResult;
-            }
+            result = true;
         }
-
-        if (rec.TakeAbandon())
+        else if (rec.TakeAbandon())
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to " + _travelTo.ToString("F0") +
                         " (" + d.ToString("F0") +
                         " m left, two complete recovery cycles failed) - gives that place up for " +
                         FarmSpotMemory.FarBadSeconds.ToString("0") + " s");
             EndTravel(true);
-            {
-                bool travelValue = !Travelling;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:148", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Travel:148", 2d,
-                        $"TrollFarmer.Travel: returns {travelValue} (line 148)");
-                }
-
-                return travelValue;
-            }
+            result = !Travelling;
         }
-
-        Movement.MoveTo(dt, d > FarWalkMetres ? FarmHomeTrip.Waypoint(transform.position, _travelTo) : _travelTo,
-            TravelArriveMetres * 0.5f, true);
+        else
         {
-            bool travelling = Travelling;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:153", 2d))
-            {
-                ModLog.Every("TrollFarmer.Travel:153", 2d, $"TrollFarmer.Travel: returns {travelling} (line 153)");
-            }
-
-            return travelling;
+            Movement.MoveTo(dt, d > FarWalkMetres ? FarmHomeTrip.Waypoint(transform.position, _travelTo) : _travelTo,
+                TravelArriveMetres * 0.5f, true);
+            result = Travelling;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Walk:204", 2d))
+        {
+            ModLog.Every("TrollFarmer.Walk:204", 2d, $"TrollFarmer.Walk: returns {result} (line 204) - inputs (dt={dt}, d={d})");
+        }
+
+        return result;
     }
 }

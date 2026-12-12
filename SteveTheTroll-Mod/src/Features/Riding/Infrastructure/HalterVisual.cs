@@ -498,15 +498,18 @@ internal sealed class HalterVisual : MonoBehaviour
         SeatWidth();
         for (int i = 0; i < 2; i++)
         {
-            LineRenderer lr = _lines[i];
-            if (lr == null || _leashFrom[i] == null || _leashTo[i] == null)
-            {
-                continue;
-            }
+            Rein(i);
+        }
+    }
 
-            // 2026-11-06 (user: the reins must go around the neck, not into it, and hook on the outside of the rings):
-            // the line runs ring -> three waypoints outside the head and neck (in the halter's own space, the troll has
-            // no collision for a line) -> hand
+    // One rein: the line runs ring -> three waypoints outside the head and neck -> hand, sagging a little.
+    // 2026-11-06 (user: the reins must go around the neck, not into it, and hook on the outside of the rings): the
+    // waypoints are in the halter's own space, the troll has no collision for a line.
+    private void Rein(int i)
+    {
+        LineRenderer lr = _lines[i];
+        if (lr != null && _leashFrom[i] != null && _leashTo[i] != null)
+        {
             Vector3 a = _leashFrom[i].position, b = _leashTo[i].position;
             float side = i == 0 ? -1f : 1f, wide = ModSettings.RideReinWiden.Value;
             Vector3[] way = _way;
@@ -533,6 +536,11 @@ internal sealed class HalterVisual : MonoBehaviour
             }
 
             lr.widthMultiplier = ModSettings.RideLeashWidth.Value;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Rein:0", 2d))
+        {
+            ModLog.Every("HalterVisual.Rein:0", 2d, $"HalterVisual.Rein: done - inputs (i={i}, line={lr})");
         }
     }
 
@@ -613,7 +621,7 @@ internal sealed class HalterVisual : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep:result", 2d))
         {
             ModLog.Every("HalterVisual.TryFindDeep:result", 2d,
-                $"HalterVisual.TryFindDeep: returns {hasFound} (line 619) - name={name}, found={found}");
+                $"HalterVisual.TryFindDeep: returns {hasFound} (line 627) - name={name}, found={found}");
         }
 
         return hasFound;
