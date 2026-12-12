@@ -1,6 +1,6 @@
 {
   "name": "rage-near-owner",
-  "description": "D-238 (user 2026-12-11), replaces defend-rage (the hit-triggered rage of D-082): a hostile creature within 15 m of the PLAYER sends his troll into rage although the troll stands 40 m from it and the creature has not attacked anyone (frozen: AI off, no target). At 16 m nothing happens (the precondition proves the range); the player steps 4 m closer (12 m) and the troll rages and goes for the creature. The hub stands 45 m behind the player (hubDz -45).",
+  "description": "D-238 (user 2026-12-11), replaces defend-rage (the hit-triggered rage of D-082): a hostile creature within 15 m of the PLAYER sends his troll into rage although the troll stands 22 m from it (the troll is within 20 m of the player) and the creature has not attacked anyone (frozen: AI off, no target). At 16 m nothing happens (the precondition proves the range); the player steps 4 m closer (12 m) and the troll rages and goes for the creature. The hub stands 45 m behind the player (hubDz -45).",
   "timeout": 60,
   "steps": [
     {
@@ -19,8 +19,8 @@
       "do": "hook",
       "name": "stt.spawnTroll",
       "args": {
-        "dx": 40,
-        "dz": 16
+        "dx": 17,
+        "dz": 1
       },
       "as": "troll"
     },
@@ -55,7 +55,7 @@
         "troll": "troll"
       },
       "expect": "calm",
-      "label": "precondition: a creature 16 m from the player and 40 m from the troll is out of the 15 m range - no rage",
+      "label": "precondition: a creature 16 m from the player and 22 m from the troll is out of the 15 m range - no rage",
       "stop": true
     },
     {
@@ -78,7 +78,7 @@
         "expect": "raging"
       },
       "timeout": 10,
-      "label": "a creature 12 m from the player starts the rage of his troll 40 m away",
+      "label": "a creature 12 m from the player starts the rage of his troll 15 m away",
       "stop": true
     },
     {

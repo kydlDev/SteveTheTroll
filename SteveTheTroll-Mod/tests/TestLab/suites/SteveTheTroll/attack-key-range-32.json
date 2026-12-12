@@ -1,0 +1,112 @@
+{
+  "name": "attack-key-range-32",
+  "description": "2026-12-12 (user): the attack key (mouse 4) reaches 30 m: a troll 32 m from the player, a tree 15 m in front, the key press finds no troll within 30 m and orders nothing.",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "use",
+      "block": "start",
+      "args": {
+        "clearTrolls": true,
+        "slippers": true,
+        "hub": true
+      }
+    },
+    {
+      "do": "use",
+      "block": "openGround",
+      "args": {
+        "metres": 100,
+        "radius": 30
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "stt.plantTree",
+      "args": {
+        "dx": 0,
+        "dz": 15
+      },
+      "as": "tree"
+    },
+    {
+      "do": "hook",
+      "name": "stt.spawnTroll",
+      "args": {
+        "dx": -32,
+        "dz": 1
+      },
+      "as": "troll"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "face",
+      "target": "tree"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "stt.aimAt",
+      "args": {
+        "target": "tree"
+      },
+      "expect": true
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubIsOpen",
+      "expect": false,
+      "label": "no blocking window is open when the key is pressed"
+    },
+    {
+      "do": "hook",
+      "name": "stt.attackKeyPress",
+      "args": {
+        "count": 1
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "SteveTheTroll",
+        "text": "attack key - no own tamed troll within 30 m",
+        "expect": true
+      },
+      "timeout": 10,
+      "label": "the troll 32 m away is out of the 30 m range: the key finds no troll"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "SteveTheTroll"
+    },
+    {
+      "check": "logContains",
+      "source": "SteveTheTroll",
+      "text": "ordered to break Beech1",
+      "expect": false,
+      "label": "no break order was given"
+    }
+  ]
+}

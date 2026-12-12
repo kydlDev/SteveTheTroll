@@ -49,6 +49,27 @@ internal static class RageRules
         }
     }
 
+    /// Does a creature call for rage (user 2026-12-12): it is within `range` of the troll (self protection), or within
+    /// `range` of the owner while the troll is within `ownerRange` of the owner (protecting the owner). A rage that is
+    /// already on (`raging`) keeps the owner's enemies without the second condition. Expected outcome: false for rage
+    /// off (`range` 0), for no owner around (negative distances), and for a creature near the owner only while the
+    /// troll is further than `ownerRange` from the owner and calm.
+    internal static bool Protects(float toTroll, float toOwner, float trollToOwner, float range, float ownerRange,
+        bool raging)
+    {
+        bool ownerCovered = toOwner >= 0f && toOwner <= range &&
+                            (raging || (trollToOwner >= 0f && trollToOwner <= ownerRange));
+        bool protects = range > 0f && (toTroll <= range || ownerCovered);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("RageRules.Protects", 2d,
+                $"RageRules.Protects: returns {protects} - inputs (toTroll={toTroll}, toOwner={toOwner}, " +
+                $"trollToOwner={trollToOwner}, range={range}, ownerRange={ownerRange}, raging={raging})");
+        }
+
+        return protects;
+    }
+
     /// May a rage begin now: it is not raging and the lock after the last hard limit is over. Expected outcome: false
     /// while raging or locked.
     internal static bool CanBegin(RageState state, float now)

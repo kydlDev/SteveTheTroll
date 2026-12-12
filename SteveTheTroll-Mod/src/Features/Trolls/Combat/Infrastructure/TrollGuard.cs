@@ -14,14 +14,13 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
 ///     D-065 (user: "if a mob, any mob is attacking either the tamed troll or the player, instantly target that mob"):
-///     4 times a second, on the client that owns it, a tamed troll looks for creatures within DefendRange that target
+///     once a second, on the client that owns it, a tamed troll looks for creatures within DefendRange that target
 ///     its owner or itself. One or a few -> it attacks the nearest of them at once (and keeps that one while it still
-///     attacks). CrowdCount or more -> TrollSlam (4 ground slams), then the nearest one left; again at most every
-///     SlamCooldown seconds.
+///     attacks).
 /// </summary>
 internal static partial class TrollGuard
 {
-    private const float TickSeconds = 0.25f;
+    private const float TickSeconds = 1f;
     private const float KeepRange = 70f;
 
     /// D-084: the troll's forced target is dropped (its counter is over / it ignores hits). Expected outcome: whether
