@@ -12,7 +12,7 @@ public class ExploreRulesTests
     [Test]
     public void GoesStraightOn_ByStepMetres()
     {
-        bool ok = ExploreRules.Next(100f, 0f, 0f, 0f, 0f, 950f, null, out float x, out float z, out float h);
+        bool ok = ExploreRules.Next(new ExploreStart(100f, 0f, 0f), new ExploreHub(0f, 0f, 950f), null, out float x, out float z, out float h);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ok, Is.True);
@@ -25,7 +25,7 @@ public class ExploreRulesTests
     [Test]
     public void PulledBackOntoTheLeashCircle()
     {
-        ExploreRules.Next(800f, 0f, 0f, 0f, 0f, 950f, null, out float x, out float z, out float h);
+        ExploreRules.Next(new ExploreStart(800f, 0f, 0f), new ExploreHub(0f, 0f, 950f), null, out float x, out float z, out float h);
         Assert.That(x, Is.EqualTo(925f).Within(0.01f), "950 m leash minus the 25 m margin");
     }
 
@@ -34,7 +34,7 @@ public class ExploreRulesTests
     {
         // at 925 m heading outwards the straight step gains nothing -> it turns (+60 deg is the first alternative after
         // 0)
-        bool ok = ExploreRules.Next(925f, 0f, 0f, 0f, 0f, 950f, null, out float x, out float z, out float h);
+        bool ok = ExploreRules.Next(new ExploreStart(925f, 0f, 0f), new ExploreHub(0f, 0f, 950f), null, out float x, out float z, out float h);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ok, Is.True);
@@ -46,7 +46,7 @@ public class ExploreRulesTests
     [Test]
     public void BlockedPlaceIsSkipped()
     {
-        bool ok = ExploreRules.Next(100f, 0f, 0f, 0f, 0f, 950f, (x, z) => x > 200f && Math.Abs(z) < 1f, out _, out _,
+        bool ok = ExploreRules.Next(new ExploreStart(100f, 0f, 0f), new ExploreHub(0f, 0f, 950f), (x, z) => x > 200f && Math.Abs(z) < 1f, out _, out _,
             out float h);
         Assert.That(ok && h != 0f, Is.True, "the straight place was given up, another direction is taken");
     }
@@ -54,7 +54,7 @@ public class ExploreRulesTests
     [Test]
     public void EverythingBlocked_IsExhausted()
     {
-        Assert.That(ExploreRules.Next(100f, 0f, 0f, 0f, 0f, 950f, (x, z) => true, out _, out _, out _), Is.False);
+        Assert.That(ExploreRules.Next(new ExploreStart(100f, 0f, 0f), new ExploreHub(0f, 0f, 950f), (x, z) => true, out _, out _, out _), Is.False);
     }
 
     [Test]
@@ -62,7 +62,7 @@ public class ExploreRulesTests
     {
         for (int a = 0; a < 360; a += 15)
         {
-            if (ExploreRules.Next(900f, 0f, 0f, 0f, a, 950f, null, out float x, out float z, out _))
+            if (ExploreRules.Next(new ExploreStart(900f, 0f, a), new ExploreHub(0f, 0f, 950f), null, out float x, out float z, out _))
             {
                 Assert.That(Math.Sqrt(x * x + z * z), Is.LessThanOrEqualTo(925.01), "heading " + a);
             }
