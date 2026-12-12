@@ -61,39 +61,10 @@ internal sealed partial class TrollSaddle
             sorted.Count > 0
                 ? sorted[sorted.Count / 2]
                 : 0f; // the MEDIAN step (one camera jump at the start must not spoil it)
-        // T-217 R8: the spread was printed but never computed (always 0.00). It is the standard deviation of the camera
-        // steps after the first 30 frames (the mount's camera swing)
-        float sum = 0f, sumSq = 0f;
-        int counted = 0;
-        for (int i = 30; i < _camSteps.Count; i++)
-        {
-            sum += _camSteps[i];
-            sumSq += _camSteps[i] * _camSteps[i];
-            counted++;
-        }
-
-        float average = counted > 0 ? sum / counted : 0f;
-        float sd = counted > 1 ? Mathf.Sqrt(Mathf.Max(0f, sumSq / counted - average * average)) : 0f;
-        _camStutter = 0;
+        float sd = Deviation(out int counted);
+        _camStutter = CountStutter(median);
         _camMax = sorted.Count > 0 ? sorted[sorted.Count - 1] : 0f;
-        for (int i = 30; i < _camSteps.Count; i++)
-        {
-            float d = _camSteps[i];
-            if (median > 0.004f && (d < median * 0.25f || d > median * 2.5f))
-            {
-                _camStutter++;
-            }
-        }
-
-        Rigidbody rb = _troll != null ? _troll.GetComponent<Rigidbody>() : null;
-        Rigidbody pb = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<Rigidbody>() : null;
-        string cam =
-            $" | camera moved {median * 100f:F2} cm per frame (median; standard deviation {sd * 100f:F2} cm " +
-            $"over {counted} frames, biggest {_camMax * 100f:F2} cm), stutter frames (under a quarter or over " +
-            $"2.5x the median) {_camStutter} of {_camFrames}; troll body " +
-            $"interpolation {(rb != null ? rb.interpolation.ToString() : "none")}, player body " +
-            $"interpolation {(pb != null ? pb.interpolation.ToString() : "none")}, fixed " +
-            $"step {Time.fixedDeltaTime * 1000f:F0} ms, vsync {QualitySettings.vSyncCount}";
+        string cam = CameraText(median, sd, counted);
         string report =
             $"rider off the seat by at most {GapCm:F1} cm, seat off the bone by at most {AnchorGapCm:F1} cm (while " +
             $"attacking {AnchorGapAttackCm:F1} cm in {AttackFrames} frames), rider lean off the seat's lean by " +
@@ -109,5 +80,71 @@ internal sealed partial class TrollSaddle
         }
 
         return report;
+    }
+
+    // T-217 R8: the spread is the standard deviation of the camera steps after the first 30 frames (the mount's camera
+    // swing). Expected outcome: the deviation, and how many frames were counted.
+    private float Deviation(out int counted)
+    {
+        float sum = 0f, sumSq = 0f;
+        counted = 0;
+        for (int i = 30; i < _camSteps.Count; i++)
+        {
+            sum += _camSteps[i];
+            sumSq += _camSteps[i] * _camSteps[i];
+            counted++;
+        }
+
+        float average = counted > 0 ? sum / counted : 0f;
+        float sd = counted > 1 ? Mathf.Sqrt(Mathf.Max(0f, sumSq / counted - average * average)) : 0f;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Deviation:105", 2d))
+        {
+            ModLog.Every("TrollSaddle.Deviation:105", 2d, $"TrollSaddle.Deviation: returns {sd} (line 105) - counted {counted}");
+        }
+
+        return sd;
+    }
+
+    // Camera steps (after the first 30 frames) under a quarter or over 2.5x the median.
+    private int CountStutter(float median)
+    {
+        int stutter = 0;
+        for (int i = 30; i < _camSteps.Count; i++)
+        {
+            float d = _camSteps[i];
+            if (median > 0.004f && (d < median * 0.25f || d > median * 2.5f))
+            {
+                stutter++;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CountStutter:127", 2d))
+        {
+            ModLog.Every("TrollSaddle.CountStutter:0", 2d,
+                $"TrollSaddle.CountStutter: returns {stutter} (line 127) - inputs (median={median})");
+        }
+
+        return stutter;
+    }
+
+    // The camera part of the report.
+    private string CameraText(float median, float sd, int counted)
+    {
+        Rigidbody rb = _troll != null ? _troll.GetComponent<Rigidbody>() : null;
+        Rigidbody pb = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<Rigidbody>() : null;
+        string cam =
+            $" | camera moved {median * 100f:F2} cm per frame (median; standard deviation {sd * 100f:F2} cm " +
+            $"over {counted} frames, biggest {_camMax * 100f:F2} cm), stutter frames (under a quarter or over " +
+            $"2.5x the median) {_camStutter} of {_camFrames}; troll body " +
+            $"interpolation {(rb != null ? rb.interpolation.ToString() : "none")}, player body " +
+            $"interpolation {(pb != null ? pb.interpolation.ToString() : "none")}, fixed " +
+            $"step {Time.fixedDeltaTime * 1000f:F0} ms, vsync {QualitySettings.vSyncCount}";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraText:148", 2d))
+        {
+            ModLog.Every("TrollSaddle.CameraText:0", 2d,
+                $"TrollSaddle.CameraText: returns {cam} (line 148) - inputs (median={median}, sd={sd}, counted={counted})");
+        }
+
+        return cam;
     }
 }

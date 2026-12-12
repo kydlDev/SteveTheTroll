@@ -335,33 +335,32 @@ internal static class TrollLedger
             _scanIndex = 0;
         }
 
-        if (_scan == null)
+        bool finished = false;
+        if (_scan != null)
         {
+            if (!server || ZDOMan.instance == null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:347", 2d))
-                {
-                    ModLog.Every("TrollLedger.ScanStep:174", 2d,
-                        $"TrollLedger.ScanStep: returns false (line 347) (tick {Environment.TickCount})");
-                }
-
-                return false;
+                _scan = null; // the world was left (or this machine stopped being the server) during the pass
+            }
+            else
+            {
+                finished = Slice();
             }
         }
 
-        if (!server || ZDOMan.instance == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:357", 2d))
         {
-            _scan = null; // the world was left (or this machine stopped being the server) during the pass
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:361", 2d))
-                {
-                    ModLog.Every("TrollLedger.ScanStep:180", 2d,
-                        $"TrollLedger.ScanStep: returns false (line 361) (tick {Environment.TickCount})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollLedger.ScanStep:0", 2d,
+                $"TrollLedger.ScanStep: returns {finished} (line 357) (tick {Environment.TickCount})");
         }
 
+        return finished;
+    }
+
+    // Scans as many ZDO slices as the frame budget allows. Expected outcome: true when the whole pass is done (the
+    // ids are remembered and the pass is closed).
+    private static bool Slice()
+    {
         ScanClock.Restart();
         bool done = false;
         int slices = 0;
@@ -371,33 +370,21 @@ internal static class TrollLedger
             slices++;
         }
 
-        if (!done)
+        if (done)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:383", 2d))
-                {
-                    ModLog.Every("TrollLedger.ScanStep:194", 2d,
-                        $"TrollLedger.ScanStep: returns false (line 383) (tick {Environment.TickCount})");
-                }
-
-                return false;
-            }
+            HashSet<string> ids = RememberScan(IdsOf(_scan));
+            ModLog.Every("TrollLedger.scan", 300d,
+                "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
+                " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00") + " ms)");
+            _scan = null;
         }
 
-        HashSet<string> ids = RememberScan(IdsOf(_scan));
-        ModLog.Every("TrollLedger.scan", 300d,
-            "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
-            " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00") + " ms)");
-        _scan = null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Slice:387", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:399", 2d))
-            {
-                ModLog.Every("TrollLedger.ScanStep:200", 2d,
-                    $"TrollLedger.ScanStep: returns true (line 399) (tick {Environment.TickCount})");
-            }
-
-            return true;
+            ModLog.Every("TrollLedger.Slice:387", 2d, $"TrollLedger.Slice: returns {done} (line 387) - slices {slices}");
         }
+
+        return done;
     }
 
     private static HashSet<string> RememberScan(HashSet<string> ids)
@@ -415,10 +402,10 @@ internal static class TrollLedger
 
         {
             HashSet<string> rememberScan = ids;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.RememberScan:424", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.RememberScan:411", 2d))
             {
                 ModLog.Every("TrollLedger.RememberScan:212", 2d,
-                    $"TrollLedger.RememberScan: returns {rememberScan} (line 424)");
+                    $"TrollLedger.RememberScan: returns {rememberScan} (line 411)");
             }
 
             return rememberScan;
@@ -444,9 +431,9 @@ internal static class TrollLedger
 
         {
             HashSet<string> idsOf = ids;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.IdsOf:452", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.IdsOf:439", 2d))
             {
-                ModLog.Every("TrollLedger.IdsOf:452", 2d, $"TrollLedger.IdsOf: returns {idsOf} (line 452)");
+                ModLog.Every("TrollLedger.IdsOf:439", 2d, $"TrollLedger.IdsOf: returns {idsOf} (line 439)");
             }
 
             return idsOf;
@@ -471,7 +458,7 @@ internal static class TrollLedger
             if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:client", 2d))
             {
                 ModLog.Every("TrollLedger.ExistingIds:client", 2d,
-                    $"TrollLedger.ExistingIds: returns {hasExisting} (line 477) - not the server or no ZDOMan");
+                    $"TrollLedger.ExistingIds: returns {hasExisting} (line 464) - not the server or no ZDOMan");
             }
 
             return hasExisting;
@@ -491,7 +478,7 @@ internal static class TrollLedger
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:server", 2d))
         {
             ModLog.Every("TrollLedger.ExistingIds:server", 2d,
-                $"TrollLedger.ExistingIds: returns {scanned} (line 497) - ids {existing.Count} from {all.Count} ZDOs");
+                $"TrollLedger.ExistingIds: returns {scanned} (line 484) - ids {existing.Count} from {all.Count} ZDOs");
         }
 
         return scanned;
@@ -516,10 +503,10 @@ internal static class TrollLedger
         if (!force && _reconciled)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:525", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:512", 2d))
                 {
                     ModLog.Every("TrollLedger.Reconcile:255", 2d,
-                        $"TrollLedger.Reconcile: returns -1 (line 525) - inputs (force={force})");
+                        $"TrollLedger.Reconcile: returns -1 (line 512) - inputs (force={force})");
                 }
 
                 return -1;
@@ -604,10 +591,10 @@ internal static class TrollLedger
 
         {
             int count = missing.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:613", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:600", 2d))
             {
                 ModLog.Every("TrollLedger.Reconcile:315", 2d,
-                    $"TrollLedger.Reconcile: returns {count} (line 613)");
+                    $"TrollLedger.Reconcile: returns {count} (line 600)");
             }
 
             return count;
@@ -680,9 +667,9 @@ internal static class TrollLedger
 
         {
             string safe = string.IsNullOrEmpty(world) ? "world" : world;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe:688", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe:675", 2d))
             {
-                ModLog.Every("TrollLedger.Safe:688", 2d, $"TrollLedger.Safe: returns {safe} (line 688)");
+                ModLog.Every("TrollLedger.Safe:675", 2d, $"TrollLedger.Safe: returns {safe} (line 675)");
             }
 
             return safe;
