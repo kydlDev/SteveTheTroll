@@ -93,10 +93,10 @@ internal static class BackpackPickup
         {
             {
                 bool takeCurrent = _chest >= 0;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:74", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:102", 2d))
                 {
                     ModLog.Every("BackpackPickup.TakeCurrent:74", 2d,
-                        $"BackpackPickup.TakeCurrent: returns {takeCurrent} (line 74)");
+                        $"BackpackPickup.TakeCurrent: returns {takeCurrent} (line 102)");
                 }
 
                 return takeCurrent;
@@ -106,10 +106,10 @@ internal static class BackpackPickup
         ZNetScene.instance.Destroy(_drop.gameObject);
         {
             bool takeCurrentResult = _chest >= 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:78", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:115", 2d))
             {
                 ModLog.Every("BackpackPickup.TakeCurrent:78", 2d,
-                    $"BackpackPickup.TakeCurrent: returns {takeCurrentResult} (line 78)");
+                    $"BackpackPickup.TakeCurrent: returns {takeCurrentResult} (line 115)");
             }
 
             return takeCurrentResult;
@@ -127,10 +127,10 @@ internal static class BackpackPickup
         if (Time.time < _next || !ModSettings.On)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:87", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:136", 2d))
                 {
                     ModLog.Every("BackpackPickup.Tick:87", 2d,
-                        $"BackpackPickup.Tick: returns 0 (line 87) (tick {Environment.TickCount})");
+                        $"BackpackPickup.Tick: returns 0 (line 136) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -194,10 +194,10 @@ internal static class BackpackPickup
         if (Jobs.Count == 0)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:125", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:203", 2d))
                 {
                     ModLog.Every("BackpackPickup.Tick:125", 2d,
-                        $"BackpackPickup.Tick: returns 0 (line 125) (tick {Environment.TickCount})");
+                        $"BackpackPickup.Tick: returns 0 (line 203) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -208,10 +208,10 @@ internal static class BackpackPickup
         if (all == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:131", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:217", 2d))
                 {
                     ModLog.Every("BackpackPickup.Tick:131", 2d,
-                        $"BackpackPickup.Tick: returns 0 (line 131) (tick {Environment.TickCount})");
+                        $"BackpackPickup.Tick: returns 0 (line 217) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -288,9 +288,9 @@ internal static class BackpackPickup
 
         {
             int tickResult = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:183", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:296", 2d))
             {
-                ModLog.Every("BackpackPickup.Tick:183", 2d, $"BackpackPickup.Tick: returns {tickResult} (line 183)");
+                ModLog.Every("BackpackPickup.Tick:296", 2d, $"BackpackPickup.Tick: returns {tickResult} (line 296)");
             }
 
             return tickResult;
@@ -359,10 +359,10 @@ internal static class BackpackPickup
         {
             {
                 bool isAllowed = ok;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:193", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:368", 2d))
                 {
                     ModLog.Every("BackpackPickup.IsAllowed:193", 2d,
-                        $"BackpackPickup.IsAllowed: returns {isAllowed} (line 193)");
+                        $"BackpackPickup.IsAllowed: returns {isAllowed} (line 368)");
                 }
 
                 return isAllowed;
@@ -373,10 +373,10 @@ internal static class BackpackPickup
         AllowedDrop[id] = ok;
         {
             bool isAllowedResult = ok;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:198", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:382", 2d))
             {
                 ModLog.Every("BackpackPickup.IsAllowed:198", 2d,
-                    $"BackpackPickup.IsAllowed: returns {isAllowedResult} (line 198)");
+                    $"BackpackPickup.IsAllowed: returns {isAllowedResult} (line 382)");
             }
 
             return isAllowedResult;
@@ -386,36 +386,49 @@ internal static class BackpackPickup
     private static int Collect(Job job)
     {
         Character troll = job.Troll;
-        if (troll == null)
+        int picked = 0;
+        if (troll != null)
         {
+            ZNetView view = troll.GetComponent<ZNetView>();
+            TrollOwner.View = view;
+            _store = BackpackStore.Store(troll);
+            _zdo = view != null && view.IsValid() ? view.GetZDO() : null;
+            foreach (ItemDrop d in job.Near)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:206", 2d))
+                int one = PickOne(d, troll);
+                if (one < 0)
                 {
-                    ModLog.Every("BackpackPickup.Collect:206", 2d,
-                        $"BackpackPickup.Collect: returns 0 (line 206) - inputs (job={job})");
+                    break; // not the owner any more / chest opened / budget used / no room: the rest waits
                 }
 
-                return 0;
+                picked += one;
             }
+
+            TrollOwner.View = null;
+            _zdo = null;
+            _store = null;
         }
 
-        ZNetView view = troll.GetComponent<ZNetView>();
-        TrollOwner.View = view;
-        _store = BackpackStore.Store(troll);
-        _zdo = view != null && view.IsValid() ? view.GetZDO() : null;
-        int picked = 0;
-        foreach (ItemDrop d in job.Near)
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:418", 2d))
         {
-            ZNetView nv = d != null ? d.GetComponent<ZNetView>() : null;
-            bool valid = nv != null && nv.IsValid();
-            var input = new PickupInput(TrollOwner.IsOwner, BackpackStore.Busy(_store), false,
-                Clock.Elapsed.TotalMilliseconds >= BudgetMs, valid, valid && nv.IsOwner());
-            OperationResponse<PickupAction> decision = Pipeline.Evaluate(input);
-            if (decision.Status != ResponseStatus.Success)
-            {
-                break; // not the owner any more / chest opened / budget used: the rest waits for the next tick
-            }
+            ModLog.Every("BackpackPickup.Collect:0", 2d,
+                $"BackpackPickup.Collect: returns {picked} (line 418) - inputs (job={job})");
+        }
 
+        return picked;
+    }
+
+    // One dropped item. Expected outcome: 1 when it was picked up, 0 when it was left, -1 when the pass must stop.
+    private static int PickOne(ItemDrop d, Character troll)
+    {
+        ZNetView nv = d != null ? d.GetComponent<ZNetView>() : null;
+        bool valid = nv != null && nv.IsValid();
+        var input = new PickupInput(TrollOwner.IsOwner, BackpackStore.Busy(_store), false,
+            Clock.Elapsed.TotalMilliseconds >= BudgetMs, valid, valid && nv.IsOwner());
+        OperationResponse<PickupAction> decision = Pipeline.Evaluate(input);
+        int result = -1;
+        if (decision.Status == ResponseStatus.Success)
+        {
             string what = valid && ModLog.DebugOn
                 ? d.m_itemData.m_shared.m_name + " x" + d.m_itemData.m_stack
                 : ""; // only the debug lines use it: no string per pickup in a normal game
@@ -424,33 +437,27 @@ internal static class BackpackPickup
             _drop = null;
             if (decision.Value != PickupAction.Take)
             {
-                continue;
+                result = 0;
             }
-
-            if (!done.IsSuccess)
+            else if (!done.IsSuccess)
             {
                 ModLog.Verbose("BackpackPickup: " + TrollTaming.Tag(troll) + " backpack has no room for " + what);
-                break;
             }
-
-            picked++;
-            ModLog.Verbose("BackpackPickup: " + TrollTaming.Tag(troll) + " picked up " + what + " into chest " +
-                           (_chest + 1));
-        }
-
-        TrollOwner.View = null;
-        _zdo = null;
-        _store = null;
-        {
-            int collectResult = picked;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:249", 2d))
+            else
             {
-                ModLog.Every("BackpackPickup.Collect:249", 2d,
-                    $"BackpackPickup.Collect: returns {collectResult} (line 249)");
+                result = 1;
+                ModLog.Verbose("BackpackPickup: " + TrollTaming.Tag(troll) + " picked up " + what + " into chest " +
+                               (_chest + 1));
             }
-
-            return collectResult;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.PickOne:460", 2d))
+        {
+            ModLog.Every("BackpackPickup.PickOne:0", 2d,
+                $"BackpackPickup.PickOne: returns {result} (line 460) - inputs (d={d}, troll={troll})");
+        }
+
+        return result;
     }
 
     /// ITrollOwnership over the ZNetView currently worked on (reused - no allocation per troll).

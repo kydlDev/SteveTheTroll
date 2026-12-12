@@ -76,10 +76,10 @@ internal struct FarmGateInput
 
         {
             FarmGateInput withoutResult = copy;
-            if (RuleLog.Due("FarmGateInput.Without:62", 2d))
+            if (RuleLog.Due("FarmGateInput.Without:85", 2d))
             {
                 RuleLog.Every("FarmGateInput.Without:62", 2d,
-                    $"FarmGateInput.Without: returns {withoutResult} (line 62)");
+                    $"FarmGateInput.Without: returns {withoutResult} (line 85)");
             }
 
             return withoutResult;
@@ -111,100 +111,42 @@ internal static class FarmGateRules
             RuleLog.Every("FarmGateRules.Decide", 2d, $"FarmGateRules.Decide(i={i})");
         }
 
+        FarmAction decide;
         if (!i.Alive)
         {
-            {
-                FarmAction decide = FarmAction.Stop;
-                if (RuleLog.Due("FarmGateRules.Decide:83", 2d))
-                {
-                    RuleLog.Every("FarmGateRules.Decide:83", 2d,
-                        $"FarmGateRules.Decide: returns {decide} (line 83)");
-                }
-
-                return decide;
-            }
+            decide = FarmAction.Stop;
         }
-
-        if (i.FollowOrder && !i.Unloading)
+        else if (i.FollowOrder && !i.Unloading)
         {
-            {
-                FarmAction stopFollow = FarmAction.StopFollow;
-                if (RuleLog.Due("FarmGateRules.Decide:88", 2d))
-                {
-                    RuleLog.Every("FarmGateRules.Decide:88", 2d,
-                        $"FarmGateRules.Decide: returns {stopFollow} (line 88)");
-                }
-
-                return stopFollow;
-            }
+            decide = FarmAction.StopFollow;
         }
-
-        if (i.Fighting)
+        else if (i.Fighting)
         {
-            {
-                FarmAction yieldToFight = FarmAction.YieldToFight;
-                if (RuleLog.Due("FarmGateRules.Decide:93", 2d))
-                {
-                    RuleLog.Every("FarmGateRules.Decide:93", 2d,
-                        $"FarmGateRules.Decide: returns {yieldToFight} (line 93)");
-                }
-
-                return yieldToFight;
-            }
+            decide = FarmAction.YieldToFight;
         }
-
-        if (i.RecoveryBusy)
+        else if (i.RecoveryBusy)
         {
-            {
-                FarmAction recoveryDrives = FarmAction.RecoveryDrives;
-                if (RuleLog.Due("FarmGateRules.Decide:98", 2d))
-                {
-                    RuleLog.Every("FarmGateRules.Decide:98", 2d,
-                        $"FarmGateRules.Decide: returns {recoveryDrives} (line 98)");
-                }
-
-                return recoveryDrives;
-            }
+            decide = FarmAction.RecoveryDrives;
         }
-
-        if (i.FullCheckDue)
+        else if (i.FullCheckDue)
         {
-            {
-                FarmAction checkFull = FarmAction.CheckFull;
-                if (RuleLog.Due("FarmGateRules.Decide:103", 2d))
-                {
-                    RuleLog.Every("FarmGateRules.Decide:103", 2d,
-                        $"FarmGateRules.Decide: returns {checkFull} (line 103)");
-                }
-
-                return checkFull;
-            }
+            decide = FarmAction.CheckFull;
         }
-
-        if (i.Home)
+        else if (i.Home)
         {
-            {
-                FarmAction goHome = FarmAction.GoHome;
-                if (RuleLog.Due("FarmGateRules.Decide:108", 2d))
-                {
-                    RuleLog.Every("FarmGateRules.Decide:108", 2d,
-                        $"FarmGateRules.Decide: returns {goHome} (line 108)");
-                }
-
-                return goHome;
-            }
+            decide = FarmAction.GoHome;
         }
-
+        else
         {
-            FarmAction decideResult = i.HasWeapon ? FarmAction.Work : FarmAction.NoWeapon;
-            if (RuleLog.Due("FarmGateRules.Decide:111", 2d))
-            {
-                RuleLog.Every("FarmGateRules.Decide:111", 2d,
-                    $"FarmGateRules.Decide: returns {decideResult} (line 111)");
-            }
-
-            return decideResult;
+            decide = i.HasWeapon ? FarmAction.Work : FarmAction.NoWeapon;
         }
+
+        if (RuleLog.Due("FarmGateRules.Decide:149", 2d))
+        {
+            RuleLog.Every("FarmGateRules.Decide:149", 2d, $"FarmGateRules.Decide: returns {decide} (line 149)");
+        }
+
+        return decide;
     }
 
     /// RecoveryDrives and CheckFull may not drive (no manoeuvre ran / not full): the gate is asked again without them.
@@ -217,10 +159,10 @@ internal static class FarmGateRules
 
         {
             bool mayFallThrough = a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull;
-            if (RuleLog.Due("FarmGateRules.MayFallThrough:118", 2d))
+            if (RuleLog.Due("FarmGateRules.MayFallThrough:168", 2d))
             {
                 RuleLog.Every("FarmGateRules.MayFallThrough:118", 2d,
-                    $"FarmGateRules.MayFallThrough: returns {mayFallThrough} (line 118)");
+                    $"FarmGateRules.MayFallThrough: returns {mayFallThrough} (line 168)");
             }
 
             return mayFallThrough;
