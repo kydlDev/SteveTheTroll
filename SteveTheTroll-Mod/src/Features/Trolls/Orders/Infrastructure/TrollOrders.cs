@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -96,9 +96,9 @@ internal static class TrollOrders
 
         {
             bool tickResult = result;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Tick:103", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Tick:104", 2d))
             {
-                ModLog.Every("KeyRecord.Tick:103", 2d, $"KeyRecord.Tick: returns {tickResult} (line 103)");
+                ModLog.Every("KeyRecord.Tick:104", 2d, $"KeyRecord.Tick: returns {tickResult} (line 104)");
             }
 
             return tickResult;
@@ -117,10 +117,10 @@ internal static class TrollOrders
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Watch:116", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Watch:126", 2d))
                 {
                     ModLog.Every("KeyRecord.Watch:116", 2d,
-                        $"KeyRecord.Watch: returns (line 116) (tick {Environment.TickCount})");
+                        $"KeyRecord.Watch: returns (line 126) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -139,6 +139,28 @@ internal static class TrollOrders
 
     private static bool TickCore(KeyRecord rec)
     {
+        OrderScene scene = ReadKey(rec);
+        if (scene.Alive && !scene.Blocked)
+        {
+            TrollOrderScene.Find(rec, ref scene);
+        }
+
+        OperationResponse<OrderKind> decision = Pipeline.Evaluate(TrollOrderScene.Input(in scene));
+        rec.Decision = decision.IsSuccess ? decision.Value.ToString() : "refused: " + decision.Reason;
+        bool given = decision.IsSuccess
+            ? TrollOrderSend.Execute(rec, in scene, decision.Value)
+            : TrollOrderScene.Explain(in scene, decision);
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:158", 2d))
+        {
+            ModLog.Every("KeyRecord.TickCore:158", 2d, $"KeyRecord.TickCore: returns {given} (line 158) - decision {rec.Decision}");
+        }
+
+        return given;
+    }
+
+    // The key (or the gamepad combo) and whether the player may act now, written into the key record.
+    private static OrderScene ReadKey(KeyRecord rec)
+    {
         KeyCode key = ModSettings.AttackKey != null ? ModSettings.AttackKey.Value : KeyCode.None;
         _fakeThisFrame = false;
         _lastRay = "";
@@ -150,159 +172,40 @@ internal static class TrollOrders
         Player p = Player.m_localPlayer;
         bool alive = pressed && p != null && !p.IsDead();
         rec.Alive = alive;
-        bool blocked = alive && (KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible() || Console.IsVisible() ||
-                                 (Chat.instance != null && Chat.instance.HasFocus()) || TextInput.IsVisible());
+        bool blocked = alive && IsUiBlocked();
         rec.Blocked = blocked;
-        Character troll = null, creature = null;
-        GameObject source = null;
-        ZNetView view = null;
-        bool steer = false;
-        if (alive && !blocked)
+        OrderScene scene = new OrderScene { Player = p, Pressed = pressed, Alive = alive, Blocked = blocked };
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.ReadKey:0", 2d))
         {
-            troll = TrollOrderTarget.Nearest(p);
-            view = troll != null ? troll.GetComponent<ZNetView>() : null;
-            rec.Troll = troll != null ? TrollTaming.Tag(troll) : "none";
-            rec.Owner = view != null && view.IsValid() ? view.IsOwner().ToString() : "no valid view";
-            if (view != null && view.IsValid() && !view.IsOwner())
-            {
-                // D-066 (TEST-029: "steered by another client" twice): the owner of the troll gives an order -> takes
-                // over its steering
-                ModLog.Info("TrollOrders: " + TrollTaming.Tag(troll) + " was steered by client " +
-                            view.GetZDO().GetOwner() + " - " + p.GetPlayerName() + " takes it over");
-                view.ClaimOwnership();
-            }
-
-            steer = view != null && view.IsValid() && view.IsOwner();
-            rec.Steer = steer;
-            rec.Camera = GameCamera.instance != null;
-            if (steer)
-            {
-                creature = TrollOrderTarget.Look(p, out source);
-                rec.Candidate = source != null ? source.name + " (a source)" : "none";
-                if (creature != null)
-                {
-                    rec.Candidate = creature.name;
-                }
-
-            }
+            ModLog.Every("KeyRecord.ReadKey:0", 2d, $"KeyRecord.ReadKey: pressed {pressed}, alive {alive}, blocked {blocked} (returns the scene)");
         }
 
-        OperationResponse<OrderKind> decision = Pipeline.Evaluate(new OrderInput
-        {
-            KeyPressed = pressed,
-            PlayerAlive = alive,
-            UiBlocked = blocked,
-            HasTroll = troll != null,
-            CanSteer = steer,
-            HasCreature = creature != null,
-            HasSource = source != null,
-            SourceIsWall = source != null && TrollWalls.IsWall(source)
-        });
-        rec.Decision = decision.IsSuccess ? decision.Value.ToString() : "refused: " + decision.Reason;
-        if (!decision.IsSuccess)
-        {
-            if (decision.Reason == OrderPipeline.NoTroll)
-            {
-                ModLog.Info("TrollOrders: attack key - no own tamed troll within " + OrderRange + " m");
-            }
-            else if (decision.Reason == OrderPipeline.NoSteer)
-            {
-                ModLog.Warn("TrollOrders: " + TrollTaming.Tag(troll) + " cannot be steered here (valid " +
-                            (view != null && view.IsValid()) + ")");
-            }
+        return scene;
+    }
 
-            {
-                bool isSuccess = decision.IsSuccess;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:194", 2d))
-                {
-                    ModLog.Every("KeyRecord.TickCore:194", 2d,
-                        $"KeyRecord.TickCore: returns {isSuccess} (line 194)");
-                }
-
-                return isSuccess;
-            }
+    // A menu, the chat or the console is open: the key does not give orders.
+    private static bool IsUiBlocked()
+    {
+        bool blocked = KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible() || Console.IsVisible() ||
+                       (Chat.instance != null && Chat.instance.HasFocus()) || TextInput.IsVisible();
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.IsUiBlocked:196", 2d))
+        {
+            ModLog.Every("KeyRecord.IsUiBlocked:196", 2d, $"KeyRecord.IsUiBlocked: returns {blocked} (line 196)");
         }
 
-        string shown = Shown(troll);
-        string focus = TrollFocus.Normalize(view.GetZDO().GetString(TrollRegistry.FocusKey));
-        ModLog.Verbose("TrollOrders: " + TrollTaming.Tag(troll) + " order " + decision.Value);
-        switch (decision.Value)
+        return blocked;
+    }
+
+    /// The watch of the 2 s after an attack order (see Watch): what the troll holds is logged when it changes.
+    internal static void WatchAttack(Character troll, string now)
+    {
+        _watch = troll;
+        _watchUntil = Time.time + 2f;
+        _nextWatch = 0f;
+        _watchLast = now;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrders.WatchAttack:0", 2d))
         {
-            case OrderKind.Attack:
-            {
-                // D-176 (review of attack-key-creature): the answer of the command counts - a refused order is not
-                // announced as an attack
-                rec.Sent = TrollOrderService.Send(new AttackTargetCommand(troll, creature));
-                rec.SentKnown = true;
-                rec.Now = TrollGuard.Describe(troll);
-                _watch = troll;
-                _watchUntil = Time.time + 2f;
-                _nextWatch = 0f;
-                _watchLast = rec.Now;
-                if (!rec.Sent)
-                {
-                    ModLog.Warn("TrollOrders: the attack order was not accepted by " + TrollTaming.Tag(troll) + " -> " +
-                                creature.name);
-                    return false;
-                }
-
-                Notify.Show(Loc.T("stevethetroll_order_attack", shown, creature.GetHoverName()), Notify.Kind.Attack);
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:218", 2d))
-                {
-                    ModLog.Every("KeyRecord.TickCore:218", 2d,
-                        $"KeyRecord.TickCore: returns true (line 218) - inputs (rec={rec})");
-                }
-
-                return true;
-            }
-            case OrderKind.BreakWall:
-            case OrderKind.BreakSource:
-            {
-                // D-124: walls only for 2-star trolls (TrollWalls decides)
-                bool ok = decision.Value == OrderKind.BreakWall
-                    ? TrollOrderService.Send(new BreakWallCommand(troll, source, focus))
-                    : TrollOrderService.Send(new BreakSourceCommand(troll, source, focus));
-                rec.Sent = ok;
-                rec.SentKnown = true;
-                if (ok)
-                {
-                    Notify.Show(
-                        Loc.T("stevethetroll_order_break", shown,
-                            Localization.instance.Localize(TrollOrderTarget.Name(source))),
-                        Notify.Kind.Farm);
-                }
-
-                bool tickCore = ok;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:233", 2d))
-                {
-                    ModLog.Every("KeyRecord.TickCore:233", 2d,
-                        $"KeyRecord.TickCore: returns {tickCore} (line 233)");
-                }
-
-                return tickCore;
-            }
-            default:
-            {
-                bool started = TrollOrderService.Send(new FarmFocusCommand(troll, focus));
-                rec.Sent = started;
-                rec.SentKnown = true;
-                if (started)
-                {
-                    Notify.Show(Loc.T("stevethetroll_gofarm_started", shown, Loc.T(TrollFocus.KeyOf(focus))),
-                        Notify.Kind.Farm);
-                }
-
-                ModLog.Info("TrollOrders: attack key on nothing - " + TrollTaming.Tag(troll) + " farms (focus '" +
-                            focus + "') " + started);
-                bool tickCoreResult = started;
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:246", 2d))
-                {
-                    ModLog.Every("KeyRecord.TickCore:246", 2d,
-                        $"KeyRecord.TickCore: returns {tickCoreResult} (line 246)");
-                }
-
-                return tickCoreResult;
-            }
+            ModLog.Every("TrollOrders.WatchAttack:0", 2d, $"TrollOrders.WatchAttack: troll {TrollTaming.Tag(troll)} holds {now}");
         }
     }
 
@@ -322,10 +225,10 @@ internal static class TrollOrders
             if (ZInput.GetKeyDown(key, false))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Pressed:265", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Pressed:234", 2d))
                     {
                         ModLog.Every("KeyRecord.Pressed:265", 2d,
-                            $"KeyRecord.Pressed: returns true (line 265) - inputs (key={key})");
+                            $"KeyRecord.Pressed: returns true (line 234) - inputs (key={key})");
                     }
 
                     return true;
@@ -353,9 +256,9 @@ internal static class TrollOrders
 
         {
             bool pressedResult = down;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Pressed:283", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Pressed:264", 2d))
             {
-                ModLog.Every("KeyRecord.Pressed:283", 2d, $"KeyRecord.Pressed: returns {pressedResult} (line 283)");
+                ModLog.Every("KeyRecord.Pressed:264", 2d, $"KeyRecord.Pressed: returns {pressedResult} (line 264)");
             }
 
             return pressedResult;
@@ -371,9 +274,9 @@ internal static class TrollOrders
 
         {
             string shownName = TrollTaming.ShownName(troll);
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Shown:461", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Shown:282", 2d))
             {
-                ModLog.Every("KeyRecord.Shown:461", 2d, $"KeyRecord.Shown: returns {shownName} (line 461)");
+                ModLog.Every("KeyRecord.Shown:282", 2d, $"KeyRecord.Shown: returns {shownName} (line 282)");
             }
 
             return shownName;
@@ -385,7 +288,7 @@ internal static class TrollOrders
     /// which troll, is it ours to steer, is there a camera, what the ray hit, which creature, what the pipeline
     /// decided, whether the command was accepted, and what the troll holds right afterwards (AI target / forced target
     /// / chase).
-    private sealed class KeyRecord
+    internal sealed class KeyRecord
     {
         internal bool KeyPressed, Fake, Pad, Alive, Blocked, Camera, Steer, Sent, SentKnown;
         internal string Troll = "none", Owner = "-", Candidate = "none", Decision = "-", Now = "-";
@@ -421,9 +324,9 @@ internal static class TrollOrders
 
             {
                 int compareTo = a.distance.CompareTo(b.distance);
-                if (RuleLog.IsOn() && ModLog.IsDue("Comparer.Compare:471", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Comparer.Compare:332", 2d))
                 {
-                    ModLog.Every("Comparer.Compare:471", 2d, $"Comparer.Compare: returns {compareTo} (line 471)");
+                    ModLog.Every("Comparer.Compare:332", 2d, $"Comparer.Compare: returns {compareTo} (line 332)");
                 }
 
                 return compareTo;
