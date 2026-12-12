@@ -35,79 +35,48 @@ internal static class MountFile
             RuleLog.Every("MountFile.TryRead", 2d, $"MountFile.TryRead(text={text}, playerId={playerId})");
         }
 
-        trollId = "";
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            {
-                if (RuleLog.Due("MountFile.TryRead:28", 2d))
-                {
-                    RuleLog.Every("MountFile.TryRead:28", 2d,
-                        $"MountFile.TryRead: returns false (line 28) - inputs (text={text}, playerId={playerId})");
-                }
-
-                return false;
-            }
-        }
-
-        string line = text.Trim();
-        int nl = line.IndexOfAny(new[] { '\r', '\n' });
-        if (nl >= 0)
-        {
-            line = line.Substring(0, nl);
-        }
-
-        string[] parts = line.Split(';');
-        if (parts.Length != 2 || !parts[0].StartsWith("player=") || !parts[1].StartsWith("troll="))
-        {
-            {
-                if (RuleLog.Due("MountFile.TryRead:41", 2d))
-                {
-                    RuleLog.Every("MountFile.TryRead:41", 2d,
-                        $"MountFile.TryRead: returns false (line 41) - inputs (text={text}, playerId={playerId})");
-                }
-
-                return false;
-            }
-        }
-
-        long who;
-        if (!long.TryParse(parts[0].Substring(7), NumberStyles.Integer, CultureInfo.InvariantCulture, out who) ||
-            who != playerId)
-        {
-            {
-                if (RuleLog.Due("MountFile.TryRead:47", 2d))
-                {
-                    RuleLog.Every("MountFile.TryRead:47", 2d,
-                        $"MountFile.TryRead: returns false (line 47) - inputs (text={text}, playerId={playerId})");
-                }
-
-                return false;
-            }
-        }
-
-        string troll = parts[1].Substring(6).Trim();
-        if (troll.Length == 0)
-        {
-            {
-                if (RuleLog.Due("MountFile.TryRead:53", 2d))
-                {
-                    RuleLog.Every("MountFile.TryRead:53", 2d,
-                        $"MountFile.TryRead: returns false (line 53) - inputs (text={text}, playerId={playerId})");
-                }
-
-                return false;
-            }
-        }
-
+        bool ok = TryParseLine(text, playerId, out string troll);
         trollId = troll;
         {
-            if (RuleLog.Due("MountFile.TryRead:57", 2d))
+            if (RuleLog.Due("MountFile.TryRead:47", 2d))
             {
-                RuleLog.Every("MountFile.TryRead:57", 2d,
-                    $"MountFile.TryRead: returns true (line 57) - inputs (text={text}, playerId={playerId})");
+                RuleLog.Every("MountFile.TryRead:0", 2d,
+                    $"MountFile.TryRead: returns {ok} (line 47) - inputs (text={text}, playerId={playerId})");
             }
 
-            return true;
+            return ok;
         }
+    }
+
+    /// "player=<id>;troll=<id>" (first line only) of THIS player. Expected outcome: true with the troll id; false with
+    /// "" for empty text, a wrong shape, another player or an empty troll id.
+    private static bool TryParseLine(string text, long playerId, out string troll)
+    {
+        if (RuleLog.Due("MountFile.TryParseLine", 2d))
+        {
+            RuleLog.Every("MountFile.TryParseLine", 2d, $"MountFile.TryParseLine(text={text}, playerId={playerId})");
+        }
+
+        troll = "";
+        bool ok = false;
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            string line = text.Trim();
+            int cut = line.IndexOfAny(new[] { '\r', '\n' });
+            string[] parts = (cut >= 0 ? line.Substring(0, cut) : line).Split(';');
+            bool mine = parts.Length == 2 && parts[0].StartsWith("player=") && parts[1].StartsWith("troll=") &&
+                        long.TryParse(parts[0].Substring(7), NumberStyles.Integer, CultureInfo.InvariantCulture,
+                            out long who) && who == playerId;
+            string id = mine ? parts[1].Substring(6).Trim() : "";
+            ok = id.Length > 0;
+            troll = id;
+        }
+
+        if (RuleLog.Due("MountFile.TryParseLine:80", 2d))
+        {
+            RuleLog.Every("MountFile.TryParseLine:80", 2d, $"MountFile.TryParseLine: returns {ok} (line 80) - troll {troll}");
+        }
+
+        return ok;
     }
 }

@@ -21,10 +21,10 @@ internal static class TrollWeapons
         if (me == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:16", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:30", 2d))
                 {
                     ModLog.Every("TrollWeapons.Pick:16", 2d,
-                        $"TrollWeapons.Pick: returns null (line 16) - inputs (me={me}, want={want}, tool={tool})");
+                        $"TrollWeapons.Pick: returns null (line 30) - inputs (me={me}, want={want}, tool={tool})");
                 }
 
                 return null;
@@ -55,9 +55,9 @@ internal static class TrollWeapons
 
         {
             ItemDrop.ItemData pick = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:41", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:63", 2d))
             {
-                ModLog.Every("TrollWeapons.Pick:41", 2d, $"TrollWeapons.Pick: returns {pick} (line 41)");
+                ModLog.Every("TrollWeapons.Pick:63", 2d, $"TrollWeapons.Pick: returns {pick} (line 63)");
             }
 
             return pick;
@@ -72,43 +72,24 @@ internal static class TrollWeapons
             ModLog.Every("TrollWeapons.HasClub", 2d, $"TrollWeapons.HasClub(me={me})");
         }
 
-        if (me == null)
+        bool has = false;
+        if (me != null)
         {
+            foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:50", 2d))
+                if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log"))
                 {
-                    ModLog.Every("TrollWeapons.HasClub:50", 2d,
-                        $"TrollWeapons.HasClub: returns false (line 50) - inputs (me={me})");
-                }
-
-                return false;
-            }
-        }
-
-        foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
-        {
-            if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log"))
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:57", 2d))
-                    {
-                        ModLog.Every("TrollWeapons.HasClub:57", 2d,
-                            $"TrollWeapons.HasClub: returns true (line 57) - inputs (me={me})");
-                    }
-
-                    return true;
+                    has = true;
+                    break;
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:93", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:61", 2d))
-            {
-                ModLog.Every("TrollWeapons.HasClub:61", 2d,
-                    $"TrollWeapons.HasClub: returns false (line 61) - inputs (me={me})");
-            }
-
-            return false;
+            ModLog.Every("TrollWeapons.HasClub:93", 2d, $"TrollWeapons.HasClub: returns {has} (line 93) - inputs (me={me})");
         }
+
+        return has;
     }
 }
