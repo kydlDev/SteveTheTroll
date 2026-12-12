@@ -9,8 +9,8 @@ using UnityEngine;
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
 /// <summary>
-///     D-237 (user 2026-12-11): a troll that follows the player keeps about 3 m from the player and from the other
-///     following trolls (SpacingRules). Called from the MonsterAI.UpdateAI prefix (TrollFarming.Steer) after the hold
+///     D-237 (user 2026-12-11): a troll that follows the player keeps about 3 m from the other following trolls
+///     (SpacingRules; the player's own 5 m circle is TrollKeepOut). Called from the MonsterAI.UpdateAI prefix (TrollFarming.Steer) after the hold
 ///     check: only a following troll with no creature to fight, only when someone is closer than the spacing; otherwise
 ///     the game's own follow runs. The list of followers is rebuilt twice a second (rule 38: no Character scan per
 ///     troll per frame).
@@ -49,9 +49,7 @@ internal static class TrollSpacing
     {
         Refresh();
         Vector3 pos = self.transform.position;
-        int n = 0;
-        OtherX[n] = target.transform.position.x;
-        OtherZ[n++] = target.transform.position.z;
+        int n = 0; // 2026-12-12: the player is not in the list - his circle is TrollKeepOut's (5 m, one-way)
         foreach (Character other in Followers)
         {
             if (other != null && other != self && n < OtherX.Length)

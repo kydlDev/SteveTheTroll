@@ -47,7 +47,7 @@ internal static class TrollHold
         float dist = Vector3.Distance(near.transform.position, c.transform.position);
         float seen;
         bool looked = LastLook.TryGetValue(c.GetInstanceID(), out seen);
-        bool holds = HomeRules.Holds(range, false, false, dist, looked, Time.time - seen, HoldGraceSeconds);
+        bool holds = HomeRules.Holds(range, false, false, dist, true, 0f, HoldGraceSeconds);
         return "hold " + (holds ? "ON" : "off") + " (player " + dist.ToString("F1") + " m away, range " +
                range.ToString("F1") + " m, looked " +
                (looked ? (Time.time - seen).ToString("F1") + " s ago" : "never") + ")";
@@ -80,8 +80,7 @@ internal static class TrollHold
         bool looked = LastLook.TryGetValue(c.GetInstanceID(), out seen);
         {
             bool isHolding = HomeRules.Holds(ModSettings.HoldNearPlayerRange.Value, false, false,
-                Vector3.Distance(near.transform.position, c.transform.position), looked, Time.time - seen,
-                HoldGraceSeconds);
+                Vector3.Distance(near.transform.position, c.transform.position), true, 0f, HoldGraceSeconds);
             if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.IsHolding:90", 2d))
             {
                 ModLog.Every("TrollHold.IsHolding:90", 2d, $"TrollHold.IsHolding: returns {isHolding} (line 90)");
@@ -158,12 +157,13 @@ internal static class TrollHold
 
         float seen;
         bool looked = LastLook.TryGetValue(id, out seen);
-        bool holds = HomeRules.Holds(range, false, false, dist, looked, Time.time - seen, HoldGraceSeconds);
+        // 2026-12-12 (user): any troll within the range pauses, looking at it is no longer needed
+        bool holds = HomeRules.Holds(range, false, false, dist, true, 0f, HoldGraceSeconds);
         if (holds && Time.time >= _nextLog)
         {
             _nextLog = Time.time + 10f;
             ModLog.Verbose("TrollHold: " + TrollTaming.Tag(c) + " stands still - " + near.GetPlayerName() +
-                           " looks at it, " + dist.ToString("F1") + " m away");
+                           " is " + dist.ToString("F1") + " m away");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Judge:173", 2d))

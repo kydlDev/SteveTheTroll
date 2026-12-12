@@ -1,6 +1,6 @@
 {
   "name": "rage-kills-then-follows",
-  "description": "2026-12-12 (user): once a raging troll targets a creature it kills it before it goes after the player who ran away: a Greydwarf stands 10 m from the troll (RageRange 15), the troll rages, the player runs 30 m away (the troll is 47 m from him), the Greydwarf dies first and then the troll heads for the player (within 50 m).",
+  "description": "2026-12-12 (user): once a raging troll targets a creature it kills it before it goes after the player who ran away: a Greydwarf stands 10 m from the troll (RageRange 15), the troll rages, the player runs 30 m away (the troll is 47 m from him), the Greydwarf dies first and then the troll heads for the player (within 40 m).",
   "timeout": 120,
   "steps": [
     {
@@ -102,12 +102,12 @@
         "name": "stt.trollWithinOfPlayer",
         "args": {
           "troll": "troll",
-          "metres": 50
+          "metres": 40
         },
         "expect": true
       },
       "timeout": 15,
-      "label": "after the kill the raging troll heads for the player (it started 47 m from him)",
+      "label": "after the kill the raging troll heads for the player (it started 47 m from him, within 40 m)",
       "stop": true
     },
     {

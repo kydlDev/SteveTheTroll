@@ -3,6 +3,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
+using UnityEngine;
 
 namespace SteveTheTroll.Integrations.Harmony;
 // MIGRATION_DECISIONS A5: every Harmony patch of the TrollsHome feature, declared here; each one only forwards to the
@@ -22,5 +23,22 @@ internal static class TrollHome_Logout
         }
 
         TrollHome.Logout.Prefix();
+    }
+}
+
+// TrollKeepOut.Prefix (Features/Trolls/Home/Infrastructure/TrollKeepOut.cs): 2026-12-12 no tamed troll walks into the
+// circle around the player
+[HarmonyPatch(typeof(BaseAI), "MoveTo")]
+internal static class TrollKeepOut_MoveTo
+{
+    internal static void Prefix(BaseAI __instance, Character ___m_character, ref Vector3 point)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut_MoveTo.Prefix", 2d))
+        {
+            ModLog.Every("TrollKeepOut_MoveTo.Prefix", 2d,
+                $"TrollKeepOut_MoveTo.Prefix(__instance={__instance}, point={point})");
+        }
+
+        TrollKeepOut.Prefix(__instance, ___m_character, ref point);
     }
 }
