@@ -33,39 +33,48 @@ internal sealed class ValheimTrollCombat : ITrollCombat
     /// (vertical as fall-back).
     public bool SwingAt(GameObject target, bool low)
     {
-        if (target == null)
+        bool started = false;
+        if (target != null)
         {
+            ItemDrop.ItemData weapon = WeaponFor(low);
+            if (weapon == null)
             {
-                bool swingAt = target != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:32", 2d))
-                {
-                    ModLog.Every("ValheimTrollCombat.SwingAt:32", 2d,
-                        $"ValheimTrollCombat.SwingAt: returns {swingAt} (line 32)");
-                }
-
-                return swingAt;
+                ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " has no weapon for a " +
+                               (low ? "low" : "high") + " swing at " + target.name);
+            }
+            else
+            {
+                started = Swing(target, weapon, low);
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:57", 2d))
+        {
+            ModLog.Every("ValheimTrollCombat.SwingAt:0", 2d,
+                $"ValheimTrollCombat.SwingAt: returns {started} (line 57) - inputs (target={target}, low={low})");
+        }
+
+        return started;
+    }
+
+    // The weapon for the swing: the preferred attack type first, the other as fall-back. Null when it has none.
+    private ItemDrop.ItemData WeaponFor(bool low)
+    {
         ItemDrop.ItemData weapon =
             TrollWeapons.Pick(_me, low ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal, true)
             ?? TrollWeapons.Pick(_me, low ? Attack.AttackType.Horizontal : Attack.AttackType.Vertical, false);
-        if (weapon == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.WeaponFor:72", 2d))
         {
-            ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " has no weapon for a " +
-                           (low ? "low" : "high") + " swing at " + target.name);
-            {
-                bool swingAtResult = weapon != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:42", 2d))
-                {
-                    ModLog.Every("ValheimTrollCombat.SwingAt:42", 2d,
-                        $"ValheimTrollCombat.SwingAt: returns {swingAtResult} (line 42)");
-                }
-
-                return swingAtResult;
-            }
+            ModLog.Every("ValheimTrollCombat.WeaponFor:0", 2d,
+                $"ValheimTrollCombat.WeaponFor: returns {weapon} (line 72) - inputs (low={low})");
         }
 
+        return weapon;
+    }
+
+    // Equips the weapon if needed and starts the attack. Expected outcome: whether the attack started.
+    private bool Swing(GameObject target, ItemDrop.ItemData weapon, bool low)
+    {
         if (!_me.IsItemEquiped(weapon))
         {
             _me.EquipItem(weapon, false);
@@ -74,15 +83,10 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         bool started = _me.StartAttack(target.GetComponentInParent<Character>(), false);
         ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " swings (" + (low ? "low" : "high") + ") at " +
                        target.name + " - started " + started);
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.Swing:91", 2d))
         {
-            bool startedResult = started;
-            if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:53", 2d))
-            {
-                ModLog.Every("ValheimTrollCombat.SwingAt:53", 2d,
-                    $"ValheimTrollCombat.SwingAt: returns {startedResult} (line 53)");
-            }
-
-            return startedResult;
+            ModLog.Every("ValheimTrollCombat.Swing:91", 2d, $"ValheimTrollCombat.Swing: returns {started} (line 91)");
         }
-    }
-}
+
+        return started;
+    }}

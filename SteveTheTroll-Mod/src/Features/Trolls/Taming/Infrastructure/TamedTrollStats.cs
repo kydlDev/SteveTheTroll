@@ -216,10 +216,10 @@ internal static class TamedTrollStats
                 TellOwner(__instance, a);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("HitLog.Postfix:286", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HitLog.Postfix:0", 2d))
             {
                 ModLog.Every("HitLog.Postfix:0", 2d,
-                    $"HitLog.Postfix: returns (line 286) - tamed {tamed}, inputs (__instance={__instance}, hit={hit})");
+                    $"HitLog.Postfix: done - tamed {tamed}, inputs (__instance={__instance}, hit={hit})");
             }
         }
 
@@ -260,9 +260,9 @@ internal static class TamedTrollStats
                 TrollCounter.OnHit(troll, a);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("HitLog.TellOwner:286", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HitLog.TellOwner:0", 2d))
             {
-                ModLog.Every("HitLog.TellOwner:286", 2d, $"HitLog.TellOwner: enemy {enemy} (line 286) - inputs (troll={troll})");
+                ModLog.Every("HitLog.TellOwner:0", 2d, $"HitLog.TellOwner: enemy {enemy} - inputs (troll={troll})");
             }
         }    }
 
