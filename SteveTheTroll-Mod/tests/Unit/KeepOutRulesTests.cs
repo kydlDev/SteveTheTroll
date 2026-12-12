@@ -13,10 +13,10 @@ public class KeepOutRulesTests
     private const float R = 5f;
 
     private static (bool changed, float x, float z) Go(float tx, float tz, float gx, float gz, float px = 0f,
-        float pz = 0f, float radius = R)
+        float pz = 0f, float radius = R, float spread = 0f)
     {
         bool c = KeepOutRules.Detour(new KeepOutRules.Flat(tx, tz), new KeepOutRules.Flat(px, pz),
-            new KeepOutRules.Flat(gx, gz), radius, out KeepOutRules.Flat walk);
+            new KeepOutRules.Flat(gx, gz), radius, spread, out KeepOutRules.Flat walk);
         return (c, walk.X, walk.Z);
     }
 
@@ -113,5 +113,17 @@ public class KeepOutRulesTests
     {
         (bool changed, float x, _) = Go(30f, 0f, 12f, 0f);
         Assert.That((changed, x), Is.EqualTo((false, 12f)));
+    }
+
+    [Test]
+    public void Detour_Spread_TurnsTheEdgePointAlongTheCircle()
+    {
+        (_, float x0, float z0) = Go(0f, 20f, 0f, 0f);
+        (_, float x1, float z1) = Go(0f, 20f, 0f, 0f, spread: 0.35f);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(FromPlayer(x1, z1), Is.EqualTo(6f).Within(0.01f), "still on the edge");
+            Assert.That(System.Math.Abs(x1 - x0) + System.Math.Abs(z1 - z0), Is.GreaterThan(1.5f), "another spot");
+        }
     }
 }
