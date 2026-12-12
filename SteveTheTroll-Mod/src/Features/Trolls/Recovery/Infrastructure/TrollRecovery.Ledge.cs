@@ -49,10 +49,10 @@ internal sealed partial class TrollRecovery
         {
             string ledgeStats = "started " + LedgeStarted + ", arrived " + LedgeArrived + ", stalled " +
                                 LedgeStalledEnds + ", timed out " + LedgeTimeouts;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStats:36", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStats:58", 2d))
             {
                 ModLog.Every("TrollRecovery.LedgeStats:36", 2d,
-                    $"TrollRecovery.LedgeStats: returns {ledgeStats} (line 36)");
+                    $"TrollRecovery.LedgeStats: returns {ledgeStats} (line 58)");
             }
 
             return ledgeStats;
@@ -90,10 +90,10 @@ internal sealed partial class TrollRecovery
         if (mv == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ForcedLedge:58", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ForcedLedge:100", 2d))
                 {
                     ModLog.Every("TrollRecovery.ForcedLedge:58", 2d,
-                        $"TrollRecovery.ForcedLedge: returns false (line 58) - inputs (dt={dt}, goal={goal}, " +
+                        $"TrollRecovery.ForcedLedge: returns false (line 100) - inputs (dt={dt}, goal={goal}, " +
                         $"goalObject={goalObject})");
                 }
 
@@ -113,10 +113,10 @@ internal sealed partial class TrollRecovery
             _forcedLedge = false;
             _forcedStarted = false;
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ForcedLedge:72", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ForcedLedge:123", 2d))
                 {
                     ModLog.Every("TrollRecovery.ForcedLedge:72", 2d,
-                        $"TrollRecovery.ForcedLedge: returns false (line 72) - inputs (dt={dt}, goal={goal}, " +
+                        $"TrollRecovery.ForcedLedge: returns false (line 123) - inputs (dt={dt}, goal={goal}, " +
                         $"goalObject={goalObject})");
                 }
 
@@ -126,10 +126,10 @@ internal sealed partial class TrollRecovery
 
         {
             bool ledgeStep = LedgeStep(dt, mv);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ForcedLedge:75", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ForcedLedge:135", 2d))
             {
                 ModLog.Every("TrollRecovery.ForcedLedge:75", 2d,
-                    $"TrollRecovery.ForcedLedge: returns {ledgeStep} (line 75)");
+                    $"TrollRecovery.ForcedLedge: returns {ledgeStep} (line 135)");
             }
 
             return ledgeStep;
@@ -162,10 +162,10 @@ internal sealed partial class TrollRecovery
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeFacts:98", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeFacts:171", 2d))
                 {
                     ModLog.Every("TrollRecovery.LedgeFacts:98", 2d,
-                        $"TrollRecovery.LedgeFacts: returns (line 98) (tick {Environment.TickCount})");
+                        $"TrollRecovery.LedgeFacts: returns (line 171) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -256,10 +256,10 @@ internal sealed partial class TrollRecovery
         _ledgeLast = pos;
         {
             bool ledgeDone = LedgeRules.Done(Flat(LedgeGoal), Time.time - _ledgeBegan, _ledgeStalled);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeDone:153", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeDone:265", 2d))
             {
                 ModLog.Every("TrollRecovery.LedgeDone:153", 2d,
-                    $"TrollRecovery.LedgeDone: returns {ledgeDone} (line 153)");
+                    $"TrollRecovery.LedgeDone: returns {ledgeDone} (line 265)");
             }
 
             return ledgeDone;
@@ -294,10 +294,10 @@ internal sealed partial class TrollRecovery
         if (!_ledgeActive)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:180", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:303", 2d))
                 {
                     ModLog.Every("TrollRecovery.EndLedgeReached:180", 2d,
-                        $"TrollRecovery.EndLedgeReached: returns false (line 180) (tick {Environment.TickCount})");
+                        $"TrollRecovery.EndLedgeReached: returns false (line 303) (tick {Environment.TickCount})");
                 }
 
                 return false;
@@ -315,10 +315,10 @@ internal sealed partial class TrollRecovery
                     " m from the goal point), height change " + (transform.position.y - _ledgeStart.y).ToString("F1") +
                     " m - RESULT arrived (" + LedgeStats() + ")");
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:190", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:324", 2d))
             {
                 ModLog.Every("TrollRecovery.EndLedgeReached:190", 2d,
-                    $"TrollRecovery.EndLedgeReached: returns true (line 190) (tick {Environment.TickCount})");
+                    $"TrollRecovery.EndLedgeReached: returns true (line 324) (tick {Environment.TickCount})");
             }
 
             return true;
@@ -358,19 +358,25 @@ internal sealed partial class TrollRecovery
         // T-217 R2: this step writes transform.position and Rigidbody.position itself - a zero move direction does not
         // stop it, so it must never run under a rider (manual test 20261110-015153, 01:54:08: 6.5 m in 2 s with the
         // rider's move direction at zero)
-        if (RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.LedgeStep"))
+        bool refused = RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.LedgeStep");
+        if (!refused)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:223", 2d))
-                {
-                    ModLog.Every("TrollRecovery.LedgeStep:223", 2d,
-                        $"TrollRecovery.LedgeStep: returns false (line 223) - inputs (dt={dt}, mv={mv})");
-                }
-
-                return false;
-            }
+            LedgeWalk(dt, mv);
         }
 
+        bool result = !refused;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:374", 2d))
+        {
+            ModLog.Every("TrollRecovery.LedgeStep:0", 2d,
+                $"TrollRecovery.LedgeStep: returns {result} (line 374) - inputs (dt={dt}, mv={mv})");
+        }
+
+        return result;
+    }
+
+    // One step of the forced ledge walk towards LedgeGoal.
+    private void LedgeWalk(float dt, ITrollMovement mv)
+    {
         ZoneSystem zs = ZoneSystem.instance;
         Vector3 pos = transform.position;
         Vector3 flat = LedgeGoal - pos;
@@ -390,21 +396,22 @@ internal sealed partial class TrollRecovery
                                       Time.timeScale.ToString("F2"));
         }
 
-        if (zs == null || step <= 0f || d < 0.01f)
+        if (zs != null && step > 0f && d >= 0.01f)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:242", 2d))
-                {
-                    ModLog.Every("TrollRecovery.LedgeStep:242", 2d,
-                        $"TrollRecovery.LedgeStep: returns true (line 242) - inputs (dt={dt}, mv={mv})");
-                }
-
-                return true;
-            }
+            LedgeMove(zs, pos, flat / d * step, mv);
         }
 
-        Vector3 dir = flat / d;
-        Vector3 next = pos + dir * step;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeWalk:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.LedgeWalk:0", 2d,
+                $"TrollRecovery.LedgeWalk: done - step {step}, {d} m to go - inputs (dt={dt}, mv={mv})");
+        }
+    }
+
+    // Moves the troll one step along the offset, or refuses (solid thing at chest height, zone not loaded).
+    private void LedgeMove(ZoneSystem zs, Vector3 pos, Vector3 offset, ITrollMovement mv)
+    {
+        Vector3 next = pos + offset;
         // 2026-11-07 (full run agent24-full3, ledge-forced-medium-down): the walk that ran before (the explore travel
         // to a far place) had left the game's move direction set, and the game's character update kept pushing the
         // troll that way every physics step - 24 m sideways in 40 s while these steps went the other way. The ledge
@@ -414,6 +421,7 @@ internal sealed partial class TrollRecovery
         bool zoneLoaded = zs.IsZoneLoaded(ZoneSystem.GetZone(next));
         if (!zoneLoaded || Blocked(pos, next))
         {
+            // no move this frame: the stall counter of LedgeDone ends the walk
             string key = "TrollRecovery.ledgestep." + TrollTaming.Tag(this);
             if (ModLog.IsDue(key, 1d))
             {
@@ -423,35 +431,23 @@ internal sealed partial class TrollRecovery
                                           ? "something solid at chest height is in the way (" + _lastBlocker + ")"
                                           : "the zone ahead is not loaded"));
             }
-
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:262", 2d))
-                {
-                    ModLog.Every("TrollRecovery.LedgeStep:262", 2d,
-                        $"TrollRecovery.LedgeStep: returns true (line 262) - inputs (dt={dt}, mv={mv})");
-                }
-
-                return true;
-            } // no move this frame: the stall counter of LedgeDone ends the walk
         }
-
-        var target = new Vector3(next.x, zs.GetGroundHeight(next) + 0.05f, next.z);
-        transform.position = target;
-        Rigidbody body = GetComponent<Rigidbody>();
-        if (body != null)
+        else
         {
-            body.position = target;
-            body.linearVelocity = Vector3.zero;
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeStep:274", 2d))
+            var target = new Vector3(next.x, zs.GetGroundHeight(next) + 0.05f, next.z);
+            transform.position = target;
+            Rigidbody body = GetComponent<Rigidbody>();
+            if (body != null)
             {
-                ModLog.Every("TrollRecovery.LedgeStep:274", 2d,
-                    $"TrollRecovery.LedgeStep: returns true (line 274) - inputs (dt={dt}, mv={mv})");
+                body.position = target;
+                body.linearVelocity = Vector3.zero;
             }
+        }
 
-            return true;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeMove:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.LedgeMove:0", 2d,
+                $"TrollRecovery.LedgeMove: done - zone loaded {zoneLoaded} - inputs (pos={pos}, offset={offset})");
         }
     }
 
@@ -485,10 +481,10 @@ internal sealed partial class TrollRecovery
             _lastBlocker = c.name + " (" + LayerMask.LayerToName(c.gameObject.layer) + ") " +
                            LedgeHits[i].distance.ToString("F1") + " m ahead";
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:298", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:490", 2d))
                 {
                     ModLog.Every("TrollRecovery.Blocked:298", 2d,
-                        $"TrollRecovery.Blocked: returns true (line 298) - inputs (from={from}, to={to})");
+                        $"TrollRecovery.Blocked: returns true (line 490) - inputs (from={from}, to={to})");
                 }
 
                 return true;
@@ -496,10 +492,10 @@ internal sealed partial class TrollRecovery
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:301", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:501", 2d))
             {
                 ModLog.Every("TrollRecovery.Blocked:301", 2d,
-                    $"TrollRecovery.Blocked: returns false (line 301) - inputs (from={from}, to={to})");
+                    $"TrollRecovery.Blocked: returns false (line 501) - inputs (from={from}, to={to})");
             }
 
             return false;

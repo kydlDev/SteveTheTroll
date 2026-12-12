@@ -385,19 +385,24 @@ internal static partial class TrollRegistry
     private static bool Refresh(bool force)
     {
         Player p = Player.m_localPlayer;
-        if (p == null)
+        bool ran = p != null;
+        if (ran)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:397", 2d))
-                {
-                    ModLog.Every("TrollRegistry.Refresh:211", 2d,
-                        $"TrollRegistry.Refresh: returns false (line 397) - inputs (force={force})");
-                }
-
-                return false;
-            }
+            RefreshAll(p, force);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:400", 2d))
+        {
+            ModLog.Every("TrollRegistry.Refresh:0", 2d,
+                $"TrollRegistry.Refresh: returns {ran} (line 400) - inputs (force={force})");
+        }
+
+        return ran;
+    }
+
+    // Reads every own tamed troll that is loaded, drops the dead ones, numbers the list and saves it.
+    private static void RefreshAll(Player p, bool force)
+    {
         RefreshClock.Restart();
         Load();
         _forceRead = force;
@@ -411,45 +416,16 @@ internal static partial class TrollRegistry
 
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || !TrollTaming.IsTroll(c) || !c.IsTamed() || TrollTaming.Owner(c) != me)
+            bool added;
+            if (Visit(c, me, out added))
             {
-                continue;
+                live++;
             }
 
-            string id = IdOf(c);
-            if (id.Length == 0)
-            {
-                continue;
-            }
-
-            TrollInfo t = Known.Find(k => k.Id == id);
-            if (t == null)
-            {
-                t = new TrollInfo { Id = id };
-                Known.Add(t);
-                changed = true;
-                ModLog.Info("TrollRegistry: new troll " + id + " in the list (" + Known.Count + " now)");
-            }
-
-            if (t.Name.Length == 0 && c.GetComponent<ZNetView>() != null && c.GetComponent<ZNetView>().IsOwner() &&
-                c.GetComponent<Tameable>() != null)
-            {
-                string n = NameFor(c);
-                c.GetComponent<Tameable>().SetText(n);
-                ModLog.Info("TrollRegistry: unnamed tamed troll [" + id + "] named '" + n + "' (D-047: never 'Troll')");
-            }
-
-            Read(c, t);
-            TrollFlight.Track(c, t.Shown(null) + " [" + id + "]");
-            live++;
+            changed |= added;
         }
 
-        int gone = RemoveDead();
-        if (gone > 0)
-        {
-            changed = true;
-        }
-
+        changed |= RemoveDead() > 0;
         for (int i = 0; i < Known.Count; i++)
         {
             Known[i].Number = i + 1;
@@ -465,14 +441,64 @@ internal static partial class TrollRegistry
         _lastReadMs = RefreshClock.Elapsed.TotalMilliseconds;
         Save();
         _lastSaveMs = RefreshClock.Elapsed.TotalMilliseconds - _lastReadMs;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.RefreshAll:0", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:475", 2d))
-            {
-                ModLog.Every("TrollRegistry.Refresh:278", 2d,
-                    $"TrollRegistry.Refresh: returns true (line 475) - inputs (force={force})");
-            }
+            ModLog.Every("TrollRegistry.RefreshAll:0", 2d,
+                $"TrollRegistry.RefreshAll: done - live {live}, changed {changed} - inputs (p={p}, force={force})");
+        }
+    }
 
-            return true;
+    // One character: when it is an own, tamed, loaded troll with an id, it is read into the list (a new one is added).
+    // Expected outcome: true when it is a live own troll; `added` tells that it was new.
+    private static bool Visit(Character c, long me, out bool added)
+    {
+        bool live = false;
+        added = false;
+        if (c != null && TrollTaming.IsTroll(c) && c.IsTamed() && TrollTaming.Owner(c) == me)
+        {
+            string id = IdOf(c);
+            if (id.Length > 0)
+            {
+                TrollInfo t = Known.Find(k => k.Id == id);
+                if (t == null)
+                {
+                    t = new TrollInfo { Id = id };
+                    Known.Add(t);
+                    added = true;
+                    ModLog.Info("TrollRegistry: new troll " + id + " in the list (" + Known.Count + " now)");
+                }
+
+                NameIfUnnamed(c, t, id);
+                Read(c, t);
+                TrollFlight.Track(c, t.Shown(null) + " [" + id + "]");
+                live = true;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Visit:484", 2d))
+        {
+            ModLog.Every("TrollRegistry.Visit:0", 2d,
+                $"TrollRegistry.Visit: returns {live} (line 484) - added {added} - inputs (c={c}, me={me})");
+        }
+
+        return live;
+    }
+
+    // A tamed troll without a name gets one (D-047: never "Troll"), by its owner's game only.
+    private static void NameIfUnnamed(Character c, TrollInfo t, string id)
+    {
+        if (t.Name.Length == 0 && c.GetComponent<ZNetView>() != null && c.GetComponent<ZNetView>().IsOwner() &&
+            c.GetComponent<Tameable>() != null)
+        {
+            string n = NameFor(c);
+            c.GetComponent<Tameable>().SetText(n);
+            ModLog.Info("TrollRegistry: unnamed tamed troll [" + id + "] named '" + n + "' (D-047: never 'Troll')");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.NameIfUnnamed:0", 2d))
+        {
+            ModLog.Every("TrollRegistry.NameIfUnnamed:0", 2d,
+                $"TrollRegistry.NameIfUnnamed: done - inputs (c={c}, id={id}, name={t.Name})");
         }
     }
 
@@ -531,9 +557,9 @@ internal static partial class TrollRegistry
     private static bool ScanDue(Dictionary<string, float> lastAt, string id, float now, float period)
     {
         bool due = _forceRead || ((!lastAt.TryGetValue(id, out float last) || now - last >= period) && HasBudget());
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ScanDue:539", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ScanDue:565", 2d))
         {
-            ModLog.Every("TrollRegistry.ScanDue:539", 2d, $"TrollRegistry.ScanDue: returns {due} (line 539) - id {id}");
+            ModLog.Every("TrollRegistry.ScanDue:565", 2d, $"TrollRegistry.ScanDue: returns {due} (line 565) - id {id}");
         }
 
         return due;
@@ -546,9 +572,9 @@ internal static partial class TrollRegistry
         bool moved = !BiomeFrom.TryGetValue(t.Id, out Vector3 from) ||
                      (pos - from).sqrMagnitude > BiomeMoveMeters * BiomeMoveMeters;
         bool due = _forceRead || ((t.Biome.Length == 0 || moved) && HasBudget());
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeDue:554", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeDue:580", 2d))
         {
-            ModLog.Every("TrollRegistry.BiomeDue:554", 2d, $"TrollRegistry.BiomeDue: returns {due} (line 554) - id {t.Id}");
+            ModLog.Every("TrollRegistry.BiomeDue:580", 2d, $"TrollRegistry.BiomeDue: returns {due} (line 580) - id {t.Id}");
         }
 
         return due;
@@ -557,9 +583,9 @@ internal static partial class TrollRegistry
     private static bool HasBudget()
     {
         bool has = !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.HasBudget:565", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.HasBudget:591", 2d))
         {
-            ModLog.Every("TrollRegistry.HasBudget:565", 2d, $"TrollRegistry.HasBudget: returns {has} (line 565)");
+            ModLog.Every("TrollRegistry.HasBudget:591", 2d, $"TrollRegistry.HasBudget: returns {has} (line 591)");
         }
 
         return has;

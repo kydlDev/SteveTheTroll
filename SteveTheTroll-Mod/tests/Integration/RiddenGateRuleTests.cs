@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -71,6 +71,17 @@ public class RiddenGateRuleTests
 
     /// The text of the method that starts at `signature`, up to the next member that starts at the same indentation
     /// with an access modifier (close enough for a guard).
+    private static int CountOf(string text, string part)
+    {
+        int n = 0;
+        for (int i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal))
+        {
+            n++;
+        }
+
+        return n;
+    }
+
     private static string MethodText(string text, string signature)
     {
         int at = text.IndexOf(signature, StringComparison.Ordinal);
@@ -105,12 +116,16 @@ public class RiddenGateRuleTests
             @"Features\Trolls\Recovery\Infrastructure\TrollRecovery.Ledge.cs".Replace(@"\\", @"\")));
         string method = MethodText(text, "bool LedgeStep(float dt, ITrollMovement mv)");
         Assert.That(method, Is.Not.Null);
+        // the write lives in LedgeMove (split out of LedgeStep for Sonar S3776); it is reached only through
+        // LedgeWalk, and LedgeStep calls LedgeWalk only after the ridden gate
         int gate = method.IndexOf("RiddenGate.Refuses(", StringComparison.Ordinal);
-        int write = method.IndexOf("transform.position =", StringComparison.Ordinal);
-        Assert.That(write, Is.GreaterThan(0),
+        int walk = method.IndexOf("LedgeWalk(", StringComparison.Ordinal);
+        Assert.That(MethodText(text, "void LedgeMove(").Contains("transform.position ="), Is.True,
             "the direct root write this test guards is gone - review the test (T-217 R2)");
-        Assert.That(gate, Is.GreaterThanOrEqualTo(0).And.LessThan(write),
+        Assert.That(gate, Is.GreaterThanOrEqualTo(0).And.LessThan(walk),
             "T-217 R2: the ledge step writes transform.position itself; the ridden gate must come first");
+        Assert.That(CountOf(text, "LedgeWalk("), Is.EqualTo(2), "LedgeWalk (definition + the one call in LedgeStep)");
+        Assert.That(CountOf(text, "LedgeMove("), Is.EqualTo(2), "LedgeMove (definition + the one call in LedgeWalk)");
     }
 
     [Test]
