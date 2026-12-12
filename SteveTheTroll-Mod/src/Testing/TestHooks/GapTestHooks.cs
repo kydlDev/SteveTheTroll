@@ -186,7 +186,7 @@ internal static partial class GapTestHooks
         return c != null && c.IsTamed();
     }
 
-    /// D-043: "walking" while TrollArrival runs, "arrived" once it is gone with the troll within 6 m of the player and
+    /// D-043: "walking" while TrollArrival runs, "arrived" once it is gone with the troll within 6 m (7 m with the 5 m keep-out circle) of the player and
     /// no follow order, else what is wrong.
     [TestHook("stt.arrival")]
     private static string Arrival(GameObject troll)
@@ -199,7 +199,7 @@ internal static partial class GapTestHooks
         MonsterAI ai = troll.GetComponent<MonsterAI>();
         float d = Vector3.Distance(troll.transform.position, Player.m_localPlayer.transform.position);
         bool follows = ai != null && ai.GetFollowTarget() != null;
-        return d <= 6f && !follows ? "arrived" : "not arrived (" + d.ToString("F1") + " m, follows " + follows + ")";
+        return d <= Math.Max(6f, ModSettings.PlayerKeepOutRange.Value + 2f) && !follows ? "arrived" : "not arrived (" + d.ToString("F1") + " m, follows " + follows + ")";
     }
 
     // ---- spawn boost cap (D-042 / D-085)
