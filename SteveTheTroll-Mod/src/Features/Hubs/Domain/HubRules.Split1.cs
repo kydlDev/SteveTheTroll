@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Domain;
@@ -6,7 +5,6 @@ namespace SteveTheTroll.Features.Hubs.Domain;
 // Size split of HubRules (PROJECT_RULES 7): the members of HubRules.cs that did not fit the 500-line limit, unchanged.
 internal static partial class HubRules
 {
-
     /// D-173 (P7): a troll STARTS walking back when ShouldReturn says so and nothing else has it: no follow order, not
     /// arriving at its tamer, the owner wears the slippers, not fighting / raging, not on its way to unload (the old
     /// checks of TrollReturn.Check, in their order). Expected outcome: true = start now.

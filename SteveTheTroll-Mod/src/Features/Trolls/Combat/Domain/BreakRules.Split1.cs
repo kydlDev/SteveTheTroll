@@ -3,10 +3,10 @@ using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
-// Size split of BreakRules (PROJECT_RULES 7): the members of BreakRules.cs that did not fit the 500-line limit, unchanged.
+// Size split of BreakRules (PROJECT_RULES 7): the members of BreakRules.cs that did not fit the 500-line limit,
+// unchanged.
 public static partial class BreakRules
 {
-
     /// D-129: the movement factor on the vanilla speeds - `wadeFactor` while wading ("3x faster than normal walking
     /// speed"), else the tamed factor (D-111). Expected outcome: wadeFactor or tamedFactor.
     public static float MoveFactor(bool wading, float tamedFactor, float wadeFactor)

@@ -142,7 +142,8 @@ internal static class TrollCounter
         if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.RespondTo:148", 2d))
         {
             ModLog.Every("TrollCounter.RespondTo:0", 2d,
-                $"TrollCounter.RespondTo: returns \"{result}\" (line 148) - inputs (troll={troll}, attacker={attacker})");
+                $"TrollCounter.RespondTo: returns \"{result}\" (line 148) - inputs (troll={troll}, " +
+                $"attacker={attacker})");
         }
 
         return result;
@@ -175,7 +176,8 @@ internal static class TrollCounter
         if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Retaliate:181", 2d))
         {
             ModLog.Every("TrollCounter.Retaliate:0", 2d,
-                $"TrollCounter.Retaliate: returns \"{result}\" (line 181) - inputs (troll={troll}, attacker={attacker})");
+                $"TrollCounter.Retaliate: returns \"{result}\" (line 181) - inputs (troll={troll}, " +
+                $"attacker={attacker})");
         }
 
         return result;
@@ -431,7 +433,8 @@ internal sealed partial class TrollChase : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:437", 2d))
         {
-            ModLog.Every("TrollChase.Step:437", 2d, $"TrollChase.Step: returns {drove} (line 437) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollChase.Step:437", 2d,
+                $"TrollChase.Step: returns {drove} (line 437) - inputs (ai={ai}, dt={dt})");
         }
 
         return drove;
@@ -580,7 +583,8 @@ internal sealed partial class TrollChase : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:586", 2d))
         {
             ModLog.Every("TrollChase.PickSide:0", 2d,
-                $"TrollChase.PickSide: returns {goRight} (line 586) - inputs (freeRight={freeRight}, freeLeft={freeLeft})");
+                $"TrollChase.PickSide: returns {goRight} (line 586) - inputs (freeRight={freeRight}, " +
+                $"freeLeft={freeLeft})");
         }
 
         return goRight;

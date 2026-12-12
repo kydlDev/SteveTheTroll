@@ -1,18 +1,9 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Diagnostics.Contracts;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
 using UnityEngine;
@@ -20,10 +11,10 @@ using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
-// Size split of TrollFrozenWatch (PROJECT_RULES 7): the members of TrollFrozenWatch.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollFrozenWatch (PROJECT_RULES 7): the members of TrollFrozenWatch.cs that did not fit the 500-line
+// limit, unchanged.
 internal static partial class TrollFrozenWatch
 {
-
     /// Removes the troll's scene object but keeps its ZDO (position, inventory, owner, tame state): the view lets go of
     /// the ZDO, the scene forgets the instance, then only the GameObject is destroyed. Expected outcome: true when
     /// done; false (nothing changed) when the scene's instance table cannot be reached.

@@ -147,7 +147,8 @@ internal static class TrollWalls
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls.SendBreak:153", 2d))
         {
-            ModLog.Every("TrollWalls.SendBreak:153", 2d, $"TrollWalls.SendBreak: returns {sent} (line 153) - idle {idle}");
+            ModLog.Every("TrollWalls.SendBreak:153", 2d,
+                $"TrollWalls.SendBreak: returns {sent} (line 153) - idle {idle}");
         }
 
         return sent;

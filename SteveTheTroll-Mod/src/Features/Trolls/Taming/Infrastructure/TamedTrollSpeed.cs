@@ -312,7 +312,8 @@ internal static partial class TamedTrollSpeed
         float speed = c.m_swimSpeed;
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SwimWild:318", 2d))
         {
-            ModLog.Every("TamedTrollSpeed.SwimWild:318", 2d, $"TamedTrollSpeed.SwimWild: returns {speed} (line 318) - inputs (c={c})");
+            ModLog.Every("TamedTrollSpeed.SwimWild:318", 2d,
+                $"TamedTrollSpeed.SwimWild: returns {speed} (line 318) - inputs (c={c})");
         }
 
         return speed;
@@ -334,7 +335,8 @@ internal static partial class TamedTrollSpeed
                 ModSettings.WaterKeepDistance.Value); // D-131: catch up to the ring, not to the player
         }
 
-        float want = BreakRules.SwimSpeed(b.SwimSpeed, b.Run, ModSettings.SwimRunFactor.Value, player != null, playerSpeed,
+        float want = BreakRules.SwimSpeed(b.SwimSpeed, b.Run, ModSettings.SwimRunFactor.Value, player != null,
+            playerSpeed,
             distance, ModSettings.SwimFollowAdvantage.Value);
         if (!Mathf.Approximately(c.m_swimSpeed, want))
         {
@@ -357,7 +359,8 @@ internal static partial class TamedTrollSpeed
         float speed = c.m_swimSpeed;
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SwimTamed:363", 2d))
         {
-            ModLog.Every("TamedTrollSpeed.SwimTamed:363", 2d, $"TamedTrollSpeed.SwimTamed: returns {speed} (line 363) - inputs (c={c})");
+            ModLog.Every("TamedTrollSpeed.SwimTamed:363", 2d,
+                $"TamedTrollSpeed.SwimTamed: returns {speed} (line 363) - inputs (c={c})");
         }
 
         return speed;
@@ -382,7 +385,8 @@ internal static partial class TamedTrollSpeed
 
         if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.LogSwim:0", 2d))
         {
-            ModLog.Every("TamedTrollSpeed.LogSwim:0", 2d, $"TamedTrollSpeed.LogSwim: done - want {want} - inputs (c={c})");
+            ModLog.Every("TamedTrollSpeed.LogSwim:0", 2d,
+                $"TamedTrollSpeed.LogSwim: done - want {want} - inputs (c={c})");
         }
     }
 

@@ -17,8 +17,9 @@ internal static partial class TestHooks
         fwd.y = 0f;
         if (Vector3.Dot(off, fwd) <= 0f)
         {
-            throw new InvalidOperationException("troll offset (" + dx + ", " + dz + ") is not in front of the player (facing " +
-                                fwd.normalized.ToString("F2") + ") - spawn trolls in front (D-172)");
+            throw new InvalidOperationException("troll offset (" + dx + ", " + dz +
+                                                ") is not in front of the player (facing " +
+                                                fwd.normalized.ToString("F2") + ") - spawn trolls in front (D-172)");
         }
 
         if (off.magnitude < minMetres)

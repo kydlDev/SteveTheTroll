@@ -74,6 +74,7 @@ internal static class BackpackDeath
             }
         }
     }
+
     // Expected outcome: the number of crates used (0 = dropped on the ground).
     private static int Drop(List<ItemDrop.ItemData> items, Vector3 at)
     {

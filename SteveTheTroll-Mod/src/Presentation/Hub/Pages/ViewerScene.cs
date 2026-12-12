@@ -34,7 +34,8 @@ internal static class ViewerScene
                            .ToString("0") + " m away)");
         return new ModelViewerRig(makeModel, layer, settings, UiKit.Track, s => ModLog.Verbose(s),
             new RigOptions("SteveTheTroll_ViewerRig" + (slot > 0 ? slot.ToString() : ""),
-                ModelViewerRig.Park + Vector3.right * 500f * slot, upright)); // D-080: one rig per viewport, 500 m apart; D-087 upright = standing mascot
+                ModelViewerRig.Park + Vector3.right * 500f * slot,
+                upright)); // D-080: one rig per viewport, 500 m apart; D-087 upright = standing mascot
     }
 
     private static int PickLayer()

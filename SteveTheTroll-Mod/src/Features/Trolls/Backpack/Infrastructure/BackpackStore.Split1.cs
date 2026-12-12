@@ -1,18 +1,13 @@
-using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
-// Size split of BackpackStore (PROJECT_RULES 7): the members of BackpackStore.cs that did not fit the 500-line limit, unchanged.
+// Size split of BackpackStore (PROJECT_RULES 7): the members of BackpackStore.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class BackpackStore
 {
-
     /// The window's inventory = the 4 saved chests below each other: chest k's row y is row k * height + y. Expected
     /// outcome: the stacks now in the window.
     internal static int Combine(ZDO zdo, Inventory window)

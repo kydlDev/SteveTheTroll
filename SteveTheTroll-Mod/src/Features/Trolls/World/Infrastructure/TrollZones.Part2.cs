@@ -304,7 +304,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Track:0", 2d))
         {
-            ModLog.Every("TrollZones.Track:0", 2d, $"TrollZones.Track: scan done {_scanDone} - inputs (p={p}, zm={zm})");
+            ModLog.Every("TrollZones.Track:0", 2d,
+                $"TrollZones.Track: scan done {_scanDone} - inputs (p={p}, zm={zm})");
         }
     }
 

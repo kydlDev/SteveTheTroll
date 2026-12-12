@@ -160,7 +160,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:166", 2d))
         {
-            ModLog.Every("TrollFarmer.Travel:166", 2d, $"TrollFarmer.Travel: returns {result} (line 166) - inputs (dt={dt})");
+            ModLog.Every("TrollFarmer.Travel:166", 2d,
+                $"TrollFarmer.Travel: returns {result} (line 166) - inputs (dt={dt})");
         }
 
         return result;
@@ -198,7 +199,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Walk:204", 2d))
         {
-            ModLog.Every("TrollFarmer.Walk:204", 2d, $"TrollFarmer.Walk: returns {result} (line 204) - inputs (dt={dt}, d={d})");
+            ModLog.Every("TrollFarmer.Walk:204", 2d,
+                $"TrollFarmer.Walk: returns {result} (line 204) - inputs (dt={dt}, d={d})");
         }
 
         return result;

@@ -4,7 +4,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using UnityEngine;
@@ -123,7 +122,8 @@ internal static partial class TrollTaming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.BuildTag:129", 2d))
         {
-            ModLog.Every("TrollTaming.BuildTag:129", 2d, $"TrollTaming.BuildTag: returns {tag} (line 129) - inputs (key={key})");
+            ModLog.Every("TrollTaming.BuildTag:129", 2d,
+                $"TrollTaming.BuildTag: returns {tag} (line 129) - inputs (key={key})");
         }
 
         return tag;
@@ -219,7 +219,8 @@ internal static partial class TrollTaming
         var trollSounds = new EffectList { m_effectPrefabs = list.ToArray() };
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollSounds:225", 2d))
         {
-            ModLog.Every("TrollTaming.TrollSounds:225", 2d, $"TrollTaming.TrollSounds: returns {trollSounds} (line 225)");
+            ModLog.Every("TrollTaming.TrollSounds:225", 2d,
+                $"TrollTaming.TrollSounds: returns {trollSounds} (line 225)");
         }
 
         return trollSounds;
@@ -249,7 +250,8 @@ internal static partial class TrollTaming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.KeepDonor:255", 2d))
         {
-            ModLog.Every("TrollTaming.KeepDonor:255", 2d, $"TrollTaming.KeepDonor: returns {dropped} (line 255) - inputs (donor={donor})");
+            ModLog.Every("TrollTaming.KeepDonor:255", 2d,
+                $"TrollTaming.KeepDonor: returns {dropped} (line 255) - inputs (donor={donor})");
         }
 
         return dropped;
@@ -273,7 +275,8 @@ internal static partial class TrollTaming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.AddGrowl:279", 2d))
         {
-            ModLog.Every("TrollTaming.AddGrowl:279", 2d, $"TrollTaming.AddGrowl: returns {added} (line 279) - inputs (growl={growl})");
+            ModLog.Every("TrollTaming.AddGrowl:279", 2d,
+                $"TrollTaming.AddGrowl: returns {added} (line 279) - inputs (growl={growl})");
         }
 
         return added;

@@ -1,11 +1,7 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Domain;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
@@ -36,7 +32,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ClaimSetup", 2d))
         {
-            ModLog.Every("TrollZones.ClaimSetup", 2d, $"TrollZones.ClaimSetup: session {pass.Session}, reach {claimReach}, claim near band {pass.ClaimNear}");
+            ModLog.Every("TrollZones.ClaimSetup", 2d,
+                $"TrollZones.ClaimSetup: session {pass.Session}, reach {claimReach}, claim near band {pass.ClaimNear}");
         }
     }
 
@@ -57,7 +54,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ClaimZone", 2d))
         {
-            ModLog.Every("TrollZones.ClaimZone", 2d, $"TrollZones.ClaimZone: zone {zone.x}/{zone.y} band {band}, {Cached.Count} cached");
+            ModLog.Every("TrollZones.ClaimZone", 2d,
+                $"TrollZones.ClaimZone: zone {zone.x}/{zone.y} band {band}, {Cached.Count} cached");
         }
     }
 
@@ -111,7 +109,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.FillZone:381", 2d))
         {
-            ModLog.Every("TrollZones.FillZone:381", 2d, $"TrollZones.FillZone: returns {zo.All.Count} object(s), {tally.Claimed} claimed (line 381)");
+            ModLog.Every("TrollZones.FillZone:381", 2d,
+                $"TrollZones.FillZone: returns {zo.All.Count} object(s), {tally.Claimed} claimed (line 381)");
         }
 
         return zo;
@@ -130,7 +129,8 @@ internal static partial class TrollZones
         zo.NotDistant.Clear();
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.PoolFor:400", 2d))
         {
-            ModLog.Every("TrollZones.PoolFor:400", 2d, $"TrollZones.PoolFor: returns zone {zone.x}/{zone.y} (line 400)");
+            ModLog.Every("TrollZones.PoolFor:400", 2d,
+                $"TrollZones.PoolFor: returns zone {zone.x}/{zone.y} (line 400)");
         }
 
         return zo;
@@ -162,18 +162,18 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.VisitObject", 2d))
         {
-            ModLog.Every("TrollZones.VisitObject", 2d, $"TrollZones.VisitObject: {tally.Unowned} unowned, {tally.Claimed} claimed so far");
+            ModLog.Every("TrollZones.VisitObject", 2d,
+                $"TrollZones.VisitObject: {tally.Unowned} unowned, {tally.Claimed} claimed so far");
         }
     }
 
     // D-139: only what a troll can reach. The kept zones are whole 64 m squares (3 x 3 around each troll, ~5 000
     // objects), the troll works within TrollZoneRadius (50 m): the rest was claimed every second for nothing (thousands
-    // of SetOwner calls a second, each a ZDO update for the network).
-    // T-211 (run 20261103-124703): the game releases an object its peer owns once it leaves the peer's ACTIVE area, and
-    // claims unowned ones only inside it. A far troll that walks through a zone the game still lists as NEAR was
-    // therefore released and, with ClaimNearBand off, never claimed again (it stopped, spot-return / far-troll-goes-home
-    // never arrived). The own tracked trolls (a handful of ZDOs) are claimed in every band; ClaimNearBand only governs
-    // the other objects.
+    // of SetOwner calls a second, each a ZDO update for the network). T-211 (run 20261103-124703): the game releases an
+    // object its peer owns once it leaves the peer's ACTIVE area, and claims unowned ones only inside it. A far troll
+    // that walks through a zone the game still lists as NEAR was therefore released and, with ClaimNearBand off, never
+    // claimed again (it stopped, spot-return / far-troll-goes-home never arrived). The own tracked trolls (a handful of
+    // ZDOs) are claimed in every band; ClaimNearBand only governs the other objects.
     private static bool TryClaim(ZDO z, bool mayClaim, ref Pass pass)
     {
         bool ownTroll = Trolls.Contains(z.m_uid);
@@ -188,7 +188,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.TryClaim:458", 2d))
         {
-            ModLog.Every("TrollZones.TryClaim:458", 2d, $"TrollZones.TryClaim: returns {claim} (line 458) - own troll {ownTroll}");
+            ModLog.Every("TrollZones.TryClaim:458", 2d,
+                $"TrollZones.TryClaim: returns {claim} (line 458) - own troll {ownTroll}");
         }
 
         return claim;
@@ -215,7 +216,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NoteClaim", 2d))
         {
-            ModLog.Every("TrollZones.NoteClaim", 2d, $"TrollZones.NoteClaim: {z.m_uid}, {pass.Reclaimed} reclaimed so far");
+            ModLog.Every("TrollZones.NoteClaim", 2d,
+                $"TrollZones.NoteClaim: {z.m_uid}, {pass.Reclaimed} reclaimed so far");
         }
     }
 
@@ -247,7 +249,8 @@ internal static partial class TrollZones
         Stats();
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Finish", 2d))
         {
-            ModLog.Every("TrollZones.Finish", 2d, $"TrollZones.Finish: tick {ms:F2} ms, {pass.Scanned} scanned, {pass.Claimed} claimed");
+            ModLog.Every("TrollZones.Finish", 2d,
+                $"TrollZones.Finish: tick {ms:F2} ms, {pass.Scanned} scanned, {pass.Claimed} claimed");
         }
     }
 
@@ -270,7 +273,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Report", 2d))
         {
-            ModLog.Every("TrollZones.Report", 2d, $"TrollZones.Report: zone log {pass.ZoneLog}, claimed {pass.Claimed}");
+            ModLog.Every("TrollZones.Report", 2d,
+                $"TrollZones.Report: zone log {pass.ZoneLog}, claimed {pass.Claimed}");
         }
     }
 }

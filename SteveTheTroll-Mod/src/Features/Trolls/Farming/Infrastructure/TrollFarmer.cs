@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
-using KydlCore.Core;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Core;
@@ -56,7 +55,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     // re-created, the new TrollFarmer knew nothing of the walk and farmed where it stood, 60 m short): the walk is
     // flagged in the troll's ZDO (owner write); a new farm job with the flag set resumes the walk.
     internal const string SpotWalkKey = "stt_spot_walk";
-    internal static int ExploreStepsTotal { get; set; } // D-189: the lab reads it
     private readonly ApproachMeter _approach = new();
 
     private readonly Dictionary<GameObject, float> _bad = new();
@@ -88,6 +86,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private FarmTool _tool;
     private FarmHomeTrip _trip;
     private ItemDrop.ItemData _weapon;
+    internal static int ExploreStepsTotal { get; set; } // D-189: the lab reads it
 
     /// The source this farmer works on now (null = none). D-177: read by the stt.farmersOn test hook.
     internal GameObject Target { get; private set; }
@@ -459,7 +458,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         bool result = RunPasses(GateInput(alive, follow, fighting, rec, _weapon != null));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Decide:465", 2d))
         {
-            ModLog.Every("TrollFarmer.Decide:465", 2d, $"TrollFarmer.Decide: returns {result} (line 465) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollFarmer.Decide:465", 2d,
+                $"TrollFarmer.Decide: returns {result} (line 465) - inputs (ai={ai}, dt={dt})");
         }
 
         return result;

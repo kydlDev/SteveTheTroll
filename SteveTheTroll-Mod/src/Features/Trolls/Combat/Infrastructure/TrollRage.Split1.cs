@@ -1,21 +1,14 @@
-using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Features.Trolls.Core;
-using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
-// Size split of TrollRage (PROJECT_RULES 7): the members of TrollRage.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollRage (PROJECT_RULES 7): the members of TrollRage.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class TrollRage
 {
-
     // user 2026-12-11: the rage uses the secondary attack; a weapon without one swings its primary.
     private void Swing(Humanoid me, Character target)
     {

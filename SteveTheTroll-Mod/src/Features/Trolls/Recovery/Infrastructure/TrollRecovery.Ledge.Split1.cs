@@ -1,18 +1,15 @@
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Recovery.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 
-// Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs that did not fit the 500-line
+// limit, unchanged.
 internal sealed partial class TrollRecovery
 {
-
     // Moves the troll one step along the offset, or refuses (solid thing at chest height, zone not loaded).
     private void LedgeMove(ZoneSystem zs, Vector3 pos, Vector3 offset, ITrollMovement mv)
     {

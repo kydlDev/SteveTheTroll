@@ -132,15 +132,16 @@ internal static class TrollHold
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Looks:138", 2d))
         {
-            ModLog.Every("TrollHold.Looks:138", 2d, $"TrollHold.Looks: returns {holds} (line 138) - inputs (c={c}, range={range})");
+            ModLog.Every("TrollHold.Looks:138", 2d,
+                $"TrollHold.Looks: returns {holds} (line 138) - inputs (c={c}, range={range})");
         }
 
         return holds;
     }
 
-    // Notes that the player looks at the troll, and decides by HomeRules (game-free; range / follow / fight were checked
-    // before to skip the work, HomeRules repeats them for the record). D-171 (P9 audit): entries of removed trolls were
-    // never dropped.
+    // Notes that the player looks at the troll, and decides by HomeRules (game-free; range / follow / fight were
+    // checked before to skip the work, HomeRules repeats them for the record). D-171 (P9 audit): entries of removed
+    // trolls were never dropped.
     private static bool Judge(Character c, Player near, float range, float dist)
     {
         GameObject hover = near.GetHoverObject();
@@ -167,7 +168,8 @@ internal static class TrollHold
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Judge:173", 2d))
         {
-            ModLog.Every("TrollHold.Judge:173", 2d, $"TrollHold.Judge: returns {holds} (line 173) - inputs (c={c}, dist={dist})");
+            ModLog.Every("TrollHold.Judge:173", 2d,
+                $"TrollHold.Judge: returns {holds} (line 173) - inputs (c={c}, dist={dist})");
         }
 
         return holds;

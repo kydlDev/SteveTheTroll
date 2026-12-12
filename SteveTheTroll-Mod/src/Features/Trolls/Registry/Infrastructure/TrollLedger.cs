@@ -9,8 +9,6 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
@@ -44,12 +42,12 @@ internal static partial class TrollLedger
     private static bool _reconciled, _read;
     private static List<LedgerEntry> _previous = new();
 
-    /// The entries the last read-back found missing from the world (the tests read it).
-    internal static List<LedgerEntry> LastMissing { get; set; } = new();
-
     private static bool _lastWritten;
 
     private static string _movedFor = "";
+
+    /// The entries the last read-back found missing from the world (the tests read it).
+    internal static List<LedgerEntry> LastMissing { get; set; } = new();
 
     /// TrollRegistry.Tick. Expected outcome: true when the file was written this call.
     internal static bool Tick()
@@ -71,7 +69,8 @@ internal static partial class TrollLedger
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Tick:77", 2d))
         {
-            ModLog.Every("TrollLedger.Tick:77", 2d, $"TrollLedger.Tick: returns {wrote} (line 77) (tick {Environment.TickCount})");
+            ModLog.Every("TrollLedger.Tick:77", 2d,
+                $"TrollLedger.Tick: returns {wrote} (line 77) (tick {Environment.TickCount})");
         }
 
         return wrote;
@@ -357,8 +356,8 @@ internal static partial class TrollLedger
         return finished;
     }
 
-    // Scans as many ZDO slices as the frame budget allows. Expected outcome: true when the whole pass is done (the
-    // ids are remembered and the pass is closed).
+    // Scans as many ZDO slices as the frame budget allows. Expected outcome: true when the whole pass is done (the ids
+    // are remembered and the pass is closed).
     private static bool Slice()
     {
         ScanClock.Restart();
@@ -381,7 +380,8 @@ internal static partial class TrollLedger
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Slice:387", 2d))
         {
-            ModLog.Every("TrollLedger.Slice:387", 2d, $"TrollLedger.Slice: returns {done} (line 387) - slices {slices}");
+            ModLog.Every("TrollLedger.Slice:387", 2d,
+                $"TrollLedger.Slice: returns {done} (line 387) - slices {slices}");
         }
 
         return done;
@@ -470,8 +470,7 @@ internal static partial class TrollLedger
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
-        }
-        while (!scanDone);
+        } while (!scanDone);
 
         existing = IdsOf(all);
         bool scanned = existing != null;

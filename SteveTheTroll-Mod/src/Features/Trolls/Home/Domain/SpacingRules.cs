@@ -22,6 +22,7 @@ internal readonly struct SpacingNeighbours
     internal float[] Z { get; }
     internal int Count { get; }
 }
+
 /// <summary>
 ///     D-237 (user 2026-12-11): trolls that follow the player keep about 3 m from the player and from each other.
 ///     Game-free rule: which way a following troll steps to get out of the others' personal space. Flat metres (x / z).

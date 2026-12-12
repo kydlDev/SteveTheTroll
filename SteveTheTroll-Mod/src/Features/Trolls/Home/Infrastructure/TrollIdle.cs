@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -110,7 +109,8 @@ internal static class TrollIdle
         }
     }
 
-    // Looks at every own troll; stops after the first one that was sent (one per tick, D-142). Returns how many were sent.
+    // Looks at every own troll; stops after the first one that was sent (one per tick, D-142). Returns how many were
+    // sent.
     private static int VisitAll()
     {
         int sent = 0;
@@ -159,7 +159,8 @@ internal static class TrollIdle
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.OwnTrollView:165", 2d))
         {
-            ModLog.Every("TrollIdle.OwnTrollView:165", 2d, $"TrollIdle.OwnTrollView: returns {(view != null ? "view" : "null")} (line 165)");
+            ModLog.Every("TrollIdle.OwnTrollView:165", 2d,
+                $"TrollIdle.OwnTrollView: returns {(view != null ? "view" : "null")} (line 165)");
         }
 
         return view;
@@ -171,9 +172,9 @@ internal static class TrollIdle
         sentOne = false;
         bool stop = false;
         int id = c.GetInstanceID();
-        // T-217 R1 / O6 (manual test 01:58:36: a ridden troll was reported as "wandered 14 m in 10 s with no job"):
-        // a ridden troll has a job - its rider. No wander watch, no walk-back check, no automatic farm / unload
-        // order while it is ridden; its idle clock starts again at the dismount
+        // T-217 R1 / O6 (manual test 01:58:36: a ridden troll was reported as "wandered 14 m in 10 s with no job"): a
+        // ridden troll has a job - its rider. No wander watch, no walk-back check, no automatic farm / unload order
+        // while it is ridden; its idle clock starts again at the dismount
         if (RiddenGate.Refuses(c, "TrollIdle.Tick"))
         {
             Since.Remove(id);
@@ -195,7 +196,8 @@ internal static class TrollIdle
         bool visitStop = stop;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Visit:201", 2d))
         {
-            ModLog.Every("TrollIdle.Visit:201", 2d, $"TrollIdle.Visit: returns {visitStop} (line 201) - sentOne {sentOne}");
+            ModLog.Every("TrollIdle.Visit:201", 2d,
+                $"TrollIdle.Visit: returns {visitStop} (line 201) - sentOne {sentOne}");
         }
 
         return visitStop;
@@ -234,7 +236,8 @@ internal static class TrollIdle
         bool decideStop = stop;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Decide:240", 2d))
         {
-            ModLog.Every("TrollIdle.Decide:240", 2d, $"TrollIdle.Decide: returns {decideStop} (line 240) - gate {gate}, sentOne {sentOne}");
+            ModLog.Every("TrollIdle.Decide:240", 2d,
+                $"TrollIdle.Decide: returns {decideStop} (line 240) - gate {gate}, sentOne {sentOne}");
         }
 
         return decideStop;
@@ -327,14 +330,15 @@ internal static class TrollIdle
         bool farmStop = stop;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.StartFarm:333", 2d))
         {
-            ModLog.Every("TrollIdle.StartFarm:333", 2d, $"TrollIdle.StartFarm: returns {farmStop} (line 333) - sentOne {sentOne}");
+            ModLog.Every("TrollIdle.StartFarm:333", 2d,
+                $"TrollIdle.StartFarm: returns {farmStop} (line 333) - sentOne {sentOne}");
         }
 
         return farmStop;
     }
 
-    // D-149 (user): a login / slippers-on with a PARTLY filled backpack goes straight on farming; only a FULL
-    // backpack is delivered (gate in Decide). Returns whether the order was sent.
+    // D-149 (user): a login / slippers-on with a PARTLY filled backpack goes straight on farming; only a FULL backpack
+    // is delivered (gate in Decide). Returns whether the order was sent.
     private static bool SendFarm(Character c, ZNetView view, bool resume, bool wasFarming)
     {
         string focus = TrollFocus.Normalize(view.GetZDO().GetString(TrollRegistry.FocusKey));
@@ -390,7 +394,8 @@ internal static class TrollIdle
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.TrimCaches:0", 2d))
         {
-            ModLog.Every("TrollIdle.TrimCaches:0", 2d, $"TrollIdle.TrimCaches: since {Since.Count}, fullTried {FullTried.Count}, whySaid {WhySaid.Count}");
+            ModLog.Every("TrollIdle.TrimCaches:0", 2d,
+                $"TrollIdle.TrimCaches: since {Since.Count}, fullTried {FullTried.Count}, whySaid {WhySaid.Count}");
         }
     }
 
@@ -464,7 +469,8 @@ internal static class TrollIdle
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Judge:0", 2d))
         {
-            ModLog.Every("TrollIdle.Judge:0", 2d, $"TrollIdle.Judge: wanders {wanders}, moved {d.magnitude:F1} m in {dt:F0} s");
+            ModLog.Every("TrollIdle.Judge:0", 2d,
+                $"TrollIdle.Judge: wanders {wanders}, moved {d.magnitude:F1} m in {dt:F0} s");
         }
     }
 

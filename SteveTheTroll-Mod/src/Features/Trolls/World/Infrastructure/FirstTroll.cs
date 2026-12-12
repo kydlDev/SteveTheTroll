@@ -43,7 +43,8 @@ internal static class FirstTroll
 
         if (RuleLog.IsOn() && (due || ModLog.IsDue("FirstTroll.Tick:wait", 2d)))
         {
-            ModLog.Verbose($"FirstTroll.Tick: returns {spawned} (line 49) - due {due}, next check in {_next - Time.time} s");
+            ModLog.Verbose(
+                $"FirstTroll.Tick: returns {spawned} (line 49) - due {due}, next check in {_next - Time.time} s");
         }
 
         return spawned;
@@ -83,7 +84,8 @@ internal static class FirstTroll
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"FirstTroll.Attempt: returns {spawned} (line 89) - player {p}, bed {bedDistance} m, armed {_armed}");
+            ModLog.Verbose(
+                $"FirstTroll.Attempt: returns {spawned} (line 89) - player {p}, bed {bedDistance} m, armed {_armed}");
         }
 
         return spawned;
@@ -112,7 +114,8 @@ internal static class FirstTroll
         Vector3 fwd = p.transform.forward;
         foreach (float turn in FirstTrollRules.HeadingTurns)
         {
-            FirstTrollRules.AheadPoint(new AheadStart(pos.x, pos.z, fwd.x, fwd.z), FirstTrollRules.Ahead, turn, out float x,
+            FirstTrollRules.AheadPoint(new AheadStart(pos.x, pos.z, fwd.x, fwd.z), FirstTrollRules.Ahead, turn,
+                out float x,
                 out float z);
             var spot = new Vector3(x, 0f, z);
             if (!ZoneSystem.instance.IsZoneLoaded(spot) || !ZoneSystem.instance.GetSolidHeight(spot, out float h) ||

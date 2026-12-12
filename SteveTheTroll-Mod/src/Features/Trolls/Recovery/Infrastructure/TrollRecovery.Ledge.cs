@@ -20,17 +20,18 @@ internal sealed partial class TrollRecovery
 {
     private static readonly RaycastHit[] LedgeHits = new RaycastHit[8];
 
-    /// Counters of every ledge walk of this session (the cliff tests read them): started, and how each one ended.
-    internal static int LedgeStarted { get; set; }
-    internal static int LedgeArrived { get; set; }
-    internal static int LedgeStalledEnds { get; set; }
-    internal static int LedgeTimeouts { get; set; }
-
     private bool _forcedLedge, _forcedStarted, _ledgeActive, _ledgeFar;
     private string _lastBlocker = "";
     private float _ledgeBegan, _ledgeStalled;
     private Vector3 _ledgeGoal;
     private Vector3 _ledgeStart, _ledgeLast;
+
+    /// Counters of every ledge walk of this session (the cliff tests read them): started, and how each one ended.
+    internal static int LedgeStarted { get; set; }
+
+    internal static int LedgeArrived { get; set; }
+    internal static int LedgeStalledEnds { get; set; }
+    internal static int LedgeTimeouts { get; set; }
 
     /// 2026-11-06 (user: full trolls close to him did not walk home down a steep mountain path): where THIS ledge walk
     /// goes - the goal itself, or for a goal beyond LedgeRules.MaxFlatMetres a point LedgeRules.FarWalkMetres ahead on
@@ -181,7 +182,8 @@ internal sealed partial class TrollRecovery
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SayNotJudged:0", 2d))
         {
-            ModLog.Every("TrollRecovery.SayNotJudged:0", 2d, $"TrollRecovery.SayNotJudged: done - flat {flat} - inputs (p={p})");
+            ModLog.Every("TrollRecovery.SayNotJudged:0", 2d,
+                $"TrollRecovery.SayNotJudged: done - flat {flat} - inputs (p={p})");
         }
     }
 
@@ -261,7 +263,8 @@ internal sealed partial class TrollRecovery
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ProbeAhead:0", 2d))
         {
             ModLog.Every("TrollRecovery.ProbeAhead:0", 2d,
-                $"TrollRecovery.ProbeAhead: done - worst {worst}, steepest {steepestMetre} - inputs (p={p}, dir={dir})");
+                $"TrollRecovery.ProbeAhead: done - worst {worst}, steepest {steepestMetre} - inputs (p={p}, " +
+                $"dir={dir})");
         }
     }
 
@@ -287,7 +290,8 @@ internal sealed partial class TrollRecovery
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Verdict:293", 2d))
         {
-            ModLog.Every("TrollRecovery.Verdict:293", 2d, $"TrollRecovery.Verdict: returns {why} (line 293) - inputs (cliff={cliff}, ok={ok})");
+            ModLog.Every("TrollRecovery.Verdict:293", 2d,
+                $"TrollRecovery.Verdict: returns {why} (line 293) - inputs (cliff={cliff}, ok={ok})");
         }
 
         return why;

@@ -124,7 +124,9 @@ internal static class HubTab
         var byHub = new Dictionary<int, List<string>>();
         foreach (TrollInfo t in trolls)
         {
-            HubInfo h = t.DiedTicks > 0 ? null : HubRegistry.For(p.GetPlayerID(), new Vector3(t.X, t.Y, t.Z), Assigned(t));
+            HubInfo h = t.DiedTicks > 0
+                ? null
+                : HubRegistry.For(p.GetPlayerID(), new Vector3(t.X, t.Y, t.Z), Assigned(t));
             if (h != null)
             {
                 List<string> l;
@@ -139,7 +141,8 @@ internal static class HubTab
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubTab.TrollsByHub:145", 2d))
         {
-            ModLog.Every("HubTab.TrollsByHub:145", 2d, $"HubTab.TrollsByHub: returns {byHub.Count} hub(s) (line 145) - inputs (p={p})");
+            ModLog.Every("HubTab.TrollsByHub:145", 2d,
+                $"HubTab.TrollsByHub: returns {byHub.Count} hub(s) (line 145) - inputs (p={p})");
         }
 
         return byHub;
@@ -169,7 +172,8 @@ internal static class HubTab
         state.Append(hub.Number).Append(':').Append(styled).Append(':').Append(trollText).Append('|');
         if (RuleLog.IsOn() && ModLog.IsDue("HubTab.AddHub:0", 2d))
         {
-            ModLog.Every("HubTab.AddHub:0", 2d, $"HubTab.AddHub: done - hub {hub.Number}, trolls '{trollText}' - inputs (p={p})");
+            ModLog.Every("HubTab.AddHub:0", 2d,
+                $"HubTab.AddHub: done - hub {hub.Number}, trolls '{trollText}' - inputs (p={p})");
         }
     }
 

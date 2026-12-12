@@ -28,7 +28,8 @@ internal static partial class TrollRegistry
         string status = c.IsDead() ? "stevethetroll_status_dead" : LivingStatus(c);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.StatusOf:34", 2d))
         {
-            ModLog.Every("TrollRegistry.StatusOf:34", 2d, $"TrollRegistry.StatusOf: returns {status} (line 34) - inputs (c={c})");
+            ModLog.Every("TrollRegistry.StatusOf:34", 2d,
+                $"TrollRegistry.StatusOf: returns {status} (line 34) - inputs (c={c})");
         }
 
         return status;
@@ -62,7 +63,8 @@ internal static partial class TrollRegistry
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.LivingStatus:68", 2d))
         {
-            ModLog.Every("TrollRegistry.LivingStatus:68", 2d, $"TrollRegistry.LivingStatus: returns {status} (line 68) - inputs (c={c})");
+            ModLog.Every("TrollRegistry.LivingStatus:68", 2d,
+                $"TrollRegistry.LivingStatus: returns {status} (line 68) - inputs (c={c})");
         }
 
         return status;
@@ -182,8 +184,7 @@ internal static partial class TrollRegistry
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
-        }
-        while (!scanDone);
+        } while (!scanDone);
 
         var alive = new HashSet<string>();
         foreach (ZDO z in all)
@@ -400,7 +401,8 @@ internal static partial class TrollRegistry
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Load:0", 2d))
         {
-            ModLog.Every("TrollRegistry.Load:0", 2d, $"TrollRegistry.Load: reload {reload} (tick {Environment.TickCount})");
+            ModLog.Every("TrollRegistry.Load:0", 2d,
+                $"TrollRegistry.Load: reload {reload} (tick {Environment.TickCount})");
         }
     }
 
@@ -461,7 +463,8 @@ internal static partial class TrollRegistry
         bool ok = t != null;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.AddLine:467", 2d))
         {
-            ModLog.Every("TrollRegistry.AddLine:467", 2d, $"TrollRegistry.AddLine: returns {ok} (line 467) - inputs (line={line})");
+            ModLog.Every("TrollRegistry.AddLine:467", 2d,
+                $"TrollRegistry.AddLine: returns {ok} (line 467) - inputs (line={line})");
         }
 
         return ok;

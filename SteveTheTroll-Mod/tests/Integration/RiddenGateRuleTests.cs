@@ -74,7 +74,9 @@ public class RiddenGateRuleTests
     private static int CountOf(string text, string part)
     {
         int n = 0;
-        for (int i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal))
+        for (int i = text.IndexOf(part, StringComparison.Ordinal);
+             i >= 0;
+             i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal))
         {
             n++;
         }
@@ -105,7 +107,10 @@ public class RiddenGateRuleTests
         string all = File.ReadAllText(path);
         foreach (string part in Directory.GetFiles(Path.GetDirectoryName(path),
                      Path.GetFileNameWithoutExtension(path) + ".Split*.cs"))
+        {
             all += "\n" + File.ReadAllText(part);
+        }
+
         string method = MethodText(all, signature);
         Assert.That(method, Is.Not.Null,
             file + ": method '" + signature + "' not found - update the list in this test together with its gate");
@@ -122,11 +127,14 @@ public class RiddenGateRuleTests
         // members moved out by the 500-line size split (PROJECT_RULES 7) live in TrollRecovery.Ledge.Split<k>.cs
         string text = File.ReadAllText(ledgeFile);
         foreach (string part in Directory.GetFiles(Path.GetDirectoryName(ledgeFile), "TrollRecovery.Ledge.Split*.cs"))
+        {
             text += "\n" + File.ReadAllText(part);
+        }
+
         string method = MethodText(text, "bool LedgeStep(float dt, ITrollMovement mv)");
         Assert.That(method, Is.Not.Null);
-        // the write lives in LedgeMove (split out of LedgeStep for Sonar S3776); it is reached only through
-        // LedgeWalk, and LedgeStep calls LedgeWalk only after the ridden gate
+        // the write lives in LedgeMove (split out of LedgeStep for Sonar S3776); it is reached only through LedgeWalk,
+        // and LedgeStep calls LedgeWalk only after the ridden gate
         int gate = method.IndexOf("RiddenGate.Refuses(", StringComparison.Ordinal);
         int walk = method.IndexOf("LedgeWalk(", StringComparison.Ordinal);
         Assert.That(MethodText(text, "void LedgeMove(").Contains("transform.position ="), Is.True,

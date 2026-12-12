@@ -32,7 +32,8 @@ internal static class TrollBedHeal
                 $"TrollBedHeal.InRange(at={at}, bed={bed}, hasBed={hasBed}, hubs={hubs}, range2={range2})");
         }
 
-        bool inRange = hasBed && HomeRules.InHealRange(at.x - bed.x, at.z - bed.z, range2); // D-171: the rule is game-free
+        bool inRange =
+            hasBed && HomeRules.InHealRange(at.x - bed.x, at.z - bed.z, range2); // D-171: the rule is game-free
         if (!inRange)
         {
             inRange = hubs != null ? AnyHub(at, hubs, range2) : !hasBed && range2 < 0f;
@@ -61,7 +62,8 @@ internal static class TrollBedHeal
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.AnyHub:67", 2d))
         {
-            ModLog.Every("TrollBedHeal.AnyHub:67", 2d, $"TrollBedHeal.AnyHub: returns {any} (line 67) - inputs (at={at}, range2={range2})");
+            ModLog.Every("TrollBedHeal.AnyHub:67", 2d,
+                $"TrollBedHeal.AnyHub: returns {any} (line 67) - inputs (at={at}, range2={range2})");
         }
 
         return any;
@@ -80,7 +82,8 @@ internal static class TrollBedHeal
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:86", 2d))
         {
-            ModLog.Every("TrollBedHeal.Tick:86", 2d, $"TrollBedHeal.Tick: returns {result} (line 86) (tick {Environment.TickCount})");
+            ModLog.Every("TrollBedHeal.Tick:86", 2d,
+                $"TrollBedHeal.Tick: returns {result} (line 86) (tick {Environment.TickCount})");
         }
 
         return result;
@@ -112,7 +115,8 @@ internal static class TrollBedHeal
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.HealAround:118", 2d))
         {
-            ModLog.Every("TrollBedHeal.HealAround:118", 2d, $"TrollBedHeal.HealAround: returns {healed} (line 118) - inputs (p={p})");
+            ModLog.Every("TrollBedHeal.HealAround:118", 2d,
+                $"TrollBedHeal.HealAround: returns {healed} (line 118) - inputs (p={p})");
         }
 
         return healed;
@@ -124,7 +128,8 @@ internal static class TrollBedHeal
         bool healed = false;
         bool own = c != null && !c.IsDead() && TamedTrollStats.IsTamedTroll(c) && TrollTaming.Owner(c) == me;
         ZNetView view = own ? c.GetComponent<ZNetView>() : null;
-        if (view != null && view.IsValid() && view.IsOwner() && InRange(c.transform.position, bed, hasBed, hubs, range2))
+        if (view != null && view.IsValid() && view.IsOwner() &&
+            InRange(c.transform.position, bed, hasBed, hubs, range2))
         {
             float add = TamingRules.BedHeal(c.GetHealth(), c.GetMaxHealth(), ModSettings.BedHealPerSecond.Value,
                 TickSeconds);
@@ -144,7 +149,8 @@ internal static class TrollBedHeal
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.HealOne:150", 2d))
         {
-            ModLog.Every("TrollBedHeal.HealOne:150", 2d, $"TrollBedHeal.HealOne: returns {healed} (line 150) - inputs (c={c}, me={me})");
+            ModLog.Every("TrollBedHeal.HealOne:150", 2d,
+                $"TrollBedHeal.HealOne: returns {healed} (line 150) - inputs (c={c}, me={me})");
         }
 
         return healed;

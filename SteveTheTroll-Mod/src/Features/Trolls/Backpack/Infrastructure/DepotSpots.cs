@@ -72,38 +72,6 @@ internal static class DepotSpots
         return q.Found;
     }
 
-    // What one search is looking for and how far it got: the counters say why the spots failed.
-    private sealed class SpotQuery
-    {
-        internal Character Troll { get; set; }
-
-        internal Vector3 Bed { get; set; }
-
-        internal bool CanLevel { get; set; }
-
-        internal Pathfinding.AgentType Agent { get; set; }
-
-        internal int Tried { get; set; }
-
-        internal int BadGround { get; set; }
-
-        internal int Blocked { get; set; }
-
-        internal int NearStack { get; set; }
-
-        internal int CoveredCount { get; set; }
-
-        internal int Unreachable { get; set; }
-
-        internal bool Found { get; set; }
-
-        internal Vector3 At { get; set; }
-
-        internal Quaternion Rot { get; set; }
-
-        internal bool IsLevel { get; set; }
-    }
-
     // One pass over the rings around the bed: stops at the first spot that fits.
     private static void Scan(SpotQuery q, float ringMin, float ringMax, float slopeLimit, bool relaxed)
     {
@@ -119,7 +87,9 @@ internal static class DepotSpots
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Scan:0", 2d))
         {
-            ModLog.Every("DepotSpots.Scan:0", 2d, $"DepotSpots.Scan: done - found {q.Found}, tried {q.Tried} - inputs (ringMin={ringMin}, ringMax={ringMax}, relaxed={relaxed})");
+            ModLog.Every("DepotSpots.Scan:0", 2d,
+                $"DepotSpots.Scan: done - found {q.Found}, tried {q.Tried} - inputs (ringMin={ringMin}, " +
+                $"ringMax={ringMax}, relaxed={relaxed})");
         }
     }
 
@@ -168,7 +138,8 @@ internal static class DepotSpots
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.TrySpot:0", 2d))
         {
-            ModLog.Every("DepotSpots.TrySpot:0", 2d, $"DepotSpots.TrySpot: done - found {q.Found} - inputs (p={p}, r={r}, relaxed={relaxed})");
+            ModLog.Every("DepotSpots.TrySpot:0", 2d,
+                $"DepotSpots.TrySpot: done - found {q.Found} - inputs (p={p}, r={r}, relaxed={relaxed})");
         }
     }
 
@@ -393,5 +364,37 @@ internal static class DepotSpots
 
             return reachableResult;
         }
+    }
+
+    // What one search is looking for and how far it got: the counters say why the spots failed.
+    private sealed class SpotQuery
+    {
+        internal Character Troll { get; set; }
+
+        internal Vector3 Bed { get; set; }
+
+        internal bool CanLevel { get; set; }
+
+        internal Pathfinding.AgentType Agent { get; set; }
+
+        internal int Tried { get; set; }
+
+        internal int BadGround { get; set; }
+
+        internal int Blocked { get; set; }
+
+        internal int NearStack { get; set; }
+
+        internal int CoveredCount { get; set; }
+
+        internal int Unreachable { get; set; }
+
+        internal bool Found { get; set; }
+
+        internal Vector3 At { get; set; }
+
+        internal Quaternion Rot { get; set; }
+
+        internal bool IsLevel { get; set; }
     }
 }

@@ -45,7 +45,8 @@ internal static class ReadableName
 
         if (RuleLog.Due("ReadableName.FromPrefab:51", 2d))
         {
-            RuleLog.Every("ReadableName.FromPrefab:51", 2d, $"ReadableName.FromPrefab: returns \"{result}\" (line 51) - inputs (prefab={prefab})");
+            RuleLog.Every("ReadableName.FromPrefab:51", 2d,
+                $"ReadableName.FromPrefab: returns \"{result}\" (line 51) - inputs (prefab={prefab})");
         }
 
         return result;
@@ -65,7 +66,8 @@ internal static class ReadableName
 
         if (RuleLog.Due("ReadableName.RockName:71", 2d))
         {
-            RuleLog.Every("ReadableName.RockName:71", 2d, $"ReadableName.RockName: returns \"{name}\" (line 71) - inputs (lower={lower})");
+            RuleLog.Every("ReadableName.RockName:71", 2d,
+                $"ReadableName.RockName: returns \"{name}\" (line 71) - inputs (lower={lower})");
         }
 
         return name;
@@ -92,8 +94,10 @@ internal static class ReadableName
                 rest.Remove("tree");
             }
 
-            bool named = rest.Contains("tree") || rest.Contains("log") || rest.Contains("bush") || rest.Contains("shrub");
-            if (!named && rest.Count > 0 && Array.IndexOf(Species, rest[0]) >= 0 && rest[0] != "bush" && rest[0] != "shrub")
+            bool named = rest.Contains("tree") || rest.Contains("log") || rest.Contains("bush") ||
+                         rest.Contains("shrub");
+            if (!named && rest.Count > 0 && Array.IndexOf(Species, rest[0]) >= 0 && rest[0] != "bush" &&
+                rest[0] != "shrub")
             {
                 rest.Add("tree");
             }
@@ -104,7 +108,8 @@ internal static class ReadableName
 
         if (RuleLog.Due("ReadableName.FromWords:110", 2d))
         {
-            RuleLog.Every("ReadableName.FromWords:110", 2d, $"ReadableName.FromWords: returns \"{result}\" (line 110) - inputs (p={p})");
+            RuleLog.Every("ReadableName.FromWords:110", 2d,
+                $"ReadableName.FromWords: returns \"{result}\" (line 110) - inputs (p={p})");
         }
 
         return result;

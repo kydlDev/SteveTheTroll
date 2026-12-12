@@ -248,7 +248,8 @@ internal static partial class CombatTestHooks
         string chaseInfo = ", no chase";
         if (ch != null)
         {
-            string heightDiff = m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-";
+            string heightDiff =
+                m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-";
             chaseInfo = ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" +
                         ch.LastSwing + "', height difference to the creature " + heightDiff;
         }

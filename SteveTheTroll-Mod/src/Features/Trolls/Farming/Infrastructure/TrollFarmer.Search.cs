@@ -29,10 +29,11 @@ internal sealed partial class TrollFarmer
         _nextSearch = Time.time + SearchSeconds;
         // 2026-11-08 (spot-return race, agent24 lab52c): the full check (2 s) and the search (3 s) run on separate
         // timers - a full backpack must end the search BEFORE it picks a new source, or the pick would overwrite where
-        // the troll worked with a spot next to the bed.
-        // D-174: on the way to the remembered spot the near search only runs close to it
+        // the troll worked with a spot next to the bed. D-174: on the way to the remembered spot the near search only
+        // runs close to it
         bool skipped = (!IsFull && Full()) || (Travelling &&
-            !TargetRules.NearSearchWhileTravelling(_toSpot, HubGeometry.Flat(_travelTo - transform.position)));
+                                               !TargetRules.NearSearchWhileTravelling(_toSpot,
+                                                   HubGeometry.Flat(_travelTo - transform.position)));
         if (!skipped)
         {
             SearchNow();
@@ -40,7 +41,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Search", 2d))
         {
-            ModLog.Every("TrollFarmer.Search", 2d, $"TrollFarmer.Search: skipped {skipped}, travelling {Travelling} (tick {Environment.TickCount})");
+            ModLog.Every("TrollFarmer.Search", 2d,
+                $"TrollFarmer.Search: skipped {skipped}, travelling {Travelling} (tick {Environment.TickCount})");
         }
     }
 
@@ -68,7 +70,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchNow", 2d))
         {
-            ModLog.Every("TrollFarmer.SearchNow", 2d, $"TrollFarmer.SearchNow: found {hit.IsSuccess}, {goals.Count} goal(s), tier {tier}");
+            ModLog.Every("TrollFarmer.SearchNow", 2d,
+                $"TrollFarmer.SearchNow: found {hit.IsSuccess}, {goals.Count} goal(s), tier {tier}");
         }
     }
 
@@ -140,7 +143,8 @@ internal sealed partial class TrollFarmer
         _saidNothing = false;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.EndExploring", 2d))
         {
-            ModLog.Every("TrollFarmer.EndExploring", 2d, $"TrollFarmer.EndExploring: {ExploreStepsTotal} step(s) explored in total");
+            ModLog.Every("TrollFarmer.EndExploring", 2d,
+                $"TrollFarmer.EndExploring: {ExploreStepsTotal} step(s) explored in total");
         }
     }
 
@@ -156,9 +160,9 @@ internal sealed partial class TrollFarmer
         }
     }
 
-    // User 2026-10-31: nothing within FarmMaxRange -> the long-range search (FarmLongRange, 500 m) walks to the
-    // nearest source the game knows of; on the way the near search above runs again every SearchSeconds (the zone
-    // loads around the troll) and takes over as soon as a source is in range.
+    // User 2026-10-31: nothing within FarmMaxRange -> the long-range search (FarmLongRange, 500 m) walks to the nearest
+    // source the game knows of; on the way the near search above runs again every SearchSeconds (the zone loads around
+    // the troll) and takes over as soon as a source is in range.
     private void LongSearch(int tier, List<TrollFocus.Goal> goals, HubInfo hub)
     {
         if (Travelling)
@@ -173,7 +177,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LongSearch", 2d))
         {
-            ModLog.Every("TrollFarmer.LongSearch", 2d, $"TrollFarmer.LongSearch: travelling {Travelling}, item '{CurrentItem}'");
+            ModLog.Every("TrollFarmer.LongSearch", 2d,
+                $"TrollFarmer.LongSearch: travelling {Travelling}, item '{CurrentItem}'");
         }
     }
 
@@ -205,7 +210,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.NothingFound", 2d))
         {
-            ModLog.Every("TrollFarmer.NothingFound", 2d, $"TrollFarmer.NothingFound: said nothing {_saidNothing}, next search in {NothingWaitSeconds} s");
+            ModLog.Every("TrollFarmer.NothingFound", 2d,
+                $"TrollFarmer.NothingFound: said nothing {_saidNothing}, next search in {NothingWaitSeconds} s");
         }
     }
 
@@ -239,7 +245,8 @@ internal sealed partial class TrollFarmer
 
         float tx, tz, used;
         if (!ExploreRules.Next(new ExploreStart(p.x, p.z, _exploreHeading),
-                new ExploreHub(hub.Pos.x, hub.Pos.z, HubRules.RadiusFromMiddle(HubRules.FarmLeash)), (x, z) => Spots.IsBad(new Vector3(x, p.y, z)), out tx,
+                new ExploreHub(hub.Pos.x, hub.Pos.z, HubRules.RadiusFromMiddle(HubRules.FarmLeash)),
+                (x, z) => Spots.IsBad(new Vector3(x, p.y, z)), out tx,
                 out tz, out used))
         {
             if (Time.time >= _nextNothingLog)

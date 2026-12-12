@@ -60,13 +60,77 @@ internal static class MyTrollsTab
         return row;
     }
 
+    private static float Distance(TrollActions actions, TrollInfo t)
+    {
+        return actions != null && actions.Distance != null ? actions.Distance(t.Id) : -1f;
+    }
+
+    /// Pure: "-" when unknown (negative / NaN), else whole metres ("0 m", "153 m"); 1000 m and more in km with one
+    /// decimal. Expected outcome: the text.
+    internal static string DistanceText(float metres)
+    {
+        if (float.IsNaN(metres) || metres < 0f)
+        {
+            return "-";
+        }
+
+        if (metres >= 1000f)
+        {
+            return (metres / 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " km";
+        }
+
+        return Math.Round(metres).ToString("0", CultureInfo.InvariantCulture) + " m";
+    }
+
+    private static Button Fixed(Button b)
+    {
+        b.style.width = ButtonWidth;
+        b.style.flexShrink = 0;
+        b.style.marginRight = 4;
+        return b;
+    }
+
+    private static VisualElement Row(params VisualElement[] cells)
+    {
+        var r = new VisualElement();
+        r.style.flexDirection = FlexDirection.Row;
+        r.style.alignItems = Align.Center;
+        r.style.flexShrink = 0;
+        r.style.marginTop = 3;
+        r.style.marginBottom = 3;
+        foreach (VisualElement c in cells)
+        {
+            r.Add(c);
+        }
+
+        return r;
+    }
+
+    private static Label Cell(string content, float width, bool header)
+    {
+        Label l = UiKit.TextLabel(content, header ? TextRole.SmallNote : TextRole.Body);
+        l.style.whiteSpace = WhiteSpace.Normal;
+        if (width >= 0f)
+        {
+            l.style.width = width;
+            l.style.flexShrink = 0;
+        }
+        else
+        {
+            l.style.flexGrow = 1;
+            l.style.flexShrink = 1;
+        }
+
+        return l;
+    }
+
     /// The buttons of one troll row: Follow / Kill, "Kill ...? Yes / No" after Kill, the "dead" text once it died.
     private sealed class RowButtons
     {
-        private readonly Func<string, string> _text;
-        private readonly TrollInfo _troll;
         private readonly TrollActions _actions;
         private readonly VisualElement _buttons;
+        private readonly Func<string, string> _text;
+        private readonly TrollInfo _troll;
         private bool _dead;
 
         internal RowButtons(Func<string, string> text, TrollInfo troll, TrollActions actions, VisualElement buttons)
@@ -145,69 +209,5 @@ internal static class MyTrollsTab
             UiLog.Verbose("MyTrollsTab: Kill cancelled for " + _troll.Shown(null));
             Normal();
         }
-    }
-
-    private static float Distance(TrollActions actions, TrollInfo t)
-    {
-        return actions != null && actions.Distance != null ? actions.Distance(t.Id) : -1f;
-    }
-
-    /// Pure: "-" when unknown (negative / NaN), else whole metres ("0 m", "153 m"); 1000 m and more in km with one
-    /// decimal. Expected outcome: the text.
-    internal static string DistanceText(float metres)
-    {
-        if (float.IsNaN(metres) || metres < 0f)
-        {
-            return "-";
-        }
-
-        if (metres >= 1000f)
-        {
-            return (metres / 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " km";
-        }
-
-        return Math.Round(metres).ToString("0", CultureInfo.InvariantCulture) + " m";
-    }
-
-    private static Button Fixed(Button b)
-    {
-        b.style.width = ButtonWidth;
-        b.style.flexShrink = 0;
-        b.style.marginRight = 4;
-        return b;
-    }
-
-    private static VisualElement Row(params VisualElement[] cells)
-    {
-        var r = new VisualElement();
-        r.style.flexDirection = FlexDirection.Row;
-        r.style.alignItems = Align.Center;
-        r.style.flexShrink = 0;
-        r.style.marginTop = 3;
-        r.style.marginBottom = 3;
-        foreach (VisualElement c in cells)
-        {
-            r.Add(c);
-        }
-
-        return r;
-    }
-
-    private static Label Cell(string content, float width, bool header)
-    {
-        Label l = UiKit.TextLabel(content, header ? TextRole.SmallNote : TextRole.Body);
-        l.style.whiteSpace = WhiteSpace.Normal;
-        if (width >= 0f)
-        {
-            l.style.width = width;
-            l.style.flexShrink = 0;
-        }
-        else
-        {
-            l.style.flexGrow = 1;
-            l.style.flexShrink = 1;
-        }
-
-        return l;
     }
 }

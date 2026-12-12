@@ -43,7 +43,8 @@ internal static class TrollDepotBuild
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:50", 2d))
         {
             ModLog.Every("TrollDepotBuild.Build:0", 2d,
-                $"TrollDepotBuild.Build: returns {built} (line 50) - inputs (troll={troll}, bed={bed}, owner={owner}, " +
+                $"TrollDepotBuild.Build: returns {built} (line 50) - inputs (troll={troll}, bed={bed}, " +
+                $"owner={owner}, " +
                 $"avoidBusy={avoidBusy})");
         }
 
@@ -52,9 +53,9 @@ internal static class TrollDepotBuild
 
     // 2026-11-06 (lab runs 144859 / 152341: "depot built" twice at the same spot 10-14 s apart, 8 chest ZDOs on 4
     // places): the first depot's chests were no longer scene objects (the zone round the player unloads them),
-    // TrollDepot.Room() found none, so a second frame went on top. Logged here so the log says it was a duplicate
-    // and how many chests already stand there as ZDOs. Expected outcome: a warning when chests of this owner already
-    // stand at `at`.
+    // TrollDepot.Room() found none, so a second frame went on top. Logged here so the log says it was a duplicate and
+    // how many chests already stand there as ZDOs. Expected outcome: a warning when chests of this owner already stand
+    // at `at`.
     private static void WarnDuplicate(Character troll, Vector3 at, long owner)
     {
         int unseen = 0;
@@ -64,8 +65,7 @@ internal static class TrollDepotBuild
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, known, ref zi);
-        }
-        while (!scanDone && zg++ < 10000);
+        } while (!scanDone && zg++ < 10000);
 
         foreach (ZDO z in known)
         {

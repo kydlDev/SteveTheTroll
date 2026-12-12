@@ -6,7 +6,9 @@ using SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Execution;
 
-/// <summary>The game-side actions a recovery decision can run (any may be null: that command then does nothing).</summary>
+/// <summary>
+///     The game-side actions a recovery decision can run (any may be null: that command then does nothing).
+/// </summary>
 internal sealed class RecoveryActions
 {
     internal Action StartRage { get; set; }
@@ -137,7 +139,8 @@ internal sealed class RecoveryExecutor
 
         if (RuleLog.Due("RecoveryExecutor.Run:143", 2d))
         {
-            RuleLog.Every("RecoveryExecutor.Run:143", 2d, $"RecoveryExecutor.Run: returns {ok} (line 143) - inputs (d={d})");
+            RuleLog.Every("RecoveryExecutor.Run:143", 2d,
+                $"RecoveryExecutor.Run: returns {ok} (line 143) - inputs (d={d})");
         }
 
         return ok;

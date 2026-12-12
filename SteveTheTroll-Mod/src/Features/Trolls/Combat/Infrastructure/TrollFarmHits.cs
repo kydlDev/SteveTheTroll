@@ -48,7 +48,8 @@ internal static class TrollFarmHits
         var target = __instance as Component;
         bool tamedTroll = attacker != null && TrollTaming.IsTroll(attacker) && attacker.IsTamed();
         // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
-        bool petrifiedOff = !ModSettings.GammeltrollOn && target != null && BreakRules.PetrifiedGammeltroll(target.name);
+        bool petrifiedOff = !ModSettings.GammeltrollOn && target != null &&
+                            BreakRules.PetrifiedGammeltroll(target.name);
         if (tamedTroll && !petrifiedOff)
         {
             Boost(attacker, hit, target);
@@ -57,7 +58,8 @@ internal static class TrollFarmHits
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:0", 2d))
         {
             ModLog.Every("TrollFarmHits.Prefix:0", 2d,
-                $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), boosted {tamedTroll && !petrifiedOff}");
+                $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), " +
+                $"boosted {tamedTroll && !petrifiedOff}");
         }
     }
 
@@ -78,7 +80,8 @@ internal static class TrollFarmHits
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Boost:0", 2d))
         {
-            ModLog.Every("TrollFarmHits.Boost:0", 2d, $"TrollFarmHits.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
+            ModLog.Every("TrollFarmHits.Boost:0", 2d,
+                $"TrollFarmHits.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
         }
     }
 }

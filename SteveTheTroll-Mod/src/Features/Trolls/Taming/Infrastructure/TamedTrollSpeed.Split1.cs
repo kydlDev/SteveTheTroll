@@ -1,22 +1,14 @@
-using System;
-using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
-using SteveTheTroll.Features.Trolls.Water.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
-// Size split of TamedTrollSpeed (PROJECT_RULES 7): the members of TamedTrollSpeed.cs that did not fit the 500-line limit, unchanged.
+// Size split of TamedTrollSpeed (PROJECT_RULES 7): the members of TamedTrollSpeed.cs that did not fit the 500-line
+// limit, unchanged.
 internal static partial class TamedTrollSpeed
 {
-
     // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_AttackClip (MIGRATION_DECISIONS
     // A5)
     internal static class AttackClip

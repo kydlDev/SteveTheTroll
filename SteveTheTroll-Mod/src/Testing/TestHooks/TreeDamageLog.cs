@@ -52,6 +52,7 @@ internal static class TreeDamageLog
             who = a.name + tamed + ", " + Vector3.Distance(a.transform.position, g.transform.position).ToString("F1") +
                   " m away";
         }
+
         ModLog.Info("TreeDamageLog: " + which + " takes " + hit.GetTotalDamage().ToString("F1") + " (chop " +
                     hit.m_damage.m_chop.ToString("F1") + ", blunt " + hit.m_damage.m_blunt.ToString("F1") + ", type " +
                     hit.m_hitType + ", tool tier " + hit.m_toolTier + ") from " + who + ", hit point " +

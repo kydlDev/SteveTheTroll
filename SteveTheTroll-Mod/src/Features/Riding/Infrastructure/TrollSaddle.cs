@@ -17,16 +17,6 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 {
-    /// True while the saddle itself sets the troll's move direction (the trace patch ignores that).
-    internal static bool Setting { get; set; }
-
-    /// True while the saddle itself starts an attack (the block patch lets that one through).
-    internal static bool Attacking { get; set; }
-
-    /// D-216: how many times something other than the saddle set the ridden troll's move direction (the trace patch
-    /// counts them); must stay 0.
-    internal static int ForeignMoveSets { get; set; }
-
     private readonly StringBuilder _big = new();
     private readonly List<float> _camSteps = new();
 
@@ -65,6 +55,16 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         _speedMax;
 
     private Character _troll;
+
+    /// True while the saddle itself sets the troll's move direction (the trace patch ignores that).
+    internal static bool Setting { get; set; }
+
+    /// True while the saddle itself starts an attack (the block patch lets that one through).
+    internal static bool Attacking { get; set; }
+
+    /// D-216: how many times something other than the saddle set the ridden troll's move direction (the trace patch
+    /// counts them); must stay 0.
+    internal static int ForeignMoveSets { get; set; }
 
     /// Lab: the autorun toggle as the saddle sees it.
     internal bool AutoRunOn { get; private set; }
@@ -123,83 +123,6 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.Update:0", 2d))
         {
             ModLog.Every("CameraProbe.Update:0", 2d, $"CameraProbe.Update: live {live} (tick {Environment.TickCount})");
-        }
-    }
-
-    // T-217 R2 / R5: the root is watched while nothing is asked of the troll (a zero move direction does not prove it
-    // stands). T-217 R8: the two status texts are only built when they are due (they were formatted every frame).
-    private void Watch()
-    {
-        bool movementExpected = LastMove != Vector3.zero || AutoRunOn || _human.InAttack() || _troll.IsStaggering() ||
-                                !_troll.IsOnGround() || _troll.IsSwimming();
-        StillVerdict still = Still.Tick(_troll, movementExpected, Time.time);
-        if (ModLog.IsDue("TrollSaddle.detail", 2d))
-        {
-            ZNetView view = _troll.GetComponent<ZNetView>();
-            ModLog.Every("TrollSaddle.detail", 2d,
-                $"TrollSaddle: detail - owner {view != null && view.IsValid() && view.IsOwner()}, move dir in " +
-                $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
-                $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
-                $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
-                $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
-                $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
-                $"(flat {Still.SpeedXZCm / 100f:F2} m/s), standing verdict {still} (biggest " +
-                $"drift with no input {Still.DriftCm:F0} cm), foreign move " +
-                $"sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
-                $"tamed {_troll.IsTamed()}");
-        }
-
-        if (ModLog.IsDue("TrollSaddle.status", 10d))
-        {
-            ModLog.Every("TrollSaddle.status", 10d,
-                $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Watch:0", 2d))
-        {
-            ModLog.Every("TrollSaddle.Watch:0", 2d, $"TrollSaddle.Watch: done - verdict {still}");
-        }
-    }
-
-    // The mouse buttons attack with the troll's own weapon; held = keeps attacking.
-    private void FireAttack()
-    {
-        bool primary = ZInput.GetButton("Attack") || ZInput.GetButton("JoyAttack") || TestAttack;
-        bool secondary = ZInput.GetButton("SecondaryAttack") ||
-                         (ZInput.GetButton("JoyAltKeys") && ZInput.GetButton("JoyAttack"));
-        if ((primary || secondary) && !_human.InAttack())
-        {
-            Swing(secondary);
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FireAttack:0", 2d))
-        {
-            ModLog.Every("TrollSaddle.FireAttack:0", 2d, $"TrollSaddle.FireAttack: done - primary {primary}, secondary {secondary}");
-        }
-    }
-
-    // The troll's attacks are its items, not the weapon's secondary mode: left = a horizontal swing (punch / log
-    // swing), secondary = the overhead / chopping one when it has one.
-    private void Swing(bool secondary)
-    {
-        ItemDrop.ItemData weapon = secondary
-            ? TrollWeapons.Pick(_human, Attack.AttackType.Vertical, true) ??
-              TrollWeapons.Pick(_human, Attack.AttackType.Vertical, false)
-            : TrollWeapons.Pick(_human, Attack.AttackType.Horizontal, false);
-        if (weapon != null && !_human.IsItemEquiped(weapon))
-        {
-            _human.EquipItem(weapon, false);
-        }
-
-        Attacking = true;
-        bool started = weapon != null && _human.StartAttack(null, false);
-        Attacking = false;
-        ModLog.Every("TrollSaddle.attack", 1d,
-            $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, " +
-            $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Swing:0", 2d))
-        {
-            ModLog.Every("TrollSaddle.Swing:0", 2d, $"TrollSaddle.Swing: done - started {started} - inputs (secondary={secondary})");
         }
     }
 
@@ -307,113 +230,6 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         }
     }
 
-    // Turns the rider's input into the troll's walk, run and look direction.
-    private void Drive(Vector3 moveDir, Vector3 lookDir, bool run, bool autoRun, bool block)
-    {
-        if (TestDrive)
-        {
-            moveDir = _troll.transform.forward;
-            lookDir = _troll.transform.forward;
-        }
-
-        // the game hands over the input in the rider's own frame (x right, z forward, like the Lox saddle reads it):
-        // turn it into a world direction along the camera
-        Vector3 flat = lookDir;
-        flat.y = 0f;
-        flat = flat.sqrMagnitude > 0.0001f ? flat.normalized : _troll.transform.forward;
-        UpdateAutoRun(autoRun, block, moveDir);
-        Vector3 world = WalkDir(moveDir, flat);
-        LastMove = world;
-        Setting = true;
-        _troll.SetMoveDir(world);
-        Setting = false;
-        _lastRun = (run || AutoRunOn || TestRun) && world != Vector3.zero;
-        _troll.SetRun(_lastRun);
-        _troll.SetLookDir(FaceDir(flat, world));
-        if (world == Vector3.zero)
-        {
-            CalmIdle();
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Drive:0", 2d))
-        {
-            ModLog.Every("TrollSaddle.Drive:0", 2d, $"TrollSaddle.Drive: done - world {world}, run {_lastRun} - inputs (moveDir={moveDir}, lookDir={lookDir})");
-        }
-    }
-
-    // 2026-11-06 (user: "the troll does not follow autorun"): the game clears the autorun flag for a doodad
-    // controller, so the toggle lives here: the key switches it on / off, S or block switches it off, and while it is
-    // on the troll walks the way the camera looks when no key is held.
-    private void UpdateAutoRun(bool autoRun, bool block, Vector3 moveDir)
-    {
-        if (autoRun && !_prevAuto)
-        {
-            AutoRunOn = !AutoRunOn;
-        }
-
-        _prevAuto = autoRun;
-        if (block || moveDir.z < -0.5f)
-        {
-            AutoRunOn = false;
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.UpdateAutoRun:0", 2d))
-        {
-            ModLog.Every("TrollSaddle.UpdateAutoRun:0", 2d, $"TrollSaddle.UpdateAutoRun: done - auto run {AutoRunOn} - inputs (autoRun={autoRun}, block={block}, moveDir={moveDir})");
-        }
-    }
-
-    // The world direction the troll walks: S alone stops (a troll does not walk backwards); anything else walks the
-    // way the camera and keys say; with no key held, auto run walks the way the camera looks.
-    private Vector3 WalkDir(Vector3 moveDir, Vector3 flat)
-    {
-        Vector3 world = Vector3.zero;
-        if (TestDrive)
-        {
-            world = _troll.transform.forward;
-        }
-        else if (moveDir.sqrMagnitude > 0.01f && !(moveDir.z < -0.5f && Mathf.Abs(moveDir.x) < 0.5f))
-        {
-            world = (Quaternion.LookRotation(flat) * moveDir).normalized;
-        }
-
-        if (AutoRunOn && world == Vector3.zero && !TestDrive)
-        {
-            world = flat;
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.WalkDir:390", 2d))
-        {
-            ModLog.Every("TrollSaddle.WalkDir:390", 2d, $"TrollSaddle.WalkDir: returns {world} (line 390) - inputs (moveDir={moveDir}, flat={flat})");
-        }
-
-        return world;
-    }
-
-    // 2026-11-28 (repeat runs a38sttfix1-5: a troll that was mounted while it walked kept turning towards the camera
-    // for 2.5 s and swung the rider's hips +-5 cm): with no input the troll keeps its own heading; only the rider's
-    // steering (and an attack, which aims where the camera looks) turns it.
-    private Vector3 FaceDir(Vector3 flat, Vector3 world)
-    {
-        bool attacking = _human != null && _human.InAttack();
-        Vector3 faceDir = _troll.transform.forward;
-        if (attacking)
-        {
-            faceDir = flat;
-        }
-        else if (world != Vector3.zero)
-        {
-            faceDir = world;
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FaceDir:414", 2d))
-        {
-            ModLog.Every("TrollSaddle.FaceDir:414", 2d, $"TrollSaddle.FaceDir: returns {faceDir} (line 414) - inputs (flat={flat}, world={world})");
-        }
-
-        return faceDir;
-    }
-
     /// The game calls this when the rider lets go of the control (the Use key): the ride ends like a normal dismount.
     public void OnUseStop(Player player)
     {
@@ -469,5 +285,197 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
             return getPosition;
         }
+    }
+
+    // T-217 R2 / R5: the root is watched while nothing is asked of the troll (a zero move direction does not prove it
+    // stands). T-217 R8: the two status texts are only built when they are due (they were formatted every frame).
+    private void Watch()
+    {
+        bool movementExpected = LastMove != Vector3.zero || AutoRunOn || _human.InAttack() || _troll.IsStaggering() ||
+                                !_troll.IsOnGround() || _troll.IsSwimming();
+        StillVerdict still = Still.Tick(_troll, movementExpected, Time.time);
+        if (ModLog.IsDue("TrollSaddle.detail", 2d))
+        {
+            ZNetView view = _troll.GetComponent<ZNetView>();
+            ModLog.Every("TrollSaddle.detail", 2d,
+                $"TrollSaddle: detail - owner {view != null && view.IsValid() && view.IsOwner()}, move dir in " +
+                $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
+                $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
+                $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
+                $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
+                $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
+                $"(flat {Still.SpeedXZCm / 100f:F2} m/s), standing verdict {still} (biggest " +
+                $"drift with no input {Still.DriftCm:F0} cm), foreign move " +
+                $"sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
+                $"tamed {_troll.IsTamed()}");
+        }
+
+        if (ModLog.IsDue("TrollSaddle.status", 10d))
+        {
+            ModLog.Every("TrollSaddle.status", 10d,
+                $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Watch:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.Watch:0", 2d, $"TrollSaddle.Watch: done - verdict {still}");
+        }
+    }
+
+    // The mouse buttons attack with the troll's own weapon; held = keeps attacking.
+    private void FireAttack()
+    {
+        bool primary = ZInput.GetButton("Attack") || ZInput.GetButton("JoyAttack") || TestAttack;
+        bool secondary = ZInput.GetButton("SecondaryAttack") ||
+                         (ZInput.GetButton("JoyAltKeys") && ZInput.GetButton("JoyAttack"));
+        if ((primary || secondary) && !_human.InAttack())
+        {
+            Swing(secondary);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FireAttack:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.FireAttack:0", 2d,
+                $"TrollSaddle.FireAttack: done - primary {primary}, secondary {secondary}");
+        }
+    }
+
+    // The troll's attacks are its items, not the weapon's secondary mode: left = a horizontal swing (punch / log
+    // swing), secondary = the overhead / chopping one when it has one.
+    private void Swing(bool secondary)
+    {
+        ItemDrop.ItemData weapon = secondary
+            ? TrollWeapons.Pick(_human, Attack.AttackType.Vertical, true) ??
+              TrollWeapons.Pick(_human, Attack.AttackType.Vertical, false)
+            : TrollWeapons.Pick(_human, Attack.AttackType.Horizontal, false);
+        if (weapon != null && !_human.IsItemEquiped(weapon))
+        {
+            _human.EquipItem(weapon, false);
+        }
+
+        Attacking = true;
+        bool started = weapon != null && _human.StartAttack(null, false);
+        Attacking = false;
+        ModLog.Every("TrollSaddle.attack", 1d,
+            $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, " +
+            $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Swing:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.Swing:0", 2d,
+                $"TrollSaddle.Swing: done - started {started} - inputs (secondary={secondary})");
+        }
+    }
+
+    // Turns the rider's input into the troll's walk, run and look direction.
+    private void Drive(Vector3 moveDir, Vector3 lookDir, bool run, bool autoRun, bool block)
+    {
+        if (TestDrive)
+        {
+            moveDir = _troll.transform.forward;
+            lookDir = _troll.transform.forward;
+        }
+
+        // the game hands over the input in the rider's own frame (x right, z forward, like the Lox saddle reads it):
+        // turn it into a world direction along the camera
+        Vector3 flat = lookDir;
+        flat.y = 0f;
+        flat = flat.sqrMagnitude > 0.0001f ? flat.normalized : _troll.transform.forward;
+        UpdateAutoRun(autoRun, block, moveDir);
+        Vector3 world = WalkDir(moveDir, flat);
+        LastMove = world;
+        Setting = true;
+        _troll.SetMoveDir(world);
+        Setting = false;
+        _lastRun = (run || AutoRunOn || TestRun) && world != Vector3.zero;
+        _troll.SetRun(_lastRun);
+        _troll.SetLookDir(FaceDir(flat, world));
+        if (world == Vector3.zero)
+        {
+            CalmIdle();
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Drive:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.Drive:0", 2d,
+                $"TrollSaddle.Drive: done - world {world}, run {_lastRun} - inputs (moveDir={moveDir}, " +
+                $"lookDir={lookDir})");
+        }
+    }
+
+    // 2026-11-06 (user: "the troll does not follow autorun"): the game clears the autorun flag for a doodad controller,
+    // so the toggle lives here: the key switches it on / off, S or block switches it off, and while it is on the troll
+    // walks the way the camera looks when no key is held.
+    private void UpdateAutoRun(bool autoRun, bool block, Vector3 moveDir)
+    {
+        if (autoRun && !_prevAuto)
+        {
+            AutoRunOn = !AutoRunOn;
+        }
+
+        _prevAuto = autoRun;
+        if (block || moveDir.z < -0.5f)
+        {
+            AutoRunOn = false;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.UpdateAutoRun:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.UpdateAutoRun:0", 2d,
+                $"TrollSaddle.UpdateAutoRun: done - auto run {AutoRunOn} - inputs (autoRun={autoRun}, block={block}, " +
+                $"moveDir={moveDir})");
+        }
+    }
+
+    // The world direction the troll walks: S alone stops (a troll does not walk backwards); anything else walks the way
+    // the camera and keys say; with no key held, auto run walks the way the camera looks.
+    private Vector3 WalkDir(Vector3 moveDir, Vector3 flat)
+    {
+        Vector3 world = Vector3.zero;
+        if (TestDrive)
+        {
+            world = _troll.transform.forward;
+        }
+        else if (moveDir.sqrMagnitude > 0.01f && !(moveDir.z < -0.5f && Mathf.Abs(moveDir.x) < 0.5f))
+        {
+            world = (Quaternion.LookRotation(flat) * moveDir).normalized;
+        }
+
+        if (AutoRunOn && world == Vector3.zero && !TestDrive)
+        {
+            world = flat;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.WalkDir:390", 2d))
+        {
+            ModLog.Every("TrollSaddle.WalkDir:390", 2d,
+                $"TrollSaddle.WalkDir: returns {world} (line 390) - inputs (moveDir={moveDir}, flat={flat})");
+        }
+
+        return world;
+    }
+
+    // 2026-11-28 (repeat runs a38sttfix1-5: a troll that was mounted while it walked kept turning towards the camera
+    // for 2.5 s and swung the rider's hips +-5 cm): with no input the troll keeps its own heading; only the rider's
+    // steering (and an attack, which aims where the camera looks) turns it.
+    private Vector3 FaceDir(Vector3 flat, Vector3 world)
+    {
+        bool attacking = _human != null && _human.InAttack();
+        Vector3 faceDir = _troll.transform.forward;
+        if (attacking)
+        {
+            faceDir = flat;
+        }
+        else if (world != Vector3.zero)
+        {
+            faceDir = world;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FaceDir:414", 2d))
+        {
+            ModLog.Every("TrollSaddle.FaceDir:414", 2d,
+                $"TrollSaddle.FaceDir: returns {faceDir} (line 414) - inputs (flat={flat}, world={world})");
+        }
+
+        return faceDir;
     }
 }

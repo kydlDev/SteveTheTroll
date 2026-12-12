@@ -227,7 +227,8 @@ internal static class DepotGround
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:233", 2d))
         {
-            ModLog.Every("DepotGround.Prepare:233", 2d, $"DepotGround.Prepare: returns {n} (line 233) - inputs (centre={centre}, radius={radius})");
+            ModLog.Every("DepotGround.Prepare:233", 2d,
+                $"DepotGround.Prepare: returns {n} (line 233) - inputs (centre={centre}, radius={radius})");
         }
 
         return n;
@@ -263,7 +264,8 @@ internal static class DepotGround
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.PrepareTile:269", 2d))
         {
-            ModLog.Every("DepotGround.PrepareTile:269", 2d, $"DepotGround.PrepareTile: returns {done} (line 269) - inputs (hm={hm})");
+            ModLog.Every("DepotGround.PrepareTile:269", 2d,
+                $"DepotGround.PrepareTile: returns {done} (line 269) - inputs (hm={hm})");
         }
 
         return done;

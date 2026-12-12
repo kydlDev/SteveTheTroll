@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -252,7 +251,8 @@ internal static partial class TrollDepot
             PlanChests.Clear();
             if (plan.Skipped > 0)
             {
-                ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " - every depot with room has another troll at it (" +
+                ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) +
+                            " - every depot with room has another troll at it (" +
                             plan.Skipped + " chest(s)) - a new stack");
             }
 
@@ -457,15 +457,15 @@ internal static partial class TrollDepot
         return moved;
     }
 
-    // What one unload works on: the troll, its bed and owner, and the depot chests in reach (found again after a depot was
-    // built).
+    // What one unload works on: the troll, its bed and owner, and the depot chests in reach (found again after a depot
+    // was built).
     private sealed class UnloadState
     {
-        public Character Troll;
         public Vector3 Bed, From;
-        public long Owner;
-        public bool TrollOwner;
-        public List<Container> InReach;
         public int Built;
+        public List<Container> InReach;
+        public long Owner;
+        public Character Troll;
+        public bool TrollOwner;
     }
 }

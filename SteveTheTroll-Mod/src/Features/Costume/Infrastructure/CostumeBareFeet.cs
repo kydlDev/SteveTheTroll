@@ -61,6 +61,24 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"CostumeBareFeet.OnDestroy: entered (tick {Environment.TickCount})");
+        }
+
+        if (_feet != null)
+        {
+            Destroy(_feet.gameObject);
+        }
+
+        if (_mesh != null)
+        {
+            Destroy(_mesh);
+        }
+    }
+
     // Shows or hides the own feet and, while shown, gives them the body's material (the game may swap it: skin colour
     // instance) and property block.
     private void Apply(bool show)
@@ -101,24 +119,6 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"CostumeBareFeet.OnDestroy: entered (tick {Environment.TickCount})");
-        }
-
-        if (_feet != null)
-        {
-            Destroy(_feet.gameObject);
-        }
-
-        if (_mesh != null)
-        {
-            Destroy(_mesh);
-        }
-    }
-
     private void Build()
     {
         Mesh src = _body.sharedMesh;
@@ -136,7 +136,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.Build:0", 2d))
         {
-            ModLog.Every("CostumeBareFeet.Build:0", 2d, $"CostumeBareFeet.Build: done - src {src}, failed {_failed} (tick {Environment.TickCount})");
+            ModLog.Every("CostumeBareFeet.Build:0", 2d,
+                $"CostumeBareFeet.Build: done - src {src}, failed {_failed} (tick {Environment.TickCount})");
         }
     }
 
@@ -167,7 +168,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.BuildFeet:0", 2d))
         {
-            ModLog.Every("CostumeBareFeet.BuildFeet:0", 2d, $"CostumeBareFeet.BuildFeet: done - {footBones} foot bone(s), {kept} kept - inputs (src={src})");
+            ModLog.Every("CostumeBareFeet.BuildFeet:0", 2d,
+                $"CostumeBareFeet.BuildFeet: done - {footBones} foot bone(s), {kept} kept - inputs (src={src})");
         }
     }
 
@@ -187,7 +189,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.FootFlags:193", 2d))
         {
-            ModLog.Every("CostumeBareFeet.FootFlags:193", 2d, $"CostumeBareFeet.FootFlags: returns {foot.Length} flag(s) (line 193) - {count} foot bone(s)");
+            ModLog.Every("CostumeBareFeet.FootFlags:193", 2d,
+                $"CostumeBareFeet.FootFlags: returns {foot.Length} flag(s) (line 193) - {count} foot bone(s)");
         }
 
         return foot;
@@ -209,7 +212,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.KeepFlags:215", 2d))
         {
-            ModLog.Every("CostumeBareFeet.KeepFlags:215", 2d, $"CostumeBareFeet.KeepFlags: returns {keep.Length} flag(s) (line 215) - {kept} kept");
+            ModLog.Every("CostumeBareFeet.KeepFlags:215", 2d,
+                $"CostumeBareFeet.KeepFlags: returns {keep.Length} flag(s) (line 215) - {kept} kept");
         }
 
         return keep;
@@ -253,7 +257,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         _mesh.RecalculateBounds();
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.BuildMesh:259", 2d))
         {
-            ModLog.Every("CostumeBareFeet.BuildMesh:259", 2d, $"CostumeBareFeet.BuildMesh: returns {tris} (line 259) - inputs (src={src})");
+            ModLog.Every("CostumeBareFeet.BuildMesh:259", 2d,
+                $"CostumeBareFeet.BuildMesh: returns {tris} (line 259) - inputs (src={src})");
         }
 
         return tris;
@@ -283,7 +288,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         _feet.enabled = false;
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.PlaceFeet:0", 2d))
         {
-            ModLog.Every("CostumeBareFeet.PlaceFeet:0", 2d, $"CostumeBareFeet.PlaceFeet: done - {bones.Length} bone(s)");
+            ModLog.Every("CostumeBareFeet.PlaceFeet:0", 2d,
+                $"CostumeBareFeet.PlaceFeet: done - {bones.Length} bone(s)");
         }
     }
 

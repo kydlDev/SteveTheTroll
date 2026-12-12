@@ -16,7 +16,10 @@ public class RecoveryMachineTests
         bool rageable = false, bool headOn = false, bool legDone = false)
     {
         return m.Step(new RecoveryInput
-            { Now = now, StuckSeconds = stuck, SustainedSeconds = sustained, Rageable = rageable, HeadOn = headOn, LegDone = legDone });
+        {
+            Now = now, StuckSeconds = stuck, SustainedSeconds = sustained, Rageable = rageable, HeadOn = headOn,
+            LegDone = legDone
+        });
     }
 
     [Test]

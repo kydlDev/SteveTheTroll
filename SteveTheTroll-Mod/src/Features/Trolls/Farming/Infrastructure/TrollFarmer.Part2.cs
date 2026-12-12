@@ -3,12 +3,9 @@ using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
@@ -81,13 +78,6 @@ internal sealed partial class TrollFarmer
         return result;
     }
 
-    /// Where the troll aims, how far that is and how far it may be to swing.
-    private struct WorkView
-    {
-        internal Vector3 Point, Flat;
-        internal float D, Reach;
-    }
-
     /// A source with a hit point is picked: approach it (step / walk) or swing at it. Same answer as Work.
     private bool WorkOn(float dt)
     {
@@ -118,7 +108,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WorkOn:124", 2d))
         {
-            ModLog.Every("TrollFarmer.WorkOn:124", 2d, $"TrollFarmer.WorkOn: returns {result} (line 124) - {how}, {v.D:F1} m");
+            ModLog.Every("TrollFarmer.WorkOn:124", 2d,
+                $"TrollFarmer.WorkOn: returns {result} (line 124) - {how}, {v.D:F1} m");
         }
 
         return result;
@@ -133,10 +124,11 @@ internal sealed partial class TrollFarmer
         float reach = tree
             ? ModSettings.FarmReach.Value
             : Mathf.Min(Mathf.Max(1.5f, _weapon.m_shared.m_aiAttackRange), ModSettings.FarmReach.Value + 1f);
-        WorkView view = new WorkView { Point = point, Flat = flat, D = flat.magnitude, Reach = reach };
+        var view = new WorkView { Point = point, Flat = flat, D = flat.magnitude, Reach = reach };
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ViewOfTarget:142", 2d))
         {
-            ModLog.Every("TrollFarmer.ViewOfTarget:142", 2d, $"TrollFarmer.ViewOfTarget: returns {view.D:F1} m, reach {view.Reach:F1} (line 142)");
+            ModLog.Every("TrollFarmer.ViewOfTarget:142", 2d,
+                $"TrollFarmer.ViewOfTarget: returns {view.D:F1} m, reach {view.Reach:F1} (line 142)");
         }
 
         return view;
@@ -156,7 +148,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogApproach", 2d))
         {
-            ModLog.Every("TrollFarmer.LogApproach", 2d, $"TrollFarmer.LogApproach: {v.D:F1} m of reach {v.Reach:F1}, next log in {_nextLog - Time.time:F1} s");
+            ModLog.Every("TrollFarmer.LogApproach", 2d,
+                $"TrollFarmer.LogApproach: {v.D:F1} m of reach {v.Reach:F1}, next log in {_nextLog - Time.time:F1} s");
         }
     }
 
@@ -168,7 +161,7 @@ internal sealed partial class TrollFarmer
         // TrollRecovery (replaces the 8 s give-up of D-063)
         long ka, kb;
         RecoveryKeys.KeyOf(Target, out ka, out kb);
-        TrollRecovery rec = TrollRecovery.Of(this);
+        var rec = TrollRecovery.Of(this);
         bool result = true;
         // D-232: a detour around a friend is an intentional sidestep, not 'stuck'
         if (!rec.Tick(dt, v.Point, ka, kb, true, !_friend.Active, Target))
@@ -206,7 +199,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkOrAround", 2d))
         {
-            ModLog.Every("TrollFarmer.WalkOrAround", 2d, $"TrollFarmer.WalkOrAround: around a friend {_friend.Active}, {v.D:F1} m");
+            ModLog.Every("TrollFarmer.WalkOrAround", 2d,
+                $"TrollFarmer.WalkOrAround: around a friend {_friend.Active}, {v.D:F1} m");
         }
     }
 
@@ -238,7 +232,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingFrom:244", 2d))
         {
-            ModLog.Every("TrollFarmer.SwingFrom:244", 2d, $"TrollFarmer.SwingFrom: returns {result} (line 244) - {how}");
+            ModLog.Every("TrollFarmer.SwingFrom:244", 2d,
+                $"TrollFarmer.SwingFrom: returns {result} (line 244) - {how}");
         }
 
         return result;
@@ -265,7 +260,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingHeldBack:271", 2d))
         {
-            ModLog.Every("TrollFarmer.SwingHeldBack:271", 2d, $"TrollFarmer.SwingHeldBack: returns {held} (line 271) - InAttack {inAttack}");
+            ModLog.Every("TrollFarmer.SwingHeldBack:271", 2d,
+                $"TrollFarmer.SwingHeldBack: returns {held} (line 271) - InAttack {inAttack}");
         }
 
         return held;
@@ -406,7 +402,8 @@ internal sealed partial class TrollFarmer
         bool bad = g != null &&
                    (!IdleRules.Reachable(g.transform.position.y - transform.position.y) // D-149: not across cliffs
                     || FarmReservations.HeldByOther(g, Me) // D-151: another troll already works on it
-                    || RecoveryKeys.IsBlacklisted(GetComponent<Character>(), g) // D-167: two failed recovery cycles: 120 s
+                    || RecoveryKeys.IsBlacklisted(GetComponent<Character>(),
+                        g) // D-167: two failed recovery cycles: 120 s
                     || (_bad.TryGetValue(g, out until) && Time.time < until));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:416", 2d))
         {
@@ -424,5 +421,12 @@ internal sealed partial class TrollFarmer
         }
 
         FarmReservations.Release(Target, Me);
+    }
+
+    /// Where the troll aims, how far that is and how far it may be to swing.
+    private struct WorkView
+    {
+        internal Vector3 Point, Flat;
+        internal float D, Reach;
     }
 }

@@ -1,25 +1,18 @@
 using System;
-using System.Collections.Generic;
 using KydlCore.Common;
-using KydlCore.Core;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Features.Trolls.Core;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Infrastructure;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
-using SteveTheTroll.Features.Trolls.Recovery.Application;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
-using SteveTheTroll.Features.Trolls.Recovery.Execution;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 
-// Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class TrollRecovery
 {
-
     private void EnterContext(long ka, long kb, float d, string enterReason)
     {
         _troll = _ctx.EnsureId(); // the one explicit id write (owner only), as TrollRegistry.IdOf did here before D-169

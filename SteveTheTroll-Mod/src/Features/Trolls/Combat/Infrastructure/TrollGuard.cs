@@ -7,10 +7,6 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
@@ -86,9 +82,9 @@ internal static partial class TrollGuard
         return changed;
     }
 
-    // D-141 (performance review): ONE pass over all characters per tick finds both the owner's trolls and the
-    // creatures that go for the owner; every troll then checks only that short list (it used to walk the whole
-    // character list again for each troll: 7 passes x 4 a second with six trolls).
+    // D-141 (performance review): ONE pass over all characters per tick finds both the owner's trolls and the creatures
+    // that go for the owner; every troll then checks only that short list (it used to walk the whole character list
+    // again for each troll: 7 passes x 4 a second with six trolls).
     private static int ScanAndGuard(Player me)
     {
         Mine.Clear();
@@ -120,7 +116,9 @@ internal static partial class TrollGuard
         LogStats();
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ScanAndGuard:126", 2d))
         {
-            ModLog.Every("TrollGuard.ScanAndGuard:126", 2d, $"TrollGuard.ScanAndGuard: returns {changed} (line 126) - {all.Count} character(s), {Mine.Count} own troll(s), {Hunters.Count} hunter(s)");
+            ModLog.Every("TrollGuard.ScanAndGuard:126", 2d,
+                $"TrollGuard.ScanAndGuard: returns {changed} (line 126) - {all.Count} character(s), {Mine.Count} own " +
+                $"troll(s), {Hunters.Count} hunter(s)");
         }
 
         return changed;
@@ -143,7 +141,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Sort", 2d))
         {
-            ModLog.Every("TrollGuard.Sort", 2d, $"TrollGuard.Sort: {Mine.Count} own troll(s), {Hunters.Count} hunter(s) so far");
+            ModLog.Every("TrollGuard.Sort", 2d,
+                $"TrollGuard.Sort: {Mine.Count} own troll(s), {Hunters.Count} hunter(s) so far");
         }
     }
 
@@ -159,7 +158,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.CollectMine", 2d))
         {
-            ModLog.Every("TrollGuard.CollectMine", 2d, $"TrollGuard.CollectMine: {Mine.Count} own troll(s) so far, own {own}");
+            ModLog.Every("TrollGuard.CollectMine", 2d,
+                $"TrollGuard.CollectMine: {Mine.Count} own troll(s) so far, own {own}");
         }
     }
 
@@ -178,7 +178,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.CollectHostile", 2d))
         {
-            ModLog.Every("TrollGuard.CollectHostile", 2d, $"TrollGuard.CollectHostile: {Hunters.Count} hunter(s), {TrollRage.Enemies.Count} hostile so far");
+            ModLog.Every("TrollGuard.CollectHostile", 2d,
+                $"TrollGuard.CollectHostile: {Hunters.Count} hunter(s), {TrollRage.Enemies.Count} hostile so far");
         }
     }
 
@@ -200,7 +201,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.LogStats", 2d))
         {
-            ModLog.Every("TrollGuard.LogStats", 2d, $"TrollGuard.LogStats: next stats in {_nextStats - Time.time:F1} s");
+            ModLog.Every("TrollGuard.LogStats", 2d,
+                $"TrollGuard.LogStats: next stats in {_nextStats - Time.time:F1} s");
         }
     }
 
@@ -417,7 +419,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.KeepTarget:423", 2d))
         {
-            ModLog.Every("TrollGuard.KeepTarget:423", 2d, $"TrollGuard.KeepTarget: returns {keep} (line 423) - inputs (ai={ai}, t={t})");
+            ModLog.Every("TrollGuard.KeepTarget:423", 2d,
+                $"TrollGuard.KeepTarget: returns {keep} (line 423) - inputs (ai={ai}, t={t})");
         }
 
         return keep;
@@ -457,7 +460,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ReleaseUnchasable:463", 2d))
         {
-            ModLog.Every("TrollGuard.ReleaseUnchasable:463", 2d, $"TrollGuard.ReleaseUnchasable: returns {released} (line 463) - inputs (ai={ai}, t={t})");
+            ModLog.Every("TrollGuard.ReleaseUnchasable:463", 2d,
+                $"TrollGuard.ReleaseUnchasable: returns {released} (line 463) - inputs (ai={ai}, t={t})");
         }
 
         return released;

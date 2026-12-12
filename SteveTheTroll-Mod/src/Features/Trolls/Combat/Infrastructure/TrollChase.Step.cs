@@ -1,4 +1,3 @@
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -12,27 +11,6 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 // TrollCounter.cs next to the ridden gate; everything it does after the gate is here, one small method per decision.
 internal sealed partial class TrollChase
 {
-    /// What one step looks at: where the creature is, the flat vector to it, the troll's reach and the distance the
-    /// chase walks up to.
-    private readonly struct ChaseView
-    {
-        internal readonly Vector3 Point, Flat;
-        internal readonly float Reach, Approach;
-
-        internal ChaseView(Vector3 point, Vector3 flat, float reach, float approach)
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("ChaseView.ChaseView", 2d))
-            {
-                ModLog.Every("ChaseView.ChaseView", 2d, $"ChaseView.ChaseView(point={point}, reach={reach}, approach={approach})");
-            }
-
-            Point = point;
-            Flat = flat;
-            Reach = reach;
-            Approach = approach;
-        }
-    }
-
     private bool StepNow(Humanoid me, MonsterAI ai, float dt)
     {
         bool drove = false;
@@ -52,7 +30,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StepNow:58", 2d))
         {
-            ModLog.Every("TrollChase.StepNow:58", 2d, $"TrollChase.StepNow: returns {drove} (line 58) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollChase.StepNow:58", 2d,
+                $"TrollChase.StepNow: returns {drove} (line 58) - inputs (ai={ai}, dt={dt})");
         }
 
         return drove;
@@ -92,13 +71,14 @@ internal sealed partial class TrollChase
         Destroy(this);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.EndChase", 2d))
         {
-            ModLog.Every("TrollChase.EndChase", 2d, $"TrollChase.EndChase: ended after {Swings} swing(s), guard {_guard}");
+            ModLog.Every("TrollChase.EndChase", 2d,
+                $"TrollChase.EndChase: ended after {Swings} swing(s), guard {_guard}");
         }
     }
 
-    // D-176: a troll never swings within NoHitRadius of the bed (TrollNoHit, user: no hit zone 15 m from bed). A
-    // guard chase there can only stand next to the creature (guard-mob-kills: 998 refused swings in 30 s), so it
-    // ends and the troll keeps the guard target as before; TrollGuard does not start one inside the zone.
+    // D-176: a troll never swings within NoHitRadius of the bed (TrollNoHit, user: no hit zone 15 m from bed). A guard
+    // chase there can only stand next to the creature (guard-mob-kills: 998 refused swings in 30 s), so it ends and the
+    // troll keeps the guard target as before; TrollGuard does not start one inside the zone.
     private void EndInNoHitZone(Humanoid me)
     {
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " is inside the bed no-hit zone - cannot swing at " +
@@ -118,7 +98,7 @@ internal sealed partial class TrollChase
         flat.y = 0f;
         float reach = TrollRage.ReachTo(me, Target);
         JudgeSwing(me);
-        ChaseView view = new ChaseView(point, flat, reach, ChaseRules.ApproachDistance(reach, _drySwings));
+        var view = new ChaseView(point, flat, reach, ChaseRules.ApproachDistance(reach, _drySwings));
         EndDetourIfDue(me, in view);
         bool pushing = _pushUntil > 0f && PushStep(me);
         if (!pushing)
@@ -128,7 +108,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Chase", 2d))
         {
-            ModLog.Every("TrollChase.Chase", 2d, $"TrollChase.Chase: pushing {pushing}, {view.Flat.magnitude:F1} m away, approach {view.Approach:F1}");
+            ModLog.Every("TrollChase.Chase", 2d,
+                $"TrollChase.Chase: pushing {pushing}, {view.Flat.magnitude:F1} m away, approach {view.Approach:F1}");
         }
     }
 
@@ -146,7 +127,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.EndDetourIfDue", 2d))
         {
-            ModLog.Every("TrollChase.EndDetourIfDue", 2d, $"TrollChase.EndDetourIfDue: detour open {_detourOpen}, failed {_lastDetourFailed}");
+            ModLog.Every("TrollChase.EndDetourIfDue", 2d,
+                $"TrollChase.EndDetourIfDue: detour open {_detourOpen}, failed {_lastDetourFailed}");
         }
     }
 
@@ -171,7 +153,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Pursue", 2d))
         {
-            ModLog.Every("TrollChase.Pursue", 2d, $"TrollChase.Pursue: detouring {detouring}, why not '{why ?? "swing"}'");
+            ModLog.Every("TrollChase.Pursue", 2d,
+                $"TrollChase.Pursue: detouring {detouring}, why not '{why ?? "swing"}'");
         }
     }
 
@@ -189,7 +172,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Move:195", 2d))
         {
-            ModLog.Every("TrollChase.Move:195", 2d, $"TrollChase.Move: returns {detouring} (line 195) - inputs (dt={dt})");
+            ModLog.Every("TrollChase.Move:195", 2d,
+                $"TrollChase.Move: returns {detouring} (line 195) - inputs (dt={dt})");
         }
 
         return detouring;
@@ -220,14 +204,15 @@ internal sealed partial class TrollChase
             now = true;
         }
 
-        // D-176: the answer of the game's MoveTo is kept (it is false when it did not move the troll) and shows in
-        // the stall log
+        // D-176: the answer of the game's MoveTo is kept (it is false when it did not move the troll) and shows in the
+        // stall log
         _lastMoveOk = now
             ? Mv().MoveTo(dt, _detourTo, 0.5f, true)
             : Mv().MoveTo(dt, view.Point, view.Approach * 0.8f, true);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Walk:233", 2d))
         {
-            ModLog.Every("TrollChase.Walk:233", 2d, $"TrollChase.Walk: returns {now} (line 233) - moved {_lastMoveOk}, stuck {_stuckFor:F1} s");
+            ModLog.Every("TrollChase.Walk:233", 2d,
+                $"TrollChase.Walk: returns {now} (line 233) - moved {_lastMoveOk}, stuck {_stuckFor:F1} s");
         }
 
         return now;
@@ -262,7 +247,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.JudgeWindow:268", 2d))
         {
-            ModLog.Every("TrollChase.JudgeWindow:268", 2d, $"TrollChase.JudgeWindow: returns {windowStuck} (line 268) - moved {_windowMoved:F1} m");
+            ModLog.Every("TrollChase.JudgeWindow:268", 2d,
+                $"TrollChase.JudgeWindow: returns {windowStuck} (line 268) - moved {_windowMoved:F1} m");
         }
 
         return windowStuck;
@@ -281,8 +267,8 @@ internal sealed partial class TrollChase
         return reason;
     }
 
-    // D-176 (guard-mob-kills: the chase ran 60 s next to the mob with 0 swings): every reason the troll does not
-    // swing is named, once every 2 s. Returns null when it may swing.
+    // D-176 (guard-mob-kills: the chase ran 60 s next to the mob with 0 swings): every reason the troll does not swing
+    // is named, once every 2 s. Returns null when it may swing.
     private string WhyNot(Humanoid me, MonsterAI ai, in ChaseView view)
     {
         string why = null;
@@ -342,7 +328,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.SwingAtTarget", 2d))
         {
-            ModLog.Every("TrollChase.SwingAtTarget", 2d, $"TrollChase.SwingAtTarget: {LastSwing}, refused '{refused ?? "none"}'");
+            ModLog.Every("TrollChase.SwingAtTarget", 2d,
+                $"TrollChase.SwingAtTarget: {LastSwing}, refused '{refused ?? "none"}'");
         }
     }
 
@@ -403,6 +390,28 @@ internal sealed partial class TrollChase
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StartSwing", 2d))
         {
             ModLog.Every("TrollChase.StartSwing", 2d, $"TrollChase.StartSwing: started {started}, {Swings} swing(s)");
+        }
+    }
+
+    /// What one step looks at: where the creature is, the flat vector to it, the troll's reach and the distance the
+    /// chase walks up to.
+    private readonly struct ChaseView
+    {
+        internal readonly Vector3 Point, Flat;
+        internal readonly float Reach, Approach;
+
+        internal ChaseView(Vector3 point, Vector3 flat, float reach, float approach)
+        {
+            if (RuleLog.IsOn() && ModLog.IsDue("ChaseView.ChaseView", 2d))
+            {
+                ModLog.Every("ChaseView.ChaseView", 2d,
+                    $"ChaseView.ChaseView(point={point}, reach={reach}, approach={approach})");
+            }
+
+            Point = point;
+            Flat = flat;
+            Reach = reach;
+            Approach = approach;
         }
     }
 }

@@ -111,7 +111,8 @@ internal sealed class TrollSlam : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Slam:117", 2d))
         {
-            ModLog.Every("TrollSlam.Slam:117", 2d, $"TrollSlam.Slam: returns {drives} (line 117) - inputs (ai={ai}, me={me})");
+            ModLog.Every("TrollSlam.Slam:117", 2d,
+                $"TrollSlam.Slam: returns {drives} (line 117) - inputs (ai={ai}, me={me})");
         }
 
         return drives;

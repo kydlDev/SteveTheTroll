@@ -16,7 +16,8 @@ internal static class LegacyConfigRules
         if (RuleLog.Due("LegacyConfigRules.OldBool", 2d))
         {
             RuleLog.Every("LegacyConfigRules.OldBool", 2d,
-                $"LegacyConfigRules.OldBool(lines={lines?.Length}, fallback={fallback}, pairs={sectionAndKey?.Length})");
+                $"LegacyConfigRules.OldBool(lines={lines?.Length}, fallback={fallback}, " +
+                $"pairs={sectionAndKey?.Length})");
         }
 
         bool found = false;

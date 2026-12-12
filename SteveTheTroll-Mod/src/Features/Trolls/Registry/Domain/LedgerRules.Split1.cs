@@ -1,16 +1,13 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Domain;
 
-// Size split of LedgerRules (PROJECT_RULES 7): the members of LedgerRules.cs that did not fit the 500-line limit, unchanged.
+// Size split of LedgerRules (PROJECT_RULES 7): the members of LedgerRules.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class LedgerRules
 {
-
     private static string Num(float v, string format)
     {
         if (RuleLog.Due("LedgerRules.Num", 2d))

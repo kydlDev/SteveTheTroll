@@ -232,7 +232,8 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:238", 2d))
         {
-            ModLog.Every("BackpackVisual.CopyRenderers:238", 2d, $"BackpackVisual.CopyRenderers: returns {n} (line 238)");
+            ModLog.Every("BackpackVisual.CopyRenderers:238", 2d,
+                $"BackpackVisual.CopyRenderers: returns {n} (line 238)");
         }
 
         return n;
@@ -259,7 +260,8 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LowerLods:265", 2d))
         {
-            ModLog.Every("BackpackVisual.LowerLods:265", 2d, $"BackpackVisual.LowerLods: returns {lowerLods} (line 265) - inputs (src={src})");
+            ModLog.Every("BackpackVisual.LowerLods:265", 2d,
+                $"BackpackVisual.LowerLods: returns {lowerLods} (line 265) - inputs (src={src})");
         }
 
         return lowerLods;
@@ -284,7 +286,8 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.MeshOf:290", 2d))
         {
-            ModLog.Every("BackpackVisual.MeshOf:290", 2d, $"BackpackVisual.MeshOf: returns {mesh} (line 290) - inputs (r={r})");
+            ModLog.Every("BackpackVisual.MeshOf:290", 2d,
+                $"BackpackVisual.MeshOf: returns {mesh} (line 290) - inputs (r={r})");
         }
 
         return mesh;
@@ -304,7 +307,8 @@ internal sealed class BackpackVisual : MonoBehaviour
         part.AddComponent<MeshRenderer>().sharedMaterials = r.sharedMaterials;
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyPart:0", 2d))
         {
-            ModLog.Every("BackpackVisual.CopyPart:0", 2d, $"BackpackVisual.CopyPart: done - inputs (r={r}, mesh={mesh})");
+            ModLog.Every("BackpackVisual.CopyPart:0", 2d,
+                $"BackpackVisual.CopyPart: done - inputs (r={r}, mesh={mesh})");
         }
     }
 

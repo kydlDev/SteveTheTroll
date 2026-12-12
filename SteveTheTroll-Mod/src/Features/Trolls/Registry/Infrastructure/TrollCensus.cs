@@ -70,7 +70,8 @@ internal static class TrollCensus
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:76", 2d))
         {
-            ModLog.Every("TrollCensus.Tick:76", 2d, $"TrollCensus.Tick: returns {counted} (line 76) (tick {Environment.TickCount})");
+            ModLog.Every("TrollCensus.Tick:76", 2d,
+                $"TrollCensus.Tick: returns {counted} (line 76) (tick {Environment.TickCount})");
         }
 
         return counted;
@@ -106,7 +107,8 @@ internal static class TrollCensus
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Step:112", 2d))
         {
-            ModLog.Every("TrollCensus.Step:112", 2d, $"TrollCensus.Step: returns {counted} (line 112) - scanning {_scanning}");
+            ModLog.Every("TrollCensus.Step:112", 2d,
+                $"TrollCensus.Step: returns {counted} (line 112) - scanning {_scanning}");
         }
 
         return counted;

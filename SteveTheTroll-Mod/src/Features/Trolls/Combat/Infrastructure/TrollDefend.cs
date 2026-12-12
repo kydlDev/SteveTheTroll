@@ -180,7 +180,8 @@ internal static class TrollDefend
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.Rally:186", 2d))
         {
-            ModLog.Every("TrollDefend.Rally:186", 2d, $"TrollDefend.Rally: returns {set} (line 186) - inputs (owner={owner})");
+            ModLog.Every("TrollDefend.Rally:186", 2d,
+                $"TrollDefend.Rally: returns {set} (line 186) - inputs (owner={owner})");
         }
 
         return set;
@@ -192,9 +193,9 @@ internal static class TrollDefend
         float d = Vector3.Distance(troll.transform.position, owner.transform.position);
         ZNetView view = troll.GetComponent<ZNetView>();
         MonsterAI ai = troll.GetComponent<MonsterAI>();
-        // D-175 (Architecture V2, P5): DefencePipeline decides (slippers / raid, range, owner), CombatExecutor
-        // performs (owner-gated): the attacker becomes the troll's FORCED target (D-082: TrollGuard.Keep puts it
-        // back before every AI step), else the game's SetTarget + Alert
+        // D-175 (Architecture V2, P5): DefencePipeline decides (slippers / raid, range, owner), CombatExecutor performs
+        // (owner-gated): the attacker becomes the troll's FORCED target (D-082: TrollGuard.Keep puts it back before
+        // every AI step), else the game's SetTarget + Alert
         OperationResponse<bool> decision = Defence.Evaluate(new DefenceInput(
             ai != null && view != null && view.IsValid() && view.IsOwner(), wears, raid, d,
             ModSettings.DefendRange.Value));
@@ -223,7 +224,8 @@ internal static class TrollDefend
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.Attack:229", 2d))
         {
-            ModLog.Every("TrollDefend.Attack:229", 2d, $"TrollDefend.Attack: returns {sent} (line 229) - inputs (troll={troll})");
+            ModLog.Every("TrollDefend.Attack:229", 2d,
+                $"TrollDefend.Attack: returns {sent} (line 229) - inputs (troll={troll})");
         }
 
         return sent;

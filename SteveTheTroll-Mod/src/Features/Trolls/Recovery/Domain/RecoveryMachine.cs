@@ -141,7 +141,8 @@ internal sealed class RecoveryMachine
 
         if (RuleLog.Due("RecoveryMachine.StepRunning:147", 2d))
         {
-            RuleLog.Every("RecoveryMachine.StepRunning:147", 2d, $"RecoveryMachine.StepRunning: returns {cmd} (line 147)");
+            RuleLog.Every("RecoveryMachine.StepRunning:147", 2d,
+                $"RecoveryMachine.StepRunning: returns {cmd} (line 147)");
         }
 
         return cmd;
@@ -152,7 +153,8 @@ internal sealed class RecoveryMachine
     {
         if (RuleLog.Due("RecoveryMachine.EndOfLeg", 2d))
         {
-            RuleLog.Every("RecoveryMachine.EndOfLeg", 2d, $"RecoveryMachine.EndOfLeg(now={now}, detour={DetourNumber})");
+            RuleLog.Every("RecoveryMachine.EndOfLeg", 2d,
+                $"RecoveryMachine.EndOfLeg(now={now}, detour={DetourNumber})");
         }
 
         RecoveryCmd cmd;
@@ -224,7 +226,8 @@ internal sealed class RecoveryMachine
 
         if (RuleLog.Due("RecoveryMachine.StepTravel:230", 2d))
         {
-            RuleLog.Every("RecoveryMachine.StepTravel:230", 2d, $"RecoveryMachine.StepTravel: returns {cmd} (line 230)");
+            RuleLog.Every("RecoveryMachine.StepTravel:230", 2d,
+                $"RecoveryMachine.StepTravel: returns {cmd} (line 230)");
         }
 
         return cmd;
@@ -247,7 +250,8 @@ internal sealed class RecoveryMachine
         RecoveryCmd cmd = RecoveryCmd.StartLeg;
         if (RuleLog.Due("RecoveryMachine.BeginDetour:253", 2d))
         {
-            RuleLog.Every("RecoveryMachine.BeginDetour:253", 2d, $"RecoveryMachine.BeginDetour: returns {cmd} (line 253)");
+            RuleLog.Every("RecoveryMachine.BeginDetour:253", 2d,
+                $"RecoveryMachine.BeginDetour: returns {cmd} (line 253)");
         }
 
         return cmd;

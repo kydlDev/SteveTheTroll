@@ -1,29 +1,19 @@
 using System;
-using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Features.Trolls.Core;
-using SteveTheTroll.Features.Trolls.Farming.Application;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
-using SteveTheTroll.Features.Trolls.Farming.Execution;
-using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Ui;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
-// Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class TrollFarmer
 {
-
-    // D-170: decide, then perform; RecoveryDrives / CheckFull that did not drive fall through to the next priority
-    // (as the old code did).
+    // D-170: decide, then perform; RecoveryDrives / CheckFull that did not drive fall through to the next priority (as
+    // the old code did).
     private bool RunPasses(FarmGateInput input)
     {
         bool result = GoingHome;
@@ -52,14 +42,16 @@ internal sealed partial class TrollFarmer
                 }
                 else
                 {
-                    input = input.Without(decision.Value); // Full() that found the backpack not full changed nothing else
+                    input = input.Without(decision
+                        .Value); // Full() that found the backpack not full changed nothing else
                 }
             }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.RunPasses:508", 2d))
         {
-            ModLog.Every("TrollFarmer.RunPasses:508", 2d, $"TrollFarmer.RunPasses: returns {result} (line 508) - inputs (input={input})");
+            ModLog.Every("TrollFarmer.RunPasses:508", 2d,
+                $"TrollFarmer.RunPasses: returns {result} (line 508) - inputs (input={input})");
         }
 
         return result;

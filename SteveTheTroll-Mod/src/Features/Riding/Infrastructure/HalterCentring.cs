@@ -192,7 +192,8 @@ internal sealed partial class HalterCentring
 
         if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:0", 2d))
         {
-            ModLog.Every("HalterCentring.Step:0", 2d, $"HalterCentring.Step: done - inputs (since={since}, done={Done})");
+            ModLog.Every("HalterCentring.Step:0", 2d,
+                $"HalterCentring.Step: done - inputs (since={since}, done={Done})");
         }
     }
 

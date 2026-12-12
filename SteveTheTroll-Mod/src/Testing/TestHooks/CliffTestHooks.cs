@@ -35,7 +35,10 @@ internal static partial class CliffTestHooks
     private static string FindCliff(float radius)
     {
         return Search(radius,
-                new CliffShape { MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
+            new CliffShape
+            {
+                MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f
+            });
     }
 
     /// Like stt.findCliff for a KIND of cliff: "small" (2.5 - 4 m step), "medium" (4 - 15 m), "high" (9 - 15 m, steep),
@@ -46,14 +49,34 @@ internal static partial class CliffTestHooks
     {
         switch (kind)
         {
-            case "small": return Search(radius,
-                new CliffShape { MinRise = 2.5f, MaxRise = 4f, MinRun = 3f, MaxRun = 6f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
-            case "high": return Search(radius,
-                new CliffShape { MinRise = 9f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
-            case "mountain": return Search(radius,
-                new CliffShape { MinRise = 15f, MaxRise = 40f, MinRun = 15f, MaxRun = 45f, FlatEnds = false, MinSlope = 0.6f, GridStep = 8f });
-            default: return Search(radius,
-                new CliffShape { MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
+            case "small":
+                return Search(radius,
+                    new CliffShape
+                    {
+                        MinRise = 2.5f, MaxRise = 4f, MinRun = 3f, MaxRun = 6f, FlatEnds = true, MinSlope = 0f,
+                        GridStep = 4f
+                    });
+            case "high":
+                return Search(radius,
+                    new CliffShape
+                    {
+                        MinRise = 9f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f,
+                        GridStep = 4f
+                    });
+            case "mountain":
+                return Search(radius,
+                    new CliffShape
+                    {
+                        MinRise = 15f, MaxRise = 40f, MinRun = 15f, MaxRun = 45f, FlatEnds = false, MinSlope = 0.6f,
+                        GridStep = 8f
+                    });
+            default:
+                return Search(radius,
+                    new CliffShape
+                    {
+                        MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f,
+                        GridStep = 4f
+                    });
         }
     }
 
@@ -139,17 +162,6 @@ internal static partial class CliffTestHooks
         return true;
     }
 
-    private struct CliffShape
-    {
-        internal float MinRise { get; set; }
-        internal float MaxRise { get; set; }
-        internal float MinRun { get; set; }
-        internal float MaxRun { get; set; }
-        internal bool FlatEnds { get; set; }
-        internal float MinSlope { get; set; }
-        internal float GridStep { get; set; }
-    }
-
     private static string Search(float radius, CliffShape shape)
     {
         ZoneSystem zs = ZoneSystem.instance;
@@ -194,7 +206,9 @@ internal static partial class CliffTestHooks
     private static string ScanDirection(ZoneSystem zs, Vector3 a, Vector3 dir, CliffShape shape)
     {
         string found = null;
-        for (float m = shape.MinRun; found == null && m <= shape.MaxRun; m += Mathf.Max(3f, (shape.MaxRun - shape.MinRun) / 3f))
+        for (float m = shape.MinRun;
+             found == null && m <= shape.MaxRun;
+             m += Mathf.Max(3f, (shape.MaxRun - shape.MinRun) / 3f))
         {
             found = TryRun(zs, a, dir, m, shape);
         }
@@ -202,7 +216,8 @@ internal static partial class CliffTestHooks
         return found;
     }
 
-    /// The end point `m` metres along `dir`: if rise, slope, ends and the chest spot fit, the cliff is kept and described.
+    /// The end point `m` metres along `dir`: if rise, slope, ends and the chest spot fit, the cliff is kept and
+    /// described.
     private static string TryRun(ZoneSystem zs, Vector3 a, Vector3 dir, float m, CliffShape shape)
     {
         Vector3 b = a + dir * m;
@@ -281,5 +296,16 @@ internal static partial class CliffTestHooks
         Vector3 d = z.GetPosition() - _goal;
         d.y = 0f;
         return Mathf.RoundToInt(d.magnitude);
+    }
+
+    private struct CliffShape
+    {
+        internal float MinRise { get; set; }
+        internal float MaxRise { get; set; }
+        internal float MinRun { get; set; }
+        internal float MaxRun { get; set; }
+        internal bool FlatEnds { get; set; }
+        internal float MinSlope { get; set; }
+        internal float GridStep { get; set; }
     }
 }

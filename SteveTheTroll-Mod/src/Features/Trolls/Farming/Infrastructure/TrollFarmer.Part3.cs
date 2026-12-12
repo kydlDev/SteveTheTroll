@@ -47,8 +47,8 @@ internal sealed partial class TrollFarmer
         }
     }
 
-    // The farming step has not run for a while (user 2026-11-05: debug log only; a pause the troll is meant to make -
-    // a fight, rage, the walk back to the hub - is not a stall).
+    // The farming step has not run for a while (user 2026-11-05: debug log only; a pause the troll is meant to make - a
+    // fight, rage, the walk back to the hub - is not a stall).
     private bool Stalled()
     {
         bool stalled = !(Target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds ||

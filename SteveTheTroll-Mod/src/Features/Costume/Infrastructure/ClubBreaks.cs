@@ -152,7 +152,8 @@ internal static class ClubBreaks
 
         if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:158", 2d))
         {
-            ModLog.Every("ClubBreaks.Walk:158", 2d, $"ClubBreaks.Walk: returns {has} (line 158) - inputs (g={g}, depth={depth})");
+            ModLog.Every("ClubBreaks.Walk:158", 2d,
+                $"ClubBreaks.Walk: returns {has} (line 158) - inputs (g={g}, depth={depth})");
         }
 
         return has;
@@ -189,7 +190,7 @@ internal static class ClubBreaks
     internal static void Prefix(object __instance, HitData hit)
     {
         Character attacker = hit != null && ModSettings.On ? hit.GetAttacker() : null;
-        var c = attacker != null && HoldsClub(attacker) ? __instance as Component : null;
+        Component c = attacker != null && HoldsClub(attacker) ? __instance as Component : null;
         if (c != null)
         {
             Boost(c, hit);

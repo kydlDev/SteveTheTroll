@@ -1,22 +1,18 @@
 using System;
 using KydlCore.Common;
-using KydlCore.Core;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Domain;
-using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
-// Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.Part2.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.Part2.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class TrollFarmer
 {
-
     // D-062: a full backpack ends farming - the troll walks to the owner's bed (T-008e). Expected outcome: true = it is
     // full.
     private bool Full()

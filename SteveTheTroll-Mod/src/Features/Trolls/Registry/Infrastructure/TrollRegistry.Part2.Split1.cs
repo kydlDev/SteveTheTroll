@@ -1,24 +1,16 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
-// Size split of TrollRegistry (PROJECT_RULES 7): the members of TrollRegistry.Part2.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollRegistry (PROJECT_RULES 7): the members of TrollRegistry.Part2.cs that did not fit the 500-line
+// limit, unchanged.
 internal static partial class TrollRegistry
 {
-
     private static void Save()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Save", 2d))

@@ -1,27 +1,16 @@
-using System;
-using System.Reflection;
-using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
-using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Ui;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
-// Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.Part2.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.Part2.cs that did not fit the 500-line
+// limit, unchanged.
 internal static partial class TrollFarming
 {
-
     // Harmony hook: src/Integrations/Harmony/TrollsFarmingPatches.cs, TrollFarming_Steer (MIGRATION_DECISIONS A5)
     internal static class Steer
     {
@@ -46,7 +35,8 @@ internal static partial class TrollFarming
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:444", 2d))
             {
                 ModLog.Every("Steer.Prefix:0", 2d,
-                    $"Steer.Prefix: returns {runGame} (line 444) - inputs (__instance={__instance}, dt={dt}, __result={__result})");
+                    $"Steer.Prefix: returns {runGame} (line 444) - inputs (__instance={__instance}, dt={dt}, " +
+                    $"__result={__result})");
             }
 
             return runGame;
@@ -64,20 +54,23 @@ internal static partial class TrollFarming
                        !RiddenGate.Refuses(ai.GetComponent<Character>(), "TrollFarming.Steer");
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.IsOwnTroll:462", 2d))
             {
-                ModLog.Every("Steer.IsOwnTroll:462", 2d, $"Steer.IsOwnTroll: returns {own} (line 462) - inputs (ai={ai})");
+                ModLog.Every("Steer.IsOwnTroll:462", 2d,
+                    $"Steer.IsOwnTroll: returns {own} (line 462) - inputs (ai={ai})");
             }
 
             return own;
         }
 
-        /// The steps of an own troll in their order: slam, rage, chase, hold, spacing, walk back, farm. Returns whether one of
-        /// them drove the troll.
+        /// The steps of an own troll in their order: slam, rage, chase, hold, spacing, walk back, farm. Returns whether
+        /// one of them drove the troll.
         private static bool StepTroll(MonsterAI ai, float dt)
         {
-            bool drove = FirstSteps(ai, dt) || Holding(ai) || Spacing(ai, dt) || WalkingBack(ai, dt) || FarmStep(ai, dt);
+            bool drove = FirstSteps(ai, dt) || Holding(ai) || Spacing(ai, dt) || WalkingBack(ai, dt) ||
+                         FarmStep(ai, dt);
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.StepTroll:475", 2d))
             {
-                ModLog.Every("Steer.StepTroll:475", 2d, $"Steer.StepTroll: returns {drove} (line 475) - inputs (ai={ai}, dt={dt})");
+                ModLog.Every("Steer.StepTroll:475", 2d,
+                    $"Steer.StepTroll: returns {drove} (line 475) - inputs (ai={ai}, dt={dt})");
             }
 
             return drove;
@@ -93,7 +86,8 @@ internal static partial class TrollFarming
                            (chase != null && chase.Step(ai, dt));
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.FirstSteps:491", 2d))
             {
-                ModLog.Every("Steer.FirstSteps:491", 2d, $"Steer.FirstSteps: returns {stepped} (line 491) - inputs (ai={ai}, dt={dt})");
+                ModLog.Every("Steer.FirstSteps:491", 2d,
+                    $"Steer.FirstSteps: returns {stepped} (line 491) - inputs (ai={ai}, dt={dt})");
             }
 
             return stepped;
@@ -129,7 +123,8 @@ internal static partial class TrollFarming
             bool spaced = TrollSpacing.Step(ai, dt);
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.Spacing:527", 2d))
             {
-                ModLog.Every("Steer.Spacing:527", 2d, $"Steer.Spacing: returns {spaced} (line 527) - inputs (ai={ai}, dt={dt})");
+                ModLog.Every("Steer.Spacing:527", 2d,
+                    $"Steer.Spacing: returns {spaced} (line 527) - inputs (ai={ai}, dt={dt})");
             }
 
             return spaced;
@@ -142,7 +137,8 @@ internal static partial class TrollFarming
             bool walking = back != null && back.Step(ai, dt);
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.WalkingBack:540", 2d))
             {
-                ModLog.Every("Steer.WalkingBack:540", 2d, $"Steer.WalkingBack: returns {walking} (line 540) - inputs (ai={ai}, dt={dt})");
+                ModLog.Every("Steer.WalkingBack:540", 2d,
+                    $"Steer.WalkingBack: returns {walking} (line 540) - inputs (ai={ai}, dt={dt})");
             }
 
             return walking;
@@ -156,7 +152,8 @@ internal static partial class TrollFarming
             bool drove = view != null && view.IsValid() && view.IsOwner() && f.Step(ai, dt);
             if (RuleLog.IsOn() && ModLog.IsDue("Steer.FarmStep:554", 2d))
             {
-                ModLog.Every("Steer.FarmStep:554", 2d, $"Steer.FarmStep: returns {drove} (line 554) - inputs (ai={ai}, dt={dt})");
+                ModLog.Every("Steer.FarmStep:554", 2d,
+                    $"Steer.FarmStep: returns {drove} (line 554) - inputs (ai={ai}, dt={dt})");
             }
 
             return drove;

@@ -49,7 +49,8 @@ internal sealed class FillBackpackCommand : SttCommand
             int stacks = FillStacks(view.GetZDO(), prefab, drop);
             bool sent = troll.GetComponent<TrollFarmer>() != null ||
                         TrollOrderService.Send(new FarmFocusCommand(troll, "", true));
-            ModLog.Info($"FillBackpackCommand: {TrollTaming.Tag(troll)} got {stacks} stack(s) of {item}, farming {sent}");
+            ModLog.Info(
+                $"FillBackpackCommand: {TrollTaming.Tag(troll)} got {stacks} stack(s) of {item}, farming {sent}");
             Console.instance.Print($"stt_fillbackpack: {stacks} stack(s) of {item} added; the troll heads home");
         }
     }

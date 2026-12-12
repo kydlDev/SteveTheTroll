@@ -4,10 +4,10 @@ using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Domain;
 
-// Size split of TamingRules (PROJECT_RULES 7): the members of TamingRules.cs that did not fit the 500-line limit, unchanged.
+// Size split of TamingRules (PROJECT_RULES 7): the members of TamingRules.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TamingRules
 {
-
     /// D-059: where on the segment a..b (x / z, metres) the point p is nearest, as 0..1 (0 for a zero-length segment).
     public static float SegmentT(float ax, float az, float bx, float bz, float px, float pz)
     {

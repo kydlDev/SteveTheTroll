@@ -140,32 +140,32 @@ internal sealed class SignStyle
 
     private static void ApplyKey(SignStyle s, string key, string val, List<string> problems)
     {
-            switch (key)
-            {
-                case "font": s.Font = val; break;
-                case "size": break; // old pool-sign styles carry a size: ignored
-                case "b": s.Bold = val == "1"; break;
-                case "i": s.Italic = val == "1"; break;
-                case "u": s.Underline = val == "1"; break;
-                case "s": s.Strike = val == "1"; break;
-                case "up": s.Upper = val == "1"; break;
-                case "al": s.Align = val == "l" || val == "r" ? val[0] : 'c'; break;
-                case "col":
-                    string hex = Hex(val);
-                    if (hex != null)
-                    {
-                        s.Color = hex;
-                    }
-                    else
-                    {
-                        problems?.Add("bad colour '" + val + "'");
-                    }
+        switch (key)
+        {
+            case "font": s.Font = val; break;
+            case "size": break; // old pool-sign styles carry a size: ignored
+            case "b": s.Bold = val == "1"; break;
+            case "i": s.Italic = val == "1"; break;
+            case "u": s.Underline = val == "1"; break;
+            case "s": s.Strike = val == "1"; break;
+            case "up": s.Upper = val == "1"; break;
+            case "al": s.Align = val == "l" || val == "r" ? val[0] : 'c'; break;
+            case "col":
+                string hex = Hex(val);
+                if (hex != null)
+                {
+                    s.Color = hex;
+                }
+                else
+                {
+                    problems?.Add("bad colour '" + val + "'");
+                }
 
-                    break;
-                case "sp": s.Spacing = Num(val, 0f, problems, key); break;
-                case "lc": ReadLetters(s, val, problems); break;
-                default: problems?.Add("unknown key '" + key + "'"); break;
-            }
+                break;
+            case "sp": s.Spacing = Num(val, 0f, problems, key); break;
+            case "lc": ReadLetters(s, val, problems); break;
+            default: problems?.Add("unknown key '" + key + "'"); break;
+        }
     }
 
     private static void ReadLetters(SignStyle s, string val, List<string> problems)
@@ -389,19 +389,25 @@ internal sealed class SignStyle
     private string AlignName()
     {
         string name = "center";
+
         if (Align == 'l')
+
         {
             name = "left";
         }
+
         else if (Align == 'r')
+
         {
             name = "right";
         }
 
+
         return name;
     }
 
-    /// The bold, italic, underline and strike tags (and uppercase for the sign text), in this order, for the styles that are on.
+    /// The bold, italic, underline and strike tags (and uppercase for the sign text), in this order, for the styles
+    /// that are on.
     private void AppendOpenTags(StringBuilder sb, bool withUpper)
     {
         if (Bold)

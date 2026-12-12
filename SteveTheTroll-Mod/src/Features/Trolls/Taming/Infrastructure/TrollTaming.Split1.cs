@@ -1,20 +1,14 @@
-using System;
-using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
-using SteveTheTroll.Features.Slippers.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
-// Size split of TrollTaming (PROJECT_RULES 7): the members of TrollTaming.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollTaming (PROJECT_RULES 7): the members of TrollTaming.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollTaming
 {
-
     /// Nearest slipper wearer to pos (any distance; null if none) and its distance in metres (-1 if none).
     public static Player NearestWearer(Vector3 pos, out float distance)
     {
@@ -155,7 +149,8 @@ internal static partial class TrollTaming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.CollectOwn:0", 2d))
         {
-            ModLog.Every("TrollTaming.CollectOwn:0", 2d, $"TrollTaming.CollectOwn: {Trolls.Count} troll(s) for id {id}");
+            ModLog.Every("TrollTaming.CollectOwn:0", 2d,
+                $"TrollTaming.CollectOwn: {Trolls.Count} troll(s) for id {id}");
         }
     }
 
@@ -177,7 +172,8 @@ internal static partial class TrollTaming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestOwn:631", 2d))
         {
-            ModLog.Every("TrollTaming.NearestOwn:631", 2d, $"TrollTaming.NearestOwn: returns {best} (line 631) - distance {distance}");
+            ModLog.Every("TrollTaming.NearestOwn:631", 2d,
+                $"TrollTaming.NearestOwn: returns {best} (line 631) - distance {distance}");
         }
 
         return best;

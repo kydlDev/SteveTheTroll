@@ -1,18 +1,14 @@
 using System;
-using System.Reflection;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
 
@@ -100,7 +96,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindFar:106", 2d))
         {
-            ModLog.Every("TrollFarming.FindFar:106", 2d, $"TrollFarming.FindFar: returns {found} (line 106) - inputs (from={from}, tier={tier}) - {LastFar}");
+            ModLog.Every("TrollFarming.FindFar:106", 2d,
+                $"TrollFarming.FindFar: returns {found} (line 106) - inputs (from={from}, tier={tier}) - {LastFar}");
         }
 
         return found;
@@ -144,7 +141,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LoadFar:150", 2d))
         {
-            ModLog.Every("TrollFarming.LoadFar:150", 2d, $"TrollFarming.LoadFar: returns {ok} (line 150) - inputs (from={from}, range={range})");
+            ModLog.Every("TrollFarming.LoadFar:150", 2d,
+                $"TrollFarming.LoadFar: returns {ok} (line 150) - inputs (from={from}, range={range})");
         }
 
         return ok;
@@ -175,7 +173,9 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.ScanFar:181", 2d))
         {
-            ModLog.Every("TrollFarming.ScanFar:181", 2d, $"TrollFarming.ScanFar: returns {sources} (line 181) - inputs (from={from}, range={range}, tier={tier})");
+            ModLog.Every("TrollFarming.ScanFar:181", 2d,
+                $"TrollFarming.ScanFar: returns {sources} (line 181) - inputs (from={from}, range={range}, " +
+                $"tier={tier})");
         }
 
         return sources;
@@ -188,7 +188,8 @@ internal static partial class TrollFarming
                   (ModSettings.GammeltrollOn || !BreakRules.PetrifiedGammeltroll(info.Name));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarAccepts:194", 2d))
         {
-            ModLog.Every("TrollFarming.FarAccepts:194", 2d, $"TrollFarming.FarAccepts: returns {ok} (line 194) - inputs (tier={tier}, skipYoung={skipYoung})");
+            ModLog.Every("TrollFarming.FarAccepts:194", 2d,
+                $"TrollFarming.FarAccepts: returns {ok} (line 194) - inputs (tier={tier}, skipYoung={skipYoung})");
         }
 
         return ok;
@@ -201,7 +202,8 @@ internal static partial class TrollFarming
         FarInfo info = FarOf(hash);
         for (int i = 0; i < gl.Count; i++)
         {
-            bool better = d2 < bestD[i] && FarYieldsItem(hash, gl[i].Item) && TrollFocus.SourceMatches(gl[i], info.Name) &&
+            bool better = d2 < bestD[i] && FarYieldsItem(hash, gl[i].Item) &&
+                          TrollFocus.SourceMatches(gl[i], info.Name) &&
                           !(skip != null && skip(zp));
             if (better)
             {
@@ -212,7 +214,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.OfferFar:0", 2d))
         {
-            ModLog.Every("TrollFarming.OfferFar:0", 2d, $"TrollFarming.OfferFar: done - d2 {d2} - inputs (zp={zp}, hash={hash})");
+            ModLog.Every("TrollFarming.OfferFar:0", 2d,
+                $"TrollFarming.OfferFar: done - d2 {d2} - inputs (zp={zp}, hash={hash})");
         }
     }
 
@@ -230,7 +233,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarWinner:236", 2d))
         {
-            ModLog.Every("TrollFarming.FarWinner:236", 2d, $"TrollFarming.FarWinner: returns {win} (line 236) - {bestD.Length} goal(s)");
+            ModLog.Every("TrollFarming.FarWinner:236", 2d,
+                $"TrollFarming.FarWinner: returns {win} (line 236) - {bestD.Length} goal(s)");
         }
 
         return win;
@@ -253,7 +257,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Source:259", 2d))
         {
-            ModLog.Every("TrollFarming.Source:259", 2d, $"TrollFarming.Source: returns {c} (line 259) - inputs (v={v})");
+            ModLog.Every("TrollFarming.Source:259", 2d,
+                $"TrollFarming.Source: returns {c} (line 259) - inputs (v={v})");
         }
 
         return c;
@@ -285,13 +290,15 @@ internal static partial class TrollFarming
             c.PrefabName = Utils.GetPrefabName(g);
             c.MinTier = MinTier(g);
             c.Young = !log && !rock && TamingRules.IsYoungGrowth(c.PrefabName);
-            c.Tier = TamingRules.Tier(log, rock, tree, c.Collider != null ? c.Collider.bounds.size.y : 0f, MinOtherHeight);
+            c.Tier = TamingRules.Tier(log, rock, tree, c.Collider != null ? c.Collider.bounds.size.y : 0f,
+                MinOtherHeight);
         }
 
         Known[id] = c;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Classify:297", 2d))
         {
-            ModLog.Every("TrollFarming.Classify:297", 2d, $"TrollFarming.Classify: returns {c} (line 297) - inputs (v={v})");
+            ModLog.Every("TrollFarming.Classify:297", 2d,
+                $"TrollFarming.Classify: returns {c} (line 297) - inputs (v={v})");
         }
 
         return c;
@@ -308,7 +315,7 @@ internal static partial class TrollFarming
         }
 
         MineRock5 mr = source != null ? source.GetComponentInParent<MineRock5>() : null;
-        var list = mr != null && HitAreas != null ? HitAreas.GetValue(mr) as IList : null;
+        IList list = mr != null && HitAreas != null ? HitAreas.GetValue(mr) as IList : null;
         Collider best = null;
         if (list != null)
         {
@@ -326,7 +333,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:332", 2d))
         {
-            ModLog.Every("TrollFarming.LiveArea:332", 2d, $"TrollFarming.LiveArea: returns {best} (line 332) - inputs (source={source}, from={from})");
+            ModLog.Every("TrollFarming.LiveArea:332", 2d,
+                $"TrollFarming.LiveArea: returns {best} (line 332) - inputs (source={source}, from={from})");
         }
 
         return best;
@@ -351,7 +359,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveCollider:357", 2d))
         {
-            ModLog.Every("TrollFarming.LiveCollider:357", 2d, $"TrollFarming.LiveCollider: returns {col} (line 357) - inputs (a={a})");
+            ModLog.Every("TrollFarming.LiveCollider:357", 2d,
+                $"TrollFarming.LiveCollider: returns {col} (line 357) - inputs (a={a})");
         }
 
         return col;

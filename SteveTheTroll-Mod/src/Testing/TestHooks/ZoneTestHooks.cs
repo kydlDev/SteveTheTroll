@@ -134,7 +134,9 @@ internal static class ZoneTestHooks
             case "triggers": return FarmFriendDetour.Triggers;
             case "sideways": return FarmFriendDetour.SidewaysDone;
             case "passed": return FarmFriendDetour.Passed;
-            default: throw new InvalidOperationException("unknown detour counter '" + counter + "' (triggers, sideways, passed)");
+            default:
+                throw new InvalidOperationException("unknown detour counter '" + counter +
+                                                    "' (triggers, sideways, passed)");
         }
     }
 

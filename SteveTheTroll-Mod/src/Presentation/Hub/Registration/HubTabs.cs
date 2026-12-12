@@ -146,7 +146,8 @@ internal static class HubTabs
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Tick:152", 2d))
         {
-            ModLog.Every("HubTabs.Tick:152", 2d, $"HubTabs.Tick: returns {added} (line 152) (tick {Environment.TickCount})");
+            ModLog.Every("HubTabs.Tick:152", 2d,
+                $"HubTabs.Tick: returns {added} (line 152) (tick {Environment.TickCount})");
         }
 
         return added;

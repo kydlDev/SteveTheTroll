@@ -1,22 +1,16 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Infrastructure;
-using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
@@ -114,7 +108,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tick:120", 2d))
         {
-            ModLog.Every("Watch.Tick:120", 2d, $"Watch.Tick: returns {result} (line 120) (tick {Environment.TickCount})");
+            ModLog.Every("Watch.Tick:120", 2d,
+                $"Watch.Tick: returns {result} (line 120) (tick {Environment.TickCount})");
         }
 
         return result;
@@ -305,7 +300,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("Watch.Track:0", 2d))
         {
-            ModLog.Every("Watch.Track:0", 2d, $"Watch.Track: done - travelling {travelling} - inputs (id={id}, c={c}, owner={owner})");
+            ModLog.Every("Watch.Track:0", 2d,
+                $"Watch.Track: done - travelling {travelling} - inputs (id={id}, c={c}, owner={owner})");
         }
     }
 
@@ -333,7 +329,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("Watch.Advance:0", 2d))
         {
-            ModLog.Every("Watch.Advance:0", 2d, $"Watch.Advance: done - inputs (c={c}, pos={pos}, travelling={travelling}, flat={flat})");
+            ModLog.Every("Watch.Advance:0", 2d,
+                $"Watch.Advance: done - inputs (c={c}, pos={pos}, travelling={travelling}, flat={flat})");
         }
     }
 

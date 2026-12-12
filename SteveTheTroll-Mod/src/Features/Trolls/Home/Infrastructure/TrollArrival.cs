@@ -74,7 +74,8 @@ internal sealed class TrollArrival : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.CheckArrived:0", 2d))
         {
-            ModLog.Every("TrollArrival.CheckArrived:0", 2d, $"TrollArrival.CheckArrived: distance {d:F1} m, late {late}");
+            ModLog.Every("TrollArrival.CheckArrived:0", 2d,
+                $"TrollArrival.CheckArrived: distance {d:F1} m, late {late}");
         }
     }
 

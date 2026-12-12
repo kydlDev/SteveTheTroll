@@ -82,8 +82,7 @@ internal static partial class TestHooks
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
-        }
-        while (!scanDone && guard++ < 10000);
+        } while (!scanDone && guard++ < 10000);
 
         foreach (ZDO z in list)
         {
@@ -130,7 +129,8 @@ internal static partial class TestHooks
         }
         else if (inner != null)
         {
-            n = inner.GetInventory().CountItems(shared); // a live chest the scan above missed (Container below the ZNetView)
+            n = inner.GetInventory()
+                .CountItems(shared); // a live chest the scan above missed (Container below the ZNetView)
         }
 
         return n;

@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -42,12 +41,6 @@ internal static partial class TrollFarming
 
     private static readonly Dictionary<int, FarmSourceCache> Known = new();
 
-    /// Nearest source of `item` within range of `center` the troll's weapon tier can damage. Expected outcome: the
-    /// source or null. The last search, for the in-game test World_FarmScan.
-    internal static string LastScan { get; set; } = "";
-
-    internal static bool LastScanFull { get; set; }
-
     private static long _gatherTicks, _gatherWorst;
     private static int _gatherCalls, _gatherScene, _gatherCands, _gatherNear;
     private static float _nextGatherLog;
@@ -56,8 +49,6 @@ internal static partial class TrollFarming
     private static readonly Dictionary<long, bool> FarYields = new();
     private static readonly List<ZDO> FarZdos = new();
 
-    internal static string LastFar { get; set; } = "";
-
     // ZDOMan.FindObjects(sector, list, visitedSectorIndices) is private in the game: the ZDOs of ONE zone (loaded or
     // not), whatever this session knows of it
     private static readonly MethodInfo FindObjectsMethod = AccessTools.Method(typeof(ZDOMan), "FindObjects");
@@ -65,6 +56,14 @@ internal static partial class TrollFarming
     private static bool _farWarned;
 
     private static readonly FieldInfo HitAreas = AccessTools.Field(typeof(MineRock5), "m_hitAreas");
+
+    /// Nearest source of `item` within range of `center` the troll's weapon tier can damage. Expected outcome: the
+    /// source or null. The last search, for the in-game test World_FarmScan.
+    internal static string LastScan { get; set; } = "";
+
+    internal static bool LastScanFull { get; set; }
+
+    internal static string LastFar { get; set; } = "";
 
     /// In-game test Startup_TamingReflection. Expected outcome: whether both delegates were found.
     internal static bool SelfCheck()
@@ -133,7 +132,8 @@ internal static partial class TrollFarming
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Yields:140", 2d))
         {
             ModLog.Every("TrollFarming.Yields:0", 2d,
-                $"TrollFarming.Yields: returns {yields} (line 140) - inputs (source={source}, item={item}, depth={depth})");
+                $"TrollFarming.Yields: returns {yields} (line 140) - inputs (source={source}, item={item}, " +
+                $"depth={depth})");
         }
 
         return yields;
@@ -159,12 +159,15 @@ internal static partial class TrollFarming
             DropOnDestroyed drop = source.GetComponent<DropOnDestroyed>();
             Destructible des = source.GetComponent<Destructible>();
             yields = (drop != null && Has(drop.m_dropWhenDestroyed, item)) ||
-                     (des != null && des.m_spawnWhenDestroyed != null && Yields(des.m_spawnWhenDestroyed, item, depth + 1));
+                     (des != null && des.m_spawnWhenDestroyed != null &&
+                      Yields(des.m_spawnWhenDestroyed, item, depth + 1));
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.YieldsRock:171", 2d))
         {
-            ModLog.Every("TrollFarming.YieldsRock:171", 2d, $"TrollFarming.YieldsRock: returns {yields} (line 171) - inputs (source={source}, item={item}, depth={depth})");
+            ModLog.Every("TrollFarming.YieldsRock:171", 2d,
+                $"TrollFarming.YieldsRock: returns {yields} (line 171) - inputs (source={source}, item={item}, " +
+                $"depth={depth})");
         }
 
         return yields;
@@ -192,7 +195,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Has:199", 2d))
         {
-            ModLog.Every("TrollFarming.Has:199", 2d, $"TrollFarming.Has: returns {found} (line 199) - inputs (t={t}, item={item})");
+            ModLog.Every("TrollFarming.Has:199", 2d,
+                $"TrollFarming.Has: returns {found} (line 199) - inputs (t={t}, item={item})");
         }
 
         return found;
@@ -221,7 +225,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:228", 2d))
         {
-            ModLog.Every("TrollFarming.KindOf:228", 2d, $"TrollFarming.KindOf: returns \"{kind}\" (line 228) - inputs (g={g})");
+            ModLog.Every("TrollFarming.KindOf:228", 2d,
+                $"TrollFarming.KindOf: returns \"{kind}\" (line 228) - inputs (g={g})");
         }
 
         return kind;
@@ -271,7 +276,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TreeTier:278", 2d))
         {
-            ModLog.Every("TrollFarming.TreeTier:278", 2d, $"TrollFarming.TreeTier: returns {tier} (line 278) - inputs (g={g})");
+            ModLog.Every("TrollFarming.TreeTier:278", 2d,
+                $"TrollFarming.TreeTier: returns {tier} (line 278) - inputs (g={g})");
         }
 
         return tier;
@@ -294,7 +300,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.RockTier:301", 2d))
         {
-            ModLog.Every("TrollFarming.RockTier:301", 2d, $"TrollFarming.RockTier: returns {tier} (line 301) - inputs (g={g})");
+            ModLog.Every("TrollFarming.RockTier:301", 2d,
+                $"TrollFarming.RockTier: returns {tier} (line 301) - inputs (g={g})");
         }
 
         return tier;
@@ -317,7 +324,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Gather:324", 2d))
         {
-            ModLog.Every("TrollFarming.Gather:324", 2d, $"TrollFarming.Gather: returns {into} (line 324) - inputs (center={center}, range={range})");
+            ModLog.Every("TrollFarming.Gather:324", 2d,
+                $"TrollFarming.Gather: returns {into} (line 324) - inputs (center={center}, range={range})");
         }
 
         return into;
@@ -343,9 +351,10 @@ internal static partial class TrollFarming
             {
                 near++;
                 Vector3 pos = v.transform.position;
-                FarmSourceCache src = (pos - center).sqrMagnitude > r2 || (noHit && TrollNoHit.InsideAny(noHitCircles, pos))
-                    ? null // D-097 / D-214: nothing near the house or a hub is farmed
-                    : Source(v);
+                FarmSourceCache src =
+                    (pos - center).sqrMagnitude > r2 || (noHit && TrollNoHit.InsideAny(noHitCircles, pos))
+                        ? null // D-097 / D-214: nothing near the house or a hub is farmed
+                        : Source(v);
                 if (src != null && src.Collider != null)
                 {
                     into.Add(new Candidate { G = v.gameObject, Src = src, Pos = pos });
@@ -355,7 +364,9 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Collect:362", 2d))
         {
-            ModLog.Every("TrollFarming.Collect:362", 2d, $"TrollFarming.Collect: returns {near} (line 362) - {into.Count} candidate(s) - inputs (center={center}, range={range})");
+            ModLog.Every("TrollFarming.Collect:362", 2d,
+                $"TrollFarming.Collect: returns {near} (line 362) - {into.Count} candidate(s) - inputs " +
+                $"(center={center}, range={range})");
         }
 
         return near;
@@ -392,7 +403,8 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TimeGather:0", 2d))
         {
-            ModLog.Every("TrollFarming.TimeGather:0", 2d, $"TrollFarming.TimeGather: done - took {took}, scene {scene}, cands {cands}, near {near}");
+            ModLog.Every("TrollFarming.TimeGather:0", 2d,
+                $"TrollFarming.TimeGather: done - took {took}, scene {scene}, cands {cands}, near {near}");
         }
     }
 
@@ -409,7 +421,7 @@ internal static partial class TrollFarming
         Vector3 center = area.Center;
         hit = null;
         float r2 = area.Range * area.Range;
-        ScanBest scan = new ScanBest { Counts = new int[3], BestD = float.MaxValue };
+        var scan = new ScanBest { Counts = new int[3], BestD = float.MaxValue };
         int seen = 0, skipped = 0;
         foreach (Candidate c in cands)
         {
@@ -423,22 +435,16 @@ internal static partial class TrollFarming
 
         GameObject best = scan.Best;
         hit = scan.Hit;
-        ReportScan(best, scan.BestD, goal, area, new[] { seen, skipped, scan.Counts[0], scan.Counts[1], scan.Counts[2] });
+        ReportScan(best, scan.BestD, goal, area,
+            new[] { seen, skipped, scan.Counts[0], scan.Counts[1], scan.Counts[2] });
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindIn:432", 2d))
         {
-            ModLog.Every("TrollFarming.FindIn:432", 2d, $"TrollFarming.FindIn: returns {best} (line 432) - inputs (item={goal.Item}, tier={tier}, from={from}) - {LastScan}");
+            ModLog.Every("TrollFarming.FindIn:432", 2d,
+                $"TrollFarming.FindIn: returns {best} (line 432) - inputs (item={goal.Item}, tier={tier}, " +
+                $"from={from}) - {LastScan}");
         }
 
         return best;
-    }
-
-    /// The best source of one search so far: its score, the source, the collider to hit, and the counts per tier.
-    private struct ScanBest
-    {
-        internal int[] Counts;
-        internal float BestD;
-        internal GameObject Best;
-        internal Collider Hit;
     }
 
     // One candidate in range: 0 = not wanted, 1 = too small, 2 = counted (and the best one so far when it scores best).
@@ -454,7 +460,8 @@ internal static partial class TrollFarming
             {
                 scan.Counts[src.Tier]++;
                 float d = TamingRules.SourceScore(src.Tier,
-                    Vector3.Distance(from, src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
+                    Vector3.Distance(from,
+                        src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
                 if (d < scan.BestD)
                 {
                     scan.BestD = d;
@@ -466,10 +473,21 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Consider:463", 2d))
         {
-            ModLog.Every("TrollFarming.Consider:463", 2d, $"TrollFarming.Consider: returns {verdict} (line 463) - inputs (c={c.G}, tier={tier}, best={scan.Best})");
+            ModLog.Every("TrollFarming.Consider:463", 2d,
+                $"TrollFarming.Consider: returns {verdict} (line 463) - inputs (c={c.G}, tier={tier}, " +
+                $"best={scan.Best})");
         }
 
         return verdict;
+    }
+
+    /// The best source of one search so far: its score, the source, the collider to hit, and the counts per tier.
+    private struct ScanBest
+    {
+        internal int[] Counts;
+        internal float BestD;
+        internal GameObject Best;
+        internal Collider Hit;
     }
 }
 

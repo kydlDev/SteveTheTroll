@@ -89,4 +89,5 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         }
 
         return started;
-    }}
+    }
+}

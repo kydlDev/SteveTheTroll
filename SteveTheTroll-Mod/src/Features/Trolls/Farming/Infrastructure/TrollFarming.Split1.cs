@@ -1,24 +1,18 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Reflection;
-using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
-// Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollFarming
 {
-
     // The text of the last search (the debug one carries the counts: seen, too small, logs/rocks, trees, other).
     private static void ReportScan(GameObject best, float bestD, TrollFocus.Goal goal, SearchSphere area, int[] n)
     {
@@ -27,7 +21,8 @@ internal static partial class TrollFarming
         if (ModLog.DebugOn)
         {
             LastScan = "sources " + n[0] + ", logs/rocks " + n[2] + ", trees " + n[3] + ", other " + n[4] +
-                       ", too small " + n[1] + ", best " + (best != null ? bestText + " (" + KindOf(best) + ")" : bestText);
+                       ", too small " + n[1] + ", best " +
+                       (best != null ? bestText + " (" + KindOf(best) + ")" : bestText);
             if (best != null)
             {
                 ModLog.Verbose("TrollFarming: search '" + goal.Item + "'" +
@@ -43,20 +38,23 @@ internal static partial class TrollFarming
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.ReportScan:0", 2d))
         {
-            ModLog.Every("TrollFarming.ReportScan:0", 2d, $"TrollFarming.ReportScan: done - inputs (best={best}, bestD={bestD}) - {LastScan}");
+            ModLog.Every("TrollFarming.ReportScan:0", 2d,
+                $"TrollFarming.ReportScan: done - inputs (best={best}, bestD={bestD}) - {LastScan}");
         }
     }
 
 
     // Is the candidate one this troll may farm for the goal: not skipped by the caller, within its tier, and it yields
     // the item and matches the goal's sources?
-    private static bool Wanted(GameObject g, FarmSourceCache src, TrollFocus.Goal goal, int tier, Func<GameObject, bool> skip)
+    private static bool Wanted(GameObject g, FarmSourceCache src, TrollFocus.Goal goal, int tier,
+        Func<GameObject, bool> skip)
     {
         bool wanted = !(skip != null && skip(g)) && src.MinTier <= tier && src.Yields(goal.Item) &&
                       TrollFocus.SourceMatches(goal, src.PrefabName);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Wanted:505", 2d))
         {
-            ModLog.Every("TrollFarming.Wanted:505", 2d, $"TrollFarming.Wanted: returns {wanted} (line 505) - inputs (g={g}, tier={tier})");
+            ModLog.Every("TrollFarming.Wanted:505", 2d,
+                $"TrollFarming.Wanted: returns {wanted} (line 505) - inputs (g={g}, tier={tier})");
         }
 
         return wanted;
@@ -70,7 +68,8 @@ internal static partial class TrollFarming
                      (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TooSmall:518", 2d))
         {
-            ModLog.Every("TrollFarming.TooSmall:518", 2d, $"TrollFarming.TooSmall: returns {small} (line 518) - inputs (src={src})");
+            ModLog.Every("TrollFarming.TooSmall:518", 2d,
+                $"TrollFarming.TooSmall: returns {small} (line 518) - inputs (src={src})");
         }
 
         return small;
