@@ -6,8 +6,8 @@ namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
 ///     2026-12-12 (test quality G14: TargetSelection.cs coverage 62.5 %): the search ORDER of a farming troll (D-051 /
-///     D-058 / D-170) - every range from the smallest, and in each range every goal in the focus order; the first
-///     range / goal the finder accepts wins - and the hit's text.
+///     D-058 / D-170) - every range from the smallest, and in each range every goal in the focus order; the first range
+///     / goal the finder accepts wins - and the hit's text.
 /// </summary>
 public class TargetSelectionTests
 {
@@ -47,7 +47,7 @@ public class TargetSelectionTests
     public void FirstHit_AGoalInTheSmallRange_BeatsTheFocusGoalInABiggerRange()
     {
         OperationResponse<SelectionHit> r =
-            TargetSelection.FirstHit(Ranges, Goals, (range, goal) => range <= 10f && goal == "tree" || range > 10f);
+            TargetSelection.FirstHit(Ranges, Goals, (range, goal) => (range <= 10f && goal == "tree") || range > 10f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.IsSuccess, Is.True);
@@ -76,7 +76,7 @@ public class TargetSelectionTests
     [Test]
     public void FirstHit_MissingArguments_Fail()
     {
-        Assert.That(TargetSelection.FirstHit<string>(null, Goals, (_, _) => true).Status,
+        Assert.That(TargetSelection.FirstHit(null, Goals, (_, _) => true).Status,
             Is.EqualTo(ResponseStatus.Failed));
         Assert.That(TargetSelection.FirstHit(Ranges, (string[])null, (_, _) => true).Status,
             Is.EqualTo(ResponseStatus.Failed));
