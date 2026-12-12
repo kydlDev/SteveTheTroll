@@ -282,53 +282,46 @@ internal static class TamedTrollSpeed
     /// has no swim animation of its own (user 2026-10-29). Expected outcome: the swim speed in use.
     internal static float Swim(Character c, bool tamed)
     {
-        if (c == null)
+        float speed = 0f;
+        if (c != null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:294", 2d))
-                {
-                    ModLog.Every("TamedTrollSpeed.Swim:193", 2d,
-                        $"TamedTrollSpeed.Swim: returns 0f (line 294) - inputs (c={c}, tamed={tamed})");
-                }
-
-                return 0f;
-            }
+            speed = tamed ? SwimTamed(c) : SwimWild(c);
         }
 
-        Base b;
-        if (!tamed)
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:297", 2d))
         {
-            if (!Bases.TryGetValue(c.gameObject.GetInstanceID(), out b))
-            {
-                {
-                    float swimResult = c.m_swimSpeed;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:311", 2d))
-                    {
-                        ModLog.Every("TamedTrollSpeed.Swim:201", 2d,
-                            $"TamedTrollSpeed.Swim: returns {swimResult} (line 311)");
-                    }
+            ModLog.Every("TamedTrollSpeed.Swim:0", 2d,
+                $"TamedTrollSpeed.Swim: returns {speed} (line 297) - inputs (c={c}, tamed={tamed})");
+        }
 
-                    return swimResult;
-                }
-            }
+        return speed;
+    }
 
+    // An untamed troll gets the game's own swim values back.
+    private static float SwimWild(Character c)
+    {
+        Base b;
+        if (Bases.TryGetValue(c.gameObject.GetInstanceID(), out b))
+        {
             c.m_swimSpeed = b.SwimSpeed;
             c.m_swimDepth = b.SwimDepth;
             c.m_swimAcceleration = b.SwimAccel;
             c.m_swimTurnSpeed = b.SwimTurn;
-            {
-                float m_swimSpeedResult = c.m_swimSpeed;
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:327", 2d))
-                {
-                    ModLog.Every("TamedTrollSpeed.Swim:208", 2d,
-                        $"TamedTrollSpeed.Swim: returns {m_swimSpeedResult} (line 327)");
-                }
-
-                return m_swimSpeedResult;
-            }
         }
 
-        b = BaseOf(c);
+        float speed = c.m_swimSpeed;
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SwimWild:318", 2d))
+        {
+            ModLog.Every("TamedTrollSpeed.SwimWild:318", 2d, $"TamedTrollSpeed.SwimWild: returns {speed} (line 318) - inputs (c={c})");
+        }
+
+        return speed;
+    }
+
+    // A tamed troll swims as fast as the player it follows (and as it runs), catching up when behind.
+    private static float SwimTamed(Character c)
+    {
+        Base b = BaseOf(c);
         c.m_swimDepth = b.SwimDepth; // D-129: the game's own swim depth (changing it only sank / lifted the body)
         MonsterAI ai = c.GetComponent<MonsterAI>();
         GameObject target = ai != null ? ai.GetFollowTarget() : null;
@@ -360,6 +353,19 @@ internal static class TamedTrollSpeed
             c.m_swimTurnSpeed = turn;
         }
 
+        LogSwim(c, b, want, player, playerSpeed, distance);
+        float speed = c.m_swimSpeed;
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SwimTamed:363", 2d))
+        {
+            ModLog.Every("TamedTrollSpeed.SwimTamed:363", 2d, $"TamedTrollSpeed.SwimTamed: returns {speed} (line 363) - inputs (c={c})");
+        }
+
+        return speed;
+    }
+
+    // The swim values every 5 s.
+    private static void LogSwim(Character c, Base b, float want, Player player, float playerSpeed, float distance)
+    {
         if (Time.time >= _nextSwimLog)
         {
             _nextSwimLog = Time.time + 5f;
@@ -374,15 +380,9 @@ internal static class TamedTrollSpeed
                            c.m_swimTurnSpeed.ToString("F0") + ", swim depth " + c.m_swimDepth.ToString("F1") + " m");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.LogSwim:0", 2d))
         {
-            float m_swimSpeedValue = c.m_swimSpeed;
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:385", 2d))
-            {
-                ModLog.Every("TamedTrollSpeed.Swim:257", 2d,
-                    $"TamedTrollSpeed.Swim: returns {m_swimSpeedValue} (line 385)");
-            }
-
-            return m_swimSpeedValue;
+            ModLog.Every("TamedTrollSpeed.LogSwim:0", 2d, $"TamedTrollSpeed.LogSwim: done - want {want} - inputs (c={c})");
         }
     }
 

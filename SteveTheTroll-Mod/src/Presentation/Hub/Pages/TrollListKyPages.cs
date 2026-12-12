@@ -34,10 +34,10 @@ internal static class TrollListKyPages
                 if (t.DiedTicks <= 0)
                 {
                     {
-                        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving:33", 2d))
+                        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving:43", 2d))
                         {
                             ModLog.Every("TrollListKyPages.AnyLiving:33", 2d,
-                                $"TrollListKyPages.AnyLiving: returns true (line 33) - inputs (trolls={trolls})");
+                                $"TrollListKyPages.AnyLiving: returns true (line 43) - inputs (trolls={trolls})");
                         }
 
                         return true;
@@ -47,10 +47,10 @@ internal static class TrollListKyPages
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving:38", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AnyLiving:56", 2d))
             {
                 ModLog.Every("TrollListKyPages.AnyLiving:38", 2d,
-                    $"TrollListKyPages.AnyLiving: returns false (line 38) - inputs (trolls={trolls})");
+                    $"TrollListKyPages.AnyLiving: returns false (line 56) - inputs (trolls={trolls})");
             }
 
             return false;
@@ -68,10 +68,10 @@ internal static class TrollListKyPages
         p.Section("").Note(text("stevethetroll_troll_none"));
         {
             KyPage noneResult = p;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.None:46", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.None:77", 2d))
             {
                 ModLog.Every("TrollListKyPages.None:46", 2d,
-                    $"TrollListKyPages.None: returns {noneResult} (line 46)");
+                    $"TrollListKyPages.None: returns {noneResult} (line 77)");
             }
 
             return noneResult;
@@ -91,18 +91,21 @@ internal static class TrollListKyPages
 
         Func<string, string> text = k => Loc.T(k);
         List<TrollInfo> trolls = TrollRegistry.Trolls();
-        if (!AnyLiving(trolls))
+        KyPage page = AnyLiving(trolls) ? Listed(trolls, text) : None(text);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.MyTrolls:100", 2d))
         {
-            {
-                KyPage myTrolls = None(text);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.MyTrolls:60", 2d))
-                {
-                    ModLog.Every("TrollListKyPages.MyTrolls:60", 2d,
-                        $"TrollListKyPages.MyTrolls: returns {myTrolls} (line 60)");
-                }
+            ModLog.Every("TrollListKyPages.MyTrolls:100", 2d, $"TrollListKyPages.MyTrolls: returns {page} (line 100)");
+        }
 
-                return myTrolls;
-            }
+        return page;
+    }
+
+    // The page with one row per troll: name, distance and, for a living one, the Follow and Kill buttons.
+    private static KyPage Listed(List<TrollInfo> trolls, Func<string, string> text)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Listed", 2d))
+        {
+            ModLog.Every("TrollListKyPages.Listed", 2d, $"TrollListKyPages.Listed(trolls={trolls}, text={text})");
         }
 
         TrollActions actions = TrollCommands.Actions();
@@ -113,54 +116,65 @@ internal static class TrollListKyPages
         var state = new StringBuilder();
         foreach (TrollInfo t in trolls)
         {
-            TrollInfo troll = t;
-            bool dead = troll.DiedTicks > 0;
-            state.Append(troll.Id).Append(dead ? "x" : "o").Append('|');
-            float metres = actions != null && actions.Distance != null ? actions.Distance(troll.Id) : -1f;
-            var row = new List<KyCell>
-            {
-                KyCell.Label(troll.Shown(text)),
-                KyCell.Label(MyTrollsTab.DistanceText(metres))
-            };
-            if (dead)
-            {
-                row.Add(KyCell.Label(text("stevethetroll_mytrolls_dead")));
-            }
-            else
-            {
-                row.Add(KyCell.Button(text("stevethetroll_follow"), () =>
-                {
-                    if (actions != null && actions.Follow != null)
-                    {
-                        actions.Follow(troll.Id);
-                    }
-                }));
-                row.Add(KyCell.Button(text("stevethetroll_kill"), () =>
-                    {
-                        if (actions != null && actions.Kill != null)
-                        {
-                            actions.Kill(troll.Id);
-                        }
-                    })
-                    .Confirm(string.Format(text("stevethetroll_kill_confirm"), troll.Shown(text)),
-                        text("stevethetroll_yes"), text("stevethetroll_no")));
-            }
-
-            rows.Add(row);
+            state.Append(t.Id).Append(t.DiedTicks > 0 ? "x" : "o").Append('|');
+            rows.Add(RowOf(t, actions, text));
         }
 
         s.Table(new[] { text("stevethetroll_troll_name"), text("stevethetroll_troll_distance") }, rows);
         page.State = state.ToString();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Listed:130", 2d))
         {
-            KyPage myTrollsResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.MyTrolls:106", 2d))
-            {
-                ModLog.Every("TrollListKyPages.MyTrolls:106", 2d,
-                    $"TrollListKyPages.MyTrolls: returns {myTrollsResult} (line 106)");
-            }
-
-            return myTrollsResult;
+            ModLog.Every("TrollListKyPages.Listed:130", 2d, $"TrollListKyPages.Listed: returns {page} (line 130)");
         }
+
+        return page;
+    }
+
+    // One table row of a troll.
+    private static List<KyCell> RowOf(TrollInfo troll, TrollActions actions, Func<string, string> text)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.RowOf", 2d))
+        {
+            ModLog.Every("TrollListKyPages.RowOf", 2d, $"TrollListKyPages.RowOf(troll={troll}, actions={actions})");
+        }
+
+        bool dead = troll.DiedTicks > 0;
+        float metres = actions != null && actions.Distance != null ? actions.Distance(troll.Id) : -1f;
+        var row = new List<KyCell>
+        {
+            KyCell.Label(troll.Shown(text)),
+            KyCell.Label(MyTrollsTab.DistanceText(metres))
+        };
+        if (dead)
+        {
+            row.Add(KyCell.Label(text("stevethetroll_mytrolls_dead")));
+        }
+        else
+        {
+            row.Add(KyCell.Button(text("stevethetroll_follow"), () =>
+            {
+                if (actions != null && actions.Follow != null)
+                {
+                    actions.Follow(troll.Id);
+                }
+            }));
+            row.Add(KyCell.Button(text("stevethetroll_kill"), () =>
+                {
+                    if (actions != null && actions.Kill != null)
+                    {
+                        actions.Kill(troll.Id);
+                    }
+                })
+                .Confirm(string.Format(text("stevethetroll_kill_confirm"), troll.Shown(text)),
+                    text("stevethetroll_yes"), text("stevethetroll_no")));
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.RowOf:177", 2d))
+        {
+            ModLog.Every("TrollListKyPages.RowOf:177", 2d, $"TrollListKyPages.RowOf: returns {row} (line 177) - dead {dead}");
+        }
+
+        return row;
     }
 
     /// <summary>Expected outcome: name | doing | focus drop-down | Go farm | farming per troll.</summary>
@@ -177,10 +191,10 @@ internal static class TrollListKyPages
         {
             {
                 KyPage workResult = None(text);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Work:117", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Work:200", 2d))
                 {
                     ModLog.Every("TrollListKyPages.Work:117", 2d,
-                        $"TrollListKyPages.Work: returns {workResult} (line 117)");
+                        $"TrollListKyPages.Work: returns {workResult} (line 200)");
                 }
 
                 return workResult;
@@ -224,10 +238,10 @@ internal static class TrollListKyPages
         page.State = state.ToString();
         {
             KyPage pageResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Work:155", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Work:247", 2d))
             {
                 ModLog.Every("TrollListKyPages.Work:155", 2d,
-                    $"TrollListKyPages.Work: returns {pageResult} (line 155)");
+                    $"TrollListKyPages.Work: returns {pageResult} (line 247)");
             }
 
             return pageResult;

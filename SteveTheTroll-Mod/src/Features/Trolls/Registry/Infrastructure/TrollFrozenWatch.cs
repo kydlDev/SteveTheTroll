@@ -62,10 +62,10 @@ internal static class TrollFrozenWatch
 
         {
             bool isFrozenZdo = z != null && IsFrozen(z.GetString(TrollRegistry.IdKey));
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFrozenWatch.IsFrozenZdo:47", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFrozenWatch.IsFrozenZdo:71", 2d))
             {
                 ModLog.Every("TrollFrozenWatch.IsFrozenZdo:47", 2d,
-                    $"TrollFrozenWatch.IsFrozenZdo: returns {isFrozenZdo} (line 47)");
+                    $"TrollFrozenWatch.IsFrozenZdo: returns {isFrozenZdo} (line 71)");
             }
 
             return isFrozenZdo;
@@ -81,9 +81,9 @@ internal static class TrollFrozenWatch
 
         {
             bool isFrozen = sttId != null && Frozen.Contains(sttId);
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.IsFrozen:65", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.IsFrozen:89", 2d))
             {
-                ModLog.Every("Watch.IsFrozen:65", 2d, $"Watch.IsFrozen: returns {isFrozen} (line 65)");
+                ModLog.Every("Watch.IsFrozen:89", 2d, $"Watch.IsFrozen: returns {isFrozen} (line 89)");
             }
 
             return isFrozen;
@@ -93,38 +93,36 @@ internal static class TrollFrozenWatch
     /// Plugin / TrollRegistry.Tick. Expected outcome: how many trolls are frozen now (-1 = nothing done this frame).
     internal static int Tick()
     {
-        if (Time.time < _next)
+        int result = -1;
+        if (Time.time >= _next)
         {
+            _next = Time.time + TickSeconds;
+            Player p = Player.m_localPlayer;
+            ZDOMan zm = ZDOMan.instance;
+            if (p == null || zm == null || ZNetScene.instance == null || !ModSettings.On)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tick:73", 2d))
-                {
-                    ModLog.Every("Watch.Tick:73", 2d,
-                        $"Watch.Tick: returns -1 (line 73) (tick {Environment.TickCount})");
-                }
-
-                return -1;
+                Watches.Clear();
+                Frozen.Clear();
+                result = 0;
+            }
+            else
+            {
+                Sweep(zm, p.GetPlayerID());
+                result = Frozen.Count;
             }
         }
 
-        _next = Time.time + TickSeconds;
-        Player p = Player.m_localPlayer;
-        ZDOMan zm = ZDOMan.instance;
-        if (p == null || zm == null || ZNetScene.instance == null || !ModSettings.On)
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tick:120", 2d))
         {
-            Watches.Clear();
-            Frozen.Clear();
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tick:83", 2d))
-                {
-                    ModLog.Every("Watch.Tick:83", 2d,
-                        $"Watch.Tick: returns 0 (line 83) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
+            ModLog.Every("Watch.Tick:120", 2d, $"Watch.Tick: returns {result} (line 120) (tick {Environment.TickCount})");
         }
 
-        long me = p.GetPlayerID();
+        return result;
+    }
+
+    // Checks every own troll (loaded ones and the tracked ones) and forgets the watches of trolls that are gone.
+    private static void Sweep(ZDOMan zm, long me)
+    {
         Seen.Clear();
         Ids.Clear();
         foreach (Character c in Character.GetAllCharacters())
@@ -170,14 +168,9 @@ internal static class TrollFrozenWatch
                 "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Sweep:0", 2d))
         {
-            int count = Frozen.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tick:131", 2d))
-            {
-                ModLog.Every("Watch.Tick:131", 2d, $"Watch.Tick: returns {count} (line 131)");
-            }
-
-            return count;
+            ModLog.Every("Watch.Sweep:0", 2d, $"Watch.Sweep: done - {Ids.Count} troll(s) - inputs (me={me})");
         }
     }
 
@@ -206,10 +199,10 @@ internal static class TrollFrozenWatch
 
             Watches.Remove(id);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:147", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:208", 2d))
                 {
                     ModLog.Every("Watch.Check:147", 2d,
-                        $"Watch.Check: returns (line 147) - inputs (zm={zm}, id={id}, me={me})");
+                        $"Watch.Check: returns (line 208) - inputs (zm={zm}, id={id}, me={me})");
                 }
 
                 return;
@@ -240,10 +233,10 @@ internal static class TrollFrozenWatch
         {
             Watches.Remove(id);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:167", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:242", 2d))
                 {
                     ModLog.Every("Watch.Check:167", 2d,
-                        $"Watch.Check: returns (line 167) - inputs (zm={zm}, id={id}, me={me})");
+                        $"Watch.Check: returns (line 242) - inputs (zm={zm}, id={id}, me={me})");
                 }
 
                 return;
@@ -266,10 +259,10 @@ internal static class TrollFrozenWatch
         {
             Watches[id] = new Watch { Pos = pos, StillSince = Time.time, SttId = z.GetString(TrollRegistry.IdKey) };
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:185", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:268", 2d))
                 {
                     ModLog.Every("Watch.Check:185", 2d,
-                        $"Watch.Check: returns (line 185) - inputs (zm={zm}, id={id}, me={me})");
+                        $"Watch.Check: returns (line 268) - inputs (zm={zm}, id={id}, me={me})");
                 }
 
                 return;
@@ -290,10 +283,10 @@ internal static class TrollFrozenWatch
             w.Stage = FrozenStage.None;
             w.NextCatchUp = 0f;
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:200", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:292", 2d))
                 {
                     ModLog.Every("Watch.Check:200", 2d,
-                        $"Watch.Check: returns (line 200) - inputs (zm={zm}, id={id}, me={me})");
+                        $"Watch.Check: returns (line 292) - inputs (zm={zm}, id={id}, me={me})");
                 }
 
                 return;
@@ -304,10 +297,10 @@ internal static class TrollFrozenWatch
         if (stage == FrozenStage.None)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:206", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:306", 2d))
                 {
                     ModLog.Every("Watch.Check:206", 2d,
-                        $"Watch.Check: returns (line 206) - inputs (zm={zm}, id={id}, me={me})");
+                        $"Watch.Check: returns (line 306) - inputs (zm={zm}, id={id}, me={me})");
                 }
 
                 return;
@@ -362,9 +355,9 @@ internal static class TrollFrozenWatch
         {
             bool expectsMovement =
                 FrozenRules.ExpectsMovement(travelling, TrollHold.IsHolding(c), c.InAttack(), c.IsStaggering());
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.IsTravelling:246", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.IsTravelling:363", 2d))
             {
-                ModLog.Every("Watch.IsTravelling:246", 2d, $"Watch.IsTravelling: returns {expectsMovement} (line 246)");
+                ModLog.Every("Watch.IsTravelling:363", 2d, $"Watch.IsTravelling: returns {expectsMovement} (line 363)");
             }
 
             return expectsMovement;
@@ -442,10 +435,10 @@ internal static class TrollFrozenWatch
         if (zdo == null || instances == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:298", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:444", 2d))
                 {
                     ModLog.Every("Watch.DropInstanceKeepZdo:298", 2d,
-                        $"Watch.DropInstanceKeepZdo: returns false (line 298) - inputs (view={view})");
+                        $"Watch.DropInstanceKeepZdo: returns false (line 444) - inputs (view={view})");
                 }
 
                 return false;
@@ -456,10 +449,10 @@ internal static class TrollFrozenWatch
         instances.Remove(zdo);
         Object.Destroy(view.gameObject);
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:304", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:458", 2d))
             {
                 ModLog.Every("Watch.DropInstanceKeepZdo:304", 2d,
-                    $"Watch.DropInstanceKeepZdo: returns true (line 304) - inputs (view={view})");
+                    $"Watch.DropInstanceKeepZdo: returns true (line 458) - inputs (view={view})");
             }
 
             return true;
@@ -473,10 +466,10 @@ internal static class TrollFrozenWatch
         if (hub == null || d <= 0f)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.CatchUp:313", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.CatchUp:475", 2d))
                 {
                     ModLog.Every("Watch.CatchUp:313", 2d,
-                        $"Watch.CatchUp: returns (line 313) - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
+                        $"Watch.CatchUp: returns (line 475) - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
                 }
 
                 return;
