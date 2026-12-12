@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
@@ -409,21 +409,22 @@ internal static partial class TrollFarming
     {
         Vector3 center = area.Center;
         hit = null;
-        GameObject best = null;
-        float bestD = float.MaxValue, r2 = area.Range * area.Range;
-        int[] counts = new int[3];
+        float r2 = area.Range * area.Range;
+        ScanBest scan = new ScanBest { Counts = new int[3], BestD = float.MaxValue };
         int seen = 0, skipped = 0;
         foreach (Candidate c in cands)
         {
             if (c.G != null && (c.Pos - center).sqrMagnitude <= r2)
             {
                 seen++;
-                int verdict = Consider(c, from, goal, tier, skip, counts, ref bestD, ref best, ref hit);
+                int verdict = Consider(c, from, goal, tier, skip, ref scan);
                 skipped += verdict == 1 ? 1 : 0;
             }
         }
 
-        ReportScan(best, bestD, goal, area, new[] { seen, skipped, counts[0], counts[1], counts[2] });
+        GameObject best = scan.Best;
+        hit = scan.Hit;
+        ReportScan(best, scan.BestD, goal, area, new[] { seen, skipped, scan.Counts[0], scan.Counts[1], scan.Counts[2] });
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindIn:432", 2d))
         {
             ModLog.Every("TrollFarming.FindIn:432", 2d, $"TrollFarming.FindIn: returns {best} (line 432) - inputs (item={goal.Item}, tier={tier}, from={from}) - {LastScan}");
@@ -432,9 +433,18 @@ internal static partial class TrollFarming
         return best;
     }
 
+    /// The best source of one search so far: its score, the source, the collider to hit, and the counts per tier.
+    private struct ScanBest
+    {
+        internal int[] Counts;
+        internal float BestD;
+        internal GameObject Best;
+        internal Collider Hit;
+    }
+
     // One candidate in range: 0 = not wanted, 1 = too small, 2 = counted (and the best one so far when it scores best).
     private static int Consider(Candidate c, Vector3 from, TrollFocus.Goal goal, int tier, Func<GameObject, bool> skip,
-        int[] counts, ref float bestD, ref GameObject best, ref Collider hit)
+        ref ScanBest scan)
     {
         int verdict = 0;
         FarmSourceCache src = c.Src;
@@ -443,21 +453,21 @@ internal static partial class TrollFarming
             verdict = TooSmall(src) ? 1 : 2;
             if (verdict == 2)
             {
-                counts[src.Tier]++;
+                scan.Counts[src.Tier]++;
                 float d = TamingRules.SourceScore(src.Tier,
                     Vector3.Distance(from, src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
-                if (d < bestD)
+                if (d < scan.BestD)
                 {
-                    bestD = d;
-                    best = c.G;
-                    hit = src.Collider;
+                    scan.BestD = d;
+                    scan.Best = c.G;
+                    scan.Hit = src.Collider;
                 }
             }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Consider:463", 2d))
         {
-            ModLog.Every("TrollFarming.Consider:463", 2d, $"TrollFarming.Consider: returns {verdict} (line 463) - inputs (c={c.G}, tier={tier}, best={best})");
+            ModLog.Every("TrollFarming.Consider:463", 2d, $"TrollFarming.Consider: returns {verdict} (line 463) - inputs (c={c.G}, tier={tier}, best={scan.Best})");
         }
 
         return verdict;

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -57,12 +57,12 @@ internal static class DepotSpots
         {
             ModLog.Info("TrollDepot: none of " + q.Tried + " spot(s) near the bed fits (ground too uneven " +
                         q.BadGround + ", blocked " + q.Blocked + ", too near another depot " + q.NearStack +
-                        ", under a roof " + q.Covered + ", unreachable " + q.Unreachable + ")");
+                        ", under a roof " + q.CoveredCount + ", unreachable " + q.Unreachable + ")");
         }
 
         at = q.At;
         rot = q.Rot;
-        level = q.Level;
+        level = q.IsLevel;
         if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.FindSpot:72", 2d))
         {
             ModLog.Every("DepotSpots.FindSpot:0", 2d,
@@ -91,7 +91,7 @@ internal static class DepotSpots
 
         internal int NearStack { get; set; }
 
-        internal int Covered { get; set; }
+        internal int CoveredCount { get; set; }
 
         internal int Unreachable { get; set; }
 
@@ -101,7 +101,7 @@ internal static class DepotSpots
 
         internal Quaternion Rot { get; set; }
 
-        internal bool Level { get; set; }
+        internal bool IsLevel { get; set; }
     }
 
     // One pass over the rings around the bed: stops at the first spot that fits.
@@ -147,7 +147,7 @@ internal static class DepotSpots
         }
         else if (Covered(ground, rot))
         {
-            q.Covered++;
+            q.CoveredCount++;
         }
         else if (!relaxed && !Reachable(q.Troll, q.Agent, ground))
         {
@@ -157,7 +157,7 @@ internal static class DepotSpots
         {
             q.At = ground;
             q.Rot = rot;
-            q.Level = flatten;
+            q.IsLevel = flatten;
             q.Found = true;
             ModLog.Info("TrollDepot: new stack at " + ground.ToString("F1") + ", " + r.ToString("0") +
                         " m from the bed, ground uneven by " + slope.ToString("F2") + " m" +

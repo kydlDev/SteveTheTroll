@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -237,7 +237,11 @@ internal static class TrollOrderTarget
         Character target = null;
         if (ch.IsDead() || ch.IsPlayer() || ch.IsTamed())
         {
-            string ignoredWhy = ch.IsDead() ? "dead" : (ch.IsPlayer() ? "a player" : "tamed");
+            string ignoredWhy = ch.IsPlayer() ? "a player" : "tamed";
+            if (ch.IsDead())
+            {
+                ignoredWhy = "dead";
+            }
             TrollOrders._lastRay += "first hit " + ch.name + " at " + distance.ToString("F1") + " m ignored (" +
                                     ignoredWhy + ")";
         }
