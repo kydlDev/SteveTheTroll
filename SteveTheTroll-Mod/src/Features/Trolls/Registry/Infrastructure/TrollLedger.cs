@@ -500,19 +500,24 @@ internal static class TrollLedger
 
     internal static int Reconcile(bool force)
     {
-        if (!force && _reconciled)
+        int count = -1;
+        if (force || !_reconciled)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:512", 2d))
-                {
-                    ModLog.Every("TrollLedger.Reconcile:255", 2d,
-                        $"TrollLedger.Reconcile: returns -1 (line 512) - inputs (force={force})");
-                }
-
-                return -1;
-            }
+            count = ReconcileNow(force);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:514", 2d))
+        {
+            ModLog.Every("TrollLedger.Reconcile:514", 2d, $"TrollLedger.Reconcile: returns {count} (line 514) - inputs (force={force})");
+        }
+
+        return count;
+    }
+
+    // Reads the file and compares it with the trolls of the world. Returns how many are missing (0 when this client
+    // does not know every troll ZDO).
+    private static int ReconcileNow(bool force)
+    {
         _reconciled = true;
         LastMissing = new List<LedgerEntry>();
         string why;
@@ -526,15 +531,29 @@ internal static class TrollLedger
         }
 
         HashSet<string> ids = force ? RememberScan(found) : _scanIds;
+        int count = 0;
         if (ids == null)
         {
             ModLog.Info(
                 "TrollLedger: read-back skipped - this client does not know every troll ZDO (the server is the " +
                 "truth); " +
                 file.Count + " entr(ies) in the file" + (why.Length > 0 ? " (" + why + ")" : ""));
-            return 0;
+        }
+        else
+        {
+            count = Compare(file, ids, why);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReconcileNow:552", 2d))
+        {
+            ModLog.Every("TrollLedger.ReconcileNow:552", 2d, $"TrollLedger.ReconcileNow: returns {count} (line 552) - inputs (force={force})");
+        }
+
+        return count;
+    }
+
+    private static int Compare(List<LedgerEntry> file, HashSet<string> ids, string why)
+    {
         _previous = file;
         List<LedgerEntry> missing = LedgerRules.MissingEntries(file, ids);
         LastMissing = missing;
@@ -545,9 +564,20 @@ internal static class TrollLedger
                     " troll ZDO(s) in the world, " + missing.Count + " missing: " + fresh.Count + " new, " +
                     (missing.Count - fresh.Count) + " already reported at an earlier visit" +
                     (why.Length > 0 ? " (" + why + ")" : ""));
-        // performance 2026-11-17 (run 20261117-140105: 40 missing trolls = 40 log lines = 27 ms in ONE frame, ~0.65 ms
-        // per line): ONE line for the newly missing trolls and ONE debug line for the ones reported before, each
-        // listing them all (the file keeps every entry as evidence)
+        Announce(fresh, missing);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Compare:573", 2d))
+        {
+            ModLog.Every("TrollLedger.Compare:573", 2d, $"TrollLedger.Compare: returns {missing.Count} (line 573) - {fresh.Count} new - inputs (ids={ids.Count})");
+        }
+
+        return missing.Count;
+    }
+
+    // Performance 2026-11-17 (run 20261117-140105: 40 missing trolls = 40 log lines = 27 ms in ONE frame, ~0.65 ms per
+    // line): ONE line for the newly missing trolls and ONE debug line for the ones reported before, each listing them
+    // all (the file keeps every entry as evidence); the message names the first new one.
+    private static void Announce(List<LedgerEntry> fresh, List<LedgerEntry> missing)
+    {
         if (fresh.Count > 0)
         {
             var text = new StringBuilder("TrollLedger: " + fresh.Count +
@@ -561,43 +591,44 @@ internal static class TrollLedger
             }
 
             ModLog.Info(text.ToString());
-        }
-
-        if (ModLog.DebugOn)
-        {
-            var still = new StringBuilder();
-            foreach (LedgerEntry e in missing)
-            {
-                if (e.Missing)
-                {
-                    still.Append(still.Length == 0 ? "" : "; ").Append(e.Name).Append(" [").Append(e.Id)
-                        .Append("] since ").Append(e.MissingSince);
-                }
-            }
-
-            if (still.Length > 0)
-            {
-                ModLog.Verbose("TrollLedger: still missing (reported before, kept as evidence): " + still);
-            }
-        }
-
-        if (fresh.Count > 0)
-        {
             LedgerEntry first = fresh[0];
             Notify.Show(
                 Loc.T("stevethetroll_ledger_missing", fresh.Count.ToString(), first.Name, first.X.ToString("0"),
                     first.Z.ToString("0")), Notify.Kind.Farm);
         }
 
+        if (ModLog.DebugOn)
         {
-            int count = missing.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:600", 2d))
-            {
-                ModLog.Every("TrollLedger.Reconcile:315", 2d,
-                    $"TrollLedger.Reconcile: returns {count} (line 600)");
-            }
+            LogStillMissing(missing);
+        }
 
-            return count;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Announce:0", 2d))
+        {
+            ModLog.Every("TrollLedger.Announce:0", 2d, $"TrollLedger.Announce: done - {fresh.Count} new, {missing.Count} missing");
+        }
+    }
+
+    // The entries that were reported before and are still missing (kept as evidence), in one debug line.
+    private static void LogStillMissing(List<LedgerEntry> missing)
+    {
+        var still = new StringBuilder();
+        foreach (LedgerEntry e in missing)
+        {
+            if (e.Missing)
+            {
+                still.Append(still.Length == 0 ? "" : "; ").Append(e.Name).Append(" [").Append(e.Id)
+                    .Append("] since ").Append(e.MissingSince);
+            }
+        }
+
+        if (still.Length > 0)
+        {
+            ModLog.Verbose("TrollLedger: still missing (reported before, kept as evidence): " + still);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.LogStillMissing:0", 2d))
+        {
+            ModLog.Every("TrollLedger.LogStillMissing:0", 2d, $"TrollLedger.LogStillMissing: done - {missing.Count} missing");
         }
     }
 
@@ -667,9 +698,9 @@ internal static class TrollLedger
 
         {
             string safe = string.IsNullOrEmpty(world) ? "world" : world;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe:675", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe:706", 2d))
             {
-                ModLog.Every("TrollLedger.Safe:675", 2d, $"TrollLedger.Safe: returns {safe} (line 675)");
+                ModLog.Every("TrollLedger.Safe:706", 2d, $"TrollLedger.Safe: returns {safe} (line 706)");
             }
 
             return safe;
