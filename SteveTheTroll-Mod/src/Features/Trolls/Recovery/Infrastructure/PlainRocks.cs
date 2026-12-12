@@ -25,7 +25,7 @@ internal static class PlainRocks
             MineRock5 r5 = c.GetComponentInParent<MineRock5>();
             MineRock r = c.GetComponentInParent<MineRock>();
             Destructible des = c.GetComponentInParent<Destructible>();
-            GameObject root = r5 != null ? r5.gameObject : r != null ? r.gameObject : des != null ? des.gameObject : null;
+            GameObject root = RootOf(r5, r, des);
             if (root != null)
             {
                 List<string> drops = DropsOf(r5, r, des);
@@ -54,21 +54,57 @@ internal static class PlainRocks
         {
             DropOnDestroyed dod = des.GetComponent<DropOnDestroyed>();
             Collect(dod != null ? dod.m_dropWhenDestroyed : null, drops);
-            if (des.m_spawnWhenDestroyed != null)
-            {
-                DropOnDestroyed next = des.m_spawnWhenDestroyed.GetComponent<DropOnDestroyed>();
-                Collect(next != null ? next.m_dropWhenDestroyed : null, drops);
-                MineRock5 nextRock = des.m_spawnWhenDestroyed.GetComponent<MineRock5>();
-                Collect(nextRock != null ? nextRock.m_dropItems : null, drops);
-            }
+            AddSpawned(des, drops);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.DropsOf:71", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.DropsOf:65", 2d))
         {
-            ModLog.Every("PlainRocks.DropsOf:71", 2d, $"PlainRocks.DropsOf: returns {drops.Count} drop(s) (line 71)");
+            ModLog.Every("PlainRocks.DropsOf:65", 2d, $"PlainRocks.DropsOf: returns {drops.Count} drop(s) (line 65)");
         }
 
         return drops;
+    }
+
+    // A boulder that breaks into smaller rocks: what those drop counts too.
+    private static void AddSpawned(Destructible des, List<string> drops)
+    {
+        if (des.m_spawnWhenDestroyed != null)
+        {
+            DropOnDestroyed next = des.m_spawnWhenDestroyed.GetComponent<DropOnDestroyed>();
+            Collect(next != null ? next.m_dropWhenDestroyed : null, drops);
+            MineRock5 nextRock = des.m_spawnWhenDestroyed.GetComponent<MineRock5>();
+            Collect(nextRock != null ? nextRock.m_dropItems : null, drops);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.AddSpawned:0", 2d))
+        {
+            ModLog.Every("PlainRocks.AddSpawned:0", 2d, $"PlainRocks.AddSpawned: done - {drops.Count} drop(s) - inputs (des={des})");
+        }
+    }
+
+    // The object that owns the collider: a big mine rock, a mine rock or a destructible (null when none).
+    private static GameObject RootOf(MineRock5 r5, MineRock r, Destructible des)
+    {
+        GameObject root = null;
+        if (r5 != null)
+        {
+            root = r5.gameObject;
+        }
+        else if (r != null)
+        {
+            root = r.gameObject;
+        }
+        else if (des != null)
+        {
+            root = des.gameObject;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.RootOf:107", 2d))
+        {
+            ModLog.Every("PlainRocks.RootOf:107", 2d, $"PlainRocks.RootOf: returns {root} (line 107)");
+        }
+
+        return root;
     }
 
     private static void Collect(DropTable table, List<string> into)
@@ -81,10 +117,10 @@ internal static class PlainRocks
         if (table == null || table.m_drops == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:90", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:126", 2d))
                 {
                     ModLog.Every("PlainRocks.Collect:61", 2d,
-                        $"PlainRocks.Collect: returns (line 90) - inputs (table={table}, into={into})");
+                        $"PlainRocks.Collect: returns (line 126) - inputs (table={table}, into={into})");
                 }
 
                 return;

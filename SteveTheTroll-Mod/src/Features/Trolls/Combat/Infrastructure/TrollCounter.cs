@@ -802,7 +802,8 @@ internal sealed class TrollChase : MonoBehaviour
         _detourOpen = true;
         _detourFromDistance = flat.magnitude;
         string blocker = BlockerText(transform.position + Vector3.up, dir);
-        string detourWhere = feel ? " by the feelers" : " to the " + (goRight ? "right" : "left");
+        string sideName = goRight ? "right" : "left";
+        string detourWhere = feel ? " by the feelers" : " to the " + sideName;
         Character body = me;
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " makes no progress towards " + Target.name + " (" +
                     trigger + "; " + flat.magnitude.ToString("F1") + " m; troll at " +
@@ -830,10 +831,10 @@ internal sealed class TrollChase : MonoBehaviour
         float scoreRight = freeRight - (_lastDetourFailed && _lastSideRight ? FailedSidePenalty : 0f),
             scoreLeft = freeLeft - (_lastDetourFailed && !_lastSideRight ? FailedSidePenalty : 0f);
         bool goRight = Mathf.Abs(scoreRight - scoreLeft) < 0.25f ? !_lastSideRight : scoreRight > scoreLeft;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:839", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:840", 2d))
         {
             ModLog.Every("TrollChase.PickSide:0", 2d,
-                $"TrollChase.PickSide: returns {goRight} (line 839) - inputs (freeRight={freeRight}, freeLeft={freeLeft})");
+                $"TrollChase.PickSide: returns {goRight} (line 840) - inputs (freeRight={freeRight}, freeLeft={freeLeft})");
         }
 
         return goRight;
@@ -855,10 +856,10 @@ internal sealed class TrollChase : MonoBehaviour
                       hit.collider.transform.root.name + " at " + hit.distance.ToString("F1") + " m";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:864", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:865", 2d))
         {
             ModLog.Every("TrollChase.BlockerText:0", 2d,
-                $"TrollChase.BlockerText: returns {blocker} (line 864) - inputs (chest={chest}, dir={dir})");
+                $"TrollChase.BlockerText: returns {blocker} (line 865) - inputs (chest={chest}, dir={dir})");
         }
 
         return blocker;
@@ -879,9 +880,9 @@ internal sealed class TrollChase : MonoBehaviour
             float freeRun = Physics.SphereCast(from, CastRadius, offset / length, out hit, length)
                 ? hit.distance
                 : length;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun:887", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun:888", 2d))
             {
-                ModLog.Every("TrollChase.FreeRun:887", 2d, $"TrollChase.FreeRun: returns {freeRun} (line 887)");
+                ModLog.Every("TrollChase.FreeRun:888", 2d, $"TrollChase.FreeRun: returns {freeRun} (line 888)");
             }
 
             return freeRun;
@@ -922,10 +923,10 @@ internal sealed class TrollChase : MonoBehaviour
         if (Time.time < _nextNote)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Note:932", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Note:933", 2d))
                 {
                     ModLog.Every("TrollChase.Note:571", 2d,
-                        $"TrollChase.Note: returns (line 932) - inputs (me={me}, why={why}, distance={distance}, " +
+                        $"TrollChase.Note: returns (line 933) - inputs (me={me}, why={why}, distance={distance}, " +
                         $"reach={reach})");
                 }
 
