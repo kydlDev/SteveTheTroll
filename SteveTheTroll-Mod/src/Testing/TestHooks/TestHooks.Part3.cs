@@ -17,7 +17,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 3 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
-    /// The long-range search from the player for wood: "none" or " <flat metres> m <item>".
+    /// The long-range search from the player for wood: "none" or "
+    /// <flat metres> m <item>".
     [TestHook("stt.farSearch")]
     private static string FarSearch()
     {
