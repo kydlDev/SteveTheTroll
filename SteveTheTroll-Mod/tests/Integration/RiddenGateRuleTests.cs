@@ -101,7 +101,12 @@ public class RiddenGateRuleTests
         string path = Path.Combine(TestPaths.Src, file);
         Assert.That(File.Exists(path), Is.True,
             "driver file moved or renamed: " + path + " - update the list in this test together with its gate");
-        string method = MethodText(File.ReadAllText(path), signature);
+        // members moved out by the 500-line size split (PROJECT_RULES 7) live in <file>.Split<k>.cs
+        string all = File.ReadAllText(path);
+        foreach (string part in Directory.GetFiles(Path.GetDirectoryName(path),
+                     Path.GetFileNameWithoutExtension(path) + ".Split*.cs"))
+            all += "\n" + File.ReadAllText(part);
+        string method = MethodText(all, signature);
         Assert.That(method, Is.Not.Null,
             file + ": method '" + signature + "' not found - update the list in this test together with its gate");
         Assert.That(method, Does.Contain("RiddenGate.Refuses(").And.Contain("\"" + driver + "\""),
@@ -112,8 +117,12 @@ public class RiddenGateRuleTests
     [Test]
     public void LedgeStep_AsksTheGate_BeforeItWritesTheRootPosition()
     {
-        string text = File.ReadAllText(Path.Combine(TestPaths.Src,
-            @"Features\Trolls\Recovery\Infrastructure\TrollRecovery.Ledge.cs".Replace(@"\\", @"\")));
+        string ledgeFile = Path.Combine(TestPaths.Src,
+            @"Features\Trolls\Recovery\Infrastructure\TrollRecovery.Ledge.cs".Replace(@"\\", @"\"));
+        // members moved out by the 500-line size split (PROJECT_RULES 7) live in TrollRecovery.Ledge.Split<k>.cs
+        string text = File.ReadAllText(ledgeFile);
+        foreach (string part in Directory.GetFiles(Path.GetDirectoryName(ledgeFile), "TrollRecovery.Ledge.Split*.cs"))
+            text += "\n" + File.ReadAllText(part);
         string method = MethodText(text, "bool LedgeStep(float dt, ITrollMovement mv)");
         Assert.That(method, Is.Not.Null);
         // the write lives in LedgeMove (split out of LedgeStep for Sonar S3776); it is reached only through

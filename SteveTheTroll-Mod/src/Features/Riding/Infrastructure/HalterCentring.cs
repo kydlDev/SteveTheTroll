@@ -16,7 +16,7 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 ///     runs again when the back is 2 cm or more inside the chair back (the sitting animation moves the hips
 ///     afterwards).
 /// </summary>
-internal sealed class HalterCentring
+internal sealed partial class HalterCentring
 {
     private const float CentreFrom = 0.3f, CentreUntil = 2.5f, HipsDepth = 0.17f;
 
@@ -461,112 +461,6 @@ internal sealed class HalterCentring
         {
             ModLog.Every("HalterCentring.Inside:0", 2d,
                 $"HalterCentring.Inside: done {Done} - inputs (into={into}, inARow={_insideInARow})");
-        }
-    }
-
-    private bool FindHips()
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips", 2d))
-        {
-            ModLog.Every("HalterCentring.FindHips", 2d,
-                $"HalterCentring.FindHips: entered (tick {Environment.TickCount})");
-        }
-
-        if (_hips == null && _rider != null)
-        {
-            HalterVisual.TryFindDeep(_rider, "Hips", out _hips);
-        }
-
-        {
-            bool findHips = _hips != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips:488", 2d))
-            {
-                ModLog.Every("HalterCentring.FindHips:152", 2d,
-                    $"HalterCentring.FindHips: returns {findHips} (line 488)");
-            }
-
-            return findHips;
-        }
-    }
-
-    // The extent (m) of a renderer along the troll's forward axis, and its centre, in the troll's frame.
-    private bool PartZ(string part, out float centreZ, out float halfDepth, out float centreX)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ", 2d))
-        {
-            ModLog.Every("HalterCentring.PartZ", 2d, $"HalterCentring.PartZ(part={part})");
-        }
-
-        Transform part_ = _body.Find(part);
-        Renderer r = part_ != null ? part_.GetComponent<Renderer>() : null;
-        centreZ = halfDepth = centreX = 0f;
-        if (r == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ:512", 2d))
-                {
-                    ModLog.Every("HalterCentring.PartZ:164", 2d,
-                        $"HalterCentring.PartZ: returns false (line 512) - inputs (part={part})");
-                }
-
-                return false;
-            }
-        }
-
-        Vector3 c = _troll.InverseTransformPoint(r.bounds.center);
-        Vector3 e = r.bounds.extents, f = _troll.forward;
-        centreZ = c.z;
-        centreX = c.x;
-        halfDepth = Mathf.Abs(f.x) * e.x + Mathf.Abs(f.y) * e.y + Mathf.Abs(f.z) * e.z;
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ:528", 2d))
-            {
-                ModLog.Every("HalterCentring.PartZ:172", 2d,
-                    $"HalterCentring.PartZ: returns true (line 528) - inputs (part={part})");
-            }
-
-            return true;
-        }
-    }
-
-    // How far (m, in the troll's axes) the rider's hips are from the chair's middle line (ex), the forward correction
-    // still needed to glue the back to its place in front of the chair back (ez, both ways), and how far the back is
-    // INSIDE the chair back (into, 0 = in front of its inside face).
-    private void Measure(out float ex, out float ez, out float into)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Measure", 2d))
-        {
-            ModLog.Every("HalterCentring.Measure", 2d,
-                $"HalterCentring.Measure: entered (tick {Environment.TickCount})");
-        }
-
-        Vector3 h = _troll.InverseTransformPoint(_hips.position);
-        float seatX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : h.x;
-        float sz, sHalf, sx;
-        if (PartZ("Seat", out sz, out sHalf, out sx))
-        {
-            seatX = sx;
-        }
-
-        _dbgHipsX = h.x;
-        _dbgSeatX = seatX;
-        _dbgAnchorX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : 0f;
-        Transform seatPart = _body != null ? _body.Find("Seat") : null;
-        Renderer seatRenderer = seatPart != null ? seatPart.GetComponent<Renderer>() : null;
-        _dbgSeatKind = seatRenderer == null ? "none" : seatRenderer.GetType().Name;
-        ex = h.x - seatX;
-        ez = 0f;
-        into = 0f;
-        float cz, cHalf, cx, pz, pHalf, px;
-        if (PartZ("Cantle", out cz, out cHalf, out cx) && PartZ("Pommel", out pz, out pHalf, out px))
-        {
-            float
-                f = pz >= cz
-                    ? 1f
-                    : -1f; // + = towards the troll's head (the cantle is the back of the chair, the pommel the front)
-            float gap = f * (h.z - (cz + f * cHalf)); // hips centre to the chair back's INSIDE face
-            into = ChairFitRules.IntoBack(gap, HipsDepth);
-            ez = -f * ChairFitRules.ForwardError(gap, HipsDepth);
         }
     }
 }

@@ -35,6 +35,7 @@
     <Compile Include="..\..\src\Features\Trolls\Farming\Infrastructure\TripRules.cs" Link="Mod\TripRules.cs" />
     <!-- D-135 Troll Hub: pure rules + the building's data -->
     <Compile Include="..\..\src\Features\Hubs\Domain\HubRules.cs" Link="Mod\HubRules.cs" />
+    <Compile Include="..\..\src\Features\Hubs\Domain\HubRules.Split1.cs" Link="Mod\HubRules.Split1.cs" />
     <Compile Include="..\..\src\Features\Hubs\Domain\LandingRules.cs" Link="Mod\LandingRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\World\Domain\FirstTrollRules.cs" Link="Mod\FirstTrollRules.cs" />
     <Compile Include="..\..\src\Features\Hubs\Domain\HubUnlockRules.cs" Link="Mod\HubUnlockRules.cs" />
@@ -55,11 +56,13 @@
     <Compile Include="..\..\src\Features\Trolls\Taming\Domain\HealthRules.cs" Link="Mod\HealthRules.cs" />
     <!-- D-167 stuck detection and recovery: pure rules, the escalation ladder, the per troll + resource failure book (TargetRules: head-on test) -->
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\StuckRules.cs" Link="Mod\StuckRules.cs" />
+    <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\StuckRules.Split1.cs" Link="Mod\StuckRules.Split1.cs" />
     <!-- D-179 the troll's own way through clutter: push-through, feelers, bad spots -->
     <Compile Include="..\..\src\Features\Trolls\Movement\Domain\PathRules.cs" Link="Mod\PathRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\World\Domain\ZoneKeepRules.cs" Link="Mod\ZoneKeepRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\Registry\Domain\FrozenRules.cs" Link="Mod\FrozenRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\Registry\Domain\LedgerRules.cs" Link="Mod\LedgerRules.cs" />
+    <Compile Include="..\..\src\Features\Trolls\Registry\Domain\LedgerRules.Split1.cs" Link="Mod\LedgerRules.Split1.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\Obstruction.cs" Link="Mod\Obstruction.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\Side.cs" Link="Mod\Side.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\ProgressMeter.cs" Link="Mod\ProgressMeter.cs" />
