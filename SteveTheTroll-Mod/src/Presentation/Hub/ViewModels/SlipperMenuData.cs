@@ -59,7 +59,6 @@ internal static class SlipperMenuData
                 : "-";
             d.StationLevel = recipe.m_minStationLevel;
             CostumeMenuData.AddIngredients(d.Recipe, recipe);
-
         }
 
         ItemDrop.ItemData worn = SlipperStatsPatch.Worn(Player.m_localPlayer);

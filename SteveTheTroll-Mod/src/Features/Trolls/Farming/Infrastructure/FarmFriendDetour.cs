@@ -19,16 +19,17 @@ internal sealed class FarmFriendDetour
     // point
     private const float DetourCheckSeconds = 0.25f, LogSeconds = 10f, ArriveMetres = 0.8f;
 
-    /// Detours started / first (sideways) legs done / friends passed this session (the farm-friend-detour test logs
-    /// them, so the log says whether the detour code ran at all).
-    internal static int Triggers { get; set; }
-    internal static int SidewaysDone { get; set; }
-    internal static int Passed { get; set; }
-
     private Vector3 _detourTo, _secondLeg;
     private float _detourUntil, _nextCheck, _nextLog, _nextNearLog;
     private int _detours;
     private bool _onFirstLeg;
+
+    /// Detours started / first (sideways) legs done / friends passed this session (the farm-friend-detour test logs
+    /// them, so the log says whether the detour code ran at all).
+    internal static int Triggers { get; set; }
+
+    internal static int SidewaysDone { get; set; }
+    internal static int Passed { get; set; }
 
     /// 2026-11-15 (full runs 4-7 red, farm-friend-detour): true while a detour runs (sideways leg or second leg). The
     /// sideways step is no progress towards the goal, so TrollRecovery must not count it as 'stuck' (its stuck rule
@@ -64,7 +65,8 @@ internal sealed class FarmFriendDetour
         if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:70", 2d))
         {
             ModLog.Every("FarmFriendDetour.Check:0", 2d,
-                $"FarmFriendDetour.Check: returns {detour} (line 70) - inputs (self={self}, goal={goal}, targetName={targetName})");
+                $"FarmFriendDetour.Check: returns {detour} (line 70) - inputs (self={self}, goal={goal}, " +
+                $"targetName={targetName})");
         }
 
         return detour;
@@ -104,7 +106,8 @@ internal sealed class FarmFriendDetour
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Walk:110", 2d))
         {
-            ModLog.Every("FarmFriendDetour.Walk:110", 2d, $"FarmFriendDetour.Walk: returns {going} (line 110) - inputs (self={self}, goal={goal})");
+            ModLog.Every("FarmFriendDetour.Walk:110", 2d,
+                $"FarmFriendDetour.Walk: returns {going} (line 110) - inputs (self={self}, goal={goal})");
         }
 
         return going;
@@ -138,7 +141,8 @@ internal sealed class FarmFriendDetour
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.FindBlocker:144", 2d))
         {
-            ModLog.Every("FarmFriendDetour.FindBlocker:144", 2d, $"FarmFriendDetour.FindBlocker: returns {found} (line 144) - inputs (self={self}, goal={goal})");
+            ModLog.Every("FarmFriendDetour.FindBlocker:144", 2d,
+                $"FarmFriendDetour.FindBlocker: returns {found} (line 144) - inputs (self={self}, goal={goal})");
         }
 
         return found;
@@ -173,7 +177,8 @@ internal sealed class FarmFriendDetour
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Begin:0", 2d))
         {
-            ModLog.Every("FarmFriendDetour.Begin:0", 2d, $"FarmFriendDetour.Begin: done - inputs (self={self}, c={c}, goal={goal})");
+            ModLog.Every("FarmFriendDetour.Begin:0", 2d,
+                $"FarmFriendDetour.Begin: done - inputs (self={self}, c={c}, goal={goal})");
         }
     }
 

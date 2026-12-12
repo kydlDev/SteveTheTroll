@@ -1,17 +1,14 @@
 using System;
-using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
-// Size split of TrollDepot (PROJECT_RULES 7): the members of TrollDepot.Part2.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollDepot (PROJECT_RULES 7): the members of TrollDepot.Part2.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollDepot
 {
-
     private static void Remove(GameObject go)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove", 2d))

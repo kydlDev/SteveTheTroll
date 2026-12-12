@@ -77,7 +77,8 @@ internal static class TrollSpacing
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"TrollSpacing.Nudge: returns {pushed} - {TrollTaming.Tag(self)} ({n} checked, dir {dx}, {dz})");
+            ModLog.Verbose(
+                $"TrollSpacing.Nudge: returns {pushed} - {TrollTaming.Tag(self)} ({n} checked, dir {dx}, {dz})");
         }
 
         return pushed;

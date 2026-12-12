@@ -218,8 +218,7 @@ internal static partial class GapTestHooks
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
-        }
-        while (!scanDone);
+        } while (!scanDone);
 
         int n = 0, kept = 0;
         foreach (ZDO z in all)

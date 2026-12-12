@@ -321,7 +321,8 @@ internal sealed partial class TrollRage : MonoBehaviour
         bool result = !RiddenGate.Refuses(me, "TrollRage.Step") && Run(me, ai, dt);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:327", 2d))
         {
-            ModLog.Every("TrollRage.Step:327", 2d, $"TrollRage.Step: returns {result} (line 327) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollRage.Step:327", 2d,
+                $"TrollRage.Step: returns {result} (line 327) - inputs (ai={ai}, dt={dt})");
         }
 
         return result;
@@ -354,7 +355,9 @@ internal sealed partial class TrollRage : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Run:360", 2d))
         {
-            ModLog.Every("TrollRage.Run:360", 2d, $"TrollRage.Run: returns {result} (line 360) - raging {state.Raging}, locked until {state.LockedUntil}");
+            ModLog.Every("TrollRage.Run:360", 2d,
+                $"TrollRage.Run: returns {result} (line 360) - raging {state.Raging}, locked " +
+                $"until {state.LockedUntil}");
         }
 
         return result;
@@ -386,7 +389,8 @@ internal sealed partial class TrollRage : MonoBehaviour
         States[id] = state;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Advance:392", 2d))
         {
-            ModLog.Every("TrollRage.Advance:392", 2d, $"TrollRage.Advance: returns {state.Raging} (line 392) - inputs (alive={alive}, newEnemy={newEnemy})");
+            ModLog.Every("TrollRage.Advance:392", 2d,
+                $"TrollRage.Advance: returns {state.Raging} (line 392) - inputs (alive={alive}, newEnemy={newEnemy})");
         }
 
         return state;
@@ -423,14 +427,16 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         Mv().LookAt(point);
-        if (!(me.InAttack() || Time.time < _next || d > reach + 1f) && !(target != null && !ai.IsLookingAt(point, LookAngle)))
+        if (!(me.InAttack() || Time.time < _next || d > reach + 1f) &&
+            !(target != null && !ai.IsLookingAt(point, LookAngle)))
         {
             Swing(me, target);
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Fight:436", 2d))
         {
-            ModLog.Every("TrollRage.Fight:436", 2d, $"TrollRage.Fight: returns true (line 436) - inputs (d={d}, reach={reach})");
+            ModLog.Every("TrollRage.Fight:436", 2d,
+                $"TrollRage.Fight: returns true (line 436) - inputs (d={d}, reach={reach})");
         }
 
         return true;
@@ -452,7 +458,8 @@ internal sealed partial class TrollRage : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.PointOf:458", 2d))
         {
-            ModLog.Every("TrollRage.PointOf:458", 2d, $"TrollRage.PointOf: returns {point} (line 458) - inputs (target={target})");
+            ModLog.Every("TrollRage.PointOf:458", 2d,
+                $"TrollRage.PointOf: returns {point} (line 458) - inputs (target={target})");
         }
 
         return point;

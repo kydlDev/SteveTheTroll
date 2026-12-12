@@ -4,7 +4,6 @@ using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
 
@@ -151,7 +150,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
         HalterVisual v = prefab != null ? AttachParts(prefab, troll, rider) : null;
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:157", 2d))
         {
-            ModLog.Every("HalterVisual.Attach:157", 2d, $"HalterVisual.Attach: returns {v} (line 157) - inputs (troll={troll}, rider={rider})");
+            ModLog.Every("HalterVisual.Attach:157", 2d,
+                $"HalterVisual.Attach: returns {v} (line 157) - inputs (troll={troll}, rider={rider})");
         }
 
         return v;
@@ -192,7 +192,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.AttachParts:198", 2d))
         {
-            ModLog.Every("HalterVisual.AttachParts:198", 2d, $"HalterVisual.AttachParts: returns {v} (line 198) - inputs (troll={troll}, rider={rider})");
+            ModLog.Every("HalterVisual.AttachParts:198", 2d,
+                $"HalterVisual.AttachParts: returns {v} (line 198) - inputs (troll={troll}, rider={rider})");
         }
 
         return v;
@@ -236,7 +237,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
             $"hands {v._leashTo[0] != null && v._leashTo[1] != null})");
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Assemble:242", 2d))
         {
-            ModLog.Every("HalterVisual.Assemble:242", 2d, $"HalterVisual.Assemble: returns {v} (line 242) - inputs (troll={troll}, rider={rider})");
+            ModLog.Every("HalterVisual.Assemble:242", 2d,
+                $"HalterVisual.Assemble: returns {v} (line 242) - inputs (troll={troll}, rider={rider})");
         }
 
         return v;
@@ -300,7 +302,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LogRiderAnimator:0", 2d))
         {
-            ModLog.Every("HalterVisual.LogRiderAnimator:0", 2d, $"HalterVisual.LogRiderAnimator: done - inputs (rider={rider})");
+            ModLog.Every("HalterVisual.LogRiderAnimator:0", 2d,
+                $"HalterVisual.LogRiderAnimator: done - inputs (rider={rider})");
         }
     }
 

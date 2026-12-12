@@ -42,6 +42,7 @@ internal readonly struct ExploreHub
     internal float Z { get; }
     internal float Leash { get; }
 }
+
 /// <summary>
 ///     D-189 (user 2026-11-06 14:10: when everything within the hub's farm range is farmed, the troll "continues
 ///     walking forward, loads zones as it goes, and is stopped only at 1950 m from the hub"): the game-free choice of

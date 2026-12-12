@@ -1,26 +1,18 @@
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Reflection;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
-using SteveTheTroll.Features.Trolls.Backpack.Execution;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
-// Size split of BackpackPickup (PROJECT_RULES 7): the members of BackpackPickup.cs that did not fit the 500-line limit, unchanged.
+// Size split of BackpackPickup (PROJECT_RULES 7): the members of BackpackPickup.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class BackpackPickup
 {
-
     // One dropped item. Expected outcome: 1 when it was picked up, 0 when it was left, -1 when the pass must stop.
     private static int PickOne(ItemDrop d, Character troll)
     {

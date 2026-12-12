@@ -318,7 +318,8 @@ internal static partial class BackpackStore
         return added;
     }
 
-    // Puts the item into the first chest that takes it. Expected outcome: that chest's number, or -1 when none has room.
+    // Puts the item into the first chest that takes it. Expected outcome: that chest's number, or -1 when none has
+    // room.
     private static int FirstWithRoom(ZDO zdo, ItemDrop.ItemData item, Container store)
     {
         int at = -1;

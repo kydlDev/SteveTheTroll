@@ -1,11 +1,8 @@
-using System;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
@@ -17,10 +14,10 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
-// Size split of FarmHomeTrip (PROJECT_RULES 7): the members of FarmHomeTrip.cs that did not fit the 500-line limit, unchanged.
+// Size split of FarmHomeTrip (PROJECT_RULES 7): the members of FarmHomeTrip.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class FarmHomeTrip
 {
-
     // At the depot (or the walk ended): empties the backpack and decides what the troll does next.
     private bool UnloadAtDepot(MonsterAI ai, Vector3 bed, Vector3 flat, bool late)
     {
@@ -30,8 +27,8 @@ internal sealed partial class FarmHomeTrip
             ru.Reached(); // its counter starts again
             if (late)
             {
-                // the walk was ended by the limit, not by arriving: a running rage / detour / ledge walk is cut
-                // short, the next walk starts clean
+                // the walk was ended by the limit, not by arriving: a running rage / detour / ledge walk is cut short,
+                // the next walk starts clean
                 ru.Forget();
             }
         }
@@ -59,7 +56,9 @@ internal sealed partial class FarmHomeTrip
         bool result = AfterUnloaded(me, left, moved);
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.UnloadAtDepot:521", 2d))
         {
-            ModLog.Every("FarmHomeTrip.UnloadAtDepot:521", 2d, $"FarmHomeTrip.UnloadAtDepot: returns {result} (line 521) - inputs (late={late}, moved={moved}, left={left})");
+            ModLog.Every("FarmHomeTrip.UnloadAtDepot:521", 2d,
+                $"FarmHomeTrip.UnloadAtDepot: returns {result} (line 521) - inputs (late={late}, moved={moved}, " +
+                $"left={left})");
         }
 
         return result;
@@ -79,8 +78,8 @@ internal sealed partial class FarmHomeTrip
         else if (next == AfterUnload.StayHome)
         {
             Note(me, TripGrammar.TripDone, "stays home (owner wears no slippers)");
-            // D-173: no slippers - home is where it waits; GoHome walks it on to the home radius (not full any
-            // more) and the farmer ends there
+            // D-173: no slippers - home is where it waits; GoHome walks it on to the home radius (not full any more)
+            // and the farmer ends there
             _f.IsFull = false;
             _unloading = false;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) +
@@ -103,7 +102,8 @@ internal sealed partial class FarmHomeTrip
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.AfterUnloaded:564", 2d))
         {
-            ModLog.Every("FarmHomeTrip.AfterUnloaded:564", 2d, $"FarmHomeTrip.AfterUnloaded: returns {result} (line 564) - inputs (left={left}, moved={moved})");
+            ModLog.Every("FarmHomeTrip.AfterUnloaded:564", 2d,
+                $"FarmHomeTrip.AfterUnloaded: returns {result} (line 564) - inputs (left={left}, moved={moved})");
         }
 
         return result;

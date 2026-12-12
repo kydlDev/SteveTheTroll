@@ -264,7 +264,8 @@ internal static class TamedTrollStats
             {
                 ModLog.Every("HitLog.TellOwner:0", 2d, $"HitLog.TellOwner: enemy {enemy} - inputs (troll={troll})");
             }
-        }    }
+        }
+    }
 
     // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollStats_DamageFactor (MIGRATION_DECISIONS
     // A5)

@@ -57,7 +57,8 @@ internal static class SlipperUpgradeCostPatch
         int refresh = Ours.Count;
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:63", 2d))
         {
-            ModLog.Every("SlipperUpgradeCostPatch.Refresh:63", 2d, $"SlipperUpgradeCostPatch.Refresh: returns {refresh} (line 63)");
+            ModLog.Every("SlipperUpgradeCostPatch.Refresh:63", 2d,
+                $"SlipperUpgradeCostPatch.Refresh: returns {refresh} (line 63)");
         }
 
         return refresh;

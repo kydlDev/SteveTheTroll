@@ -56,11 +56,13 @@ internal static class HubSpeed
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.OwnerHas:62", 2d))
         {
-            ModLog.Every("HubSpeed.OwnerHas:62", 2d, $"HubSpeed.OwnerHas: returns {has} (line 62) - inputs (owner={owner})");
+            ModLog.Every("HubSpeed.OwnerHas:62", 2d,
+                $"HubSpeed.OwnerHas: returns {has} (line 62) - inputs (owner={owner})");
         }
 
         return has;
     }
+
     /// Flat metres from the troll to the nearest hub of its owner (-1 = none), refreshed once a second.
     internal static float Nearest(Character c)
     {
@@ -162,7 +164,8 @@ internal static class HubSpeed
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Tick:168", 2d))
         {
-            ModLog.Every("HubSpeed.Tick:168", 2d, $"HubSpeed.Tick: returns {slow} (line 168) (tick {Environment.TickCount})");
+            ModLog.Every("HubSpeed.Tick:168", 2d,
+                $"HubSpeed.Tick: returns {slow} (line 168) (tick {Environment.TickCount})");
         }
 
         return slow;
@@ -183,7 +186,8 @@ internal static class HubSpeed
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.CountSlow:189", 2d))
         {
-            ModLog.Every("HubSpeed.CountSlow:189", 2d, $"HubSpeed.CountSlow: returns {slow} (line 189) - inputs (me={me})");
+            ModLog.Every("HubSpeed.CountSlow:189", 2d,
+                $"HubSpeed.CountSlow: returns {slow} (line 189) - inputs (me={me})");
         }
 
         return slow;
@@ -210,6 +214,7 @@ internal static class HubSpeed
             ModLog.Every("HubSpeed.Warn:0", 2d, $"HubSpeed.Warn: slow {slow}");
         }
     }
+
     private sealed class Seen
     {
         public float At, NearestM;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -39,7 +40,7 @@ internal static partial class HubRules
         {
             float noSpawnRadius = configured <= 0f || float.IsNaN(configured)
                 ? 0f
-                : System.Math.Min(configured, MaxNoSpawn);
+                : Math.Min(configured, MaxNoSpawn);
             if (RuleLog.Due("HubRules.NoSpawnRadius:23", 2d))
             {
                 RuleLog.Every("HubRules.NoSpawnRadius:23", 2d,

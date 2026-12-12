@@ -1,12 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Core;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Domain;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -14,10 +9,10 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
-// Size split of TrollDepot (PROJECT_RULES 7): the members of TrollDepot.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollDepot (PROJECT_RULES 7): the members of TrollDepot.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollDepot
 {
-
     // Moves every stack of the backpack into a depot chest (building depots when allowed). Expected outcome: the number
     // of stacks moved; `left` counts the stacks that stayed in the backpack.
     private static int MoveAll(Character troll, Vector3 bed, long owner, ZDO zdo, bool trollOwner, out int left)
@@ -73,7 +68,8 @@ internal static partial class TrollDepot
     private static UnloadStep Settle(UnloadState s, ItemDrop.ItemData item, out Container into)
     {
         into = Room(s.InReach, item);
-        UnloadStep step = Unloads.Evaluate(new UnloadInput(s.TrollOwner, true, into != null, s.Built, MaxNewDepots)).Value;
+        UnloadStep step = Unloads.Evaluate(new UnloadInput(s.TrollOwner, true, into != null, s.Built, MaxNewDepots))
+            .Value;
         while (step == UnloadStep.BuildDepot)
         {
             Vector3 at;
@@ -91,7 +87,8 @@ internal static partial class TrollDepot
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Settle:547", 2d))
         {
-            ModLog.Every("TrollDepot.Settle:547", 2d, $"TrollDepot.Settle: returns {step} (line 547) - built {s.Built}");
+            ModLog.Every("TrollDepot.Settle:547", 2d,
+                $"TrollDepot.Settle: returns {step} (line 547) - built {s.Built}");
         }
 
         return step;
@@ -158,7 +155,8 @@ internal static partial class TrollDepot
         var room = new DepotRoom(can, can ? c.GetInventory().NrOfItems() : 0, group < 0 ? 0 : group);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RoomOf:611", 2d))
         {
-            ModLog.Every("TrollDepot.RoomOf:611", 2d, $"TrollDepot.RoomOf: returns {room} (line 611) - inputs (c={c}, index={index})");
+            ModLog.Every("TrollDepot.RoomOf:611", 2d,
+                $"TrollDepot.RoomOf: returns {room} (line 611) - inputs (c={c}, index={index})");
         }
 
         return room;
@@ -187,7 +185,8 @@ internal static partial class TrollDepot
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.GroupOf:639", 2d))
         {
-            ModLog.Every("TrollDepot.GroupOf:639", 2d, $"TrollDepot.GroupOf: returns {group} (line 639) - inputs (c={c}, index={index})");
+            ModLog.Every("TrollDepot.GroupOf:639", 2d,
+                $"TrollDepot.GroupOf: returns {group} (line 639) - inputs (c={c}, index={index})");
         }
 
         return group;
@@ -227,7 +226,8 @@ internal static partial class TrollDepot
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.TakeRoom:678", 2d))
         {
-            ModLog.Every("TrollDepot.TakeRoom:678", 2d, $"TrollDepot.TakeRoom: returns {taken} (line 678) - {rooms.Count} room(s)");
+            ModLog.Every("TrollDepot.TakeRoom:678", 2d,
+                $"TrollDepot.TakeRoom: returns {taken} (line 678) - {rooms.Count} room(s)");
         }
 
         return taken;

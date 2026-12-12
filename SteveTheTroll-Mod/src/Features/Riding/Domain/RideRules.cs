@@ -35,7 +35,7 @@ internal readonly struct TrollRideState
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"TrollRideState.TrollRideState(tamed={tamed}, mine={mine}, dead={dead}, " +
-                $"hasOtherRider={hasOtherRider})");
+                            $"hasOtherRider={hasOtherRider})");
         }
 
         Tamed = tamed;
@@ -104,6 +104,7 @@ internal static class RideRules
 
         return result;
     }
+
     /// The hover prompt is shown only when the key would do something. Expected outcome: true for Mount and Dismount.
     internal static bool PromptVisible(MountVerdict v)
     {

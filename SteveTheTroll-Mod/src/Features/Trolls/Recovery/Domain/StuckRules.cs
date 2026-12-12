@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Farming.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
@@ -165,7 +164,8 @@ internal static partial class StuckRules
 
         if (RuleLog.Due("StuckRules.HasOreWord:171", 2d))
         {
-            RuleLog.Every("StuckRules.HasOreWord:171", 2d, $"StuckRules.HasOreWord: returns {has} (line 171) - inputs (n={n})");
+            RuleLog.Every("StuckRules.HasOreWord:171", 2d,
+                $"StuckRules.HasOreWord: returns {has} (line 171) - inputs (n={n})");
         }
 
         return has;

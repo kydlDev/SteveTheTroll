@@ -156,6 +156,7 @@ internal static class DepotPlanner
         return nearest;
     }
 }
+
 /// <summary>D-173 (P6): what the unload does with one backpack stack.</summary>
 internal enum UnloadStep
 {

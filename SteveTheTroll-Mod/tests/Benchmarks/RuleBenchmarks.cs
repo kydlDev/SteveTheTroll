@@ -102,7 +102,8 @@ public class ExploreRulesBenchmarks
     public float Next_NothingBlocked()
     {
         float tx, tz, used;
-        return ExploreRules.Next(new ExploreStart(_px, _pz, _heading), new ExploreHub(_hx, _hz, _leash), _blockedNone, out tx, out tz, out used)
+        return ExploreRules.Next(new ExploreStart(_px, _pz, _heading), new ExploreHub(_hx, _hz, _leash), _blockedNone,
+            out tx, out tz, out used)
             ? tx + tz + used
             : 0f;
     }
@@ -111,7 +112,8 @@ public class ExploreRulesBenchmarks
     public float Next_MostDirectionsBlocked()
     {
         float tx, tz, used;
-        return ExploreRules.Next(new ExploreStart(_px, _pz, _heading), new ExploreHub(_hx, _hz, _leash), _blockedMost, out tx, out tz, out used)
+        return ExploreRules.Next(new ExploreStart(_px, _pz, _heading), new ExploreHub(_hx, _hz, _leash), _blockedMost,
+            out tx, out tz, out used)
             ? tx + tz + used
             : 0f;
     }

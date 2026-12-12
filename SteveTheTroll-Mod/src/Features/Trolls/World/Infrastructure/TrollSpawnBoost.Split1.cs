@@ -1,10 +1,7 @@
 using System;
-using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
@@ -12,10 +9,10 @@ using Random = UnityEngine.Random;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
-// Size split of TrollSpawnBoost (PROJECT_RULES 7): the members of TrollSpawnBoost.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollSpawnBoost (PROJECT_RULES 7): the members of TrollSpawnBoost.cs that did not fit the 500-line
+// limit, unchanged.
 internal static partial class TrollSpawnBoost
 {
-
     // Harmony hook: src/Integrations/Harmony/TrollsWorldPatches.cs, TrollSpawnBoost_LogForBoosted (MIGRATION_DECISIONS
     // A5)
     internal static class LogForBoosted
@@ -29,7 +26,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:0", 2d))
             {
-                ModLog.Every("LogForBoosted.Prefix:0", 2d, $"LogForBoosted.Prefix: done - inputs (__instance={__instance})");
+                ModLog.Every("LogForBoosted.Prefix:0", 2d,
+                    $"LogForBoosted.Prefix: done - inputs (__instance={__instance})");
             }
         }
 
@@ -51,7 +49,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Apply:0", 2d))
             {
-                ModLog.Every("LogForBoosted.Apply:0", 2d, $"LogForBoosted.Apply: done - set '{want}', boosted {boosted} - inputs (inst={inst})");
+                ModLog.Every("LogForBoosted.Apply:0", 2d,
+                    $"LogForBoosted.Apply: done - set '{want}', boosted {boosted} - inputs (inst={inst})");
             }
         }
 
@@ -66,7 +65,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.StoredSet:513", 2d))
             {
-                ModLog.Every("LogForBoosted.StoredSet:513", 2d, $"LogForBoosted.StoredSet: returns '{want}' (line 513) - inputs (zdo={zdo})");
+                ModLog.Every("LogForBoosted.StoredSet:513", 2d,
+                    $"LogForBoosted.StoredSet: returns '{want}' (line 513) - inputs (zdo={zdo})");
             }
 
             return want;
@@ -95,7 +95,9 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.TakePending:542", 2d))
             {
-                ModLog.Every("LogForBoosted.TakePending:542", 2d, $"LogForBoosted.TakePending: returns '{want}' (line 542) - boosted {boosted} - inputs (inst={inst})");
+                ModLog.Every("LogForBoosted.TakePending:542", 2d,
+                    $"LogForBoosted.TakePending: returns '{want}' (line 542) - boosted {boosted} - inputs " +
+                    $"(inst={inst})");
             }
 
             return want;
@@ -122,7 +124,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Restrict:0", 2d))
             {
-                ModLog.Every("LogForBoosted.Restrict:0", 2d, $"LogForBoosted.Restrict: done - kept {keep.Length} set(s) - inputs (inst={inst}, want={want})");
+                ModLog.Every("LogForBoosted.Restrict:0", 2d,
+                    $"LogForBoosted.Restrict: done - kept {keep.Length} set(s) - inputs (inst={inst}, want={want})");
             }
         }
 
@@ -149,7 +152,8 @@ internal static partial class TrollSpawnBoost
                         (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.StoreSet:0", 2d))
             {
-                ModLog.Every("LogForBoosted.StoreSet:0", 2d, $"LogForBoosted.StoreSet: done - boosted {boosted} - inputs (inst={inst}, want={want})");
+                ModLog.Every("LogForBoosted.StoreSet:0", 2d,
+                    $"LogForBoosted.StoreSet: done - boosted {boosted} - inputs (inst={inst}, want={want})");
             }
         }
     }

@@ -6,7 +6,9 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
-/// <summary>The rage's glow and the read-outs the lab tests ask for (kept out of TrollRage for the class size).</summary>
+/// <summary>
+///     The rage's glow and the read-outs the lab tests ask for (kept out of TrollRage for the class size).
+/// </summary>
 internal sealed partial class TrollRage
 {
     /// A small red light at the troll's chest: enough to show the rage, nothing big or shiny.

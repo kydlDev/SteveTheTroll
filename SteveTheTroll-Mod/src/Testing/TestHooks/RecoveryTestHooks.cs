@@ -128,9 +128,9 @@ internal static class RecoveryTestHooks
             CreatorField(piece) = creator;
         }
 
-        // D-172 (run 143014: 5 of 24 walls lost health with no troll swing at a wall in the log - the second layer
-        // wore for lack of support): the ring tests the troll, not the game's building physics, so the test walls
-        // do not wear from missing support / rain
+        // D-172 (run 143014: 5 of 24 walls lost health with no troll swing at a wall in the log - the second layer wore
+        // for lack of support): the ring tests the troll, not the game's building physics, so the test walls do not
+        // wear from missing support / rain
         WearNTear wnt = wall.GetComponent<WearNTear>();
         if (wnt != null)
         {
@@ -263,7 +263,7 @@ internal static class RecoveryTestHooks
             if (wnt == null)
             {
                 throw new InvalidOperationException("ring wall #" + k +
-                                    " has no WearNTear - fixture error, its damage cannot be measured");
+                                                    " has no WearNTear - fixture error, its damage cannot be measured");
             }
 
             float pct = wnt.GetHealthPercentage();

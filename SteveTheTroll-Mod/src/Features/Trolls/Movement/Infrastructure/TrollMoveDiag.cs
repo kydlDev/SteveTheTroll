@@ -27,7 +27,8 @@ internal static class TrollMoveDiag
         string text = body == null ? "movement unknown (no character)" : Facts(body, goal);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Describe:33", 2d))
         {
-            ModLog.Every("TrollMoveDiag.Describe:33", 2d, $"TrollMoveDiag.Describe: returns '{text}' (line 33) - inputs (body={body}, goal={goal})");
+            ModLog.Every("TrollMoveDiag.Describe:33", 2d,
+                $"TrollMoveDiag.Describe: returns '{text}' (line 33) - inputs (body={body}, goal={goal})");
         }
 
         return text;
@@ -40,12 +41,15 @@ internal static class TrollMoveDiag
         string path = PathText(body, ai, goal) + ", " + LastFind(ai, goal);
         string text = OwnerText(body) + ", " + path + ", " + GroundText(body) + ", on ground " + body.IsOnGround() +
                       ", move dir " + body.GetMoveDir().ToString("F1") + ", running " + body.IsRunning() +
-                      ", " + PhysicsText(body) + ", " + (ai == null ? "no AI" : "AI sleeping " + ai.IsSleeping() + ", alerted " + ai.IsAlerted()) +
+                      ", " + PhysicsText(body) + ", " + (ai == null
+                          ? "no AI"
+                          : "AI sleeping " + ai.IsSleeping() + ", alerted " + ai.IsAlerted()) +
                       ", dead " + body.IsDead() + ", encumbered " + body.IsEncumbered() +
                       ", time scale " + Time.timeScale.ToString("F2");
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.Facts:51", 2d))
         {
-            ModLog.Every("TrollMoveDiag.Facts:51", 2d, $"TrollMoveDiag.Facts: returns '{text}' (line 51) - inputs (body={body}, goal={goal})");
+            ModLog.Every("TrollMoveDiag.Facts:51", 2d,
+                $"TrollMoveDiag.Facts: returns '{text}' (line 51) - inputs (body={body}, goal={goal})");
         }
 
         return text;
@@ -62,7 +66,8 @@ internal static class TrollMoveDiag
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.OwnerText:68", 2d))
         {
-            ModLog.Every("TrollMoveDiag.OwnerText:68", 2d, $"TrollMoveDiag.OwnerText: returns '{owner}' (line 68) - inputs (body={body})");
+            ModLog.Every("TrollMoveDiag.OwnerText:68", 2d,
+                $"TrollMoveDiag.OwnerText: returns '{owner}' (line 68) - inputs (body={body})");
         }
 
         return owner;
@@ -92,7 +97,8 @@ internal static class TrollMoveDiag
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.PathText:98", 2d))
         {
-            ModLog.Every("TrollMoveDiag.PathText:98", 2d, $"TrollMoveDiag.PathText: returns '{path}' (line 98) - inputs (body={body}, goal={goal})");
+            ModLog.Every("TrollMoveDiag.PathText:98", 2d,
+                $"TrollMoveDiag.PathText: returns '{path}' (line 98) - inputs (body={body}, goal={goal})");
         }
 
         return path;
@@ -111,7 +117,8 @@ internal static class TrollMoveDiag
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.GroundText:117", 2d))
         {
-            ModLog.Every("TrollMoveDiag.GroundText:117", 2d, $"TrollMoveDiag.GroundText: returns '{ground}' (line 117) - inputs (body={body})");
+            ModLog.Every("TrollMoveDiag.GroundText:117", 2d,
+                $"TrollMoveDiag.GroundText: returns '{ground}' (line 117) - inputs (body={body})");
         }
 
         return ground;
@@ -131,7 +138,8 @@ internal static class TrollMoveDiag
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.LastFind:137", 2d))
         {
-            ModLog.Every("TrollMoveDiag.LastFind:137", 2d, $"TrollMoveDiag.LastFind: returns '{lastFind}' (line 137) - inputs (goal={goal})");
+            ModLog.Every("TrollMoveDiag.LastFind:137", 2d,
+                $"TrollMoveDiag.LastFind: returns '{lastFind}' (line 137) - inputs (goal={goal})");
         }
 
         return lastFind;
@@ -149,7 +157,8 @@ internal static class TrollMoveDiag
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMoveDiag.PhysicsText:155", 2d))
         {
-            ModLog.Every("TrollMoveDiag.PhysicsText:155", 2d, $"TrollMoveDiag.PhysicsText: returns '{physics}' (line 155) - inputs (body={body})");
+            ModLog.Every("TrollMoveDiag.PhysicsText:155", 2d,
+                $"TrollMoveDiag.PhysicsText: returns '{physics}' (line 155) - inputs (body={body})");
         }
 
         return physics;

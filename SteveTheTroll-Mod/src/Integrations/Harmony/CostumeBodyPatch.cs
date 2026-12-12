@@ -59,7 +59,8 @@ internal static class CostumeBodyPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:0", 2d))
         {
-            ModLog.Every("CostumeBodyPatch.Postfix:0", 2d, $"CostumeBodyPatch.Postfix: done - body {body} - inputs (__instance={__instance})");
+            ModLog.Every("CostumeBodyPatch.Postfix:0", 2d,
+                $"CostumeBodyPatch.Postfix: done - body {body} - inputs (__instance={__instance})");
         }
     }
 
@@ -95,7 +96,8 @@ internal static class CostumeBodyPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.HideBody:0", 2d))
         {
-            ModLog.Every("CostumeBodyPatch.HideBody:0", 2d, $"CostumeBodyPatch.HideBody: done - was {was} - inputs (inst={inst})");
+            ModLog.Every("CostumeBodyPatch.HideBody:0", 2d,
+                $"CostumeBodyPatch.HideBody: done - was {was} - inputs (inst={inst})");
         }
     }
 
@@ -109,11 +111,13 @@ internal static class CostumeBodyPatch
             anim.cullingMode = (AnimatorCullingMode)saved;
         }
 
-        ModLog.Verbose("CostumeBodyPatch: " + inst.name + " costume incomplete - own body shown again, animator culling " +
+        ModLog.Verbose("CostumeBodyPatch: " + inst.name +
+                       " costume incomplete - own body shown again, animator culling " +
                        (anim != null ? anim.cullingMode.ToString() : "-"));
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.ShowBody:0", 2d))
         {
-            ModLog.Every("CostumeBodyPatch.ShowBody:0", 2d, $"CostumeBodyPatch.ShowBody: done - inputs (inst={inst}, saved={saved})");
+            ModLog.Every("CostumeBodyPatch.ShowBody:0", 2d,
+                $"CostumeBodyPatch.ShowBody: done - inputs (inst={inst}, saved={saved})");
         }
     }
 }

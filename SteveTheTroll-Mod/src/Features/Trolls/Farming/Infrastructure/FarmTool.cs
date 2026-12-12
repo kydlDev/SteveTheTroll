@@ -151,8 +151,8 @@ internal sealed class FarmTool
                         e.GetType().Name);
         } // last resort: the game's own item setup
 
-        // D-175 (review): "tried" means an attempt was made, not that a tool came back - say which one the troll
-        // has now (the farmer still waits GiveUpNoWeaponSeconds for it)
+        // D-175 (review): "tried" means an attempt was made, not that a tool came back - say which one the troll has
+        // now (the farmer still waits GiveUpNoWeaponSeconds for it)
         ItemDrop.ItemData got = TrollWeapons.Pick(me, Attack.AttackType.Vertical, true) ??
                                 TrollWeapons.Pick(me, Attack.AttackType.Horizontal, true);
         if (got != null)

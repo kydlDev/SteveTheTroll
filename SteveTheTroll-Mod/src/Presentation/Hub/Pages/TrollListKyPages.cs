@@ -151,7 +151,8 @@ internal static class TrollListKyPages
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.RowOf:157", 2d))
         {
-            ModLog.Every("TrollListKyPages.RowOf:157", 2d, $"TrollListKyPages.RowOf: returns {row} (line 157) - dead {dead}");
+            ModLog.Every("TrollListKyPages.RowOf:157", 2d,
+                $"TrollListKyPages.RowOf: returns {row} (line 157) - dead {dead}");
         }
 
         return row;
@@ -178,7 +179,8 @@ internal static class TrollListKyPages
                 text("stevethetroll_yes"), text("stevethetroll_no")));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.AddButtons:0", 2d))
         {
-            ModLog.Every("TrollListKyPages.AddButtons:0", 2d, $"TrollListKyPages.AddButtons: done - inputs (troll={troll})");
+            ModLog.Every("TrollListKyPages.AddButtons:0", 2d,
+                $"TrollListKyPages.AddButtons: done - inputs (troll={troll})");
         }
     }
 

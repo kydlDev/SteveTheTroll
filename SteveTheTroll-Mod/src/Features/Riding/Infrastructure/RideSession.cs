@@ -265,6 +265,7 @@ internal static class RideSession
         _visual = null;
         WriteMountFile("");
     }
+
     /// Relog recovery (RideRecovery): the mount file's text, "" when there is none or it cannot be read (logged).
     /// Expected outcome: the text.
     internal static string ReadMountFile()

@@ -107,7 +107,9 @@ internal static class RecipeUnlockPatch
         {
             var names = new List<string>();
             foreach (string prefab in new[]
-                         { CostumeItems.HelmetName, CostumeItems.ChestName, CostumeItems.LegsName, CostumeItems.ClubName })
+                     {
+                         CostumeItems.HelmetName, CostumeItems.ChestName, CostumeItems.LegsName, CostumeItems.ClubName
+                     })
             {
                 GameObject go = db.GetItemPrefab(prefab);
                 ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
@@ -145,7 +147,8 @@ internal static class RecipeUnlockPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.LogMissing:0", 2d))
         {
-            ModLog.Every("RecipeUnlockPatch.LogMissing:0", 2d, $"RecipeUnlockPatch.LogMissing: all {all}, missing '{missing}'");
+            ModLog.Every("RecipeUnlockPatch.LogMissing:0", 2d,
+                $"RecipeUnlockPatch.LogMissing: all {all}, missing '{missing}'");
         }
     }
 
@@ -175,7 +178,8 @@ internal static class RecipeUnlockPatch
         if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:181", 2d))
         {
             ModLog.Every("RecipeUnlockPatch.AnyKnown:0", 2d,
-                $"RecipeUnlockPatch.AnyKnown: returns {any} (line 181) - inputs (materials={materials}, known={known})");
+                $"RecipeUnlockPatch.AnyKnown: returns {any} (line 181) - inputs (materials={materials}, " +
+                $"known={known})");
         }
 
         return any;
@@ -236,7 +240,9 @@ internal static class RecipeUnlockPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Discover:0", 2d))
         {
-            ModLog.Every("RecipeUnlockPatch.Discover:0", 2d, $"RecipeUnlockPatch.Discover: done - result {result}, before {before}, any {any} - inputs (piece={piece})");
+            ModLog.Every("RecipeUnlockPatch.Discover:0", 2d,
+                $"RecipeUnlockPatch.Discover: done - result {result}, before {before}, any {any} - inputs " +
+                $"(piece={piece})");
         }
     }
 
@@ -259,7 +265,9 @@ internal static class RecipeUnlockPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.ForCostume:265", 2d))
         {
-            ModLog.Every("RecipeUnlockPatch.ForCostume:265", 2d, $"RecipeUnlockPatch.ForCostume: returns {result} (line 265) - worn {worn} - inputs (piece={piece}, before={before}, any={any})");
+            ModLog.Every("RecipeUnlockPatch.ForCostume:265", 2d,
+                $"RecipeUnlockPatch.ForCostume: returns {result} (line 265) - worn {worn} - inputs (piece={piece}, " +
+                $"before={before}, any={any})");
         }
 
         return result;

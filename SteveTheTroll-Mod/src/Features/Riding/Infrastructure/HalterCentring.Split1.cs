@@ -6,10 +6,10 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
-// Size split of HalterCentring (PROJECT_RULES 7): the members of HalterCentring.cs that did not fit the 500-line limit, unchanged.
+// Size split of HalterCentring (PROJECT_RULES 7): the members of HalterCentring.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class HalterCentring
 {
-
     private bool FindHips()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips", 2d))

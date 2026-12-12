@@ -96,9 +96,9 @@ public class LedgeRulesTests
     public void RageStillComesFirst_ThenTheLedgeWalk()
     {
         var m = new RecoveryMachine();
-        Assert.That(Step(m, 10f, Stuck, rageable: true, cliffAhead: true, ledgeOk: true), Is.EqualTo(RecoveryCmd.StartRage));
+        Assert.That(Step(m, 10f, Stuck, true, cliffAhead: true, ledgeOk: true), Is.EqualTo(RecoveryCmd.StartRage));
         Assert.That(Step(m, 15f, 0f), Is.EqualTo(RecoveryCmd.EndRage));
-        Assert.That(Step(m, 16f, Stuck, rageable: true, cliffAhead: true, ledgeOk: true), Is.EqualTo(RecoveryCmd.StartLedge));
+        Assert.That(Step(m, 16f, Stuck, true, cliffAhead: true, ledgeOk: true), Is.EqualTo(RecoveryCmd.StartLedge));
     }
 
     [Test]

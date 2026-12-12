@@ -105,7 +105,8 @@ internal static class TrollHome
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:111", 2d))
         {
-            ModLog.Every("TrollHome.Tick:111", 2d, $"TrollHome.Tick: returns {result} (line 111) (tick {Environment.TickCount})");
+            ModLog.Every("TrollHome.Tick:111", 2d,
+                $"TrollHome.Tick: returns {result} (line 111) (tick {Environment.TickCount})");
         }
 
         return result;
@@ -192,7 +193,8 @@ internal static class TrollHome
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendOne:198", 2d))
         {
-            ModLog.Every("TrollHome.SendOne:198", 2d, $"TrollHome.SendOne: returns {sentNow} (line 198) - inputs (c={c})");
+            ModLog.Every("TrollHome.SendOne:198", 2d,
+                $"TrollHome.SendOne: returns {sentNow} (line 198) - inputs (c={c})");
         }
 
         return sentNow;
@@ -214,8 +216,7 @@ internal static class TrollHome
             do
             {
                 scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-            }
-            while (!scanDone && guard++ < 10000);
+            } while (!scanDone && guard++ < 10000);
 
             foreach (ZDO z in list)
             {
@@ -260,7 +261,8 @@ internal static class TrollHome
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:266", 2d))
         {
-            ModLog.Every("TrollHome.Relocate:266", 2d, $"TrollHome.Relocate: returns {moved} (line 266) - inputs (z={z}, slot={slot})");
+            ModLog.Every("TrollHome.Relocate:266", 2d,
+                $"TrollHome.Relocate: returns {moved} (line 266) - inputs (z={z}, slot={slot})");
         }
 
         return moved;
@@ -291,7 +293,8 @@ internal static class TrollHome
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:297", 2d))
         {
-            ModLog.Every("TrollHome.Place:297", 2d, $"TrollHome.Place: returns {placed} (line 297) - inputs (z={z}, slot={slot})");
+            ModLog.Every("TrollHome.Place:297", 2d,
+                $"TrollHome.Place: returns {placed} (line 297) - inputs (z={z}, slot={slot})");
         }
 
         return placed;
@@ -315,7 +318,8 @@ internal static class TrollHome
 
             if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:0", 2d))
             {
-                ModLog.Every("Logout.Prefix:0", 2d, $"Logout.Prefix: done - hasBed {hasBed} (tick {Environment.TickCount})");
+                ModLog.Every("Logout.Prefix:0", 2d,
+                    $"Logout.Prefix: done - hasBed {hasBed} (tick {Environment.TickCount})");
             }
         }
 
@@ -335,7 +339,8 @@ internal static class TrollHome
 
             if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveTrolls:341", 2d))
             {
-                ModLog.Every("Logout.MoveTrolls:341", 2d, $"Logout.MoveTrolls: returns {moved} (line 341) - inputs (bed={bed}, hasBed={hasBed})");
+                ModLog.Every("Logout.MoveTrolls:341", 2d,
+                    $"Logout.MoveTrolls: returns {moved} (line 341) - inputs (bed={bed}, hasBed={hasBed})");
             }
 
             return moved;
@@ -365,7 +370,8 @@ internal static class TrollHome
 
             if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveOne:371", 2d))
             {
-                ModLog.Every("Logout.MoveOne:371", 2d, $"Logout.MoveOne: returns {moved} (line 371) - inputs (c={c}, index={index})");
+                ModLog.Every("Logout.MoveOne:371", 2d,
+                    $"Logout.MoveOne: returns {moved} (line 371) - inputs (c={c}, index={index})");
             }
 
             return moved;

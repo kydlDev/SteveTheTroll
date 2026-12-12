@@ -24,6 +24,7 @@ internal readonly struct AheadStart
     internal float ForwardX { get; }
     internal float ForwardZ { get; }
 }
+
 /// <summary>
 ///     D-237 (user 2026-12-11): a player with no tamed troll gets one wild troll 50 m in front of them as soon as they
 ///     cross 200 m from their bed. Game-free rules: when it fires, and where the troll stands. Flat metres.

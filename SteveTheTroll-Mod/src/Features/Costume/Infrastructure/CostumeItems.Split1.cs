@@ -1,23 +1,15 @@
-using System;
 using System.Collections.Generic;
 using KydlCore.Common;
-using KydlCore.Features.Items.Contracts;
-using SteveTheTroll.Bootstrap;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Slippers.Infrastructure;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Integrations.KydlCore;
-using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;
 
-// Size split of CostumeItems (PROJECT_RULES 7): the members of CostumeItems.cs that did not fit the 500-line limit, unchanged.
+// Size split of CostumeItems (PROJECT_RULES 7): the members of CostumeItems.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class CostumeItems
 {
-
     // The 8 corners of every mesh of the look, in the space of the item.
     private static List<Vector3> LookPoints(Transform root, GameObject look)
     {
@@ -37,7 +29,8 @@ internal static partial class CostumeItems
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.LookPoints:496", 2d))
         {
-            ModLog.Every("CostumeItems.LookPoints:496", 2d, $"CostumeItems.LookPoints: returns {points.Count} point(s) (line 496) - inputs (look={look})");
+            ModLog.Every("CostumeItems.LookPoints:496", 2d,
+                $"CostumeItems.LookPoints: returns {points.Count} point(s) (line 496) - inputs (look={look})");
         }
 
         return points;
@@ -51,7 +44,8 @@ internal static partial class CostumeItems
             new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Corner:509", 2d))
         {
-            ModLog.Every("CostumeItems.Corner:509", 2d, $"CostumeItems.Corner: returns {corner} (line 509) - inputs (mb={mb}, i={i})");
+            ModLog.Every("CostumeItems.Corner:509", 2d,
+                $"CostumeItems.Corner: returns {corner} (line 509) - inputs (mb={mb}, i={i})");
         }
 
         return corner;
@@ -68,7 +62,8 @@ internal static partial class CostumeItems
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.BoxAround:525", 2d))
         {
-            ModLog.Every("CostumeItems.BoxAround:525", 2d, $"CostumeItems.BoxAround: returns {b} (line 525) - {points.Count} point(s)");
+            ModLog.Every("CostumeItems.BoxAround:525", 2d,
+                $"CostumeItems.BoxAround: returns {b} (line 525) - {points.Count} point(s)");
         }
 
         return b;
@@ -92,7 +87,8 @@ internal static partial class CostumeItems
                       " (vanilla colliders removed " + removed + ")";
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:548", 2d))
         {
-            ModLog.Every("CostumeItems.ReplaceColliders:548", 2d, $"CostumeItems.ReplaceColliders: returns {text} (line 548) - inputs (item={item})");
+            ModLog.Every("CostumeItems.ReplaceColliders:548", 2d,
+                $"CostumeItems.ReplaceColliders: returns {text} (line 548) - inputs (item={item})");
         }
 
         return text;

@@ -77,7 +77,8 @@ internal static class HubPlacement
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Tick:83", 2d))
         {
-            ModLog.Every("HubPlacement.Tick:83", 2d, $"HubPlacement.Tick: returns {now} (line 83) (tick {Environment.TickCount})");
+            ModLog.Every("HubPlacement.Tick:83", 2d,
+                $"HubPlacement.Tick: returns {now} (line 83) (tick {Environment.TickCount})");
         }
 
         return now;
@@ -109,7 +110,8 @@ internal static class HubPlacement
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlock:115", 2d))
         {
-            ModLog.Every("HubPlacement.Unlock:115", 2d, $"HubPlacement.Unlock: returns {now} (line 115) - inputs (p={p})");
+            ModLog.Every("HubPlacement.Unlock:115", 2d,
+                $"HubPlacement.Unlock: returns {now} (line 115) - inputs (p={p})");
         }
 
         return now;

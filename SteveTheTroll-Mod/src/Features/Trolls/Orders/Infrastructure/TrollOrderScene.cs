@@ -1,7 +1,7 @@
 using KydlCore.Common;
+using KydlCore.Core;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Orders.Application;
 using SteveTheTroll.Features.Trolls.Orders.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -42,7 +42,8 @@ internal static class TrollOrderScene
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Find:0", 2d))
         {
             ModLog.Every("TrollOrderScene.Find:0", 2d,
-                $"TrollOrderScene.Find: troll {rec.Troll}, owner {rec.Owner}, steer {steer}, candidate {rec.Candidate}");
+                $"TrollOrderScene.Find: troll {rec.Troll}, owner {rec.Owner}, steer {steer}, " +
+                $"candidate {rec.Candidate}");
         }
     }
 
@@ -76,7 +77,7 @@ internal static class TrollOrderScene
     /// The facts the order pipeline decides on.
     internal static OrderInput Input(in OrderScene scene)
     {
-        OrderInput input = new OrderInput
+        var input = new OrderInput
         {
             KeyPressed = scene.Pressed,
             PlayerAlive = scene.Alive,
@@ -90,14 +91,15 @@ internal static class TrollOrderScene
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Input:0", 2d))
         {
             ModLog.Every("TrollOrderScene.Input:0", 2d,
-                $"TrollOrderScene.Input: returns key {input.KeyPressed}, alive {input.PlayerAlive}, troll {input.HasTroll} (line 0)");
+                $"TrollOrderScene.Input: returns key {input.KeyPressed}, alive {input.PlayerAlive}, " +
+                $"troll {input.HasTroll} (line 0)");
         }
 
         return input;
     }
 
-    /// The pipeline refused: says which rule, for the two refusals a player can act on. Returns whether it was a success
-    /// (false).
+    /// The pipeline refused: says which rule, for the two refusals a player can act on. Returns whether it was a
+    /// success (false).
     internal static bool Explain(in OrderScene scene, OperationResponse<OrderKind> decision)
     {
         if (decision.Reason == OrderPipeline.NoTroll)

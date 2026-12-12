@@ -103,9 +103,11 @@ internal static class TrollTamingPatch
         {
             kind = "static";
         }
+
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.FieldKind:111", 2d))
         {
-            ModLog.Every("TrollTamingPatch.FieldKind:111", 2d, $"TrollTamingPatch.FieldKind: returns {kind} (line 111)");
+            ModLog.Every("TrollTamingPatch.FieldKind:111", 2d,
+                $"TrollTamingPatch.FieldKind: returns {kind} (line 111)");
         }
 
         return kind;
@@ -203,7 +205,8 @@ internal static class TrollTamingPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.TickWild:0", 2d))
         {
-            ModLog.Every("TrollTamingPatch.TickWild:0", 2d, $"TrollTamingPatch.TickWild: done - step {step}, capped {capped} - inputs (t={t})");
+            ModLog.Every("TrollTamingPatch.TickWild:0", 2d,
+                $"TrollTamingPatch.TickWild: done - step {step}, capped {capped} - inputs (t={t})");
         }
     }
 
@@ -214,7 +217,8 @@ internal static class TrollTamingPatch
                       (own != null ? own.name : "none") + " at " + ownDist.ToString("F1") + " m ";
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.WildText:220", 2d))
         {
-            ModLog.Every("TrollTamingPatch.WildText:220", 2d, $"TrollTamingPatch.WildText: returns {text} (line 220) - inputs (wearer={wearer}, own={own})");
+            ModLog.Every("TrollTamingPatch.WildText:220", 2d,
+                $"TrollTamingPatch.WildText: returns {text} (line 220) - inputs (wearer={wearer}, own={own})");
         }
 
         return text;
@@ -238,7 +242,8 @@ internal static class TrollTamingPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CountDownStep:0", 2d))
         {
-            ModLog.Every("TrollTamingPatch.CountDownStep:0", 2d, $"TrollTamingPatch.CountDownStep: done - left {left} - inputs (troll={troll}, before={before})");
+            ModLog.Every("TrollTamingPatch.CountDownStep:0", 2d,
+                $"TrollTamingPatch.CountDownStep: done - left {left} - inputs (troll={troll}, before={before})");
         }
     }
 
@@ -263,7 +268,8 @@ internal static class TrollTamingPatch
                        wearer.GetPlayerName());
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tamed:0", 2d))
         {
-            ModLog.Every("TrollTamingPatch.Tamed:0", 2d, $"TrollTamingPatch.Tamed: done - inputs (troll={troll}, wearer={wearer}, id={id})");
+            ModLog.Every("TrollTamingPatch.Tamed:0", 2d,
+                $"TrollTamingPatch.Tamed: done - inputs (troll={troll}, wearer={wearer}, id={id})");
         }
     }
 
@@ -292,7 +298,8 @@ internal static class TrollTamingPatch
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.TellTamer:0", 2d))
         {
-            ModLog.Every("TrollTamingPatch.TellTamer:0", 2d, $"TrollTamingPatch.TellTamer: done - inputs (wearer={wearer}, baseName={baseName})");
+            ModLog.Every("TrollTamingPatch.TellTamer:0", 2d,
+                $"TrollTamingPatch.TellTamer: done - inputs (wearer={wearer}, baseName={baseName})");
         }
     }
 

@@ -154,8 +154,8 @@ internal static partial class InGameTests
                     sh.m_setStatusEffect != null && recipe && col && sh.m_icons != null && sh.m_icons.Length > 0;
         if (n == CostumeItems.LegsName)
         {
-            // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own
-            // legs / feet show (CostumeBareFeet)
+            // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own legs /
+            // feet show (CostumeBareFeet)
             Transform skin = drop.transform.Find("attach_skin");
             good &= skin != null && skin.Find("CostumeFeet") == null;
         }
@@ -224,7 +224,8 @@ internal static partial class InGameTests
     }
 
     // One item: with the workbench known and a material known the recipe must be known. Appends the finding.
-    private static bool RecipeLine(Player p, ObjectDB db, HashSet<string> known, bool station, string n, StringBuilder sb)
+    private static bool RecipeLine(Player p, ObjectDB db, HashSet<string> known, bool station, string n,
+        StringBuilder sb)
     {
         ItemDrop drop = db.GetItemPrefab(n) != null ? db.GetItemPrefab(n).GetComponent<ItemDrop>() : null;
         Recipe recipe = drop != null ? db.GetRecipe(drop.m_itemData) : null;

@@ -2,18 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Domain;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
-// Size split of TrollZones (PROJECT_RULES 7): the members of TrollZones.Part2.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollZones (PROJECT_RULES 7): the members of TrollZones.Part2.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollZones
 {
-
     /// In-game test: the reflected methods exist with the parameters this class passes, and one FindObjects call on the
     /// player's zone works. Expected outcome: "PASS: ..." / "FAIL: ...".
     internal static string SelfCheck()
@@ -138,16 +135,6 @@ internal static partial class TrollZones
             }
         }
 
-        // How many zones of the cache fell into each band, and how many ZDOs were handed over.
-        private sealed class Tally
-        {
-            public int NearZones;
-            public int FarZones;
-            public int OutZones;
-            public int NotLoaded;
-            public int Added;
-        }
-
         // Adds the cached ZDOs of the kept zones to the game's near list and logs what was done.
         private static void Hand(List<ZDO> currentNearObjects)
         {
@@ -210,10 +197,10 @@ internal static partial class TrollZones
                     list = zo.All;
                 }
 
-                // D-150 (test run 014829: 134 NullReferenceExceptions in TerrainComp.Load, "Terrain compiler could
-                // not find hmap"): objects of a kept zone are only handed to the game once that zone's terrain is
-                // loaded (we poke it every second, it loads a moment later) - a TerrainComp created before its
-                // heightmap throws every frame.
+                // D-150 (test run 014829: 134 NullReferenceExceptions in TerrainComp.Load, "Terrain compiler could not
+                // find hmap"): objects of a kept zone are only handed to the game once that zone's terrain is loaded
+                // (we poke it every second, it loads a moment later) - a TerrainComp created before its heightmap
+                // throws every frame.
                 if (ZoneSystem.instance.IsZoneLoaded(zo.Zone))
                 {
                     tally.Added += AddValid(list, target);
@@ -247,10 +234,21 @@ internal static partial class TrollZones
 
             if (RuleLog.IsOn() && ModLog.IsDue("Create.AddValid:681", 2d))
             {
-                ModLog.Every("Create.AddValid:681", 2d, $"Create.AddValid: returns {added} (line 681) - inputs (list={list})");
+                ModLog.Every("Create.AddValid:681", 2d,
+                    $"Create.AddValid: returns {added} (line 681) - inputs (list={list})");
             }
 
             return added;
+        }
+
+        // How many zones of the cache fell into each band, and how many ZDOs were handed over.
+        private sealed class Tally
+        {
+            public int Added;
+            public int FarZones;
+            public int NearZones;
+            public int NotLoaded;
+            public int OutZones;
         }
     }
 }

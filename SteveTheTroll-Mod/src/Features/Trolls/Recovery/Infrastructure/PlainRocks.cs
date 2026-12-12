@@ -54,7 +54,8 @@ internal static class PlainRocks
 
         if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Describe:60", 2d))
         {
-            ModLog.Every("PlainRocks.Describe:60", 2d, $"PlainRocks.Describe: returns {text} (line 60) - inputs (prefab={prefab})");
+            ModLog.Every("PlainRocks.Describe:60", 2d,
+                $"PlainRocks.Describe: returns {text} (line 60) - inputs (prefab={prefab})");
         }
 
         return text;
@@ -95,7 +96,8 @@ internal static class PlainRocks
 
         if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.AddSpawned:0", 2d))
         {
-            ModLog.Every("PlainRocks.AddSpawned:0", 2d, $"PlainRocks.AddSpawned: done - {drops.Count} drop(s) - inputs (des={des})");
+            ModLog.Every("PlainRocks.AddSpawned:0", 2d,
+                $"PlainRocks.AddSpawned: done - {drops.Count} drop(s) - inputs (des={des})");
         }
     }
 

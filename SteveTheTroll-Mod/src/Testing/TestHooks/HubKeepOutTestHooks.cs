@@ -25,7 +25,7 @@ internal static partial class TestHooks
         if (Vector3.Dot(off, fwd) <= 0f || off.magnitude < 16f)
         {
             throw new InvalidOperationException("hub offset (" + dx + ", " + dz +
-                                ") must be in front of the player and at least 16 m away");
+                                                ") must be in front of the player and at least 16 m away");
         }
 
         GameObject prefab = ZNetScene.instance.GetPrefab(HubData.PrefabName);

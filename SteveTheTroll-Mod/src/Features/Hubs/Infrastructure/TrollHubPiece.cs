@@ -48,7 +48,8 @@ internal class TrollHubPiece : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:0", 2d))
         {
-            ModLog.Every("TrollHubPiece.Update:0", 2d, $"TrollHubPiece.Update: owner {mine} (tick {Environment.TickCount})");
+            ModLog.Every("TrollHubPiece.Update:0", 2d,
+                $"TrollHubPiece.Update: owner {mine} (tick {Environment.TickCount})");
         }
     }
 
@@ -77,7 +78,8 @@ internal class TrollHubPiece : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Number:0", 2d))
         {
-            ModLog.Every("TrollHubPiece.Number:0", 2d, $"TrollHubPiece.Number: done - creator {creator} - inputs (zdo={zdo})");
+            ModLog.Every("TrollHubPiece.Number:0", 2d,
+                $"TrollHubPiece.Number: done - creator {creator} - inputs (zdo={zdo})");
         }
     }
 

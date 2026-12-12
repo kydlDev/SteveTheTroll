@@ -39,7 +39,8 @@ internal static class ModelKyPages
     {
         if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.AddGroup", 2d))
         {
-            ModLog.Every("ModelKyPages.AddGroup", 2d, $"ModelKyPages.AddGroup(page={page}, g={g}, q1={q1}, qMax={qMax})");
+            ModLog.Every("ModelKyPages.AddGroup", 2d,
+                $"ModelKyPages.AddGroup(page={page}, g={g}, q1={q1}, qMax={qMax})");
         }
 
         KySection s = page.Section(g.Title);

@@ -2,17 +2,12 @@ using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Contracts;
-using SteveTheTroll.Features.Trolls.Home.Domain;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
@@ -209,7 +204,9 @@ internal sealed partial class FarmHomeTrip
         bool goHomeResult = goHome;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.GoHome:215", 2d))
         {
-            ModLog.Every("FarmHomeTrip.GoHome:215", 2d, $"FarmHomeTrip.GoHome: returns {goHomeResult} (line 215) - hasBed {hasBed}, atHub {atHub}, unloading {_unloading}");
+            ModLog.Every("FarmHomeTrip.GoHome:215", 2d,
+                $"FarmHomeTrip.GoHome: returns {goHomeResult} (line 215) - hasBed {hasBed}, atHub {atHub}, " +
+                $"unloading {_unloading}");
         }
 
         return goHomeResult;
@@ -222,7 +219,8 @@ internal sealed partial class FarmHomeTrip
         _f.Remove();
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.GiveUpNoHome:0", 2d))
         {
-            ModLog.Every("FarmHomeTrip.GiveUpNoHome:0", 2d, $"FarmHomeTrip.GiveUpNoHome: farm job removed - troll {TrollTaming.Tag(_f)}");
+            ModLog.Every("FarmHomeTrip.GiveUpNoHome:0", 2d,
+                $"FarmHomeTrip.GiveUpNoHome: farm job removed - troll {TrollTaming.Tag(_f)}");
         }
     }
 
@@ -251,15 +249,16 @@ internal sealed partial class FarmHomeTrip
         bool busyResult = busy;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.WalkOrArrive:257", 2d))
         {
-            ModLog.Every("FarmHomeTrip.WalkOrArrive:257", 2d, $"FarmHomeTrip.WalkOrArrive: returns {busyResult} (line 257) - there {there}, d {d:F1} m");
+            ModLog.Every("FarmHomeTrip.WalkOrArrive:257", 2d,
+                $"FarmHomeTrip.WalkOrArrive: returns {busyResult} (line 257) - there {there}, d {d:F1} m");
         }
 
         return busyResult;
     }
 
-    // D-095 (user: "5-25m from the bed ... don't just keep walking trying to get closer without being able to do so"): a
-    // full troll unloads as soon as it is within the depot ring (25 m); any troll counts as home once within 25 m when it
-    // stops getting closer (bed inside a house it cannot enter) for StuckHomeSeconds.
+    // D-095 (user: "5-25m from the bed ... don't just keep walking trying to get closer without being able to do so"):
+    // a full troll unloads as soon as it is within the depot ring (25 m); any troll counts as home once within 25 m
+    // when it stops getting closer (bed inside a house it cannot enter) for StuckHomeSeconds.
     private void TrackClosest(float d)
     {
         if (d < _homeBest - 0.5f)
@@ -270,7 +269,8 @@ internal sealed partial class FarmHomeTrip
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.TrackClosest:0", 2d))
         {
-            ModLog.Every("FarmHomeTrip.TrackClosest:0", 2d, $"FarmHomeTrip.TrackClosest: d {d:F1} m, closest {_homeBest:F1} m");
+            ModLog.Every("FarmHomeTrip.TrackClosest:0", 2d,
+                $"FarmHomeTrip.TrackClosest: d {d:F1} m, closest {_homeBest:F1} m");
         }
     }
 
@@ -279,7 +279,8 @@ internal sealed partial class FarmHomeTrip
         bool stuck = d <= ringMax && Time.time - _homeBestAt > StuckHomeSeconds;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.IsStuck:285", 2d))
         {
-            ModLog.Every("FarmHomeTrip.IsStuck:285", 2d, $"FarmHomeTrip.IsStuck: returns {stuck} (line 285) - d {d:F1} m, ring {ringMax:F0} m");
+            ModLog.Every("FarmHomeTrip.IsStuck:285", 2d,
+                $"FarmHomeTrip.IsStuck: returns {stuck} (line 285) - d {d:F1} m, ring {ringMax:F0} m");
         }
 
         return stuck;
@@ -295,9 +296,12 @@ internal sealed partial class FarmHomeTrip
             _nextArrivalLog = Time.time + 5f;
             // T-214: why a troll walks or does not (a full troll within 25 m never walks)
             ModLog.Decision("FarmHomeTrip.arrival", there ? "home" : "walk", TrollTaming.Tag(_f) + " is " +
-                            d.ToString("F1") + " m from the " + (atHub ? "hub" : "bed") + ", full " +
-                            _f.IsFull + ", counts as home within " + (home + 1f).ToString("F0") +
-                            " m (full: " + ringMax.ToString("F0") + " m), stuck-home " + stuck);
+                                                                             d.ToString("F1") + " m from the " +
+                                                                             (atHub ? "hub" : "bed") + ", full " +
+                                                                             _f.IsFull + ", counts as home within " +
+                                                                             (home + 1f).ToString("F0") +
+                                                                             " m (full: " + ringMax.ToString("F0") +
+                                                                             " m), stuck-home " + stuck);
         }
     }
 
@@ -323,11 +327,13 @@ internal sealed partial class FarmHomeTrip
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.WalkHome:0", 2d))
         {
-            ModLog.Every("FarmHomeTrip.WalkHome:0", 2d, $"FarmHomeTrip.WalkHome: recovery drives {recoveryDrives}, d {d:F1} m");
+            ModLog.Every("FarmHomeTrip.WalkHome:0", 2d,
+                $"FarmHomeTrip.WalkHome: recovery drives {recoveryDrives}, d {d:F1} m");
         }
     }
 
-    // At the hub / bed: a full troll goes on to a depot, any other waits. Returns whether the trip goes on (to the depot).
+    // At the hub / bed: a full troll goes on to a depot, any other waits. Returns whether the trip goes on (to the
+    // depot).
     private bool Arrive(MonsterAI ai, Vector3 bed, bool atHub, float d, bool there)
     {
         Character me = _f.GetComponent<Character>();
@@ -361,7 +367,8 @@ internal sealed partial class FarmHomeTrip
         bool arriveResult = busy;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.Arrive:367", 2d))
         {
-            ModLog.Every("FarmHomeTrip.Arrive:367", 2d, $"FarmHomeTrip.Arrive: returns {arriveResult} (line 367) - full {_f.IsFull}, d {d:F1} m");
+            ModLog.Every("FarmHomeTrip.Arrive:367", 2d,
+                $"FarmHomeTrip.Arrive: returns {arriveResult} (line 367) - full {_f.IsFull}, d {d:F1} m");
         }
 
         return arriveResult;
@@ -441,20 +448,20 @@ internal sealed partial class FarmHomeTrip
         return result;
     }
 
-    // 2026-11-08 (agent24-full10b, far-troll-goes-home-obstacle-route: the troll stood 9 m from its hub behind
-    // a wall line and tried to reach the depot chest 23 m away for 4 minutes - the game's path search has no
-    // way round, BaseAI then stops in place, and this plain walk had no stuck detection, so only
-    // TrollFrozenWatch's 10 s reclaim ever moved it; the test passed at ~100 s in full8 / full9 / full10 by
-    // luck): the walk to the depot is a walk like the one to the hub - TrollRecovery sees "not getting
-    // anywhere" and detours (a depot is never abandoned: the 60 s walk limit ends it)
+    // 2026-11-08 (agent24-full10b, far-troll-goes-home-obstacle-route: the troll stood 9 m from its hub behind a wall
+    // line and tried to reach the depot chest 23 m away for 4 minutes - the game's path search has no way round, BaseAI
+    // then stops in place, and this plain walk had no stuck detection, so only TrollFrozenWatch's 10 s reclaim ever
+    // moved it; the test passed at ~100 s in full8 / full9 / full10 by luck): the walk to the depot is a walk like the
+    // one to the hub - TrollRecovery sees "not getting anywhere" and detours (a depot is never abandoned: the 60 s walk
+    // limit ends it)
     private bool WalkToDepot(float dt, Vector3 flat)
     {
         long ka, kb;
         RecoveryKeys.KeyOfPlace(_unloadAt, out ka, out kb);
         if (ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0))
         {
-            // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit,
-            // whether recovery is busy
+            // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit, whether
+            // recovery is busy
             ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0,
                 TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1") + ": " +
                 flat.magnitude.ToString("F1") + " m to go (unloads within " + UnloadMetres.ToString("F0") +
@@ -471,7 +478,8 @@ internal sealed partial class FarmHomeTrip
         bool unloading = _unloading;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.WalkToDepot:477", 2d))
         {
-            ModLog.Every("FarmHomeTrip.WalkToDepot:477", 2d, $"FarmHomeTrip.WalkToDepot: returns {unloading} (line 477) - inputs (dt={dt}, flat={flat})");
+            ModLog.Every("FarmHomeTrip.WalkToDepot:477", 2d,
+                $"FarmHomeTrip.WalkToDepot: returns {unloading} (line 477) - inputs (dt={dt}, flat={flat})");
         }
 
         return unloading;

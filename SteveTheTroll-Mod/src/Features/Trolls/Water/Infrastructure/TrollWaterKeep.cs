@@ -129,13 +129,15 @@ internal static class TrollWaterKeep
             if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Prefix:135", 2d))
             {
                 ModLog.Every("KeepAway.Prefix:0", 2d,
-                    $"KeepAway.Prefix: returns {!applies} (line 135) - inputs (__instance={__instance}, go={go}, dt={dt})");
+                    $"KeepAway.Prefix: returns {!applies} (line 135) - inputs (__instance={__instance}, go={go}, " +
+                    $"dt={dt})");
             }
 
             return !applies;
         }
 
-        // The troll in water holds / backs off to / follows to the ring around the player instead of the game's own move.
+        // The troll in water holds / backs off to / follows to the ring around the player instead of the game's own
+        // move.
         private static void Keep(BaseAI ai, Character c, GameObject go, float dt)
         {
             float keep = ModSettings.WaterKeepDistance.Value;

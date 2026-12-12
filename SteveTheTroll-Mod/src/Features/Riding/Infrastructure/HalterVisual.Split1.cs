@@ -1,19 +1,16 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
-using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 
-// Size split of HalterVisual (PROJECT_RULES 7): the members of HalterVisual.cs that did not fit the 500-line limit, unchanged.
+// Size split of HalterVisual (PROJECT_RULES 7): the members of HalterVisual.cs that did not fit the 500-line limit,
+// unchanged.
 internal sealed partial class HalterVisual
 {
-
     private void Apply()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Apply", 2d))
@@ -93,9 +90,9 @@ internal sealed partial class HalterVisual
     }
 
 
-    // One rein: the line runs ring -> three waypoints outside the head and neck -> hand, sagging a little.
-    // 2026-11-06 (user: the reins must go around the neck, not into it, and hook on the outside of the rings): the
-    // waypoints are in the halter's own space, the troll has no collision for a line.
+    // One rein: the line runs ring -> three waypoints outside the head and neck -> hand, sagging a little. 2026-11-06
+    // (user: the reins must go around the neck, not into it, and hook on the outside of the rings): the waypoints are
+    // in the halter's own space, the troll has no collision for a line.
     private void Rein(int i)
     {
         LineRenderer lr = _lines[i];

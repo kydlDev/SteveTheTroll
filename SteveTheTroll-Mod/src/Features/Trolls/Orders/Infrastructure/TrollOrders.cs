@@ -7,12 +7,8 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Application;
-using SteveTheTroll.Features.Trolls.Orders.Commands;
 using SteveTheTroll.Features.Trolls.Orders.Domain;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
@@ -28,10 +24,17 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 internal static class TrollOrders
 {
     internal const float RayMetres = 80f, OrderRange = 100f;
-    internal static int _mask { get; set; }
     internal static readonly RaycastHit[] Hits = new RaycastHit[32];
 
     private static readonly OrderPipeline Pipeline = new();
+
+    private static readonly KeyRecord Record = new();
+
+    private static bool _fakeThisFrame;
+    private static Character _watch;
+    private static float _watchUntil, _nextWatch;
+    private static string _watchLast = "";
+    internal static int _mask { get; set; }
 
     /// D-171: TestLab only (hook stt.aimAt) - the next attack-key ray aims from the camera at this object's centre;
     /// used up by one press. null in normal play.
@@ -45,14 +48,7 @@ internal static class TrollOrders
     // outcome: the creature or null (+ source). D-172 (review: "add a pre-press check that the actual GameCamera ray
     // intersects the target tree"): the test asks the SAME lookup the attack key uses, without an order
     internal static bool _probing { get; set; }
-
-    private static readonly KeyRecord Record = new();
-
-    private static bool _fakeThisFrame;
     internal static string _lastRay { get; set; } = "";
-    private static Character _watch;
-    private static float _watchUntil, _nextWatch;
-    private static string _watchLast = "";
 
     internal static string KeyLog =>
         _probing ? "TrollOrders: test probe - the crosshair is on " : "TrollOrders: attack key on ";
@@ -152,7 +148,8 @@ internal static class TrollOrders
             : TrollOrderScene.Explain(in scene, decision);
         if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:158", 2d))
         {
-            ModLog.Every("KeyRecord.TickCore:158", 2d, $"KeyRecord.TickCore: returns {given} (line 158) - decision {rec.Decision}");
+            ModLog.Every("KeyRecord.TickCore:158", 2d,
+                $"KeyRecord.TickCore: returns {given} (line 158) - decision {rec.Decision}");
         }
 
         return given;
@@ -174,10 +171,11 @@ internal static class TrollOrders
         rec.Alive = alive;
         bool blocked = alive && IsUiBlocked();
         rec.Blocked = blocked;
-        OrderScene scene = new OrderScene { Player = p, Pressed = pressed, Alive = alive, Blocked = blocked };
+        var scene = new OrderScene { Player = p, Pressed = pressed, Alive = alive, Blocked = blocked };
         if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.ReadKey:0", 2d))
         {
-            ModLog.Every("KeyRecord.ReadKey:0", 2d, $"KeyRecord.ReadKey: pressed {pressed}, alive {alive}, blocked {blocked} (returns the scene)");
+            ModLog.Every("KeyRecord.ReadKey:0", 2d,
+                $"KeyRecord.ReadKey: pressed {pressed}, alive {alive}, blocked {blocked} (returns the scene)");
         }
 
         return scene;
@@ -205,7 +203,8 @@ internal static class TrollOrders
         _watchLast = now;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrders.WatchAttack:0", 2d))
         {
-            ModLog.Every("TrollOrders.WatchAttack:0", 2d, $"TrollOrders.WatchAttack: troll {TrollTaming.Tag(troll)} holds {now}");
+            ModLog.Every("TrollOrders.WatchAttack:0", 2d,
+                $"TrollOrders.WatchAttack: troll {TrollTaming.Tag(troll)} holds {now}");
         }
     }
 

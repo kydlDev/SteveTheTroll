@@ -1,6 +1,5 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;
@@ -17,29 +16,6 @@ namespace SteveTheTroll.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    // [General]: the mod switch and one Enable per functionality (PROJECT_RULES 11), all in one place (user 2026-11-15)
-    public static ConfigEntry<bool> EnableMod { get; set; }
-    public static ConfigEntry<bool> SlippersEnable { get; set; }
-    public static ConfigEntry<bool> CostumeEnable { get; set; }
-    public static ConfigEntry<bool> TrollsEnable { get; set; }
-    public static ConfigEntry<bool> HubEnable { get; set; }
-    public static ConfigEntry<bool> RidingEnable { get; set; }
-
-    // [TrollHub]: the Troll Hub building (D-135); its switch (General / Enable Troll Hub) needs Enable Trolls too
-    public static ConfigEntry<bool> HubAutoAssign { get; set; }
-
-    // [Trolls]: the attack key and two switches for what tamed trolls may break / mine (user 2026-11-15)
-    public static ConfigEntry<KeyCode> AttackKey { get; set; }
-
-    /// D-236 / KydlCore D-177: the attack order on a gamepad (hold LT + LB and press Y by default).
-    public static KyPadCombo AttackPad { get; set; }
-
-    public static ConfigEntry<bool> BreakWalls { get; set; }
-    public static ConfigEntry<bool> MineGammeltroll { get; set; }
-
-    // [DebugLog]
-    public static ConfigEntry<bool> DebugLog { get; set; }
-
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- --- T-008a troll taming (D-037 / D-038): the user's numbers. ---
     public static readonly Tunable<float> TameSeconds = new("TrollTaming", "TameSeconds", 60f, 5f, 600f,
@@ -389,6 +365,29 @@ internal static class ModSettings
     public static readonly Tunable<float> RideLeashWidth = new("TrollRiding", "LeashWidth", 0.1f, 0.02f, 0.4f,
         "Width of the leather leash (m).");
 
+    // [General]: the mod switch and one Enable per functionality (PROJECT_RULES 11), all in one place (user 2026-11-15)
+    public static ConfigEntry<bool> EnableMod { get; set; }
+    public static ConfigEntry<bool> SlippersEnable { get; set; }
+    public static ConfigEntry<bool> CostumeEnable { get; set; }
+    public static ConfigEntry<bool> TrollsEnable { get; set; }
+    public static ConfigEntry<bool> HubEnable { get; set; }
+    public static ConfigEntry<bool> RidingEnable { get; set; }
+
+    // [TrollHub]: the Troll Hub building (D-135); its switch (General / Enable Troll Hub) needs Enable Trolls too
+    public static ConfigEntry<bool> HubAutoAssign { get; set; }
+
+    // [Trolls]: the attack key and two switches for what tamed trolls may break / mine (user 2026-11-15)
+    public static ConfigEntry<KeyCode> AttackKey { get; set; }
+
+    /// D-236 / KydlCore D-177: the attack order on a gamepad (hold LT + LB and press Y by default).
+    public static KyPadCombo AttackPad { get; set; }
+
+    public static ConfigEntry<bool> BreakWalls { get; set; }
+    public static ConfigEntry<bool> MineGammeltroll { get; set; }
+
+    // [DebugLog]
+    public static ConfigEntry<bool> DebugLog { get; set; }
+
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects, no menus; nothing built is removed.
     public static bool On => EnableMod == null || EnableMod.Value;
 
@@ -425,7 +424,8 @@ internal static class ModSettings
 
         // 2026-11-15 (user): the Enable switches moved to [General] under new names; the player's old values are
         // carried over (read from the old entries before DropRemoved deletes them).
-        EnableMod = c.Bind("General", "Enable Mod", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod",
+            LegacyConfigRules.OldBool(savedLines, true, "General", "Enable mod", "General", "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects and no menus from this mod; things " +
                 "already built stay in the world."));
@@ -433,19 +433,23 @@ internal static class ModSettings
             LegacyConfigRules.OldBool(savedLines, true, "General", "Enable slippers", "Slippers", "Enable"),
             "The Fluffy Slippers with the little plush trolls on your feet. Off: their menu tab goes away at once; " +
             "the item itself is added when the game starts, so switching this on needs a game restart.");
-        CostumeEnable = c.Bind("General", "Enable Costume", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable costume", "Costume", "Enable"),
+        CostumeEnable = c.Bind("General", "Enable Costume",
+            LegacyConfigRules.OldBool(savedLines, true, "General", "Enable costume", "Costume", "Enable"),
             "The troll costume (head, suit, trousers), the Troll Club and the set effects. Off: their menu tab goes " +
             "away at once; the items are added when the game starts, so switching this on needs a game restart.");
-        TrollsEnable = c.Bind("General", "Enable Trolls", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trolls", "Trolls", "Enable"),
+        TrollsEnable = c.Bind("General", "Enable Trolls",
+            LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trolls", "Trolls", "Enable"),
             "Taming and farming of real trolls with the slippers, their backpack and depots, map pins and extra " +
             "trolls near your bed. Off: the troll menu tabs and the background troll work (pick-up, depots, " +
             "orders, map pins) stop at once; everything else follows after a game restart, and switching " +
             "this on also needs a restart.");
-        HubEnable = c.Bind("General", "Enable Troll Hub", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trollHub", "TrollHub", "Enable"),
+        HubEnable = c.Bind("General", "Enable Troll Hub",
+            LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trollHub", "TrollHub", "Enable"),
             "The Troll Hub building: where your trolls go when you log out and unload, with a sign you can name. " +
             "Off: trolls use the bed and the Troll Hub tab goes away at once; the building is added when the " +
             "game starts, so switching this on needs a game restart.");
-        RidingEnable = c.Bind("General", "Enable Riding", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable riding", "Riding", "Enable"),
+        RidingEnable = c.Bind("General", "Enable Riding",
+            LegacyConfigRules.OldBool(savedLines, true, "General", "Enable riding", "Riding", "Enable"),
             "The Troll Halter and Seat: craft it (workbench level 3), keep it in your inventory and use the " +
             "alternative interact key on a tamed troll to ride it. Off: riding stops at once; the item is added " +
             "when the game starts, so switching this on needs a game restart.");

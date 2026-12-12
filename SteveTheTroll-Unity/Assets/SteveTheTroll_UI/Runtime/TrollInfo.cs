@@ -134,7 +134,8 @@ internal sealed class TrollInfo
         return ok;
     }
 
-    /// The fields newer line versions add (attacks / resists, backpack, biome, destination); false when a number is bad.
+    /// The fields newer line versions add (attacks / resists, backpack, biome, destination); false when a number is
+    /// bad.
     private static bool ReadExtras(TrollInfo t, string[] f)
     {
         CultureInfo c = CultureInfo.InvariantCulture;

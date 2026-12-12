@@ -1,12 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
@@ -16,10 +12,10 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
-// Size split of TrollGuard (PROJECT_RULES 7): the members of TrollGuard.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollGuard (PROJECT_RULES 7): the members of TrollGuard.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollGuard
 {
-
     // D-176 (attack-key-creature, run 213113: the target was gone a few frames after it was set): the game's AI dropped
     // the forced target between two steps - counted and logged, and applied again.
     private static void Reapply(MonsterAI ai, Character t)
@@ -40,7 +36,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Reapply:0", 2d))
         {
-            ModLog.Every("TrollGuard.Reapply:0", 2d, $"TrollGuard.Reapply: done - dropped {_dropped} - inputs (ai={ai}, t={t})");
+            ModLog.Every("TrollGuard.Reapply:0", 2d,
+                $"TrollGuard.Reapply: done - dropped {_dropped} - inputs (ai={ai}, t={t})");
         }
     }
 
@@ -66,7 +63,8 @@ internal static partial class TrollGuard
         }
         else
         {
-            // D-084: no crowd slams here any more (TrollCounter answers hits on the troll, TrollRage hits on the player)
+            // D-084: no crowd slams here any more (TrollCounter answers hits on the troll, TrollRage hits on the
+            // player)
             Character cur;
             Forced.TryGetValue(troll.GetInstanceID(), out cur);
             bool keeps = cur != null && Attackers.Contains(cur); // keeps the one it fights while that one still attacks
@@ -114,7 +112,8 @@ internal static partial class TrollGuard
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.CollectAttackers:0", 2d))
         {
             ModLog.Every("TrollGuard.CollectAttackers:0", 2d,
-                $"TrollGuard.CollectAttackers: done - {Attackers.Count} attacker(s) - inputs (troll={troll}, defends={defends}, ownerNear={ownerNear})");
+                $"TrollGuard.CollectAttackers: done - {Attackers.Count} attacker(s) - inputs (troll={troll}, " +
+                $"defends={defends}, ownerNear={ownerNear})");
         }
     }
 
@@ -127,7 +126,8 @@ internal static partial class TrollGuard
                        Time.time < ign.Value;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.IgnoredBy:573", 2d))
         {
-            ModLog.Every("TrollGuard.IgnoredBy:573", 2d, $"TrollGuard.IgnoredBy: returns {ignored} (line 573) - inputs (troll={troll}, m={m})");
+            ModLog.Every("TrollGuard.IgnoredBy:573", 2d,
+                $"TrollGuard.IgnoredBy: returns {ignored} (line 573) - inputs (troll={troll}, m={m})");
         }
 
         return ignored;
@@ -155,7 +155,8 @@ internal static partial class TrollGuard
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.TakeNearest:600", 2d))
         {
             ModLog.Every("TrollGuard.TakeNearest:0", 2d,
-                $"TrollGuard.TakeNearest: returns {taken} (line 600) - inputs (troll={troll}, ai={ai}, nearest={nearest})");
+                $"TrollGuard.TakeNearest: returns {taken} (line 600) - inputs (troll={troll}, ai={ai}, " +
+                $"nearest={nearest})");
         }
 
         return taken;
@@ -178,7 +179,8 @@ internal static partial class TrollGuard
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Nearest:622", 2d))
         {
-            ModLog.Every("TrollGuard.Nearest:622", 2d, $"TrollGuard.Nearest: returns {nearest} (line 622) - inputs (troll={troll}, best={best})");
+            ModLog.Every("TrollGuard.Nearest:622", 2d,
+                $"TrollGuard.Nearest: returns {nearest} (line 622) - inputs (troll={troll}, best={best})");
         }
 
         return nearest;
@@ -212,7 +214,8 @@ internal static partial class TrollGuard
         TrollDefend.UnderAttack(attacked); // D-068: the one that is attacked
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Announce:0", 2d))
         {
-            ModLog.Every("TrollGuard.Announce:0", 2d, $"TrollGuard.Announce: done - inputs (troll={troll}, nearest={nearest}, best={best})");
+            ModLog.Every("TrollGuard.Announce:0", 2d,
+                $"TrollGuard.Announce: done - inputs (troll={troll}, nearest={nearest}, best={best})");
         }
     }
 }

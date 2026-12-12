@@ -61,9 +61,9 @@ internal static partial class LedgerRules
     }
 
     /// The ids that count as existing when the file is written: the last finished world scan plus the trolls loaded
-    /// right now (they exist, even when the scan is older than their spawn). False (known = null) when no scan has finished yet (a
-    /// client, or the first pass is still running): nothing is flagged missing then. Expected outcome: true with a new
-    /// set, or false with null.
+    /// right now (they exist, even when the scan is older than their spawn). False (known = null) when no scan has
+    /// finished yet (a client, or the first pass is still running): nothing is flagged missing then. Expected outcome:
+    /// true with a new set, or false with null.
     internal static bool TryKnownIds(ISet<string> scanned, IEnumerable<string> loaded, out HashSet<string> known)
     {
         known = null;
@@ -300,7 +300,8 @@ internal static partial class LedgerRules
         e.MissingSince = e.Missing ? since : "";
         if (RuleLog.Due("LedgerRules.MarkLive:306", 2d))
         {
-            RuleLog.Every("LedgerRules.MarkLive:306", 2d, $"LedgerRules.MarkLive: returns {e} (line 306) - inputs (now={now})");
+            RuleLog.Every("LedgerRules.MarkLive:306", 2d,
+                $"LedgerRules.MarkLive: returns {e} (line 306) - inputs (now={now})");
         }
 
         return e;
@@ -329,7 +330,8 @@ internal static partial class LedgerRules
 
         if (RuleLog.Due("LedgerRules.Carry:335", 2d))
         {
-            RuleLog.Every("LedgerRules.Carry:335", 2d, $"LedgerRules.Carry: returns {keep} (line 335) - inputs (p={p}, now={now})");
+            RuleLog.Every("LedgerRules.Carry:335", 2d,
+                $"LedgerRules.Carry: returns {keep} (line 335) - inputs (p={p}, now={now})");
         }
 
         return keep;
@@ -344,7 +346,8 @@ internal static partial class LedgerRules
                     utcNow.ToUniversalTime() - since > TimeSpan.FromDays(KeepDays);
         if (RuleLog.Due("LedgerRules.LongGone:350", 2d))
         {
-            RuleLog.Every("LedgerRules.LongGone:350", 2d, $"LedgerRules.LongGone: returns {gone} (line 350) - inputs (stamp={stamp})");
+            RuleLog.Every("LedgerRules.LongGone:350", 2d,
+                $"LedgerRules.LongGone: returns {gone} (line 350) - inputs (stamp={stamp})");
         }
 
         return gone;

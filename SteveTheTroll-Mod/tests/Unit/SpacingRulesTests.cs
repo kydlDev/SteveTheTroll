@@ -70,6 +70,8 @@ public class SpacingRulesTests
     public void CountLimitsTheOthersRead()
     {
         // the second entry is stale data beyond `count`
-        Assert.That(SpacingRules.Push(0f, 0f, new SpacingNeighbours(new[] { 10f, 1f }, new[] { 0f, 0f }, 1), 1, out _, out _), Is.False);
+        Assert.That(
+            SpacingRules.Push(0f, 0f, new SpacingNeighbours(new[] { 10f, 1f }, new[] { 0f, 0f }, 1), 1, out _, out _),
+            Is.False);
     }
 }

@@ -124,7 +124,8 @@ internal static class DepotPrefab
                       !(n.Contains("lod1") || n.Contains("lod2") || n.Contains("lod3"));
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Counts:130", 2d))
         {
-            ModLog.Every("DepotPrefab.Counts:130", 2d, $"DepotPrefab.Counts: returns {counts} (line 130) - inputs (mf={mf})");
+            ModLog.Every("DepotPrefab.Counts:130", 2d,
+                $"DepotPrefab.Counts: returns {counts} (line 130) - inputs (mf={mf})");
         }
 
         return counts;
@@ -145,7 +146,8 @@ internal static class DepotPrefab
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Extend:0", 2d))
         {
-            ModLog.Every("DepotPrefab.Extend:0", 2d, $"DepotPrefab.Extend: done - bottom {bottom}, top {top} - inputs (mf={mf})");
+            ModLog.Every("DepotPrefab.Extend:0", 2d,
+                $"DepotPrefab.Extend: done - bottom {bottom}, top {top} - inputs (mf={mf})");
         }
     }
 
@@ -194,7 +196,8 @@ internal static class DepotPrefab
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:0", 2d))
         {
-            ModLog.Every("DepotPrefab.Build:0", 2d, $"DepotPrefab.Build: done - inputs (name={Name}, tick {Environment.TickCount})");
+            ModLog.Every("DepotPrefab.Build:0", 2d,
+                $"DepotPrefab.Build: done - inputs (name={Name}, tick {Environment.TickCount})");
         }
     }
 
@@ -261,7 +264,8 @@ internal static class DepotPrefab
         ModLog.Check("DepotPrefab: frame parts", parts, DepotData.Frame.Length, 0, "");
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.BuildNew:0", 2d))
         {
-            ModLog.Every("DepotPrefab.BuildNew:0", 2d, $"DepotPrefab.BuildNew: done - {parts} part(s), {cols} collider(s), {missing} missing");
+            ModLog.Every("DepotPrefab.BuildNew:0", 2d,
+                $"DepotPrefab.BuildNew: done - {parts} part(s), {cols} collider(s), {missing} missing");
         }
     }
 
@@ -297,7 +301,8 @@ internal static class DepotPrefab
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.AddPart:303", 2d))
         {
-            ModLog.Every("DepotPrefab.AddPart:303", 2d, $"DepotPrefab.AddPart: returns {cols} (line 303) - inputs (prefab={prefab}, lift={lift}, top={top})");
+            ModLog.Every("DepotPrefab.AddPart:303", 2d,
+                $"DepotPrefab.AddPart: returns {cols} (line 303) - inputs (prefab={prefab}, lift={lift}, top={top})");
         }
 
         return cols;
@@ -317,7 +322,8 @@ internal static class DepotPrefab
 
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.TopOf:323", 2d))
         {
-            ModLog.Every("DepotPrefab.TopOf:323", 2d, $"DepotPrefab.TopOf: returns {highest} (line 323) - inputs (mf={mf}, top={top})");
+            ModLog.Every("DepotPrefab.TopOf:323", 2d,
+                $"DepotPrefab.TopOf: returns {highest} (line 323) - inputs (mf={mf}, top={top})");
         }
 
         return highest;

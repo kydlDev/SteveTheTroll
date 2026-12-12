@@ -39,7 +39,8 @@ internal static class TrollOrderSend
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Execute:0", 2d))
         {
-            ModLog.Every("TrollOrderSend.Execute:0", 2d, $"TrollOrderSend.Execute: returns {sent} (line 0) - order {kind}");
+            ModLog.Every("TrollOrderSend.Execute:0", 2d,
+                $"TrollOrderSend.Execute: returns {sent} (line 0) - order {kind}");
         }
 
         return sent;
@@ -73,7 +74,8 @@ internal static class TrollOrderSend
     }
 
     // D-124: walls only for 2-star trolls (TrollWalls decides).
-    private static bool Break(TrollOrders.KeyRecord rec, in OrderScene scene, OrderKind kind, string shown, string focus)
+    private static bool Break(TrollOrders.KeyRecord rec, in OrderScene scene, OrderKind kind, string shown,
+        string focus)
     {
         bool ok = kind == OrderKind.BreakWall
             ? TrollOrderService.Send(new BreakWallCommand(scene.Troll, scene.Source, focus))

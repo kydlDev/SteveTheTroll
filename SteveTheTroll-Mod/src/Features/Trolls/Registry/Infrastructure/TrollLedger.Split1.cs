@@ -1,24 +1,19 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
-using BepInEx;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
-// Size split of TrollLedger (PROJECT_RULES 7): the members of TrollLedger.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollLedger (PROJECT_RULES 7): the members of TrollLedger.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollLedger
 {
-
     /// The read-back: the file against the world. `force` skips the join delay and the once-per-world rule (tests).
     /// Expected outcome: how many troll(s) of the file are missing; -1 = not due.
     private static HashSet<string> KnownOrNull(List<string> loaded)
@@ -44,7 +39,8 @@ internal static partial class TrollLedger
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:514", 2d))
         {
-            ModLog.Every("TrollLedger.Reconcile:514", 2d, $"TrollLedger.Reconcile: returns {count} (line 514) - inputs (force={force})");
+            ModLog.Every("TrollLedger.Reconcile:514", 2d,
+                $"TrollLedger.Reconcile: returns {count} (line 514) - inputs (force={force})");
         }
 
         return count;
@@ -83,7 +79,8 @@ internal static partial class TrollLedger
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReconcileNow:552", 2d))
         {
-            ModLog.Every("TrollLedger.ReconcileNow:552", 2d, $"TrollLedger.ReconcileNow: returns {count} (line 552) - inputs (force={force})");
+            ModLog.Every("TrollLedger.ReconcileNow:552", 2d,
+                $"TrollLedger.ReconcileNow: returns {count} (line 552) - inputs (force={force})");
         }
 
         return count;
@@ -105,7 +102,9 @@ internal static partial class TrollLedger
         Announce(fresh, missing);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Compare:573", 2d))
         {
-            ModLog.Every("TrollLedger.Compare:573", 2d, $"TrollLedger.Compare: returns {missing.Count} (line 573) - {fresh.Count} new - inputs (ids={ids.Count})");
+            ModLog.Every("TrollLedger.Compare:573", 2d,
+                $"TrollLedger.Compare: returns {missing.Count} (line 573) - {fresh.Count} new - inputs " +
+                $"(ids={ids.Count})");
         }
 
         return missing.Count;
@@ -143,7 +142,8 @@ internal static partial class TrollLedger
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Announce:0", 2d))
         {
-            ModLog.Every("TrollLedger.Announce:0", 2d, $"TrollLedger.Announce: done - {fresh.Count} new, {missing.Count} missing");
+            ModLog.Every("TrollLedger.Announce:0", 2d,
+                $"TrollLedger.Announce: done - {fresh.Count} new, {missing.Count} missing");
         }
     }
 
@@ -168,7 +168,8 @@ internal static partial class TrollLedger
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.LogStillMissing:0", 2d))
         {
-            ModLog.Every("TrollLedger.LogStillMissing:0", 2d, $"TrollLedger.LogStillMissing: done - {missing.Count} missing");
+            ModLog.Every("TrollLedger.LogStillMissing:0", 2d,
+                $"TrollLedger.LogStillMissing: done - {missing.Count} missing");
         }
     }
 

@@ -233,7 +233,7 @@ public class ViewerMathTests
             foreach (float pitch in new[] { -80f, -12f, 0f, 30f, 80f })
             {
                 ViewerMath.CameraRight(yaw, out float rx, out float ry, out float rz);
-        ViewerMath.CameraUp(yaw, pitch, out float ux, out float uy, out float uz);
+                ViewerMath.CameraUp(yaw, pitch, out float ux, out float uy, out float uz);
                 ViewerMath.Orbit(yaw, pitch, 1f, out float cx, out float cy,
                     out float cz); // camera position = minus the view direction
                 using (Assert.EnterMultipleScope())

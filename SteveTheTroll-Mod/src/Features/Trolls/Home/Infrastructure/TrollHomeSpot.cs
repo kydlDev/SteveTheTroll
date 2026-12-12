@@ -119,7 +119,8 @@ internal static class TrollHomeSpot
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:125", 2d))
         {
-            ModLog.Every("TrollHomeSpot.Free:125", 2d, $"TrollHomeSpot.Free: returns {free} (line 125) - inputs (p={p})");
+            ModLog.Every("TrollHomeSpot.Free:125", 2d,
+                $"TrollHomeSpot.Free: returns {free} (line 125) - inputs (p={p})");
         }
 
         return free;

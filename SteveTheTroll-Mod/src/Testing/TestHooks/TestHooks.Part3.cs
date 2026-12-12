@@ -317,8 +317,7 @@ internal static partial class TestHooks
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(HubData.PrefabName, scan, ref idx);
-        }
-        while (!scanDone && guard++ < 10000);
+        } while (!scanDone && guard++ < 10000);
 
         ModLog.Info("TestHooks: addHub " + number + " owner " + who + " prefab " + z.GetPrefab() + " (want " +
                     HubData.PrefabName.GetStableHashCode() + "), no " + z.GetInt(HubRegistry.NumberKey, -1) +

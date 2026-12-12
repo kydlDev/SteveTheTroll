@@ -98,7 +98,8 @@ internal static class RideInteract
         if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Ride:104", 2d))
         {
             ModLog.Every("RideInteract.Ride:0", 2d,
-                $"RideInteract.Ride: returns {pass} (line 104) - verdict {v} - inputs (__instance={__instance}, p={p})");
+                $"RideInteract.Ride: returns {pass} (line 104) - verdict {v} - inputs (__instance={__instance}, " +
+                $"p={p})");
         }
 
         return pass;
@@ -125,7 +126,8 @@ internal static class RideInteract
         if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:156", 2d))
         {
             ModLog.Every("RideInteract.Hover:0", 2d,
-                $"RideInteract.Hover: shown {shown} (line 156) - inputs (__instance={__instance}, __result={__result})");
+                $"RideInteract.Hover: shown {shown} (line 156) - inputs (__instance={__instance}, " +
+                $"__result={__result})");
         }
     }
 
@@ -150,7 +152,8 @@ internal static class RideInteract
 
         if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.WithRideLine:156", 2d))
         {
-            ModLog.Every("RideInteract.WithRideLine:156", 2d, $"RideInteract.WithRideLine: returns {result} (line 156)");
+            ModLog.Every("RideInteract.WithRideLine:156", 2d,
+                $"RideInteract.WithRideLine: returns {result} (line 156)");
         }
 
         return result;

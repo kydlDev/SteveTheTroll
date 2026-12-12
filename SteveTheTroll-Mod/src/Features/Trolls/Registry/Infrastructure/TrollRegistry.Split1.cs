@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -13,10 +12,10 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 
-// Size split of TrollRegistry (PROJECT_RULES 7): the members of TrollRegistry.cs that did not fit the 500-line limit, unchanged.
+// Size split of TrollRegistry (PROJECT_RULES 7): the members of TrollRegistry.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class TrollRegistry
 {
-
     // A tamed troll without a name gets one (D-047: never "Troll"), by its owner's game only.
     private static void NameIfUnnamed(Character c, TrollInfo t, string id)
     {
@@ -110,7 +109,8 @@ internal static partial class TrollRegistry
         bool due = _forceRead || ((t.Biome.Length == 0 || moved) && HasBudget());
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeDue:580", 2d))
         {
-            ModLog.Every("TrollRegistry.BiomeDue:580", 2d, $"TrollRegistry.BiomeDue: returns {due} (line 580) - id {t.Id}");
+            ModLog.Every("TrollRegistry.BiomeDue:580", 2d,
+                $"TrollRegistry.BiomeDue: returns {due} (line 580) - id {t.Id}");
         }
 
         return due;

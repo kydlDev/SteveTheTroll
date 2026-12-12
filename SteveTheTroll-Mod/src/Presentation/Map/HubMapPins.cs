@@ -70,7 +70,8 @@ internal static class HubMapPins
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:76", 2d))
         {
-            ModLog.Every("HubMapPins.Tick:76", 2d, $"HubMapPins.Tick: returns {result} (line 76) (tick {Environment.TickCount})");
+            ModLog.Every("HubMapPins.Tick:76", 2d,
+                $"HubMapPins.Tick: returns {result} (line 76) (tick {Environment.TickCount})");
         }
 
         return result;
@@ -114,7 +115,8 @@ internal static class HubMapPins
         int count = Pins.Count;
         if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Refresh:120", 2d))
         {
-            ModLog.Every("HubMapPins.Refresh:120", 2d, $"HubMapPins.Refresh: returns {count} (line 120) - inputs (map={map})");
+            ModLog.Every("HubMapPins.Refresh:120", 2d,
+                $"HubMapPins.Refresh: returns {count} (line 120) - inputs (map={map})");
         }
 
         return count;
@@ -146,7 +148,8 @@ internal static class HubMapPins
 
         if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:152", 2d))
         {
-            ModLog.Every("HubMapPins.SyncHub:152", 2d, $"HubMapPins.SyncHub: returns {key} (line 152) - inputs (h={h})");
+            ModLog.Every("HubMapPins.SyncHub:152", 2d,
+                $"HubMapPins.SyncHub: returns {key} (line 152) - inputs (h={h})");
         }
 
         return key;

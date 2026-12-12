@@ -99,7 +99,8 @@ internal sealed partial class TrollSaddle
         float sd = counted > 1 ? Mathf.Sqrt(Mathf.Max(0f, sumSq / counted - average * average)) : 0f;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Deviation:105", 2d))
         {
-            ModLog.Every("TrollSaddle.Deviation:105", 2d, $"TrollSaddle.Deviation: returns {sd} (line 105) - counted {counted}");
+            ModLog.Every("TrollSaddle.Deviation:105", 2d,
+                $"TrollSaddle.Deviation: returns {sd} (line 105) - counted {counted}");
         }
 
         return sd;
@@ -142,7 +143,8 @@ internal sealed partial class TrollSaddle
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraText:148", 2d))
         {
             ModLog.Every("TrollSaddle.CameraText:0", 2d,
-                $"TrollSaddle.CameraText: returns {cam} (line 148) - inputs (median={median}, sd={sd}, counted={counted})");
+                $"TrollSaddle.CameraText: returns {cam} (line 148) - inputs (median={median}, sd={sd}, " +
+                $"counted={counted})");
         }
 
         return cam;

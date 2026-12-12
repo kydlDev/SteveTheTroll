@@ -136,7 +136,8 @@ internal sealed partial class TrollSaddle
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:end", 2d))
         {
             ModLog.Every("TrollSaddle.ZeroAnimation:end", 2d,
-                $"TrollSaddle.ZeroAnimation: returns {result} (line 142) (animator {an}, troll {(_troll == null ? "none" : _troll.name)})");
+                $"TrollSaddle.ZeroAnimation: returns {result} (line 142) (animator {an}, " +
+                $"troll {(_troll == null ? "none" : _troll.name)})");
         }
 
         return result;
@@ -166,6 +167,7 @@ internal sealed partial class TrollSaddle
 
         return done;
     }
+
     // Expected outcome: the animator's 'idle' variant value is 0 for the rest of this frame; true when the animator has
     // such a float.
     private bool CalmIdle()

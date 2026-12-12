@@ -130,9 +130,8 @@ internal static class ViewerMath
         z = (float)(-flat * Math.Cos(yaw));
     }
 
-    /// The camera's right axis (unit vector in world space) for a yaw, as Orbit places the camera: the
-    /// camera looks at the model, so right stays level and up tilts with the pitch. Yaw 0, pitch 0 = right (1, 0, 0),
-    /// up (0, 1, 0).
+    /// The camera's right axis (unit vector in world space) for a yaw, as Orbit places the camera: the camera looks at
+    /// the model, so right stays level and up tilts with the pitch. Yaw 0, pitch 0 = right (1, 0, 0), up (0, 1, 0).
     internal static void CameraRight(float yawDeg, out float rx, out float ry, out float rz)
     {
         double yaw = yawDeg * Rad;

@@ -3,12 +3,10 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
@@ -226,7 +224,8 @@ internal static partial class TrollSpawnBoost
             bool yes = s != null && s.m_enabled && s.m_prefab != null && s.m_prefab.name == TrollTaming.TrollPrefab;
             if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.IsTrollEntry:232", 2d))
             {
-                ModLog.Every("SpawnList.IsTrollEntry:232", 2d, $"SpawnList.IsTrollEntry: returns {yes} (line 232) - inputs (s={s})");
+                ModLog.Every("SpawnList.IsTrollEntry:232", 2d,
+                    $"SpawnList.IsTrollEntry: returns {yes} (line 232) - inputs (s={s})");
             }
 
             return yes;
@@ -242,7 +241,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.HasTroll:248", 2d))
             {
-                ModLog.Every("SpawnList.HasTroll:248", 2d, $"SpawnList.HasTroll: returns {has} (line 248) - inputs (spawners={spawners.Count})");
+                ModLog.Every("SpawnList.HasTroll:248", 2d,
+                    $"SpawnList.HasTroll: returns {has} (line 248) - inputs (spawners={spawners.Count})");
             }
 
             return has;
@@ -275,7 +275,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.BoostZone:0", 2d))
             {
-                ModLog.Every("SpawnList.BoostZone:0", 2d, $"SpawnList.BoostZone: done - inputs (zone={zone}, cap={cap}, count={count})");
+                ModLog.Every("SpawnList.BoostZone:0", 2d,
+                    $"SpawnList.BoostZone: done - inputs (zone={zone}, cap={cap}, count={count})");
             }
         }
 
@@ -307,8 +308,8 @@ internal static partial class TrollSpawnBoost
                 Biome = s.m_biome,
                 Area = s.m_biomeArea
             });
-            // D-077 (TEST-032: no troll spawned with the set): the game counts the wearer's tamed trolls nearby
-            // against max spawned (1)
+            // D-077 (TEST-032: no troll spawned with the set): the game counts the wearer's tamed trolls nearby against
+            // max spawned (1)
             if (full)
             {
                 s.m_spawnChance = 0f; // D-085: cap reached around the bed - no troll spawns here
@@ -326,7 +327,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.BoostEntry:0", 2d))
             {
-                ModLog.Every("SpawnList.BoostEntry:0", 2d, $"SpawnList.BoostEntry: done - inputs (s={s}, cap={cap}, full={full}, f={f})");
+                ModLog.Every("SpawnList.BoostEntry:0", 2d,
+                    $"SpawnList.BoostEntry: done - inputs (s={s}, cap={cap}, full={full}, f={f})");
             }
         }
 
@@ -346,7 +348,8 @@ internal static partial class TrollSpawnBoost
 
             if (RuleLog.IsOn() && ModLog.IsDue("SpawnList.LogZone:0", 2d))
             {
-                ModLog.Every("SpawnList.LogZone:0", 2d, $"SpawnList.LogZone: done - inputs (zone={zone}, cap={cap}, count={count}, full={full})");
+                ModLog.Every("SpawnList.LogZone:0", 2d,
+                    $"SpawnList.LogZone: done - inputs (zone={zone}, cap={cap}, count={count}, full={full})");
             }
         }
 

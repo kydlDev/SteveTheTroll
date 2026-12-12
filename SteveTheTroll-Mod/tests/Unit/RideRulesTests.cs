@@ -12,13 +12,15 @@ public class RideRulesTests
     [Test]
     public void Mounts_AFreeOwnTamedTroll_WithTheHalter()
     {
-        Assert.That(RideRules.Decide(true, true, new TrollRideState(true, true, false, false), 0, 7), Is.EqualTo(MountVerdict.Mount));
+        Assert.That(RideRules.Decide(true, true, new TrollRideState(true, true, false, false), 0, 7),
+            Is.EqualTo(MountVerdict.Mount));
     }
 
     [Test]
     public void SameKeyDismounts_TheTrollItRides()
     {
-        Assert.That(RideRules.Decide(true, true, new TrollRideState(true, true, false, false), 7, 7), Is.EqualTo(MountVerdict.Dismount));
+        Assert.That(RideRules.Decide(true, true, new TrollRideState(true, true, false, false), 7, 7),
+            Is.EqualTo(MountVerdict.Dismount));
     }
 
     [Test]
@@ -46,7 +48,8 @@ public class RideRulesTests
     [Test]
     public void Locked_BeforeTheRecipeIsUnlocked_EvenWithTheItem()
     {
-        Assert.That(RideRules.Decide(false, true, new TrollRideState(true, true, false, false), 0, 7), Is.EqualTo(MountVerdict.Locked));
+        Assert.That(RideRules.Decide(false, true, new TrollRideState(true, true, false, false), 0, 7),
+            Is.EqualTo(MountVerdict.Locked));
     }
 
     [TestCase(false, true, false)] // wild
@@ -54,13 +57,15 @@ public class RideRulesTests
     [TestCase(true, true, true)] // dead
     public void NotRideable_WildForeignOrDead(bool tamed, bool mine, bool dead)
     {
-        Assert.That(RideRules.Decide(true, true, new TrollRideState(tamed, mine, dead, false), 0, 7), Is.EqualTo(MountVerdict.NotRideable));
+        Assert.That(RideRules.Decide(true, true, new TrollRideState(tamed, mine, dead, false), 0, 7),
+            Is.EqualTo(MountVerdict.NotRideable));
     }
 
     [Test]
     public void OneRiderPerTroll()
     {
-        Assert.That(RideRules.Decide(true, true, new TrollRideState(true, true, false, true), 0, 7), Is.EqualTo(MountVerdict.Occupied));
+        Assert.That(RideRules.Decide(true, true, new TrollRideState(true, true, false, true), 0, 7),
+            Is.EqualTo(MountVerdict.Occupied));
     }
 
     [TestCase(MountVerdict.Mount, true)]

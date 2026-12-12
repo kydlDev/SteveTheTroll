@@ -5,10 +5,7 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Domain;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
@@ -90,6 +87,7 @@ internal static partial class TrollZones
     /// Test override (stt.zonesSimulation): the game's simulation distance as a small graphics setting would make it
     /// (-1 = the game's real values). Applies to this class's view only - the lab never changes the graphics settings.
     internal static int TestNear { get; set; } = -1;
+
     internal static int TestTotal { get; set; } = -1;
 
     /// The own trolls TrollZones tracks (seen loaded or found in the ZDO list), loaded or not. Expected outcome: never

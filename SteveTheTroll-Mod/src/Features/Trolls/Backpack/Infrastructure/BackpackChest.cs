@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -146,7 +146,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
                        " troll collider(s)");
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Make:151", 2d))
         {
-            ModLog.Every("BackpackChest.Make:151", 2d, $"BackpackChest.Make: returns {c} (line 151) - inputs (copy={copy}, troll={troll}, index={index})");
+            ModLog.Every("BackpackChest.Make:151", 2d,
+                $"BackpackChest.Make: returns {c} (line 151) - inputs (copy={copy}, troll={troll}, index={index})");
         }
 
         return c;
@@ -169,7 +170,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             : new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 0.9f));
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.MeshBounds:174", 2d))
         {
-            ModLog.Every("BackpackChest.MeshBounds:174", 2d, $"BackpackChest.MeshBounds: returns {b} (line 174) - inputs (copy={copy})");
+            ModLog.Every("BackpackChest.MeshBounds:174", 2d,
+                $"BackpackChest.MeshBounds: returns {b} (line 174) - inputs (copy={copy})");
         }
 
         return b;
@@ -188,7 +190,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.AddCorners:0", 2d))
         {
-            ModLog.Every("BackpackChest.AddCorners:0", 2d, $"BackpackChest.AddCorners: done - {points.Count} point(s) - inputs (mf={mf})");
+            ModLog.Every("BackpackChest.AddCorners:0", 2d,
+                $"BackpackChest.AddCorners: done - {points.Count} point(s) - inputs (mf={mf})");
         }
     }
 
@@ -203,7 +206,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Around:208", 2d))
         {
-            ModLog.Every("BackpackChest.Around:208", 2d, $"BackpackChest.Around: returns {b} (line 208) - {points.Count} point(s)");
+            ModLog.Every("BackpackChest.Around:208", 2d,
+                $"BackpackChest.Around: returns {b} (line 208) - {points.Count} point(s)");
         }
 
         return b;
@@ -224,7 +228,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.IgnoreTroll:229", 2d))
         {
-            ModLog.Every("BackpackChest.IgnoreTroll:229", 2d, $"BackpackChest.IgnoreTroll: returns {ignored} (line 229) - inputs (troll={troll})");
+            ModLog.Every("BackpackChest.IgnoreTroll:229", 2d,
+                $"BackpackChest.IgnoreTroll: returns {ignored} (line 229) - inputs (troll={troll})");
         }
 
         return ignored;

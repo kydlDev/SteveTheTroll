@@ -5,9 +5,7 @@ using KydlCore.Core;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Core;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Application;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Execution;
@@ -53,16 +51,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     private static readonly HashSet<int>
         LoggedPieces = new(); // D-172: the Destructible-piece line once per piece, not every probe
 
-    private static int _mask { get; set; }
-    private static int _blockMask { get; set; }
-    private static float _nextPrune { get; set; }
-
     // D-174 (run 170316: "R70 0 m (height change 18.2 m at 1 m)" with nothing in the way - ZoneSystem.GetSolidHeight
     // hits the troll's OWN colliders and backpack chests above a point within its body): the ground under `p` is the
     // highest solid hit that is not part of this troll; no hit -> the game's solid height, else p.y.
     private static readonly RaycastHit[] DownHits = new RaycastHit[16];
-
-    private static int _groundMask { get; set; }
 
     private static readonly List<float> CandMetres = new();
     private static readonly List<Vector3> CandDirs = new();
@@ -91,6 +83,12 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     private Character _other;
     private RecoveryPipeline _pipeline;
     private string _troll = "";
+
+    private static int _mask { get; set; }
+    private static int _blockMask { get; set; }
+    private static float _nextPrune { get; set; }
+
+    private static int _groundMask { get; set; }
 
     private RecoveryMachine M => _pipeline.Machine;
 
@@ -230,7 +228,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         {
             ITrollCombat combat = _ctx.Capabilities.Combat;
             bool alive = combat != null && !combat.IsDead;
-            if (_forcedLedge && alive && !canAbandon) // forced only on hub walks (a farm walk changes its goal every few seconds)
+            if (_forcedLedge && alive &&
+                !canAbandon) // forced only on hub walks (a farm walk changes its goal every few seconds)
             {
                 result = ForcedLedge(dt, goal, goalObject);
             }
@@ -247,7 +246,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Tick:253", 2d))
         {
-            ModLog.Every("TrollRecovery.Tick:253", 2d, $"TrollRecovery.Tick: returns {result} (line 253) - inputs (dt={dt}, goal={goal}, canAbandon={canAbandon})");
+            ModLog.Every("TrollRecovery.Tick:253", 2d,
+                $"TrollRecovery.Tick: returns {result} (line 253) - inputs (dt={dt}, goal={goal}, " +
+                $"canAbandon={canAbandon})");
         }
 
         return result;
@@ -270,12 +271,13 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         _canAbandon = canAbandon;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Remember:0", 2d))
         {
-            ModLog.Every("TrollRecovery.Remember:0", 2d, $"TrollRecovery.Remember: done - inputs (goal={goal}, canAbandon={canAbandon}, now={now})");
+            ModLog.Every("TrollRecovery.Remember:0", 2d,
+                $"TrollRecovery.Remember: done - inputs (goal={goal}, canAbandon={canAbandon}, now={now})");
         }
     }
 
-    // D-169: decide (pipeline: alive / owner checks, then the machine), then perform (executor: ownership checked
-    // again at the boundary).
+    // D-169: decide (pipeline: alive / owner checks, then the machine), then perform (executor: ownership checked again
+    // at the boundary).
     private bool RunTick(float dt, long ka, long kb, bool expectMovement, ITrollCombat combat)
     {
         float now = Time.time;
@@ -285,7 +287,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         bool result = response.IsSuccess ? Perform(response, d, dt, combat, now) : Refused(response);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RunTick:291", 2d))
         {
-            ModLog.Every("TrollRecovery.RunTick:291", 2d, $"TrollRecovery.RunTick: returns {result} (line 291) - inputs (dt={dt}, ka={ka}, kb={kb})");
+            ModLog.Every("TrollRecovery.RunTick:291", 2d,
+                $"TrollRecovery.RunTick: returns {result} (line 291) - inputs (dt={dt}, ka={ka}, kb={kb})");
         }
 
         return result;
@@ -307,7 +310,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Observe:313", 2d))
         {
-            ModLog.Every("TrollRecovery.Observe:313", 2d, $"TrollRecovery.Observe: returns {input} (line 313) - inputs (dt={dt}, ka={ka}, kb={kb}, d={d})");
+            ModLog.Every("TrollRecovery.Observe:313", 2d,
+                $"TrollRecovery.Observe: returns {input} (line 313) - inputs (dt={dt}, ka={ka}, kb={kb}, d={d})");
         }
 
         return input;
@@ -331,7 +335,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SyncContext:0", 2d))
         {
-            ModLog.Every("TrollRecovery.SyncContext:0", 2d, $"TrollRecovery.SyncContext: done - inputs (ka={ka}, kb={kb}, d={d}, now={now})");
+            ModLog.Every("TrollRecovery.SyncContext:0", 2d,
+                $"TrollRecovery.SyncContext: done - inputs (ka={ka}, kb={kb}, d={d}, now={now})");
         }
     }
 
@@ -369,7 +374,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         input.SustainedSeconds = _meter.SustainedSeconds;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ReadStage:0", 2d))
         {
-            ModLog.Every("TrollRecovery.ReadStage:0", 2d, $"TrollRecovery.ReadStage: done - inputs (dt={dt}, d={d}, stage={M.Stage})");
+            ModLog.Every("TrollRecovery.ReadStage:0", 2d,
+                $"TrollRecovery.ReadStage: done - inputs (dt={dt}, d={d}, stage={M.Stage})");
         }
     }
 
@@ -387,14 +393,16 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         bool result = M.Stage != RecoveryStage.Travel; // Abort leaves Travel, so false: the caller does what it does
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Refused:393", 2d))
         {
-            ModLog.Every("TrollRecovery.Refused:393", 2d, $"TrollRecovery.Refused: returns {result} (line 393) - inputs (status={response.Status})");
+            ModLog.Every("TrollRecovery.Refused:393", 2d,
+                $"TrollRecovery.Refused: returns {result} (line 393) - inputs (status={response.Status})");
         }
 
         return result;
     }
 
     // Performs the decision, logs how the stuck walk stands, and drives the running stage.
-    private bool Perform(OperationResponse<RecoveryDecision> response, float d, float dt, ITrollCombat combat, float now)
+    private bool Perform(OperationResponse<RecoveryDecision> response, float d, float dt, ITrollCombat combat,
+        float now)
     {
         _lastStatus = response.Status;
         if (!response.Value.IsNone)
@@ -408,7 +416,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         bool result = M.Stage != RecoveryStage.Travel && Drive(dt, combat);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Perform:414", 2d))
         {
-            ModLog.Every("TrollRecovery.Perform:414", 2d, $"TrollRecovery.Perform: returns {result} (line 414) - inputs (d={d}, dt={dt}, now={now})");
+            ModLog.Every("TrollRecovery.Perform:414", 2d,
+                $"TrollRecovery.Perform: returns {result} (line 414) - inputs (d={d}, dt={dt}, now={now})");
         }
 
         return result;
@@ -435,7 +444,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LogProgress:0", 2d))
         {
-            ModLog.Every("TrollRecovery.LogProgress:0", 2d, $"TrollRecovery.LogProgress: done - inputs (d={d}, now={now})");
+            ModLog.Every("TrollRecovery.LogProgress:0", 2d,
+                $"TrollRecovery.LogProgress: done - inputs (d={d}, now={now})");
         }
     }
 

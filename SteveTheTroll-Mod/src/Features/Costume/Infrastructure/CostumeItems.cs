@@ -180,7 +180,8 @@ internal static partial class CostumeItems
             ModLog.Every("CostumeItems.IconOf", 2d, $"CostumeItems.IconOf(type={type})");
         }
 
-        string lowerIcon = type == ItemDrop.ItemData.ItemType.Chest ? BundleAssets.CostumeChestIcon
+        string lowerIcon = type == ItemDrop.ItemData.ItemType.Chest
+            ? BundleAssets.CostumeChestIcon
             : BundleAssets.CostumeLegsIcon;
         string icon = type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon : lowerIcon;
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf:191", 2d))
@@ -291,7 +292,8 @@ internal static partial class CostumeItems
         cfg.AddRequirement("Blueberries", 6, SlipperItem.UpgradeCostPerItem, false);
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.SpecOf:297", 2d))
         {
-            ModLog.Every("CostumeItems.SpecOf:297", 2d, $"CostumeItems.SpecOf: returns {cfg} (line 297) - inputs (token={token})");
+            ModLog.Every("CostumeItems.SpecOf:297", 2d,
+                $"CostumeItems.SpecOf: returns {cfg} (line 297) - inputs (token={token})");
         }
 
         return cfg;
@@ -321,7 +323,8 @@ internal static partial class CostumeItems
             {
                 // 2026-11-04 (user): the costume has no shoes of its own - the legs piece must NOT carry plush feet
                 // (the player's own feet show, see CostumeBareFeet)
-                ModLog.Check("CostumeItems: legs have no plush feet", mine.transform.Find("CostumeFeet") == null ? 1 : 0,
+                ModLog.Check("CostumeItems: legs have no plush feet",
+                    mine.transform.Find("CostumeFeet") == null ? 1 : 0,
                     1, 0, "");
             }
 
@@ -345,7 +348,8 @@ internal static partial class CostumeItems
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.CloneArmor:352", 2d))
         {
             ModLog.Every("CostumeItems.CloneArmor:0", 2d,
-                $"CostumeItems.CloneArmor: returns {added} (line 352) - inputs (name={name}, basePrefab={basePrefab}, " +
+                $"CostumeItems.CloneArmor: returns {added} (line 352) - inputs (name={name}, " +
+                $"basePrefab={basePrefab}, " +
                 $"token={token}, partChild={partChild}, type={type})");
         }
 
@@ -363,7 +367,8 @@ internal static partial class CostumeItems
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.MountPart:369", 2d))
         {
             ModLog.Every("CostumeItems.MountPart:0", 2d,
-                $"CostumeItems.MountPart: returns {mine} (line 369) - removed {removed} - inputs (partChild={partChild})");
+                $"CostumeItems.MountPart: returns {mine} (line 369) - removed {removed} - inputs " +
+                $"(partChild={partChild})");
         }
 
         return mine;
@@ -411,7 +416,8 @@ internal static partial class CostumeItems
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.GroundLook:418", 2d))
         {
             ModLog.Every("CostumeItems.GroundLook:0", 2d,
-                $"CostumeItems.GroundLook: returns {ground} (line 418) - removed {groundRemoved} - inputs (name={name}, " +
+                $"CostumeItems.GroundLook: returns {ground} (line 418) - removed {groundRemoved} - inputs " +
+                $"(name={name}, " +
                 $"type={type})");
         }
 
@@ -465,7 +471,8 @@ internal static partial class CostumeItems
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:471", 2d))
         {
-            ModLog.Every("CostumeItems.FitCollider:471", 2d, $"CostumeItems.FitCollider: returns {result} (line 471) - inputs (item={item}, look={look})");
+            ModLog.Every("CostumeItems.FitCollider:471", 2d,
+                $"CostumeItems.FitCollider: returns {result} (line 471) - inputs (item={item}, look={look})");
         }
 
         return result;

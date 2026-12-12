@@ -56,7 +56,8 @@ internal static class TrollMapPins
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:62", 2d))
         {
-            ModLog.Every("TrollMapPins.Tick:62", 2d, $"TrollMapPins.Tick: returns {result} (line 62) (tick {Environment.TickCount})");
+            ModLog.Every("TrollMapPins.Tick:62", 2d,
+                $"TrollMapPins.Tick: returns {result} (line 62) (tick {Environment.TickCount})");
         }
 
         return result;
@@ -95,7 +96,8 @@ internal static class TrollMapPins
         int count = Pins.Count;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Refresh:101", 2d))
         {
-            ModLog.Every("TrollMapPins.Refresh:101", 2d, $"TrollMapPins.Refresh: returns {count} (line 101) - inputs (map={map})");
+            ModLog.Every("TrollMapPins.Refresh:101", 2d,
+                $"TrollMapPins.Refresh: returns {count} (line 101) - inputs (map={map})");
         }
 
         return count;
@@ -147,7 +149,8 @@ internal static class TrollMapPins
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.NewPin:0", 2d))
         {
-            ModLog.Every("TrollMapPins.NewPin:0", 2d, $"TrollMapPins.NewPin: done - inputs (t={t}, pos={pos}, label={label}, pin={pin})");
+            ModLog.Every("TrollMapPins.NewPin:0", 2d,
+                $"TrollMapPins.NewPin: done - inputs (t={t}, pos={pos}, label={label}, pin={pin})");
         }
     }
 

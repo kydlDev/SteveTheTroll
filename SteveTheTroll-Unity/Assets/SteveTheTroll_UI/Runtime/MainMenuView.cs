@@ -176,7 +176,8 @@ internal static class MainMenuView
     {
         string doing = text(troll.Status) + (troll.Loaded ? "" : " *");
         // D-126: the choices + the items of the biome the troll is in
-        Button drop = UiControls.Dropdown(TrollFocus.ChoicesFor(troll.Biome, troll.Focus), TrollFocus.Normalize(troll.Focus),
+        Button drop = UiControls.Dropdown(TrollFocus.ChoicesFor(troll.Biome, troll.Focus),
+            TrollFocus.Normalize(troll.Focus),
             v => text(TrollFocus.KeyOf(v)), v => ChooseFocus(troll, v, chosen));
         drop.style.width = FocusWidth;
         drop.style.flexShrink = 0;
@@ -187,8 +188,8 @@ internal static class MainMenuView
         Label farmCell = Cell(TrollFocus.Shown(troll.Farming, text), -1f, false);
         VisualElement row = Row(Cell(troll.Shown(text), NameWidth, false), doingCell, drop, go,
             farmCell); // D-101: backpack fill only on the Trolls page
-        // TEST-019: "Go farm" looked like it only worked after closing the menu - the row now follows the live
-        // values every second
+        // TEST-019: "Go farm" looked like it only worked after closing the menu - the row now follows the live values
+        // every second
         doingCell.schedule.Execute(() => RefreshWorkRow(text, troll, doingCell, farmCell)).Every(1000);
         return row;
     }
@@ -258,14 +259,58 @@ internal static class MainMenuView
         return tab;
     }
 
+    private static VisualElement Row(params VisualElement[] cells)
+    {
+        var r = new VisualElement();
+        r.style.flexDirection = FlexDirection.Row;
+        r.style.alignItems = Align.Center;
+        r.style.flexShrink = 0;
+        r.style.marginTop = 3;
+        r.style.marginBottom = 3;
+        foreach (VisualElement c in cells)
+        {
+            r.Add(c);
+        }
+
+        return r;
+    }
+
+    private static Label Cell(string content, float width, bool header)
+    {
+        Label l = UiKit.TextLabel(content, header ? TextRole.SmallNote : TextRole.Body);
+        l.style.whiteSpace = WhiteSpace.Normal;
+        if (width >= 0f)
+        {
+            l.style.width = width;
+            l.style.flexShrink = 0;
+        }
+        else
+        {
+            l.style.flexGrow = 1;
+            l.style.flexShrink = 1;
+        }
+
+        return l;
+    }
+
+    private static void ShowTab(VisualElement[] tabs, int index)
+    {
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            tabs[i].style.display = i == index ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        UiLog.Verbose("MainMenuView: tab " + index + " shown");
+    }
+
     /// The details page of the Trolls tab: shows the picked troll and follows its live values.
     private sealed class TrollDetailsPanel
     {
-        private readonly Func<string, string> _text;
-        private readonly IList<TrollInfo> _trolls;
+        private readonly VisualElement _details;
         private readonly long _nowTicks;
         private readonly long _opened = DateTime.UtcNow.Ticks;
-        private readonly VisualElement _details;
+        private readonly Func<string, string> _text;
+        private readonly IList<TrollInfo> _trolls;
         private string _current, _shownState;
 
         internal TrollDetailsPanel(Func<string, string> text, IList<TrollInfo> trolls, long nowTicks,
@@ -330,49 +375,5 @@ internal static class MainMenuView
                 }
             }
         }
-    }
-
-    private static VisualElement Row(params VisualElement[] cells)
-    {
-        var r = new VisualElement();
-        r.style.flexDirection = FlexDirection.Row;
-        r.style.alignItems = Align.Center;
-        r.style.flexShrink = 0;
-        r.style.marginTop = 3;
-        r.style.marginBottom = 3;
-        foreach (VisualElement c in cells)
-        {
-            r.Add(c);
-        }
-
-        return r;
-    }
-
-    private static Label Cell(string content, float width, bool header)
-    {
-        Label l = UiKit.TextLabel(content, header ? TextRole.SmallNote : TextRole.Body);
-        l.style.whiteSpace = WhiteSpace.Normal;
-        if (width >= 0f)
-        {
-            l.style.width = width;
-            l.style.flexShrink = 0;
-        }
-        else
-        {
-            l.style.flexGrow = 1;
-            l.style.flexShrink = 1;
-        }
-
-        return l;
-    }
-
-    private static void ShowTab(VisualElement[] tabs, int index)
-    {
-        for (int i = 0; i < tabs.Length; i++)
-        {
-            tabs[i].style.display = i == index ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
-        UiLog.Verbose("MainMenuView: tab " + index + " shown");
     }
 }

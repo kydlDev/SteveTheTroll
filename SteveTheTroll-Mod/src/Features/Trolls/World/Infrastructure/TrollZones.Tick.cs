@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -10,36 +9,18 @@ using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 
-// The one-second tick (T-220, S3776: TickInner was one method of cognitive complexity 112): which zones to keep, then which
-// objects of them to claim. One result variable and one log line per method; the per-tick facts travel in a Pass struct.
+// The one-second tick (T-220, S3776: TickInner was one method of cognitive complexity 112): which zones to keep, then
+// which objects of them to claim. One result variable and one log line per method; the per-tick facts travel in a Pass
+// struct.
 internal static partial class TrollZones
 {
-    /// What one tick works with: the game's view of the world, the radius, and the counters of the claim pass.
-    private struct Pass
-    {
-        internal ZDOMan Zm;
-        internal ZoneSystem Zs;
-        internal Sim Sim;
-        internal Vector2s Centre;
-        internal Vector3 RefPos;
-        internal float Radius, ClaimReach2;
-        internal long Session;
-        internal bool Debug, ClaimNear, ZoneLog;
-        internal int Claimed, Scanned, Reclaimed;
-    }
-
-    /// What one zone found: objects without an owner and how many of them this client claimed.
-    private struct ZoneTally
-    {
-        internal int Unowned, Claimed;
-    }
-
     private static int TickInner()
     {
         int result = Time.time < _next ? -1 : TickNow();
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.TickInner:45", 2d))
         {
-            ModLog.Every("TrollZones.TickInner:45", 2d, $"TrollZones.TickInner: returns {result} (line 45) (tick {Environment.TickCount})");
+            ModLog.Every("TrollZones.TickInner:45", 2d,
+                $"TrollZones.TickInner: returns {result} (line 45) (tick {Environment.TickCount})");
         }
 
         return result;
@@ -120,7 +101,7 @@ internal static partial class TrollZones
     private static Pass StartPass(Player p, ZDOMan zm, ZoneSystem zs)
     {
         Vector3 refPos = ZNet.instance != null ? ZNet.instance.GetReferencePosition() : p.transform.position;
-        Pass pass = new Pass
+        var pass = new Pass
         {
             Zm = zm,
             Zs = zs,
@@ -132,7 +113,8 @@ internal static partial class TrollZones
         };
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.StartPass:138", 2d))
         {
-            ModLog.Every("TrollZones.StartPass:138", 2d, $"TrollZones.StartPass: returns radius {pass.Radius} (line 138)");
+            ModLog.Every("TrollZones.StartPass:138", 2d,
+                $"TrollZones.StartPass: returns radius {pass.Radius} (line 138)");
         }
 
         return pass;
@@ -163,7 +145,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.CollectKept", 2d))
         {
-            ModLog.Every("TrollZones.CollectKept", 2d, $"TrollZones.CollectKept: {Trolls.Count} troll(s), {gone.Count} gone");
+            ModLog.Every("TrollZones.CollectKept", 2d,
+                $"TrollZones.CollectKept: {Trolls.Count} troll(s), {gone.Count} gone");
         }
     }
 
@@ -172,9 +155,9 @@ internal static partial class TrollZones
         Vector3 pos = z.GetPosition();
         LastKnown[id] = pos.ToString("F0") + ", owner " + z.GetOwner() + ", health " +
                         z.GetFloat(ZDOVars.s_health, 1f).ToString("F0");
-        // 2026-11-06 (diagnostics review): an own troll NOBODY owns is claimed here, before the zone decision. The
-        // zone test below judges a whole 64 m zone and could skip a troll the game had already released; the claim
-        // loop further down then never saw it.
+        // 2026-11-06 (diagnostics review): an own troll NOBODY owns is claimed here, before the zone decision. The zone
+        // test below judges a whole 64 m zone and could skip a troll the game had already released; the claim loop
+        // further down then never saw it.
         bool released = ZoneKeepRules.ShouldClaimOwnTroll(z.Persistent, z.HasOwner());
         if (released)
         {
@@ -191,7 +174,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.KeepAround", 2d))
         {
-            ModLog.Every("TrollZones.KeepAround", 2d, $"TrollZones.KeepAround: troll {id} at {pos}, released {released}, native {native}");
+            ModLog.Every("TrollZones.KeepAround", 2d,
+                $"TrollZones.KeepAround: troll {id} at {pos}, released {released}, native {native}");
         }
     }
 
@@ -227,7 +211,8 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.KeepSurrounding", 2d))
         {
-            ModLog.Every("TrollZones.KeepSurrounding", 2d, $"TrollZones.KeepSurrounding: troll at {pos}, {Kept.Count} zone(s) kept so far");
+            ModLog.Every("TrollZones.KeepSurrounding", 2d,
+                $"TrollZones.KeepSurrounding: troll at {pos}, {Kept.Count} zone(s) kept so far");
         }
     }
 
@@ -274,7 +259,28 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.PruneCache", 2d))
         {
-            ModLog.Every("TrollZones.PruneCache", 2d, $"TrollZones.PruneCache: pool {CachePool.Count}, kept {Kept.Count}, stale {Stale.Count}");
+            ModLog.Every("TrollZones.PruneCache", 2d,
+                $"TrollZones.PruneCache: pool {CachePool.Count}, kept {Kept.Count}, stale {Stale.Count}");
         }
+    }
+
+    /// What one tick works with: the game's view of the world, the radius, and the counters of the claim pass.
+    private struct Pass
+    {
+        internal ZDOMan Zm;
+        internal ZoneSystem Zs;
+        internal Sim Sim;
+        internal Vector2s Centre;
+        internal Vector3 RefPos;
+        internal float Radius, ClaimReach2;
+        internal long Session;
+        internal bool Debug, ClaimNear, ZoneLog;
+        internal int Claimed, Scanned, Reclaimed;
+    }
+
+    /// What one zone found: objects without an owner and how many of them this client claimed.
+    private struct ZoneTally
+    {
+        internal int Unowned, Claimed;
     }
 }

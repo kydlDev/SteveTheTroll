@@ -1,14 +1,12 @@
-using System;
-using System.Collections.Generic;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
-// Size split of StuckRules (PROJECT_RULES 7): the members of StuckRules.cs that did not fit the 500-line limit, unchanged.
+// Size split of StuckRules (PROJECT_RULES 7): the members of StuckRules.cs that did not fit the 500-line limit,
+// unchanged.
 internal static partial class StuckRules
 {
-
     /// The side a leg goes: the preferred one when it has at least GoodLegMetres (or at least MinLegMetres and no less
     /// than the other side), else the other side when it has MinLegMetres, else the preferred side with 0 m (nothing to
     /// walk).

@@ -46,7 +46,8 @@ internal static class TrollWeapons
                       s.m_attack.m_attackType != Attack.AttackType.TriggerProjectile;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Usable:52", 2d))
         {
-            ModLog.Every("TrollWeapons.Usable:52", 2d, $"TrollWeapons.Usable: returns {usable} (line 52) - inputs (tool={tool})");
+            ModLog.Every("TrollWeapons.Usable:52", 2d,
+                $"TrollWeapons.Usable: returns {usable} (line 52) - inputs (tool={tool})");
         }
 
         return usable;
@@ -58,11 +59,12 @@ internal static class TrollWeapons
     {
         Attack.AttackType type = it.m_shared.m_attack.m_attackType;
         bool better = best == null || type == want || (best.m_shared.m_attack.m_attackType != want &&
-                                                      (type == Attack.AttackType.Horizontal ||
-                                                       type == Attack.AttackType.Vertical));
+                                                       (type == Attack.AttackType.Horizontal ||
+                                                        type == Attack.AttackType.Vertical));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Better:68", 2d))
         {
-            ModLog.Every("TrollWeapons.Better:68", 2d, $"TrollWeapons.Better: returns {better} (line 68) - inputs (want={want})");
+            ModLog.Every("TrollWeapons.Better:68", 2d,
+                $"TrollWeapons.Better: returns {better} (line 68) - inputs (want={want})");
         }
 
         return better;
@@ -91,7 +93,8 @@ internal static class TrollWeapons
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:97", 2d))
         {
-            ModLog.Every("TrollWeapons.HasClub:97", 2d, $"TrollWeapons.HasClub: returns {has} (line 97) - inputs (me={me})");
+            ModLog.Every("TrollWeapons.HasClub:97", 2d,
+                $"TrollWeapons.HasClub: returns {has} (line 97) - inputs (me={me})");
         }
 
         return has;

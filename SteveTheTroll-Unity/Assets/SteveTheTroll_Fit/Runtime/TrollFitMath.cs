@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace SteveTheTroll.Fit;
 
-/// <summary>The foot the figure stands on: its world position, its forward (FootForward) and which foot it is.</summary>
+/// <summary>The foot the figure stands on: its world position, its forward (FootForward) and which foot it
+/// is.</summary>
 public readonly struct FootFrame
 {
     public FootFrame(Vector3 position, Vector3 forward, bool left)
@@ -18,7 +19,8 @@ public readonly struct FootFrame
     public bool Left { get; }
 }
 
-/// <summary>Where the figure stands in the foot frame: offsets (m), yaw (degrees) and the lowest vertex below the pivot.</summary>
+/// <summary>Where the figure stands in the foot frame: offsets (m), yaw (degrees) and the lowest vertex below the
+/// pivot.</summary>
 public readonly struct FigureOffset
 {
     public FigureOffset(float forward, float side, float up, float yawDeg, float bottomBelowPivot)
@@ -50,7 +52,8 @@ public readonly struct LogParts
     public MeshFilter Mesh { get; }
 }
 
-/// <summary>The fitted log placement: figure height, length ratio, offset ratio (figure frame) and euler angles.</summary>
+/// <summary>The fitted log placement: figure height, length ratio, offset ratio (figure frame) and euler
+/// angles.</summary>
 public readonly struct LogFit
 {
     public LogFit(float height, float lengthRatio, Vector3 offsetRatio, Vector3 euler)
