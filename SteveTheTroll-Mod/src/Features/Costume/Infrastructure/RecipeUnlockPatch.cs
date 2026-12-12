@@ -55,10 +55,10 @@ internal static class RecipeUnlockPatch
 
         {
             HashSet<string> knownResult = _known(p);
-            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Known:52", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Known:64", 2d))
             {
                 ModLog.Every("RecipeUnlockPatch.Known:52", 2d,
-                    $"RecipeUnlockPatch.Known: returns {knownResult} (line 52)");
+                    $"RecipeUnlockPatch.Known: returns {knownResult} (line 64)");
             }
 
             return knownResult;
@@ -74,45 +74,26 @@ internal static class RecipeUnlockPatch
             ModLog.Every("RecipeUnlockPatch.AllKnown", 2d, $"RecipeUnlockPatch.AllKnown(items={items}, known={known})");
         }
 
-        if (items == null || known == null || items.Count == 0)
+        bool all = items != null && known != null && items.Count > 0;
+        if (all)
         {
+            foreach (string m in items)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:61", 2d))
+                if (m == null || !known.Contains(m))
                 {
-                    ModLog.Every("RecipeUnlockPatch.AllKnown:61", 2d,
-                        $"RecipeUnlockPatch.AllKnown: returns false (line 61) - inputs (items={items}, known={known})");
-                }
-
-                return false;
-            }
-        }
-
-        foreach (string m in items)
-        {
-            if (m == null || !known.Contains(m))
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:68", 2d))
-                    {
-                        ModLog.Every("RecipeUnlockPatch.AllKnown:68", 2d,
-                            $"RecipeUnlockPatch.AllKnown: returns false (line 68) - inputs (items={items}, " +
-                            $"known={known})");
-                    }
-
-                    return false;
+                    all = false;
+                    break;
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:96", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AllKnown:72", 2d))
-            {
-                ModLog.Every("RecipeUnlockPatch.AllKnown:72", 2d,
-                    $"RecipeUnlockPatch.AllKnown: returns true (line 72) - inputs (items={items}, known={known})");
-            }
-
-            return true;
+            ModLog.Every("RecipeUnlockPatch.AllKnown:0", 2d,
+                $"RecipeUnlockPatch.AllKnown: returns {all} (line 96) - inputs (items={items}, known={known})");
         }
+
+        return all;
     }
 
     /// D-088 (user: "the costume tab should only be visible after all parts of the costume are crafted"): the player
@@ -124,10 +105,10 @@ internal static class RecipeUnlockPatch
         if (p == null || db == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:82", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:114", 2d))
                 {
                     ModLog.Every("RecipeUnlockPatch.CostumeComplete:82", 2d,
-                        $"RecipeUnlockPatch.CostumeComplete: returns false (line 82) - inputs (p={p}, db={db})");
+                        $"RecipeUnlockPatch.CostumeComplete: returns false (line 114) - inputs (p={p}, db={db})");
                 }
 
                 return false;
@@ -159,10 +140,10 @@ internal static class RecipeUnlockPatch
 
         {
             bool costumeComplete = all;
-            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:108", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:149", 2d))
             {
                 ModLog.Every("RecipeUnlockPatch.CostumeComplete:108", 2d,
-                    $"RecipeUnlockPatch.CostumeComplete: returns {costumeComplete} (line 108)");
+                    $"RecipeUnlockPatch.CostumeComplete: returns {costumeComplete} (line 149)");
             }
 
             return costumeComplete;
@@ -179,47 +160,26 @@ internal static class RecipeUnlockPatch
                 $"RecipeUnlockPatch.AnyKnown(materials={materials}, known={known})");
         }
 
-        if (materials == null || known == null)
+        bool any = false;
+        if (materials != null && known != null)
         {
+            foreach (string m in materials)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:117", 2d))
+                if (m != null && known.Contains(m))
                 {
-                    ModLog.Every("RecipeUnlockPatch.AnyKnown:117", 2d,
-                        $"RecipeUnlockPatch.AnyKnown: returns false (line 117) - inputs (materials={materials}, " +
-                        $"known={known})");
-                }
-
-                return false;
-            }
-        }
-
-        foreach (string m in materials)
-        {
-            if (m != null && known.Contains(m))
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:124", 2d))
-                    {
-                        ModLog.Every("RecipeUnlockPatch.AnyKnown:124", 2d,
-                            $"RecipeUnlockPatch.AnyKnown: returns true (line 124) - inputs (materials={materials}, " +
-                            $"known={known})");
-                    }
-
-                    return true;
+                    any = true;
+                    break;
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:182", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:128", 2d))
-            {
-                ModLog.Every("RecipeUnlockPatch.AnyKnown:128", 2d,
-                    $"RecipeUnlockPatch.AnyKnown: returns false (line 128) - inputs (materials={materials}, " +
-                    $"known={known})");
-            }
-
-            return false;
+            ModLog.Every("RecipeUnlockPatch.AnyKnown:0", 2d,
+                $"RecipeUnlockPatch.AnyKnown: returns {any} (line 182) - inputs (materials={materials}, known={known})");
         }
+
+        return any;
     }
 
     internal static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
@@ -228,10 +188,10 @@ internal static class RecipeUnlockPatch
             piece.m_resources == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:136", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:198", 2d))
                 {
                     ModLog.Every("RecipeUnlockPatch.Postfix:136", 2d,
-                        $"RecipeUnlockPatch.Postfix: returns (line 136) - inputs (__instance={__instance}, " +
+                        $"RecipeUnlockPatch.Postfix: returns (line 198) - inputs (__instance={__instance}, " +
                         $"piece={piece}, discover={discover}, __result={__result})");
                 }
 
@@ -243,10 +203,10 @@ internal static class RecipeUnlockPatch
         if (__result && !costume)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:142", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:213", 2d))
                 {
                     ModLog.Every("RecipeUnlockPatch.Postfix:142", 2d,
-                        $"RecipeUnlockPatch.Postfix: returns (line 142) - inputs (__instance={__instance}, " +
+                        $"RecipeUnlockPatch.Postfix: returns (line 213) - inputs (__instance={__instance}, " +
                         $"piece={piece}, discover={discover}, __result={__result})");
                 }
 

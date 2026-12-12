@@ -44,47 +44,26 @@ internal static class TrollFarmHits
 
     internal static void Prefix(object __instance, HitData hit)
     {
-        if (hit == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:52", 2d))
-                {
-                    ModLog.Every("TrollFarmHits.Prefix:52", 2d,
-                        $"TrollFarmHits.Prefix: returns (line 52) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
-            }
-        }
-
-        Character attacker = hit.GetAttacker();
-        if (attacker == null || !TrollTaming.IsTroll(attacker) || !attacker.IsTamed())
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:58", 2d))
-                {
-                    ModLog.Every("TrollFarmHits.Prefix:58", 2d,
-                        $"TrollFarmHits.Prefix: returns (line 58) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
-            }
-        }
-
+        Character attacker = hit != null ? hit.GetAttacker() : null;
         var target = __instance as Component;
-        if (!ModSettings.GammeltrollOn && target != null && BreakRules.PetrifiedGammeltroll(target.name))
+        bool tamedTroll = attacker != null && TrollTaming.IsTroll(attacker) && attacker.IsTamed();
+        // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
+        bool petrifiedOff = !ModSettings.GammeltrollOn && target != null && BreakRules.PetrifiedGammeltroll(target.name);
+        if (tamedTroll && !petrifiedOff)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:64", 2d))
-                {
-                    ModLog.Every("TrollFarmHits.Prefix:64", 2d,
-                        $"TrollFarmHits.Prefix: returns (line 64) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return;
-            } // user 2026-11-15: "Trolls mine Petrified Gammeltroll" is off - the hit stays an ordinary hit
+            Boost(attacker, hit, target);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:0", 2d))
+        {
+            ModLog.Every("TrollFarmHits.Prefix:0", 2d,
+                $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), boosted {tamedTroll && !petrifiedOff}");
+        }
+    }
+
+    // The tamed troll's hit counts as a tamed-tier tool with the farm damage as chop and pickaxe damage.
+    private static void Boost(Character attacker, HitData hit, Component c)
+    {
         short before = hit.m_toolTier;
         float dmg = TamingRules.FarmDamage(hit.m_damage.m_chop, hit.m_damage.m_pickaxe);
         hit.m_toolTier = TamingRules.TamedToolTier;
@@ -93,9 +72,13 @@ internal static class TrollFarmHits
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + 5f;
-            var c = __instance as Component;
             ModLog.Verbose("TrollFarmHits: " + attacker.name + " hits " + (c != null ? TrollTaming.Tag(c) : "?") +
                            ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0"));
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Boost:0", 2d))
+        {
+            ModLog.Every("TrollFarmHits.Boost:0", 2d, $"TrollFarmHits.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
         }
     }
 }

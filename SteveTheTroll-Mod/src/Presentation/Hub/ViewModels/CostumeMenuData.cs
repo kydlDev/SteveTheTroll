@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -112,10 +113,10 @@ internal static class CostumeMenuData
         GameObject go = db.GetItemPrefab(prefab);
         {
             ItemDrop dropResult = go != null ? go.GetComponent<ItemDrop>() : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:104", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:122", 2d))
             {
                 ModLog.Every("CostumeMenuData.Drop:104", 2d,
-                    $"CostumeMenuData.Drop: returns {dropResult} (line 104)");
+                    $"CostumeMenuData.Drop: returns {dropResult} (line 122)");
             }
 
             return dropResult;
@@ -152,24 +153,31 @@ internal static class CostumeMenuData
         }
 
         Recipe recipe = db.GetRecipe(drop.m_itemData);
-        if (recipe != null)
-        {
-            foreach (Piece.Requirement r in recipe.m_resources)
-            {
-                if (r != null && r.m_resItem != null)
-                {
-                    piece.Recipe.Add(new SlipperData.Ingredient(
-                        Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
-                        r.GetAmount(2)));
-                }
-            }
-        }
-
+        AddIngredients(piece.Recipe, recipe);
         d.Pieces.Add(piece);
         if (d.Station.Length == 0 && recipe != null && recipe.m_craftingStation != null)
         {
             d.Station = Localization.instance.Localize(recipe.m_craftingStation.m_name);
             d.StationLevel = recipe.m_minStationLevel;
+        }
+    }
+
+    // The recipe's resources as localized ingredients (nothing for a null recipe).
+    internal static void AddIngredients(List<SlipperData.Ingredient> into, Recipe recipe)
+    {
+        if (recipe == null)
+        {
+            return;
+        }
+
+        foreach (Piece.Requirement r in recipe.m_resources)
+        {
+            if (r != null && r.m_resItem != null)
+            {
+                into.Add(new SlipperData.Ingredient(
+                    Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
+                    r.GetAmount(2)));
+            }
         }
     }
 
@@ -196,10 +204,10 @@ internal static class CostumeMenuData
                        " renderer(s)");
         {
             GameObject makeModel = copy;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:179", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:213", 2d))
             {
                 ModLog.Every("CostumeMenuData.MakeModel:179", 2d,
-                    $"CostumeMenuData.MakeModel: returns {makeModel} (line 179)");
+                    $"CostumeMenuData.MakeModel: returns {makeModel} (line 213)");
             }
 
             return makeModel;
