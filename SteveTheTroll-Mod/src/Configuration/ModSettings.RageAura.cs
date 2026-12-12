@@ -1,6 +1,7 @@
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
 
@@ -82,6 +83,11 @@ internal static partial class ModSettings
 
     internal static void BindRageAura(ConfigFile c)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ModSettings.BindRageAura", 2d, $"ModSettings.BindRageAura(c={c})");
+        }
+
         RageAura = c.Bind("Trolls", "RageAura", RageAuraLook.Normal,
             "The red outline around a raging troll. Normal: 4 px wide. Thin: 2 px. Off: no outline.");
     }

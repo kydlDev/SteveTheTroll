@@ -1,6 +1,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
@@ -21,6 +22,12 @@ internal static class RagePreview
     /// Once per frame from the plugin: makes or removes the preview troll to match the switch.
     internal static void Tick()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RagePreview.Tick", 2d,
+                $"RagePreview.Tick: preview switch is {ModSettings.RageAuraPreview.Value}");
+        }
+
         bool want = ModSettings.RageAuraPreview.Value;
         bool have = _troll != null && !_troll.IsDead();
         Player player = Player.m_localPlayer;
@@ -38,10 +45,15 @@ internal static class RagePreview
 
     private static Character Spawn(Player player)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"RagePreview.Spawn(player={player})");
+        }
+
         GameObject prefab = ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab);
         if (prefab == null)
         {
-            ModLog.Info("RagePreview: the troll prefab is missing, no preview troll");
+            ModLog.Info($"RagePreview: the troll prefab {TrollTaming.TrollPrefab} is missing, no preview troll");
             return null;
         }
 
@@ -58,7 +70,7 @@ internal static class RagePreview
         if (troll == null || !TrollTaming.SetOwner(troll, player))
         {
             Object.Destroy(go);
-            ModLog.Info("RagePreview: the preview troll could not be tamed, removed");
+            ModLog.Info($"RagePreview: the preview troll could not be tamed for {player.GetPlayerName()}, removed");
             return null;
         }
 
@@ -71,6 +83,14 @@ internal static class RagePreview
         TrollRage.Force(troll, player);
         ModLog.Info(
             "RagePreview: an enraged preview troll stands " + Ahead + " m in front of " + player.GetPlayerName());
-        return troll;
+        {
+            Character spawnResult = troll;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("RagePreview.Spawn:76", 2d, $"RagePreview.Spawn: returns {spawnResult} (line 76)");
+            }
+
+            return spawnResult;
+        }
     }
 }
