@@ -152,73 +152,89 @@ internal static partial class CliffTestHooks
 
     private static string Search(float radius, CliffShape shape)
     {
-        float minRise = shape.MinRise, maxRise = shape.MaxRise, minRun = shape.MinRun, maxRun = shape.MaxRun;
-        bool flatEnds = shape.FlatEnds;
-        float minSlope = shape.MinSlope, gridStep = shape.GridStep;
         ZoneSystem zs = ZoneSystem.instance;
         Player p = Player.m_localPlayer;
-        if (zs == null || p == null)
-        {
-            return "none (no world)";
-        }
+        string found = zs == null || p == null
+            ? "none (no world)"
+            : ScanAround(zs, p.transform.position, radius, shape) ?? "none within " + radius.ToString("F0") + " m";
+        return found;
+    }
 
-        Vector3 c = p.transform.position;
-        for (float x = -radius; x <= radius; x += gridStep)
+    /// The grid of start points around `c`; the first one with a fitting cliff gives the text, null = none.
+    private static string ScanAround(ZoneSystem zs, Vector3 c, float radius, CliffShape shape)
+    {
+        string found = null;
+        for (float x = -radius; found == null && x <= radius; x += shape.GridStep)
         {
-            for (float z = -radius; z <= radius; z += gridStep)
+            for (float z = -radius; found == null && z <= radius; z += shape.GridStep)
             {
-                Vector3 a = c + new Vector3(x, 0f, z);
-                if (!zs.IsZoneLoaded(ZoneSystem.GetZone(a)))
-                {
-                    continue;
-                }
-
-                float ha = zs.GetGroundHeight(a);
-                if (ha < zs.m_waterLevel + 1f)
-                {
-                    continue;
-                }
-
-                for (int k = 0; k < 8; k++)
-                {
-                    float ang = k * 45f * Mathf.Deg2Rad;
-                    var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                    for (float m = minRun; m <= maxRun; m += Mathf.Max(3f, (maxRun - minRun) / 3f))
-                    {
-                        Vector3 b = a + dir * m;
-                        if (!zs.IsZoneLoaded(ZoneSystem.GetZone(b)))
-                        {
-                            continue;
-                        }
-
-                        float hb = zs.GetGroundHeight(b), rise = hb - ha;
-                        if (Mathf.Abs(rise) < minRise || Mathf.Abs(rise) > maxRise || Mathf.Abs(rise) / m < minSlope ||
-                            hb < zs.m_waterLevel + 1f
-                            || (flatEnds && (Mathf.Abs(zs.GetGroundHeight(b + dir * 2f) - hb) > 1.5f ||
-                                             Mathf.Abs(zs.GetGroundHeight(a - dir * 2f) - ha) > 1.5f)))
-                        {
-                            continue;
-                        }
-
-                        if (!ChestClear(zs, a, b))
-                        {
-                            continue;
-                        }
-
-                        bool upHill = rise > 0f;
-                        _bottom = new Vector3(upHill ? a.x : b.x, upHill ? ha : hb, upHill ? a.z : b.z);
-                        _top = new Vector3(upHill ? b.x : a.x, upHill ? hb : ha, upHill ? b.z : a.z);
-                        return _bottom.x.ToString("F0", CultureInfo.InvariantCulture) + "," +
-                               _bottom.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
-                               _top.x.ToString("F0", CultureInfo.InvariantCulture) + "," +
-                               _top.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
-                               Mathf.Abs(rise).ToString("F1", CultureInfo.InvariantCulture) + " m";
-                    }
-                }
+                found = ScanFrom(zs, c + new Vector3(x, 0f, z), shape);
             }
         }
 
-        return "none within " + radius.ToString("F0") + " m";
+        return found;
+    }
+
+    /// A start point on dry land in a loaded zone: the 8 directions are tried. Null = no cliff from here.
+    private static string ScanFrom(ZoneSystem zs, Vector3 a, CliffShape shape)
+    {
+        string found = null;
+        if (zs.IsZoneLoaded(ZoneSystem.GetZone(a)) && zs.GetGroundHeight(a) >= zs.m_waterLevel + 1f)
+        {
+            for (int k = 0; found == null && k < 8; k++)
+            {
+                float ang = k * 45f * Mathf.Deg2Rad;
+                found = ScanDirection(zs, a, new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)), shape);
+            }
+        }
+
+        return found;
+    }
+
+    private static string ScanDirection(ZoneSystem zs, Vector3 a, Vector3 dir, CliffShape shape)
+    {
+        string found = null;
+        for (float m = shape.MinRun; found == null && m <= shape.MaxRun; m += Mathf.Max(3f, (shape.MaxRun - shape.MinRun) / 3f))
+        {
+            found = TryRun(zs, a, dir, m, shape);
+        }
+
+        return found;
+    }
+
+    /// The end point `m` metres along `dir`: if rise, slope, ends and the chest spot fit, the cliff is kept and described.
+    private static string TryRun(ZoneSystem zs, Vector3 a, Vector3 dir, float m, CliffShape shape)
+    {
+        Vector3 b = a + dir * m;
+        string found = null;
+        if (zs.IsZoneLoaded(ZoneSystem.GetZone(b)) && Fits(zs, a, b, dir, m, shape) && ChestClear(zs, a, b))
+        {
+            float ha = zs.GetGroundHeight(a), hb = zs.GetGroundHeight(b), rise = hb - ha;
+            bool upHill = rise > 0f;
+            _bottom = new Vector3(upHill ? a.x : b.x, upHill ? ha : hb, upHill ? a.z : b.z);
+            _top = new Vector3(upHill ? b.x : a.x, upHill ? hb : ha, upHill ? b.z : a.z);
+            found = Describe(rise);
+        }
+
+        return found;
+    }
+
+    private static bool Fits(ZoneSystem zs, Vector3 a, Vector3 b, Vector3 dir, float m, CliffShape shape)
+    {
+        float ha = zs.GetGroundHeight(a), hb = zs.GetGroundHeight(b), rise = Mathf.Abs(hb - ha);
+        bool steepEnough = rise >= shape.MinRise && rise <= shape.MaxRise && rise / m >= shape.MinSlope;
+        bool endsFlat = !shape.FlatEnds || (Mathf.Abs(zs.GetGroundHeight(b + dir * 2f) - hb) <= 1.5f &&
+                                            Mathf.Abs(zs.GetGroundHeight(a - dir * 2f) - ha) <= 1.5f);
+        return steepEnough && hb >= zs.m_waterLevel + 1f && endsFlat;
+    }
+
+    private static string Describe(float rise)
+    {
+        return _bottom.x.ToString("F0", CultureInfo.InvariantCulture) + "," +
+               _bottom.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
+               _top.x.ToString("F0", CultureInfo.InvariantCulture) + "," +
+               _top.z.ToString("F0", CultureInfo.InvariantCulture) + " | " +
+               Mathf.Abs(rise).ToString("F1", CultureInfo.InvariantCulture) + " m";
     }
 
     /// The player teleports to a spot 8 m before the cliff stt.findCliff found (the game's own TeleportTo: the zones
