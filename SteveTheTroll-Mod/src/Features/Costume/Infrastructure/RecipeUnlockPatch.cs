@@ -183,37 +183,30 @@ internal static class RecipeUnlockPatch
 
     internal static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
     {
-        if (!discover || piece == null || piece.m_item == null || !Ours.Contains(piece.m_item.name) ||
-            piece.m_resources == null)
+        bool relevant = discover && piece != null && piece.m_item != null && Ours.Contains(piece.m_item.name) &&
+                        piece.m_resources != null;
+        if (relevant)
         {
+            bool costume = CostumePieces.Contains(piece.m_item.name);
+            if (!__result || costume)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:197", 2d))
-                {
-                    ModLog.Every("RecipeUnlockPatch.Postfix:136", 2d,
-                        $"RecipeUnlockPatch.Postfix: returns (line 197) - inputs (__instance={__instance}, " +
-                        $"piece={piece}, discover={discover}, __result={__result})");
-                }
-
-                return;
+                Discover(__instance, piece, costume, ref __result);
             }
         }
 
-        bool costume = CostumePieces.Contains(piece.m_item.name);
-        if (__result && !costume)
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:0", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:212", 2d))
-                {
-                    ModLog.Every("RecipeUnlockPatch.Postfix:142", 2d,
-                        $"RecipeUnlockPatch.Postfix: returns (line 212) - inputs (__instance={__instance}, " +
-                        $"piece={piece}, discover={discover}, __result={__result})");
-                }
-
-                return;
-            }
+            ModLog.Every("RecipeUnlockPatch.Postfix:0", 2d,
+                $"RecipeUnlockPatch.Postfix: relevant {relevant} - inputs (__instance={__instance}, " +
+                $"piece={piece}, discover={discover}, __result={__result})");
         }
+    }
 
-        HashSet<string> known = Known(__instance);
+    // Decides whether the recipe is discovered: a material is known (the slippers' costume pieces also need the
+    // slippers worn once).
+    private static void Discover(Player player, Recipe piece, bool costume, ref bool result)
+    {
+        HashSet<string> known = Known(player);
         var names = new List<string>();
         foreach (Piece.Requirement r in piece.m_resources)
         {
@@ -224,33 +217,51 @@ internal static class RecipeUnlockPatch
         }
 
         bool any = AnyKnown(names, known);
-        bool before = __result;
+        bool before = result;
         if (costume)
         {
-            bool worn = CostumeUnlock.WornOnce(__instance);
-            __result = CostumeUnlockRules.Discoverable(before, any, worn);
-            if (!__result && (before || any) && Held.Add(piece.m_item.name))
-            {
-                ModLog.Verbose("RecipeUnlockPatch: " + piece.m_item.name + " held back for " +
-                               __instance.GetPlayerName() + " - the slippers were never equipped (T-201; game " +
-                               before + ", a material known " + any + ")");
-            }
-
-            if (__result)
-            {
-                Held.Remove(piece.m_item.name);
-            }
+            result = ForCostume(player, piece, before, any);
         }
         else if (any)
         {
-            __result = true;
+            result = true;
         }
 
-        if (__result && !before && Logged.Add(piece.m_item.name))
+        if (result && !before && Logged.Add(piece.m_item.name))
         {
-            ModLog.Verbose("RecipeUnlockPatch: " + piece.m_item.name + " discovered by " + __instance.GetPlayerName() +
+            ModLog.Verbose("RecipeUnlockPatch: " + piece.m_item.name + " discovered by " + player.GetPlayerName() +
                            " (knows " + string.Join(", ", names.FindAll(known.Contains)) + " of " +
                            string.Join(", ", names) + ")");
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Discover:0", 2d))
+        {
+            ModLog.Every("RecipeUnlockPatch.Discover:0", 2d, $"RecipeUnlockPatch.Discover: done - result {result}, before {before}, any {any} - inputs (piece={piece})");
+        }
+    }
+
+    // A costume piece is discoverable by the game's answer, a known material and the slippers worn once (T-201).
+    private static bool ForCostume(Player player, Recipe piece, bool before, bool any)
+    {
+        bool worn = CostumeUnlock.WornOnce(player);
+        bool result = CostumeUnlockRules.Discoverable(before, any, worn);
+        if (!result && (before || any) && Held.Add(piece.m_item.name))
+        {
+            ModLog.Verbose("RecipeUnlockPatch: " + piece.m_item.name + " held back for " +
+                           player.GetPlayerName() + " - the slippers were never equipped (T-201; game " +
+                           before + ", a material known " + any + ")");
+        }
+
+        if (result)
+        {
+            Held.Remove(piece.m_item.name);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.ForCostume:265", 2d))
+        {
+            ModLog.Every("RecipeUnlockPatch.ForCostume:265", 2d, $"RecipeUnlockPatch.ForCostume: returns {result} (line 265) - worn {worn} - inputs (piece={piece}, before={before}, any={any})");
+        }
+
+        return result;
     }
 }

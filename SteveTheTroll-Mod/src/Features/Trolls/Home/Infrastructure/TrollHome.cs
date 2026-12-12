@@ -304,36 +304,50 @@ internal static class TrollHome
             Player p = Player.m_localPlayer;
             PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
             bool hasBed = profile != null && profile.HaveCustomSpawnPoint();
-            if (p == null || (!hasBed && !ModSettings.HubsOn))
+            if (p != null && (hasBed || ModSettings.HubsOn))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:316", 2d))
-                    {
-                        ModLog.Every("Logout.Prefix:213", 2d,
-                            $"Logout.Prefix: returns (line 316) (tick {Environment.TickCount})");
-                    }
-
-                    return;
-                }
+                Vector3 bed = hasBed ? profile.GetCustomSpawnPoint() : Vector3.zero;
+                int moved = MoveTrolls(p, bed, hasBed);
+                Unloaded(p.GetPlayerID(), bed, hasBed, moved);
+                Done.Clear();
             }
 
-            Vector3 bed = hasBed ? profile.GetCustomSpawnPoint() : Vector3.zero;
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:0", 2d))
+            {
+                ModLog.Every("Logout.Prefix:0", 2d, $"Logout.Prefix: done - hasBed {hasBed} (tick {Environment.TickCount})");
+            }
+        }
+
+        // Puts every own loaded troll near its hub or the bed. Returns how many were moved.
+        private static int MoveTrolls(Player p, Vector3 bed, bool hasBed)
+        {
             int moved = 0;
             foreach (Character c in Character.GetAllCharacters())
             {
-                if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c) ||
-                    TrollTaming.Owner(c) != p.GetPlayerID())
+                bool own = c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) &&
+                           TrollTaming.Owner(c) == p.GetPlayerID();
+                if (own && MoveOne(c, bed, hasBed, moved))
                 {
-                    continue;
+                    moved++;
                 }
+            }
 
-                ZNetView view = c.GetComponent<ZNetView>();
-                MonsterAI ai = c.GetComponent<MonsterAI>();
-                if (ai == null || view == null || !view.IsValid() || !view.IsOwner())
-                {
-                    continue;
-                }
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveTrolls:340", 2d))
+            {
+                ModLog.Every("Logout.MoveTrolls:340", 2d, $"Logout.MoveTrolls: returns {moved} (line 340) - inputs (bed={bed}, hasBed={hasBed})");
+            }
 
+            return moved;
+        }
+
+        // Moves one troll that this game owns: its farmer stops, it stands 15 m out from the hub or the bed.
+        private static bool MoveOne(Character c, Vector3 bed, bool hasBed, int index)
+        {
+            bool moved = false;
+            ZNetView view = c.GetComponent<ZNetView>();
+            MonsterAI ai = c.GetComponent<MonsterAI>();
+            if (ai != null && view != null && view.IsValid() && view.IsOwner())
+            {
                 TrollFarmer f = c.GetComponent<TrollFarmer>();
                 if (f != null)
                 {
@@ -341,38 +355,49 @@ internal static class TrollHome
                 }
 
                 Vector3 anchor;
-                if (!HubRegistry.Anchor(c, bed, out anchor) && !hasBed)
+                if (HubRegistry.Anchor(c, bed, out anchor) || hasBed) // D-135: Troll Hub first, else the bed
                 {
-                    continue; // D-135: Troll Hub first, else the bed
-                }
-
-                Vector3 spot = TrollHomeSpot.Spot(anchor, moved); // D-097: 15 m out, not in the house
-                TrollTaming.StopFollow(ai);
-                c.transform.position = spot;
-                Rigidbody body = c.GetComponent<Rigidbody>();
-                if (body != null)
-                {
-                    body.position = spot;
-                }
-
-                view.GetZDO().SetPosition(spot);
-                if (SetPatrolAt != null)
-                {
-                    SetPatrolAt(ai, spot);
-                }
-
-                moved++;
-                ModLog.Info("TrollHome: logout - " + TrollTaming.Tag(c) + " put near the bed at " +
-                            spot.ToString("F1") + " (" + Vector3.Distance(spot, bed).ToString("F0") + " m)");
-                ZDO z = view.GetZDO();
-                if (z != null)
-                {
-                    Done.Add(z.m_uid);
+                    Teleport(c, ai, view, TrollHomeSpot.Spot(anchor, index), bed); // D-097: 15 m out, not in the house
+                    moved = true;
                 }
             }
 
-            Unloaded(p.GetPlayerID(), bed, hasBed, moved);
-            Done.Clear();
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveOne:370", 2d))
+            {
+                ModLog.Every("Logout.MoveOne:370", 2d, $"Logout.MoveOne: returns {moved} (line 370) - inputs (c={c}, index={index})");
+            }
+
+            return moved;
+        }
+
+        private static void Teleport(Character c, MonsterAI ai, ZNetView view, Vector3 spot, Vector3 bed)
+        {
+            TrollTaming.StopFollow(ai);
+            c.transform.position = spot;
+            Rigidbody body = c.GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.position = spot;
+            }
+
+            view.GetZDO().SetPosition(spot);
+            if (SetPatrolAt != null)
+            {
+                SetPatrolAt(ai, spot);
+            }
+
+            ModLog.Info("TrollHome: logout - " + TrollTaming.Tag(c) + " put near the bed at " +
+                        spot.ToString("F1") + " (" + Vector3.Distance(spot, bed).ToString("F0") + " m)");
+            ZDO z = view.GetZDO();
+            if (z != null)
+            {
+                Done.Add(z.m_uid);
+            }
+
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.Teleport:0", 2d))
+            {
+                ModLog.Every("Logout.Teleport:0", 2d, $"Logout.Teleport: done - inputs (c={c}, spot={spot})");
+            }
         }
     }
 }

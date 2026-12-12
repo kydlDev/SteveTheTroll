@@ -66,10 +66,10 @@ internal sealed class RecoveryExecutor
         {
             {
                 var ignored = OperationResponse<RecoveryCmd>.Ignored(NothingToDo);
-                if (RuleLog.Due("RecoveryExecutor.Execute:47", 2d))
+                if (RuleLog.Due("RecoveryExecutor.Execute:75", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Execute:47", 2d,
-                        $"RecoveryExecutor.Execute: returns {ignored} (line 70)");
+                        $"RecoveryExecutor.Execute: returns {ignored} (line 75)");
                 }
 
                 return ignored;
@@ -80,10 +80,10 @@ internal sealed class RecoveryExecutor
         {
             {
                 var rejected = OperationResponse<RecoveryCmd>.Rejected(NotOwner);
-                if (RuleLog.Due("RecoveryExecutor.Execute:52", 2d))
+                if (RuleLog.Due("RecoveryExecutor.Execute:89", 2d))
                 {
                     RuleLog.Every("RecoveryExecutor.Execute:52", 2d,
-                        $"RecoveryExecutor.Execute: returns {rejected} (line 84)");
+                        $"RecoveryExecutor.Execute: returns {rejected} (line 89)");
                 }
 
                 return rejected;
@@ -98,128 +98,49 @@ internal sealed class RecoveryExecutor
 
     private bool Run(RecoveryDecision d)
     {
-        if (RuleLog.Due("RecoveryExecutor.Run", 2d))
-        {
-            RuleLog.Every("RecoveryExecutor.Run", 2d, $"RecoveryExecutor.Run(d={d})");
-        }
-
+        bool ok;
         switch (d.Command)
         {
             case RecoveryCmd.StartRage:
-            {
-                bool invoke = Invoke(_startRage);
-                if (RuleLog.Due("RecoveryExecutor.Run:66", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:66", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke} (line 112)");
-                }
-
-                return invoke;
-            }
+                ok = Invoke(_startRage);
+                break;
             case RecoveryCmd.EndRage:
-            {
-                bool run = Invoke(_endRage);
-                if (RuleLog.Due("RecoveryExecutor.Run:67", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:67", 2d,
-                        $"RecoveryExecutor.Run: returns {run} (line 123)");
-                }
-
-                return run;
-            }
+                ok = Invoke(_endRage);
+                break;
             case RecoveryCmd.StartLeg:
-            {
-                if (_startLeg == null)
+                ok = _startLeg != null;
+                if (ok)
                 {
-                    {
-                        bool runResult = _startLeg != null;
-                        if (RuleLog.Due("RecoveryExecutor.Run:71", 2d))
-                        {
-                            RuleLog.Every("RecoveryExecutor.Run:71", 2d,
-                                $"RecoveryExecutor.Run: returns {runResult} (line 137)");
-                        }
-
-                        return runResult;
-                    }
+                    _startLeg(d);
                 }
 
-                _startLeg(d);
-                bool runValue = _startLeg != null;
-                if (RuleLog.Due("RecoveryExecutor.Run:75", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:75", 2d,
-                        $"RecoveryExecutor.Run: returns {runValue} (line 149)");
-                }
-
-                return runValue;
-            }
+                break;
             case RecoveryCmd.EndLeg:
-            {
-                bool invokeResult = Invoke(_endLeg);
-                if (RuleLog.Due("RecoveryExecutor.Run:76", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:76", 2d,
-                        $"RecoveryExecutor.Run: returns {invokeResult} (line 160)");
-                }
-
-                return invokeResult;
-            }
+                ok = Invoke(_endLeg);
+                break;
             case RecoveryCmd.StartLedge:
-            {
-                bool invokeValue = Invoke(_startLedge);
-                if (RuleLog.Due("RecoveryExecutor.Run:77", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:77", 2d,
-                        $"RecoveryExecutor.Run: returns {invokeValue} (line 171)");
-                }
-
-                return invokeValue;
-            }
+                ok = Invoke(_startLedge);
+                break;
             case RecoveryCmd.EndLedge:
-            {
-                bool invoke2 = Invoke(_endLedge);
-                if (RuleLog.Due("RecoveryExecutor.Run:78", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:78", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke2} (line 182)");
-                }
-
-                return invoke2;
-            }
+                ok = Invoke(_endLedge);
+                break;
             case RecoveryCmd.CycleFailed:
-            {
-                bool invoke3 = Invoke(_cycleFailed);
-                if (RuleLog.Due("RecoveryExecutor.Run:79", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:79", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke3} (line 193)");
-                }
-
-                return invoke3;
-            }
+                ok = Invoke(_cycleFailed);
+                break;
             case RecoveryCmd.CycleReset:
-            {
-                bool invoke4 = Invoke(_cycleReset);
-                if (RuleLog.Due("RecoveryExecutor.Run:80", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:80", 2d,
-                        $"RecoveryExecutor.Run: returns {invoke4} (line 204)");
-                }
-
-                return invoke4;
-            }
+                ok = Invoke(_cycleReset);
+                break;
             default:
-            {
-                bool run2 = d.Command == RecoveryCmd.None;
-                if (RuleLog.Due("RecoveryExecutor.Run:81", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Run:81", 2d,
-                        $"RecoveryExecutor.Run: returns {run2} (line 215)");
-                }
-
-                return run2;
-            }
+                ok = d.Command == RecoveryCmd.None;
+                break;
         }
+
+        if (RuleLog.Due("RecoveryExecutor.Run:143", 2d))
+        {
+            RuleLog.Every("RecoveryExecutor.Run:143", 2d, $"RecoveryExecutor.Run: returns {ok} (line 143) - inputs (d={d})");
+        }
+
+        return ok;
     }
 
     private static bool Invoke(Action a)
@@ -236,10 +157,10 @@ internal sealed class RecoveryExecutor
 
         {
             bool invoke = a != null;
-            if (RuleLog.Due("RecoveryExecutor.Invoke:93", 2d))
+            if (RuleLog.Due("RecoveryExecutor.Invoke:166", 2d))
             {
                 RuleLog.Every("RecoveryExecutor.Invoke:93", 2d,
-                    $"RecoveryExecutor.Invoke: returns {invoke} (line 240)");
+                    $"RecoveryExecutor.Invoke: returns {invoke} (line 166)");
             }
 
             return invoke;
