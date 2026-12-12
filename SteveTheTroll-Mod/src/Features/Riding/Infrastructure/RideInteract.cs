@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -28,10 +28,10 @@ internal static class RideInteract
         {
             {
                 MountVerdict notRideable = MountVerdict.NotRideable;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:36", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:37", 2d))
                 {
                     ModLog.Every("RideInteract.VerdictFor:24", 2d,
-                        $"RideInteract.VerdictFor: returns {notRideable} (line 36)");
+                        $"RideInteract.VerdictFor: returns {notRideable} (line 37)");
                 }
 
                 return notRideable;
@@ -43,10 +43,10 @@ internal static class RideInteract
         {
             MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p),
                 new TrollRideState(t.IsTamed(), true, c.IsDead(), other), RideSession.RidingId(), c.GetInstanceID());
-            if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:51", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:52", 2d))
             {
                 ModLog.Every("RideInteract.VerdictFor:29", 2d,
-                    $"RideInteract.VerdictFor: returns {decide} (line 51)");
+                    $"RideInteract.VerdictFor: returns {decide} (line 52)");
             }
 
             return decide;
@@ -57,88 +57,51 @@ internal static class RideInteract
     /// dismounted or is blocked by another ride.
     internal static bool Prefix(Tameable __instance, Humanoid user, bool hold, bool alt, ref bool __result)
     {
-        if (!alt || hold || !ModSettings.TrollsOn || !TrollTaming.IsTroll(__instance))
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:69", 2d))
-                {
-                    ModLog.Every("RideInteract.Prefix:37", 2d,
-                        $"RideInteract.Prefix: returns true (line 69) - inputs (__instance={__instance}, " +
-                        $"user={user}, hold={hold}, alt={alt}, __result={__result})");
-                }
-
-                return true;
-            }
-        }
-
         var p = user as Player;
-        if (p == null || p != Player.m_localPlayer)
+        bool ours = alt && !hold && ModSettings.TrollsOn && TrollTaming.IsTroll(__instance) && p != null &&
+                    p == Player.m_localPlayer;
+        bool runOriginal = !ours || Ride(__instance, p, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:71", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:84", 2d))
-                {
-                    ModLog.Every("RideInteract.Prefix:43", 2d,
-                        $"RideInteract.Prefix: returns true (line 84) - inputs (__instance={__instance}, " +
-                        $"user={user}, hold={hold}, alt={alt}, __result={__result})");
-                }
-
-                return true;
-            }
+            ModLog.Every("RideInteract.Prefix:0", 2d,
+                $"RideInteract.Prefix: returns {runOriginal} (line 71) - inputs (__instance={__instance}, " +
+                $"user={user}, hold={hold}, alt={alt}, __result={__result})");
         }
 
+        return runOriginal;
+    }
+
+    // The alt key on an own troll: mounts, dismounts or does nothing while riding another. Expected outcome: true when
+    // the game's own interaction must run.
+    private static bool Ride(Tameable __instance, Player p, ref bool __result)
+    {
         MountVerdict v = VerdictFor(__instance, p);
         ModLog.Verbose($"RideInteract: alt key on {__instance.name} -> {v}");
         Character c = __instance.GetComponent<Character>();
+        bool pass = false;
         switch (v)
         {
             case MountVerdict.Mount:
-            {
                 __result = RideSession.Mount(p, c);
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:103", 2d))
-                {
-                    ModLog.Every("RideInteract.Prefix:53", 2d,
-                        $"RideInteract.Prefix: returns false (line 103) - inputs (__instance={__instance}, " +
-                        $"user={user}, hold={hold}, alt={alt}, __result={__result})");
-                }
-
-                return false;
-            }
+                break;
             case MountVerdict.Dismount:
-            {
                 __result = RideSession.End(p, EndReason.PlayerDismounted);
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:115", 2d))
-                {
-                    ModLog.Every("RideInteract.Prefix:56", 2d,
-                        $"RideInteract.Prefix: returns false (line 115) - inputs (__instance={__instance}, " +
-                        $"user={user}, hold={hold}, alt={alt}, __result={__result})");
-                }
-
-                return false;
-            }
+                break;
             case MountVerdict.RidingAnother:
-            {
                 __result = false;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:127", 2d))
-                {
-                    ModLog.Every("RideInteract.Prefix:59", 2d,
-                        $"RideInteract.Prefix: returns false (line 127) - inputs (__instance={__instance}, " +
-                        $"user={user}, hold={hold}, alt={alt}, __result={__result})");
-                }
-
-                return false;
-            }
+                break;
             default:
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:138", 2d))
-                {
-                    ModLog.Every("RideInteract.Prefix:61", 2d,
-                        $"RideInteract.Prefix: returns true (line 138) - inputs (__instance={__instance}, " +
-                        $"user={user}, hold={hold}, alt={alt}, __result={__result})");
-                }
-
-                return true;
-            }
+                pass = true;
+                break;
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Ride:104", 2d))
+        {
+            ModLog.Every("RideInteract.Ride:0", 2d,
+                $"RideInteract.Ride: returns {pass} (line 104) - verdict {v} - inputs (__instance={__instance}, p={p})");
+        }
+
+        return pass;
     }
 
     /// Tameable.GetHoverText postfix: the rename line gives way to the ride line when the key would mount / dismount.
@@ -159,10 +122,10 @@ internal static class RideInteract
             __result = WithRideLine(__result, v);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:192", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:156", 2d))
         {
             ModLog.Every("RideInteract.Hover:0", 2d,
-                $"RideInteract.Hover: shown {shown} (line 192) - inputs (__instance={__instance}, __result={__result})");
+                $"RideInteract.Hover: shown {shown} (line 156) - inputs (__instance={__instance}, __result={__result})");
         }
     }
 
@@ -185,9 +148,9 @@ internal static class RideInteract
             result = text + $"\n{line}";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.WithRideLine:192", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.WithRideLine:156", 2d))
         {
-            ModLog.Every("RideInteract.WithRideLine:192", 2d, $"RideInteract.WithRideLine: returns {result} (line 192)");
+            ModLog.Every("RideInteract.WithRideLine:156", 2d, $"RideInteract.WithRideLine: returns {result} (line 156)");
         }
 
         return result;

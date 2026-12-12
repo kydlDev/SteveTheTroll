@@ -302,61 +302,48 @@ internal static class BackpackStore
             ModLog.Every("BackpackStore.TryAdd", 2d, $"BackpackStore.TryAdd(zdo={zdo}, item={item}, store={store})");
         }
 
-        if (item == null || !BackpackRules.Accepts(item.m_dropPrefab != null ? item.m_dropPrefab.name : null,
+        int added = -1;
+        if (item != null && BackpackRules.Accepts(item.m_dropPrefab != null ? item.m_dropPrefab.name : null,
                 item.m_shared != null ? item.m_shared.m_name : null))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.TryAdd:316", 2d))
-                {
-                    ModLog.Every("BackpackStore.TryAdd:190", 2d,
-                        $"BackpackStore.TryAdd: returns -1 (line 316) - inputs (zdo={zdo}, item={item}, " +
-                        $"store={store})");
-                }
-
-                return -1;
-            }
+            added = FirstWithRoom(zdo, item, store);
         }
 
-        for (int i = 0; i < ChestCount; i++)
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.TryAdd:318", 2d))
+        {
+            ModLog.Every("BackpackStore.TryAdd:0", 2d,
+                $"BackpackStore.TryAdd: returns {added} (line 318) - inputs (zdo={zdo}, item={item}, store={store})");
+        }
+
+        return added;
+    }
+
+    // Puts the item into the first chest that takes it. Expected outcome: that chest's number, or -1 when none has room.
+    private static int FirstWithRoom(ZDO zdo, ItemDrop.ItemData item, Container store)
+    {
+        int at = -1;
+        for (int i = 0; i < ChestCount && at < 0; i++)
         {
             Inventory inv = Read(zdo, i);
-            if (!inv.CanAddItem(item))
+            if (inv.CanAddItem(item) && inv.AddItem(item.Clone()))
             {
-                continue;
-            }
-
-            if (!inv.AddItem(item.Clone()))
-            {
-                continue;
-            }
-
-            Write(zdo, i, inv);
-            if (store != null)
-            {
-                LastRevision(store) = uint.MaxValue; // the shown chest re-reads
-            }
-
-            {
-                int tryAdd = i;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.TryAdd:347", 2d))
+                Write(zdo, i, inv);
+                if (store != null)
                 {
-                    ModLog.Every("BackpackStore.TryAdd:212", 2d,
-                        $"BackpackStore.TryAdd: returns {tryAdd} (line 347)");
+                    LastRevision(store) = uint.MaxValue; // the shown chest re-reads
                 }
 
-                return tryAdd;
+                at = i;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.FirstWithRoom:346", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.TryAdd:358", 2d))
-            {
-                ModLog.Every("BackpackStore.TryAdd:215", 2d,
-                    $"BackpackStore.TryAdd: returns -1 (line 358) - inputs (zdo={zdo}, item={item}, store={store})");
-            }
-
-            return -1;
+            ModLog.Every("BackpackStore.FirstWithRoom:0", 2d,
+                $"BackpackStore.FirstWithRoom: returns {at} (line 346) - inputs (zdo={zdo}, item={item})");
         }
+
+        return at;
     }
 
     /// The troll's store Container, created once per troll object on every client (the RPCs must exist where the owner
@@ -371,10 +358,10 @@ internal static class BackpackStore
             result = BuildStore(troll, view);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Store:380", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Store:367", 2d))
         {
             ModLog.Every("BackpackStore.Store:0", 2d,
-                $"BackpackStore.Store: returns {result} (line 380) - inputs (troll={troll})");
+                $"BackpackStore.Store: returns {result} (line 367) - inputs (troll={troll})");
         }
 
         return result;
@@ -409,9 +396,9 @@ internal static class BackpackStore
         go.SetActive(true);
         ModLog.Info("BackpackStore: " + TrollTaming.Tag(troll) + " store ready (" + ChestCount + " chests of " + _w +
                     " x " + _h + ")");
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.BuildStore:417", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.BuildStore:404", 2d))
         {
-            ModLog.Every("BackpackStore.BuildStore:417", 2d, $"BackpackStore.BuildStore: returns {c} (line 417)");
+            ModLog.Every("BackpackStore.BuildStore:404", 2d, $"BackpackStore.BuildStore: returns {c} (line 404)");
         }
 
         return c;
@@ -436,10 +423,10 @@ internal static class BackpackStore
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:445", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:432", 2d))
                 {
                     ModLog.Every("BackpackStore.Open:282", 2d,
-                        $"BackpackStore.Open: returns false (line 445) - inputs (troll={troll}, user={user})");
+                        $"BackpackStore.Open: returns false (line 432) - inputs (troll={troll}, user={user})");
                 }
 
                 return false;
@@ -459,9 +446,9 @@ internal static class BackpackStore
                     (user != null ? user.GetHoverName() : "?") + " (" + Inv(c).NrOfItems() + " stack(s))");
         {
             bool interact = c.Interact(user, false, false);
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:467", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Open:454", 2d))
             {
-                ModLog.Every("BackpackStore.Open:467", 2d, $"BackpackStore.Open: returns {interact} (line 467)");
+                ModLog.Every("BackpackStore.Open:454", 2d, $"BackpackStore.Open: returns {interact} (line 454)");
             }
 
             return interact;
@@ -554,9 +541,9 @@ internal static class BackpackStore
 
         {
             bool busy = store != null && InUse(store);
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Busy:562", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Busy:549", 2d))
             {
-                ModLog.Every("BackpackStore.Busy:562", 2d, $"BackpackStore.Busy: returns {busy} (line 562)");
+                ModLog.Every("BackpackStore.Busy:549", 2d, $"BackpackStore.Busy: returns {busy} (line 549)");
             }
 
             return busy;
@@ -577,10 +564,10 @@ internal static class BackpackStore
             if (!Active.TryGetValue(__instance, out i))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:587", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:574", 2d))
                     {
                         ModLog.Every("LoadPatch.Prefix:315", 2d,
-                            $"LoadPatch.Prefix: returns true (line 587) - inputs (__instance={__instance}, " +
+                            $"LoadPatch.Prefix: returns true (line 574) - inputs (__instance={__instance}, " +
                             $"__result={__result})");
                     }
 
@@ -593,10 +580,10 @@ internal static class BackpackStore
             if (zdo == null || zdo.DataRevision == LastRevision(__instance) || InUse(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:603", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:590", 2d))
                     {
                         ModLog.Every("LoadPatch.Prefix:322", 2d,
-                            $"LoadPatch.Prefix: returns false (line 603) - inputs (__instance={__instance}, " +
+                            $"LoadPatch.Prefix: returns false (line 590) - inputs (__instance={__instance}, " +
                             $"__result={__result})");
                     }
 
@@ -618,10 +605,10 @@ internal static class BackpackStore
 
             __result = true;
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:628", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:615", 2d))
                 {
                     ModLog.Every("LoadPatch.Prefix:343", 2d,
-                        $"LoadPatch.Prefix: returns false (line 628) - inputs (__instance={__instance}, " +
+                        $"LoadPatch.Prefix: returns false (line 615) - inputs (__instance={__instance}, " +
                         $"__result={__result})");
                 }
 
@@ -639,10 +626,10 @@ internal static class BackpackStore
             if (!Active.TryGetValue(__instance, out i))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:648", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:635", 2d))
                     {
                         ModLog.Every("SavePatch.Prefix:355", 2d,
-                            $"SavePatch.Prefix: returns true (line 648) - inputs (__instance={__instance})");
+                            $"SavePatch.Prefix: returns true (line 635) - inputs (__instance={__instance})");
                     }
 
                     return true;
@@ -653,10 +640,10 @@ internal static class BackpackStore
             if (zdo == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:662", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:649", 2d))
                     {
                         ModLog.Every("SavePatch.Prefix:361", 2d,
-                            $"SavePatch.Prefix: returns false (line 662) - inputs (__instance={__instance})");
+                            $"SavePatch.Prefix: returns false (line 649) - inputs (__instance={__instance})");
                     }
 
                     return false;
