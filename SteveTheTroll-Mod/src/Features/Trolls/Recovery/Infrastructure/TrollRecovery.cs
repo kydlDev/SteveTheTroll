@@ -135,9 +135,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         TrollRecovery r = c.GetComponent<TrollRecovery>();
         {
             TrollRecovery ofResult = r != null ? r : c.gameObject.AddComponent<TrollRecovery>();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Of:122", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Of:143", 2d))
             {
-                ModLog.Every("TrollRecovery.Of:122", 2d, $"TrollRecovery.Of: returns {ofResult} (line 122)");
+                ModLog.Every("TrollRecovery.Of:143", 2d, $"TrollRecovery.Of: returns {ofResult} (line 143)");
             }
 
             return ofResult;
@@ -157,10 +157,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         _abandon = false;
         {
             bool takeAbandon = a;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.TakeAbandon:131", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.TakeAbandon:166", 2d))
             {
                 ModLog.Every("TrollRecovery.TakeAbandon:131", 2d,
-                    $"TrollRecovery.TakeAbandon: returns {takeAbandon} (line 131)");
+                    $"TrollRecovery.TakeAbandon: returns {takeAbandon} (line 166)");
             }
 
             return takeAbandon;
@@ -193,10 +193,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         _pipeline.BeginCycle(0);
         {
             int reachedResult = Book.Failed(_troll, _ka, _kb);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached:193", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached:202", 2d))
             {
                 ModLog.Every("TrollRecovery.Reached:193", 2d,
-                    $"TrollRecovery.Reached: returns {reachedResult} (line 193)");
+                    $"TrollRecovery.Reached: returns {reachedResult} (line 202)");
             }
 
             return reachedResult;
@@ -223,108 +223,179 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     internal bool Tick(float dt, Vector3 goal, long ka, long kb, bool canAbandon, bool expectMovement,
         GameObject goalObject)
     {
+        bool result = false;
         // T-217 R1 / R2: no manoeuvre (leg, rage, ledge walk with its direct root writes) under a rider; false = the
         // caller walks as usual, and its walk is refused by its own gate
-        if (RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.Tick"))
+        if (!RiddenGate.Refuses(GetComponent<Character>(), "TrollRecovery.Tick"))
         {
-            return false;
+            ITrollCombat combat = _ctx.Capabilities.Combat;
+            bool alive = combat != null && !combat.IsDead;
+            if (_forcedLedge && alive && !canAbandon) // forced only on hub walks (a farm walk changes its goal every few seconds)
+            {
+                result = ForcedLedge(dt, goal, goalObject);
+            }
+            else
+            {
+                if (alive)
+                {
+                    Remember(goal, goalObject, canAbandon, Time.time);
+                }
+
+                result = RunTick(dt, ka, kb, expectMovement, combat);
+            }
         }
 
-        ITrollCombat combat = _ctx.Capabilities.Combat;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Tick:253", 2d))
+        {
+            ModLog.Every("TrollRecovery.Tick:253", 2d, $"TrollRecovery.Tick: returns {result} (line 253) - inputs (dt={dt}, goal={goal}, canAbandon={canAbandon})");
+        }
+
+        return result;
+    }
+
+    // A manoeuvre that has not been stepped for a while is cut short; then the walk's goal is remembered.
+    private void Remember(Vector3 goal, GameObject goalObject, bool canAbandon, float now)
+    {
+        if (M.Stage != RecoveryStage.Travel && now - _lastTick > StaleSeconds)
+        {
+            ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " manoeuvre cut short (" +
+                        (now - _lastTick).ToString("F1") + " s without a step) - walks on");
+            _pipeline.Abort();
+            _meter.Reset(Flat(goal));
+        }
+
+        _lastTick = now;
+        _goal = goal;
+        _goalObject = goalObject;
+        _canAbandon = canAbandon;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Remember:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.Remember:0", 2d, $"TrollRecovery.Remember: done - inputs (goal={goal}, canAbandon={canAbandon}, now={now})");
+        }
+    }
+
+    // D-169: decide (pipeline: alive / owner checks, then the machine), then perform (executor: ownership checked
+    // again at the boundary).
+    private bool RunTick(float dt, long ka, long kb, bool expectMovement, ITrollCombat combat)
+    {
+        float now = Time.time;
+        float d;
+        RecoveryInput input = Observe(dt, ka, kb, expectMovement, combat, out d);
+        OperationResponse<RecoveryDecision> response = _pipeline.Evaluate(input);
+        bool result = response.IsSuccess ? Perform(response, d, dt, combat, now) : Refused(response);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RunTick:291", 2d))
+        {
+            ModLog.Every("TrollRecovery.RunTick:291", 2d, $"TrollRecovery.RunTick: returns {result} (line 291) - inputs (dt={dt}, ka={ka}, kb={kb})");
+        }
+
+        return result;
+    }
+
+    // What the pipeline gets to decide on: the stage's own facts (leg / ledge done, probe of the obstacle, the meter).
+    private RecoveryInput Observe(float dt, long ka, long kb, bool expectMovement, ITrollCombat combat, out float d)
+    {
         float now = Time.time;
         bool alive = combat != null && !combat.IsDead;
-        if (_forcedLedge && alive &&
-            !canAbandon) // forced only on hub walks (a farm walk changes its goal every few seconds)
-        {
-            return ForcedLedge(dt, goal, goalObject);
-        }
-
-        float d = 0f, stuck = 0f, sustained = 0f;
-        bool legDone = false, rageable = false, headOn = false, cliffAhead = false, ledgeOk = false, ledgeDone = false;
+        var input = new RecoveryInput { Now = now, IsAlive = alive, IsOwner = _ctx.IsOwner };
+        d = 0f;
         if (alive)
         {
-            if (M.Stage != RecoveryStage.Travel && now - _lastTick > StaleSeconds)
-            {
-                ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " manoeuvre cut short (" +
-                            (now - _lastTick).ToString("F1") + " s without a step) - walks on");
-                _pipeline.Abort();
-                _meter.Reset(Flat(goal));
-            }
-
-            _lastTick = now;
-            _goal = goal;
-            _goalObject = goalObject;
-            _canAbandon = canAbandon;
-            d = Flat(goal);
-            if (!_hasCtx || ka != _ka || kb != _kb)
-            {
-                EnterContext(ka, kb, d,
-                    !_hasCtx
-                        ? "no context yet (first walk, or Forget)"
-                        : "goal key changed " + _ka + "/" + _kb + " -> " + ka + "/" + kb);
-            }
-
-            if (now >= _nextPrune)
-            {
-                _nextPrune = now + PruneSeconds;
-                Book.Prune(now);
-            }
-
-            if (M.Stage == RecoveryStage.Leg)
-            {
-                legDone = LegDone(dt);
-            }
-
-            if (M.Stage == RecoveryStage.Ledge)
-            {
-                ledgeDone = LedgeDone(dt);
-            }
-
-            if (M.Stage == RecoveryStage.Travel)
-            {
-                _meter.Update(d, dt, expectMovement && !combat.InAttack && !combat.IsStaggering);
-            }
-
-            if (M.Stage == RecoveryStage.Travel && _meter.StuckSeconds >= StuckRules.StuckTrigger)
-            {
-                Probe(out rageable, out headOn);
-                LedgeFacts(out cliffAhead, out ledgeOk); // item 5
-            }
-
-            stuck = _meter.StuckSeconds;
-            sustained = _meter.SustainedSeconds;
+            d = Flat(_goal);
+            SyncContext(ka, kb, d, now);
+            ReadStage(dt, d, expectMovement, combat, ref input);
         }
 
-        // D-169: decide (pipeline: alive / owner checks, then the machine), then perform (executor: ownership checked
-        // again at the boundary)
-        OperationResponse<RecoveryDecision> response =
-            _pipeline.Evaluate(new RecoveryInput
-            {
-                Now = now,
-                StuckSeconds = stuck,
-                SustainedSeconds = sustained,
-                Rageable = rageable,
-                HeadOn = headOn,
-                LegDone = legDone,
-                CliffAhead = cliffAhead,
-                LedgeOk = ledgeOk,
-                LedgeDone = ledgeDone,
-                IsAlive = alive,
-                IsOwner = _ctx.IsOwner
-            });
-        if (!response.IsSuccess)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Observe:313", 2d))
         {
-            if (response.Status != _lastStatus)
-            {
-                ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " recovery " + response.Status + " (" +
-                               response.Reason + ") - nothing driven, a running manoeuvre is cut short");
-            }
-
-            _lastStatus = response.Status;
-            _pipeline.Abort();
-            return M.Stage != RecoveryStage.Travel; // Abort leaves Travel, so false: the caller does what it does
+            ModLog.Every("TrollRecovery.Observe:313", 2d, $"TrollRecovery.Observe: returns {input} (line 313) - inputs (dt={dt}, ka={ka}, kb={kb}, d={d})");
         }
 
+        return input;
+    }
+
+    private void SyncContext(long ka, long kb, float d, float now)
+    {
+        if (!_hasCtx || ka != _ka || kb != _kb)
+        {
+            string why = !_hasCtx
+                ? "no context yet (first walk, or Forget)"
+                : "goal key changed " + _ka + "/" + _kb + " -> " + ka + "/" + kb;
+            EnterContext(ka, kb, d, why);
+        }
+
+        if (now >= _nextPrune)
+        {
+            _nextPrune = now + PruneSeconds;
+            Book.Prune(now);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SyncContext:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.SyncContext:0", 2d, $"TrollRecovery.SyncContext: done - inputs (ka={ka}, kb={kb}, d={d}, now={now})");
+        }
+    }
+
+    // The facts of the running stage: leg / ledge done, the stuck meter and, when stuck, the probe of the obstacle.
+    private void ReadStage(float dt, float d, bool expectMovement, ITrollCombat combat, ref RecoveryInput input)
+    {
+        if (M.Stage == RecoveryStage.Leg)
+        {
+            input.LegDone = LegDone(dt);
+        }
+
+        if (M.Stage == RecoveryStage.Ledge)
+        {
+            input.LedgeDone = LedgeDone(dt);
+        }
+
+        bool travel = M.Stage == RecoveryStage.Travel;
+        if (travel)
+        {
+            _meter.Update(d, dt, expectMovement && !combat.InAttack && !combat.IsStaggering);
+        }
+
+        if (travel && _meter.StuckSeconds >= StuckRules.StuckTrigger)
+        {
+            bool rageable, headOn, cliffAhead, ledgeOk;
+            Probe(out rageable, out headOn);
+            LedgeFacts(out cliffAhead, out ledgeOk); // item 5
+            input.Rageable = rageable;
+            input.HeadOn = headOn;
+            input.CliffAhead = cliffAhead;
+            input.LedgeOk = ledgeOk;
+        }
+
+        input.StuckSeconds = _meter.StuckSeconds;
+        input.SustainedSeconds = _meter.SustainedSeconds;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ReadStage:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.ReadStage:0", 2d, $"TrollRecovery.ReadStage: done - inputs (dt={dt}, d={d}, stage={M.Stage})");
+        }
+    }
+
+    // The pipeline refused (not alive / not the owner): nothing is driven, a running manoeuvre is cut short.
+    private bool Refused(OperationResponse<RecoveryDecision> response)
+    {
+        if (response.Status != _lastStatus)
+        {
+            ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " recovery " + response.Status + " (" +
+                           response.Reason + ") - nothing driven, a running manoeuvre is cut short");
+        }
+
+        _lastStatus = response.Status;
+        _pipeline.Abort();
+        bool result = M.Stage != RecoveryStage.Travel; // Abort leaves Travel, so false: the caller does what it does
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Refused:393", 2d))
+        {
+            ModLog.Every("TrollRecovery.Refused:393", 2d, $"TrollRecovery.Refused: returns {result} (line 393) - inputs (status={response.Status})");
+        }
+
+        return result;
+    }
+
+    // Performs the decision, logs how the stuck walk stands, and drives the running stage.
+    private bool Perform(OperationResponse<RecoveryDecision> response, float d, float dt, ITrollCombat combat, float now)
+    {
         _lastStatus = response.Status;
         if (!response.Value.IsNone)
         {
@@ -333,6 +404,18 @@ internal sealed partial class TrollRecovery : MonoBehaviour
             ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " decided " + response.Value + " -> " + done);
         }
 
+        LogProgress(d, now);
+        bool result = M.Stage != RecoveryStage.Travel && Drive(dt, combat);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Perform:414", 2d))
+        {
+            ModLog.Every("TrollRecovery.Perform:414", 2d, $"TrollRecovery.Perform: returns {result} (line 414) - inputs (d={d}, dt={dt}, now={now})");
+        }
+
+        return result;
+    }
+
+    private void LogProgress(float d, float now)
+    {
         if (now >= _nextSnapshot && M.Stage == RecoveryStage.Travel && _meter.SustainedSeconds < 1f &&
             _meter.StuckSeconds > 0.5f)
         {
@@ -350,7 +433,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
                            ", detours " + M.DetoursDone);
         }
 
-        return M.Stage != RecoveryStage.Travel && Drive(dt, combat);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LogProgress:0", 2d))
+        {
+            ModLog.Every("TrollRecovery.LogProgress:0", 2d, $"TrollRecovery.LogProgress: done - inputs (d={d}, now={now})");
+        }
     }
 
     /// Hands the frame to a running manoeuvre (the caller checks Busy first). Expected outcome: true = it drove the
@@ -364,10 +450,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         {
             bool result = _hasCtx && Tick(dt, _goal, _ka, _kb, _canAbandon, false, _goalObject);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Continue:337", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Continue:459", 2d))
             {
                 ModLog.Every("TrollRecovery.Continue:337", 2d,
-                    $"TrollRecovery.Continue: returns {result} (line 337)");
+                    $"TrollRecovery.Continue: returns {result} (line 459)");
             }
 
             return result;
@@ -415,9 +501,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         f.y = 0f;
         {
             float flatResult = f.magnitude;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat:362", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat:509", 2d))
             {
-                ModLog.Every("TrollRecovery.Flat:362", 2d, $"TrollRecovery.Flat: returns {flatResult} (line 362)");
+                ModLog.Every("TrollRecovery.Flat:509", 2d, $"TrollRecovery.Flat: returns {flatResult} (line 509)");
             }
 
             return flatResult;
@@ -492,9 +578,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         f.y = 0f;
         {
             float flat2 = f.magnitude;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat2:419", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat2:586", 2d))
             {
-                ModLog.Every("TrollRecovery.Flat2:419", 2d, $"TrollRecovery.Flat2: returns {flat2} (line 419)");
+                ModLog.Every("TrollRecovery.Flat2:586", 2d, $"TrollRecovery.Flat2: returns {flat2} (line 586)");
             }
 
             return flat2;
