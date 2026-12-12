@@ -189,38 +189,72 @@ internal static class TrollFrozenWatch
         ZDO z = zm.GetZDO(id);
         if (z == null || z.GetFloat(ZDOVars.s_health, 1f) <= 0f || z.GetLong(TrollTaming.OwnerKey) != me)
         {
-            Watch dropped;
-            if (Watches.TryGetValue(id, out dropped))
-            {
-                string leaveWhy = "it no longer belongs to this player";
-                if (z == null)
-                {
-                    leaveWhy = "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0") +
-                               ", stage " + dropped.Stage + ")";
-                }
-                else if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
-                {
-                    leaveWhy = "it is dead";
-                }
-
-                ModLog.Info("TrollFrozenWatch: troll " + id + " [" + dropped.SttId + "] leaves the watch - " +
-                            leaveWhy);
-            }
-
-            Watches.Remove(id);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:218", 2d))
-                {
-                    ModLog.Every("Watch.Check:147", 2d,
-                        $"Watch.Check: returns (line 218) - inputs (zm={zm}, id={id}, me={me})");
-                }
-
-                return;
-            }
+            DropWatch(id, z);
+        }
+        else
+        {
+            Observe(z, id);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:0", 2d))
+        {
+            ModLog.Every("Watch.Check:0", 2d, $"Watch.Check: done - inputs (zm={zm}, id={id}, me={me})");
+        }
+    }
+
+    // The troll is gone, dead or no longer this player's: it leaves the watch (with the reason).
+    private static void DropWatch(ZDOID id, ZDO z)
+    {
+        Watch dropped;
+        if (Watches.TryGetValue(id, out dropped))
+        {
+            string leaveWhy = "it no longer belongs to this player";
+            if (z == null)
+            {
+                leaveWhy = "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0") +
+                           ", stage " + dropped.Stage + ")";
+            }
+            else if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
+            {
+                leaveWhy = "it is dead";
+            }
+
+            ModLog.Info("TrollFrozenWatch: troll " + id + " [" + dropped.SttId + "] leaves the watch - " + leaveWhy);
+        }
+
+        Watches.Remove(id);
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropWatch:0", 2d))
+        {
+            ModLog.Every("Watch.DropWatch:0", 2d, $"Watch.DropWatch: done - inputs (id={id}, z={z})");
+        }
+    }
+
+    // A live troll of this player: claims it when nobody owns it, then follows its position.
+    private static void Observe(ZDO z, ZDOID id)
+    {
         ZNetView view = ZNetScene.instance.FindInstance(z);
         Character c = view != null ? view.GetComponent<Character>() : null;
+        bool owner = Claim(z, c);
+        // T-213: a troll the player rides stands still on purpose while the AI is off - not frozen (it was rebuilt
+        // under the rider after 30 s and threw them off)
+        if (c != null && Excluded != null && Excluded(c))
+        {
+            Watches.Remove(id);
+        }
+        else
+        {
+            Track(z, id, c, view, owner);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Observe:0", 2d))
+        {
+            ModLog.Every("Watch.Observe:0", 2d, $"Watch.Observe: done - owner {owner} - inputs (id={id}, c={c})");
+        }
+    }
+
+    // Loaded but unowned: this client claims it. Returns whether this client owns the ZDO now.
+    private static bool Claim(ZDO z, Character c)
+    {
         bool owner = z.IsOwner();
         if (c != null && !owner && FrozenRules.ShouldClaim(z.GetOwner()))
         {
@@ -237,22 +271,17 @@ internal static class TrollFrozenWatch
                         z.GetSector() + ", player zone " + ZoneSystem.GetZone(Player.m_localPlayer.transform.position));
         }
 
-        // T-213: a troll the player rides stands still on purpose while the AI is off - not frozen (it was rebuilt
-        // under the rider after 30 s and threw them off)
-        if (c != null && Excluded != null && Excluded(c))
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Claim:279", 2d))
         {
-            Watches.Remove(id);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:252", 2d))
-                {
-                    ModLog.Every("Watch.Check:167", 2d,
-                        $"Watch.Check: returns (line 252) - inputs (zm={zm}, id={id}, me={me})");
-                }
-
-                return;
-            }
+            ModLog.Every("Watch.Claim:279", 2d, $"Watch.Claim: returns {owner} (line 279) - inputs (z={z}, c={c})");
         }
 
+        return owner;
+    }
+
+    // Starts a watch for a new troll, else moves the existing one along.
+    private static void Track(ZDO z, ZDOID id, Character c, ZNetView view, bool owner)
+    {
         bool travelling = z.GetInt(TravelKey) == 1;
         if (c != null && owner)
         {
@@ -265,26 +294,30 @@ internal static class TrollFrozenWatch
 
         Vector3 pos = c != null ? c.transform.position : z.GetPosition();
         Watch w;
-        if (!Watches.TryGetValue(id, out w))
+        if (Watches.TryGetValue(id, out w))
+        {
+            Advance(z, c, view, w, pos, travelling);
+        }
+        else
         {
             Watches[id] = new Watch { Pos = pos, StillSince = Time.time, SttId = z.GetString(TrollRegistry.IdKey) };
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:278", 2d))
-                {
-                    ModLog.Every("Watch.Check:185", 2d,
-                        $"Watch.Check: returns (line 278) - inputs (zm={zm}, id={id}, me={me})");
-                }
-
-                return;
-            }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Track:0", 2d))
+        {
+            ModLog.Every("Watch.Track:0", 2d, $"Watch.Track: done - travelling {travelling} - inputs (id={id}, c={c}, owner={owner})");
+        }
+    }
+
+    // A watched troll: moving (or travelling) resets the watch, standing still climbs the stages.
+    private static void Advance(ZDO z, Character c, ZNetView view, Watch w, Vector3 pos, bool travelling)
+    {
         float flat = Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(w.Pos.x, w.Pos.z));
         if (FrozenRules.Moved(flat) || !travelling)
         {
             if (w.Stage != FrozenStage.None)
             {
-                ModLog.State("troll " + id, "frozen (" + w.Stage + ")", "moving",
+                ModLog.State("troll " + z.m_uid, "frozen (" + w.Stage + ")", "moving",
                     "moved " + flat.ToString("F1") + " m after " + (Time.time - w.StillSince).ToString("F0") + " s");
             }
 
@@ -292,54 +325,53 @@ internal static class TrollFrozenWatch
             w.StillSince = Time.time;
             w.Stage = FrozenStage.None;
             w.NextCatchUp = 0f;
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:302", 2d))
-                {
-                    ModLog.Every("Watch.Check:200", 2d,
-                        $"Watch.Check: returns (line 302) - inputs (zm={zm}, id={id}, me={me})");
-                }
-
-                return;
-            }
+        }
+        else
+        {
+            Escalate(z, c, view, w, pos);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Advance:0", 2d))
+        {
+            ModLog.Every("Watch.Advance:0", 2d, $"Watch.Advance: done - inputs (c={c}, pos={pos}, travelling={travelling}, flat={flat})");
+        }
+    }
+
+    // The troll stood still: records the freeze once it has a stage, climbs the stages and catches it up.
+    private static void Escalate(ZDO z, Character c, ZNetView view, Watch w, Vector3 pos)
+    {
         FrozenStage stage = FrozenRules.StageFor(true, Time.time - w.StillSince);
-        if (stage == FrozenStage.None)
+        if (stage != FrozenStage.None)
         {
+            // 2026-11-07 (full run agent24-full4, frozen-troll-detected): the watch starts the moment the troll exists,
+            // a moment before the registry gives it its id - the id read then was empty, so the freeze was detected
+            // (evidence dumped, player told) but never recorded and the map pin / hook never showed it. Read the id
+            // again when it was missing.
+            if (string.IsNullOrEmpty(w.SttId))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.Check:316", 2d))
-                {
-                    ModLog.Every("Watch.Check:206", 2d,
-                        $"Watch.Check: returns (line 316) - inputs (zm={zm}, id={id}, me={me})");
-                }
+                w.SttId = z.GetString(TrollRegistry.IdKey);
+            }
 
-                return;
+            if (!string.IsNullOrEmpty(w.SttId))
+            {
+                Frozen.Add(w.SttId);
+            }
+
+            if (stage > w.Stage)
+            {
+                Climb(z, c, view, w, stage, pos);
+            }
+
+            if (stage == FrozenStage.CatchUp && Time.time >= w.NextCatchUp)
+            {
+                w.NextCatchUp = Time.time + FrozenRules.CatchUpEvery;
+                CatchUp(z, c, w, pos, z.GetLong(TrollTaming.OwnerKey));
             }
         }
 
-        // 2026-11-07 (full run agent24-full4, frozen-troll-detected): the watch starts the moment the troll exists, a
-        // moment before the registry gives it its id - the id read then was empty, so the freeze was detected (evidence
-        // dumped, player told) but never recorded and the map pin / hook never showed it. Read the id again when it was
-        // missing.
-        if (string.IsNullOrEmpty(w.SttId))
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Escalate:0", 2d))
         {
-            w.SttId = z.GetString(TrollRegistry.IdKey);
-        }
-
-        if (!string.IsNullOrEmpty(w.SttId))
-        {
-            Frozen.Add(w.SttId);
-        }
-
-        if (stage > w.Stage)
-        {
-            Climb(z, c, view, w, stage, pos);
-        }
-
-        if (stage == FrozenStage.CatchUp && Time.time >= w.NextCatchUp)
-        {
-            w.NextCatchUp = Time.time + FrozenRules.CatchUpEvery;
-            CatchUp(z, c, w, pos, z.GetLong(TrollTaming.OwnerKey));
+            ModLog.Every("Watch.Escalate:0", 2d, $"Watch.Escalate: done - stage {stage} - inputs (c={c}, pos={pos})");
         }
     }
 
@@ -365,9 +397,9 @@ internal static class TrollFrozenWatch
         {
             bool expectsMovement =
                 FrozenRules.ExpectsMovement(travelling, TrollHold.IsHolding(c), c.InAttack(), c.IsStaggering());
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.IsTravelling:373", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.IsTravelling:405", 2d))
             {
-                ModLog.Every("Watch.IsTravelling:373", 2d, $"Watch.IsTravelling: returns {expectsMovement} (line 373)");
+                ModLog.Every("Watch.IsTravelling:405", 2d, $"Watch.IsTravelling: returns {expectsMovement} (line 405)");
             }
 
             return expectsMovement;
@@ -445,10 +477,10 @@ internal static class TrollFrozenWatch
         if (zdo == null || instances == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:454", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:486", 2d))
                 {
                     ModLog.Every("Watch.DropInstanceKeepZdo:298", 2d,
-                        $"Watch.DropInstanceKeepZdo: returns false (line 454) - inputs (view={view})");
+                        $"Watch.DropInstanceKeepZdo: returns false (line 486) - inputs (view={view})");
                 }
 
                 return false;
@@ -459,10 +491,10 @@ internal static class TrollFrozenWatch
         instances.Remove(zdo);
         Object.Destroy(view.gameObject);
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:468", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:500", 2d))
             {
                 ModLog.Every("Watch.DropInstanceKeepZdo:304", 2d,
-                    $"Watch.DropInstanceKeepZdo: returns true (line 468) - inputs (view={view})");
+                    $"Watch.DropInstanceKeepZdo: returns true (line 500) - inputs (view={view})");
             }
 
             return true;
@@ -476,10 +508,10 @@ internal static class TrollFrozenWatch
         if (hub == null || d <= 0f)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.CatchUp:485", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Watch.CatchUp:517", 2d))
                 {
                     ModLog.Every("Watch.CatchUp:313", 2d,
-                        $"Watch.CatchUp: returns (line 485) - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
+                        $"Watch.CatchUp: returns (line 517) - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
                 }
 
                 return;

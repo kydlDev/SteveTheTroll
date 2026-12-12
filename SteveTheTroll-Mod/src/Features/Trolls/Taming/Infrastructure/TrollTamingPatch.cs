@@ -135,33 +135,25 @@ internal static class TrollTamingPatch
 
         ZNetView nview = TView(t);
         Character troll = TCharacter(t);
-        if (nview == null || !nview.IsValid() || !nview.IsOwner() || troll == null || troll.IsDead())
+        // D-145: a tamed troll needs no diagnostic (it was 179 lines per test run)
+        bool wild = nview != null && nview.IsValid() && nview.IsOwner() && troll != null && !troll.IsDead() &&
+                    !troll.IsTamed();
+        if (wild)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:147", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.Tick:103", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 147) - inputs (t={t})");
-                }
-
-                return;
-            }
+            TickWild(t, nview, troll);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:0", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.Tick:0", 2d, $"TrollTamingPatch.Tick: done - wild {wild} - inputs (t={t})");
+        }
+    }
+
+    // One tick of a wild troll this client owns: the taming time follows the Tunable, then the wearer's range, the
+    // own-troll limit and the cap decide whether it counts down, calls an own troll, or waits.
+    private static void TickWild(Tameable t, ZNetView nview, Character troll)
+    {
         bool diag = Time.time >= _nextDiag;
-        if (troll.IsTamed())
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:161", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.Tick:109", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 161) - inputs (t={t})");
-                }
-
-                return;
-            } // D-145: a tamed troll needs no diagnostic (it was 179 lines per test run)
-        }
-
         if (!Mathf.Approximately(t.m_tamingTime, ModSettings.TameSeconds.Value))
         {
             ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming time " + t.m_tamingTime + " -> " +
@@ -178,8 +170,9 @@ internal static class TrollTamingPatch
         TamingRules.Step step = TamingRules.DecideWildLimit(wearerDist, ModSettings.TameRange.Value, ownNear, limit);
         // D-123: at most GlobalTameCap (15) living tamed trolls per player in total (known for the local player:
         // TrollRegistry)
-        if (step == TamingRules.Step.CountDown && wearer == Player.m_localPlayer &&
-            !BreakRules.MayTameMore(TrollRegistry.LivingCount(), ModSettings.GlobalTameCap.Value))
+        bool capped = step == TamingRules.Step.CountDown && wearer == Player.m_localPlayer &&
+                      !BreakRules.MayTameMore(TrollRegistry.LivingCount(), ModSettings.GlobalTameCap.Value);
+        if (capped)
         {
             if (diag)
             {
@@ -187,57 +180,50 @@ internal static class TrollTamingPatch
                     "wild - " + wearer.GetPlayerName() + " already has " + TrollRegistry.LivingCount() +
                     " living tamed trolls (cap " + ModSettings.GlobalTameCap.Value + ")");
             }
-
+        }
+        else
+        {
+            float before = GetRemaining(t);
+            if (diag)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:198", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.Tick:137", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 198) - inputs (t={t})");
-                }
+                Diag(troll, WildText(wearer, wearerDist, own, ownDist) + "(limit " + ModSettings.OwnTrollRange.Value +
+                            " m: " + ownNear + " of " + limit + " allowed), left " + before.ToString("F1") + " s (" +
+                            TamingRules.Percent(before, t.m_tamingTime) + " %), step " + step);
+            }
 
-                return;
+            if (step == TamingRules.Step.CallOwnTroll)
+            {
+                CallTroll(own, wearer);
+            }
+            else if (step == TamingRules.Step.CountDown)
+            {
+                CountDownStep(t, nview, troll, wearer, wearerDist, before);
             }
         }
 
-        float before = GetRemaining(t);
-        if (diag)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.TickWild:0", 2d))
         {
-            Diag(troll, "wild, nearest wearer " + (wearer != null ? wearer.GetPlayerName() : "none") + " at " +
-                        wearerDist.ToString("F1") + " m (range "
-                        + ModSettings.TameRange.Value + "), own tamed troll " + (own != null ? own.name : "none") +
-                        " at " + ownDist.ToString("F1") + " m (limit "
-                        + ModSettings.OwnTrollRange.Value + " m: " + ownNear + " of " + limit + " allowed), left " +
-                        before.ToString("F1") + " s (" + TamingRules.Percent(before, t.m_tamingTime) + " %), step " +
-                        step);
+            ModLog.Every("TrollTamingPatch.TickWild:0", 2d, $"TrollTamingPatch.TickWild: done - step {step}, capped {capped} - inputs (t={t})");
+        }
+    }
+
+    private static string WildText(Player wearer, float wearerDist, Character own, float ownDist)
+    {
+        string text = "wild, nearest wearer " + (wearer != null ? wearer.GetPlayerName() : "none") + " at " +
+                      wearerDist.ToString("F1") + " m (range " + ModSettings.TameRange.Value + "), own tamed troll " +
+                      (own != null ? own.name : "none") + " at " + ownDist.ToString("F1") + " m ";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.WildText:220", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.WildText:220", 2d, $"TrollTamingPatch.WildText: returns {text} (line 220) - inputs (wearer={wearer}, own={own})");
         }
 
-        if (step == TamingRules.Step.CallOwnTroll)
-        {
-            CallTroll(own, wearer);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:224", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.Tick:155", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 224) - inputs (t={t})");
-                }
+        return text;
+    }
 
-                return;
-            }
-        }
-
-        if (step != TamingRules.Step.CountDown)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:237", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.Tick:160", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 237) - inputs (t={t})");
-                }
-
-                return;
-            }
-        }
-
+    // One countdown step: stores the time left; when it is over the troll is tamed.
+    private static void CountDownStep(Tameable t, ZNetView nview, Character troll, Player wearer, float wearerDist,
+        float before)
+    {
         float left = TamingRules.CountDown(before, TickSeconds);
         nview.GetZDO().Set(ZDOVars.s_tameTimeLeft, left);
         float stored = GetRemaining(t);
@@ -245,27 +231,46 @@ internal static class TrollTamingPatch
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming by " + wearer.GetPlayerName() + " at " +
                        wearerDist.ToString("F1") + " m: " + before.ToString("F1") + " -> " + left.ToString("F1") +
                        " s left");
-        if (!TamingRules.Done(left))
+        if (TamingRules.Done(left))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:257", 2d))
-                {
-                    ModLog.Every("TrollTamingPatch.Tick:172", 2d,
-                        $"TrollTamingPatch.Tick: returns (line 257) - inputs (t={t})");
-                }
-
-                return;
-            }
+            Tamed(t, troll, wearer);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CountDownStep:0", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.CountDownStep:0", 2d, $"TrollTamingPatch.CountDownStep: done - left {left} - inputs (troll={troll}, before={before})");
+        }
+    }
+
+    private static void Tamed(Tameable t, Character troll, Player wearer)
+    {
         bool owned = TrollTaming.SetOwner(troll, wearer);
         string id = TrollRegistry.IdOf(troll); // D-043: our id for the F6 lists
         string name = TrollRegistry.NameFor(troll);
         t.SetText(name); // D-044: Steve N (club) / Spencer N - before Tame, so every message uses it
         string baseName = name.Contains(" ") ? name.Substring(0, name.LastIndexOf(' ')) : name;
         DoTame(t);
-        // D-047 / D-048: "Steve is coming!" (green, left) for the tamer when this is the tamer's client D-058: the very
-        // first troll a player tames: the message big in the middle of the screen (once per character)
+        TellTamer(wearer, baseName);
+        ModLog.Info("TrollTamingPatch: " + TrollTaming.Tag(troll) + " tamed by " + wearer.GetPlayerName() + " as '" +
+                    name + "' (owner set " + owned + ", tamed " + troll.IsTamed() + ")");
+        ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " tamed after the countdown",
+            troll.IsTamed() ? 1 : 0, 1, 0, "");
+        TamedTrollStats.Refresh(troll); // D-042: x3 health from now on
+        ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " item set kept: '" +
+                       TrollSpawnBoost.Remember(troll) + "' (D-063)");
+        TrollArrival.Begin(troll, wearer); // D-043: walk to the tamer, then wait for orders
+        ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " id " + id + ", walking to " +
+                       wearer.GetPlayerName());
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tamed:0", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.Tamed:0", 2d, $"TrollTamingPatch.Tamed: done - inputs (troll={troll}, wearer={wearer}, id={id})");
+        }
+    }
+
+    // D-047 / D-048: "Steve is coming!" (green, left) for the tamer when this is the tamer's client. D-058: the very
+    // first troll a player tames: the message big in the middle of the screen (once per character).
+    private static void TellTamer(Player wearer, string baseName)
+    {
         if (wearer == Player.m_localPlayer)
         {
             bool first = !wearer.m_customData.ContainsKey(FirstTameKey);
@@ -285,16 +290,10 @@ internal static class TrollTamingPatch
                            " is on another client - no 'is coming' message here");
         }
 
-        ModLog.Info("TrollTamingPatch: " + TrollTaming.Tag(troll) + " tamed by " + wearer.GetPlayerName() + " as '" +
-                    name + "' (owner set " + owned + ", tamed " + troll.IsTamed() + ")");
-        ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " tamed after the countdown",
-            troll.IsTamed() ? 1 : 0, 1, 0, "");
-        TamedTrollStats.Refresh(troll); // D-042: x3 health from now on
-        ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " item set kept: '" +
-                       TrollSpawnBoost.Remember(troll) + "' (D-063)");
-        TrollArrival.Begin(troll, wearer); // D-043: walk to the tamer, then wait for orders
-        ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " id " + id + ", walking to " +
-                       wearer.GetPlayerName());
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.TellTamer:0", 2d))
+        {
+            ModLog.Every("TrollTamingPatch.TellTamer:0", 2d, $"TrollTamingPatch.TellTamer: done - inputs (wearer={wearer}, baseName={baseName})");
+        }
     }
 
     // D-037: the wearer's own tamed troll walks to the wearer (follows) instead of a second taming. Only the troll's
@@ -366,10 +365,10 @@ internal static class TrollTamingPatch
             if (!TrollTaming.IsTroll(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:375", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:374", 2d))
                     {
                         ModLog.Every("TamingUpdate.Prefix:260", 2d,
-                            $"TamingUpdate.Prefix: returns true (line 375) - inputs (__instance={__instance})");
+                            $"TamingUpdate.Prefix: returns true (line 374) - inputs (__instance={__instance})");
                     }
 
                     return true;
@@ -382,10 +381,10 @@ internal static class TrollTamingPatch
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:391", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:390", 2d))
                 {
                     ModLog.Every("TamingUpdate.Prefix:268", 2d,
-                        $"TamingUpdate.Prefix: returns false (line 391) - inputs (__instance={__instance})");
+                        $"TamingUpdate.Prefix: returns false (line 390) - inputs (__instance={__instance})");
                 }
 
                 return false;
