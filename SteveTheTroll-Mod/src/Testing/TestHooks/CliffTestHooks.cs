@@ -34,7 +34,8 @@ internal static partial class CliffTestHooks
     [TestHook("stt.findCliff")]
     private static string FindCliff(float radius)
     {
-        return Search(radius, 4f, 15f, 6f, 12f, true, 0f, 4f);
+        return Search(radius,
+                new CliffShape { MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
     }
 
     /// Like stt.findCliff for a KIND of cliff: "small" (2.5 - 4 m step), "medium" (4 - 15 m), "high" (9 - 15 m, steep),
@@ -45,10 +46,14 @@ internal static partial class CliffTestHooks
     {
         switch (kind)
         {
-            case "small": return Search(radius, 2.5f, 4f, 3f, 6f, true, 0f, 4f);
-            case "high": return Search(radius, 9f, 15f, 6f, 12f, true, 0f, 4f);
-            case "mountain": return Search(radius, 15f, 40f, 15f, 45f, false, 0.6f, 8f);
-            default: return Search(radius, 4f, 15f, 6f, 12f, true, 0f, 4f);
+            case "small": return Search(radius,
+                new CliffShape { MinRise = 2.5f, MaxRise = 4f, MinRun = 3f, MaxRun = 6f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
+            case "high": return Search(radius,
+                new CliffShape { MinRise = 9f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
+            case "mountain": return Search(radius,
+                new CliffShape { MinRise = 15f, MaxRise = 40f, MinRun = 15f, MaxRun = 45f, FlatEnds = false, MinSlope = 0.6f, GridStep = 8f });
+            default: return Search(radius,
+                new CliffShape { MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f });
         }
     }
 
@@ -134,9 +139,22 @@ internal static partial class CliffTestHooks
         return true;
     }
 
-    private static string Search(float radius, float minRise, float maxRise, float minRun, float maxRun, bool flatEnds,
-        float minSlope, float gridStep)
+    private struct CliffShape
     {
+        internal float MinRise { get; set; }
+        internal float MaxRise { get; set; }
+        internal float MinRun { get; set; }
+        internal float MaxRun { get; set; }
+        internal bool FlatEnds { get; set; }
+        internal float MinSlope { get; set; }
+        internal float GridStep { get; set; }
+    }
+
+    private static string Search(float radius, CliffShape shape)
+    {
+        float minRise = shape.MinRise, maxRise = shape.MaxRise, minRun = shape.MinRun, maxRun = shape.MaxRun;
+        bool flatEnds = shape.FlatEnds;
+        float minSlope = shape.MinSlope, gridStep = shape.GridStep;
         ZoneSystem zs = ZoneSystem.instance;
         Player p = Player.m_localPlayer;
         if (zs == null || p == null)

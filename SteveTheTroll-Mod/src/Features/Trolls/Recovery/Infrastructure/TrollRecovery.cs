@@ -115,8 +115,11 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         _ctx = new TrollContext(GetComponent<Character>());
         _pipeline = new RecoveryPipeline();
         // the executor owns the delegates: bound once here (method groups), never per frame
-        _executor = new RecoveryExecutor(_ctx, OnStartRage, OnEndRage, OnStartLeg, OnEndLeg, OnCycleFailed,
-            OnCycleReset, OnStartLedge, OnEndLedge);
+        _executor = new RecoveryExecutor(_ctx, new RecoveryActions
+        {
+            StartRage = OnStartRage, EndRage = OnEndRage, StartLeg = OnStartLeg, EndLeg = OnEndLeg,
+            CycleFailed = OnCycleFailed, CycleReset = OnCycleReset, StartLedge = OnStartLedge, EndLedge = OnEndLedge
+        });
         ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) +
                        " set up (Architecture V2: pipeline + executor, capabilities complete " +
                        _ctx.Capabilities.Complete + ")");
