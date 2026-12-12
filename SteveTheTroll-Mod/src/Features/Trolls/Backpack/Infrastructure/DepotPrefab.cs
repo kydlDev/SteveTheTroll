@@ -187,19 +187,20 @@ internal static class DepotPrefab
 
     private static void Build()
     {
-        if (KyPrefabs.Get(Name) != null)
+        if (KyPrefabs.Get(Name) == null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:199", 2d))
-                {
-                    ModLog.Every("DepotPrefab.Build:137", 2d,
-                        $"DepotPrefab.Build: returns (line 199) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            BuildNew();
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:0", 2d))
+        {
+            ModLog.Every("DepotPrefab.Build:0", 2d, $"DepotPrefab.Build: done - inputs (name={Name}, tick {Environment.TickCount})");
+        }
+    }
+
+    // Builds the depot prefab from the frame parts and registers it.
+    private static void BuildNew()
+    {
         GameObject go = KyPrefabs.CreateEmpty(Name, false);
         foreach (Collider c in go.GetComponents<Collider>())
         {
@@ -236,45 +237,12 @@ internal static class DepotPrefab
             {
                 missing++;
                 ModLog.Warn("DepotPrefab: piece '" + p.Prefab + "' not found");
-                continue;
             }
-
-            GameObject copy = BackpackVisual.VisualCopy(prefab, out int r);
-            copy.transform.SetParent(go.transform, false);
-            copy.transform.localPosition = new Vector3(p.X, p.Y + (p.Prefab == FloorPrefab ? lift : 0f), p.Z);
-            if (p.Prefab != FloorPrefab && lift > 0f)
+            else
             {
-                // poles grow by the lift (bottom stays where it was) so the floors still rest on them
-                float pb, pt;
-                MeshSpan(prefab, out pb, out pt);
-                if (pt - pb > 0.1f)
-                {
-                    float s = 1f + lift / (pt - pb);
-                    copy.transform.localScale = new Vector3(1f, s, 1f);
-                    copy.transform.localPosition = new Vector3(p.X, p.Y + pb - pb * s, p.Z);
-                }
+                cols += AddPart(go, prefab, p, lift, ref top);
+                parts++;
             }
-
-            copy.transform.localRotation = Quaternion.Euler(0f, p.Yaw, 0f);
-            cols += PieceCopy.Colliders(prefab, copy.transform);
-            // the prefab container is inactive (no physics bounds): measure the meshes
-            foreach (MeshFilter mf in copy.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (mf.sharedMesh == null)
-                {
-                    continue;
-                }
-
-                Bounds b = mf.sharedMesh.bounds;
-                for (int k = 0; k < 8; k++)
-                {
-                    Vector3 corner = b.center + Vector3.Scale(b.extents,
-                        new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
-                    top = Mathf.Max(top, go.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)).y);
-                }
-            }
-
-            parts++;
         }
 
         if (top > 0.5f)
@@ -291,5 +259,67 @@ internal static class DepotPrefab
         ModLog.Info("DepotPrefab: " + Name + " built: " + parts + " part(s), " + cols + " collider(s), " + missing +
                     " missing, level height " + Height.ToString("F2") + " m");
         ModLog.Check("DepotPrefab: frame parts", parts, DepotData.Frame.Length, 0, "");
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.BuildNew:0", 2d))
+        {
+            ModLog.Every("DepotPrefab.BuildNew:0", 2d, $"DepotPrefab.BuildNew: done - {parts} part(s), {cols} collider(s), {missing} missing");
+        }
+    }
+
+    // One frame part: a visual copy in place (the floors lifted, the poles grown by the lift so the floors still rest
+    // on them), its colliders, and the highest point so far. Returns the number of colliders added.
+    private static int AddPart(GameObject go, GameObject prefab, DepotData.Part p, float lift, ref float top)
+    {
+        GameObject copy = BackpackVisual.VisualCopy(prefab, out int unused);
+        copy.transform.SetParent(go.transform, false);
+        copy.transform.localPosition = new Vector3(p.X, p.Y + (p.Prefab == FloorPrefab ? lift : 0f), p.Z);
+        if (p.Prefab != FloorPrefab && lift > 0f)
+        {
+            float pb, pt;
+            MeshSpan(prefab, out pb, out pt);
+            if (pt - pb > 0.1f)
+            {
+                float s = 1f + lift / (pt - pb);
+                copy.transform.localScale = new Vector3(1f, s, 1f);
+                copy.transform.localPosition = new Vector3(p.X, p.Y + pb - pb * s, p.Z);
+            }
+        }
+
+        copy.transform.localRotation = Quaternion.Euler(0f, p.Yaw, 0f);
+        int cols = PieceCopy.Colliders(prefab, copy.transform);
+        // the prefab container is inactive (no physics bounds): measure the meshes
+        foreach (MeshFilter mf in copy.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf.sharedMesh != null)
+            {
+                top = TopOf(go, mf, top);
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.AddPart:303", 2d))
+        {
+            ModLog.Every("DepotPrefab.AddPart:303", 2d, $"DepotPrefab.AddPart: returns {cols} (line 303) - inputs (prefab={prefab}, lift={lift}, top={top})");
+        }
+
+        return cols;
+    }
+
+    // The highest point (in the depot's space) of the mesh's bounding box or `top`, whichever is higher.
+    private static float TopOf(GameObject go, MeshFilter mf, float top)
+    {
+        float highest = top;
+        Bounds b = mf.sharedMesh.bounds;
+        for (int k = 0; k < 8; k++)
+        {
+            Vector3 corner = b.center + Vector3.Scale(b.extents,
+                new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+            highest = Mathf.Max(highest, go.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)).y);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.TopOf:323", 2d))
+        {
+            ModLog.Every("DepotPrefab.TopOf:323", 2d, $"DepotPrefab.TopOf: returns {highest} (line 323) - inputs (mf={mf}, top={top})");
+        }
+
+        return highest;
     }
 }

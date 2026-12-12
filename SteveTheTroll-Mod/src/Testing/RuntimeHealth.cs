@@ -38,92 +38,32 @@ internal static class RuntimeHealth
 
     internal static void Tick()
     {
-        if (Time.time < _next || !ModSettings.TrollsOn)
-        {
-            return;
-        }
-
-        _next = Time.time + EverySeconds;
         Player p = Player.m_localPlayer;
-        if (p == null)
+        if (Time.time >= _next && ModSettings.TrollsOn)
         {
-            return;
+            _next = Time.time + EverySeconds;
+            if (p != null)
+            {
+                Run(p.GetPlayerID());
+            }
         }
+    }
 
-        long me = p.GetPlayerID();
+    private static void Run(long me)
+    {
         int checkedNow = 0, problems = 0;
         var text = new StringBuilder();
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c) || TrollTaming.Owner(c) != me)
+            ZNetView view = IsOwnTroll(c, me) ? c.GetComponent<ZNetView>() : null;
+            if (view != null && view.IsValid())
             {
-                continue;
-            }
-
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid())
-            {
-                continue;
-            }
-
-            checkedNow++;
-            ZDO zdo = view.GetZDO();
-            int id = c.GetInstanceID();
-            MonsterAI ai = c.GetComponent<MonsterAI>();
-            TrollFarmer farmer = c.GetComponent<TrollFarmer>();
-            bool full = BackpackStore.IsFullCached(zdo);
-            bool fighting = ai != null && ai.GetTargetCreature() != null;
-            bool following = ai != null && ai.GetFollowTarget() != null;
-            float since;
-            if (full)
-            {
-                if (!FullSince.TryGetValue(id, out since))
-                {
-                    since = Time.time;
-                    FullSince[id] = since;
-                }
-            }
-            else
-            {
-                FullSince.Remove(id);
-                since = Time.time;
-            }
-
-            HubInfo hub = HubRegistry.For(c);
-            if (HealthRules.FullNotUnloading(full, farmer != null && farmer.Unloading, fighting, Time.time - since))
-            {
-                problems += Report(c, "full-not-unloading",
-                    "backpack full for " + (Time.time - since).ToString("F0") + " s but not unloading (" +
-                    (farmer != null ? "farming" : "no job") + ", follow " + following + ", hub " +
-                    (hub != null ? hub.Name : "none") + ")", text);
-            }
-
-            if (hub != null && HealthRules.FarmingBeyondLeash(farmer != null && !farmer.Unloading, following, true,
-                    HubGeometry.FromEdge(hub.Pos, c.transform.position), HubRules.FarmLeash))
-            {
-                problems += Report(c, "farm-leash",
-                    "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0") +
-                    " m from the outer edge of " +
-                    hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0") + " m)", text);
-            }
-
-            int assigned = zdo.GetInt(HubRegistry.AssignKey);
-            if (assigned > 0 && HealthRules.StaleAssignment(assigned, HubRegistry.Find(me, assigned) != null))
-            {
-                problems += Report(c, "stale-hub", "assigned to hub " + assigned + " which does not exist", text);
+                checkedNow++;
+                problems += CheckOne(c, view.GetZDO(), me, text);
             }
         }
 
-        float wait = TrollDepot.LongestWait();
-        if (HealthRules.DepotStuck(wait) && Time.time - _depotSaid > RepeatSeconds)
-        {
-            _depotSaid = Time.time;
-            problems++;
-            ModLog.Warn("RuntimeHealth: an empty troll depot has waited " + wait.ToString("F0") +
-                        " s to be removed (window open / reservation / frame above?)");
-            text.Append("empty depot waiting ").Append(wait.ToString("F0")).Append(" s; ");
-        }
-
+        problems += CheckDepot(text);
         if (FullSince.Count > 200)
         {
             FullSince.Clear();
@@ -133,6 +73,82 @@ internal static class RuntimeHealth
         LastProblems = problems;
         Problems += problems;
         LastText = text.ToString();
+    }
+
+    private static bool IsOwnTroll(Character c, long me)
+    {
+        return c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == me;
+    }
+
+    // How long the backpack has been full: the time it was first seen full, or now when it is not.
+    private static float FullSinceTime(int id, bool full)
+    {
+        float since = Time.time;
+        if (!full)
+        {
+            FullSince.Remove(id);
+        }
+        else if (!FullSince.TryGetValue(id, out since))
+        {
+            since = Time.time;
+            FullSince[id] = since;
+        }
+
+        return since;
+    }
+
+    // The checks for one own troll; returns the number of problems reported.
+    private static int CheckOne(Character c, ZDO zdo, long me, StringBuilder text)
+    {
+        int problems = 0;
+        MonsterAI ai = c.GetComponent<MonsterAI>();
+        TrollFarmer farmer = c.GetComponent<TrollFarmer>();
+        bool full = BackpackStore.IsFullCached(zdo);
+        bool fighting = ai != null && ai.GetTargetCreature() != null;
+        bool following = ai != null && ai.GetFollowTarget() != null;
+        float since = FullSinceTime(c.GetInstanceID(), full);
+        HubInfo hub = HubRegistry.For(c);
+        if (HealthRules.FullNotUnloading(full, farmer != null && farmer.Unloading, fighting, Time.time - since))
+        {
+            problems += Report(c, "full-not-unloading",
+                "backpack full for " + (Time.time - since).ToString("F0") + " s but not unloading (" +
+                (farmer != null ? "farming" : "no job") + ", follow " + following + ", hub " +
+                (hub != null ? hub.Name : "none") + ")", text);
+        }
+
+        if (hub != null && HealthRules.FarmingBeyondLeash(farmer != null && !farmer.Unloading, following, true,
+                HubGeometry.FromEdge(hub.Pos, c.transform.position), HubRules.FarmLeash))
+        {
+            problems += Report(c, "farm-leash",
+                "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0") +
+                " m from the outer edge of " +
+                hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0") + " m)", text);
+        }
+
+        int assigned = zdo.GetInt(HubRegistry.AssignKey);
+        if (assigned > 0 && HealthRules.StaleAssignment(assigned, HubRegistry.Find(me, assigned) != null))
+        {
+            problems += Report(c, "stale-hub", "assigned to hub " + assigned + " which does not exist", text);
+        }
+
+        return problems;
+    }
+
+    // A depot that stays empty and unremoved for too long: reported now and then. Returns 0 or 1.
+    private static int CheckDepot(StringBuilder text)
+    {
+        int problems = 0;
+        float wait = TrollDepot.LongestWait();
+        if (HealthRules.DepotStuck(wait) && Time.time - _depotSaid > RepeatSeconds)
+        {
+            _depotSaid = Time.time;
+            problems = 1;
+            ModLog.Warn("RuntimeHealth: an empty troll depot has waited " + wait.ToString("F0") +
+                        " s to be removed (window open / reservation / frame above?)");
+            text.Append("empty depot waiting ").Append(wait.ToString("F0")).Append(" s; ");
+        }
+
+        return problems;
     }
 
     private static int Report(Character c, string kind, string what, StringBuilder text)
