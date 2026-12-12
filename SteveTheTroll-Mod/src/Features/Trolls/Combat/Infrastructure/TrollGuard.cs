@@ -70,10 +70,10 @@ internal static partial class TrollGuard
         if (Time.time < _next || !ModSettings.On)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Tick:66", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Tick:79", 2d))
                 {
                     ModLog.Every("TrollGuard.Tick:66", 2d,
-                        $"TrollGuard.Tick: returns 0 (line 66) (tick {Environment.TickCount})");
+                        $"TrollGuard.Tick: returns 0 (line 79) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -85,10 +85,10 @@ internal static partial class TrollGuard
         if (me == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Tick:73", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Tick:94", 2d))
                 {
                     ModLog.Every("TrollGuard.Tick:73", 2d,
-                        $"TrollGuard.Tick: returns 0 (line 73) (tick {Environment.TickCount})");
+                        $"TrollGuard.Tick: returns 0 (line 94) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -178,9 +178,9 @@ internal static partial class TrollGuard
 
         {
             int tickResult = changed;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Tick:152", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Tick:186", 2d))
             {
-                ModLog.Every("TrollGuard.Tick:152", 2d, $"TrollGuard.Tick: returns {tickResult} (line 152)");
+                ModLog.Every("TrollGuard.Tick:186", 2d, $"TrollGuard.Tick: returns {tickResult} (line 186)");
             }
 
             return tickResult;
@@ -196,10 +196,10 @@ internal static partial class TrollGuard
         if (ai == null || creature == null || view == null || !view.IsValid() || !view.IsOwner())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:162", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:205", 2d))
                 {
                     ModLog.Every("TrollGuard.Order:162", 2d,
-                        $"TrollGuard.Order: returns false (line 162) - inputs (troll={troll}, creature={creature})");
+                        $"TrollGuard.Order: returns false (line 205) - inputs (troll={troll}, creature={creature})");
                 }
 
                 return false;
@@ -215,10 +215,10 @@ internal static partial class TrollGuard
                 // fight
                 creature);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:170", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:224", 2d))
                 {
                     ModLog.Every("TrollGuard.Order:170", 2d,
-                        $"TrollGuard.Order: returns true (line 170) - inputs (troll={troll}, creature={creature})");
+                        $"TrollGuard.Order: returns true (line 224) - inputs (troll={troll}, creature={creature})");
                 }
 
                 return true;
@@ -236,9 +236,9 @@ internal static partial class TrollGuard
                     (applied ? "" : " - the AI did not take the target"));
         {
             bool orderResult = applied;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:182", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:244", 2d))
             {
-                ModLog.Every("TrollGuard.Order:182", 2d, $"TrollGuard.Order: returns {orderResult} (line 182)");
+                ModLog.Every("TrollGuard.Order:244", 2d, $"TrollGuard.Order: returns {orderResult} (line 244)");
             }
 
             return orderResult;
@@ -259,56 +259,22 @@ internal static partial class TrollGuard
             ModLog.Every("TrollGuard.Engage", 2d, $"TrollGuard.Engage(troll={troll}, creature={creature})");
         }
 
-        if (troll == null || creature == null)
+        bool valid = troll != null && creature != null && !TrollNoHit.InZone(troll.transform.position) &&
+                     !TrollNoHit.InZone(creature.transform.position);
+        TrollChase running = valid ? troll.GetComponent<TrollChase>() : null;
+        bool engage = valid && (running == null || running.Target != creature);
+        if (engage)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Engage:194", 2d))
-                {
-                    ModLog.Every("TrollGuard.Engage:194", 2d,
-                        $"TrollGuard.Engage: returns false (line 194) - inputs (troll={troll}, creature={creature})");
-                }
-
-                return false;
-            }
+            TrollChase.Begin(troll, creature, true);
         }
 
-        if (TrollNoHit.InZone(troll.transform.position) || TrollNoHit.InZone(creature.transform.position))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Engage:277", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Engage:199", 2d))
-                {
-                    ModLog.Every("TrollGuard.Engage:199", 2d,
-                        $"TrollGuard.Engage: returns false (line 199) - inputs (troll={troll}, creature={creature})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollGuard.Engage:0", 2d,
+                $"TrollGuard.Engage: returns {engage} (line 277) - inputs (troll={troll}, creature={creature})");
         }
 
-        TrollChase running = troll.GetComponent<TrollChase>();
-        if (running != null && running.Target == creature)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Engage:205", 2d))
-                {
-                    ModLog.Every("TrollGuard.Engage:205", 2d,
-                        $"TrollGuard.Engage: returns false (line 205) - inputs (troll={troll}, creature={creature})");
-                }
-
-                return false;
-            }
-        }
-
-        TrollChase.Begin(troll, creature, true);
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Engage:209", 2d))
-            {
-                ModLog.Every("TrollGuard.Engage:209", 2d,
-                    $"TrollGuard.Engage: returns true (line 209) - inputs (troll={troll}, creature={creature})");
-            }
-
-            return true;
-        }
+        return engage;
     }
 
     /// D-175 (review of the flaky guard-mob run): SetTarget can refuse in some AI states (alerted / sight) and Alert
@@ -325,10 +291,10 @@ internal static partial class TrollGuard
         if (ai == null || target == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ApplyTarget:219", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ApplyTarget:300", 2d))
                 {
                     ModLog.Every("TrollGuard.ApplyTarget:219", 2d,
-                        $"TrollGuard.ApplyTarget: returns false (line 219) - inputs (ai={ai}, target={target})");
+                        $"TrollGuard.ApplyTarget: returns false (line 300) - inputs (ai={ai}, target={target})");
                 }
 
                 return false;
@@ -344,10 +310,10 @@ internal static partial class TrollGuard
         ai.Alert();
         {
             bool applyTarget = Target(ai) == target;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ApplyTarget:229", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ApplyTarget:319", 2d))
             {
                 ModLog.Every("TrollGuard.ApplyTarget:229", 2d,
-                    $"TrollGuard.ApplyTarget: returns {applyTarget} (line 229)");
+                    $"TrollGuard.ApplyTarget: returns {applyTarget} (line 319)");
             }
 
             return applyTarget;
@@ -360,9 +326,9 @@ internal static partial class TrollGuard
         {
             {
                 int trim = Forced.Count;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Trim:236", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Trim:334", 2d))
                 {
-                    ModLog.Every("TrollGuard.Trim:236", 2d, $"TrollGuard.Trim: returns {trim} (line 236)");
+                    ModLog.Every("TrollGuard.Trim:334", 2d, $"TrollGuard.Trim: returns {trim} (line 334)");
                 }
 
                 return trim;
@@ -376,9 +342,9 @@ internal static partial class TrollGuard
         Ignored.Clear();
         {
             int trimResult = Forced.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Trim:244", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Trim:350", 2d))
             {
-                ModLog.Every("TrollGuard.Trim:244", 2d, $"TrollGuard.Trim: returns {trimResult} (line 244)");
+                ModLog.Every("TrollGuard.Trim:350", 2d, $"TrollGuard.Trim: returns {trimResult} (line 350)");
             }
 
             return trimResult;
@@ -394,10 +360,10 @@ internal static partial class TrollGuard
         if (id == 0 || !Forced.TryGetValue(id, out t))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:254", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:369", 2d))
                 {
                     ModLog.Every("TrollGuard.Keep:254", 2d,
-                        $"TrollGuard.Keep: returns false (line 254) - inputs (ai={ai})");
+                        $"TrollGuard.Keep: returns false (line 369) - inputs (ai={ai})");
                 }
 
                 return false;
@@ -420,10 +386,10 @@ internal static partial class TrollGuard
 
             ModLog.Decision("TrollGuard.forcedTarget", "released", TrollTaming.Tag(ai) + ": " + releasedWhy);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:263", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:395", 2d))
                 {
                     ModLog.Every("TrollGuard.Keep:263", 2d,
-                        $"TrollGuard.Keep: returns false (line 263) - inputs (ai={ai})");
+                        $"TrollGuard.Keep: returns false (line 395) - inputs (ai={ai})");
                 }
 
                 return false;
@@ -454,10 +420,10 @@ internal static partial class TrollGuard
                     (Time.time - since).ToString("F0") + " s, not taken again for " +
                     IgnoreSeconds.ToString("F0") + " s");
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:288", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:429", 2d))
                     {
                         ModLog.Every("TrollGuard.Keep:288", 2d,
-                            $"TrollGuard.Keep: returns false (line 288) - inputs (ai={ai})");
+                            $"TrollGuard.Keep: returns false (line 429) - inputs (ai={ai})");
                     }
 
                     return false;
@@ -482,9 +448,9 @@ internal static partial class TrollGuard
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:306", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Keep:456", 2d))
             {
-                ModLog.Every("TrollGuard.Keep:306", 2d, $"TrollGuard.Keep: returns true (line 306) - inputs (ai={ai})");
+                ModLog.Every("TrollGuard.Keep:456", 2d, $"TrollGuard.Keep: returns true (line 456) - inputs (ai={ai})");
             }
 
             return true;
@@ -543,10 +509,10 @@ internal static partial class TrollGuard
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:393", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:518", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:393", 2d,
-                        $"TrollGuard.Guard: returns false (line 393) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 518) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -560,10 +526,10 @@ internal static partial class TrollGuard
         if (cur != null && Attackers.Contains(cur))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:402", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:535", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:402", 2d,
-                        $"TrollGuard.Guard: returns false (line 402) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 535) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -589,10 +555,10 @@ internal static partial class TrollGuard
             ModLog.Warn("TrollGuard: " + TrollTaming.Tag(troll) + " - the AI did not take " + nearest.name +
                         " as its target");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:423", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:564", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:423", 2d,
-                        $"TrollGuard.Guard: returns false (line 423) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 564) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -627,10 +593,10 @@ internal static partial class TrollGuard
             ? TrollOrders.Shown(troll)
             : owner.GetPlayerName()); // D-068: the one that is attacked
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:439", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:602", 2d))
             {
                 ModLog.Every("TrollGuard.Guard:439", 2d,
-                    $"TrollGuard.Guard: returns true (line 439) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                    $"TrollGuard.Guard: returns true (line 602) - inputs (troll={troll}, ai={ai}, owner={owner})");
             }
 
             return true;

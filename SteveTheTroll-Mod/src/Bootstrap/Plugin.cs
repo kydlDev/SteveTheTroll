@@ -189,10 +189,10 @@ public class Plugin : BaseUnityPlugin
         if (!ModSettings.On)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:168", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:198", 2d))
                 {
                     ModLog.Every("Plugin.Update:168", 2d,
-                        $"Plugin.Update: returns (line 168) (tick {Environment.TickCount})");
+                        $"Plugin.Update: returns (line 198) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -202,10 +202,10 @@ public class Plugin : BaseUnityPlugin
         if (!TrollsFeature.Running)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:173", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:211", 2d))
                 {
                     ModLog.Every("Plugin.Update:173", 2d,
-                        $"Plugin.Update: returns (line 173) (tick {Environment.TickCount})");
+                        $"Plugin.Update: returns (line 211) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -288,9 +288,22 @@ public class Plugin : BaseUnityPlugin
     private static AssetBundle LoadBundle()
     {
         var asm = Assembly.GetExecutingAssembly();
+        AssetBundle bundle = FromResources(asm) ?? FromFile(asm);
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:297", 2d))
+        {
+            ModLog.Every("Plugin.LoadBundle:297", 2d, $"Plugin.LoadBundle: returns {bundle} (line 297)");
+        }
+
+        return bundle;
+    }
+
+    // The bundle embedded in the DLL; null when there is none or it could not be loaded.
+    private static AssetBundle FromResources(Assembly asm)
+    {
+        AssetBundle loaded = null;
         foreach (string res in asm.GetManifestResourceNames())
         {
-            if (res != BundleName && !res.EndsWith("." + BundleName))
+            if (loaded != null || (res != BundleName && !res.EndsWith("." + BundleName)))
             {
                 continue;
             }
@@ -304,63 +317,57 @@ public class Plugin : BaseUnityPlugin
                         stream.CopyTo(ms);
                     }
 
-                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                    if (b != null)
+                    loaded = AssetBundle.LoadFromMemory(ms.ToArray());
+                    if (loaded != null)
                     {
                         ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                       b.GetAllAssetNames().Length + " asset(s))");
-                        {
-                            AssetBundle loadBundle = b;
-                            if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:243", 2d))
-                            {
-                                ModLog.Every("Plugin.LoadBundle:243", 2d,
-                                    $"Plugin.LoadBundle: returns {loadBundle} (line 243)");
-                            }
-
-                            return loadBundle;
-                        }
+                                       loaded.GetAllAssetNames().Length + " asset(s))");
                     }
-
-                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
+                    else
+                    {
+                        ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
+                    }
                 }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.FromResources:339", 2d))
+        {
+            ModLog.Every("Plugin.FromResources:339", 2d, $"Plugin.FromResources: returns {loaded} (line 339)");
+        }
+
+        return loaded;
+    }
+
+    // The bundle file next to the DLL; null when there is none.
+    private static AssetBundle FromFile(Assembly asm)
+    {
         string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
+        AssetBundle fromFile = null;
         if (!File.Exists(path))
         {
             ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
                            ") - fine until the mod has assets");
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:255", 2d))
-                {
-                    ModLog.Every("Plugin.LoadBundle:255", 2d,
-                        $"Plugin.LoadBundle: returns null (line 255) (tick {Environment.TickCount})");
-                }
-
-                return null;
-            }
-        }
-
-        var fromFile = AssetBundle.LoadFromFile(path);
-        if (fromFile == null)
-        {
-            ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
         }
         else
         {
-            ModLog.Verbose("Plugin: bundle loaded from " + path);
-        }
-
-        {
-            AssetBundle loadBundleResult = fromFile;
-            if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:268", 2d))
+            fromFile = AssetBundle.LoadFromFile(path);
+            if (fromFile == null)
             {
-                ModLog.Every("Plugin.LoadBundle:268", 2d, $"Plugin.LoadBundle: returns {loadBundleResult} (line 268)");
+                ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
             }
-
-            return loadBundleResult;
+            else
+            {
+                ModLog.Verbose("Plugin: bundle loaded from " + path);
+            }
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.FromFile:370", 2d))
+        {
+            ModLog.Every("Plugin.FromFile:370", 2d, $"Plugin.FromFile: returns {fromFile} (line 370)");
+        }
+
+        return fromFile;
     }
 
     private static void Meter(string name, double ms)
@@ -382,10 +389,10 @@ public class Plugin : BaseUnityPlugin
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Meter:289", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Meter:398", 2d))
                 {
                     ModLog.Every("Plugin.Meter:289", 2d,
-                        $"Plugin.Meter: returns (line 289) - inputs (name={name}, ms={ms})");
+                        $"Plugin.Meter: returns (line 398) - inputs (name={name}, ms={ms})");
                 }
 
                 return;
@@ -473,10 +480,10 @@ public class Plugin : BaseUnityPlugin
             if (TickErrorAt.TryGetValue(name, out last) && Time.time - last < 60f)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Run:330", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Run:489", 2d))
                     {
                         ModLog.Every("Plugin.Run:330", 2d,
-                            $"Plugin.Run: returns (line 330) - inputs (name={name}, tick={tick})");
+                            $"Plugin.Run: returns (line 489) - inputs (name={name}, tick={tick})");
                     }
 
                     return;

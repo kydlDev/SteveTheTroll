@@ -99,29 +99,7 @@ internal static partial class InGameTests
             }
 
             n++;
-            ZNetView view = c.GetComponent<ZNetView>();
-            string why = null;
-            if (c.GetComponent<MonsterAI>() == null)
-            {
-                why = "no MonsterAI";
-            }
-            else if (c.GetComponent<Humanoid>() == null)
-            {
-                why = "no Humanoid";
-            }
-            else if (view == null || !view.IsValid())
-            {
-                why = "no valid ZNetView";
-            }
-            else
-            {
-                int assigned = view.GetZDO().GetInt(HubRegistry.AssignKey);
-                if (assigned > 0 && HubRegistry.Find(me, assigned) == null)
-                {
-                    why = "assigned to hub " + assigned + " which does not exist";
-                }
-            }
-
+            string why = WhyWrong(c, me);
             if (why != null)
             {
                 bad++;
@@ -137,6 +115,35 @@ internal static partial class InGameTests
         string detail = n + " own troll(s) checked, " + bad + " wrong " + sb;
         ModLog.Verbose("InGameTests: World_OwnTrolls " + detail);
         return (bad == 0 ? "PASS: " : "FAIL: ") + detail;
+    }
+
+    // Why an own tamed troll is not well-formed (text), null when it is.
+    private static string WhyWrong(Character c, long me)
+    {
+        ZNetView view = c.GetComponent<ZNetView>();
+        string why = null;
+        if (c.GetComponent<MonsterAI>() == null)
+        {
+            why = "no MonsterAI";
+        }
+        else if (c.GetComponent<Humanoid>() == null)
+        {
+            why = "no Humanoid";
+        }
+        else if (view == null || !view.IsValid())
+        {
+            why = "no valid ZNetView";
+        }
+        else
+        {
+            int assigned = view.GetZDO().GetInt(HubRegistry.AssignKey);
+            if (assigned > 0 && HubRegistry.Find(me, assigned) == null)
+            {
+                why = "assigned to hub " + assigned + " which does not exist";
+            }
+        }
+
+        return why;
     }
 
     /// The read-only runtime monitor (RuntimeHealth) has found nothing wrong with the player's trolls in its last pass.

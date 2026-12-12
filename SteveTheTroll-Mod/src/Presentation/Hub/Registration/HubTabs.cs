@@ -62,10 +62,10 @@ internal static class HubTabs
         KyHub.RemoveTab(Plugin.ModGuid, SettingsId);
         {
             bool unregisterModPage = !KyHub.HasTab(Plugin.ModGuid, SettingsId);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.UnregisterModPage:53", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.UnregisterModPage:71", 2d))
             {
                 ModLog.Every("HubTabs.UnregisterModPage:53", 2d,
-                    $"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 53)");
+                    $"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 71)");
             }
 
             return unregisterModPage;
@@ -81,10 +81,10 @@ internal static class HubTabs
 
         {
             bool unlocked = HubPlacement.Unlocked(p);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.CostumeGateOpen:66", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.CostumeGateOpen:90", 2d))
             {
                 ModLog.Every("HubTabs.CostumeGateOpen:66", 2d,
-                    $"HubTabs.CostumeGateOpen: returns {unlocked} (line 66)");
+                    $"HubTabs.CostumeGateOpen: returns {unlocked} (line 90)");
             }
 
             return unlocked;
@@ -101,10 +101,10 @@ internal static class HubTabs
         {
             bool trollsGateOpen = p != null && p.m_customData != null &&
                                   p.m_customData.ContainsKey(TrollTamingPatch.FirstTameKey);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.TrollsGateOpen:72", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.TrollsGateOpen:110", 2d))
             {
                 ModLog.Every("HubTabs.TrollsGateOpen:72", 2d,
-                    $"HubTabs.TrollsGateOpen: returns {trollsGateOpen} (line 72)");
+                    $"HubTabs.TrollsGateOpen: returns {trollsGateOpen} (line 110)");
             }
 
             return trollsGateOpen;
@@ -120,9 +120,9 @@ internal static class HubTabs
 
         {
             bool hubGateOpen = p != null && p.m_customData != null && p.m_customData.ContainsKey(HubBuiltKey);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.HubGateOpen:78", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.HubGateOpen:128", 2d))
             {
-                ModLog.Every("HubTabs.HubGateOpen:78", 2d, $"HubTabs.HubGateOpen: returns {hubGateOpen} (line 78)");
+                ModLog.Every("HubTabs.HubGateOpen:128", 2d, $"HubTabs.HubGateOpen: returns {hubGateOpen} (line 128)");
             }
 
             return hubGateOpen;
@@ -133,34 +133,28 @@ internal static class HubTabs
     /// outcome: true when a tab was added now.
     internal static bool Tick()
     {
-        if (Time.time < _nextTick)
+        bool added = false;
+        if (Time.time >= _nextTick)
         {
+            _nextTick = Time.time + 2f;
+            Player p = Player.m_localPlayer;
+            if (p != null && p.m_customData != null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Tick:86", 2d))
-                {
-                    ModLog.Every("HubTabs.Tick:86", 2d,
-                        $"HubTabs.Tick: returns false (line 86) (tick {Environment.TickCount})");
-                }
-
-                return false;
+                added = OpenTabs(p);
             }
         }
 
-        _nextTick = Time.time + 2f;
-        Player p = Player.m_localPlayer;
-        if (p == null || p.m_customData == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Tick:152", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Tick:93", 2d))
-                {
-                    ModLog.Every("HubTabs.Tick:93", 2d,
-                        $"HubTabs.Tick: returns false (line 93) (tick {Environment.TickCount})");
-                }
-
-                return false;
-            }
+            ModLog.Every("HubTabs.Tick:152", 2d, $"HubTabs.Tick: returns {added} (line 152) (tick {Environment.TickCount})");
         }
 
+        return added;
+    }
+
+    // Opens the tabs whose gate is open. Expected outcome: true when a tab was added.
+    private static bool OpenTabs(Player p)
+    {
         if (!HubGateOpen(p) && ModSettings.HubsOn && HubRegistry.Own(p.GetPlayerID()).Count > 0)
         {
             p.m_customData[HubBuiltKey] = "1";
@@ -183,15 +177,12 @@ internal static class HubTabs
             added |= AddHubPage();
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.OpenTabs:185", 2d))
         {
-            bool tickResult = added;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Tick:106", 2d))
-            {
-                ModLog.Every("HubTabs.Tick:106", 2d, $"HubTabs.Tick: returns {tickResult} (line 106)");
-            }
-
-            return tickResult;
+            ModLog.Every("HubTabs.OpenTabs:185", 2d, $"HubTabs.OpenTabs: returns {added} (line 185) - inputs (p={p})");
         }
+
+        return added;
     }
 
     /// D-181 - TEST RESET ONLY (stt.reset; fix13: two tests that built a hub opened the Troll Hub gate for the rest of
@@ -226,10 +217,10 @@ internal static class HubTabs
         HubTab.Tab = null;
         {
             int resetGatesForTests = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.ResetGatesForTests:133", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.ResetGatesForTests:226", 2d))
             {
                 ModLog.Every("HubTabs.ResetGatesForTests:133", 2d,
-                    $"HubTabs.ResetGatesForTests: returns {resetGatesForTests} (line 133)");
+                    $"HubTabs.ResetGatesForTests: returns {resetGatesForTests} (line 226)");
             }
 
             return resetGatesForTests;
@@ -246,9 +237,9 @@ internal static class HubTabs
 
         {
             bool addPage = AddPage(SlippersId, "stevethetroll_tab_slippers", ModelKyPages.Slippers, 0, 3);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddSlippers:140", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddSlippers:245", 2d))
             {
-                ModLog.Every("HubTabs.AddSlippers:140", 2d, $"HubTabs.AddSlippers: returns {addPage} (line 140)");
+                ModLog.Every("HubTabs.AddSlippers:245", 2d, $"HubTabs.AddSlippers: returns {addPage} (line 245)");
             }
 
             return addPage;
@@ -269,9 +260,9 @@ internal static class HubTabs
         {
             bool addCostume = !CostumeGateOpen(p) ||
                               AddPage(CostumeId, "stevethetroll_tab_costume", ModelKyPages.Costume, 1, 3);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddCostume:149", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddCostume:268", 2d))
             {
-                ModLog.Every("HubTabs.AddCostume:149", 2d, $"HubTabs.AddCostume: returns {addCostume} (line 149)");
+                ModLog.Every("HubTabs.AddCostume:268", 2d, $"HubTabs.AddCostume: returns {addCostume} (line 268)");
             }
 
             return addCostume;
@@ -291,9 +282,9 @@ internal static class HubTabs
         Player p = Player.m_localPlayer;
         {
             bool addTrolls = !TrollsGateOpen(p) || AddTrollPages();
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddTrolls:158", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddTrolls:290", 2d))
             {
-                ModLog.Every("HubTabs.AddTrolls:158", 2d, $"HubTabs.AddTrolls: returns {addTrolls} (line 158)");
+                ModLog.Every("HubTabs.AddTrolls:290", 2d, $"HubTabs.AddTrolls: returns {addTrolls} (line 290)");
             }
 
             return addTrolls;
@@ -312,10 +303,10 @@ internal static class HubTabs
         bool all = AddPage(TrollsId, "stevethetroll_tab_trolls", TrollsKyPage.Build, 4, 2);
         {
             bool addTrollPages = mine && work && all;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddTrollPages:167", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddTrollPages:312", 2d))
             {
                 ModLog.Every("HubTabs.AddTrollPages:167", 2d,
-                    $"HubTabs.AddTrollPages: returns {addTrollPages} (line 167)");
+                    $"HubTabs.AddTrollPages: returns {addTrollPages} (line 312)");
             }
 
             return addTrollPages;
@@ -334,9 +325,9 @@ internal static class HubTabs
         Player p = Player.m_localPlayer;
         {
             bool addHub = !HubGateOpen(p) || AddHubPage();
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddHub:176", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.AddHub:333", 2d))
             {
-                ModLog.Every("HubTabs.AddHub:176", 2d, $"HubTabs.AddHub: returns {addHub} (line 176)");
+                ModLog.Every("HubTabs.AddHub:333", 2d, $"HubTabs.AddHub: returns {addHub} (line 333)");
             }
 
             return addHub;
@@ -387,9 +378,9 @@ internal static class HubTabs
                        (left > 0 ? " - " + left + " STILL registered" : ""));
         {
             bool remove = left == 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Remove:209", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Remove:386", 2d))
             {
-                ModLog.Every("HubTabs.Remove:209", 2d, $"HubTabs.Remove: returns {remove} (line 209)");
+                ModLog.Every("HubTabs.Remove:386", 2d, $"HubTabs.Remove: returns {remove} (line 386)");
             }
 
             return remove;
@@ -419,9 +410,9 @@ internal static class HubTabs
         };
         {
             ViewerSettings viewer = v;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Viewer:229", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Viewer:418", 2d))
             {
-                ModLog.Every("HubTabs.Viewer:229", 2d, $"HubTabs.Viewer: returns {viewer} (line 229)");
+                ModLog.Every("HubTabs.Viewer:418", 2d, $"HubTabs.Viewer: returns {viewer} (line 418)");
             }
 
             return viewer;

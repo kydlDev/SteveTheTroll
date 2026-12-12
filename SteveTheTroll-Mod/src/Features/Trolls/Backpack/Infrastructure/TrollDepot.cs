@@ -240,6 +240,38 @@ internal static partial class TrollDepot
         // D-173 (Architecture V2, P6): this reads the chests, DepotPlanner chooses (nearest with room, nobody else at /
         // walking to it - D-107 / D-149)
         target = bed;
+        int unreachable = GatherFacts(troll, bed, owner);
+        DepotPlan plan = DepotPlanner.Choose(PlanFacts);
+        bool found = !plan.BuildNew;
+        if (found)
+        {
+            target = Take(troll, plan, unreachable);
+        }
+        else
+        {
+            PlanChests.Clear();
+            if (plan.Skipped > 0)
+            {
+                ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " - every depot with room has another troll at it (" +
+                            plan.Skipped + " chest(s)) - a new stack");
+            }
+
+            found = TrollDepotBuild.Build(troll, bed, owner, out target, plan.AvoidBusy);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:268", 2d))
+        {
+            ModLog.Every("TrollDepot.Plan:0", 2d,
+                $"TrollDepot.Plan: returns {found} (line 268) - inputs (troll={troll}, bed={bed}, owner={owner})");
+        }
+
+        return found;
+    }
+
+    // Reads the depot chests into PlanChests / PlanFacts. Expected outcome: how many chests with room have no path for
+    // the troll.
+    private static int GatherFacts(Character troll, Vector3 bed, long owner)
+    {
         PlanChests.Clear();
         PlanFacts.Clear();
         int unreachable = 0;
@@ -260,50 +292,37 @@ internal static partial class TrollDepot
                 Vector3.Distance(c.transform.position, troll.transform.position), reachable));
         }
 
-        DepotPlan plan = DepotPlanner.Choose(PlanFacts);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.GatherFacts:300", 2d))
+        {
+            ModLog.Every("TrollDepot.GatherFacts:300", 2d, $"TrollDepot.GatherFacts: returns {unreachable} (line 300)");
+        }
+
+        return unreachable;
+    }
+
+    // The troll unloads at the chosen chest: reserves it and says so. Expected outcome: the chest's position.
+    private static Vector3 Take(Character troll, DepotPlan plan, int unreachable)
+    {
+        Container chosen = PlanChests[plan.Chosen];
+        float best = PlanFacts[plan.Chosen].Distance;
+        bool chosenReachable = PlanFacts[plan.Chosen].Reachable;
         int busy = plan.Skipped;
-        if (!plan.BuildNew)
-        {
-            Container chosen = PlanChests[plan.Chosen];
-            float best = PlanFacts[plan.Chosen].Distance;
-            bool chosenReachable = PlanFacts[plan.Chosen].Reachable;
-            target = chosen.transform.position;
-            Reserve(chosen, troll);
-            PlanChests.Clear();
-            string noPathText = chosenReachable ? "" : " - this one has none either, walking there anyway";
-            ModLog.Info($"TrollDepot: {TrollTaming.Tag(troll)} unloads at the depot chest {best:F1} m away" +
-                        (busy > 0 ? $" ({busy} chest(s) skipped: another troll there)" : "") +
-                        (unreachable > 0
-                            ? $" ({unreachable} chest(s) with room have no path for the " +
-                              $"troll{noPathText})"
-                            : ""));
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:287", 2d))
-                {
-                    ModLog.Every("TrollDepot.Plan:199", 2d,
-                        $"TrollDepot.Plan: returns true (line 287) - inputs (troll={troll}, bed={bed}, owner={owner})");
-                }
-
-                return true;
-            }
-        }
-
+        Vector3 at = chosen.transform.position;
+        Reserve(chosen, troll);
         PlanChests.Clear();
-        if (busy > 0)
+        string noPathText = chosenReachable ? "" : " - this one has none either, walking there anyway";
+        ModLog.Info($"TrollDepot: {TrollTaming.Tag(troll)} unloads at the depot chest {best:F1} m away" +
+                    (busy > 0 ? $" ({busy} chest(s) skipped: another troll there)" : "") +
+                    (unreachable > 0
+                        ? $" ({unreachable} chest(s) with room have no path for the " +
+                          $"troll{noPathText})"
+                        : ""));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Take:325", 2d))
         {
-            ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " - every depot with room has another troll at it (" +
-                        busy + " chest(s)) - a new stack");
+            ModLog.Every("TrollDepot.Take:325", 2d, $"TrollDepot.Take: returns {at} (line 325)");
         }
 
-        {
-            bool build = TrollDepotBuild.Build(troll, bed, owner, out target, plan.AvoidBusy);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Plan:305", 2d))
-            {
-                ModLog.Every("TrollDepot.Plan:305", 2d, $"TrollDepot.Plan: returns {build} (line 305)");
-            }
-
-            return build;
-        }
+        return at;
     }
 
     /// D-107: another tamed troll stands within BusyRadius of the point (flat). Expected outcome: false when only `me`
@@ -325,10 +344,10 @@ internal static partial class TrollDepot
             if (DepotRules.Crowded(Flat(c.transform.position - at), BusyRadius))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:334", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:353", 2d))
                     {
                         ModLog.Every("TrollDepot.Busy:225", 2d,
-                            $"TrollDepot.Busy: returns true (line 334) - inputs (at={at}, me={me})");
+                            $"TrollDepot.Busy: returns true (line 353) - inputs (at={at}, me={me})");
                     }
 
                     return true;
@@ -337,10 +356,10 @@ internal static partial class TrollDepot
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:346", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Busy:365", 2d))
             {
                 ModLog.Every("TrollDepot.Busy:229", 2d,
-                    $"TrollDepot.Busy: returns false (line 346) - inputs (at={at}, me={me})");
+                    $"TrollDepot.Busy: returns false (line 365) - inputs (at={at}, me={me})");
             }
 
             return false;
@@ -430,9 +449,9 @@ internal static partial class TrollDepot
             ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " unload not done - " + gate.Reason);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Unload:438", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Unload:457", 2d))
         {
-            ModLog.Every("TrollDepot.Unload:438", 2d, $"TrollDepot.Unload: returns {moved} (line 438) - left {left}");
+            ModLog.Every("TrollDepot.Unload:457", 2d, $"TrollDepot.Unload: returns {moved} (line 457) - left {left}");
         }
 
         return moved;
@@ -491,9 +510,9 @@ internal static partial class TrollDepot
         ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " moved " + moved + " stack(s) into the depot, " + left +
                     " left, " + st.Built + " depot(s) built, " + st.Chests.Count + " depot chest(s) in reach, took " +
                     tookMs.ToString("F1") + " ms");
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.MoveAll:499", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.MoveAll:518", 2d))
         {
-            ModLog.Every("TrollDepot.MoveAll:499", 2d, $"TrollDepot.MoveAll: returns {moved} (line 499) - left {left}");
+            ModLog.Every("TrollDepot.MoveAll:518", 2d, $"TrollDepot.MoveAll: returns {moved} (line 518) - left {left}");
         }
 
         return moved;
@@ -520,9 +539,9 @@ internal static partial class TrollDepot
             step = Unloads.Evaluate(new UnloadInput(s.TrollOwner, true, into != null, s.Built, MaxNewDepots)).Value;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Settle:528", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Settle:547", 2d))
         {
-            ModLog.Every("TrollDepot.Settle:528", 2d, $"TrollDepot.Settle: returns {step} (line 528) - built {s.Built}");
+            ModLog.Every("TrollDepot.Settle:547", 2d, $"TrollDepot.Settle: returns {step} (line 547) - built {s.Built}");
         }
 
         return step;
@@ -543,10 +562,10 @@ internal static partial class TrollDepot
             (a.transform.position - from).sqrMagnitude.CompareTo((b.transform.position - from).sqrMagnitude));
         {
             List<Container> sortedChests = list;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:552", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:571", 2d))
             {
                 ModLog.Every("TrollDepot.SortedChests:352", 2d,
-                    $"TrollDepot.SortedChests: returns {sortedChests} (line 552)");
+                    $"TrollDepot.SortedChests: returns {sortedChests} (line 571)");
             }
 
             return sortedChests;

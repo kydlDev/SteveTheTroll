@@ -72,59 +72,71 @@ internal static class SlipperMenuData
     /// unknown ids / no item.
     internal static GameObject MakeModel(string id)
     {
+        GameObject model = null;
         if (id != MainMenuView.SlippersModel)
         {
             ModLog.Warn("SlipperMenuData: unknown viewer model '" + id + "'");
-            return null;
         }
-
-        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName) : null;
-        Transform attach = prefab != null ? prefab.transform.Find("attach") : null;
-        if (attach == null)
+        else
         {
-            ModLog.Warn("SlipperMenuData: no ground model 'attach' on " + SlipperItem.PrefabName + " (prefab " +
-                        (prefab != null) + ")");
+            GameObject prefab = ObjectDB.instance != null
+                ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName)
+                : null;
+            Transform attach = prefab != null ? prefab.transform.Find("attach") : null;
+            if (attach == null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:94", 2d))
-                {
-                    ModLog.Every("SlipperMenuData.MakeModel:86", 2d,
-                        $"SlipperMenuData.MakeModel: returns null (line 94) - inputs (id={id})");
-                }
-
-                return null;
+                ModLog.Warn("SlipperMenuData: no ground model 'attach' on " + SlipperItem.PrefabName + " (prefab " +
+                            (prefab != null) + ")");
+            }
+            else
+            {
+                // D-166: once a troll was tamed the viewer shows the real worn look: the baked skin (slippers with
+                // their trolls) in its rest pose
+                model = (TamedOnce() ? BakedSkin() : null) ?? CopyOf(attach);
             }
         }
 
-        if (TamedOnce())
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:105", 2d))
         {
-            // D-166: once a troll was tamed the viewer shows the real worn look: the baked skin (slippers with their
-            // trolls) in its rest pose
-            GameObject parts = BundleAssets.Load<GameObject>(BundleAssets.SlipperSkinParts);
-            Transform skin = parts != null ? parts.transform.Find("attach_skin") : null;
-            if (skin != null)
-            {
-                GameObject worn = Object.Instantiate(skin.gameObject);
-                worn.name = "SteveTheTroll_ViewerSlippers";
-                worn.SetActive(true);
-                ModLog.Verbose("SlipperMenuData: viewer model = the baked slipper skin (first troll tamed), " +
-                               worn.GetComponentsInChildren<Renderer>(true).Length + " renderer(s)");
-                {
-                    GameObject makeModel = worn;
-                    if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:119", 2d))
-                    {
-                        ModLog.Every("SlipperMenuData.MakeModel:101", 2d,
-                            $"SlipperMenuData.MakeModel: returns {makeModel} (line 119)");
-                    }
+            ModLog.Every("SlipperMenuData.MakeModel:0", 2d,
+                $"SlipperMenuData.MakeModel: returns {model} (line 105) - inputs (id={id})");
+        }
 
-                    return makeModel;
-                }
-            }
+        return model;
+    }
 
+    // A copy of the baked slipper skin in its rest pose; null (warned) when the bundle has none.
+    private static GameObject BakedSkin()
+    {
+        GameObject parts = BundleAssets.Load<GameObject>(BundleAssets.SlipperSkinParts);
+        Transform skin = parts != null ? parts.transform.Find("attach_skin") : null;
+        GameObject worn = null;
+        if (skin != null)
+        {
+            worn = Object.Instantiate(skin.gameObject);
+            worn.name = "SteveTheTroll_ViewerSlippers";
+            worn.SetActive(true);
+            ModLog.Verbose("SlipperMenuData: viewer model = the baked slipper skin (first troll tamed), " +
+                           worn.GetComponentsInChildren<Renderer>(true).Length + " renderer(s)");
+        }
+        else
+        {
             ModLog.Warn(
                 $"SlipperMenuData: the baked slipper skin is missing - the viewer shows the slippers only " +
                 $"(tick {Environment.TickCount})");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.BakedSkin:134", 2d))
+        {
+            ModLog.Every("SlipperMenuData.BakedSkin:134", 2d, $"SlipperMenuData.BakedSkin: returns {worn} (line 134)");
+        }
+
+        return worn;
+    }
+
+    // A copy of the slippers' ground model with its behaviours switched off.
+    private static GameObject CopyOf(Transform attach)
+    {
         GameObject copy = Object.Instantiate(attach.gameObject);
         copy.name = "SteveTheTroll_ViewerSlippers";
         int behaviours = 0;
@@ -138,16 +150,12 @@ internal static class SlipperMenuData
         ModLog.Verbose("SlipperMenuData: viewer model from '" + attach.name + "', " +
                        copy.GetComponentsInChildren<Renderer>(true).Length + " renderer(s), " + behaviours +
                        " behaviour(s) off");
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.CopyOf:158", 2d))
         {
-            GameObject makeModelResult = copy;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:149", 2d))
-            {
-                ModLog.Every("SlipperMenuData.MakeModel:120", 2d,
-                    $"SlipperMenuData.MakeModel: returns {makeModelResult} (line 149)");
-            }
-
-            return makeModelResult;
+            ModLog.Every("SlipperMenuData.CopyOf:158", 2d, $"SlipperMenuData.CopyOf: returns {copy} (line 158)");
         }
+
+        return copy;
     }
 
     /// D-068: the mini trolls show on the slippers in the F6 view once this character has tamed a troll.
@@ -162,10 +170,10 @@ internal static class SlipperMenuData
         if (p != null && p.m_customData.ContainsKey(TrollTamingPatch.FirstTameKey))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:171", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:179", 2d))
                 {
                     ModLog.Every("SlipperMenuData.TamedOnce:130", 2d,
-                        $"SlipperMenuData.TamedOnce: returns true (line 171) (tick {Environment.TickCount})");
+                        $"SlipperMenuData.TamedOnce: returns true (line 179) (tick {Environment.TickCount})");
                 }
 
                 return true;
@@ -174,10 +182,10 @@ internal static class SlipperMenuData
 
         {
             bool tamedOnce = TrollRegistry.Trolls().Count > 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:183", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:191", 2d))
             {
                 ModLog.Every("SlipperMenuData.TamedOnce:133", 2d,
-                    $"SlipperMenuData.TamedOnce: returns {tamedOnce} (line 183)");
+                    $"SlipperMenuData.TamedOnce: returns {tamedOnce} (line 191)");
             }
 
             return tamedOnce;
@@ -236,10 +244,10 @@ internal static class SlipperMenuData
         if (!following || v.Length == 0)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:245", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:253", 2d))
                 {
                     ModLog.Every("SlipperMenuData.FocusChosen:181", 2d,
-                        $"SlipperMenuData.FocusChosen: returns false (line 245) - inputs (id={id}, value={value})");
+                        $"SlipperMenuData.FocusChosen: returns false (line 253) - inputs (id={id}, value={value})");
                 }
 
                 return false;

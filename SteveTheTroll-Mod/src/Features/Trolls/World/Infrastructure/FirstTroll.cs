@@ -33,63 +33,57 @@ internal static class FirstTroll
         }
 
         // Called every frame from Plugin.Update: the not-due path logs only through the 2 s throttle (rule 38).
-        if (Time.time < _next)
+        bool due = Time.time >= _next;
+        bool spawned = false;
+        if (due)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick:wait", 2d))
-            {
-                ModLog.Every("FirstTroll.Tick:wait", 2d,
-                    $"FirstTroll.Tick: returns false - next check in {_next - Time.time} s");
-            }
-
-            return false;
+            _next = Time.time + TickSeconds;
+            spawned = Attempt();
         }
 
-        _next = Time.time + TickSeconds;
+        if (RuleLog.IsOn() && (due || ModLog.IsDue("FirstTroll.Tick:wait", 2d)))
+        {
+            ModLog.Verbose($"FirstTroll.Tick: returns {spawned} (line 49) - due {due}, next check in {_next - Time.time} s");
+        }
+
+        return spawned;
+    }
+
+    // One check: spawns the first wild troll ahead of the player when the rules say so. Expected outcome: true when a
+    // troll spawned.
+    private static bool Attempt()
+    {
         Player p = Player.m_localPlayer;
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
-        if (p == null || p.IsDead() || ZNetScene.instance == null || ZoneSystem.instance == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"FirstTroll.Tick: returns false - player {p}, scene {ZNetScene.instance}, " +
-                    $"zones {ZoneSystem.instance}");
-            }
-
-            return false;
-        }
-
+        bool spawned = false;
         float bedDistance = -1f;
-        if (profile != null && profile.HaveCustomSpawnPoint())
+        if (p != null && !p.IsDead() && ZNetScene.instance != null && ZoneSystem.instance != null)
         {
-            Vector3 flat = p.transform.position - profile.GetCustomSpawnPoint();
-            flat.y = 0f;
-            bedDistance = flat.magnitude;
-        }
-
-        bool fire = FirstTrollRules.Step(_armed, TrollRegistry.LivingCount(), bedDistance, FirstTrollRules.BedRadius,
-            out _armed);
-        if (!fire)
-        {
-            if (RuleLog.IsOn())
+            if (profile != null && profile.HaveCustomSpawnPoint())
             {
-                ModLog.Verbose($"FirstTroll.Tick: returns false - no spawn (bed {bedDistance} m, armed {_armed})");
+                Vector3 flat = p.transform.position - profile.GetCustomSpawnPoint();
+                flat.y = 0f;
+                bedDistance = flat.magnitude;
             }
 
-            return false;
+            bool fire = FirstTrollRules.Step(_armed, TrollRegistry.LivingCount(), bedDistance,
+                FirstTrollRules.BedRadius, out _armed);
+            if (fire)
+            {
+                spawned = SpawnAhead(p);
+                if (!spawned)
+                {
+                    _armed = true; // no usable spot yet (water, zone not loaded): try again next second
+                }
+
+                ModLog.Verbose("FirstTroll: " + (spawned ? "wild troll spawned" : "no usable spot ahead, will retry") +
+                               " at " + bedDistance.ToString("0") + " m from the bed");
+            }
         }
 
-        bool spawned = SpawnAhead(p);
-        if (!spawned)
-        {
-            _armed = true; // no usable spot yet (water, zone not loaded): try again next second
-        }
-
-        ModLog.Verbose("FirstTroll: " + (spawned ? "wild troll spawned" : "no usable spot ahead, will retry") + " at " +
-                       bedDistance.ToString("0") + " m from the bed");
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"FirstTroll.Tick: returns {spawned}");
+            ModLog.Verbose($"FirstTroll.Attempt: returns {spawned} (line 89) - player {p}, bed {bedDistance} m, armed {_armed}");
         }
 
         return spawned;
