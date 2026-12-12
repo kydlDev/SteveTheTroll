@@ -103,10 +103,10 @@ internal sealed class HalterVisual : MonoBehaviour
         if (_troll == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LateUpdate:165", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LateUpdate:112", 2d))
                 {
                     ModLog.Every("HalterVisual.LateUpdate:165", 2d,
-                        $"HalterVisual.LateUpdate: returns (line 109) (tick {Environment.TickCount})");
+                        $"HalterVisual.LateUpdate: returns (line 112) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -151,10 +151,10 @@ internal sealed class HalterVisual : MonoBehaviour
         if (prefab == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:73", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:160", 2d))
                 {
                     ModLog.Every("HalterVisual.Attach:73", 2d,
-                        $"HalterVisual.Attach: returns null (line 157) - inputs (troll={troll}, rider={rider})");
+                        $"HalterVisual.Attach: returns null (line 160) - inputs (troll={troll}, rider={rider})");
                 }
 
                 return null;
@@ -177,10 +177,10 @@ internal sealed class HalterVisual : MonoBehaviour
             ModLog.Error($"HalterVisual: HalterParts has no BodyParts / HeadParts (tick {Environment.TickCount})");
             Destroy(shell);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:91", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:186", 2d))
                 {
                     ModLog.Every("HalterVisual.Attach:91", 2d,
-                        $"HalterVisual.Attach: returns null (line 183) - inputs (troll={troll}, rider={rider})");
+                        $"HalterVisual.Attach: returns null (line 186) - inputs (troll={troll}, rider={rider})");
                 }
 
                 return null;
@@ -281,7 +281,7 @@ internal sealed class HalterVisual : MonoBehaviour
             float sideCm = _centring.SideCm();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"HalterVisual.HipsSideCm: returns {sideCm} (line 275)");
+                ModLog.Verbose($"HalterVisual.HipsSideCm: returns {sideCm} (line 287)");
             }
 
             return sideCm;
@@ -295,7 +295,7 @@ internal sealed class HalterVisual : MonoBehaviour
             float intoBackCm = _centring.IntoBackCm();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"HalterVisual.HipsIntoBackCm: returns {intoBackCm} (line 282)");
+                ModLog.Verbose($"HalterVisual.HipsIntoBackCm: returns {intoBackCm} (line 301)");
             }
 
             return intoBackCm;
@@ -393,9 +393,9 @@ internal sealed class HalterVisual : MonoBehaviour
         Transform t = _troll.transform;
         {
             Vector3 world = t.right * x + t.up * y + t.forward * z;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:267", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:401", 2d))
             {
-                ModLog.Every("HalterVisual.World:378", 2d, $"HalterVisual.World: returns {world} (line 378)");
+                ModLog.Every("HalterVisual.World:401", 2d, $"HalterVisual.World: returns {world} (line 401)");
             }
 
             return world;
@@ -414,10 +414,10 @@ internal sealed class HalterVisual : MonoBehaviour
         {
             Vector3 catmullRom = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
                                          (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:274", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:423", 2d))
             {
                 ModLog.Every("HalterVisual.CatmullRom:274", 2d,
-                    $"HalterVisual.CatmullRom: returns {catmullRom} (line 400)");
+                    $"HalterVisual.CatmullRom: returns {catmullRom} (line 423)");
             }
 
             return catmullRom;
@@ -570,14 +570,7 @@ internal sealed class HalterVisual : MonoBehaviour
                 if (m == null || m.shader == null || !m.shader.isSupported)
                 {
                     bad++;
-                    if (bad <= 3)
-                    {
-                        ModLog.Warn(
-                            $"HalterVisual: renderer {r.name} " +
-                            $"has" +
-                            $" {(m == null ? "no material" : $"material {m.name} with an unsupported shader")} - it " +
-                            $"will show pink");
-                    }
+                    WarnPink(r, m, bad);
                 }
             }
         }
@@ -585,6 +578,16 @@ internal sealed class HalterVisual : MonoBehaviour
         ModLog.Info(
             $"HalterVisual: {(bad == 0 ? "all materials ok" : $"{bad} material slot(s) will show pink")} " +
             $"on {root.name}");
+    }
+
+    // Warns about the first three slots that will show pink.
+    private static void WarnPink(Renderer r, Material m, int count)
+    {
+        if (count <= 3)
+        {
+            string what = m == null ? "no material" : $"material {m.name} with an unsupported shader";
+            ModLog.Warn($"HalterVisual: renderer {r.name} has {what} - it will show pink");
+        }
     }
 
     /// The first transform named `name` under `root` (inactive children included). Expected outcome: true with the
@@ -610,7 +613,7 @@ internal sealed class HalterVisual : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep:result", 2d))
         {
             ModLog.Every("HalterVisual.TryFindDeep:result", 2d,
-                $"HalterVisual.TryFindDeep: returns {hasFound} (line 616) - name={name}, found={found}");
+                $"HalterVisual.TryFindDeep: returns {hasFound} (line 619) - name={name}, found={found}");
         }
 
         return hasFound;

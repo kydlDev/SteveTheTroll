@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
@@ -58,6 +58,19 @@ internal static class CostumeMenuData
         d.SetWorn = p != null
             ? (int)AccessTools.Method(typeof(Humanoid), "GetSetCount").Invoke(p, new object[] { CostumeItems.SetName })
             : 0; // private in 1.0.20
+        AddSetEffects(d);
+        AddClub(d, db);
+        ModLog.Verbose("CostumeMenuData: " + d);
+        return d;
+    }
+
+    private static void AddSetEffects(CostumeData d)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.AddSetEffects", 2d))
+        {
+            ModLog.Every("CostumeMenuData.AddSetEffects", 2d, $"CostumeMenuData.AddSetEffects(d={d})");
+        }
+
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * 100f).ToString("0")));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_carry"),
             (CostumeItems.SetCarryPercent * 100f).ToString("0")));
@@ -66,6 +79,15 @@ internal static class CostumeMenuData
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_trolls"), CostumeItems.SetTrollLimit));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_stagger"),
             (CostumeItems.SetStaggerResistance * 100f).ToString("0"))); // D-125
+    }
+
+    // The club's name, damage and recipe (nothing when the club is not in the ObjectDB).
+    private static void AddClub(CostumeData d, ObjectDB db)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.AddClub", 2d))
+        {
+            ModLog.Every("CostumeMenuData.AddClub", 2d, $"CostumeMenuData.AddClub(d={d}, db={db})");
+        }
 
         ItemDrop club = Drop(db, CostumeItems.ClubName);
         if (club != null)
@@ -87,20 +109,9 @@ internal static class CostumeMenuData
                     ? Localization.instance.Localize(recipe.m_craftingStation.m_name)
                     : "-";
                 d.StationLevel = recipe.m_minStationLevel;
-                foreach (Piece.Requirement r in recipe.m_resources)
-                {
-                    if (r != null && r.m_resItem != null)
-                    {
-                        d.ClubRecipe.Add(new SlipperData.Ingredient(
-                            Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
-                            r.GetAmount(2)));
-                    }
-                }
+                AddIngredients(d.ClubRecipe, recipe);
             }
         }
-
-        ModLog.Verbose("CostumeMenuData: " + d);
-        return d;
     }
 
     private static ItemDrop Drop(ObjectDB db, string prefab)
@@ -113,10 +124,10 @@ internal static class CostumeMenuData
         GameObject go = db.GetItemPrefab(prefab);
         {
             ItemDrop dropResult = go != null ? go.GetComponent<ItemDrop>() : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:122", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:125", 2d))
             {
                 ModLog.Every("CostumeMenuData.Drop:104", 2d,
-                    $"CostumeMenuData.Drop: returns {dropResult} (line 122)");
+                    $"CostumeMenuData.Drop: returns {dropResult} (line 125)");
             }
 
             return dropResult;
@@ -165,18 +176,22 @@ internal static class CostumeMenuData
     // The recipe's resources as localized ingredients (nothing for a null recipe).
     internal static void AddIngredients(List<SlipperData.Ingredient> into, Recipe recipe)
     {
-        if (recipe == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.AddIngredients", 2d))
         {
-            return;
+            ModLog.Every("CostumeMenuData.AddIngredients", 2d,
+                $"CostumeMenuData.AddIngredients(into={into}, recipe={recipe})");
         }
 
-        foreach (Piece.Requirement r in recipe.m_resources)
+        if (recipe != null)
         {
-            if (r != null && r.m_resItem != null)
+            foreach (Piece.Requirement r in recipe.m_resources)
             {
-                into.Add(new SlipperData.Ingredient(
-                    Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
-                    r.GetAmount(2)));
+                if (r != null && r.m_resItem != null)
+                {
+                    into.Add(new SlipperData.Ingredient(
+                        Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
+                        r.GetAmount(2)));
+                }
             }
         }
     }
@@ -204,10 +219,10 @@ internal static class CostumeMenuData
                        " renderer(s)");
         {
             GameObject makeModel = copy;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:213", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:216", 2d))
             {
                 ModLog.Every("CostumeMenuData.MakeModel:179", 2d,
-                    $"CostumeMenuData.MakeModel: returns {makeModel} (line 213)");
+                    $"CostumeMenuData.MakeModel: returns {makeModel} (line 216)");
             }
 
             return makeModel;

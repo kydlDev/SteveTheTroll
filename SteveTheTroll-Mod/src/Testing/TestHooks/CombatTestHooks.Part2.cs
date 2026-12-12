@@ -225,26 +225,8 @@ internal static partial class CombatTestHooks
     private static bool Slippers(bool on)
     {
         Player p = Player.m_localPlayer;
-        ItemDrop.ItemData
-            any = null, worn = null; // earlier tests' 'give' steps leave several pairs: act on the worn one
-        foreach (ItemDrop.ItemData it in p.GetInventory().GetAllItems())
-        {
-            if (it.m_dropPrefab == null || it.m_dropPrefab.name != "STT_TrollSlippers")
-            {
-                continue;
-            }
-
-            if (any == null)
-            {
-                any = it;
-            }
-
-            if (p.IsItemEquiped(it))
-            {
-                worn = it;
-            }
-        }
-
+        ItemDrop.ItemData any, worn;
+        FindSlippers(p, out any, out worn);
         if (any == null)
         {
             throw new InvalidOperationException("the player has no STT_TrollSlippers");
@@ -264,6 +246,21 @@ internal static partial class CombatTestHooks
 
         ModLog.Info("CombatTestHooks: slippers " + (worn != null ? "on" : "off"));
         return worn != null;
+    }
+
+    // Earlier tests' 'give' steps leave several pairs: any = the first pair, worn = the worn one.
+    private static void FindSlippers(Player p, out ItemDrop.ItemData any, out ItemDrop.ItemData worn)
+    {
+        any = null;
+        worn = null;
+        foreach (ItemDrop.ItemData it in p.GetInventory().GetAllItems())
+        {
+            if (it.m_dropPrefab != null && it.m_dropPrefab.name == "STT_TrollSlippers")
+            {
+                any = any ?? it;
+                worn = p.IsItemEquiped(it) ? it : worn;
+            }
+        }
     }
 
     /// Whether the troll has a farmer component (it farms / goes home / unloads).

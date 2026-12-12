@@ -102,51 +102,50 @@ internal static class RecipeUnlockPatch
     /// four are known.
     internal static bool CostumeComplete(Player p, ObjectDB db)
     {
-        if (p == null || db == null)
+        bool complete = false;
+        if (p != null && db != null)
         {
+            var names = new List<string>();
+            foreach (string prefab in new[]
+                         { CostumeItems.HelmetName, CostumeItems.ChestName, CostumeItems.LegsName, CostumeItems.ClubName })
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:114", 2d))
-                {
-                    ModLog.Every("RecipeUnlockPatch.CostumeComplete:82", 2d,
-                        $"RecipeUnlockPatch.CostumeComplete: returns false (line 114) - inputs (p={p}, db={db})");
-                }
-
-                return false;
+                GameObject go = db.GetItemPrefab(prefab);
+                ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
+                names.Add(drop != null ? drop.m_itemData.m_shared.m_name : null);
             }
+
+            HashSet<string> known = Known(p);
+            complete = AllKnown(names, known);
+            LogMissing(p, names, known, complete);
         }
 
-        var names = new List<string>();
-        foreach (string prefab in new[]
-                     { CostumeItems.HelmetName, CostumeItems.ChestName, CostumeItems.LegsName, CostumeItems.ClubName })
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:128", 2d))
         {
-            GameObject go = db.GetItemPrefab(prefab);
-            ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
-            names.Add(drop != null ? drop.m_itemData.m_shared.m_name : null);
+            ModLog.Every("RecipeUnlockPatch.CostumeComplete:0", 2d,
+                $"RecipeUnlockPatch.CostumeComplete: returns {complete} (line 128) - inputs (p={p}, db={db})");
         }
 
-        HashSet<string> known = Known(p);
-        bool all = AllKnown(names, known);
+        return complete;
+    }
+
+    // Asked by every tooltip frame: logs only when the list of missing costume items changes.
+    private static void LogMissing(Player p, List<string> names, HashSet<string> known, bool all)
+    {
         string missing = all
             ? ""
             : string.Join(", ",
                 names.FindAll(n => n == null || known == null || !known.Contains(n))
                     .ConvertAll(n => n ?? "(item missing)").ToArray());
-        if (missing != _lastMissing) // asked by every tooltip frame: log only changes
+        if (missing != _lastMissing)
         {
             _lastMissing = missing;
             ModLog.Verbose("RecipeUnlockPatch: costume " + (all ? "complete" : "not complete") + " for " +
                            p.GetPlayerName() + (all ? "" : " - not known yet: " + missing));
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.LogMissing:0", 2d))
         {
-            bool costumeComplete = all;
-            if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.CostumeComplete:149", 2d))
-            {
-                ModLog.Every("RecipeUnlockPatch.CostumeComplete:108", 2d,
-                    $"RecipeUnlockPatch.CostumeComplete: returns {costumeComplete} (line 149)");
-            }
-
-            return costumeComplete;
+            ModLog.Every("RecipeUnlockPatch.LogMissing:0", 2d, $"RecipeUnlockPatch.LogMissing: all {all}, missing '{missing}'");
         }
     }
 
@@ -173,10 +172,10 @@ internal static class RecipeUnlockPatch
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:182", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.AnyKnown:181", 2d))
         {
             ModLog.Every("RecipeUnlockPatch.AnyKnown:0", 2d,
-                $"RecipeUnlockPatch.AnyKnown: returns {any} (line 182) - inputs (materials={materials}, known={known})");
+                $"RecipeUnlockPatch.AnyKnown: returns {any} (line 181) - inputs (materials={materials}, known={known})");
         }
 
         return any;
@@ -188,10 +187,10 @@ internal static class RecipeUnlockPatch
             piece.m_resources == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:198", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:197", 2d))
                 {
                     ModLog.Every("RecipeUnlockPatch.Postfix:136", 2d,
-                        $"RecipeUnlockPatch.Postfix: returns (line 198) - inputs (__instance={__instance}, " +
+                        $"RecipeUnlockPatch.Postfix: returns (line 197) - inputs (__instance={__instance}, " +
                         $"piece={piece}, discover={discover}, __result={__result})");
                 }
 
@@ -203,10 +202,10 @@ internal static class RecipeUnlockPatch
         if (__result && !costume)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:213", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RecipeUnlockPatch.Postfix:212", 2d))
                 {
                     ModLog.Every("RecipeUnlockPatch.Postfix:142", 2d,
-                        $"RecipeUnlockPatch.Postfix: returns (line 213) - inputs (__instance={__instance}, " +
+                        $"RecipeUnlockPatch.Postfix: returns (line 212) - inputs (__instance={__instance}, " +
                         $"piece={piece}, discover={discover}, __result={__result})");
                 }
 

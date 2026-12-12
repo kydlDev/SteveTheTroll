@@ -31,62 +31,51 @@ internal sealed class TrollArrival : MonoBehaviour
                 " s)");
         }
 
-        if (Time.time < _next)
+        if (Time.time >= _next)
         {
+            _next = Time.time + CheckSeconds;
+            if (_player == null || _ai == null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Update:34", 2d))
-                {
-                    ModLog.Every("TrollArrival.Update:34", 2d,
-                        $"TrollArrival.Update: returns (line 34) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Verbose("TrollArrival: " + TrollTaming.Tag(this) + " lost its player / AI - done");
+                Destroy(this);
+            }
+            else
+            {
+                CheckArrived();
             }
         }
 
-        _next = Time.time + CheckSeconds;
-        if (_player == null || _ai == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Update:0", 2d))
         {
-            ModLog.Verbose("TrollArrival: " + TrollTaming.Tag(this) + " lost its player / AI - done");
-            Destroy(this);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Update:42", 2d))
-                {
-                    ModLog.Every("TrollArrival.Update:42", 2d,
-                        $"TrollArrival.Update: returns (line 42) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            ModLog.Every("TrollArrival.Update:0", 2d, $"TrollArrival.Update: done (tick {Environment.TickCount})");
         }
+    }
 
+    // The troll stays and waits once it is near the player or has walked too long.
+    private void CheckArrived()
+    {
         float d = Vector3.Distance(transform.position, _player.transform.position);
         bool late = Time.time - _start > GiveUpSeconds;
-        if (d > ArriveMetres && !late)
+        if (d <= ArriveMetres || late)
         {
+            TrollTaming.StopFollow(_ai);
+            _ai.SetPatrolPoint();
+            ModLog.Info("TrollArrival: " + TrollTaming.Tag(this) +
+                        (late
+                            ? " gave up walking after " + GiveUpSeconds + " s"
+                            : " arrived (" + d.ToString("F1") + " m)") + " - stays and waits for orders");
+            if (!late && _player == Player.m_localPlayer)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Update:49", 2d))
-                {
-                    ModLog.Every("TrollArrival.Update:49", 2d,
-                        $"TrollArrival.Update: returns (line 49) (tick {Environment.TickCount})");
-                }
-
-                return;
+                Notify.Show(Loc.T("stevethetroll_troll_waits", Shown()), Notify.Kind.Good);
             }
+
+            Destroy(this);
         }
 
-        TrollTaming.StopFollow(_ai);
-        _ai.SetPatrolPoint();
-        ModLog.Info("TrollArrival: " + TrollTaming.Tag(this) +
-                    (late
-                        ? " gave up walking after " + GiveUpSeconds + " s"
-                        : " arrived (" + d.ToString("F1") + " m)") + " - stays and waits for orders");
-        if (!late && _player == Player.m_localPlayer)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.CheckArrived:0", 2d))
         {
-            Notify.Show(Loc.T("stevethetroll_troll_waits", Shown()), Notify.Kind.Good);
+            ModLog.Every("TrollArrival.CheckArrived:0", 2d, $"TrollArrival.CheckArrived: distance {d:F1} m, late {late}");
         }
-
-        Destroy(this);
     }
 
     internal static TrollArrival Begin(Character troll, Player player)
@@ -108,9 +97,9 @@ internal sealed class TrollArrival : MonoBehaviour
                     Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1") + " m)");
         {
             TrollArrival begin = a;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Begin:82", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Begin:105", 2d))
             {
-                ModLog.Every("TrollArrival.Begin:82", 2d, $"TrollArrival.Begin: returns {begin} (line 82)");
+                ModLog.Every("TrollArrival.Begin:105", 2d, $"TrollArrival.Begin: returns {begin} (line 105)");
             }
 
             return begin;
@@ -126,9 +115,9 @@ internal sealed class TrollArrival : MonoBehaviour
 
         {
             string shownName = TrollTaming.ShownName(this);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Shown:88", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Shown:123", 2d))
             {
-                ModLog.Every("TrollArrival.Shown:88", 2d, $"TrollArrival.Shown: returns {shownName} (line 88)");
+                ModLog.Every("TrollArrival.Shown:123", 2d, $"TrollArrival.Shown: returns {shownName} (line 123)");
             }
 
             return shownName;

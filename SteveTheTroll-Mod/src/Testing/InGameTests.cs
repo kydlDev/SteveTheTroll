@@ -122,58 +122,73 @@ internal static partial class InGameTests
         bool ok = true;
         foreach (string n in new[] { CostumeItems.HelmetName, CostumeItems.ChestName, CostumeItems.LegsName })
         {
-            ItemDrop drop = db.GetItemPrefab(n) != null ? db.GetItemPrefab(n).GetComponent<ItemDrop>() : null;
-            if (drop == null)
-            {
-                sb.Append(n + " missing; ");
-                ok = false;
-                continue;
-            }
-
-            ItemDrop.ItemData.SharedData sh = drop.m_itemData.m_shared;
-            bool recipe = db.GetRecipe(drop.m_itemData) != null;
-            bool col = drop.GetComponent<BoxCollider>() != null;
-            bool good = Mathf.Approximately(sh.m_armor, CostumeItems.Armor) &&
-                        Mathf.Approximately(sh.m_armorPerLevel, CostumeItems.ArmorPerLevel) &&
-                        sh.m_maxQuality == CostumeItems.MaxQuality
-                        && sh.m_setName == CostumeItems.SetName && sh.m_setSize == CostumeItems.SetSize &&
-                        sh.m_setStatusEffect != null && recipe && col && sh.m_icons != null && sh.m_icons.Length > 0;
-            if (n == CostumeItems.LegsName)
-            {
-                // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own
-                // legs / feet show (CostumeBareFeet)
-                Transform skin = drop.transform.Find("attach_skin");
-                good &= skin != null && skin.Find("CostumeFeet") == null;
-            }
-
-            sb.Append(n + " armor " + sh.m_armor + " +" + sh.m_armorPerLevel + " q" + sh.m_maxQuality + " set '" +
-                      sh.m_setName + "' " + sh.m_setSize + " recipe " + recipe + " ground collider " + col +
-                      (good ? " ok; " : " WRONG; "));
-            ok &= good;
+            ok &= CostumePieceOk(db, n, sb);
         }
 
         bool slippersInSet = SlipperItem.Shared != null && SlipperItem.Shared.m_setName == CostumeItems.SetName;
-        ItemDrop club = db.GetItemPrefab(CostumeItems.ClubName) != null
-            ? db.GetItemPrefab(CostumeItems.ClubName).GetComponent<ItemDrop>()
-            : null;
-        bool clubOk = club != null &&
-                      Mathf.Approximately(club.m_itemData.m_shared.m_damages.m_blunt, CostumeItems.ClubBlunt) &&
-                      Mathf.Approximately(club.m_itemData.m_shared.m_damages.m_pickaxe, CostumeItems.ClubPickaxe)
-                      && club.m_itemData.m_shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon
-                      && club.m_itemData.m_shared.m_secondaryAttack != null &&
-                      club.m_itemData.m_shared.m_secondaryAttack.m_attackAnimation ==
-                      CostumeItems.ClubSecondaryAnimation
-                      && Mathf.Approximately(club.m_itemData.m_shared.m_secondaryAttack.m_damageMultiplier,
-                          CostumeItems.ClubSecondaryDamage) && club.transform.Find("attach/stt_club_model") != null &&
-                      db.GetRecipe(club.m_itemData) != null;
-        var se = db.GetStatusEffect(CostumeItems.SetEffectName.GetStableHashCode()) as SE_Stats;
-        bool seOk = se != null && se.m_icon != null && Mathf.Approximately(se.m_speedModifier, CostumeItems.SetSpeed) &&
-                    se.m_addMaxCarryWeight == 0f &&
-                    Mathf.Approximately(se.m_runStaminaDrainModifier, CostumeItems.SetStamina) &&
-                    Mathf.Approximately(se.m_staggerModifier, -CostumeItems.SetStaggerResistance); // D-125
+        bool clubOk = ClubOk(db);
+        bool seOk = SetEffectOk(db);
         sb.Append("slippers in the set " + slippersInSet + ", club " + clubOk + ", set effect " + seOk);
         ModLog.Verbose("InGameTests: World_CostumeItems " + sb);
         return (ok && slippersInSet && clubOk && seOk ? "PASS: " : "FAIL: ") + sb;
+    }
+
+    // One costume piece: present, with the armor / set data of the design, a recipe, a ground collider and an icon.
+    private static bool CostumePieceOk(ObjectDB db, string n, StringBuilder sb)
+    {
+        GameObject prefab = db.GetItemPrefab(n);
+        ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+        if (drop == null)
+        {
+            sb.Append(n + " missing; ");
+            return false;
+        }
+
+        ItemDrop.ItemData.SharedData sh = drop.m_itemData.m_shared;
+        bool recipe = db.GetRecipe(drop.m_itemData) != null;
+        bool col = drop.GetComponent<BoxCollider>() != null;
+        bool good = Mathf.Approximately(sh.m_armor, CostumeItems.Armor) &&
+                    Mathf.Approximately(sh.m_armorPerLevel, CostumeItems.ArmorPerLevel) &&
+                    sh.m_maxQuality == CostumeItems.MaxQuality
+                    && sh.m_setName == CostumeItems.SetName && sh.m_setSize == CostumeItems.SetSize &&
+                    sh.m_setStatusEffect != null && recipe && col && sh.m_icons != null && sh.m_icons.Length > 0;
+        if (n == CostumeItems.LegsName)
+        {
+            // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own
+            // legs / feet show (CostumeBareFeet)
+            Transform skin = drop.transform.Find("attach_skin");
+            good &= skin != null && skin.Find("CostumeFeet") == null;
+        }
+
+        sb.Append(n + " armor " + sh.m_armor + " +" + sh.m_armorPerLevel + " q" + sh.m_maxQuality + " set '" +
+                  sh.m_setName + "' " + sh.m_setSize + " recipe " + recipe + " ground collider " + col +
+                  (good ? " ok; " : " WRONG; "));
+        return good;
+    }
+
+    private static bool ClubOk(ObjectDB db)
+    {
+        GameObject prefab = db.GetItemPrefab(CostumeItems.ClubName);
+        ItemDrop club = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+        return club != null &&
+               Mathf.Approximately(club.m_itemData.m_shared.m_damages.m_blunt, CostumeItems.ClubBlunt) &&
+               Mathf.Approximately(club.m_itemData.m_shared.m_damages.m_pickaxe, CostumeItems.ClubPickaxe)
+               && club.m_itemData.m_shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon
+               && club.m_itemData.m_shared.m_secondaryAttack != null &&
+               club.m_itemData.m_shared.m_secondaryAttack.m_attackAnimation ==
+               CostumeItems.ClubSecondaryAnimation
+               && Mathf.Approximately(club.m_itemData.m_shared.m_secondaryAttack.m_damageMultiplier,
+                   CostumeItems.ClubSecondaryDamage) && club.transform.Find("attach/stt_club_model") != null &&
+               db.GetRecipe(club.m_itemData) != null;
+    }
+
+    private static bool SetEffectOk(ObjectDB db)
+    {
+        var se = db.GetStatusEffect(CostumeItems.SetEffectName.GetStableHashCode()) as SE_Stats;
+        return se != null && se.m_icon != null && Mathf.Approximately(se.m_speedModifier, CostumeItems.SetSpeed) &&
+               se.m_addMaxCarryWeight == 0f &&
+               Mathf.Approximately(se.m_runStaminaDrainModifier, CostumeItems.SetStamina) &&
+               Mathf.Approximately(se.m_staggerModifier, -CostumeItems.SetStaggerResistance); // D-125
     }
 
     // D-076: our five recipes show once the player knows ANY of their materials (the pure rule + the local player's

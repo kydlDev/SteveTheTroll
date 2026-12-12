@@ -145,10 +145,11 @@ internal static class ExploreRules
     /// The turn (degrees) of the i-th candidate: 0, then +60, -60, +120, -120, 180. Expected outcome: 0 for i = 0.
     private static float TurnFor(int i)
     {
-        float turn = i == 0 ? 0f : (i + 1) / 2 * TurnDegrees * (i % 2 == 1 ? 1f : -1f);
-        if (RuleLog.Due("ExploreRules.TurnFor:154", 2d))
+        float side = i % 2 == 1 ? 1f : -1f;
+        float turn = i == 0 ? 0f : (i + 1) / 2 * TurnDegrees * side;
+        if (RuleLog.Due("ExploreRules.TurnFor:155", 2d))
         {
-            RuleLog.Every("ExploreRules.TurnFor:154", 2d, $"ExploreRules.TurnFor(i={i}): returns {turn} (line 154)");
+            RuleLog.Every("ExploreRules.TurnFor:155", 2d, $"ExploreRules.TurnFor(i={i}): returns {turn} (line 155)");
         }
 
         return turn;
@@ -160,10 +161,10 @@ internal static class ExploreRules
     {
         bool far = (float)Math.Sqrt(gx * gx + gz * gz) >= MinProgress;
         bool usable = far && (blocked == null || !blocked(x, z));
-        if (RuleLog.Due("ExploreRules.Usable:169", 2d))
+        if (RuleLog.Due("ExploreRules.Usable:170", 2d))
         {
             RuleLog.Every("ExploreRules.Usable:0", 2d,
-                $"ExploreRules.Usable(x={x}, z={z}): returns {usable} (line 169) - far {far}");
+                $"ExploreRules.Usable(x={x}, z={z}): returns {usable} (line 170) - far {far}");
         }
 
         return usable;

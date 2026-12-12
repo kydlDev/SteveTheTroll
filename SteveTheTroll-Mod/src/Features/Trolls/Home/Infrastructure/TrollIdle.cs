@@ -76,10 +76,10 @@ internal static class TrollIdle
         if (Time.time < _next || !ModSettings.On)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:65", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:85", 2d))
                 {
                     ModLog.Every("TrollIdle.Tick:65", 2d,
-                        $"TrollIdle.Tick: returns 0 (line 65) (tick {Environment.TickCount})");
+                        $"TrollIdle.Tick: returns 0 (line 85) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -234,9 +234,9 @@ internal static class TrollIdle
 
         {
             int tickResult = sent;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:195", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:242", 2d))
             {
-                ModLog.Every("TrollIdle.Tick:195", 2d, $"TrollIdle.Tick: returns {tickResult} (line 195)");
+                ModLog.Every("TrollIdle.Tick:242", 2d, $"TrollIdle.Tick: returns {tickResult} (line 242)");
             }
 
             return tickResult;
@@ -252,9 +252,9 @@ internal static class TrollIdle
 
         {
             string tag = TrollTaming.Tag(c);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown:201", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown:260", 2d))
             {
-                ModLog.Every("TrollIdle.Shown:201", 2d, $"TrollIdle.Shown: returns {tag} (line 201)");
+                ModLog.Every("TrollIdle.Shown:260", 2d, $"TrollIdle.Shown: returns {tag} (line 260)");
             }
 
             return tag;
@@ -269,34 +269,27 @@ internal static class TrollIdle
         }
 
         KeyValuePair<float, Vector3> was;
-        if (!Seen.TryGetValue(id, out was))
+        bool first = !Seen.TryGetValue(id, out was);
+        if (first)
         {
             Seen[id] = new KeyValuePair<float, Vector3>(Time.time, c.transform.position);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:220", 2d))
-                {
-                    ModLog.Every("TrollIdle.Watch:220", 2d,
-                        $"TrollIdle.Watch: returns (line 220) - inputs (c={c}, id={id}, noJob={noJob})");
-                }
-
-                return;
-            }
         }
-
-        float dt = Time.time - was.Key;
-        if (dt < IdleRules.WanderSeconds)
+        else if (Time.time - was.Key >= IdleRules.WanderSeconds)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:226", 2d))
-                {
-                    ModLog.Every("TrollIdle.Watch:226", 2d,
-                        $"TrollIdle.Watch: returns (line 226) - inputs (c={c}, id={id}, noJob={noJob})");
-                }
-
-                return;
-            }
+            Judge(c, id, noJob, was);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:0", 2d))
+        {
+            ModLog.Every("TrollIdle.Watch:0", 2d,
+                $"TrollIdle.Watch: first {first} - inputs (c={c}, id={id}, noJob={noJob})");
+        }
+    }
+
+    // The window since the last look is over: judges whether the troll wandered with no job, and starts the next one.
+    private static void Judge(Character c, int id, bool noJob, KeyValuePair<float, Vector3> was)
+    {
+        float dt = Time.time - was.Key;
         Vector3 d = c.transform.position - was.Value;
         d.y = 0f;
         Seen[id] = new KeyValuePair<float, Vector3>(Time.time, c.transform.position);
@@ -307,7 +300,8 @@ internal static class TrollIdle
             BusyInWindow.Clear();
         }
 
-        if (IdleRules.Wanders(!noJob || busyInWindow, d.magnitude, dt))
+        bool wanders = IdleRules.Wanders(!noJob || busyInWindow, d.magnitude, dt);
+        if (wanders)
         {
             ZDO z = c.GetComponent<ZNetView>() != null ? c.GetComponent<ZNetView>().GetZDO() : null;
             bool hasPatrol = z != null && z.GetBool(ZDOVars.s_patrol);
@@ -315,6 +309,11 @@ internal static class TrollIdle
                         dt.ToString("F0") + " s with no job (at " + c.transform.position.ToString("F0")
                         + ", patrol point " + (hasPatrol ? "set" : "none") + ", slippers " + TrollHome.OwnerWears(c) +
                         ")");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Judge:0", 2d))
+        {
+            ModLog.Every("TrollIdle.Judge:0", 2d, $"TrollIdle.Judge: wanders {wanders}, moved {d.magnitude:F1} m in {dt:F0} s");
         }
     }
 
@@ -331,10 +330,10 @@ internal static class TrollIdle
         if (ai == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason:257", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason:339", 2d))
                 {
                     ModLog.Every("TrollIdle.BusyReason:257", 2d,
-                        $"TrollIdle.BusyReason: returns \"no MonsterAI\" (line 257) - inputs (c={c})");
+                        $"TrollIdle.BusyReason: returns \"no MonsterAI\" (line 339) - inputs (c={c})");
                 }
 
                 return "no MonsterAI";

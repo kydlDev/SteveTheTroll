@@ -39,10 +39,10 @@ internal static class TrollHomeSpot
         float r = radius + ring * RingStep;
         {
             var candidateResult = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Candidate:36", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Candidate:48", 2d))
             {
                 ModLog.Every("TrollHomeSpot.Candidate:36", 2d,
-                    $"TrollHomeSpot.Candidate: returns {candidateResult} (line 36)");
+                    $"TrollHomeSpot.Candidate: returns {candidateResult} (line 48)");
             }
 
             return candidateResult;
@@ -67,10 +67,10 @@ internal static class TrollHomeSpot
             {
                 {
                     Vector3 spotResult = at;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:55", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:76", 2d))
                     {
                         ModLog.Every("TrollHomeSpot.Spot:55", 2d,
-                            $"TrollHomeSpot.Spot: returns {spotResult} (line 55)");
+                            $"TrollHomeSpot.Spot: returns {spotResult} (line 76)");
                     }
 
                     return spotResult;
@@ -84,9 +84,9 @@ internal static class TrollHomeSpot
                     plain.ToString("F1"));
         {
             Vector3 plainResult = plain;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:63", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:92", 2d))
             {
-                ModLog.Every("TrollHomeSpot.Spot:63", 2d, $"TrollHomeSpot.Spot: returns {plainResult} (line 63)");
+                ModLog.Every("TrollHomeSpot.Spot:92", 2d, $"TrollHomeSpot.Spot: returns {plainResult} (line 92)");
             }
 
             return plainResult;
@@ -103,60 +103,26 @@ internal static class TrollHomeSpot
         bool loaded;
         float h = Ground(p, out loaded);
         at = new Vector3(p.x, h + (loaded ? Lift : FarLift), p.z);
-        if (!loaded)
+        bool free = true; // far away (not loaded): nothing to check against
+        if (loaded)
         {
+            if (_pieceMask == 0)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:74", 2d))
-                {
-                    ModLog.Every("TrollHomeSpot.Free:74", 2d,
-                        $"TrollHomeSpot.Free: returns true (line 74) - inputs (p={p})");
-                }
-
-                return true;
-            } // far away: nothing to check against
-        }
-
-        if (_pieceMask == 0)
-        {
-            _pieceMask = LayerMask.GetMask("piece", "piece_nonsolid", "static_solid", "Default_small");
-            _roofMask = LayerMask.GetMask("piece");
-        }
-
-        if (Physics.CheckSphere(at + Vector3.up * (TrollRadius + 0.2f), TrollRadius, _pieceMask))
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:85", 2d))
-                {
-                    ModLog.Every("TrollHomeSpot.Free:85", 2d,
-                        $"TrollHomeSpot.Free: returns false (line 85) - inputs (p={p})");
-                }
-
-                return false;
-            }
-        }
-
-        if (Physics.Raycast(at + Vector3.up * 1f, Vector3.up, 40f, _roofMask))
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:90", 2d))
-                {
-                    ModLog.Every("TrollHomeSpot.Free:90", 2d,
-                        $"TrollHomeSpot.Free: returns false (line 90) - inputs (p={p})");
-                }
-
-                return false;
-            } // under a roof = inside a house
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:93", 2d))
-            {
-                ModLog.Every("TrollHomeSpot.Free:93", 2d,
-                    $"TrollHomeSpot.Free: returns true (line 93) - inputs (p={p})");
+                _pieceMask = LayerMask.GetMask("piece", "piece_nonsolid", "static_solid", "Default_small");
+                _roofMask = LayerMask.GetMask("piece");
             }
 
-            return true;
+            // not inside a piece, and not under a roof (= inside a house)
+            free = !Physics.CheckSphere(at + Vector3.up * (TrollRadius + 0.2f), TrollRadius, _pieceMask) &&
+                   !Physics.Raycast(at + Vector3.up * 1f, Vector3.up, 40f, _roofMask);
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:125", 2d))
+        {
+            ModLog.Every("TrollHomeSpot.Free:125", 2d, $"TrollHomeSpot.Free: returns {free} (line 125) - inputs (p={p})");
+        }
+
+        return free;
     }
 
     // The ground where it is loaded (terrain changes included), else the world generator's height.
@@ -174,10 +140,10 @@ internal static class TrollHomeSpot
         {
             {
                 float groundResult = h;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:105", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:149", 2d))
                 {
                     ModLog.Every("TrollHomeSpot.Ground:105", 2d,
-                        $"TrollHomeSpot.Ground: returns {groundResult} (line 105)");
+                        $"TrollHomeSpot.Ground: returns {groundResult} (line 149)");
                 }
 
                 return groundResult;
@@ -186,10 +152,10 @@ internal static class TrollHomeSpot
 
         {
             float groundValue = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(p.x, p.z) : p.y;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:108", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Ground:161", 2d))
             {
                 ModLog.Every("TrollHomeSpot.Ground:108", 2d,
-                    $"TrollHomeSpot.Ground: returns {groundValue} (line 108)");
+                    $"TrollHomeSpot.Ground: returns {groundValue} (line 161)");
             }
 
             return groundValue;
