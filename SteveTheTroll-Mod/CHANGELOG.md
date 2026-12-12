@@ -10,7 +10,7 @@
 
 ### Changed
 - Needs KydlCore 1.2.4 or newer (see Fixed).
-- Troll Hub ranges are 1000 m larger: a hub serves a 2000 m circle (was 500 m) and reaches 2000 m (was 1000 m), two hubs must be at least 2000 m apart (was 1000 m), trolls with no hub within 2250 m work at half speed (was 1250 m) and a troll with a hub farms up to 1950 m from it (was 950 m). All still count from the hub's outer edge.
+- Troll Hub ranges are 1000 m larger: a hub serves a circle with a radius of 2000 m (was 500 m) and reaches 2000 m (was 1000 m), two hubs must be at least 2000 m apart (was 1000 m), trolls with no hub within 2250 m work at half speed (was 1250 m) and a troll with a hub farms up to 1950 m from it (was 950 m). All still count from the hub's outer edge.
 - A follow order now ends by itself: a troll that follows you for 30 seconds without another command from you stops following and goes back to guarding and farming (`[TrollTamed] FollowSeconds`, 0 = never). Handy when you bring trolls to you and forget to cancel the follow.
 - New rage mode (replaces the old rage, which only started when you were hit). A troll goes into a rage when any hostile creature (bosses too) comes within 15 m of the troll or of you, even if the creature has not attacked anyone. A raging troll runs and swings 1.5 times as fast, uses its secondary attack, does not follow you, and glows red. The rage lasts 10 seconds and gets 5 more while an enemy is still near or a new one comes near, up to 30 seconds. When its time is up and no enemy is left (or after 30 seconds), the troll is calm for 30 seconds: it still defends you at its normal speed, but cannot rage again. After the rage the troll goes on with what it did before (follow, farming, guarding).
 
