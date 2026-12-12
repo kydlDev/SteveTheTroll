@@ -9,7 +9,7 @@ namespace SteveTheTroll.Features.Trolls.Home.Domain;
 /// </summary>
 internal static class KeepOutRules
 {
-    private const float Margin = 0.5f, NearEdge = 1.5f, MaxArcDegrees = 50f;
+    private const float Margin = 1f, NearEdge = 1.5f, MaxArcDegrees = 50f;
 
     /// <summary>
     ///     The point the troll at (tx, tz) walks to on its way to the goal (gx, gz) while the circle of `radius` around

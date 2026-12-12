@@ -45,7 +45,7 @@ public class KeepOutRulesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
-            Assert.That(x, Is.EqualTo(5.5f).Within(0.01f));
+            Assert.That(x, Is.EqualTo(6f).Within(0.01f));
             Assert.That(z, Is.EqualTo(0f).Within(0.01f));
         }
     }
@@ -57,7 +57,7 @@ public class KeepOutRulesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
-            Assert.That(FromPlayer(x, z), Is.EqualTo(5.5f).Within(0.01f), "on the edge");
+            Assert.That(FromPlayer(x, z), Is.EqualTo(6f).Within(0.01f), "on the edge");
             Assert.That(x, Is.GreaterThan(4f), "on the goal's side");
         }
     }
@@ -78,13 +78,13 @@ public class KeepOutRulesTests
     [Test]
     public void Detour_NearTheEdge_StepsAlongTheArcTowardsTheGoalSide()
     {
-        // troll on the edge at (-5.5, 0), goal beyond at (20, 4): goes on the +z side
-        (bool changed, float x, float z) = Go(-5.5f, 0f, 20f, 4f);
+        // troll on the edge at (-6, 0), goal beyond at (20, 4): goes on the +z side
+        (bool changed, float x, float z) = Go(-6f, 0f, 20f, 4f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
             Assert.That(z, Is.GreaterThan(1f));
-            Assert.That(FromPlayer(x, z), Is.GreaterThanOrEqualTo(5.4f));
+            Assert.That(FromPlayer(x, z), Is.GreaterThanOrEqualTo(5.9f));
         }
     }
 
