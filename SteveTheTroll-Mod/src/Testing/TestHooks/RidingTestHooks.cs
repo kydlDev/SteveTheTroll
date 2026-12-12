@@ -196,8 +196,9 @@ internal static partial class RidingTestHooks
         int ok = 0;
         foreach (string n in new[] { "STT_LeashL", "STT_LeashR" })
         {
-            Transform a = HalterVisual.FindDeep(troll.transform, n);
-            LineRenderer lr = a != null ? a.GetComponent<LineRenderer>() : null;
+            LineRenderer lr = HalterVisual.TryFindDeep(troll.transform, n, out Transform a)
+                ? a.GetComponent<LineRenderer>()
+                : null;
             if (lr == null || lr.positionCount < 2)
             {
                 sb.Append($"{n} missing; ");

@@ -34,8 +34,8 @@ namespace SteveTheTroll.EditorTools
             var player = Strip((GameObject)Object.Instantiate(playerPrefab));
             player.name = "RefPlayer";
             player.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            var leftFoot = TrollFitMath.FindDeep(player.transform, "LeftFoot");
-            var rightFoot = TrollFitMath.FindDeep(player.transform, "RightFoot");
+            TrollFitMath.TryFindDeep(player.transform, "LeftFoot", out Transform leftFoot);
+            TrollFitMath.TryFindDeep(player.transform, "RightFoot", out Transform rightFoot);
 
             var rigGo = new GameObject("TrollFitRig");
             var rig = rigGo.AddComponent<TrollFitRig>();
@@ -46,7 +46,7 @@ namespace SteveTheTroll.EditorTools
             rig.rest = new Quaternion[n];
             for (int i = 0; i < n; i++)
             {
-                var b = TrollFitMath.FindDeep(rig.leftTroll, TrollFitMath.PosedBones[i]);
+                TrollFitMath.TryFindDeep(rig.leftTroll, TrollFitMath.PosedBones[i], out Transform b);
                 rig.rest[i] = b != null ? b.localRotation : Quaternion.identity;
                 if (b == null) Debug.LogWarning("TrollFitTool: troll bone missing " + TrollFitMath.PosedBones[i]);
             }
@@ -67,7 +67,7 @@ namespace SteveTheTroll.EditorTools
             var visual = trollPrefab.transform.Find("Visual");
             var t = Strip((GameObject)Object.Instantiate(visual.gameObject));
             t.name = name;
-            var hand = TrollFitMath.FindDeep(t.transform, "RightHand");
+            TrollFitMath.TryFindDeep(t.transform, "RightHand", out Transform hand);
             var attach = logPrefab.transform.Find("attach");
             if (hand != null && attach != null)
             {

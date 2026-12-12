@@ -186,9 +186,9 @@ public static class TrollFitMath
     /// a bone is missing.
     public static Vector3 KnuckleLine(Transform figure)
     {
-        Transform i = FindDeep(figure, "RightHandIndex1");
-        Transform r = FindDeep(figure, "RightHandRing1");
-        return i != null && r != null ? (r.position - i.position).normalized : Vector3.zero;
+        bool hasIndex = TryFindDeep(figure, "RightHandIndex1", out Transform i);
+        bool hasRing = TryFindDeep(figure, "RightHandRing1", out Transform r);
+        return hasIndex && hasRing ? (r.position - i.position).normalized : Vector3.zero;
     }
 
     /// The SkinnedMeshRenderer with the most vertices (the troll's Body, not its Hair).
@@ -206,23 +206,16 @@ public static class TrollFitMath
         return best;
     }
 
-    /// Depth-first search by exact name. Expected outcome: the transform named `name`, or null.
-    public static Transform FindDeep(Transform root, string name)
+    /// Depth-first search by exact name, `root` itself first. Expected outcome: true with the transform named `name`,
+    /// or false with null.
+    public static bool TryFindDeep(Transform root, string name, out Transform found)
     {
-        if (root.name == name)
+        found = root.name == name ? root : null;
+        for (int i = 0; found == null && i < root.childCount; i++)
         {
-            return root;
+            TryFindDeep(root.GetChild(i), name, out found);
         }
 
-        for (int i = 0; i < root.childCount; i++)
-        {
-            Transform t = FindDeep(root.GetChild(i), name);
-            if (t != null)
-            {
-                return t;
-            }
-        }
-
-        return null;
+        return found != null;
     }
 }

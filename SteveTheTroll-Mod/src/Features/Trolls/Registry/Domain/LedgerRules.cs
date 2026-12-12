@@ -62,8 +62,8 @@ internal static class LedgerRules
 
     /// The ids that count as existing when the file is written: the last finished world scan plus the trolls loaded
     /// right now (they exist, even when the scan is older than their spawn). False (known = null) when no scan has finished yet (a
-    /// client, or the first pass is still running): nothing is flagged missing then. Expected outcome: a new set or
-    /// null.
+    /// client, or the first pass is still running): nothing is flagged missing then. Expected outcome: true with a new
+    /// set, or false with null.
     internal static bool TryKnownIds(ISet<string> scanned, IEnumerable<string> loaded, out HashSet<string> known)
     {
         known = null;
@@ -74,15 +74,14 @@ internal static class LedgerRules
 
         if (scanned == null)
         {
+            bool hasKnownIds = known != null;
+            if (RuleLog.Due("LedgerRules.KnownIds:noScan", 2d))
             {
-                if (RuleLog.Due("LedgerRules.KnownIds:44", 2d))
-                {
-                    RuleLog.Every("LedgerRules.KnownIds:44", 2d,
-                        $"LedgerRules.KnownIds: returns false (line 44) - inputs (scanned={scanned}, loaded={loaded})");
-                }
-
-                return false;
+                RuleLog.Every("LedgerRules.KnownIds:noScan", 2d,
+                    $"LedgerRules.KnownIds: returns {hasKnownIds} (line 84) - no finished scan, loaded={loaded}");
             }
+
+            return hasKnownIds;
         }
 
         var ids = new HashSet<string>(scanned);
@@ -97,16 +96,15 @@ internal static class LedgerRules
             }
         }
 
+        known = ids;
+        bool hasIds = known != null;
+        if (RuleLog.Due("LedgerRules.KnownIds:known", 2d))
         {
-            HashSet<string> knownIds = ids;
-            known = knownIds;
-            if (RuleLog.Due("LedgerRules.KnownIds:59", 2d))
-            {
-                RuleLog.Every("LedgerRules.KnownIds:59", 2d, $"LedgerRules.KnownIds: returns {knownIds} (line 108)");
-            }
-
-            return true;
+            RuleLog.Every("LedgerRules.KnownIds:known", 2d,
+                $"LedgerRules.KnownIds: returns {hasIds} (line 107) - known ids {ids.Count}");
         }
+
+        return hasIds;
     }
 
     /// Does the file belong to this world? Expected outcome: true only when the world uid is known (not 0) and equal

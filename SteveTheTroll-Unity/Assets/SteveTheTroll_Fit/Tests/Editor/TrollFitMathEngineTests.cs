@@ -289,9 +289,12 @@ namespace SteveTheTroll.Fit.Tests
             var ring = Go("RightHandRing1", hand).transform;
             index.position = new Vector3(0f, 0f, 0f);
             ring.position = new Vector3(0f, 0f, -0.3f);
-            Assert.That(TrollFitMath.FindDeep(root, "RightHandRing1"), Is.SameAs(ring));
-            Assert.That(TrollFitMath.FindDeep(root, "Visual"), Is.SameAs(root));
-            Assert.That(TrollFitMath.FindDeep(root, "Nope"), Is.Null);
+            Assert.That(TrollFitMath.TryFindDeep(root, "RightHandRing1", out Transform foundRing), Is.True);
+            Assert.That(foundRing, Is.SameAs(ring));
+            Assert.That(TrollFitMath.TryFindDeep(root, "Visual", out Transform foundRoot), Is.True);
+            Assert.That(foundRoot, Is.SameAs(root));
+            Assert.That(TrollFitMath.TryFindDeep(root, "Nope", out Transform missing), Is.False);
+            Assert.That(missing, Is.Null);
             Near(Vector3.back, TrollFitMath.KnuckleLine(root));
 
             var small = Go("Hair", root).AddComponent<SkinnedMeshRenderer>();

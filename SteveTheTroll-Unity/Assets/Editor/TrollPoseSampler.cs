@@ -89,7 +89,7 @@ namespace SteveTheTroll.EditorTools
                 foreach (var bone in LeftChain)
                 {
                     int i = System.Array.IndexOf(TrollFitMath.PosedBones, bone);
-                    var b = TrollFitMath.FindDeep(troll.transform, bone);
+                    TrollFitMath.TryFindDeep(troll.transform, bone, out Transform b);
                     if (i < 0 || b == null) { sb.Append(bone).Append(" skipped (").Append(i < 0 ? "not posed by the " +
                         "fit" : "not found").Append("); "); continue; }
                     var before = rig.boneEuler[i];
@@ -200,9 +200,9 @@ namespace SteveTheTroll.EditorTools
 
         static Vector3 HandInChest(GameObject troll)
         {
-            var chest = TrollFitMath.FindDeep(troll.transform, "Spine2");
-            var hand = TrollFitMath.FindDeep(troll.transform, "LeftHand");
-            if (chest == null || hand == null) return Vector3.zero;
+            bool hasChest = TrollFitMath.TryFindDeep(troll.transform, "Spine2", out Transform chest);
+            bool hasHand = TrollFitMath.TryFindDeep(troll.transform, "LeftHand", out Transform hand);
+            if (!hasChest || !hasHand) return Vector3.zero;
             var root = troll.transform;
             // chest frame with the troll's own axes (x right, y up, z forward) at the chest position, unscaled
             var local = Quaternion.Inverse(root.rotation) * (hand.position - chest.position);
