@@ -185,7 +185,7 @@ has been
 active (50 wood, 20 copper ore, 20 tin ore, 20 resin, 50 stone); look for the HUB sign icon in the KY-Items category.
 Removing a hub with the hammer gives back what it cost.
 
-- Up to 10 hubs per player, at least 2000 m apart. Each serves a 2000 m circle.
+- Up to 10 hubs per player, at least 2000 m apart. Each serves a circle with a radius of 2000 m (4000 m across), measured from the hub's outer edge.
 - Every hub distance on this page counts from the hub's outer edge (the building reaches about 15 m from its middle), not from its middle.
 - Trolls go to their hub when you log out or take the slippers off, unload there and heal there like at the bed.
 - A troll that ends up under or inside the hub's stone platform is put on top of it, so it can walk down the stairs again. Trolls you call to you land on the platform when you stand on it.
