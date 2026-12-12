@@ -43,7 +43,8 @@ internal static class FirstTroll
 
         if (RuleLog.IsOn() && (due || ModLog.IsDue("FirstTroll.Tick:wait", 2d)))
         {
-            ModLog.Verbose(
+            // Every records the time of the line; IsDue alone never does, so Verbose here wrote one line per frame
+            ModLog.Every("FirstTroll.Tick:wait", 2d,
                 $"FirstTroll.Tick: returns {spawned} (line 49) - due {due}, next check in {_next - Time.time} s");
         }
 
