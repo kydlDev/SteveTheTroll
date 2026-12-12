@@ -42,7 +42,7 @@ internal static class RideSession
             bool isRidden = c != null && _troll == c;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RideSession.IsRidden:37", 2d, $"RideSession.IsRidden: returns {isRidden} (line 37)");
+                ModLog.Every("RideSession.IsRidden:48", 2d, $"RideSession.IsRidden: returns {isRidden} (line 48)");
             }
 
             return isRidden;
@@ -57,10 +57,10 @@ internal static class RideSession
         if (_troll == null || c != _troll || _visual == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.NameTag:37", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.NameTag:66", 2d))
                 {
                     ModLog.Every("RideSession.NameTag:37", 2d,
-                        $"RideSession.NameTag: returns (line 51) - inputs (c={c}, top={top})");
+                        $"RideSession.NameTag: returns (line 66) - inputs (c={c}, top={top})");
                 }
 
                 return;
@@ -88,7 +88,7 @@ internal static class RideSession
             int ridingId = Troll != null ? Troll.GetInstanceID() : 0;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RideSession.RidingId:76", 2d, $"RideSession.RidingId: returns {ridingId} (line 76)");
+                ModLog.Every("RideSession.RidingId:94", 2d, $"RideSession.RidingId: returns {ridingId} (line 94)");
             }
 
             return ridingId;
@@ -107,9 +107,9 @@ internal static class RideSession
         ZDO zdo = TrollTaming.Zdo(troll);
         {
             long riderOf = zdo != null ? zdo.GetLong(RiderKey) : 0L;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.RiderOf:57", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.RiderOf:115", 2d))
             {
-                ModLog.Every("RideSession.RiderOf:93", 2d, $"RideSession.RiderOf: returns {riderOf} (line 93)");
+                ModLog.Every("RideSession.RiderOf:115", 2d, $"RideSession.RiderOf: returns {riderOf} (line 115)");
             }
 
             return riderOf;
@@ -122,7 +122,7 @@ internal static class RideSession
             string combine = Path.Combine(Paths.ConfigPath, MountFile.FileName);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RideSession.FilePath:103", 2d, $"RideSession.FilePath: returns {combine} (line 103)");
+                ModLog.Every("RideSession.FilePath:128", 2d, $"RideSession.FilePath: returns {combine} (line 128)");
             }
 
             return combine;
@@ -145,10 +145,10 @@ internal static class RideSession
         if (visual == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:75", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:154", 2d))
                 {
                     ModLog.Every("RideSession.Mount:75", 2d,
-                        $"RideSession.Mount: returns false (line 125) - inputs (p={p}, troll={troll})");
+                        $"RideSession.Mount: returns false (line 154) - inputs (p={p}, troll={troll})");
                 }
 
                 return false;
@@ -166,10 +166,10 @@ internal static class RideSession
             visual.Remove();
             Object.Destroy(saddle);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:86", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:175", 2d))
                 {
                     ModLog.Every("RideSession.Mount:86", 2d,
-                        $"RideSession.Mount: returns false (line 146) - inputs (p={p}, troll={troll})");
+                        $"RideSession.Mount: returns false (line 175) - inputs (p={p}, troll={troll})");
                 }
 
                 return false;
@@ -203,71 +203,68 @@ internal static class RideSession
     /// inventory (it was never taken).
     internal static bool End(Player p, EndReason reason)
     {
-        if (_troll == null || _ending)
+        bool ended = false;
+        if (_troll != null && !_ending)
         {
+            _ending = true;
+            try
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.End:112", 2d))
-                {
-                    ModLog.Every("RideSession.End:112", 2d,
-                        $"RideSession.End: returns false (line 186) - inputs (p={p}, reason={reason})");
-                }
-
-                return false;
+                TearDown(p, reason);
+                ended = _troll == null;
+            }
+            finally
+            {
+                _ending = false;
             }
         }
 
-        _ending = true;
-        try
+        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.End:227", 2d))
         {
-            EndOutcome outcome = RideRules.End(reason);
-            Character troll = _troll;
-            _troll = null;
-            if (p != null)
-            {
-                p.StopDoodadControl();
-                if (p.IsAttached())
-                {
-                    p.AttachStop();
-                }
-            }
-
-            ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
-            if (view != null && view.IsValid())
-            {
-                view.GetZDO().Set(RiderKey, 0L);
-            }
-
-            if (_saddle != null)
-            {
-                Object.Destroy(_saddle);
-            }
-
-            if (_visual != null)
-            {
-                _visual.Remove();
-            }
-
-            ModLog.Info(
-                $"RideSession: ended ({reason}) - item {outcome}, troll {(troll != null ? troll.name : "gone")}");
-            _saddle = null;
-            _visual = null;
-            WriteMountFile("");
-            {
-                bool end = _troll == null;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.End:150", 2d))
-                {
-                    ModLog.Every("RideSession.End:233", 2d, $"RideSession.End: returns {end} (line 233)");
-                }
-
-                return end;
-            }
+            ModLog.Every("RideSession.End:0", 2d,
+                $"RideSession.End: returns {ended} (line 227) - inputs (p={p}, reason={reason})");
         }
-        finally
-        {
-            _ending = false;
-        }
+
+        return ended;
     }
 
+    // The ride is over: the player is released, the rider key cleared, saddle and halter visual removed, the file
+    // emptied.
+    private static void TearDown(Player p, EndReason reason)
+    {
+        EndOutcome outcome = RideRules.End(reason);
+        Character troll = _troll;
+        _troll = null;
+        if (p != null)
+        {
+            p.StopDoodadControl();
+            if (p.IsAttached())
+            {
+                p.AttachStop();
+            }
+        }
+
+        ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
+        if (view != null && view.IsValid())
+        {
+            view.GetZDO().Set(RiderKey, 0L);
+        }
+
+        if (_saddle != null)
+        {
+            Object.Destroy(_saddle);
+        }
+
+        if (_visual != null)
+        {
+            _visual.Remove();
+        }
+
+        ModLog.Info(
+            $"RideSession: ended ({reason}) - item {outcome}, troll {(troll != null ? troll.name : "gone")}");
+        _saddle = null;
+        _visual = null;
+        WriteMountFile("");
+    }
     /// Relog recovery (RideRecovery): the mount file's text, "" when there is none or it cannot be read (logged).
     /// Expected outcome: the text.
     internal static string ReadMountFile()
@@ -277,10 +274,10 @@ internal static class RideSession
         {
             {
                 string readMountFile = File.Exists(path) ? File.ReadAllText(path) : "";
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:164", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:283", 2d))
                 {
                     ModLog.Every("RideSession.ReadMountFile:164", 2d,
-                        $"RideSession.ReadMountFile: returns {readMountFile} (line 257)");
+                        $"RideSession.ReadMountFile: returns {readMountFile} (line 283)");
                 }
 
                 return readMountFile;
@@ -300,10 +297,10 @@ internal static class RideSession
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:175", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:306", 2d))
             {
                 ModLog.Every("RideSession.ReadMountFile:175", 2d,
-                    $"RideSession.ReadMountFile: returns \"\" (line 280) (tick {Environment.TickCount})");
+                    $"RideSession.ReadMountFile: returns \"\" (line 306) (tick {Environment.TickCount})");
             }
 
             return "";
@@ -318,7 +315,7 @@ internal static class RideSession
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RideSession.ClearMountFile:291", 2d,
-                    $"RideSession.ClearMountFile: returns {clearMountFile} (line 291)");
+                    $"RideSession.ClearMountFile: returns {clearMountFile} (line 321)");
             }
 
             return clearMountFile;
@@ -380,10 +377,10 @@ internal static class RideSession
 
         {
             bool writeMountFile = File.Exists(path) && new FileInfo(path).Length == text.Length;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.WriteMountFile:222", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.WriteMountFile:386", 2d))
             {
                 ModLog.Every("RideSession.WriteMountFile:222", 2d,
-                    $"RideSession.WriteMountFile: returns {writeMountFile} (line 352)");
+                    $"RideSession.WriteMountFile: returns {writeMountFile} (line 386)");
             }
 
             return writeMountFile;

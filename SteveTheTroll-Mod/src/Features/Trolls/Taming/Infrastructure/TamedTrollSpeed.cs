@@ -56,10 +56,10 @@ internal static class TamedTrollSpeed
 
         {
             bool selfCheck = EventCharacter != null && EventAnimator != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SelfCheck:51", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.SelfCheck:65", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.SelfCheck:51", 2d,
-                    $"TamedTrollSpeed.SelfCheck: returns {selfCheck} (line 51)");
+                    $"TamedTrollSpeed.SelfCheck: returns {selfCheck} (line 65)");
             }
 
             return selfCheck;
@@ -77,10 +77,10 @@ internal static class TamedTrollSpeed
         {
             float factorOf = RageRules.SpeedFactor(HubSpeed.Factor(c, Factor), TrollRage.IsRaging(c),
                 ModSettings.RageSpeedFactor.Value);
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf:58", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.FactorOf:86", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.FactorOf:58", 2d,
-                    $"TamedTrollSpeed.FactorOf: returns {factorOf} (line 58)");
+                    $"TamedTrollSpeed.FactorOf: returns {factorOf} (line 86)");
             }
 
             return factorOf;
@@ -95,10 +95,10 @@ internal static class TamedTrollSpeed
         if (Bases.Count < PruneFromCount)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Prune:69", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Prune:104", 2d))
                 {
                     ModLog.Every("TamedTrollSpeed.Prune:69", 2d,
-                        $"TamedTrollSpeed.Prune: returns 0 (line 69) (tick {Environment.TickCount})");
+                        $"TamedTrollSpeed.Prune: returns 0 (line 104) (tick {Environment.TickCount})");
                 }
 
                 return 0;
@@ -144,10 +144,10 @@ internal static class TamedTrollSpeed
         {
             {
                 Base baseOf = b;
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:107", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:153", 2d))
                 {
                     ModLog.Every("TamedTrollSpeed.BaseOf:107", 2d,
-                        $"TamedTrollSpeed.BaseOf: returns {baseOf} (line 107)");
+                        $"TamedTrollSpeed.BaseOf: returns {baseOf} (line 153)");
                 }
 
                 return baseOf;
@@ -172,10 +172,10 @@ internal static class TamedTrollSpeed
                        + b.SwimAccel + ", swim turn " + b.SwimTurn);
         {
             Base baseOfResult = b;
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:126", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.BaseOf:181", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.BaseOf:126", 2d,
-                    $"TamedTrollSpeed.BaseOf: returns {baseOfResult} (line 126)");
+                    $"TamedTrollSpeed.BaseOf: returns {baseOfResult} (line 181)");
             }
 
             return baseOfResult;
@@ -189,10 +189,10 @@ internal static class TamedTrollSpeed
         if (c == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:135", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:198", 2d))
                 {
                     ModLog.Every("TamedTrollSpeed.Movement:135", 2d,
-                        $"TamedTrollSpeed.Movement: returns false (line 135) - inputs (c={c}, factor={factor})");
+                        $"TamedTrollSpeed.Movement: returns false (line 198) - inputs (c={c}, factor={factor})");
                 }
 
                 return false;
@@ -215,10 +215,10 @@ internal static class TamedTrollSpeed
 
         {
             bool approximately = Mathf.Approximately(c.m_runSpeed, b.Run * factor);
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:152", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Movement:224", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.Movement:152", 2d,
-                    $"TamedTrollSpeed.Movement: returns {approximately} (line 152)");
+                    $"TamedTrollSpeed.Movement: returns {approximately} (line 224)");
             }
 
             return approximately;
@@ -234,10 +234,10 @@ internal static class TamedTrollSpeed
         {
             {
                 float wadeResult = tamedFactor;
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:161", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:243", 2d))
                 {
                     ModLog.Every("TamedTrollSpeed.Wade:161", 2d,
-                        $"TamedTrollSpeed.Wade: returns {wadeResult} (line 161)");
+                        $"TamedTrollSpeed.Wade: returns {wadeResult} (line 243)");
                 }
 
                 return wadeResult;
@@ -262,10 +262,10 @@ internal static class TamedTrollSpeed
         {
             float moveFactor =
                 BreakRules.MoveFactor(now || c.IsSwimming(), tamedFactor, ModSettings.WadeFactor.Value);
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:179", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Wade:271", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.Wade:179", 2d,
-                    $"TamedTrollSpeed.Wade: returns {moveFactor} (line 179)");
+                    $"TamedTrollSpeed.Wade: returns {moveFactor} (line 271)");
             }
 
             return moveFactor;
@@ -285,10 +285,10 @@ internal static class TamedTrollSpeed
         if (c == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:193", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:294", 2d))
                 {
                     ModLog.Every("TamedTrollSpeed.Swim:193", 2d,
-                        $"TamedTrollSpeed.Swim: returns 0f (line 193) - inputs (c={c}, tamed={tamed})");
+                        $"TamedTrollSpeed.Swim: returns 0f (line 294) - inputs (c={c}, tamed={tamed})");
                 }
 
                 return 0f;
@@ -302,10 +302,10 @@ internal static class TamedTrollSpeed
             {
                 {
                     float swimResult = c.m_swimSpeed;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:201", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:311", 2d))
                     {
                         ModLog.Every("TamedTrollSpeed.Swim:201", 2d,
-                            $"TamedTrollSpeed.Swim: returns {swimResult} (line 201)");
+                            $"TamedTrollSpeed.Swim: returns {swimResult} (line 311)");
                     }
 
                     return swimResult;
@@ -318,10 +318,10 @@ internal static class TamedTrollSpeed
             c.m_swimTurnSpeed = b.SwimTurn;
             {
                 float m_swimSpeedResult = c.m_swimSpeed;
-                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:208", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:327", 2d))
                 {
                     ModLog.Every("TamedTrollSpeed.Swim:208", 2d,
-                        $"TamedTrollSpeed.Swim: returns {m_swimSpeedResult} (line 208)");
+                        $"TamedTrollSpeed.Swim: returns {m_swimSpeedResult} (line 327)");
                 }
 
                 return m_swimSpeedResult;
@@ -376,10 +376,10 @@ internal static class TamedTrollSpeed
 
         {
             float m_swimSpeedValue = c.m_swimSpeed;
-            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:257", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TamedTrollSpeed.Swim:385", 2d))
             {
                 ModLog.Every("TamedTrollSpeed.Swim:257", 2d,
-                    $"TamedTrollSpeed.Swim: returns {m_swimSpeedValue} (line 257)");
+                    $"TamedTrollSpeed.Swim: returns {m_swimSpeedValue} (line 385)");
             }
 
             return m_swimSpeedValue;
@@ -419,68 +419,54 @@ internal static class TamedTrollSpeed
         internal static void Postfix(CharacterAnimEvent __instance)
         {
             Character c = EventCharacter(__instance);
-            if (c == null)
+            if (c != null)
             {
+                if (TamedTrollStats.IsTamedTroll(c))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:289", 2d))
-                    {
-                        ModLog.Every("Free.Postfix:289", 2d,
-                            $"Free.Postfix: returns (line 289) - inputs (__instance={__instance})");
-                    }
-
-                    return;
+                    ApplyFree(__instance, c);
                 }
-            }
-
-            bool tamed = TamedTrollStats.IsTamedTroll(c);
-            if (!tamed)
-            {
-                if (Bases.ContainsKey(c.gameObject.GetInstanceID()))
+                else if (Bases.ContainsKey(c.gameObject.GetInstanceID()))
                 {
-                    Movement(c, 1f);
+                    Movement(c, 1f); // no longer tamed / mod off: vanilla again
                     Swim(c, false);
-                } // no longer tamed / mod off: vanilla again
-
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:301", 2d))
-                    {
-                        ModLog.Every("Free.Postfix:301", 2d,
-                            $"Free.Postfix: returns (line 301) - inputs (__instance={__instance})");
-                    }
-
-                    return;
                 }
             }
 
-            float f = Wade(c, FactorOf(c)); // D-129: WadeFactor x in water from WadeDepth, else the tamed factor
-            Movement(c, f); // D-130: swimming is handled by SwimUpdate, not here
-            Animator anim = EventAnimator(__instance);
-            if (anim == null)
+            if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:491", 2d))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:309", 2d))
-                    {
-                        ModLog.Every("Free.Postfix:309", 2d,
-                            $"Free.Postfix: returns (line 309) - inputs (__instance={__instance})");
-                    }
+                ModLog.Every("Free.Postfix:0", 2d,
+                    $"Free.Postfix: returns (line 491) - inputs (__instance={__instance}, c={c})");
+            }
+        }
 
-                    return;
+        // A tamed troll: the movement factor (D-129 WadeFactor in water from WadeDepth, else the tamed factor; D-130
+        // swimming is SwimUpdate's) and the animator speed that matches it.
+        private static void ApplyFree(CharacterAnimEvent instance, Character c)
+        {
+            float f = Wade(c, FactorOf(c));
+            Movement(c, f);
+            Animator anim = EventAnimator(instance);
+            if (anim != null)
+            {
+                float was = anim.speed;
+                float now = TamingRules.FreeAnimSpeed(was, f);
+                if (!Mathf.Approximately(now, was))
+                {
+                    anim.speed = now;
+                }
+
+                if (Time.time >= _nextLog)
+                {
+                    _nextLog = Time.time + 5f;
+                    ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " animator speed " + was.ToString("F3") +
+                                   " -> " + now.ToString("F3") + " (factor " + f.ToString("F2") + ", real speed " +
+                                   c.GetVelocity().magnitude.ToString("F1") + " m/s, attack " + c.InAttack() + ")");
                 }
             }
 
-            float was = anim.speed;
-            float now = TamingRules.FreeAnimSpeed(was, f);
-            if (!Mathf.Approximately(now, was))
+            if (RuleLog.IsOn() && ModLog.IsDue("Free.ApplyFree:491", 2d))
             {
-                anim.speed = now;
-            }
-
-            if (Time.time >= _nextLog)
-            {
-                _nextLog = Time.time + 5f;
-                ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " animator speed " + was.ToString("F3") +
-                               " -> " + now.ToString("F3") + " (factor " + f.ToString("F2") + ", real speed " +
-                               c.GetVelocity().magnitude.ToString("F1") + " m/s, attack " + c.InAttack() + ")");
+                ModLog.Every("Free.ApplyFree:491", 2d, $"Free.ApplyFree: returns (line 491) - factor {f}, anim {anim}");
             }
         }
     }
@@ -495,10 +481,10 @@ internal static class TamedTrollSpeed
             if (!TamedTrollStats.IsTamedTroll(c))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:337", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:491", 2d))
                     {
                         ModLog.Every("AttackClip.Postfix:337", 2d,
-                            $"AttackClip.Postfix: returns (line 337) - inputs (__instance={__instance}, " +
+                            $"AttackClip.Postfix: returns (line 491) - inputs (__instance={__instance}, " +
                             $"speedScale={speedScale})");
                     }
 
@@ -510,10 +496,10 @@ internal static class TamedTrollSpeed
             if (anim == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:343", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:506", 2d))
                     {
                         ModLog.Every("AttackClip.Postfix:343", 2d,
-                            $"AttackClip.Postfix: returns (line 343) - inputs (__instance={__instance}, " +
+                            $"AttackClip.Postfix: returns (line 506) - inputs (__instance={__instance}, " +
                             $"speedScale={speedScale})");
                     }
 
