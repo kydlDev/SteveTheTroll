@@ -59,182 +59,216 @@ internal sealed partial class TrollFarmer
             Search();
         }
 
+        bool result;
         if (GoingHome)
         {
-            {
-                bool goingHome = GoingHome;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:71", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Work:71", 2d, $"TrollFarmer.Work: returns {goingHome} (line 71)");
-                }
-
-                return goingHome;
-            }
+            result = GoingHome;
         }
-
-        if (Target == null || _hit == null)
+        else if (Target == null || _hit == null)
         {
-            {
-                bool workResult = Target != null || (Travelling && Travel(dt));
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:84", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Work:84", 2d, $"TrollFarmer.Work: returns {workResult} (line 84)");
-                }
-
-                return workResult;
-            }
+            result = Target != null || (Travelling && Travel(dt));
+        }
+        else
+        {
+            result = WorkOn(dt);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:81", 2d))
+        {
+            ModLog.Every("TrollFarmer.Work:81", 2d, $"TrollFarmer.Work: returns {result} (line 81)");
+        }
+
+        return result;
+    }
+
+    /// Where the troll aims, how far that is and how far it may be to swing.
+    private struct WorkView
+    {
+        internal Vector3 Point, Flat;
+        internal float D, Reach;
+    }
+
+    /// A source with a hit point is picked: approach it (step / walk) or swing at it. Same answer as Work.
+    private bool WorkOn(float dt)
+    {
         FarmReservations.Hold(Target, Me);
+        WorkView v = ViewOfTarget();
+        LogApproach(in v);
+        if (v.D > v.Reach && Time.time >= _stepUntil)
+        {
+            _approach.Update(v.D, dt);
+        }
+
+        ApproachAction how = ApproachRules.Decide(Time.time < _stepUntil, v.D, v.Reach, _approach.StuckSeconds);
+        bool result;
+        if (how == ApproachAction.Stepping)
+        {
+            // a step forward after a dry try (D-051)
+            Movement.MoveTo(dt, _stepTo, 0.3f, false);
+            result = how == ApproachAction.Stepping;
+        }
+        else if (how == ApproachAction.Walk)
+        {
+            result = WalkTo(dt, in v);
+        }
+        else
+        {
+            result = SwingFrom(in v, how);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WorkOn:124", 2d))
+        {
+            ModLog.Every("TrollFarmer.WorkOn:124", 2d, $"TrollFarmer.WorkOn: returns {result} (line 124) - {how}, {v.D:F1} m");
+        }
+
+        return result;
+    }
+
+    private WorkView ViewOfTarget()
+    {
         Vector3 point = FarmAim.Point(Target, ref _hit, transform.position);
         Vector3 flat = point - transform.position;
         flat.y = 0f;
-        float d = flat.magnitude;
         bool tree = Target.GetComponent<TreeBase>() != null;
         float reach = tree
             ? ModSettings.FarmReach.Value
             : Mathf.Min(Mathf.Max(1.5f, _weapon.m_shared.m_aiAttackRange), ModSettings.FarmReach.Value + 1f);
+        WorkView view = new WorkView { Point = point, Flat = flat, D = flat.magnitude, Reach = reach };
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ViewOfTarget:142", 2d))
+        {
+            ModLog.Every("TrollFarmer.ViewOfTarget:142", 2d, $"TrollFarmer.ViewOfTarget: returns {view.D:F1} m, reach {view.Reach:F1} (line 142)");
+        }
+
+        return view;
+    }
+
+    private void LogApproach(in WorkView v)
+    {
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + LogSeconds;
             ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " -> " + Target.name + " (" +
-                           TrollFarming.KindOf(Target) + ", " + CurrentItem + ") " + d.ToString("F1") + " m, reach " +
-                           reach.ToString("F1")
-                           + " m, height diff " + (point.y - transform.position.y).ToString("F1") + " m, " + _ladder +
+                           TrollFarming.KindOf(Target) + ", " + CurrentItem + ") " + v.D.ToString("F1") + " m, reach " +
+                           v.Reach.ToString("F1")
+                           + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1") + " m, " + _ladder +
                            ", attacks " + Attacks + ", stuck " + _approach.StuckSeconds.ToString("F1") + " s");
         }
 
-        if (d > reach && Time.time >= _stepUntil)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogApproach", 2d))
         {
-            _approach.Update(d, dt);
+            ModLog.Every("TrollFarmer.LogApproach", 2d, $"TrollFarmer.LogApproach: {v.D:F1} m of reach {v.Reach:F1}, next log in {_nextLog - Time.time:F1} s");
         }
+    }
 
-        ApproachAction how = ApproachRules.Decide(Time.time < _stepUntil, d, reach, _approach.StuckSeconds);
-        if (how == ApproachAction.Stepping)
+    /// Out of reach: TrollRecovery judges the walk, a friend in the way is walked round, else straight on. Returns the
+    /// answer of Work (true unless the troll gave up on the source).
+    private bool WalkTo(float dt, in WorkView v)
+    {
+        // D-167 (user spec): stuck detection, rage, detours and the 120 s blacklist per troll + resource are
+        // TrollRecovery (replaces the 8 s give-up of D-063)
+        long ka, kb;
+        RecoveryKeys.KeyOf(Target, out ka, out kb);
+        TrollRecovery rec = TrollRecovery.Of(this);
+        bool result = true;
+        // D-232: a detour around a friend is an intentional sidestep, not 'stuck'
+        if (!rec.Tick(dt, v.Point, ka, kb, true, !_friend.Active, Target))
         {
-            Movement.MoveTo(dt, _stepTo, 0.3f, false);
-            {
-                bool workValue = how == ApproachAction.Stepping;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:123", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Work:123", 2d, $"TrollFarmer.Work: returns {workValue} (line 123)");
-                }
-
-                return workValue;
-            }
-        } // a step forward after a dry try (D-051)
-
-        TrollRecovery rec = GetComponent<TrollRecovery>();
-        if (how == ApproachAction.Walk)
-        {
-            // D-167 (user spec): stuck detection, rage, detours and the 120 s blacklist per troll + resource are
-            // TrollRecovery (replaces the 8 s give-up of D-063)
-            long ka, kb;
-            RecoveryKeys.KeyOf(Target, out ka, out kb);
-            rec = TrollRecovery.Of(this);
-            if (rec.Tick(dt, point, ka, kb, true, !_friend.Active,
-                    Target)) // D-232: a detour around a friend is an intentional sidestep, not 'stuck'
-            {
-                {
-                    bool work2 = how == ApproachAction.Walk;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:146", 2d))
-                    {
-                        ModLog.Every("TrollFarmer.Work:101", 2d,
-                            $"TrollFarmer.Work: returns {work2} (line 146)");
-                    }
-
-                    return work2;
-                }
-            }
-
             if (rec.TakeAbandon())
             {
-                GiveUp("cannot reach it (" + d.ToString("F1") + " m, two complete recovery cycles failed)");
-                {
-                    bool work3 = Target == null;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:161", 2d))
-                    {
-                        ModLog.Every("TrollFarmer.Work:107", 2d,
-                            $"TrollFarmer.Work: returns {work3} (line 161)");
-                    }
-
-                    return work3;
-                }
+                GiveUp("cannot reach it (" + v.D.ToString("F1") + " m, two complete recovery cycles failed)");
+                result = Target == null;
             }
-
-            Vector3 around;
-            if (_friend.Check(gameObject, point, Target.name, out around))
+            else
             {
-                Movement.MoveTo(dt, around, 0.6f, false);
-                {
-                    bool work4 = how == ApproachAction.Walk;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:177", 2d))
-                    {
-                        ModLog.Every("TrollFarmer.Work:114", 2d,
-                            $"TrollFarmer.Work: returns {work4} (line 177)");
-                    }
-
-                    return work4;
-                }
-            } // D-151: around it, not into it
-
-            Movement.MoveTo(dt, point, reach * 0.7f, false);
-            {
-                bool work5 = how == ApproachAction.Walk;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:189", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Work:189", 2d, $"TrollFarmer.Work: returns {work5} (line 189)");
-                }
-
-                return work5;
+                WalkOrAround(dt, in v);
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkTo:192", 2d))
+        {
+            ModLog.Every("TrollFarmer.WalkTo:192", 2d, $"TrollFarmer.WalkTo: returns {result} (line 192) - {v.D:F1} m");
+        }
+
+        return result;
+    }
+
+    private void WalkOrAround(float dt, in WorkView v)
+    {
+        Vector3 around;
+        if (_friend.Check(gameObject, v.Point, Target.name, out around))
+        {
+            Movement.MoveTo(dt, around, 0.6f, false); // D-151: around it, not into it
+        }
+        else
+        {
+            Movement.MoveTo(dt, v.Point, v.Reach * 0.7f, false);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkOrAround", 2d))
+        {
+            ModLog.Every("TrollFarmer.WalkOrAround", 2d, $"TrollFarmer.WalkOrAround: around a friend {_friend.Active}, {v.D:F1} m");
+        }
+    }
+
+    /// In reach: face it and swing - or name what holds the swing back. Same answer as Work.
+    private bool SwingFrom(in WorkView v, ApproachAction how)
+    {
         // D-062 (TEST-026): right at it and not getting closer for 0.5 s -> swings from here
         _approach.Reset();
+        TrollRecovery rec = GetComponent<TrollRecovery>();
         if (rec != null)
         {
             rec.Reached(); // D-167: at the resource: its failure counter starts again
         }
 
         Movement.Stop();
-        Movement.LookAt(point);
+        Movement.LookAt(v.Point);
+        bool result;
+        if (SwingHeldBack(in v))
+        {
+            result = how == ApproachAction.AtTarget;
+        }
+        else
+        {
+            _stepTo = transform.position + v.Flat.normalized * StepMetres;
+            _aimDy = v.Point.y - transform.position.y;
+            OperationResponse<bool> swing = _executor.Execute(_ladder.Next(Revision()));
+            result = swing.IsSuccess ? swing.Value : swing.IsSuccess;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingFrom:244", 2d))
+        {
+            ModLog.Every("TrollFarmer.SwingFrom:244", 2d, $"TrollFarmer.SwingFrom: returns {result} (line 244) - {how}");
+        }
+
+        return result;
+    }
+
+    /// Something holds the swing back (in an attack, the gap, not facing it); says which, with its value.
+    private bool SwingHeldBack(in WorkView v)
+    {
         bool inAttack = _ctx.Capabilities.Combat.InAttack,
             waiting = Time.time < _nextAttack,
-            looking = Movement.IsLookingAt(point, LookAngle);
-        if (inAttack || waiting || !looking)
+            looking = Movement.IsLookingAt(v.Point, LookAngle);
+        bool held = inAttack || waiting || !looking;
+        if (held)
         {
             // 2026-11-06 (run 144859: a troll stood 2.6 m from a stump for 30 s without one swing and no line said
             // why): every reason that holds the swing back, with its value
             ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), 3.0,
-                "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + d.ToString("F1") +
-                " m, reach " + reach.ToString("F1") + " m) but does not swing: InAttack " + inAttack +
+                "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1") +
+                " m, reach " + v.Reach.ToString("F1") + " m) but does not swing: InAttack " + inAttack +
                 ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2") + " s, looking at it " +
                 looking + " (limit " + LookAngle.ToString("F0") + " deg), " + Attacks + " attack(s) so far, " +
                 _ladder);
-            {
-                bool work6 = how == ApproachAction.AtTarget;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:222", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Work:222", 2d, $"TrollFarmer.Work: returns {work6} (line 222)");
-                }
-
-                return work6;
-            }
         }
 
-        _stepTo = transform.position + flat.normalized * StepMetres;
-        _aimDy = point.y - transform.position.y;
-        OperationResponse<bool> swing = _executor.Execute(_ladder.Next(Revision()));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingHeldBack:271", 2d))
         {
-            bool work7 = swing.IsSuccess ? swing.Value : swing.IsSuccess;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:236", 2d))
-            {
-                ModLog.Every("TrollFarmer.Work:236", 2d, $"TrollFarmer.Work: returns {work7} (line 236)");
-            }
-
-            return work7;
+            ModLog.Every("TrollFarmer.SwingHeldBack:271", 2d, $"TrollFarmer.SwingHeldBack: returns {held} (line 271) - InAttack {inAttack}");
         }
+
+        return held;
     }
 
     private bool OnSwing()
@@ -265,9 +299,9 @@ internal sealed partial class TrollFarmer
 
         {
             bool onSwing = Target != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnSwing:273", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnSwing:307", 2d))
             {
-                ModLog.Every("TrollFarmer.OnSwing:273", 2d, $"TrollFarmer.OnSwing: returns {onSwing} (line 273)");
+                ModLog.Every("TrollFarmer.OnSwing:307", 2d, $"TrollFarmer.OnSwing: returns {onSwing} (line 307)");
             }
 
             return onSwing;
@@ -281,10 +315,10 @@ internal sealed partial class TrollFarmer
                     StepMetres + " m forward, " + _ladder);
         {
             bool onStepForward = _stepUntil > Time.time;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStepForward:290", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStepForward:324", 2d))
             {
                 ModLog.Every("TrollFarmer.OnStepForward:182", 2d,
-                    $"TrollFarmer.OnStepForward: returns {onStepForward} (line 290)");
+                    $"TrollFarmer.OnStepForward: returns {onStepForward} (line 324)");
             }
 
             return onStepForward;
@@ -302,10 +336,10 @@ internal sealed partial class TrollFarmer
                _aimDy.ToString("F1") + " m)");
         {
             bool onGiveUpDry = Target == null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:311", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:345", 2d))
             {
                 ModLog.Every("TrollFarmer.OnGiveUpDry:190", 2d,
-                    $"TrollFarmer.OnGiveUpDry: returns {onGiveUpDry} (line 311)");
+                    $"TrollFarmer.OnGiveUpDry: returns {onGiveUpDry} (line 345)");
             }
 
             return onGiveUpDry;
@@ -323,10 +357,10 @@ internal sealed partial class TrollFarmer
         ZDO z = v != null && v.IsValid() ? v.GetZDO() : null;
         {
             uint revision = z != null ? z.DataRevision : 0u;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Revision:332", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Revision:366", 2d))
             {
                 ModLog.Every("TrollFarmer.Revision:198", 2d,
-                    $"TrollFarmer.Revision: returns {revision} (line 332)");
+                    $"TrollFarmer.Revision: returns {revision} (line 366)");
             }
 
             return revision;
@@ -374,9 +408,9 @@ internal sealed partial class TrollFarmer
                     || FarmReservations.HeldByOther(g, Me) // D-151: another troll already works on it
                     || RecoveryKeys.IsBlacklisted(GetComponent<Character>(), g) // D-167: two failed recovery cycles: 120 s
                     || (_bad.TryGetValue(g, out until) && Time.time < until));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:382", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:416", 2d))
         {
-            ModLog.Every("TrollFarmer.IsBad:382", 2d, $"TrollFarmer.IsBad: returns {bad} (line 382)");
+            ModLog.Every("TrollFarmer.IsBad:416", 2d, $"TrollFarmer.IsBad: returns {bad} (line 416)");
         }
 
         return bad;
@@ -402,9 +436,9 @@ internal sealed partial class TrollFarmer
         {
             {
                 bool isFull = IsFull;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:410", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:444", 2d))
                 {
-                    ModLog.Every("TrollFarmer.Full:410", 2d, $"TrollFarmer.Full: returns {isFull} (line 410)");
+                    ModLog.Every("TrollFarmer.Full:444", 2d, $"TrollFarmer.Full: returns {isFull} (line 444)");
                 }
 
                 return isFull;
@@ -439,9 +473,9 @@ internal sealed partial class TrollFarmer
 
         {
             bool fullResult = IsFull;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:447", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:481", 2d))
             {
-                ModLog.Every("TrollFarmer.Full:447", 2d, $"TrollFarmer.Full: returns {fullResult} (line 447)");
+                ModLog.Every("TrollFarmer.Full:481", 2d, $"TrollFarmer.Full: returns {fullResult} (line 481)");
             }
 
             return fullResult;
@@ -468,9 +502,9 @@ internal sealed partial class TrollFarmer
 
         {
             string shownName = TrollTaming.ShownName(this);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:476", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:510", 2d))
             {
-                ModLog.Every("TrollFarmer.Shown:476", 2d, $"TrollFarmer.Shown: returns {shownName} (line 476)");
+                ModLog.Every("TrollFarmer.Shown:510", 2d, $"TrollFarmer.Shown: returns {shownName} (line 510)");
             }
 
             return shownName;
