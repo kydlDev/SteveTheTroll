@@ -92,7 +92,7 @@ internal static class StuckRules
                 Obstruction classify = Obstruction.PlayerBuilt;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"StuckRules.Classify: returns {classify} (line 71)");
+                    RuleLog.Verbose($"StuckRules.Classify: returns {classify} (line 98)");
                 }
 
                 return classify;
@@ -105,7 +105,7 @@ internal static class StuckRules
                 Obstruction classifyResult = isPlayer || tamed ? Obstruction.Protected : Obstruction.Destructible;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"StuckRules.Classify: returns {classifyResult} (line 76)");
+                    RuleLog.Verbose($"StuckRules.Classify: returns {classifyResult} (line 111)");
                 }
 
                 return classifyResult;
@@ -116,7 +116,7 @@ internal static class StuckRules
             Obstruction classifyValue = breakable ? Obstruction.Destructible : Obstruction.Indestructible;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.Classify: returns {classifyValue} (line 79)");
+                RuleLog.Verbose($"StuckRules.Classify: returns {classifyValue} (line 122)");
             }
 
             return classifyValue;
@@ -139,70 +139,63 @@ internal static class StuckRules
 
         string n = string.IsNullOrEmpty(prefab) ? "" : prefab.ToLowerInvariant();
         bool rockLike = isMineRock || n.Contains("rock") || n.Contains("boulder");
-        if (!rockLike)
+        bool plain = rockLike && !HasOreWord(n) && OnlyStone(dropNames);
+        if (RuleLog.Due("StuckRules.IsPlainRock:150", 2d))
         {
-            {
-                if (RuleLog.Due("StuckRules.IsPlainRock:96", 2d))
-                {
-                    RuleLog.Every("StuckRules.IsPlainRock:96", 2d,
-                        $"StuckRules.IsPlainRock: returns false (line 96) - inputs (prefab={prefab}, " +
-                        $"isMineRock={isMineRock}, dropNames={dropNames})");
-                }
-
-                return false;
-            }
+            RuleLog.Every("StuckRules.IsPlainRock:0", 2d,
+                $"StuckRules.IsPlainRock: returns {plain} (line 150) - inputs (prefab={prefab}, " +
+                $"isMineRock={isMineRock}, dropNames={dropNames})");
         }
 
+        return plain;
+    }
+
+    // The (lower case) prefab name has an ore word in it.
+    private static bool HasOreWord(string n)
+    {
+        bool has = false;
         foreach (string w in OreWords)
         {
             if (n.Contains(w))
             {
-                {
-                    if (RuleLog.Due("StuckRules.IsPlainRock:103", 2d))
-                    {
-                        RuleLog.Every("StuckRules.IsPlainRock:103", 2d,
-                            $"StuckRules.IsPlainRock: returns false (line 103) - inputs (prefab={prefab}, " +
-                            $"isMineRock={isMineRock}, dropNames={dropNames})");
-                    }
-
-                    return false;
-                }
+                has = true;
+                break;
             }
         }
 
+        if (RuleLog.Due("StuckRules.HasOreWord:171", 2d))
+        {
+            RuleLog.Every("StuckRules.HasOreWord:171", 2d, $"StuckRules.HasOreWord: returns {has} (line 171) - inputs (n={n})");
+        }
+
+        return has;
+    }
+
+    // The rock drops nothing but stone and flint (anything else - copper ore, tin ore, silver, obsidian ... - is an ore
+    // rock a troll may mine).
+    private static bool OnlyStone(IEnumerable<string> dropNames)
+    {
+        bool only = true;
         if (dropNames != null)
         {
             foreach (string d in dropNames)
             {
-                if (string.IsNullOrEmpty(d) || d.Equals("Stone", StringComparison.OrdinalIgnoreCase) ||
-                    d.Equals("Flint", StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(d) && !d.Equals("Stone", StringComparison.OrdinalIgnoreCase) &&
+                    !d.Equals("Flint", StringComparison.OrdinalIgnoreCase))
                 {
-                    continue;
+                    only = false;
+                    break;
                 }
-
-                {
-                    if (RuleLog.Due("StuckRules.IsPlainRock:117", 2d))
-                    {
-                        RuleLog.Every("StuckRules.IsPlainRock:117", 2d,
-                            $"StuckRules.IsPlainRock: returns false (line 117) - inputs (prefab={prefab}, " +
-                            $"isMineRock={isMineRock}, dropNames={dropNames})");
-                    }
-
-                    return false;
-                } // drops something else (copper ore, tin ore, silver, obsidian ...): an ore rock, a troll may mine it
             }
         }
 
+        if (RuleLog.Due("StuckRules.OnlyStone:198", 2d))
         {
-            if (RuleLog.Due("StuckRules.IsPlainRock:121", 2d))
-            {
-                RuleLog.Every("StuckRules.IsPlainRock:121", 2d,
-                    $"StuckRules.IsPlainRock: returns true (line 121) - inputs (prefab={prefab}, " +
-                    $"isMineRock={isMineRock}, dropNames={dropNames})");
-            }
-
-            return true;
+            RuleLog.Every("StuckRules.OnlyStone:0", 2d,
+                $"StuckRules.OnlyStone: returns {only} (line 198) - inputs (dropNames={dropNames})");
         }
+
+        return only;
     }
 
     /// Rage mode is for destructible obstructions only (spec 1).
@@ -217,7 +210,7 @@ internal static class StuckRules
             bool rageable = o == Obstruction.Destructible;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.Rageable: returns {rageable} (line 128)");
+                RuleLog.Verbose($"StuckRules.Rageable: returns {rageable} (line 216)");
             }
 
             return rageable;
@@ -242,7 +235,7 @@ internal static class StuckRules
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"StuckRules.Direction: returns (line 140) - inputs (ix={ix}, iz={iz}, side={side})");
+                        $"StuckRules.Direction: returns (line 241) - inputs (ix={ix}, iz={iz}, side={side})");
                 }
 
                 return;
@@ -266,7 +259,7 @@ internal static class StuckRules
             Side opposite = s == Side.Right ? Side.Left : Side.Right;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.Opposite: returns {opposite} (line 152)");
+                RuleLog.Verbose($"StuckRules.Opposite: returns {opposite} (line 265)");
             }
 
             return opposite;
@@ -286,7 +279,7 @@ internal static class StuckRules
             float candidateMetres = angleDeg <= 70f ? 20f : 30f;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.CandidateMetres: returns {candidateMetres} (line 159)");
+                RuleLog.Verbose($"StuckRules.CandidateMetres: returns {candidateMetres} (line 285)");
             }
 
             return candidateMetres;
@@ -311,7 +304,7 @@ internal static class StuckRules
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"StuckRules.Rotate: returns (line 171) - inputs (ix={ix}, iz={iz}, side={side}, " +
+                        $"StuckRules.Rotate: returns (line 311) - inputs (ix={ix}, iz={iz}, side={side}, " +
                         $"angleDeg={angleDeg})");
                 }
 
@@ -342,7 +335,7 @@ internal static class StuckRules
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"StuckRules.PickCandidate: returns -1 (line 189) - inputs (metres={metres})");
+                    RuleLog.Verbose($"StuckRules.PickCandidate: returns -1 (line 341) - inputs (metres={metres})");
                 }
 
                 return -1;
@@ -359,7 +352,7 @@ internal static class StuckRules
                     int pickCandidate = i;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidate} (line 198)");
+                        RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidate} (line 358)");
                     }
 
                     return pickCandidate;
@@ -377,7 +370,7 @@ internal static class StuckRules
             int pickCandidateResult = best;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidateResult} (line 208)");
+                RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidateResult} (line 376)");
             }
 
             return pickCandidateResult;
@@ -395,10 +388,10 @@ internal static class StuckRules
 
         {
             float max = Math.Max(LegMaxSeconds, planned / MinLegSpeed);
-            if (RuleLog.Due("StuckRules.LegSeconds:215", 2d))
+            if (RuleLog.Due("StuckRules.LegSeconds:397", 2d))
             {
                 RuleLog.Every("StuckRules.LegSeconds:215", 2d,
-                    $"StuckRules.LegSeconds: returns {max} (line 215)");
+                    $"StuckRules.LegSeconds: returns {max} (line 397)");
             }
 
             return max;
@@ -416,7 +409,7 @@ internal static class StuckRules
             bool stepOk = !blocked && Math.Abs(rise) <= StepMaxRise && waterDepth <= MaxWaterDepth;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.StepOk: returns {stepOk} (line 221)");
+                RuleLog.Verbose($"StuckRules.StepOk: returns {stepOk} (line 415)");
             }
 
             return stepOk;
@@ -442,7 +435,7 @@ internal static class StuckRules
             int planMetres = n;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.PlanMetres: returns {planMetres} (line 234)");
+                RuleLog.Verbose($"StuckRules.PlanMetres: returns {planMetres} (line 441)");
             }
 
             return planMetres;
@@ -468,7 +461,7 @@ internal static class StuckRules
                 Side chooseSide = preferred;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSide} (line 245)");
+                    RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSide} (line 467)");
                 }
 
                 return chooseSide;
@@ -482,7 +475,7 @@ internal static class StuckRules
                 Side opposite = Opposite(preferred);
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"StuckRules.ChooseSide: returns {opposite} (line 251)");
+                    RuleLog.Verbose($"StuckRules.ChooseSide: returns {opposite} (line 481)");
                 }
 
                 return opposite;
@@ -494,7 +487,7 @@ internal static class StuckRules
             Side chooseSideResult = preferred;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSideResult} (line 255)");
+                RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSideResult} (line 493)");
             }
 
             return chooseSideResult;
@@ -532,7 +525,7 @@ internal static class StuckRules
             bool headOn = inFront && myFacing.X * otherFacing.X + myFacing.Z * otherFacing.Z <= HeadOnOpposed;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.HeadOn: returns {headOn} (line 272)");
+                RuleLog.Verbose($"StuckRules.HeadOn: returns {headOn} (line 531)");
             }
 
             return headOn;
@@ -551,7 +544,7 @@ internal static class StuckRules
             bool headOnClear = separation >= HeadOnClearMetres;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.HeadOnClear: returns {headOnClear} (line 279)");
+                RuleLog.Verbose($"StuckRules.HeadOnClear: returns {headOnClear} (line 550)");
             }
 
             return headOnClear;

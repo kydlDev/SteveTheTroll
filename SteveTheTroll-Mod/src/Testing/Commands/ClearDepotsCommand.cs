@@ -40,30 +40,32 @@ internal sealed class ClearDepotsCommand : SttCommand
         if (p == null || ZNetScene.instance == null || ZDOMan.instance == null)
         {
             Console.instance.Print("stt_cleardepots: no player / world");
-            return;
         }
-
-        if (!Terminal.m_cheat)
+        else if (!Terminal.m_cheat)
         {
             Console.instance.Print("stt_cleardepots: needs devcommands");
-            return;
         }
+        else
+        {
+            Clear(p.transform.position, radius);
+        }
+    }
 
+    // Removes every depot frame and depot chest within the radius and says how many.
+    private static void Clear(Vector3 at, float radius)
+    {
         int frameHash = DepotPrefab.Name.GetStableHashCode(), chestHash = DepotData.ChestPrefab.GetStableHashCode();
-        Vector3 at = p.transform.position;
         var gone = new List<ZDO>();
         foreach (ZDO z in Objects(ZDOMan.instance).Values)
         {
-            if (z == null)
+            if (z != null)
             {
-                continue;
-            }
-
-            int h = z.GetPrefab();
-            bool ours = h == frameHash || (h == chestHash && z.GetBool(TrollDepot.FlagKey));
-            if (ours && ClearCommand.Within(at, z.GetPosition(), radius))
-            {
-                gone.Add(z);
+                int h = z.GetPrefab();
+                bool ours = h == frameHash || (h == chestHash && z.GetBool(TrollDepot.FlagKey));
+                if (ours && ClearCommand.Within(at, z.GetPosition(), radius))
+                {
+                    gone.Add(z);
+                }
             }
         }
 
@@ -80,17 +82,9 @@ internal sealed class ClearDepotsCommand : SttCommand
                 chests++;
             }
 
-            ZNetView view = ZNetScene.instance.FindInstance(z);
-            if (view != null && view.IsValid())
+            if (Destroy(z, me))
             {
-                view.ClaimOwnership();
-                ZNetScene.instance.Destroy(view.gameObject);
                 loaded++;
-            }
-            else
-            {
-                z.SetOwner(me);
-                ZDOMan.instance.DestroyZDO(z);
             }
         }
 
@@ -104,5 +98,25 @@ internal sealed class ClearDepotsCommand : SttCommand
             $"){radiusText}";
         Console.instance.Print(msg);
         ModLog.Info($"ClearDepotsCommand: {msg}");
+    }
+
+    // Destroys one depot object. Expected outcome: true when it was loaded (its instance went), false when it was far
+    // away (its ZDO went).
+    private static bool Destroy(ZDO z, long me)
+    {
+        ZNetView view = ZNetScene.instance.FindInstance(z);
+        bool loaded = view != null && view.IsValid();
+        if (loaded)
+        {
+            view.ClaimOwnership();
+            ZNetScene.instance.Destroy(view.gameObject);
+        }
+        else
+        {
+            z.SetOwner(me);
+            ZDOMan.instance.DestroyZDO(z);
+        }
+
+        return loaded;
     }
 }

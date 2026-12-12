@@ -40,54 +40,50 @@ internal class TrollHubPiece : MonoBehaviour
                 "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1") + " s");
         }
 
-        if (_nview == null || !_nview.IsValid() || !_nview.IsOwner())
+        bool mine = _nview != null && _nview.IsValid() && _nview.IsOwner();
+        if (mine)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:40", 2d))
-                {
-                    ModLog.Every("TrollHubPiece.Update:40", 2d,
-                        $"TrollHubPiece.Update: returns (line 40) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
+            Number(_nview.GetZDO());
         }
 
-        ZDO zdo = _nview.GetZDO();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:0", 2d))
+        {
+            ModLog.Every("TrollHubPiece.Update:0", 2d, $"TrollHubPiece.Update: owner {mine} (tick {Environment.TickCount})");
+        }
+    }
+
+    // Numbers the hub once its creator is known (a hub the game spawned without a builder is not ours to number: it
+    // gives up after 5 s).
+    private void Number(ZDO zdo)
+    {
+        long creator = _piece != null ? _piece.GetCreator() : 0L;
         if (zdo.GetInt(HubRegistry.NumberKey) > 0)
         {
             enabled = false;
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:47", 2d))
-                {
-                    ModLog.Every("TrollHubPiece.Update:47", 2d,
-                        $"TrollHubPiece.Update: returns (line 47) (tick {Environment.TickCount})");
-                }
-
-                return;
-            }
         }
-
-        long creator = _piece != null ? _piece.GetCreator() : 0L;
-        if (creator == 0L)
+        else if (creator == 0L)
         {
             _tries += Time.deltaTime;
             if (_tries > 5f)
             {
                 enabled = false;
             }
+        }
+        else
+        {
+            SetUp(zdo, creator);
+            enabled = false;
+        }
 
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:59", 2d))
-                {
-                    ModLog.Every("TrollHubPiece.Update:59", 2d,
-                        $"TrollHubPiece.Update: returns (line 59) (tick {Environment.TickCount})");
-                }
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Number:0", 2d))
+        {
+            ModLog.Every("TrollHubPiece.Number:0", 2d, $"TrollHubPiece.Number: done - creator {creator} - inputs (zdo={zdo})");
+        }
+    }
 
-                return;
-            }
-        } // a hub the game spawned without a builder: not ours to number
-
+    // Writes the owner, number and name of the hub, levels the ground and tells the builder.
+    private void SetUp(ZDO zdo, long creator)
+    {
         var used = new List<int>();
         foreach (HubInfo h in HubRegistry.Own(creator))
         {
@@ -110,6 +106,10 @@ internal class TrollHubPiece : MonoBehaviour
             Notify.Show(Loc.T("stevethetroll_hub_msg_built", HubRules.DefaultName(no)), Notify.Kind.Good);
         }
 
-        enabled = false;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.SetUp:0", 2d))
+        {
+            ModLog.Every("TrollHubPiece.SetUp:0", 2d,
+                $"TrollHubPiece.SetUp: done - number {no} - inputs (zdo={zdo}, creator={creator})");
+        }
     }
 }

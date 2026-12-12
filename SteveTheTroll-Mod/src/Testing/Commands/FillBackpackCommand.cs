@@ -28,35 +28,57 @@ internal sealed class FillBackpackCommand : SttCommand
         if (p == null || drop == null)
         {
             Console.instance.Print($"stt_fillbackpack: no player / no item '{item}'");
-            return;
         }
-
-        Character troll = null;
-        float best = 30f;
-        foreach (Character c in Character.GetAllCharacters())
+        else
         {
-            if (c == null || !c.IsTamed() || !TrollTaming.IsTroll(c))
-            {
-                continue;
-            }
-
-            float d = Vector3.Distance(c.transform.position, p.transform.position);
-            if (d < best)
-            {
-                best = d;
-                troll = c;
-            }
+            FillNearest(p, item, prefab, drop);
         }
+    }
 
+    // Fills the backpack of the nearest own tamed troll and sends it home.
+    private static void FillNearest(Player p, string item, GameObject prefab, ItemDrop drop)
+    {
+        Character troll = Nearest(p);
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
         if (view == null || !view.IsValid() || !view.IsOwner())
         {
             Console.instance.Print("stt_fillbackpack: no tamed troll of yours within 30 m");
-            return;
+        }
+        else
+        {
+            int stacks = FillStacks(view.GetZDO(), prefab, drop);
+            bool sent = troll.GetComponent<TrollFarmer>() != null ||
+                        TrollOrderService.Send(new FarmFocusCommand(troll, "", true));
+            ModLog.Info($"FillBackpackCommand: {TrollTaming.Tag(troll)} got {stacks} stack(s) of {item}, farming {sent}");
+            Console.instance.Print($"stt_fillbackpack: {stacks} stack(s) of {item} added; the troll heads home");
+        }
+    }
+
+    // The nearest tamed troll within 30 m of the player.
+    private static Character Nearest(Player p)
+    {
+        Character troll = null;
+        float best = 30f;
+        foreach (Character c in Character.GetAllCharacters())
+        {
+            if (c != null && c.IsTamed() && TrollTaming.IsTroll(c))
+            {
+                float d = Vector3.Distance(c.transform.position, p.transform.position);
+                if (d < best)
+                {
+                    best = d;
+                    troll = c;
+                }
+            }
         }
 
+        return troll;
+    }
+
+    // Fills every backpack chest with full stacks of the item. Expected outcome: how many stacks were added.
+    private static int FillStacks(ZDO zdo, GameObject prefab, ItemDrop drop)
+    {
         int stacks = 0;
-        ZDO zdo = view.GetZDO();
         for (int i = 0; i < BackpackStore.ChestCount; i++)
         {
             Inventory inv = BackpackStore.Read(zdo, i);
@@ -76,9 +98,6 @@ internal sealed class FillBackpackCommand : SttCommand
             BackpackStore.Write(zdo, i, inv);
         }
 
-        bool sent = troll.GetComponent<TrollFarmer>() != null ||
-                    TrollOrderService.Send(new FarmFocusCommand(troll, "", true));
-        ModLog.Info($"FillBackpackCommand: {TrollTaming.Tag(troll)} got {stacks} stack(s) of {item}, farming {sent}");
-        Console.instance.Print($"stt_fillbackpack: {stacks} stack(s) of {item} added; the troll heads home");
+        return stacks;
     }
 }
