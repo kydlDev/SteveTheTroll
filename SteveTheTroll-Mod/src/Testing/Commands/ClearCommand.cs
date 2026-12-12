@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
@@ -95,7 +95,7 @@ internal sealed class ClearCommand : SttCommand
                     loaded.Add(view.GetZDO());
                 }
 
-                int how = Within(at, c.transform.position, radius) ? Dispose(c, view, drops) : 0;
+                int how = Within(at, c.transform.position, radius) ? Discard(c, view, drops) : 0;
                 if (how == 1)
                 {
                     killed++;
@@ -109,7 +109,7 @@ internal sealed class ClearCommand : SttCommand
     }
 
     // Kills the creature (1) when asked to and it is alive, else removes it from the world (2); 0 = nothing done.
-    private static int Dispose(Character c, ZNetView view, bool drops)
+    private static int Discard(Character c, ZNetView view, bool drops)
     {
         int how = 0;
         if (drops && !c.IsDead())
