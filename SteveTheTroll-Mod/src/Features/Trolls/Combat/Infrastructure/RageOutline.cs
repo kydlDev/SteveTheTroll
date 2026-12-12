@@ -280,6 +280,28 @@ internal sealed class RageOutline : MonoBehaviour
             subMeshes = filter.sharedMesh.subMeshCount;
         }
 
+        Dress(clone, src, mat, subMeshes);
+        {
+            Renderer cloneResult = clone;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("RageOutline.Clone:219", 2d, $"RageOutline.Clone: returns {cloneResult} (line 219)");
+            }
+
+            return cloneResult;
+        }
+    }
+
+    /// The outline material on every sub mesh of the clone; no shadows, probes or motion vectors; on when the source
+    /// is.
+    private static void Dress(Renderer clone, Renderer src, Material mat, int subMeshes)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RageOutline.Dress", 2d,
+                $"RageOutline.Dress(clone={clone}, src={src}, subMeshes={subMeshes})");
+        }
+
         var mats = new Material[subMeshes];
         for (int i = 0; i < subMeshes; i++)
         {
@@ -293,14 +315,5 @@ internal sealed class RageOutline : MonoBehaviour
         clone.reflectionProbeUsage = ReflectionProbeUsage.Off;
         clone.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         clone.enabled = src.enabled;
-        {
-            Renderer cloneResult = clone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RageOutline.Clone:219", 2d, $"RageOutline.Clone: returns {cloneResult} (line 219)");
-            }
-
-            return cloneResult;
-        }
     }
 }
