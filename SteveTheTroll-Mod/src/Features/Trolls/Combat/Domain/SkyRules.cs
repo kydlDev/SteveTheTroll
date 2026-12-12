@@ -33,7 +33,8 @@ internal static class SkyRules
     /// </summary>
     internal static Plan Decide(bool club, float flat, float throwRange, float clubReach)
     {
-        Plan plan = (club ? flat <= clubReach : flat <= throwRange) ? Plan.Attack : Plan.Approach;
+        bool inPlace = club ? flat <= clubReach : flat <= throwRange;
+        Plan plan = inPlace ? Plan.Attack : Plan.Approach;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("SkyRules.Decide", 2d,
