@@ -407,6 +407,12 @@ internal sealed partial class TrollRage : MonoBehaviour
     private bool Fight(Humanoid me, MonsterAI ai, float dt, RageState state)
     {
         Character target = _target;
+        if (target != null && TrollSkyAttack.Drive(me, ai, dt, target))
+        {
+            ModLog.Every("TrollRage.Fight:sky", 2d, $"TrollRage.Fight: returns true - flying target {target} (stone / club swing up)");
+            return true;
+        }
+
         Vector3 point = PointOf(target);
         Vector3 flat = point - transform.position;
         flat.y = 0f;
