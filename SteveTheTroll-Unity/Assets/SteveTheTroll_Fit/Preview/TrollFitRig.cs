@@ -53,8 +53,7 @@ namespace SteveTheTroll.Fit
                 var foot = left ? leftFoot : rightFoot;
                 Transform root;
                 TrollFitMath.TryFindDeep(player, TrollFitMath.ToeOf(foot.name), out Transform toe);
-                var parts = SlipperFit.Build(prefab, transform, foot, toe, player.forward, left,
-                    slipperForward, slipperSide, slipperUp, slipperYaw, slipperScale, slipperWidth, null, out root);
+                var parts = SlipperFit.Build(prefab, transform, new FootRig(foot, toe, player.forward, left), new SlipperPose(slipperForward, slipperSide, slipperUp, slipperYaw, slipperScale, slipperWidth), null, out root);
                 foreach (var p in parts)
                 {
                     if (p.Name == "SlipperSole" || fur == null) continue;
@@ -115,20 +114,18 @@ namespace SteveTheTroll.Fit
             float min, max;
             Vector3 pos; Quaternion rot;
             TrollFitMath.TryFindDeep(player, TrollFitMath.ToeOf(foot.name), out Transform toe);
-            TrollFitMath.Place(foot.position, TrollFitMath.FootForward(foot, toe, player.forward), left, forward, side,
-                up, yaw, 0f, out pos, out rot);
+            TrollFitMath.Place(new FootFrame(foot.position, TrollFitMath.FootForward(foot, toe, player.forward), left), new FigureOffset(forward, side, up, yaw, 0f), out pos, out rot);
             troll.SetPositionAndRotation(pos, rot);
             if (!TrollFitMath.MeasureY(body, _scratch, out min, out max) || max - min < 0.0001f) return 0f;
             troll.localScale *= height / (max - min);
             TrollFitMath.MeasureY(body, _scratch, out min, out max);
             float bottom = troll.position.y - min;
-            TrollFitMath.Place(foot.position, TrollFitMath.FootForward(foot, toe, player.forward), left, forward, side,
-                up, yaw, bottom, out pos, out rot);
+            TrollFitMath.Place(new FootFrame(foot.position, TrollFitMath.FootForward(foot, toe, player.forward), left), new FigureOffset(forward, side, up, yaw, bottom), out pos, out rot);
             troll.SetPositionAndRotation(pos, rot);
             var log = troll.Find("TrollLog");
             var logMesh = log != null ? log.GetComponentInChildren<MeshFilter>() : null;
             TrollFitMath.TryFindDeep(troll, "RightHand", out Transform hand);
-            TrollFitMath.PlaceLog(log, logMesh, troll, hand, height, logLength, logOffset, logEuler);
+            TrollFitMath.PlaceLog(new LogParts(log, logMesh), troll, hand, new LogFit(height, logLength, logOffset, logEuler));
             return max - min;
         }
 

@@ -52,8 +52,7 @@ namespace SteveTheTroll.Fit.Tests
         List<SlipperFit.Part> Build(bool left, float side, float yaw, float scale, out Transform root,
             Transform toe = null, bool useToe = true)
         {
-            var parts = SlipperFit.Build(_prefab, _player, _foot, useToe ? (toe ?? _toe) : null, Vector3.forward, left,
-                0.05f, side, -0.1f, yaw, scale, out root);
+            var parts = SlipperFit.Build(_prefab, _player, new FootRig(_foot, useToe ? (toe ?? _toe) : null, Vector3.forward, left), new SlipperPose(0.05f, side, -0.1f, yaw, scale, 1f), out root);
             if (root != null) Track(root.gameObject);
             foreach (var p in parts) Track(p.Renderer.sharedMesh);
             return parts;
@@ -191,11 +190,9 @@ namespace SteveTheTroll.Fit.Tests
         public void Build_WithoutFootOrPrefab_BuildsNothing()
         {
             Transform root;
-            Assert.That(SlipperFit.Build(_prefab, _player, null, _toe, Vector3.forward, false, 0f, 0f, 0f, 0f, 1f,
-                out root), Is.Empty);
+            Assert.That(SlipperFit.Build(_prefab, _player, new FootRig(null, _toe, Vector3.forward, false), new SlipperPose(0f, 0f, 0f, 0f, 1f, 1f), out root), Is.Empty);
             Assert.That(root, Is.Null);
-            Assert.That(SlipperFit.Build(null, _player, _foot, _toe, Vector3.forward, false, 0f, 0f, 0f, 0f, 1f,
-                out root), Is.Empty);
+            Assert.That(SlipperFit.Build(null, _player, new FootRig(_foot, _toe, Vector3.forward, false), new SlipperPose(0f, 0f, 0f, 0f, 1f, 1f), out root), Is.Empty);
             Assert.That(root, Is.Null);
         }
     }

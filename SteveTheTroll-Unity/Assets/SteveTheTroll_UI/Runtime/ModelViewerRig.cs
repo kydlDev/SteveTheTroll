@@ -7,6 +7,21 @@ using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Ui;
 
+/// <summary>The optional parts of a ModelViewerRig: its name, where it parks (default Park) and upright mode.</summary>
+internal readonly struct RigOptions
+{
+    internal RigOptions(string rigName, Vector3? park, bool upright)
+    {
+        RigName = rigName;
+        Park = park;
+        Upright = upright;
+    }
+
+    internal string RigName { get; }
+    internal Vector3? Park { get; }
+    internal bool Upright { get; }
+}
+
 /// <summary>
 ///     The 3D viewer's scene (IModelScene; from WhipItUp's WeaponViewerRig, shared through the mod template): one
 ///     camera that only sees its own layer, two lights that only light that layer (switched on for each render only),
@@ -52,8 +67,11 @@ internal sealed class ModelViewerRig : IModelScene
     /// face the camera (characters face +Z, the camera starts at -Z) instead of having its longest side laid across the
     /// view (items such as the slippers).
     internal ModelViewerRig(Func<string, GameObject> makeModel, int layer, ViewerSettings settings, Color background,
-        Action<string> log, string rigName = "Kydl_ViewerRig", Vector3? park = null, bool upright = false)
+        Action<string> log, RigOptions options = default)
     {
+        string rigName = options.RigName;
+        Vector3? park = options.Park;
+        bool upright = options.Upright;
         _upright = upright;
         _makeModel = makeModel;
         _settings = settings ?? new ViewerSettings();
