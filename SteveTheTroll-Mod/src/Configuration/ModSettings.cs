@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -418,49 +416,6 @@ internal static class ModSettings
     /// Trolls with no hub chosen go to the nearest one ([TrollHub] AutoAssign).
     public static bool HubAuto => HubAutoAssign == null || HubAutoAssign.Value;
 
-    /// The value the player had in an entry that moved or was renamed (still in the file as an orphan before
-    /// DropRemoved): the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there
-    /// is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.Old", 2d))
-        {
-            ModLog.Every("ModSettings.Old", 2d, $"ModSettings.Old(c={c})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                {
-                    bool oldResult = b;
-                    if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.Old:352", 2d))
-                    {
-                        ModLog.Every("ModSettings.Old:352", 2d, $"ModSettings.Old: returns {oldResult} (line 352)");
-                    }
-
-                    return oldResult;
-                }
-            }
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.Old:356", 2d))
-            {
-                ModLog.Every("ModSettings.Old:356", 2d, $"ModSettings.Old: returns true (line 356) - inputs (c={c})");
-            }
-
-            return true;
-        }
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     public static bool Bind(ConfigFile c)
     {
@@ -470,27 +425,27 @@ internal static class ModSettings
 
         // 2026-11-15 (user): the Enable switches moved to [General] under new names; the player's old values are
         // carried over (read from the old entries before DropRemoved deletes them).
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable mod", "General", "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects and no menus from this mod; things " +
                 "already built stay in the world."));
         SlippersEnable = c.Bind("General", "Enable Slippers",
-            Old(c, "General", "Enable slippers", "Slippers", "Enable"),
+            LegacyConfigRules.OldBool(savedLines, true, "General", "Enable slippers", "Slippers", "Enable"),
             "The Fluffy Slippers with the little plush trolls on your feet. Off: their menu tab goes away at once; " +
             "the item itself is added when the game starts, so switching this on needs a game restart.");
-        CostumeEnable = c.Bind("General", "Enable Costume", Old(c, "General", "Enable costume", "Costume", "Enable"),
+        CostumeEnable = c.Bind("General", "Enable Costume", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable costume", "Costume", "Enable"),
             "The troll costume (head, suit, trousers), the Troll Club and the set effects. Off: their menu tab goes " +
             "away at once; the items are added when the game starts, so switching this on needs a game restart.");
-        TrollsEnable = c.Bind("General", "Enable Trolls", Old(c, "General", "Enable trolls", "Trolls", "Enable"),
+        TrollsEnable = c.Bind("General", "Enable Trolls", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trolls", "Trolls", "Enable"),
             "Taming and farming of real trolls with the slippers, their backpack and depots, map pins and extra " +
             "trolls near your bed. Off: the troll menu tabs and the background troll work (pick-up, depots, " +
             "orders, map pins) stop at once; everything else follows after a game restart, and switching " +
             "this on also needs a restart.");
-        HubEnable = c.Bind("General", "Enable Troll Hub", Old(c, "General", "Enable trollHub", "TrollHub", "Enable"),
+        HubEnable = c.Bind("General", "Enable Troll Hub", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trollHub", "TrollHub", "Enable"),
             "The Troll Hub building: where your trolls go when you log out and unload, with a sign you can name. " +
             "Off: trolls use the bed and the Troll Hub tab goes away at once; the building is added when the " +
             "game starts, so switching this on needs a game restart.");
-        RidingEnable = c.Bind("General", "Enable Riding", Old(c, "General", "Enable riding", "Riding", "Enable"),
+        RidingEnable = c.Bind("General", "Enable Riding", LegacyConfigRules.OldBool(savedLines, true, "General", "Enable riding", "Riding", "Enable"),
             "The Troll Halter and Seat: craft it (workbench level 3), keep it in your inventory and use the " +
             "alternative interact key on a tamed troll to ride it. Off: riding stops at once; the item is added " +
             "when the game starts, so switching this on needs a game restart.");
