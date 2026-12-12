@@ -28,6 +28,7 @@
   <ItemGroup Condition="'$(KydlQuality)' != 'true'">
     <!-- which functionalities are on (PROJECT_RULES 11) -->
     <Compile Include="..\..\src\Configuration\Functions.cs" Link="Mod\Functions.cs" />
+    <Compile Include="..\..\src\Configuration\LegacyConfigRules.cs" Link="Mod\LegacyConfigRules.cs" />
     <!-- 2026-11-08 the per-troll unload ledger (pure C#) -->
     <Compile Include="..\..\src\Features\Trolls\Farming\Infrastructure\FarmUnloadLedger.cs" Link="Mod\FarmUnloadLedger.cs" />
     <Compile Include="..\..\src\Features\Trolls\Farming\Infrastructure\TrollJournal.cs" Link="Mod\TrollJournal.cs" />
