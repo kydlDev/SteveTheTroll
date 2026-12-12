@@ -40,8 +40,8 @@ internal static class RideInteract
         long rider = RideSession.RiderOf(c);
         bool other = rider != 0L && rider != p.GetPlayerID();
         {
-            MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p), t.IsTamed(), true, c.IsDead(),
-                other, RideSession.RidingId(), c.GetInstanceID());
+            MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p),
+                new TrollRideState(t.IsTamed(), true, c.IsDead(), other), RideSession.RidingId(), c.GetInstanceID());
             if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:29", 2d))
             {
                 ModLog.Every("RideInteract.VerdictFor:29", 2d,
