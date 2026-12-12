@@ -101,7 +101,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             bool isRaging = troll != null && RagingIds.Contains(troll.gameObject.GetInstanceID());
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollRage.IsRaging:102", 2d, $"TrollRage.IsRaging: returns {isRaging} (line 102)");
+                ModLog.Every("TrollRage.IsRaging:107", 2d, $"TrollRage.IsRaging: returns {isRaging} (line 107)");
             }
 
             return isRaging;
@@ -118,7 +118,7 @@ internal sealed partial class TrollRage : MonoBehaviour
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("TrollRage.Watch:111", 2d,
-                        $"TrollRage.Watch: returns false (line 111) - inputs (troll={troll}, owner={owner})");
+                        $"TrollRage.Watch: returns false (line 124) - inputs (troll={troll}, owner={owner})");
                 }
 
                 return false;
@@ -131,7 +131,7 @@ internal sealed partial class TrollRage : MonoBehaviour
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("TrollRage.Watch:116", 2d,
-                        $"TrollRage.Watch: returns false (line 116) - inputs (troll={troll}, owner={owner})");
+                        $"TrollRage.Watch: returns false (line 137) - inputs (troll={troll}, owner={owner})");
                 }
 
                 return false;
@@ -146,7 +146,7 @@ internal sealed partial class TrollRage : MonoBehaviour
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("TrollRage.Watch:123", 2d,
-                        $"TrollRage.Watch: returns false (line 123) - inputs (troll={troll}, owner={owner})");
+                        $"TrollRage.Watch: returns false (line 152) - inputs (troll={troll}, owner={owner})");
                 }
 
                 return false;
@@ -161,7 +161,7 @@ internal sealed partial class TrollRage : MonoBehaviour
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("TrollRage.Watch:130", 2d,
-                        $"TrollRage.Watch: returns false (line 130) - inputs (troll={troll}, owner={owner})");
+                        $"TrollRage.Watch: returns false (line 167) - inputs (troll={troll}, owner={owner})");
                 }
 
                 return false;
@@ -257,7 +257,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             Character nearestResult = best;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollRage.Nearest:209", 2d, $"TrollRage.Nearest: returns {nearestResult} (line 209)");
+                ModLog.Every("TrollRage.Nearest:263", 2d, $"TrollRage.Nearest: returns {nearestResult} (line 263)");
             }
 
             return nearestResult;
@@ -275,7 +275,7 @@ internal sealed partial class TrollRage : MonoBehaviour
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("TrollRage.OwnerPlayer:219", 2d,
-                            $"TrollRage.OwnerPlayer: returns {ownerPlayer} (line 219)");
+                            $"TrollRage.OwnerPlayer: returns {ownerPlayer} (line 281)");
                     }
 
                     return ownerPlayer;
@@ -287,7 +287,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TrollRage.OwnerPlayer:223", 2d,
-                    $"TrollRage.OwnerPlayer: returns null (line 223) - inputs (owner={_owner})");
+                    $"TrollRage.OwnerPlayer: returns null (line 293) - inputs (owner={_owner})");
             }
 
             return null;
@@ -305,7 +305,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             ITrollMovement mvResult = _ctx.Capabilities.Movement;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollRage.Mv:234", 2d, $"TrollRage.Mv: returns {mvResult} (line 234)");
+                ModLog.Every("TrollRage.Mv:311", 2d, $"TrollRage.Mv: returns {mvResult} (line 311)");
             }
 
             return mvResult;
@@ -318,42 +318,25 @@ internal sealed partial class TrollRage : MonoBehaviour
     {
         Humanoid me = GetComponent<Humanoid>();
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
-        if (RiddenGate.Refuses(me, "TrollRage.Step"))
+        bool result = !RiddenGate.Refuses(me, "TrollRage.Step") && Run(me, ai, dt);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:327", 2d))
         {
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("TrollRage.Step:245", 2d,
-                        $"TrollRage.Step: returns false (line 245) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return false;
-            }
+            ModLog.Every("TrollRage.Step:327", 2d, $"TrollRage.Step: returns {result} (line 327) - inputs (ai={ai}, dt={dt})");
         }
 
-        int id = gameObject.GetInstanceID();
-        States.TryGetValue(id, out RageState state);
-        Player owner = OwnerPlayer();
-        bool alive = me != null && !me.IsDead();
-        bool newEnemy = false;
-        if (alive && (Time.time >= _nextScan || _target == null || _target.IsDead()))
-        {
-            _nextScan = Time.time + ScanSeconds;
-            _target = Nearest(me, owner, _engaged, out newEnemy);
-        }
+        return result;
+    }
 
-        if (alive)
+    // The rage's state for this step, then calming down (false) or fighting (true).
+    private bool Run(Humanoid me, MonsterAI ai, float dt)
+    {
+        RageState state = Advance(me);
+        bool result = false;
+        if (state.Raging)
         {
-            state = RageRules.Advance(state, Time.time, _target != null, newEnemy, ModSettings.RageExtendSeconds.Value,
-                ModSettings.RageMaxSeconds.Value, ModSettings.RageLockSeconds.Value);
+            result = Fight(me, ai, dt, state);
         }
         else
-        {
-            state.Raging = false;
-        }
-
-        States[id] = state;
-        if (!state.Raging)
         {
             if (me != null)
             {
@@ -367,26 +350,53 @@ internal sealed partial class TrollRage : MonoBehaviour
 
             ResumeBefore(ai);
             Destroy(this);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:calm", 2d))
-            {
-                ModLog.Every("TrollRage.Step:calm", 2d,
-                    $"TrollRage.Step: calm - raging {state.Raging}, locked until {state.LockedUntil}");
-            }
-
-            return false;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Run:360", 2d))
+        {
+            ModLog.Every("TrollRage.Run:360", 2d, $"TrollRage.Run: returns {result} (line 360) - raging {state.Raging}, locked until {state.LockedUntil}");
+        }
+
+        return result;
+    }
+
+    // Scans for the next enemy now and then and advances the rage state.
+    private RageState Advance(Humanoid me)
+    {
+        int id = gameObject.GetInstanceID();
+        States.TryGetValue(id, out RageState state);
+        bool alive = me != null && !me.IsDead();
+        bool newEnemy = false;
+        if (alive && (Time.time >= _nextScan || _target == null || _target.IsDead()))
+        {
+            _nextScan = Time.time + ScanSeconds;
+            _target = Nearest(me, OwnerPlayer(), _engaged, out newEnemy);
+        }
+
+        if (alive)
+        {
+            state = RageRules.Advance(state, Time.time, _target != null, newEnemy, ModSettings.RageExtendSeconds.Value,
+                ModSettings.RageMaxSeconds.Value, ModSettings.RageLockSeconds.Value);
+        }
+        else
+        {
+            state.Raging = false;
+        }
+
+        States[id] = state;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Advance:392", 2d))
+        {
+            ModLog.Every("TrollRage.Advance:392", 2d, $"TrollRage.Advance: returns {state.Raging} (line 392) - inputs (alive={alive}, newEnemy={newEnemy})");
+        }
+
+        return state;
+    }
+
+    // Walks up to the target (or stays by the player), looks at it and swings when ready. Always true (it drove).
+    private bool Fight(Humanoid me, MonsterAI ai, float dt, RageState state)
+    {
         Character target = _target;
-        Vector3 point = transform.position + transform.forward;
-        if (target != null)
-        {
-            point = target.transform.position;
-        }
-        else if (owner != null)
-        {
-            point = owner.transform.position;
-        }
-
+        Vector3 point = PointOf(target);
         Vector3 flat = point - transform.position;
         flat.y = 0f;
         float d = flat.magnitude;
@@ -413,73 +423,69 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         Mv().LookAt(point);
-        if (me.InAttack() || Time.time < _next || d > reach + 1f)
+        if (!(me.InAttack() || Time.time < _next || d > reach + 1f) && !(target != null && !ai.IsLookingAt(point, LookAngle)))
         {
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("TrollRage.Step:316", 2d,
-                        $"TrollRage.Step: returns true (line 316) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
+            Swing(me, target);
         }
 
-        if (target != null && !ai.IsLookingAt(point, LookAngle))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Fight:436", 2d))
         {
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("TrollRage.Step:321", 2d,
-                        $"TrollRage.Step: returns true (line 321) - inputs (ai={ai}, dt={dt})");
-                }
-
-                return true;
-            }
+            ModLog.Every("TrollRage.Fight:436", 2d, $"TrollRage.Fight: returns true (line 436) - inputs (d={d}, reach={reach})");
         }
 
+        return true;
+    }
+
+    // Where the rage goes: the target, else the player, else straight ahead.
+    private Vector3 PointOf(Character target)
+    {
+        Player owner = OwnerPlayer();
+        Vector3 point = transform.position + transform.forward;
+        if (target != null)
+        {
+            point = target.transform.position;
+        }
+        else if (owner != null)
+        {
+            point = owner.transform.position;
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.PointOf:458", 2d))
+        {
+            ModLog.Every("TrollRage.PointOf:458", 2d, $"TrollRage.PointOf: returns {point} (line 458) - inputs (target={target})");
+        }
+
+        return point;
+    }
+
+    // user 2026-12-11: the rage uses the secondary attack; a weapon without one swings its primary.
+    private void Swing(Humanoid me, Character target)
+    {
         ItemDrop.ItemData weapon = TrollWeapons.Pick(me, Attack.AttackType.Horizontal, false) ??
                                    TrollWeapons.Pick(me, Attack.AttackType.Vertical, false);
-        if (weapon == null)
+        if (weapon != null)
         {
+            if (!me.IsItemEquiped(weapon))
             {
-                if (RuleLog.IsOn())
+                me.EquipItem(weapon, false);
+            }
+
+            bool secondary = me.StartAttack(target, true);
+            if (secondary || me.StartAttack(target, false))
+            {
+                _swings++;
+                if (secondary)
                 {
-                    ModLog.Every("TrollRage.Step:328", 2d,
-                        $"TrollRage.Step: returns true (line 328) - inputs (ai={ai}, dt={dt})");
+                    _secondarySwings++;
                 }
 
-                return true;
+                _next = Time.time + Gap;
             }
         }
 
-        if (!me.IsItemEquiped(weapon))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Swing:0", 2d))
         {
-            me.EquipItem(weapon, false);
-        }
-
-        // user 2026-12-11: the rage uses the secondary attack; a weapon without one swings its primary
-        bool secondary = me.StartAttack(target, true);
-        if (secondary || me.StartAttack(target, false))
-        {
-            _swings++;
-            if (secondary)
-            {
-                _secondarySwings++;
-            }
-
-            _next = Time.time + Gap;
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollRage.Step:343", 2d,
-                    $"TrollRage.Step: returns true (line 343) - inputs (ai={ai}, dt={dt})");
-            }
-
-            return true;
+            ModLog.Every("TrollRage.Swing:0", 2d, $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
         }
     }
 
@@ -496,7 +502,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             float reachTo = RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollRage.ReachTo:351", 2d, $"TrollRage.ReachTo: returns {reachTo} (line 351)");
+                ModLog.Every("TrollRage.ReachTo:508", 2d, $"TrollRage.ReachTo: returns {reachTo} (line 508)");
             }
 
             return reachTo;
