@@ -23,19 +23,6 @@
                       "label":  "club-1star : rage on (the suite baseline has it off)"
                   },
                   {
-                      "do":  "setConfig",
-                      "guid":  "com.kydldev.KydlTools",
-                      "section":  "SteveTheTroll - TrollTamed",
-                      "key":  "RageAuraIntensity",
-                      "value":  "3",
-                      "label":  "club-1star : aura at its strongest setting (3) so it can be seen"
-                  },
-                  {
-                      "do":  "console",
-                      "command":  "env Crypt",
-                      "label":  "club-1star : dark lighting, so the red light shows"
-                  },
-                  {
                       "do":  "hook",
                       "name":  "stt.spawnTroll",
                       "args":  {
@@ -179,10 +166,6 @@
                       "do":  "hook",
                       "name":  "stt.clearTrolls",
                       "label":  "club-1star : the troll is removed (not killed), so no body blocks the next view"
-                  },
-                  {
-                      "do":  "console",
-                      "command":  "env Clear"
                   }
               ],
     "asserts":  [

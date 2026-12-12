@@ -214,6 +214,7 @@ public class Plugin : BaseUnityPlugin
         }
 
         Run("TrollRegistry", () => TrollRegistry.Tick());
+        Run("RagePreview", () => RagePreview.Tick());
         Run("FirstTroll",
             () => FirstTroll.Tick()); // D-237: no tamed troll + 200 m from the bed -> one wild troll 50 m ahead
         Run("TrollZones",

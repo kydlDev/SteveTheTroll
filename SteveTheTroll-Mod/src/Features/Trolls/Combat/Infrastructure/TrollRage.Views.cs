@@ -11,32 +11,80 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed partial class TrollRage
 {
-    /// A small red light at the troll's chest: enough to show the rage, nothing big or shiny.
+    private bool _forced;
+    private RageOutline _outline;
+
+    /// The rage aura: a red outline around the troll like the one FocusFollowedPlayer draws (RageOutline, RageAuraWidth), and a
+    /// red light at its chest that is off unless asked for (RageAuraIntensity, RageAuraSize, RageAuraHeight). Every value is read
+    /// again each frame, so the F7 menu changes it while the troll rages.
     private void BuildAura()
     {
-        if (ModSettings.RageAuraIntensity.Value <= 0f)
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.BuildAura:off", 2d))
-            {
-                ModLog.Every("TrollRage.BuildAura:off", 2d,
-                    $"TrollRage.BuildAura: no glow - intensity {ModSettings.RageAuraIntensity.Value}");
-            }
+        _aura = new GameObject("StT_RageAura");
+        _aura.transform.SetParent(transform, false);
+        _light = _aura.AddComponent<Light>();
+        _light.type = LightType.Point;
+        _light.shadows = LightShadows.None;
+        UpdateAura();
+    }
 
+    /// The F7 preview (RagePreview): the troll rages and keeps raging, no enemy needed.
+    internal static void Force(Character troll, Player owner)
+    {
+        if (troll == null || owner == null || troll.GetComponent<TrollRage>() != null)
+        {
             return;
         }
 
-        _aura = new GameObject("StT_RageAura");
-        _aura.transform.SetParent(transform, false);
-        _aura.transform.localPosition = new Vector3(0f, AuraHeight, 0f);
-        _light = _aura.AddComponent<Light>();
-        _light.type = LightType.Point;
-        _light.range = AuraRange;
-        _light.shadows = LightShadows.None;
-        _light.color = new Color(ModSettings.RageAuraRed.Value / 255f, ModSettings.RageAuraGreen.Value / 255f,
-            ModSettings.RageAuraBlue.Value / 255f);
-        _light.intensity = ModSettings.RageAuraIntensity.Value;
+        int id = troll.gameObject.GetInstanceID();
+        States.TryGetValue(id, out RageState before);
+        States[id] = RageRules.Begin(before, Time.time, ModSettings.RageSeconds.Value);
+        TrollRage rage = troll.gameObject.AddComponent<TrollRage>();
+        rage._owner = owner.GetPlayerID();
+        rage._forced = true;
+        rage.NoteBefore(troll);
     }
 
+    /// The red the settings describe, as a colour.
+    private static Color AuraColor()
+    {
+        return new Color(ModSettings.RageAuraRed.Value / 255f, ModSettings.RageAuraGreen.Value / 255f,
+            ModSettings.RageAuraBlue.Value / 255f);
+    }
+
+    /// Every frame of a rage: outline and light follow the settings, with the pulse.
+    private void UpdateAura()
+    {
+        float depth = ModSettings.RageAuraPulse.Value;
+        float pulse = 1f - depth + depth * Mathf.Sin(Time.time * ModSettings.RageAuraPulseSpeed.Value);
+        Color color = AuraColor();
+        if (_light != null)
+        {
+            float intensity = ModSettings.RageAuraIntensity.Value;
+            _light.enabled = intensity > 0f;
+            _light.color = color;
+            _light.range = ModSettings.RageAuraSize.Value;
+            _light.intensity = intensity * pulse;
+            _aura.transform.localPosition = new Vector3(0f, ModSettings.RageAuraHeight.Value, 0f);
+        }
+
+        float width = ModSettings.RageAuraWidth.Value;
+        if (width > 0f && _outline == null)
+        {
+            _outline = gameObject.AddComponent<RageOutline>();
+        }
+        else if (width <= 0f && _outline != null)
+        {
+            Destroy(_outline);
+            _outline = null;
+        }
+
+        Color shown = color * pulse;
+        shown.a = 1f;
+        RageOutline.Apply(shown, width, ModSettings.RageAuraThroughWalls.Value);
+    }
+
+    /// D-238 tests (stt.rageAura): how many body renderers carry the outline now. Expected outcome: 0 when the troll does not rage.
+    internal int OutlineRenderers => _outline == null ? 0 : _outline.Count;
     /// D-238 tests (stt.rageState): "raging" while a TrollRage is on the troll, "locked" while it is calm and the lock
     /// after the hard limit still runs, else "calm". Expected outcome: "calm" for a troll that never raged.
     internal static string StateOf(Character troll)

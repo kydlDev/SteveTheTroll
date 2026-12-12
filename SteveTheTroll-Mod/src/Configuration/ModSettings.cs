@@ -14,7 +14,7 @@ namespace SteveTheTroll.Configuration;
 ///     KydlTools mod (F7) finds every static Tunable here by itself and lets the user change it in game - nothing to
 ///     register. When the user settles a value in game, it becomes the new fixed value / default here.
 /// </summary>
-internal static class ModSettings
+internal static partial class ModSettings
 {
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- --- T-008a troll taming (D-037 / D-038): the user's numbers. ---
@@ -132,18 +132,6 @@ internal static class ModSettings
 
     public static readonly Tunable<float> RageSpeedFactor = new("TrollTamed", "RageSpeedFactor", 1.5f, 1f, 3f,
         "D-238: a raging troll walks, runs and swings this many times faster than a calm tamed troll.");
-
-    public static readonly Tunable<int> RageAuraRed = new("TrollTamed", "RageAuraRed", 255, 0, 255,
-        "D-238: red part (0-255) of the glow around a raging troll.");
-
-    public static readonly Tunable<int> RageAuraGreen = new("TrollTamed", "RageAuraGreen", 30, 0, 255,
-        "D-238: green part (0-255) of the glow around a raging troll.");
-
-    public static readonly Tunable<int> RageAuraBlue = new("TrollTamed", "RageAuraBlue", 20, 0, 255,
-        "D-238: blue part (0-255) of the glow around a raging troll.");
-
-    public static readonly Tunable<float> RageAuraIntensity = new("TrollTamed", "RageAuraIntensity", 0.8f, 0f, 3f,
-        "D-238: brightness of the glow around a raging troll (0 = no glow).");
 
     public static readonly Tunable<float> CounterIgnoreSeconds = new("TrollTamed", "CounterIgnoreSeconds", 15f, 0f,
         120f,

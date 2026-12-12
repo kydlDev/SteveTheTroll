@@ -58,7 +58,7 @@ internal static class RageTestHooks
         return verdict;
     }
 
-    /// "ok" when the red rage light is on the troll (a lit point light named StT_RageAura), else "no aura" and why.
+    /// "ok" when the red rage light is on the troll (RageAuraWidth above 0: outline clones on the troll) and the red light (RageAuraIntensity above 0: a lit point light named StT_RageAura), else "no aura" and why.
     [TestHook("stt.rageAura")]
     private static string RageAura(GameObject troll)
     {
@@ -66,11 +66,16 @@ internal static class RageTestHooks
         Light light = aura != null ? aura.GetComponent<Light>() : null;
         bool lit = light != null && light.enabled && light.intensity >= AuraMinIntensity &&
                    light.color.r > light.color.g;
+        TrollRage rageView = troll != null ? troll.GetComponent<TrollRage>() : null;
+        int glowing = rageView != null ? rageView.OutlineRenderers : 0;
+        float width = ModSettings.RageAuraWidth.Value;
+        float wantLight = ModSettings.RageAuraIntensity.Value;
+        bool bodyOk = (width <= 0f || glowing > 0) && (wantLight <= 0f || lit) && (width > 0f || wantLight > 0f);
         float shownIntensity = light != null ? light.intensity : 0f;
-        string verdict = lit
+        string verdict = bodyOk
             ? "ok"
             : $"no aura - object {RuleLog.Shown(aura)}, light {RuleLog.Shown(light)}, " +
-              $"intensity {shownIntensity:F2}";
+              $"intensity {shownIntensity:F2}, outline renderers {glowing}, outline width {width:F1}";
         ModLog.Info($"RageTestHooks: rage aura of {RuleLog.Shown(troll)} - {verdict}");
         return verdict;
     }
