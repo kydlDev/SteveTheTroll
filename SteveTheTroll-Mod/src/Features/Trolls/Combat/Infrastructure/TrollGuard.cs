@@ -375,7 +375,16 @@ internal static partial class TrollGuard
             Vector3.Distance(t.transform.position, ai.transform.position) > KeepRange)
         {
             Forced.Remove(id);
-            string releasedWhy = t == null ? "removed" : t.IsDead() ? "dead" : "tamed / far";
+            string releasedWhy = "tamed / far";
+            if (t == null)
+            {
+                releasedWhy = "removed";
+            }
+            else if (t.IsDead())
+            {
+                releasedWhy = "dead";
+            }
+
             ModLog.Decision("TrollGuard.forcedTarget", "released", TrollTaming.Tag(ai) + ": " + releasedWhy);
             keep = false;
         }
@@ -389,9 +398,9 @@ internal static partial class TrollGuard
             keep = true;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.KeepTarget:397", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.KeepTarget:406", 2d))
         {
-            ModLog.Every("TrollGuard.KeepTarget:397", 2d, $"TrollGuard.KeepTarget: returns {keep} (line 397) - inputs (ai={ai}, t={t})");
+            ModLog.Every("TrollGuard.KeepTarget:406", 2d, $"TrollGuard.KeepTarget: returns {keep} (line 406) - inputs (ai={ai}, t={t})");
         }
 
         return keep;
@@ -429,9 +438,9 @@ internal static partial class TrollGuard
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ReleaseUnchasable:437", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ReleaseUnchasable:446", 2d))
         {
-            ModLog.Every("TrollGuard.ReleaseUnchasable:437", 2d, $"TrollGuard.ReleaseUnchasable: returns {released} (line 437) - inputs (ai={ai}, t={t})");
+            ModLog.Every("TrollGuard.ReleaseUnchasable:446", 2d, $"TrollGuard.ReleaseUnchasable: returns {released} (line 446) - inputs (ai={ai}, t={t})");
         }
 
         return released;
@@ -513,10 +522,10 @@ internal static partial class TrollGuard
             }
 
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:522", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:531", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:393", 2d,
-                        $"TrollGuard.Guard: returns false (line 522) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 531) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -530,10 +539,10 @@ internal static partial class TrollGuard
         if (cur != null && Attackers.Contains(cur))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:539", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:548", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:402", 2d,
-                        $"TrollGuard.Guard: returns false (line 539) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 548) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -559,10 +568,10 @@ internal static partial class TrollGuard
             ModLog.Warn("TrollGuard: " + TrollTaming.Tag(troll) + " - the AI did not take " + nearest.name +
                         " as its target");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:568", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:577", 2d))
                 {
                     ModLog.Every("TrollGuard.Guard:423", 2d,
-                        $"TrollGuard.Guard: returns false (line 568) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                        $"TrollGuard.Guard: returns false (line 577) - inputs (troll={troll}, ai={ai}, owner={owner})");
                 }
 
                 return false;
@@ -597,10 +606,10 @@ internal static partial class TrollGuard
             ? TrollOrders.Shown(troll)
             : owner.GetPlayerName()); // D-068: the one that is attacked
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:606", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Guard:615", 2d))
             {
                 ModLog.Every("TrollGuard.Guard:439", 2d,
-                    $"TrollGuard.Guard: returns true (line 606) - inputs (troll={troll}, ai={ai}, owner={owner})");
+                    $"TrollGuard.Guard: returns true (line 615) - inputs (troll={troll}, ai={ai}, owner={owner})");
             }
 
             return true;

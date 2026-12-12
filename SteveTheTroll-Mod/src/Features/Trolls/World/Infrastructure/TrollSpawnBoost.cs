@@ -550,7 +550,7 @@ internal static class TrollSpawnBoost
             else
             {
                 inst.m_randomSets = keep; // the prefab keeps its array
-                Remember(inst, zdo, want, boosted);
+                StoreSet(inst, zdo, want, boosted);
             }
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Restrict:0", 2d))
@@ -560,7 +560,7 @@ internal static class TrollSpawnBoost
         }
 
         // The wanted set is stored in the ZDO and, for a boosted spawn, the troll gets its star level.
-        private static void Remember(Humanoid inst, ZDO zdo, string want, bool boosted)
+        private static void StoreSet(Humanoid inst, ZDO zdo, string want, bool boosted)
         {
             if (zdo != null && zdo.GetString(SetKey) != want &&
                 (boosted || inst.GetComponent<ZNetView>().IsOwner()))
@@ -580,9 +580,9 @@ internal static class TrollSpawnBoost
             ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
                         inst.transform.position.ToString("F0") + " gets the " + want + " set (" +
                         (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Remember:0", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.StoreSet:0", 2d))
             {
-                ModLog.Every("LogForBoosted.Remember:0", 2d, $"LogForBoosted.Remember: done - boosted {boosted} - inputs (inst={inst}, want={want})");
+                ModLog.Every("LogForBoosted.StoreSet:0", 2d, $"LogForBoosted.StoreSet: done - boosted {boosted} - inputs (inst={inst}, want={want})");
             }
         }
     }

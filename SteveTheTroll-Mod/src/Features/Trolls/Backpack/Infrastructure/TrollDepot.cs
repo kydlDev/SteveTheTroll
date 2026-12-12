@@ -465,7 +465,7 @@ internal static partial class TrollDepot
         public Vector3 Bed, From;
         public long Owner;
         public bool TrollOwner;
-        public List<Container> Reach;
+        public List<Container> InReach;
         public int Built;
     }
 
@@ -481,7 +481,7 @@ internal static partial class TrollDepot
         {
             Troll = troll, Bed = bed, Owner = owner, TrollOwner = trollOwner, From = troll.transform.position
         };
-        st.Reach = SortedChests(bed, owner, st.From);
+        st.InReach = SortedChests(bed, owner, st.From);
         int moved = 0;
         left = 0;
         for (int i = 0; i < BackpackStore.ChestCount; i++)
@@ -508,7 +508,7 @@ internal static partial class TrollDepot
         Release(troll);
         double tookMs = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " moved " + moved + " stack(s) into the depot, " + left +
-                    " left, " + st.Built + " depot(s) built, " + st.Reach.Count + " depot chest(s) in reach, took " +
+                    " left, " + st.Built + " depot(s) built, " + st.InReach.Count + " depot chest(s) in reach, took " +
                     tookMs.ToString("F1") + " ms");
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.MoveAll:518", 2d))
         {
@@ -522,7 +522,7 @@ internal static partial class TrollDepot
     // first. Expected outcome: Put or Leave.
     private static UnloadStep Settle(UnloadState s, ItemDrop.ItemData item, out Container into)
     {
-        into = Room(s.Reach, item);
+        into = Room(s.InReach, item);
         UnloadStep step = Unloads.Evaluate(new UnloadInput(s.TrollOwner, true, into != null, s.Built, MaxNewDepots)).Value;
         while (step == UnloadStep.BuildDepot)
         {
@@ -534,8 +534,8 @@ internal static partial class TrollDepot
             }
 
             s.Built++;
-            s.Reach = SortedChests(s.Bed, s.Owner, s.From);
-            into = Room(s.Reach, item);
+            s.InReach = SortedChests(s.Bed, s.Owner, s.From);
+            into = Room(s.InReach, item);
             step = Unloads.Evaluate(new UnloadInput(s.TrollOwner, true, into != null, s.Built, MaxNewDepots)).Value;
         }
 
