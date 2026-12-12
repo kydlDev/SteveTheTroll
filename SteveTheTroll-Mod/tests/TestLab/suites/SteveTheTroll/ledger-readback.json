@@ -19,6 +19,12 @@
         },
         {
             "do": "hook",
+            "name": "stt.ledgerFilePath",
+            "contains": "trolls-history",
+            "label": "2.0.5: the ledger file lives under config/SteveTheTroll/trolls-history/<world>/"
+        },
+        {
+            "do": "hook",
             "name": "stt.spawnTroll",
             "args": {
                 "dx": 0,
