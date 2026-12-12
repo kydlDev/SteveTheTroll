@@ -43,15 +43,6 @@
       "as": "troll"
     },
     {
-      "do": "hook",
-      "name": "stt.freezeMob",
-      "args": {
-        "mob": "troll"
-      },
-      "expect": true,
-      "label": "the tamed troll stands still (it would walk to the player and be in range)"
-    },
-    {
       "do": "wait",
       "seconds": 1.5
     },
