@@ -70,36 +70,26 @@ internal static class TrollBedHeal
     /// Plugin.Update. Expected outcome: how many trolls were healed this second (-1 = nothing done this frame).
     internal static int Tick()
     {
-        if (Time.time < _next)
+        int result = -1;
+        if (Time.time >= _next)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:82", 2d))
-                {
-                    ModLog.Every("TrollBedHeal.Tick:54", 2d,
-                        $"TrollBedHeal.Tick: returns -1 (line 82) (tick {Environment.TickCount})");
-                }
-
-                return -1;
-            }
+            _next = Time.time + TickSeconds;
+            Player p = Player.m_localPlayer;
+            result = p == null || ModSettings.BedHealPerSecond.Value <= 0f ? 0 : HealAround(p);
         }
 
-        const float dt = TickSeconds;
-        _next = Time.time + TickSeconds;
-        Player p = Player.m_localPlayer;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:86", 2d))
+        {
+            ModLog.Every("TrollBedHeal.Tick:86", 2d, $"TrollBedHeal.Tick: returns {result} (line 86) (tick {Environment.TickCount})");
+        }
+
+        return result;
+    }
+
+    // Heals the player's own trolls near the bed or a Troll Hub. Returns how many were healed.
+    private static int HealAround(Player p)
+    {
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
-        if (p == null || ModSettings.BedHealPerSecond.Value <= 0f)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:99", 2d))
-                {
-                    ModLog.Every("TrollBedHeal.Tick:63", 2d,
-                        $"TrollBedHeal.Tick: returns 0 (line 99) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
-        }
-
         bool hasBed = profile != null && profile.HaveCustomSpawnPoint();
         Vector3 bed = hasBed ? profile.GetCustomSpawnPoint() : Vector3.zero;
         long me = p.GetPlayerID();
@@ -107,64 +97,56 @@ internal static class TrollBedHeal
             hubs = ModSettings.HubsOn
                 ? HubRegistry.Own(me)
                 : null; // D-135: the same heal in the same range around each Troll Hub
-        if (!hasBed && (hubs == null || hubs.Count == 0))
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:119", 2d))
-                {
-                    ModLog.Every("TrollBedHeal.Tick:75", 2d,
-                        $"TrollBedHeal.Tick: returns 0 (line 119) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
-        }
-
-        float range2 = ModSettings.BedHealRange.Value * ModSettings.BedHealRange.Value;
         int healed = 0;
-        foreach (Character c in Character.GetAllCharacters())
+        if (hasBed || (hubs != null && hubs.Count > 0))
         {
-            if (c == null || c.IsDead() || !TamedTrollStats.IsTamedTroll(c) || TrollTaming.Owner(c) != me)
+            float range2 = ModSettings.BedHealRange.Value * ModSettings.BedHealRange.Value;
+            foreach (Character c in Character.GetAllCharacters())
             {
-                continue;
-            }
-
-            ZNetView view = c.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid() || !view.IsOwner())
-            {
-                continue;
-            }
-
-            if (!InRange(c.transform.position, bed, hasBed, hubs, range2))
-            {
-                continue;
-            }
-
-            float add = TamingRules.BedHeal(c.GetHealth(), c.GetMaxHealth(), ModSettings.BedHealPerSecond.Value, dt);
-            if (add <= 0f)
-            {
-                continue;
-            }
-
-            c.Heal(add, false);
-            healed++;
-            if (Time.time >= _nextLog && ModLog.DebugOn)
-            {
-                _nextLog = Time.time + 10f;
-                ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +" + add.ToString("F0") +
-                               " HP at the bed (" + c.GetHealth().ToString("F0") + " / " +
-                               c.GetMaxHealth().ToString("F0") + ")");
+                if (HealOne(c, me, bed, hasBed, hubs, range2))
+                {
+                    healed++;
+                }
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.HealAround:118", 2d))
         {
-            int tickResult = healed;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.Tick:167", 2d))
-            {
-                ModLog.Every("TrollBedHeal.Tick:167", 2d, $"TrollBedHeal.Tick: returns {tickResult} (line 167)");
-            }
-
-            return tickResult;
+            ModLog.Every("TrollBedHeal.HealAround:118", 2d, $"TrollBedHeal.HealAround: returns {healed} (line 118) - inputs (p={p})");
         }
+
+        return healed;
+    }
+
+    // One own troll that this game owns and that stands in range: heals it. Returns true when it was healed.
+    private static bool HealOne(Character c, long me, Vector3 bed, bool hasBed, List<HubInfo> hubs, float range2)
+    {
+        bool healed = false;
+        bool own = c != null && !c.IsDead() && TamedTrollStats.IsTamedTroll(c) && TrollTaming.Owner(c) == me;
+        ZNetView view = own ? c.GetComponent<ZNetView>() : null;
+        if (view != null && view.IsValid() && view.IsOwner() && InRange(c.transform.position, bed, hasBed, hubs, range2))
+        {
+            float add = TamingRules.BedHeal(c.GetHealth(), c.GetMaxHealth(), ModSettings.BedHealPerSecond.Value,
+                TickSeconds);
+            if (add > 0f)
+            {
+                c.Heal(add, false);
+                healed = true;
+                if (Time.time >= _nextLog && ModLog.DebugOn)
+                {
+                    _nextLog = Time.time + 10f;
+                    ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +" + add.ToString("F0") +
+                                   " HP at the bed (" + c.GetHealth().ToString("F0") + " / " +
+                                   c.GetMaxHealth().ToString("F0") + ")");
+                }
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollBedHeal.HealOne:150", 2d))
+        {
+            ModLog.Every("TrollBedHeal.HealOne:150", 2d, $"TrollBedHeal.HealOne: returns {healed} (line 150) - inputs (c={c}, me={me})");
+        }
+
+        return healed;
     }
 }

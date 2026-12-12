@@ -90,35 +90,31 @@ internal static class TrollHome
     /// Plugin.Update, once a second. Expected outcome: how many trolls were sent to the bed this time.
     internal static int Tick()
     {
-        if (Time.time < _next || !ModSettings.On)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:102", 2d))
-                {
-                    ModLog.Every("TrollHome.Tick:65", 2d,
-                        $"TrollHome.Tick: returns 0 (line 102) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
-        }
-
-        _next = Time.time + 1f;
+        int result = 0;
         Player p = Player.m_localPlayer;
-        if (p == null)
+        if (Time.time >= _next && ModSettings.On)
         {
+            _next = Time.time + 1f;
+            if (p != null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:117", 2d))
-                {
-                    ModLog.Every("TrollHome.Tick:72", 2d,
-                        $"TrollHome.Tick: returns 0 (line 117) (tick {Environment.TickCount})");
-                }
-
-                return 0;
+                bool wears = TrollTaming.Wears(p);
+                NoteWears(p, wears);
+                result = wears ? 0 : SendAll(p);
             }
         }
 
-        bool wears = TrollTaming.Wears(p);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:111", 2d))
+        {
+            ModLog.Every("TrollHome.Tick:111", 2d, $"TrollHome.Tick: returns {result} (line 111) (tick {Environment.TickCount})");
+        }
+
+        return result;
+    }
+
+    // Says when the player puts the slippers on or takes them off. Returns 0 (and forgets the sent trolls) while they
+    // are on; else 0 as well - the number is only there so the callers can chain: SendAll gets it as `wore`.
+    private static void NoteWears(Player p, bool wears)
+    {
         if (wears != _wore)
         {
             _wore = wears;
@@ -134,67 +130,72 @@ internal static class TrollHome
         if (wears)
         {
             Sent.Clear();
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:144", 2d))
-                {
-                    ModLog.Every("TrollHome.Tick:91", 2d,
-                        $"TrollHome.Tick: returns 0 (line 144) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.NoteWears:0", 2d))
+        {
+            ModLog.Every("TrollHome.NoteWears:0", 2d, $"TrollHome.NoteWears: done - inputs (p={p}, wears={wears})");
+        }
+    }
+
+    // Sends every own loaded troll home (without slippers). Returns how many were sent now.
+    private static int SendAll(Player p)
+    {
         int sent = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c) ||
-                TrollTaming.Owner(c) != p.GetPlayerID())
-            {
-                continue;
-            }
-
-            ZNetView view = c.GetComponent<ZNetView>();
-            MonsterAI ai = c.GetComponent<MonsterAI>();
-            if (ai == null || view == null || !view.IsValid() || !view.IsOwner())
-            {
-                continue;
-            }
-
-            int id = c.GetInstanceID();
-            if (Sent.Contains(id))
-            {
-                if (ai.GetFollowTarget() != null)
-                {
-                    TrollTaming.StopFollow(ai);
-                    ModLog.Info("TrollHome: " + TrollTaming.Tag(c) +
-                                " was told to follow without slippers - goes back to the bed");
-                    Sent.Remove(id);
-                }
-                else
-                {
-                    continue;
-                }
-            }
-
-            Sent.Add(id);
-            TrollTaming.StopFollow(ai);
-            if (TrollOrderService.Send(new SendHomeCommand(c)))
+            bool own = c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) &&
+                       TrollTaming.Owner(c) == p.GetPlayerID();
+            if (own && SendOne(c))
             {
                 sent++;
-                Notify.Show(Loc.T("stevethetroll_home_noslippers", TrollOrders.Shown(c)), Notify.Kind.Good);
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendAll:160", 2d))
         {
-            int tickResult = sent;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:196", 2d))
+            ModLog.Every("TrollHome.SendAll:160", 2d, $"TrollHome.SendAll: returns {sent} (line 160) - inputs (p={p})");
+        }
+
+        return sent;
+    }
+
+    // One own troll that this game owns: sent home once; a troll that was told to follow without slippers goes again.
+    private static bool SendOne(Character c)
+    {
+        bool sentNow = false;
+        ZNetView view = c.GetComponent<ZNetView>();
+        MonsterAI ai = c.GetComponent<MonsterAI>();
+        if (ai != null && view != null && view.IsValid() && view.IsOwner())
+        {
+            int id = c.GetInstanceID();
+            bool again = Sent.Contains(id) && ai.GetFollowTarget() != null;
+            if (again)
             {
-                ModLog.Every("TrollHome.Tick:196", 2d, $"TrollHome.Tick: returns {tickResult} (line 196)");
+                TrollTaming.StopFollow(ai);
+                ModLog.Info("TrollHome: " + TrollTaming.Tag(c) +
+                            " was told to follow without slippers - goes back to the bed");
+                Sent.Remove(id);
             }
 
-            return tickResult;
+            if (again || !Sent.Contains(id))
+            {
+                Sent.Add(id);
+                TrollTaming.StopFollow(ai);
+                if (TrollOrderService.Send(new SendHomeCommand(c)))
+                {
+                    sentNow = true;
+                    Notify.Show(Loc.T("stevethetroll_home_noslippers", TrollOrders.Shown(c)), Notify.Kind.Good);
+                }
+            }
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendOne:198", 2d))
+        {
+            ModLog.Every("TrollHome.SendOne:198", 2d, $"TrollHome.SendOne: returns {sentNow} (line 198) - inputs (c={c})");
+        }
+
+        return sentNow;
     }
 
     /// D-081 (TEST-034: 2 of 5 trolls, 110 m and 180 m from the bed, stayed where they were): own tamed trolls that are
@@ -228,10 +229,10 @@ internal static class TrollHome
                            " unloaded own one(s) moved");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:238", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:239", 2d))
         {
             ModLog.Every("TrollHome.Unloaded:0", 2d,
-                $"TrollHome.Unloaded: returns {moved} (line 238) - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
+                $"TrollHome.Unloaded: returns {moved} (line 239) - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
                 $"already={already})");
         }
 
@@ -257,9 +258,9 @@ internal static class TrollHome
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:265", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:266", 2d))
         {
-            ModLog.Every("TrollHome.Relocate:265", 2d, $"TrollHome.Relocate: returns {moved} (line 265) - inputs (z={z}, slot={slot})");
+            ModLog.Every("TrollHome.Relocate:266", 2d, $"TrollHome.Relocate: returns {moved} (line 266) - inputs (z={z}, slot={slot})");
         }
 
         return moved;
@@ -288,9 +289,9 @@ internal static class TrollHome
                         (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1"));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:296", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:297", 2d))
         {
-            ModLog.Every("TrollHome.Place:296", 2d, $"TrollHome.Place: returns {placed} (line 296) - inputs (z={z}, slot={slot})");
+            ModLog.Every("TrollHome.Place:297", 2d, $"TrollHome.Place: returns {placed} (line 297) - inputs (z={z}, slot={slot})");
         }
 
         return placed;
@@ -332,9 +333,9 @@ internal static class TrollHome
                 }
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveTrolls:340", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveTrolls:341", 2d))
             {
-                ModLog.Every("Logout.MoveTrolls:340", 2d, $"Logout.MoveTrolls: returns {moved} (line 340) - inputs (bed={bed}, hasBed={hasBed})");
+                ModLog.Every("Logout.MoveTrolls:341", 2d, $"Logout.MoveTrolls: returns {moved} (line 341) - inputs (bed={bed}, hasBed={hasBed})");
             }
 
             return moved;
@@ -362,9 +363,9 @@ internal static class TrollHome
                 }
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveOne:370", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveOne:371", 2d))
             {
-                ModLog.Every("Logout.MoveOne:370", 2d, $"Logout.MoveOne: returns {moved} (line 370) - inputs (c={c}, index={index})");
+                ModLog.Every("Logout.MoveOne:371", 2d, $"Logout.MoveOne: returns {moved} (line 371) - inputs (c={c}, index={index})");
             }
 
             return moved;

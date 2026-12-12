@@ -42,9 +42,9 @@ internal static class HubMapPins
 
         {
             bool isHubPin = pin != null && Pins.ContainsValue(pin);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin:36", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin:50", 2d))
             {
-                ModLog.Every("HubMapPins.IsHubPin:36", 2d, $"HubMapPins.IsHubPin: returns {isHubPin} (line 36)");
+                ModLog.Every("HubMapPins.IsHubPin:50", 2d, $"HubMapPins.IsHubPin: returns {isHubPin} (line 50)");
             }
 
             return isHubPin;
@@ -54,80 +54,36 @@ internal static class HubMapPins
     /// Plugin.Update. Expected outcome: how many hub pins exist after this refresh (-1 = nothing done this frame).
     internal static int Tick()
     {
-        if (Time.time < _next)
+        int result = -1;
+        if (Time.time >= _next)
         {
+            _next = Time.time + RefreshSeconds;
+            Minimap map = Minimap.instance;
+            if (map != _map)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:44", 2d))
-                {
-                    ModLog.Every("HubMapPins.Tick:44", 2d,
-                        $"HubMapPins.Tick: returns -1 (line 44) (tick {Environment.TickCount})");
-                }
-
-                return -1;
+                Pins.Clear();
+                _map = map;
             }
+
+            result = map == null || Player.m_localPlayer == null || !ModSettings.On ? 0 : Refresh(map);
         }
 
-        _next = Time.time + RefreshSeconds;
-        Minimap map = Minimap.instance;
-        if (map != _map)
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:76", 2d))
         {
-            Pins.Clear();
-            _map = map;
+            ModLog.Every("HubMapPins.Tick:76", 2d, $"HubMapPins.Tick: returns {result} (line 76) (tick {Environment.TickCount})");
         }
 
-        if (map == null || Player.m_localPlayer == null || !ModSettings.On)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:57", 2d))
-                {
-                    ModLog.Every("HubMapPins.Tick:57", 2d,
-                        $"HubMapPins.Tick: returns 0 (line 57) (tick {Environment.TickCount})");
-                }
+        return result;
+    }
 
-                return 0;
-            }
-        }
-
+    // One pin per hub; the pins of hubs that are gone are removed. Returns the number of pins.
+    private static int Refresh(Minimap map)
+    {
         Sprite icon = Icon();
         var alive = new HashSet<string>();
         foreach (HubInfo h in HubRegistry.All())
         {
-            string key = h.Zdo != null ? h.Zdo.m_uid.ToString() : h.Number + "@" + h.Pos.ToString("F0");
-            alive.Add(key);
-            string label = h.Name;
-            Minimap.PinData pin;
-            bool known = Pins.TryGetValue(key, out pin) && pin != null;
-            List<Minimap.PinData> onMap = PinsField != null ? PinsField.GetValue(map) as List<Minimap.PinData> : null;
-            if (known && onMap != null && !onMap.Contains(pin))
-            {
-                known = false; // the pin was taken off the map some other way: made again
-                Pins.Remove(key);
-            }
-
-            if (!known)
-            {
-                pin = Add(map, h.Pos, label);
-                if (pin == null)
-                {
-                    continue;
-                }
-
-                if (icon != null)
-                {
-                    pin.m_icon = icon;
-                }
-
-                Pins[key] = pin;
-                ModLog.Info("HubMapPins: pin '" + label + "' at " + h.Pos.ToString("F0") + " (icon " + (icon != null) +
-                            ")");
-                continue;
-            }
-
-            pin.m_pos = h.Pos;
-            if (pin.m_name != label)
-            {
-                pin.m_name = label;
-            }
+            alive.Add(SyncHub(map, h, icon));
         }
 
         var gone = new List<string>();
@@ -155,15 +111,59 @@ internal static class HubMapPins
             ModLog.Info("HubMapPins: the hub of pin " + key + " is gone - its pin is removed");
         }
 
+        int count = Pins.Count;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Refresh:120", 2d))
         {
-            int count = Pins.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:126", 2d))
-            {
-                ModLog.Every("HubMapPins.Tick:126", 2d, $"HubMapPins.Tick: returns {count} (line 126)");
-            }
-
-            return count;
+            ModLog.Every("HubMapPins.Refresh:120", 2d, $"HubMapPins.Refresh: returns {count} (line 120) - inputs (map={map})");
         }
+
+        return count;
+    }
+
+    // The pin of one hub: made when it is not on the map (any more), else moved and renamed. Returns the pin's key.
+    private static string SyncHub(Minimap map, HubInfo h, Sprite icon)
+    {
+        string key = h.Zdo != null ? h.Zdo.m_uid.ToString() : h.Number + "@" + h.Pos.ToString("F0");
+        string label = h.Name;
+        Minimap.PinData pin;
+        bool known = Pins.TryGetValue(key, out pin) && pin != null;
+        List<Minimap.PinData> onMap = PinsField != null ? PinsField.GetValue(map) as List<Minimap.PinData> : null;
+        if (known && onMap != null && !onMap.Contains(pin))
+        {
+            known = false; // the pin was taken off the map some other way: made again
+            Pins.Remove(key);
+        }
+
+        if (known)
+        {
+            pin.m_pos = h.Pos;
+            if (pin.m_name != label)
+            {
+                pin.m_name = label;
+            }
+        }
+        else
+        {
+            pin = Add(map, h.Pos, label);
+            if (pin != null)
+            {
+                if (icon != null)
+                {
+                    pin.m_icon = icon;
+                }
+
+                Pins[key] = pin;
+                ModLog.Info("HubMapPins: pin '" + label + "' at " + h.Pos.ToString("F0") + " (icon " + (icon != null) +
+                            ")");
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:166", 2d))
+        {
+            ModLog.Every("HubMapPins.SyncHub:166", 2d, $"HubMapPins.SyncHub: returns {key} (line 166) - inputs (h={h})");
+        }
+
+        return key;
     }
 
     private static Sprite Icon()
@@ -172,9 +172,9 @@ internal static class HubMapPins
         {
             {
                 Sprite iconResult = _icon;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:133", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:180", 2d))
                 {
-                    ModLog.Every("HubMapPins.Icon:133", 2d, $"HubMapPins.Icon: returns {iconResult} (line 133)");
+                    ModLog.Every("HubMapPins.Icon:180", 2d, $"HubMapPins.Icon: returns {iconResult} (line 180)");
                 }
 
                 return iconResult;
@@ -192,9 +192,9 @@ internal static class HubMapPins
 
         {
             Sprite _iconResult = _icon;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:143", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:200", 2d))
             {
-                ModLog.Every("HubMapPins.Icon:143", 2d, $"HubMapPins.Icon: returns {_iconResult} (line 143)");
+                ModLog.Every("HubMapPins.Icon:200", 2d, $"HubMapPins.Icon: returns {_iconResult} (line 200)");
             }
 
             return _iconResult;
@@ -233,9 +233,9 @@ internal static class HubMapPins
 
         {
             var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:167", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:241", 2d))
             {
-                ModLog.Every("HubMapPins.Add:167", 2d, $"HubMapPins.Add: returns {addResult} (line 167)");
+                ModLog.Every("HubMapPins.Add:241", 2d, $"HubMapPins.Add: returns {addResult} (line 241)");
             }
 
             return addResult;
