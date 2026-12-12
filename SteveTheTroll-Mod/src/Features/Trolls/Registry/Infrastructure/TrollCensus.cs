@@ -42,9 +42,9 @@ internal static class TrollCensus
 
         {
             int spawnedResult = Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned:40", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned:50", 2d))
             {
-                ModLog.Every("TrollCensus.Spawned:40", 2d, $"TrollCensus.Spawned: returns {spawnedResult} (line 40)");
+                ModLog.Every("TrollCensus.Spawned:50", 2d, $"TrollCensus.Spawned: returns {spawnedResult} (line 50)");
             }
 
             return spawnedResult;
@@ -57,21 +57,28 @@ internal static class TrollCensus
         ZDOMan zm = ZDOMan.instance;
         Player p = Player.m_localPlayer;
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
+        bool counted = false;
         if (zm == null || p == null || profile == null || !profile.HaveCustomSpawnPoint())
         {
             _count = -1;
             _scanning = false;
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:53", 2d))
-                {
-                    ModLog.Every("TrollCensus.Tick:53", 2d,
-                        $"TrollCensus.Tick: returns false (line 53) (tick {Environment.TickCount})");
-                }
-
-                return false;
-            }
+        }
+        else
+        {
+            counted = Step(zm, profile);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:76", 2d))
+        {
+            ModLog.Every("TrollCensus.Tick:76", 2d, $"TrollCensus.Tick: returns {counted} (line 76) (tick {Environment.TickCount})");
+        }
+
+        return counted;
+    }
+
+    // One slice of the census scan. Expected outcome: true when the scan finished and the count is new.
+    private static bool Step(ZDOMan zm, PlayerProfile profile)
+    {
         if (zm != _for)
         {
             _for = zm;
@@ -80,54 +87,46 @@ internal static class TrollCensus
             _nextStart = 0f;
         }
 
-        if (!_scanning)
+        bool counted = false;
+        if (_scanning || Time.time >= _nextStart)
         {
-            if (Time.time < _nextStart)
+            if (!_scanning)
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:68", 2d))
-                    {
-                        ModLog.Every("TrollCensus.Tick:68", 2d,
-                            $"TrollCensus.Tick: returns false (line 68) (tick {Environment.TickCount})");
-                    }
-
-                    return false;
-                }
+                _scanning = true;
+                _index = 0;
+                Scan.Clear();
             }
 
-            _scanning = true;
-            _index = 0;
-            Scan.Clear();
-        }
-
-        if (!zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, Scan, ref _index))
-        {
+            if (zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, Scan, ref _index))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:78", 2d))
-                {
-                    ModLog.Every("TrollCensus.Tick:78", 2d,
-                        $"TrollCensus.Tick: returns false (line 78) (tick {Environment.TickCount})");
-                }
-
-                return false;
+                Tally(profile.GetCustomSpawnPoint());
+                counted = true;
             }
         }
 
-        Vector3 bed = profile.GetCustomSpawnPoint();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Step:112", 2d))
+        {
+            ModLog.Every("TrollCensus.Step:112", 2d, $"TrollCensus.Step: returns {counted} (line 112) - scanning {_scanning}");
+        }
+
+        return counted;
+    }
+
+    // The scan is complete: counts the trolls within the spawn bed radius and starts the wait for the next scan.
+    private static void Tally(Vector3 bed)
+    {
         float r2 = ModSettings.SpawnBedRadius.Value * ModSettings.SpawnBedRadius.Value;
         int n = 0;
         foreach (ZDO z in Scan)
         {
-            if (z == null)
+            if (z != null)
             {
-                continue;
-            }
-
-            Vector3 d = z.GetPosition() - bed;
-            d.y = 0f;
-            if (d.sqrMagnitude <= r2)
-            {
-                n++;
+                Vector3 d = z.GetPosition() - bed;
+                d.y = 0f;
+                if (d.sqrMagnitude <= r2)
+                {
+                    n++;
+                }
             }
         }
 
@@ -142,14 +141,9 @@ internal static class TrollCensus
         _scanning = false;
         _nextStart = Time.time + RecountSeconds;
         Scan.Clear();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tally:0", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:110", 2d))
-            {
-                ModLog.Every("TrollCensus.Tick:110", 2d,
-                    $"TrollCensus.Tick: returns true (line 110) (tick {Environment.TickCount})");
-            }
-
-            return true;
+            ModLog.Every("TrollCensus.Tally:0", 2d, $"TrollCensus.Tally: done - {n} troll(s) - inputs (bed={bed})");
         }
     }
 }

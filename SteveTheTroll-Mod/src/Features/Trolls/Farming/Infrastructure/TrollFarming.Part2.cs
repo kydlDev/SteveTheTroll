@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Reflection;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -248,72 +249,53 @@ internal static partial class TrollFarming
         }
 
         MineRock5 mr = source != null ? source.GetComponentInParent<MineRock5>() : null;
-        if (mr == null || HitAreas == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:260", 2d))
-                {
-                    ModLog.Every("TrollFarming.LiveArea:204", 2d,
-                        $"TrollFarming.LiveArea: returns null (line 260) - inputs (source={source}, from={from})");
-                }
-
-                return null;
-            }
-        }
-
-        var list = HitAreas.GetValue(mr) as IList;
-        if (list == null)
-        {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:274", 2d))
-                {
-                    ModLog.Every("TrollFarming.LiveArea:210", 2d,
-                        $"TrollFarming.LiveArea: returns null (line 274) - inputs (source={source}, from={from})");
-                }
-
-                return null;
-            }
-        }
-
+        var list = mr != null && HitAreas != null ? HitAreas.GetValue(mr) as IList : null;
         Collider best = null;
-        float bestD = float.MaxValue;
-        foreach (object a in list)
+        if (list != null)
         {
-            if (a == null)
+            float bestD = float.MaxValue;
+            foreach (object a in list)
             {
-                continue;
+                Collider col = LiveCollider(a);
+                if (col != null && (col.bounds.center - from).sqrMagnitude < bestD)
+                {
+                    bestD = (col.bounds.center - from).sqrMagnitude;
+                    best = col;
+                }
             }
+        }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:272", 2d))
+        {
+            ModLog.Every("TrollFarming.LiveArea:272", 2d, $"TrollFarming.LiveArea: returns {best} (line 272) - inputs (source={source}, from={from})");
+        }
+
+        return best;
+    }
+
+    // The collider of a rock's hit area when it is enabled and the area still has health; else null.
+    private static Collider LiveCollider(object a)
+    {
+        Collider col = null;
+        if (a != null)
+        {
             Type t = a.GetType();
-            Collider col = AccessTools.Field(t, "m_collider") != null
-                ? AccessTools.Field(t, "m_collider").GetValue(a) as Collider
-                : null;
-            float hp = AccessTools.Field(t, "m_health") != null
-                ? (float)AccessTools.Field(t, "m_health").GetValue(a)
-                : 1f;
-            if (col == null || !col.enabled || hp <= 0f)
+            FieldInfo colField = AccessTools.Field(t, "m_collider");
+            FieldInfo hpField = AccessTools.Field(t, "m_health");
+            Collider c = colField != null ? colField.GetValue(a) as Collider : null;
+            float hp = hpField != null ? (float)hpField.GetValue(a) : 1f;
+            if (c != null && c.enabled && hp > 0f)
             {
-                continue;
-            }
-
-            float d = (col.bounds.center - from).sqrMagnitude;
-            if (d < bestD)
-            {
-                bestD = d;
-                best = col;
+                col = c;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveCollider:297", 2d))
         {
-            Collider liveArea = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.LiveArea:315", 2d))
-            {
-                ModLog.Every("TrollFarming.LiveArea:242", 2d,
-                    $"TrollFarming.LiveArea: returns {liveArea} (line 315)");
-            }
-
-            return liveArea;
+            ModLog.Every("TrollFarming.LiveCollider:297", 2d, $"TrollFarming.LiveCollider: returns {col} (line 297) - inputs (a={a})");
         }
+
+        return col;
     }
 
     internal static Collider Biggest(GameObject g)
@@ -342,10 +324,10 @@ internal static partial class TrollFarming
 
         {
             Collider biggestResult = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Biggest:351", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Biggest:332", 2d))
             {
                 ModLog.Every("TrollFarming.Biggest:265", 2d,
-                    $"TrollFarming.Biggest: returns {biggestResult} (line 351)");
+                    $"TrollFarming.Biggest: returns {biggestResult} (line 332)");
             }
 
             return biggestResult;
@@ -390,10 +372,10 @@ internal static partial class TrollFarming
             if (__instance == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:400", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:381", 2d))
                     {
                         ModLog.Every("Steer.Prefix:296", 2d,
-                            $"Steer.Prefix: returns true (line 400) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 381) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -407,10 +389,10 @@ internal static partial class TrollFarming
             if (!TrollTaming.IsTroll(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:417", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:398", 2d))
                     {
                         ModLog.Every("Steer.Prefix:303", 2d,
-                            $"Steer.Prefix: returns true (line 417) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 398) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -422,10 +404,10 @@ internal static partial class TrollFarming
             if (view0 == null || !view0.IsValid() || !view0.IsOwner())
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:432", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:413", 2d))
                     {
                         ModLog.Every("Steer.Prefix:309", 2d,
-                            $"Steer.Prefix: returns true (line 432) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 413) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -438,10 +420,10 @@ internal static partial class TrollFarming
             if (RiddenGate.Refuses(__instance.GetComponent<Character>(), "TrollFarming.Steer"))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:448", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:429", 2d))
                     {
                         ModLog.Every("Steer.Prefix:315", 2d,
-                            $"Steer.Prefix: returns true (line 448) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 429) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -454,10 +436,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:464", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:445", 2d))
                     {
                         ModLog.Every("Steer.Prefix:322", 2d,
-                            $"Steer.Prefix: returns false (line 464) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 445) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -470,10 +452,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:480", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:461", 2d))
                     {
                         ModLog.Every("Steer.Prefix:329", 2d,
-                            $"Steer.Prefix: returns false (line 480) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 461) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -486,10 +468,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:496", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:477", 2d))
                     {
                         ModLog.Every("Steer.Prefix:336", 2d,
-                            $"Steer.Prefix: returns false (line 496) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 477) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -510,10 +492,10 @@ internal static partial class TrollFarming
                 __instance.StopMoving();
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:520", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:501", 2d))
                     {
                         ModLog.Every("Steer.Prefix:351", 2d,
-                            $"Steer.Prefix: returns false (line 520) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 501) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -538,10 +520,10 @@ internal static partial class TrollFarming
             {
                 __result = true;
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:548", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:529", 2d))
                     {
                         ModLog.Every("Steer.Prefix:358", 2d,
-                            $"Steer.Prefix: returns false (line 548) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns false (line 529) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -553,10 +535,10 @@ internal static partial class TrollFarming
             if (f == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:563", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:544", 2d))
                     {
                         ModLog.Every("Steer.Prefix:364", 2d,
-                            $"Steer.Prefix: returns true (line 563) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 544) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -568,10 +550,10 @@ internal static partial class TrollFarming
             if (view == null || !view.IsValid() || !view.IsOwner())
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:578", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:559", 2d))
                     {
                         ModLog.Every("Steer.Prefix:370", 2d,
-                            $"Steer.Prefix: returns true (line 578) - inputs (__instance={__instance}, dt={dt}, " +
+                            $"Steer.Prefix: returns true (line 559) - inputs (__instance={__instance}, dt={dt}, " +
                             $"__result={__result})");
                     }
 
@@ -587,9 +569,9 @@ internal static partial class TrollFarming
 
             {
                 bool prefixResult = !drove;
-                if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:595", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:576", 2d))
                 {
-                    ModLog.Every("Steer.Prefix:595", 2d, $"Steer.Prefix: returns {prefixResult} (line 595)");
+                    ModLog.Every("Steer.Prefix:576", 2d, $"Steer.Prefix: returns {prefixResult} (line 576)");
                 }
 
                 return prefixResult;
