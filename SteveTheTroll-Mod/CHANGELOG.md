@@ -30,7 +30,7 @@
 - The FAQ has 18 questions (new: first troll, red glow / rage, follow ends after 30 seconds, names in square brackets instead of text, translating the mod).
 
 ### Testing
-- Unit tests: 1679 passed.
+- Unit tests: 1680 passed.
 - Integration tests: 91 passed.
 - Static analysis (SonarQube): no Medium or High issues.
 - TestLab tests (in game with DrakesTestLab): the full suite of 134 tests per run, run 3 times in a row on the release build, all green (the release requirement). New or changed for this version: first troll, follow spacing, follow ends after 30 seconds, hub choice ranges, hub landing, steady riding camera, the rage tests (protect the owner, self protection, kill then follow), the 5 m keep-out circle, the attack key range at 25 m and 32 m, the four flying-enemy tests (stone and club against Gjall and Fallen Valkyrie), Gammeltroll attack key, language fallback and the trolls-history folder.
