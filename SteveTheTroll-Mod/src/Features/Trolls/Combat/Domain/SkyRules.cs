@@ -20,7 +20,7 @@ internal static class SkyRules
         {
             RuleLog.Every("SkyRules.IsAirborne", 2d,
                 $"SkyRules.IsAirborne: returns {airborne} - flies {flies}, height {heightAboveGround}, " +
-                    $"min {minHeight}");
+                $"min {minHeight}");
         }
 
         return airborne;
@@ -38,7 +38,7 @@ internal static class SkyRules
         {
             RuleLog.Every("SkyRules.Decide", 2d,
                 $"SkyRules.Decide: returns {plan} - club {club}, flat {flat}, throw {throwRange}, club " +
-                    $"reach {clubReach}");
+                $"reach {clubReach}");
         }
 
         return plan;
