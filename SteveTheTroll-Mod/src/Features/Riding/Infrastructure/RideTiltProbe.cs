@@ -14,7 +14,8 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed class RideTiltProbe
 {
-    private float _attackStart;
+    private float _attackStart, _refTime;
+    private int _frames;
     private bool _hasRef, _wasAttacking;
     private Quaternion _riderRef = Quaternion.identity, _anchorRef = Quaternion.identity;
 
@@ -47,6 +48,7 @@ internal sealed class RideTiltProbe
         RiderTiltDegMax = 0f;
         _hasRef = false;
         _wasAttacking = false;
+        _frames = 0;
         {
             float gapDegMax = GapDegMax;
             if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset:41", 2d))
@@ -79,6 +81,7 @@ internal sealed class RideTiltProbe
         if (!_hasRef)
         {
             _hasRef = true;
+            _refTime = now;
             _riderRef = riderNow;
             _anchorRef = anchorNow;
         }
@@ -91,7 +94,22 @@ internal sealed class RideTiltProbe
         _wasAttacking = attacking;
         Quaternion riderLean = riderNow * Quaternion.Inverse(_riderRef),
             anchorLean = anchorNow * Quaternion.Inverse(_anchorRef);
-        GapDegAllMax = Mathf.Max(GapDegAllMax, Quaternion.Angle(riderLean, anchorLean));
+        _frames++;
+        float gapNow = Quaternion.Angle(riderLean, anchorLean);
+        if (gapNow > GapDegAllMax)
+        {
+            GapDegAllMax = gapNow;
+            // lab diagnosis (ride-long fails about 2 in 10): a new worst frame over the limit says WHEN it happened
+            if (gapNow > 5f && RuleLog.IsOn())
+            {
+                ModLog.Verbose($"RideTiltProbe.Frame: new worst gap {gapNow} deg at frame {_frames}, " +
+                               $"{now - _refTime} s after the reference frame, attacking={attacking}, " +
+                               $"rider lean {Quaternion.Angle(Quaternion.identity, riderLean)} deg, " +
+                               $"seat lean {Quaternion.Angle(Quaternion.identity, anchorLean)} deg, " +
+                               $"dt {Time.deltaTime} s");
+            }
+        }
+
         if (!attacking)
         {
             {
