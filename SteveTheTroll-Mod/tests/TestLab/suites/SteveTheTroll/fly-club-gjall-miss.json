@@ -19,8 +19,8 @@
       "guid": "com.kydldev.KydlTools",
       "section": "SteveTheTroll - TrollTamed",
       "key": "RageRange",
-      "value": "15",
-      "label": "this test turns the rage on (the suite baseline has it off)"
+      "value": "30",
+      "label": "rage range 30 m: the Gjall hovers 14 m up (its 3D distance is above the default 15 m)"
     },
     {
       "do": "hook",
