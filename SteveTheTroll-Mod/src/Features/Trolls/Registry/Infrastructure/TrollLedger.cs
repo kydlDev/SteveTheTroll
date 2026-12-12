@@ -469,15 +469,14 @@ internal static class TrollLedger
 
         if (!IsServer() || ZDOMan.instance == null)
         {
+            bool hasExisting = existing != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:client", 2d))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:238", 2d))
-                {
-                    ModLog.Every("TrollLedger.ExistingIds:238", 2d,
-                        $"TrollLedger.ExistingIds: returns false (line 468) (tick {Environment.TickCount})");
-                }
-
-                return false;
+                ModLog.Every("TrollLedger.ExistingIds:client", 2d,
+                    $"TrollLedger.ExistingIds: returns {hasExisting} (line 479) - not the server or no ZDOMan");
             }
+
+            return hasExisting;
         }
 
         var all = new List<ZDO>();
@@ -489,17 +488,15 @@ internal static class TrollLedger
         }
         while (!scanDone);
 
+        existing = IdsOf(all);
+        bool scanned = existing != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:server", 2d))
         {
-            HashSet<string> idsOf = IdsOf(all);
-            existing = idsOf;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:247", 2d))
-            {
-                ModLog.Every("TrollLedger.ExistingIds:247", 2d,
-                    $"TrollLedger.ExistingIds: returns {idsOf} (line 501)");
-            }
-
-            return true;
+            ModLog.Every("TrollLedger.ExistingIds:server", 2d,
+                $"TrollLedger.ExistingIds: returns {scanned} (line 499) - ids {existing.Count} from {all.Count} ZDOs");
         }
+
+        return scanned;
     }
 
     /// The read-back: the file against the world. `force` skips the join delay and the once-per-world rule (tests).

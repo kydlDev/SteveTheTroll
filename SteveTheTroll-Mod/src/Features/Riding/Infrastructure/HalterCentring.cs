@@ -476,7 +476,7 @@ internal sealed class HalterCentring
 
         if (_hips == null && _rider != null)
         {
-            _hips = HalterVisual.FindDeep(_rider, "Hips");
+            HalterVisual.TryFindDeep(_rider, "Hips", out _hips);
         }
 
         {

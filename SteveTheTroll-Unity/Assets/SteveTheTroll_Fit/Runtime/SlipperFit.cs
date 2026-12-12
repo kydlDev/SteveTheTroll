@@ -110,8 +110,7 @@ public static class SlipperFit
     /// then has no anchor).
     private static void AddSocket(GameObject partsPrefab, Transform root)
     {
-        Transform src = FindSocket(partsPrefab.transform);
-        if (src == null)
+        if (!TryFindSocket(partsPrefab.transform, out Transform src))
         {
             TrollFitMath.Warn("SlipperFit: prefab '" + partsPrefab.name + "' has no '" + SocketName +
                               "' child - the troll has no anchor (rebuild the bundle)");
@@ -126,17 +125,20 @@ public static class SlipperFit
                          s.forward.ToString("F2"));
     }
 
-    private static Transform FindSocket(Transform t)
+    /// The prefab's socket child (inactive children included). Expected outcome: true with it, or false with null.
+    private static bool TryFindSocket(Transform t, out Transform socket)
     {
+        socket = null;
         foreach (Transform c in t.GetComponentsInChildren<Transform>(true))
         {
             if (c.name == SocketName)
             {
-                return c;
+                socket = c;
+                break;
             }
         }
 
-        return null;
+        return socket != null;
     }
 
     private static Part BuildPart(Transform root, MeshFilter mf, MeshRenderer mr, Transform foot, Transform toe,

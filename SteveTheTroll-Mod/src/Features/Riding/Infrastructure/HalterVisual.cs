@@ -161,9 +161,9 @@ internal sealed class HalterVisual : MonoBehaviour
             }
         }
 
-        Transform spine = FindDeep(troll.transform, "Spine1");
-        Transform head = FindDeep(troll.transform, "Head");
-        if (spine == null || head == null)
+        bool hasSpine = TryFindDeep(troll.transform, "Spine1", out Transform spine);
+        bool hasHead = TryFindDeep(troll.transform, "Head", out Transform head);
+        if (!hasSpine || !hasHead)
         {
             ModLog.Error($"HalterVisual: troll bones not found (Spine1 {spine != null}, Head {head != null})");
             return null;
@@ -220,7 +220,13 @@ internal sealed class HalterVisual : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             v._leashFrom[i] = headParts.Find(anchor[i]);
-            v._leashTo[i] = rider != null ? FindDeep(rider.transform, hand[i]) : null;
+            Transform riderHand = null;
+            if (rider != null)
+            {
+                TryFindDeep(rider.transform, hand[i], out riderHand);
+            }
+
+            v._leashTo[i] = riderHand;
             v._lines[i] = v._leashFrom[i] != null ? v._leashFrom[i].GetComponent<LineRenderer>() : null;
             if (v._lines[i] == null || v._leashTo[i] == null)
             {
@@ -581,38 +587,32 @@ internal sealed class HalterVisual : MonoBehaviour
             $"on {root.name}");
     }
 
-    internal static Transform FindDeep(Transform root, string name)
+    /// The first transform named `name` under `root` (inactive children included). Expected outcome: true with the
+    /// transform, or false with null when no child has that name.
+    internal static bool TryFindDeep(Transform root, string name, out Transform found)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.FindDeep", 2d))
+        found = null;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep", 2d))
         {
-            ModLog.Every("HalterVisual.FindDeep", 2d, $"HalterVisual.FindDeep(root={root}, name={name})");
+            ModLog.Every("HalterVisual.TryFindDeep", 2d, $"HalterVisual.TryFindDeep(root={root}, name={name})");
         }
 
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == name)
             {
-                {
-                    Transform findDeep = t;
-                    if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.FindDeep:410", 2d))
-                    {
-                        ModLog.Every("HalterVisual.FindDeep:410", 2d,
-                            $"HalterVisual.FindDeep: returns {findDeep} (line 586)");
-                    }
-
-                    return findDeep;
-                }
+                found = t;
+                break;
             }
         }
 
+        bool hasFound = found != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep:result", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.FindDeep:414", 2d))
-            {
-                ModLog.Every("HalterVisual.FindDeep:414", 2d,
-                    $"HalterVisual.FindDeep: returns null (line 598) - inputs (root={root}, name={name})");
-            }
-
-            return null;
+            ModLog.Every("HalterVisual.TryFindDeep:result", 2d,
+                $"HalterVisual.TryFindDeep: returns {hasFound} (line 616) - name={name}, found={found}");
         }
+
+        return hasFound;
     }
 }

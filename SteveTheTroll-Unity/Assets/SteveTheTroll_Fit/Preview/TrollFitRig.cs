@@ -52,8 +52,8 @@ namespace SteveTheTroll.Fit
             {
                 var foot = left ? leftFoot : rightFoot;
                 Transform root;
-                var parts = SlipperFit.Build(prefab, transform, foot, TrollFitMath.FindDeep(player,
-                    TrollFitMath.ToeOf(foot.name)), player.forward, left,
+                TrollFitMath.TryFindDeep(player, TrollFitMath.ToeOf(foot.name), out Transform toe);
+                var parts = SlipperFit.Build(prefab, transform, foot, toe, player.forward, left,
                     slipperForward, slipperSide, slipperUp, slipperYaw, slipperScale, slipperWidth, null, out root);
                 foreach (var p in parts)
                 {
@@ -106,7 +106,7 @@ namespace SteveTheTroll.Fit
             int n = TrollFitMath.PosedBones.Length;
             var bones = new Transform[n];
             var delta = new Quaternion[n];
-            for (int i = 0; i < n; i++) { bones[i] = TrollFitMath.FindDeep(troll, TrollFitMath.PosedBones[i]);
+            for (int i = 0; i < n; i++) { TrollFitMath.TryFindDeep(troll, TrollFitMath.PosedBones[i], out bones[i]);
             delta[i] = Delta(i); }
             if (rest.Length != n) { lastReport = "rest pose missing: rebuild the fit scene"; return 0f; }
             TrollFitMath.ApplyPose(bones, rest, delta, null);
@@ -114,21 +114,21 @@ namespace SteveTheTroll.Fit
             if (_scratch == null) _scratch = new Mesh { hideFlags = HideFlags.HideAndDontSave };
             float min, max;
             Vector3 pos; Quaternion rot;
-            TrollFitMath.Place(foot.position, TrollFitMath.FootForward(foot, TrollFitMath.FindDeep(player,
-                TrollFitMath.ToeOf(foot.name)), player.forward), left, forward, side, up, yaw, 0f, out pos, out rot);
+            TrollFitMath.TryFindDeep(player, TrollFitMath.ToeOf(foot.name), out Transform toe);
+            TrollFitMath.Place(foot.position, TrollFitMath.FootForward(foot, toe, player.forward), left, forward, side,
+                up, yaw, 0f, out pos, out rot);
             troll.SetPositionAndRotation(pos, rot);
             if (!TrollFitMath.MeasureY(body, _scratch, out min, out max) || max - min < 0.0001f) return 0f;
             troll.localScale *= height / (max - min);
             TrollFitMath.MeasureY(body, _scratch, out min, out max);
             float bottom = troll.position.y - min;
-            TrollFitMath.Place(foot.position, TrollFitMath.FootForward(foot, TrollFitMath.FindDeep(player,
-                TrollFitMath.ToeOf(foot.name)), player.forward), left, forward, side, up, yaw, bottom, out pos, out
-                rot);
+            TrollFitMath.Place(foot.position, TrollFitMath.FootForward(foot, toe, player.forward), left, forward, side,
+                up, yaw, bottom, out pos, out rot);
             troll.SetPositionAndRotation(pos, rot);
             var log = troll.Find("TrollLog");
             var logMesh = log != null ? log.GetComponentInChildren<MeshFilter>() : null;
-            TrollFitMath.PlaceLog(log, logMesh, troll, TrollFitMath.FindDeep(troll, "RightHan" +
-                "d"), height, logLength, logOffset, logEuler);
+            TrollFitMath.TryFindDeep(troll, "RightHand", out Transform hand);
+            TrollFitMath.PlaceLog(log, logMesh, troll, hand, height, logLength, logOffset, logEuler);
             return max - min;
         }
 
@@ -139,8 +139,12 @@ namespace SteveTheTroll.Fit
         {
             Apply();
             int i = System.Array.IndexOf(TrollFitMath.PosedBones, bone);
-            var b = i >= 0 ? TrollFitMath.FindDeep(leftTroll, bone) : null;
-            if (b == null) { Debug.LogWarning("TrollFitRig: Turn unknown bone " + bone); return Vector3.zero; }
+            Transform b = null;
+            if (i < 0 || !TrollFitMath.TryFindDeep(leftTroll, bone, out b))
+            {
+                Debug.LogWarning("TrollFitRig: Turn unknown bone " + bone);
+                return Vector3.zero;
+            }
             var axis = leftTroll.rotation * figureAxis.normalized;
             b.rotation = Quaternion.AngleAxis(deg, axis) * b.rotation;
             boneEuler[i] = (Quaternion.Inverse(rest[i]) * b.localRotation).eulerAngles;

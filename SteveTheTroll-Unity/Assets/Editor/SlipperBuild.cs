@@ -194,14 +194,13 @@ namespace SteveTheTroll.EditorTools
                     {
                         delta[i] = d.Length >= (i + 1) * 4 ? new Quaternion(d[i * 4], d[i * 4 + 1], d[i * 4 + 2],
                             d[i * 4 + 3]) : Quaternion.identity;
-                        tb[i] = TrollFitMath.FindDeep(copy.transform, TrollFitMath.PosedBones[i]);
-                        if (tb[i] == null) { Log("  WARNING: troll bone " + TrollFitMath.PosedBones[i] + " not " +
+                        if (!TrollFitMath.TryFindDeep(copy.transform, TrollFitMath.PosedBones[i], out tb[i])) { Log("  WARNING: troll bone " + TrollFitMath.PosedBones[i] + " not " +
                             "found"); continue; }
                         rest[i] = tb[i].localRotation; found++;
                     }
                     TrollFitMath.ApplyPose(tb, rest, delta, null);
-                    var hand = TrollFitMath.FindDeep(copy.transform, TrollFitMath.PosedBones.First(x => x == "RightHa" +
-                        "nd"));
+                    TrollFitMath.TryFindDeep(copy.transform, TrollFitMath.PosedBones.First(x => x == "RightHa" +
+                        "nd"), out Transform hand);
                     var scratch = new Mesh(); temp.Add(scratch);
                     float side0 = TrollFitData.Side;
                     Vector3 tpos; Quaternion trot;
