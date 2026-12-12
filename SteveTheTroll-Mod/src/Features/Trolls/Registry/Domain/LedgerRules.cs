@@ -51,9 +51,9 @@ internal static class LedgerRules
 
         {
             bool scanDue = isServer && !scanning && (lastDoneAt < 0f || now - lastDoneAt >= interval);
-            if (RuleLog.Due("LedgerRules.ScanDue:34", 2d))
+            if (RuleLog.Due("LedgerRules.ScanDue:59", 2d))
             {
-                RuleLog.Every("LedgerRules.ScanDue:34", 2d, $"LedgerRules.ScanDue: returns {scanDue} (line 34)");
+                RuleLog.Every("LedgerRules.ScanDue:59", 2d, $"LedgerRules.ScanDue: returns {scanDue} (line 59)");
             }
 
             return scanDue;
@@ -120,9 +120,9 @@ internal static class LedgerRules
         {
             bool matches = uid != 0L && fileUid == uid &&
                            string.Equals(fileWorld ?? "", world ?? "", StringComparison.OrdinalIgnoreCase);
-            if (RuleLog.Due("LedgerRules.Matches:66", 2d))
+            if (RuleLog.Due("LedgerRules.Matches:128", 2d))
             {
-                RuleLog.Every("LedgerRules.Matches:66", 2d, $"LedgerRules.Matches: returns {matches} (line 66)");
+                RuleLog.Every("LedgerRules.Matches:128", 2d, $"LedgerRules.Matches: returns {matches} (line 128)");
             }
 
             return matches;
@@ -139,9 +139,9 @@ internal static class LedgerRules
 
         {
             string toUniversalTime = utc.ToUniversalTime().ToString(StampFormat, CultureInfo.InvariantCulture);
-            if (RuleLog.Due("LedgerRules.Stamp:73", 2d))
+            if (RuleLog.Due("LedgerRules.Stamp:147", 2d))
             {
-                RuleLog.Every("LedgerRules.Stamp:73", 2d, $"LedgerRules.Stamp: returns {toUniversalTime} (line 73)");
+                RuleLog.Every("LedgerRules.Stamp:147", 2d, $"LedgerRules.Stamp: returns {toUniversalTime} (line 147)");
             }
 
             return toUniversalTime;
@@ -177,9 +177,9 @@ internal static class LedgerRules
 
         {
             string append = sb.Append("\n  ]\n}\n").ToString();
-            if (RuleLog.Due("LedgerRules.Format:99", 2d))
+            if (RuleLog.Due("LedgerRules.Format:185", 2d))
             {
-                RuleLog.Every("LedgerRules.Format:99", 2d, $"LedgerRules.Format: returns {append} (line 99)");
+                RuleLog.Every("LedgerRules.Format:185", 2d, $"LedgerRules.Format: returns {append} (line 185)");
             }
 
             return append;
@@ -204,10 +204,10 @@ internal static class LedgerRules
         {
             {
                 List<LedgerEntry> parse = list;
-                if (RuleLog.Due("LedgerRules.Parse:112", 2d))
+                if (RuleLog.Due("LedgerRules.Parse:213", 2d))
                 {
                     RuleLog.Every("LedgerRules.Parse:112", 2d,
-                        $"LedgerRules.Parse: returns {parse} (line 112)");
+                        $"LedgerRules.Parse: returns {parse} (line 213)");
                 }
 
                 return parse;
@@ -244,9 +244,9 @@ internal static class LedgerRules
 
         {
             List<LedgerEntry> parseResult = list;
-            if (RuleLog.Due("LedgerRules.Parse:143", 2d))
+            if (RuleLog.Due("LedgerRules.Parse:252", 2d))
             {
-                RuleLog.Every("LedgerRules.Parse:143", 2d, $"LedgerRules.Parse: returns {parseResult} (line 143)");
+                RuleLog.Every("LedgerRules.Parse:252", 2d, $"LedgerRules.Parse: returns {parseResult} (line 252)");
             }
 
             return parseResult;
@@ -271,62 +271,82 @@ internal static class LedgerRules
         string now = Stamp(utcNow);
         foreach (LedgerEntry e in live)
         {
+            result.Add(MarkLive(e, Find(previous, e.Id), existing, now));
             seen.Add(e.Id);
-            LedgerEntry prev = Find(previous, e.Id);
-            e.Missing = !e.Dead && existing != null && !existing.Contains(e.Id);
-            bool keepSince = prev != null && prev.Missing && prev.MissingSince.Length > 0;
-            string since = "";
-            if (e.Missing)
-            {
-                since = keepSince ? prev.MissingSince : now;
-            }
-
-            e.MissingSince = since;
-            result.Add(e);
         }
 
         foreach (LedgerEntry p in previous)
         {
-            if (seen.Contains(p.Id) || p.Dead)
+            if (!seen.Contains(p.Id) && !p.Dead && Carry(p, existing, now, utcNow))
             {
-                continue;
+                result.Add(p);
             }
-
-            bool gone = existing != null && !existing.Contains(p.Id);
-            if (gone)
-            {
-                p.Missing = true;
-                if (p.MissingSince.Length == 0)
-                {
-                    p.MissingSince = now;
-                }
-
-                DateTime since;
-                if (DateTime.TryParseExact(p.MissingSince, StampFormat, CultureInfo.InvariantCulture,
-                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out since) &&
-                    utcNow.ToUniversalTime() - since > TimeSpan.FromDays(KeepDays))
-                {
-                    continue;
-                }
-            }
-            else
-            {
-                p.Missing = false;
-                p.MissingSince = "";
-            }
-
-            result.Add(p);
         }
 
+        if (RuleLog.Due("LedgerRules.Merge:291", 2d))
         {
-            List<LedgerEntry> resultResult = result;
-            if (RuleLog.Due("LedgerRules.Merge:196", 2d))
+            RuleLog.Every("LedgerRules.Merge:291", 2d, $"LedgerRules.Merge: returns {result} (line 291)");
+        }
+
+        return result;
+    }
+
+    // A live entry: missing when its troll no longer exists, with the time it went missing (kept from the last pass).
+    private static LedgerEntry MarkLive(LedgerEntry e, LedgerEntry prev, ISet<string> existing, string now)
+    {
+        e.Missing = !e.Dead && existing != null && !existing.Contains(e.Id);
+        bool keepSince = prev != null && prev.Missing && prev.MissingSince.Length > 0;
+        e.MissingSince = e.Missing ? (keepSince ? prev.MissingSince : now) : "";
+        if (RuleLog.Due("LedgerRules.MarkLive:305", 2d))
+        {
+            RuleLog.Every("LedgerRules.MarkLive:305", 2d, $"LedgerRules.MarkLive: returns {e} (line 305) - inputs (now={now})");
+        }
+
+        return e;
+    }
+
+    // An entry of the last pass that is not live now: marked missing when its troll is gone, dropped when it has been
+    // missing longer than KeepDays. Expected outcome: false when the entry is dropped.
+    private static bool Carry(LedgerEntry p, ISet<string> existing, string now, DateTime utcNow)
+    {
+        bool keep = true;
+        if (existing != null && !existing.Contains(p.Id))
+        {
+            p.Missing = true;
+            if (p.MissingSince.Length == 0)
             {
-                RuleLog.Every("LedgerRules.Merge:196", 2d, $"LedgerRules.Merge: returns {resultResult} (line 196)");
+                p.MissingSince = now;
             }
 
-            return resultResult;
+            keep = !LongGone(p.MissingSince, utcNow);
         }
+        else
+        {
+            p.Missing = false;
+            p.MissingSince = "";
+        }
+
+        if (RuleLog.Due("LedgerRules.Carry:334", 2d))
+        {
+            RuleLog.Every("LedgerRules.Carry:334", 2d, $"LedgerRules.Carry: returns {keep} (line 334) - inputs (p={p}, now={now})");
+        }
+
+        return keep;
+    }
+
+    // The stamp is older than KeepDays.
+    private static bool LongGone(string stamp, DateTime utcNow)
+    {
+        DateTime since;
+        bool gone = DateTime.TryParseExact(stamp, StampFormat, CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out since) &&
+                    utcNow.ToUniversalTime() - since > TimeSpan.FromDays(KeepDays);
+        if (RuleLog.Due("LedgerRules.LongGone:349", 2d))
+        {
+            RuleLog.Every("LedgerRules.LongGone:349", 2d, $"LedgerRules.LongGone: returns {gone} (line 349) - inputs (stamp={stamp})");
+        }
+
+        return gone;
     }
 
     /// The entries of the file whose troll does not exist in the world now. Expected outcome: living entries only;
@@ -344,10 +364,10 @@ internal static class LedgerRules
         {
             {
                 List<LedgerEntry> missingEntries = list;
-                if (RuleLog.Due("LedgerRules.MissingEntries:206", 2d))
+                if (RuleLog.Due("LedgerRules.MissingEntries:373", 2d))
                 {
                     RuleLog.Every("LedgerRules.MissingEntries:206", 2d,
-                        $"LedgerRules.MissingEntries: returns {missingEntries} (line 206)");
+                        $"LedgerRules.MissingEntries: returns {missingEntries} (line 373)");
                 }
 
                 return missingEntries;
@@ -364,10 +384,10 @@ internal static class LedgerRules
 
         {
             List<LedgerEntry> missingEntriesResult = list;
-            if (RuleLog.Due("LedgerRules.MissingEntries:217", 2d))
+            if (RuleLog.Due("LedgerRules.MissingEntries:393", 2d))
             {
                 RuleLog.Every("LedgerRules.MissingEntries:217", 2d,
-                    $"LedgerRules.MissingEntries: returns {missingEntriesResult} (line 217)");
+                    $"LedgerRules.MissingEntries: returns {missingEntriesResult} (line 393)");
             }
 
             return missingEntriesResult;
@@ -391,10 +411,10 @@ internal static class LedgerRules
         {
             {
                 List<LedgerEntry> newlyMissing = list;
-                if (RuleLog.Due("LedgerRules.NewlyMissing:229", 2d))
+                if (RuleLog.Due("LedgerRules.NewlyMissing:420", 2d))
                 {
                     RuleLog.Every("LedgerRules.NewlyMissing:229", 2d,
-                        $"LedgerRules.NewlyMissing: returns {newlyMissing} (line 229)");
+                        $"LedgerRules.NewlyMissing: returns {newlyMissing} (line 420)");
                 }
 
                 return newlyMissing;
@@ -411,10 +431,10 @@ internal static class LedgerRules
 
         {
             List<LedgerEntry> newlyMissingResult = list;
-            if (RuleLog.Due("LedgerRules.NewlyMissing:240", 2d))
+            if (RuleLog.Due("LedgerRules.NewlyMissing:440", 2d))
             {
                 RuleLog.Every("LedgerRules.NewlyMissing:240", 2d,
-                    $"LedgerRules.NewlyMissing: returns {newlyMissingResult} (line 240)");
+                    $"LedgerRules.NewlyMissing: returns {newlyMissingResult} (line 440)");
             }
 
             return newlyMissingResult;
@@ -434,10 +454,10 @@ internal static class LedgerRules
             {
                 {
                     LedgerEntry find = e;
-                    if (RuleLog.Due("LedgerRules.Find:250", 2d))
+                    if (RuleLog.Due("LedgerRules.Find:463", 2d))
                     {
                         RuleLog.Every("LedgerRules.Find:250", 2d,
-                            $"LedgerRules.Find: returns {find} (line 250)");
+                            $"LedgerRules.Find: returns {find} (line 463)");
                     }
 
                     return find;
@@ -446,10 +466,10 @@ internal static class LedgerRules
         }
 
         {
-            if (RuleLog.Due("LedgerRules.Find:254", 2d))
+            if (RuleLog.Due("LedgerRules.Find:475", 2d))
             {
                 RuleLog.Every("LedgerRules.Find:254", 2d,
-                    $"LedgerRules.Find: returns null (line 254) - inputs (list={list}, id={id})");
+                    $"LedgerRules.Find: returns null (line 475) - inputs (list={list}, id={id})");
             }
 
             return null;
@@ -465,9 +485,9 @@ internal static class LedgerRules
 
         {
             string toString = v.ToString(format, CultureInfo.InvariantCulture);
-            if (RuleLog.Due("LedgerRules.Num:260", 2d))
+            if (RuleLog.Due("LedgerRules.Num:493", 2d))
             {
-                RuleLog.Every("LedgerRules.Num:260", 2d, $"LedgerRules.Num: returns {toString} (line 260)");
+                RuleLog.Every("LedgerRules.Num:493", 2d, $"LedgerRules.Num: returns {toString} (line 493)");
             }
 
             return toString;
@@ -483,9 +503,9 @@ internal static class LedgerRules
 
         {
             string boolResult = b ? "true" : "false";
-            if (RuleLog.Due("LedgerRules.Bool:266", 2d))
+            if (RuleLog.Due("LedgerRules.Bool:511", 2d))
             {
-                RuleLog.Every("LedgerRules.Bool:266", 2d, $"LedgerRules.Bool: returns {boolResult} (line 266)");
+                RuleLog.Every("LedgerRules.Bool:511", 2d, $"LedgerRules.Bool: returns {boolResult} (line 511)");
             }
 
             return boolResult;
@@ -506,9 +526,9 @@ internal static class LedgerRules
                 m.Success && long.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out v)
                     ? v
                     : 0L;
-            if (RuleLog.Due("LedgerRules.Long:274", 2d))
+            if (RuleLog.Due("LedgerRules.Long:534", 2d))
             {
-                RuleLog.Every("LedgerRules.Long:274", 2d, $"LedgerRules.Long: returns {longResult} (line 274)");
+                RuleLog.Every("LedgerRules.Long:534", 2d, $"LedgerRules.Long: returns {longResult} (line 534)");
             }
 
             return longResult;
@@ -529,9 +549,9 @@ internal static class LedgerRules
                 m.Success && float.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out v)
                     ? v
                     : 0f;
-            if (RuleLog.Due("LedgerRules.Flt:282", 2d))
+            if (RuleLog.Due("LedgerRules.Flt:557", 2d))
             {
-                RuleLog.Every("LedgerRules.Flt:282", 2d, $"LedgerRules.Flt: returns {flt} (line 282)");
+                RuleLog.Every("LedgerRules.Flt:557", 2d, $"LedgerRules.Flt: returns {flt} (line 557)");
             }
 
             return flt;
@@ -547,9 +567,9 @@ internal static class LedgerRules
 
         {
             bool isMatch = Regex.IsMatch(s, "\"" + key + "\":\\s*true", RegexOptions.None, RegexTimeout);
-            if (RuleLog.Due("LedgerRules.Flag:288", 2d))
+            if (RuleLog.Due("LedgerRules.Flag:575", 2d))
             {
-                RuleLog.Every("LedgerRules.Flag:288", 2d, $"LedgerRules.Flag: returns {isMatch} (line 288)");
+                RuleLog.Every("LedgerRules.Flag:575", 2d, $"LedgerRules.Flag: returns {isMatch} (line 575)");
             }
 
             return isMatch;
@@ -566,9 +586,9 @@ internal static class LedgerRules
         Match m = Regex.Match(s, "\"" + key + "\":\\s*\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.None, RegexTimeout);
         {
             string str = m.Success ? m.Groups[1].Value : "";
-            if (RuleLog.Due("LedgerRules.Str:295", 2d))
+            if (RuleLog.Due("LedgerRules.Str:594", 2d))
             {
-                RuleLog.Every("LedgerRules.Str:295", 2d, $"LedgerRules.Str: returns {str} (line 295)");
+                RuleLog.Every("LedgerRules.Str:594", 2d, $"LedgerRules.Str: returns {str} (line 594)");
             }
 
             return str;
@@ -585,9 +605,9 @@ internal static class LedgerRules
         {
             string esc = (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", " ")
                 .Replace("\r", " ");
-            if (RuleLog.Due("LedgerRules.Esc:301", 2d))
+            if (RuleLog.Due("LedgerRules.Esc:613", 2d))
             {
-                RuleLog.Every("LedgerRules.Esc:301", 2d, $"LedgerRules.Esc: returns {esc} (line 301)");
+                RuleLog.Every("LedgerRules.Esc:613", 2d, $"LedgerRules.Esc: returns {esc} (line 613)");
             }
 
             return esc;
@@ -603,9 +623,9 @@ internal static class LedgerRules
 
         {
             string unesc = (s ?? "").Replace("\\\"", "\"").Replace("\\\\", "\\");
-            if (RuleLog.Due("LedgerRules.Unesc:307", 2d))
+            if (RuleLog.Due("LedgerRules.Unesc:631", 2d))
             {
-                RuleLog.Every("LedgerRules.Unesc:307", 2d, $"LedgerRules.Unesc: returns {unesc} (line 307)");
+                RuleLog.Every("LedgerRules.Unesc:631", 2d, $"LedgerRules.Unesc: returns {unesc} (line 631)");
             }
 
             return unesc;
