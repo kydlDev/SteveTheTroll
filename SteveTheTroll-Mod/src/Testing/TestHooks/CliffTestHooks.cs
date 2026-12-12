@@ -37,7 +37,13 @@ internal static partial class CliffTestHooks
         return Search(radius,
             new CliffShape
             {
-                MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f, GridStep = 4f
+                MinRise = 4f,
+                MaxRise = 15f,
+                MinRun = 6f,
+                MaxRun = 12f,
+                FlatEnds = true,
+                MinSlope = 0f,
+                GridStep = 4f
             });
     }
 
@@ -53,28 +59,48 @@ internal static partial class CliffTestHooks
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 2.5f, MaxRise = 4f, MinRun = 3f, MaxRun = 6f, FlatEnds = true, MinSlope = 0f,
+                        MinRise = 2.5f,
+                        MaxRise = 4f,
+                        MinRun = 3f,
+                        MaxRun = 6f,
+                        FlatEnds = true,
+                        MinSlope = 0f,
                         GridStep = 4f
                     });
             case "high":
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 9f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f,
+                        MinRise = 9f,
+                        MaxRise = 15f,
+                        MinRun = 6f,
+                        MaxRun = 12f,
+                        FlatEnds = true,
+                        MinSlope = 0f,
                         GridStep = 4f
                     });
             case "mountain":
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 15f, MaxRise = 40f, MinRun = 15f, MaxRun = 45f, FlatEnds = false, MinSlope = 0.6f,
+                        MinRise = 15f,
+                        MaxRise = 40f,
+                        MinRun = 15f,
+                        MaxRun = 45f,
+                        FlatEnds = false,
+                        MinSlope = 0.6f,
                         GridStep = 8f
                     });
             default:
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 4f, MaxRise = 15f, MinRun = 6f, MaxRun = 12f, FlatEnds = true, MinSlope = 0f,
+                        MinRise = 4f,
+                        MaxRise = 15f,
+                        MinRun = 6f,
+                        MaxRun = 12f,
+                        FlatEnds = true,
+                        MinSlope = 0f,
                         GridStep = 4f
                     });
         }

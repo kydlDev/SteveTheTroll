@@ -17,7 +17,11 @@ public class RecoveryMachineTests
     {
         return m.Step(new RecoveryInput
         {
-            Now = now, StuckSeconds = stuck, SustainedSeconds = sustained, Rageable = rageable, HeadOn = headOn,
+            Now = now,
+            StuckSeconds = stuck,
+            SustainedSeconds = sustained,
+            Rageable = rageable,
+            HeadOn = headOn,
             LegDone = legDone
         });
     }
@@ -529,8 +533,11 @@ public class RecoveryBookTests
 
             RecoveryCmd cmd = machine.Step(new RecoveryInput
             {
-                Now = now, StuckSeconds = meter.StuckSeconds, SustainedSeconds = meter.SustainedSeconds,
-                Rageable = !raged && cycles == 0, LegDone = inLeg && tick % 20 == 0
+                Now = now,
+                StuckSeconds = meter.StuckSeconds,
+                SustainedSeconds = meter.SustainedSeconds,
+                Rageable = !raged && cycles == 0,
+                LegDone = inLeg && tick % 20 == 0
             });
             if (cmd == RecoveryCmd.StartRage)
             {

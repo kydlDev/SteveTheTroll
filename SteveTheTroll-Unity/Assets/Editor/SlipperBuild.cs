@@ -194,7 +194,8 @@ namespace SteveTheTroll.EditorTools
                     {
                         delta[i] = d.Length >= (i + 1) * 4 ? new Quaternion(d[i * 4], d[i * 4 + 1], d[i * 4 + 2],
                             d[i * 4 + 3]) : Quaternion.identity;
-                        if (!TrollFitMath.TryFindDeep(copy.transform, TrollFitMath.PosedBones[i], out tb[i])) { Log("  WARNING: troll bone " + TrollFitMath.PosedBones[i] + " not " +
+                        if (!TrollFitMath.TryFindDeep(copy.transform, TrollFitMath.PosedBones[i],
+                            out tb[i])) { Log("  WARNING: troll bone " + TrollFitMath.PosedBones[i] + " not " +
                             "found"); continue; }
                         rest[i] = tb[i].localRotation; found++;
                     }
@@ -204,7 +205,8 @@ namespace SteveTheTroll.EditorTools
                     var scratch = new Mesh(); temp.Add(scratch);
                     float side0 = TrollFitData.Side;
                     Vector3 tpos; Quaternion trot;
-                    TrollFitMath.Place(new FootFrame(foot.position, fwd, left), new FigureOffset(TrollFitData.Forward, side0, TrollFitData.Up, TrollFitData.Yaw, 0f), out tpos, out trot);
+                    TrollFitMath.Place(new FootFrame(foot.position, fwd, left), new FigureOffset(TrollFitData.Forward,
+                        side0, TrollFitData.Up, TrollFitData.Yaw, 0f), out tpos, out trot);
                     holder.transform.SetPositionAndRotation(tpos, trot);
                     float min, max;
                     if (!TrollFitMath.MeasureY(tbody, scratch, out min, out max)) return Done("FAIL: the troll body " +
@@ -213,10 +215,14 @@ namespace SteveTheTroll.EditorTools
                     holder.transform.localScale *= TrollFitData.Height / before;
                     TrollFitMath.MeasureY(tbody, scratch, out min, out max);
                     float bottomBelowPivot = holder.transform.position.y - min;
-                    TrollFitMath.Place(new FootFrame(foot.position, fwd, left), new FigureOffset(TrollFitData.Forward, side0, TrollFitData.Up, TrollFitData.Yaw, bottomBelowPivot), out tpos, out trot);
+                    TrollFitMath.Place(new FootFrame(foot.position, fwd, left), new FigureOffset(TrollFitData.Forward,
+                        side0, TrollFitData.Up, TrollFitData.Yaw, bottomBelowPivot), out tpos, out trot);
                     holder.transform.SetPositionAndRotation(tpos, trot);
                     var logMesh = logGo.GetComponentInChildren<MeshFilter>(true);
-                    float logLen = TrollFitMath.PlaceLog(new LogParts(logGo.transform, logMesh), holder.transform, hand, new LogFit(TrollFitData.Height, TrollFitData.LogLength, new Vector3(TrollFitData.LogOffset[0], TrollFitData.LogOffset[1], TrollFitData.LogOffset[2]), new Vector3(TrollFitData.LogEuler[0], TrollFitData.LogEuler[1],
+                    float logLen = TrollFitMath.PlaceLog(new LogParts(logGo.transform, logMesh), holder.transform,
+                        hand, new LogFit(TrollFitData.Height, TrollFitData.LogLength,
+                        new Vector3(TrollFitData.LogOffset[0], TrollFitData.LogOffset[1], TrollFitData.LogOffset[2]),
+                        new Vector3(TrollFitData.LogEuler[0], TrollFitData.LogEuler[1],
                             TrollFitData.LogEuler[2])), Vector3.zero, Quaternion.identity);
                     TrollFitMath.MeasureY(tbody, scratch, out min, out max);
                     Log("  " + side + " troll: " + found + "/" + n2 + " bones posed, " +

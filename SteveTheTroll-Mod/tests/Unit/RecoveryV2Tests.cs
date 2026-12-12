@@ -178,9 +178,12 @@ public class RecoveryV2Tests
     {
         return new RecoveryExecutor(o, new RecoveryActions
         {
-            StartRage = () => log.Add("rage"), EndRage = () => log.Add("endRage"),
-            StartLeg = d => log.Add("leg" + d.DetourNumber + "." + d.Leg), EndLeg = () => log.Add("endLeg"),
-            CycleFailed = () => log.Add("failed"), CycleReset = () => log.Add("reset")
+            StartRage = () => log.Add("rage"),
+            EndRage = () => log.Add("endRage"),
+            StartLeg = d => log.Add("leg" + d.DetourNumber + "." + d.Leg),
+            EndLeg = () => log.Add("endLeg"),
+            CycleFailed = () => log.Add("failed"),
+            CycleReset = () => log.Add("reset")
         });
     }
 
