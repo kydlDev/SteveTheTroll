@@ -19,35 +19,37 @@ internal static class BackpackDeath
 
     internal static void Prefix(Tameable __instance)
     {
-        Character troll = __instance != null ? __instance.GetComponent<Character>() : null;
-        if (troll == null || !troll.IsTamed() || !TrollTaming.IsTroll(troll))
+        bool ours = TryOwnTroll(__instance, out Character troll, out ZNetView view);
+        if (ours)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:26", 2d))
-                {
-                    ModLog.Every("BackpackDeath.Prefix:26", 2d,
-                        $"BackpackDeath.Prefix: returns (line 26) - inputs (__instance={__instance})");
-                }
-
-                return;
-            }
+            Spill(__instance, troll, view.GetZDO());
         }
 
-        ZNetView view = troll.GetComponent<ZNetView>();
-        if (view == null || !view.IsValid() || !view.IsOwner())
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:47", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:32", 2d))
-                {
-                    ModLog.Every("BackpackDeath.Prefix:32", 2d,
-                        $"BackpackDeath.Prefix: returns (line 32) - inputs (__instance={__instance})");
-                }
+            ModLog.Every("BackpackDeath.Prefix:0", 2d,
+                $"BackpackDeath.Prefix: returns (line 47) - ours {ours} - inputs (__instance={__instance})");
+        }
+    }
 
-                return;
-            }
+    // Expected outcome: true with the troll and its view when it is a tamed troll this client owns.
+    private static bool TryOwnTroll(Tameable instance, out Character troll, out ZNetView view)
+    {
+        troll = instance != null ? instance.GetComponent<Character>() : null;
+        view = troll != null && troll.IsTamed() && TrollTaming.IsTroll(troll) ? troll.GetComponent<ZNetView>() : null;
+        bool ours = view != null && view.IsValid() && view.IsOwner();
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.TryOwnTroll:47", 2d))
+        {
+            ModLog.Every("BackpackDeath.TryOwnTroll:0", 2d,
+                $"BackpackDeath.TryOwnTroll: returns {ours} (line 47) - inputs (instance={instance})");
         }
 
-        ZDO zdo = view.GetZDO();
+        return ours;
+    }
+
+    // The troll died: its whole backpack is emptied into cargo crates (or onto the ground) and the owner is told.
+    private static void Spill(Tameable instance, Character troll, ZDO zdo)
+    {
         var items = new List<ItemDrop.ItemData>();
         for (int i = 0; i < BackpackStore.ChestCount; i++)
         {
@@ -59,42 +61,54 @@ internal static class BackpackDeath
         if (items.Count == 0)
         {
             ModLog.Verbose("BackpackDeath: " + TrollTaming.Tag(troll) + " died with an empty backpack");
-            return;
         }
-
-        int crates = Drop(items, troll.transform.position + Vector3.up);
-        ModLog.Info("BackpackDeath: " + TrollTaming.Tag(troll) + " died - " + items.Count + " stack(s) dropped in " +
-                    crates + " cargo crate(s)");
-        if (TrollTaming.Owner(troll) == (Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : -1L))
+        else
         {
-            Notify.Show(Loc.T("stevethetroll_backpack_dropped", __instance.GetHoverName(), crates.ToString()),
-                Notify.Kind.Death);
+            int crates = Drop(items, troll.transform.position + Vector3.up);
+            ModLog.Info("BackpackDeath: " + TrollTaming.Tag(troll) + " died - " + items.Count +
+                        " stack(s) dropped in " + crates + " cargo crate(s)");
+            if (TrollTaming.Owner(troll) == (Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : -1L))
+            {
+                Notify.Show(Loc.T("stevethetroll_backpack_dropped", instance.GetHoverName(), crates.ToString()),
+                    Notify.Kind.Death);
+            }
         }
     }
-
     // Expected outcome: the number of crates used (0 = dropped on the ground).
     private static int Drop(List<ItemDrop.ItemData> items, Vector3 at)
     {
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(CratePrefab) : null;
-        if (prefab == null)
+        int crates = prefab == null ? DropOnGround(items, at) : FillCrates(prefab, items, at);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:87", 2d))
         {
-            ModLog.Warn("BackpackDeath: no '" + CratePrefab + "' prefab - the items drop on the ground");
-            foreach (ItemDrop.ItemData it in items)
-            {
-                ItemDrop.DropItem(it, it.m_stack, at + Random.insideUnitSphere, Quaternion.identity);
-            }
-
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:72", 2d))
-                {
-                    ModLog.Every("BackpackDeath.Drop:72", 2d,
-                        $"BackpackDeath.Drop: returns 0 (line 72) - inputs (items={items}, at={at})");
-                }
-
-                return 0;
-            }
+            ModLog.Every("BackpackDeath.Drop:87", 2d, $"BackpackDeath.Drop: returns {crates} (line 87)");
         }
 
+        return crates;
+    }
+
+    // No crate prefab: every stack falls on the ground. Expected outcome: 0 crates.
+    private static int DropOnGround(List<ItemDrop.ItemData> items, Vector3 at)
+    {
+        ModLog.Warn("BackpackDeath: no '" + CratePrefab + "' prefab - the items drop on the ground");
+        foreach (ItemDrop.ItemData it in items)
+        {
+            ItemDrop.DropItem(it, it.m_stack, at + Random.insideUnitSphere, Quaternion.identity);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.DropOnGround:105", 2d))
+        {
+            ModLog.Every("BackpackDeath.DropOnGround:0", 2d,
+                $"BackpackDeath.DropOnGround: returns 0 (line 105) - inputs (items={items.Count}, at={at})");
+        }
+
+        return 0;
+    }
+
+    // The stacks go into cargo crates, a new crate (1.2 m further along) when one is full. Expected outcome: the number
+    // of crates made (stops early when a crate has no Container).
+    private static int FillCrates(GameObject prefab, List<ItemDrop.ItemData> items, Vector3 at)
+    {
         int crates = 0;
         Inventory inv = null;
         foreach (ItemDrop.ItemData it in items)
@@ -107,7 +121,7 @@ internal static class BackpackDeath
                 if (c == null)
                 {
                     ModLog.Warn("BackpackDeath: '" + CratePrefab + "' has no Container");
-                    return crates;
+                    break;
                 }
 
                 inv = c.GetInventory();
@@ -117,14 +131,11 @@ internal static class BackpackDeath
             inv.AddItem(it);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.FillCrates:139", 2d))
         {
-            int dropResult = crates;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:97", 2d))
-            {
-                ModLog.Every("BackpackDeath.Drop:97", 2d, $"BackpackDeath.Drop: returns {dropResult} (line 97)");
-            }
-
-            return dropResult;
+            ModLog.Every("BackpackDeath.FillCrates:139", 2d, $"BackpackDeath.FillCrates: returns {crates} (line 139)");
         }
+
+        return crates;
     }
 }
