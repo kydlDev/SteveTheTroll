@@ -422,219 +422,136 @@ internal static partial class TrollFarming
         // to farm).
         internal static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix", 2d))
+            // true = the game's AI step runs; false = the mod drove the troll this step
+            bool runGame = true;
+            if (IsOwnTroll(__instance))
             {
-                ModLog.Every("Steer.Prefix", 2d,
-                    $"Steer.Prefix(__instance={__instance}, dt={dt}, __result={__result})");
-            }
-
-            if (__instance == null)
-            {
+                bool drove = StepTroll(__instance, dt);
+                if (drove)
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:441", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:296", 2d,
-                            $"Steer.Prefix: returns true (line 441) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return true;
+                    __result = true;
                 }
+
+                runGame = !drove;
             }
 
-            // performance: this prefix runs for every creature's AI step; everything below (slam, rage, chase, guard,
-            // hold, return, farmer) exists on trolls only, so a boar or a greydwarf leaves here after one table lookup
-            // instead of nine component searches
-            if (!TrollTaming.IsTroll(__instance))
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:444", 2d))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:458", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:303", 2d,
-                            $"Steer.Prefix: returns true (line 458) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return true;
-                }
+                ModLog.Every("Steer.Prefix:0", 2d,
+                    $"Steer.Prefix: returns {runGame} (line 444) - inputs (__instance={__instance}, dt={dt}, __result={__result})");
             }
 
-            ZNetView view0 = __instance.GetComponent<ZNetView>();
-            if (view0 == null || !view0.IsValid() || !view0.IsOwner())
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:473", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:309", 2d,
-                            $"Steer.Prefix: returns true (line 473) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
+            return runGame;
+        }
 
-                    return true;
-                }
-            }
-
+        // performance: this prefix runs for every creature's AI step; everything after it (slam, rage, chase, guard,
+        // hold, return, farmer) exists on trolls only, so a boar or a greydwarf leaves here after one table lookup
+        // instead of nine component searches
+        private static bool IsOwnTroll(MonsterAI ai)
+        {
+            ZNetView view = ai != null && TrollTaming.IsTroll(ai) ? ai.GetComponent<ZNetView>() : null;
             // T-217 R1: a ridden troll has no autonomous driver; RidingPatch_SkipAi (Priority.First) already skips the
             // game's AI and normally this prefix with it - the gate holds whatever the patch order is
-            if (RiddenGate.Refuses(__instance.GetComponent<Character>(), "TrollFarming.Steer"))
+            bool own = view != null && view.IsValid() && view.IsOwner() &&
+                       !RiddenGate.Refuses(ai.GetComponent<Character>(), "TrollFarming.Steer");
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.IsOwnTroll:462", 2d))
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:489", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:315", 2d,
-                            $"Steer.Prefix: returns true (line 489) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return true;
-                }
+                ModLog.Every("Steer.IsOwnTroll:462", 2d, $"Steer.IsOwnTroll: returns {own} (line 462) - inputs (ai={ai})");
             }
 
-            TrollSlam slam = __instance.GetComponent<TrollSlam>();
-            if (slam != null && slam.Step(__instance))
+            return own;
+        }
+
+        /// The steps of an own troll in their order: slam, rage, chase, hold, spacing, walk back, farm. Returns whether one of
+        /// them drove the troll.
+        private static bool StepTroll(MonsterAI ai, float dt)
+        {
+            bool drove = FirstSteps(ai, dt) || Holding(ai) || Spacing(ai, dt) || WalkingBack(ai, dt) || FarmStep(ai, dt);
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.StepTroll:475", 2d))
             {
-                __result = true;
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:505", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:322", 2d,
-                            $"Steer.Prefix: returns false (line 505) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return false;
-                }
-            } // D-065: ground slams first
-
-            TrollRage rage = __instance.GetComponent<TrollRage>();
-            if (rage != null && rage.Step(__instance, dt))
-            {
-                __result = true;
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:521", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:329", 2d,
-                            $"Steer.Prefix: returns false (line 521) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return false;
-                }
-            } // D-082: rage while the player is hit
-
-            TrollChase chase = __instance.GetComponent<TrollChase>();
-            if (chase != null && chase.Step(__instance, dt))
-            {
-                __result = true;
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:537", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:336", 2d,
-                            $"Steer.Prefix: returns false (line 537) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return false;
-                }
-            } // D-084: goes for the one that hit it
-
-            Character self = __instance.GetComponent<Character>();
-            if (TrollCounter.Ignoring(self) && !TrollGuard.HasForced(self) &&
-                __instance.GetComponent<TrollFarmer>() != null)
-            {
-                TrollGuard.ClearTarget(__instance); // D-084: hits ignored, keeps farming
+                ModLog.Every("Steer.StepTroll:475", 2d, $"Steer.StepTroll: returns {drove} (line 475) - inputs (ai={ai}, dt={dt})");
             }
 
-            TrollGuard.Keep(__instance); // D-066: the forced target stays
-            if (TrollHold.Holds(__instance))
+            return drove;
+        }
+
+        // D-065: ground slams first; D-082: rage while the player is hit; D-084: goes for the one that hit it
+        private static bool FirstSteps(MonsterAI ai, float dt)
+        {
+            TrollSlam slam = ai.GetComponent<TrollSlam>();
+            TrollRage rage = ai.GetComponent<TrollRage>();
+            TrollChase chase = ai.GetComponent<TrollChase>();
+            bool stepped = (slam != null && slam.Step(ai)) || (rage != null && rage.Step(ai, dt)) ||
+                           (chase != null && chase.Step(ai, dt));
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.FirstSteps:491", 2d))
             {
-                __instance.StopMoving();
-                __result = true;
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:561", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:351", 2d,
-                            $"Steer.Prefix: returns false (line 561) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return false;
-                }
-            } // D-063
-
-            if (TrollSpacing.Step(__instance, dt))
-            {
-                __result = true;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"Steer.Prefix: returns false (D-237 spacing) - inputs (__instance={__instance}, dt={dt})");
-                }
-
-                return false; // D-237: a following troll steps away from someone closer than 3 m
+                ModLog.Every("Steer.FirstSteps:491", 2d, $"Steer.FirstSteps: returns {stepped} (line 491) - inputs (ai={ai}, dt={dt})");
             }
 
-            TrollReturn back = __instance.GetComponent<TrollReturn>();
-            if (back != null && back.Step(__instance, dt))
+            return stepped;
+        }
+
+        /// D-063: a held troll stands still. Returns whether it holds.
+        private static bool Holding(MonsterAI ai)
+        {
+            Character self = ai.GetComponent<Character>();
+            if (TrollCounter.Ignoring(self) && !TrollGuard.HasForced(self) && ai.GetComponent<TrollFarmer>() != null)
             {
-                __result = true;
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:589", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:358", 2d,
-                            $"Steer.Prefix: returns false (line 589) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return false;
-                }
-            } // D-162: past the hub's reach, no follow order - walks back
-
-            TrollFarmer f = __instance.GetComponent<TrollFarmer>();
-            if (f == null)
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:604", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:364", 2d,
-                            $"Steer.Prefix: returns true (line 604) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return true;
-                }
+                TrollGuard.ClearTarget(ai); // D-084: hits ignored, keeps farming
             }
 
-            ZNetView view = __instance.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid() || !view.IsOwner())
+            TrollGuard.Keep(ai); // D-066: the forced target stays
+            bool holds = TrollHold.Holds(ai);
+            if (holds)
             {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:619", 2d))
-                    {
-                        ModLog.Every("Steer.Prefix:370", 2d,
-                            $"Steer.Prefix: returns true (line 619) - inputs (__instance={__instance}, dt={dt}, " +
-                            $"__result={__result})");
-                    }
-
-                    return true;
-                }
+                ai.StopMoving();
             }
 
-            bool drove = f.Step(__instance, dt); // D-170: the farmer moves through its TrollContext capability
-            if (drove)
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.Holding:515", 2d))
             {
-                __result = true;
+                ModLog.Every("Steer.Holding:515", 2d, $"Steer.Holding: returns {holds} (line 515) - inputs (ai={ai})");
             }
 
-            {
-                bool prefixResult = !drove;
-                if (RuleLog.IsOn() && ModLog.IsDue("Steer.Prefix:636", 2d))
-                {
-                    ModLog.Every("Steer.Prefix:636", 2d, $"Steer.Prefix: returns {prefixResult} (line 636)");
-                }
+            return holds;
+        }
 
-                return prefixResult;
+        /// D-237: a following troll steps away from someone closer than 3 m. Returns whether it did.
+        private static bool Spacing(MonsterAI ai, float dt)
+        {
+            bool spaced = TrollSpacing.Step(ai, dt);
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.Spacing:527", 2d))
+            {
+                ModLog.Every("Steer.Spacing:527", 2d, $"Steer.Spacing: returns {spaced} (line 527) - inputs (ai={ai}, dt={dt})");
             }
+
+            return spaced;
+        }
+
+        /// D-162: past the hub's reach, no follow order - walks back. Returns whether it does.
+        private static bool WalkingBack(MonsterAI ai, float dt)
+        {
+            TrollReturn back = ai.GetComponent<TrollReturn>();
+            bool walking = back != null && back.Step(ai, dt);
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.WalkingBack:540", 2d))
+            {
+                ModLog.Every("Steer.WalkingBack:540", 2d, $"Steer.WalkingBack: returns {walking} (line 540) - inputs (ai={ai}, dt={dt})");
+            }
+
+            return walking;
+        }
+
+        /// D-170: the farmer moves through its TrollContext capability. Returns whether it drove the troll.
+        private static bool FarmStep(MonsterAI ai, float dt)
+        {
+            TrollFarmer f = ai.GetComponent<TrollFarmer>();
+            ZNetView view = f != null ? ai.GetComponent<ZNetView>() : null;
+            bool drove = view != null && view.IsValid() && view.IsOwner() && f.Step(ai, dt);
+            if (RuleLog.IsOn() && ModLog.IsDue("Steer.FarmStep:554", 2d))
+            {
+                ModLog.Every("Steer.FarmStep:554", 2d, $"Steer.FarmStep: returns {drove} (line 554) - inputs (ai={ai}, dt={dt})");
+            }
+
+            return drove;
         }
     }
 }

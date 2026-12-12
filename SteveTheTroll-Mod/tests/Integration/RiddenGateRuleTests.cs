@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -20,7 +20,7 @@ public class RiddenGateRuleTests
         new[]
         {
             @"Features\Trolls\Farming\Infrastructure\TrollFarming.Part2.cs",
-            "bool Prefix(MonsterAI __instance, float dt, ref bool __result)", "TrollFarming.Steer"
+            "bool IsOwnTroll(MonsterAI ai)", "TrollFarming.Steer"
         },
         new[]
         {
