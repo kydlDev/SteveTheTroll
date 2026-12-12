@@ -65,7 +65,8 @@ internal static class TrollTaming
         n = ready ? t.GetText() : "";
 
         {
-            string shownName = string.IsNullOrEmpty(n) ? any != null ? any.gameObject.name : "?" : n;
+            string fallback = any != null ? any.gameObject.name : "?";
+            string shownName = string.IsNullOrEmpty(n) ? fallback : n;
             if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.ShownName:61", 2d))
             {
                 ModLog.Every("TrollTaming.ShownName:61", 2d,

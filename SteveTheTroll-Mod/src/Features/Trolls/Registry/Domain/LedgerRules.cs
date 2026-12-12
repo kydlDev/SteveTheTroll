@@ -61,11 +61,12 @@ internal static class LedgerRules
     }
 
     /// The ids that count as existing when the file is written: the last finished world scan plus the trolls loaded
-    /// right now (they exist, even when the scan is older than their spawn). Null when no scan has finished yet (a
+    /// right now (they exist, even when the scan is older than their spawn). False (known = null) when no scan has finished yet (a
     /// client, or the first pass is still running): nothing is flagged missing then. Expected outcome: a new set or
     /// null.
-    internal static HashSet<string> KnownIds(ISet<string> scanned, IEnumerable<string> loaded)
+    internal static bool TryKnownIds(ISet<string> scanned, IEnumerable<string> loaded, out HashSet<string> known)
     {
+        known = null;
         if (RuleLog.Due("LedgerRules.KnownIds", 2d))
         {
             RuleLog.Every("LedgerRules.KnownIds", 2d, $"LedgerRules.KnownIds(scanned={scanned}, loaded={loaded})");
@@ -77,10 +78,10 @@ internal static class LedgerRules
                 if (RuleLog.Due("LedgerRules.KnownIds:44", 2d))
                 {
                     RuleLog.Every("LedgerRules.KnownIds:44", 2d,
-                        $"LedgerRules.KnownIds: returns null (line 44) - inputs (scanned={scanned}, loaded={loaded})");
+                        $"LedgerRules.KnownIds: returns false (line 44) - inputs (scanned={scanned}, loaded={loaded})");
                 }
 
-                return null;
+                return false;
             }
         }
 
@@ -98,12 +99,13 @@ internal static class LedgerRules
 
         {
             HashSet<string> knownIds = ids;
+            known = knownIds;
             if (RuleLog.Due("LedgerRules.KnownIds:59", 2d))
             {
-                RuleLog.Every("LedgerRules.KnownIds:59", 2d, $"LedgerRules.KnownIds: returns {knownIds} (line 59)");
+                RuleLog.Every("LedgerRules.KnownIds:59", 2d, $"LedgerRules.KnownIds: returns {knownIds} (line 108)");
             }
 
-            return knownIds;
+            return true;
         }
     }
 

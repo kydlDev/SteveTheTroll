@@ -16,8 +16,8 @@ public static class TrollFitMath
     /// Feet never turn further than this from the player's forward (D-029 clamp; the idle stance measured 16 / 64 deg).
     public const float MaxFootTurnDeg = FitGeometry.MaxFootTurnDeg;
 
-    public static Action<string> Log = s => { };
-    public static Action<string> Warn = s => { };
+    public static Action<string> Log { get; set; } = s => { };
+    public static Action<string> Warn { get; set; } = s => { };
 
     /// Bones the fit poses (the troll's own names; the player has bones with some of the same names).
     public static readonly string[] PosedBones =
