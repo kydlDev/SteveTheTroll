@@ -229,6 +229,7 @@ Removing a hub with the hammer gives back what it cost.
 | TrollHub | NoSpawnRadius    | 50      | No wild creatures spawn this close (metres) to a hub's outer edge (0 = off, restart after a change)                                                                                                  |
 | Trolls   | Two star trolls break fortress walls | true | Your tamed trolls with two stars break Ashlands fortress walls. Off: they leave them alone                                                                                                  |
 | Trolls   | Trolls mine Petrified Gammeltroll | true | Your tamed trolls break and mine the Petrified Gammeltroll. Off: they leave it alone                                                                                                          |
+| Trolls   | RageAura                         | Normal        | The red outline around a raging troll: `Normal` (4 px), `Thin` (2 px) or `Off` (no outline)                                    |
 | TrollHub | AutoAssign       | true    | A troll without a chosen hub uses the nearest one within 2000 m                                                                                                                                      |
 | DebugLog | Enable           | false   | Detailed lines in the BepInEx log for bug reports                                                                                                                                                    |
 

@@ -1,4 +1,5 @@
-// Editor-only. Renders the troll with the rage outline into PNGs (Photos folder) in an isolated preview scene, so the open scene is untouched.
+// Editor-only. Renders the troll with the rage outline into PNGs (Photos folder) in an isolated preview scene, so the
+// open scene is untouched.
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -53,8 +54,10 @@ namespace SteveTheTroll.EditorTools
 
         public static string Run()
         {
-            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/SteveTheTroll_RageOutline/StTRageOutline.shader");
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/RipReference/GameObject/Troll.prefab");
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/SteveTheTroll_RageOutline/StTRageOutline.sh" +
+                "ader");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/RipReference/GameObject/Troll.prefa" +
+                "b");
             if (shader == null || prefab == null) { return "missing shader or prefab"; }
             Directory.CreateDirectory(OutDir);
             string report = "";
@@ -85,7 +88,8 @@ namespace SteveTheTroll.EditorTools
                     {
                         if (r is SkinnedMeshRenderer || r is MeshRenderer)
                         {
-                            Clone(r, clear, "StT_RageOutlineClear"); Clone(r, mask, "StT_RageOutlineMask"); Clone(r, hull, "StT_RageOutlineHull");
+                            Clone(r, clear, "StT_RageOutlineClear"); Clone(r, mask, "StT_RageOutlineMas" +
+                                "k"); Clone(r, hull, "StT_RageOutlineHull");
                         }
                     }
                 }
@@ -117,7 +121,8 @@ namespace SteveTheTroll.EditorTools
                     Texture2D tex = new Texture2D(1024, 1024, TextureFormat.RGB24, false);
                     tex.ReadPixels(new Rect(0, 0, 1024, 1024), 0, 0);
                     tex.Apply();
-                    string file = Path.Combine(OutDir, "unity_rage-outline_" + (string)v[0] + "_view" + (a + 1) + ".png");
+                    string file = Path.Combine(OutDir, "unity_rage-outline_" + (string)v[0] + "_view" + (a + 1) + ".p" +
+                        "ng");
                     File.WriteAllBytes(file, tex.EncodeToPNG());
                     RenderTexture.active = null;
                     Object.DestroyImmediate(tex); Object.DestroyImmediate(rt); Object.DestroyImmediate(cg);

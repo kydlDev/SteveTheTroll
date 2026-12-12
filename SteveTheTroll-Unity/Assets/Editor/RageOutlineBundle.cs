@@ -1,5 +1,5 @@
-// Editor-only. Batch mode (agents): puts the rage outline shader into the "stevethetroll" bundle, builds the bundles and copies
-// them to the mod:
+// Editor-only. Batch mode (agents): puts the rage outline shader into the "stevethetroll" bundle, builds the bundles
+// and copies them to the mod:
 //   Unity.exe -batchmode -nographics -quit -projectPath "<SteveTheTroll-Unity>" -logFile <log>
 //             -executeMethod SteveTheTroll.EditorTools.RageOutlineBundle.SetupAndBuild
 using UnityEditor;

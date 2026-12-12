@@ -48,8 +48,10 @@ internal static class MountFile
         }
     }
 
-    /// "player= <id>
-    ///     ;troll= <id>
+    /// "player=
+    /// <id>
+    ///     ;troll=
+    ///     <id>
     ///         " (first line only) of THIS player. Expected outcome: true with the troll id; false with "" for empty
     ///         text, a wrong shape, another player or an empty troll id.
     private static bool TryParseLine(string text, long playerId, out string troll)

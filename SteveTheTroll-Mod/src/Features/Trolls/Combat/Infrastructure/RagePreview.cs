@@ -1,7 +1,6 @@
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
@@ -70,7 +69,8 @@ internal static class RagePreview
         }
 
         TrollRage.Force(troll, player);
-        ModLog.Info("RagePreview: an enraged preview troll stands " + Ahead + " m in front of " + player.GetPlayerName());
+        ModLog.Info(
+            "RagePreview: an enraged preview troll stands " + Ahead + " m in front of " + player.GetPlayerName());
         return troll;
     }
 }

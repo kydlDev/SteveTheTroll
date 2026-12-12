@@ -14,9 +14,13 @@ internal sealed partial class TrollRage
     private bool _forced;
     private RageOutline _outline;
 
-    /// The rage aura: a red outline around the troll like the one FocusFollowedPlayer draws (RageOutline, RageAuraWidth), and a
-    /// red light at its chest that is off unless asked for (RageAuraIntensity, RageAuraSize, RageAuraHeight). Every value is read
-    /// again each frame, so the F7 menu changes it while the troll rages.
+    /// D-238 tests (stt.rageAura): how many body renderers carry the outline now. Expected outcome: 0 when the troll
+    /// does not rage.
+    internal int OutlineRenderers => _outline == null ? 0 : _outline.Count;
+
+    /// The rage aura: a red outline around the troll like the one FocusFollowedPlayer draws (RageOutline,
+    /// RageAuraWidth), and a red light at its chest that is off unless asked for (RageAuraIntensity, RageAuraSize,
+    /// RageAuraHeight). Every value is read again each frame, so the F7 menu changes it while the troll rages.
     private void BuildAura()
     {
         _aura = new GameObject("StT_RageAura");
@@ -67,7 +71,7 @@ internal sealed partial class TrollRage
             _aura.transform.localPosition = new Vector3(0f, ModSettings.RageAuraHeight.Value, 0f);
         }
 
-        float width = ModSettings.RageAuraWidth.Value;
+        float width = ModSettings.RageOutlineWidth;
         if (width > 0f && _outline == null)
         {
             _outline = gameObject.AddComponent<RageOutline>();
@@ -83,8 +87,6 @@ internal sealed partial class TrollRage
         RageOutline.Apply(shown, width, ModSettings.RageAuraThroughWalls.Value);
     }
 
-    /// D-238 tests (stt.rageAura): how many body renderers carry the outline now. Expected outcome: 0 when the troll does not rage.
-    internal int OutlineRenderers => _outline == null ? 0 : _outline.Count;
     /// D-238 tests (stt.rageState): "raging" while a TrollRage is on the troll, "locked" while it is calm and the lock
     /// after the hard limit still runs, else "calm". Expected outcome: "calm" for a troll that never raged.
     internal static string StateOf(Character troll)

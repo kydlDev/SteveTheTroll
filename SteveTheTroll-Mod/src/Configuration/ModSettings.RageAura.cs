@@ -1,13 +1,52 @@
+using BepInEx.Configuration;
 using KydlCore.Common;
 
 namespace SteveTheTroll.Configuration;
 
 /// <summary>
-///     The rage aura of a raging troll (D-238, 2026-12-12 user): a red outline, and a red light that is off unless asked for: every value of it is a Tunable, so the F7 menu
-///     (KydlTools) changes it while the game runs. RageAuraPreview spawns a troll that stays enraged, to see the changes.
+///     The rage aura of a raging troll (D-238, 2026-12-12 user): a red outline, and a red light that is off unless
+///     asked for: every value of it is a Tunable, so the F7 menu (KydlTools) changes it while the game runs.
+///     RageAuraPreview spawns a troll that stays enraged, to see the changes.
 /// </summary>
+internal enum RageAuraLook
+{
+    /// The red outline at its normal width (the RageAuraWidth Tunable, 4 px).
+    Normal,
+
+    /// A thin outline, 2 px.
+    Thin,
+
+    /// No outline.
+    Off
+}
+
 internal static partial class ModSettings
 {
+    /// [Trolls] RageAura (F6): how strong the red outline of a raging troll is (user 2026-12-12: players can reduce it to 2 px or
+    /// switch it off). The width of Normal is the RageAuraWidth Tunable.
+    public static ConfigEntry<RageAuraLook> RageAura { get; set; }
+
+    /// The outline width in screen pixels for this frame: Off 0, Thin 2, Normal RageAuraWidth.
+    public static float RageOutlineWidth
+    {
+        get
+        {
+            RageAuraLook look = RageAura == null ? RageAuraLook.Normal : RageAura.Value;
+            if (look == RageAuraLook.Off)
+            {
+                return 0f;
+            }
+
+            return look == RageAuraLook.Thin ? System.Math.Min(2f, RageAuraWidth.Value) : RageAuraWidth.Value;
+        }
+    }
+
+    internal static void BindRageAura(ConfigFile c)
+    {
+        RageAura = c.Bind("Trolls", "RageAura", RageAuraLook.Normal,
+            "The red outline around a raging troll. Normal: 4 px wide. Thin: 2 px. Off: no outline.");
+    }
+
     public static readonly Tunable<int> RageAuraRed = new("TrollTamed", "RageAuraRed", 255, 0, 255,
         "D-238: red part (0-255) of the outline and light around a raging troll.");
 
@@ -18,19 +57,23 @@ internal static partial class ModSettings
         "D-238: blue part (0-255) of the outline and light around a raging troll.");
 
     public static readonly Tunable<float> RageAuraIntensity = new("TrollTamed", "RageAuraIntensity", 0f, 0f, 3f,
-        "D-238: brightness of the red light a raging troll throws on its surroundings (0 = no light; the outline is RageAuraWidth).");
+        "D-238: brightness of the red light a raging troll throws on its surroundings (0 = no light; the outline is " +
+        "RageAuraWidth).");
 
     public static readonly Tunable<float> RageAuraSize = new("TrollTamed", "RageAuraSize", 4f, 1f, 20f,
-        "2026-12-12: how far the red light of a raging troll reaches, in metres (the size of the glow on the ground and around it).");
+        "2026-12-12: how far the red light of a raging troll reaches, in metres (the size of the glow on the ground " +
+        "and around it).");
 
     public static readonly Tunable<float> RageAuraHeight = new("TrollTamed", "RageAuraHeight", 1.5f, 0f, 4f,
         "2026-12-12: height above the troll's feet where the red light sits, in metres.");
 
     public static readonly Tunable<float> RageAuraWidth = new("TrollTamed", "RageAuraWidth", 4f, 0f, 10f,
-        "2026-12-12: width in screen pixels of the red outline around a raging troll, like the outline of FocusFollowedPlayer (0 = no outline).");
+        "2026-12-12: width in screen pixels of the red outline around a raging troll, like the outline of " +
+        "FocusFollowedPlayer (0 = no outline). Used when [Trolls] RageAura is Normal.");
 
     public static readonly Tunable<bool> RageAuraThroughWalls = new("TrollTamed", "RageAuraThroughWalls", false,
-        "2026-12-12: the outline of a raging troll shows through walls and hills (off = only where you can see the troll).");
+        "2026-12-12: the outline of a raging troll shows through walls and hills (off = only where you can see the " +
+        "troll).");
 
     public static readonly Tunable<float> RageAuraPulse = new("TrollTamed", "RageAuraPulse", 0.15f, 0f, 0.5f,
         "2026-12-12: how much the outline and the light pulse (0 = steady, 0.5 = strong flicker).");
@@ -39,5 +82,6 @@ internal static partial class ModSettings
         "2026-12-12: how fast the outline and the light pulse (0 = no pulse).");
 
     public static readonly Tunable<bool> RageAuraPreview = new("TrollTamed", "RageAuraPreview", false,
-        "2026-12-12: switch on to get a tame troll 8 m in front of you that stays enraged, so you can change the RageAura values and see the glow at once. Switch off to remove it again.");
+        "2026-12-12: switch on to get a tame troll 8 m in front of you that stays enraged, so you can change the " +
+        "RageAura values and see the glow at once. Switch off to remove it again.");
 }
