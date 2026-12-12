@@ -67,10 +67,10 @@ internal static class TrollTaming
         {
             string fallback = any != null ? any.gameObject.name : "?";
             string shownName = string.IsNullOrEmpty(n) ? fallback : n;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.ShownName:61", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.ShownName:76", 2d))
             {
                 ModLog.Every("TrollTaming.ShownName:61", 2d,
-                    $"TrollTaming.ShownName: returns {shownName} (line 61)");
+                    $"TrollTaming.ShownName: returns {shownName} (line 76)");
             }
 
             return shownName;
@@ -85,10 +85,10 @@ internal static class TrollTaming
         if (any == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:70", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:94", 2d))
                 {
                     ModLog.Every("TrollTaming.Tag:70", 2d,
-                        $"TrollTaming.Tag: returns \"?\" (line 70) - inputs (any={any})");
+                        $"TrollTaming.Tag: returns \"?\" (line 94) - inputs (any={any})");
                 }
 
                 return "?";
@@ -101,9 +101,9 @@ internal static class TrollTaming
         {
             {
                 string value = e.Value;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:77", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:109", 2d))
                 {
-                    ModLog.Every("TrollTaming.Tag:77", 2d, $"TrollTaming.Tag: returns {value} (line 77)");
+                    ModLog.Every("TrollTaming.Tag:109", 2d, $"TrollTaming.Tag: returns {value} (line 109)");
                 }
 
                 return value;
@@ -134,9 +134,9 @@ internal static class TrollTaming
 
         {
             string tagResult = tag;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:110", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:142", 2d))
             {
-                ModLog.Every("TrollTaming.Tag:110", 2d, $"TrollTaming.Tag: returns {tagResult} (line 110)");
+                ModLog.Every("TrollTaming.Tag:142", 2d, $"TrollTaming.Tag: returns {tagResult} (line 142)");
             }
 
             return tagResult;
@@ -155,10 +155,10 @@ internal static class TrollTaming
         if (_tameableDone)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.AddTameable:127", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.AddTameable:164", 2d))
                 {
                     ModLog.Every("TrollTaming.AddTameable:127", 2d,
-                        $"TrollTaming.AddTameable: returns (line 127) (tick {Environment.TickCount})");
+                        $"TrollTaming.AddTameable: returns (line 164) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -262,10 +262,10 @@ internal static class TrollTaming
 
         {
             var trollSounds = new EffectList { m_effectPrefabs = list.ToArray() };
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollSounds:222", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollSounds:271", 2d))
             {
                 ModLog.Every("TrollTaming.TrollSounds:222", 2d,
-                    $"TrollTaming.TrollSounds: returns {trollSounds} (line 222)");
+                    $"TrollTaming.TrollSounds: returns {trollSounds} (line 271)");
             }
 
             return trollSounds;
@@ -279,10 +279,10 @@ internal static class TrollTaming
         {
             {
                 bool isTroll = c != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.IsTroll:230", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.IsTroll:288", 2d))
                 {
                     ModLog.Every("TrollTaming.IsTroll:230", 2d,
-                        $"TrollTaming.IsTroll: returns {isTroll} (line 230)");
+                        $"TrollTaming.IsTroll: returns {isTroll} (line 288)");
                 }
 
                 return isTroll;
@@ -311,9 +311,9 @@ internal static class TrollTaming
 
         {
             bool isTrollResult = troll;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.IsTroll:250", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.IsTroll:319", 2d))
             {
-                ModLog.Every("TrollTaming.IsTroll:250", 2d, $"TrollTaming.IsTroll: returns {isTrollResult} (line 250)");
+                ModLog.Every("TrollTaming.IsTroll:319", 2d, $"TrollTaming.IsTroll: returns {isTrollResult} (line 319)");
             }
 
             return isTrollResult;
@@ -333,10 +333,10 @@ internal static class TrollTaming
         if (ai == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.StopFollow:263", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.StopFollow:342", 2d))
                 {
                     ModLog.Every("TrollTaming.StopFollow:263", 2d,
-                        $"TrollTaming.StopFollow: returns (line 263) - inputs (ai={ai})");
+                        $"TrollTaming.StopFollow: returns (line 342) - inputs (ai={ai})");
                 }
 
                 return;
@@ -362,9 +362,9 @@ internal static class TrollTaming
         ZNetView nview = c != null ? CharView(c) : null;
         {
             ZDO zdoResult = nview != null && nview.IsValid() ? nview.GetZDO() : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Zdo:279", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Zdo:370", 2d))
             {
-                ModLog.Every("TrollTaming.Zdo:279", 2d, $"TrollTaming.Zdo: returns {zdoResult} (line 279)");
+                ModLog.Every("TrollTaming.Zdo:370", 2d, $"TrollTaming.Zdo: returns {zdoResult} (line 370)");
             }
 
             return zdoResult;
@@ -382,9 +382,9 @@ internal static class TrollTaming
         ZDO zdo = Zdo(troll);
         {
             long ownerResult = zdo != null ? zdo.GetLong(OwnerKey) : 0L;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Owner:287", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Owner:390", 2d))
             {
-                ModLog.Every("TrollTaming.Owner:287", 2d, $"TrollTaming.Owner: returns {ownerResult} (line 287)");
+                ModLog.Every("TrollTaming.Owner:390", 2d, $"TrollTaming.Owner: returns {ownerResult} (line 390)");
             }
 
             return ownerResult;
@@ -401,10 +401,10 @@ internal static class TrollTaming
                 "TrollTaming: cannot set the owner (zdo " + (zdo != null) + ", player " + (player != null) + ")");
             {
                 bool setOwner = zdo != null && player != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.SetOwner:298", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.SetOwner:410", 2d))
                 {
                     ModLog.Every("TrollTaming.SetOwner:298", 2d,
-                        $"TrollTaming.SetOwner: returns {setOwner} (line 298)");
+                        $"TrollTaming.SetOwner: returns {setOwner} (line 410)");
                 }
 
                 return setOwner;
@@ -417,10 +417,10 @@ internal static class TrollTaming
                        player.GetPlayerID() + ")");
         {
             bool result = zdo.GetLong(OwnerKey) == player.GetPlayerID();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.SetOwner:305", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.SetOwner:426", 2d))
             {
                 ModLog.Every("TrollTaming.SetOwner:305", 2d,
-                    $"TrollTaming.SetOwner: returns {result} (line 305)");
+                    $"TrollTaming.SetOwner: returns {result} (line 426)");
             }
 
             return result;
@@ -440,9 +440,9 @@ internal static class TrollTaming
         {
             {
                 bool wearsResult = ready;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears:315", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears:448", 2d))
                 {
-                    ModLog.Every("TrollTaming.Wears:315", 2d, $"TrollTaming.Wears: returns {wearsResult} (line 315)");
+                    ModLog.Every("TrollTaming.Wears:448", 2d, $"TrollTaming.Wears: returns {wearsResult} (line 448)");
                 }
 
                 return wearsResult;
@@ -452,9 +452,9 @@ internal static class TrollTaming
         VisEquipment vis = p.GetComponent<VisEquipment>();
         {
             bool wearsValue = vis != null && UtilityHash(vis) == SlipperItem.Hash;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears:319", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears:460", 2d))
             {
-                ModLog.Every("TrollTaming.Wears:319", 2d, $"TrollTaming.Wears: returns {wearsValue} (line 319)");
+                ModLog.Every("TrollTaming.Wears:460", 2d, $"TrollTaming.Wears: returns {wearsValue} (line 460)");
             }
 
             return wearsValue;
@@ -488,10 +488,10 @@ internal static class TrollTaming
 
         {
             Player nearestWearer = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer:343", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer:497", 2d))
             {
                 ModLog.Every("TrollTaming.NearestWearer:343", 2d,
-                    $"TrollTaming.NearestWearer: returns {nearestWearer} (line 343)");
+                    $"TrollTaming.NearestWearer: returns {nearestWearer} (line 497)");
             }
 
             return nearestWearer;
@@ -509,10 +509,10 @@ internal static class TrollTaming
         if (p == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:352", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:518", 2d))
                 {
                     ModLog.Every("TrollTaming.OwnTrollCount:352", 2d,
-                        $"TrollTaming.OwnTrollCount: returns 0 (line 352) - inputs (p={p}, range={range})");
+                        $"TrollTaming.OwnTrollCount: returns 0 (line 518) - inputs (p={p}, range={range})");
                 }
 
                 return 0;
@@ -532,10 +532,10 @@ internal static class TrollTaming
 
         {
             int ownTrollCount = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:366", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:541", 2d))
             {
                 ModLog.Every("TrollTaming.OwnTrollCount:366", 2d,
-                    $"TrollTaming.OwnTrollCount: returns {ownTrollCount} (line 366)");
+                    $"TrollTaming.OwnTrollCount: returns {ownTrollCount} (line 541)");
             }
 
             return ownTrollCount;
@@ -568,20 +568,24 @@ internal static class TrollTaming
 
         Character best = null;
         distance = -1f;
-        if (p == null)
+        if (p != null)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll:387", 2d))
-                {
-                    ModLog.Every("TrollTaming.OwnTroll:387", 2d,
-                        $"TrollTaming.OwnTroll: returns null (line 387) - inputs (p={p})");
-                }
-
-                return null;
-            }
+            CollectOwn(p.GetPlayerID());
+            best = NearestOwn(p, out distance);
         }
 
-        long id = p.GetPlayerID();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll:583", 2d))
+        {
+            ModLog.Every("TrollTaming.OwnTroll:0", 2d,
+                $"TrollTaming.OwnTroll: returns {best} (line 583) - distance {distance}");
+        }
+
+        return best;
+    }
+
+    // Fills Trolls with the living tamed trolls of this player id.
+    private static void CollectOwn(long id)
+    {
         Trolls.Clear();
         foreach (Character c in Character.GetAllCharacters())
         {
@@ -591,6 +595,17 @@ internal static class TrollTaming
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.CollectOwn:0", 2d))
+        {
+            ModLog.Every("TrollTaming.CollectOwn:0", 2d, $"TrollTaming.CollectOwn: {Trolls.Count} troll(s) for id {id}");
+        }
+    }
+
+    // The nearest of Trolls to the player. Expected outcome: null with -1 when Trolls is empty.
+    private static Character NearestOwn(Player p, out float distance)
+    {
+        Character best = null;
+        distance = -1f;
         foreach (Character c in Trolls)
         {
             float d = Vector3.Distance(p.transform.position, c.transform.position);
@@ -601,15 +616,11 @@ internal static class TrollTaming
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestOwn:624", 2d))
         {
-            Character ownTroll = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll:410", 2d))
-            {
-                ModLog.Every("TrollTaming.OwnTroll:410", 2d,
-                    $"TrollTaming.OwnTroll: returns {ownTroll} (line 410)");
-            }
-
-            return ownTroll;
+            ModLog.Every("TrollTaming.NearestOwn:624", 2d, $"TrollTaming.NearestOwn: returns {best} (line 624) - distance {distance}");
         }
+
+        return best;
     }
 }

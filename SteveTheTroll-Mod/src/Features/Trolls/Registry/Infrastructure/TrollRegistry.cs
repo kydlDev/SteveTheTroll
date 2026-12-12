@@ -64,9 +64,9 @@ internal static partial class TrollRegistry
         Refresh(true);
         {
             List<TrollInfo> trollsResult = Known;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Trolls:56", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Trolls:72", 2d))
             {
-                ModLog.Every("TrollRegistry.Trolls:56", 2d, $"TrollRegistry.Trolls: returns {trollsResult} (line 56)");
+                ModLog.Every("TrollRegistry.Trolls:72", 2d, $"TrollRegistry.Trolls: returns {trollsResult} (line 72)");
             }
 
             return trollsResult;
@@ -85,9 +85,9 @@ internal static partial class TrollRegistry
         Load();
         {
             List<TrollInfo> peek = Known;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Peek:64", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Peek:93", 2d))
             {
-                ModLog.Every("TrollRegistry.Peek:64", 2d, $"TrollRegistry.Peek: returns {peek} (line 64)");
+                ModLog.Every("TrollRegistry.Peek:93", 2d, $"TrollRegistry.Peek: returns {peek} (line 93)");
             }
 
             return peek;
@@ -116,10 +116,10 @@ internal static partial class TrollRegistry
 
         {
             int livingCount = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.LivingCount:81", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.LivingCount:125", 2d))
             {
                 ModLog.Every("TrollRegistry.LivingCount:81", 2d,
-                    $"TrollRegistry.LivingCount: returns {livingCount} (line 81)");
+                    $"TrollRegistry.LivingCount: returns {livingCount} (line 125)");
             }
 
             return livingCount;
@@ -137,10 +137,10 @@ internal static partial class TrollRegistry
         if (Player.m_localPlayer == null || !ModSettings.On)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:90", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:146", 2d))
                 {
                     ModLog.Every("TrollRegistry.Tick:90", 2d,
-                        $"TrollRegistry.Tick: returns false (line 90) (tick {Environment.TickCount})");
+                        $"TrollRegistry.Tick: returns false (line 146) (tick {Environment.TickCount})");
                 }
 
                 return false;
@@ -156,10 +156,10 @@ internal static partial class TrollRegistry
         {
             SlowStages(t0, t1, t1, t1, t1);
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:96", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:165", 2d))
                 {
                     ModLog.Every("TrollRegistry.Tick:96", 2d,
-                        $"TrollRegistry.Tick: returns false (line 96) (tick {Environment.TickCount})");
+                        $"TrollRegistry.Tick: returns false (line 165) (tick {Environment.TickCount})");
                 }
 
                 return false;
@@ -174,9 +174,9 @@ internal static partial class TrollRegistry
         bool tickResult = Refresh(false);
         SlowStages(t0, t1, t2, t3, Stopwatch.GetTimestamp());
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:102", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Tick:182", 2d))
             {
-                ModLog.Every("TrollRegistry.Tick:102", 2d, $"TrollRegistry.Tick: returns {tickResult} (line 102)");
+                ModLog.Every("TrollRegistry.Tick:182", 2d, $"TrollRegistry.Tick: returns {tickResult} (line 182)");
             }
 
             return tickResult;
@@ -207,10 +207,10 @@ internal static partial class TrollRegistry
         if (zdo == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.IdOf:111", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.IdOf:216", 2d))
                 {
                     ModLog.Every("TrollRegistry.IdOf:111", 2d,
-                        $"TrollRegistry.IdOf: returns \"\" (line 111) - inputs (troll={troll})");
+                        $"TrollRegistry.IdOf: returns \"\" (line 216) - inputs (troll={troll})");
                 }
 
                 return "";
@@ -228,9 +228,9 @@ internal static partial class TrollRegistry
 
         {
             string idOf = id;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.IdOf:123", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.IdOf:236", 2d))
             {
-                ModLog.Every("TrollRegistry.IdOf:123", 2d, $"TrollRegistry.IdOf: returns {idOf} (line 123)");
+                ModLog.Every("TrollRegistry.IdOf:236", 2d, $"TrollRegistry.IdOf: returns {idOf} (line 236)");
             }
 
             return idOf;
@@ -267,10 +267,10 @@ internal static partial class TrollRegistry
                     (now ? "written to the troll" : pendingText) + ")");
         {
             bool setFocus = now;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.SetFocus:154", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.SetFocus:276", 2d))
             {
                 ModLog.Every("TrollRegistry.SetFocus:154", 2d,
-                    $"TrollRegistry.SetFocus: returns {setFocus} (line 154)");
+                    $"TrollRegistry.SetFocus: returns {setFocus} (line 276)");
             }
 
             return setFocus;
@@ -289,10 +289,10 @@ internal static partial class TrollRegistry
         {
             string biomeAt =
                 WorldGenerator.instance != null ? WorldGenerator.instance.GetBiome(pos).ToString() : "";
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeAt:162", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeAt:298", 2d))
             {
                 ModLog.Every("TrollRegistry.BiomeAt:162", 2d,
-                    $"TrollRegistry.BiomeAt: returns {biomeAt} (line 162)");
+                    $"TrollRegistry.BiomeAt: returns {biomeAt} (line 298)");
             }
 
             return biomeAt;
@@ -311,10 +311,10 @@ internal static partial class TrollRegistry
         if (string.IsNullOrEmpty(id))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo:171", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo:320", 2d))
                 {
                     ModLog.Every("TrollRegistry.MovedTo:171", 2d,
-                        $"TrollRegistry.MovedTo: returns (line 171) - inputs (id={id}, pos={pos})");
+                        $"TrollRegistry.MovedTo: returns (line 320) - inputs (id={id}, pos={pos})");
                 }
 
                 return;
@@ -326,10 +326,10 @@ internal static partial class TrollRegistry
         if (t == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo:178", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.MovedTo:335", 2d))
                 {
                     ModLog.Every("TrollRegistry.MovedTo:178", 2d,
-                        $"TrollRegistry.MovedTo: returns (line 178) - inputs (id={id}, pos={pos})");
+                        $"TrollRegistry.MovedTo: returns (line 335) - inputs (id={id}, pos={pos})");
                 }
 
                 return;
@@ -360,10 +360,10 @@ internal static partial class TrollRegistry
             {
                 {
                     Character findLoaded = c;
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded:199", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded:369", 2d))
                     {
                         ModLog.Every("TrollRegistry.FindLoaded:199", 2d,
-                            $"TrollRegistry.FindLoaded: returns {findLoaded} (line 199)");
+                            $"TrollRegistry.FindLoaded: returns {findLoaded} (line 369)");
                     }
 
                     return findLoaded;
@@ -372,10 +372,10 @@ internal static partial class TrollRegistry
         }
 
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded:203", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.FindLoaded:381", 2d))
             {
                 ModLog.Every("TrollRegistry.FindLoaded:203", 2d,
-                    $"TrollRegistry.FindLoaded: returns null (line 203) - inputs (id={id})");
+                    $"TrollRegistry.FindLoaded: returns null (line 381) - inputs (id={id})");
             }
 
             return null;
@@ -388,10 +388,10 @@ internal static partial class TrollRegistry
         if (p == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:211", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:397", 2d))
                 {
                     ModLog.Every("TrollRegistry.Refresh:211", 2d,
-                        $"TrollRegistry.Refresh: returns false (line 211) - inputs (force={force})");
+                        $"TrollRegistry.Refresh: returns false (line 397) - inputs (force={force})");
                 }
 
                 return false;
@@ -466,10 +466,10 @@ internal static partial class TrollRegistry
         Save();
         _lastSaveMs = RefreshClock.Elapsed.TotalMilliseconds - _lastReadMs;
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:278", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.Refresh:475", 2d))
             {
                 ModLog.Every("TrollRegistry.Refresh:278", 2d,
-                    $"TrollRegistry.Refresh: returns true (line 278) - inputs (force={force})");
+                    $"TrollRegistry.Refresh: returns true (line 475) - inputs (force={force})");
             }
 
             return true;
@@ -494,9 +494,8 @@ internal static partial class TrollRegistry
         t.Status = StatusOf(c);
         t.Focus = zdo != null ? zdo.GetString(FocusKey, t.Focus) : t.Focus;
         t.Farming = TrollFarming.Farming(c);
-        float now = Time.time, last;
-        if ((_forceRead || !SlowAt.TryGetValue(t.Id, out last) || now - last >= SlowSeconds) &&
-            (_forceRead || !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs)))
+        float now = Time.time;
+        if (ScanDue(SlowAt, t.Id, now, SlowSeconds))
         {
             SlowAt[t.Id] = now;
             t.Attacks = AttacksOf(c);
@@ -512,22 +511,57 @@ internal static partial class TrollRegistry
         t.Y = pos.y;
         t.Z = pos.z;
         SetDestination(t, pos, HubRegistry.For(c));
-        Vector3 from;
-        if ((_forceRead || t.Biome.Length == 0 || !BiomeFrom.TryGetValue(t.Id, out from) ||
-             (pos - from).sqrMagnitude > BiomeMoveMeters * BiomeMoveMeters) && (_forceRead ||
-                !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs)))
+        if (BiomeDue(t, pos))
         {
             t.Biome = BiomeAt(pos); // D-126: the focus drop-down's biome items
             BiomeFrom[t.Id] = pos;
         }
 
-        if ((_forceRead || !PackAt.TryGetValue(t.Id, out last) || now - last >= BackpackSeconds) &&
-            (_forceRead || !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs)))
+        if (ScanDue(PackAt, t.Id, now, BackpackSeconds))
         {
             PackAt[t.Id] = now;
             BackpackStore.Fill(zdo, out t.BackpackUsed, out t.BackpackSlots); // D-096
         }
 
         t.LastSeenTicks = DateTime.UtcNow.Ticks;
+    }
+
+    // A slow scan (attacks / resists, backpack) is due when forced, or `period` seconds after its last run, and there
+    // is time left in this refresh's budget. Expected outcome: true when forced.
+    private static bool ScanDue(Dictionary<string, float> lastAt, string id, float now, float period)
+    {
+        bool due = _forceRead || ((!lastAt.TryGetValue(id, out float last) || now - last >= period) && HasBudget());
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.ScanDue:539", 2d))
+        {
+            ModLog.Every("TrollRegistry.ScanDue:539", 2d, $"TrollRegistry.ScanDue: returns {due} (line 539) - id {id}");
+        }
+
+        return due;
+    }
+
+    // The biome (D-126, the focus drop-down's biome items) is re-read when forced, empty, or the troll moved more than
+    // BiomeMoveMeters since the last read - and there is budget left.
+    private static bool BiomeDue(TrollInfo t, Vector3 pos)
+    {
+        bool moved = !BiomeFrom.TryGetValue(t.Id, out Vector3 from) ||
+                     (pos - from).sqrMagnitude > BiomeMoveMeters * BiomeMoveMeters;
+        bool due = _forceRead || ((t.Biome.Length == 0 || moved) && HasBudget());
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.BiomeDue:554", 2d))
+        {
+            ModLog.Every("TrollRegistry.BiomeDue:554", 2d, $"TrollRegistry.BiomeDue: returns {due} (line 554) - id {t.Id}");
+        }
+
+        return due;
+    }
+
+    private static bool HasBudget()
+    {
+        bool has = !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry.HasBudget:565", 2d))
+        {
+            ModLog.Every("TrollRegistry.HasBudget:565", 2d, $"TrollRegistry.HasBudget: returns {has} (line 565)");
+        }
+
+        return has;
     }
 }
