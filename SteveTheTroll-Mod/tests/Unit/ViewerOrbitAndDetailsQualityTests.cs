@@ -98,8 +98,8 @@ public class ViewerOrbitAndDetailsQualityTests
     {
         var s = new ViewerSettings { StartYaw = 30f, StartPitch = 20f, PanSpeed = 1f, PanLimit = 3f };
         var o = new ViewerOrbit(s);
-        ViewerMath.CameraAxes(o.Yaw, o.Pitch, out float rx, out float ry, out float rz, out float ux, out float uy,
-            out float uz);
+        ViewerMath.CameraRight(o.Yaw, out float rx, out float ry, out float rz);
+        ViewerMath.CameraUp(o.Yaw, o.Pitch, out float ux, out float uy, out float uz);
         Assert.That(o.Pan(10f, 20f, 100f), Is.True);
         const float k = 1f / 100f;
         using (Assert.EnterMultipleScope())

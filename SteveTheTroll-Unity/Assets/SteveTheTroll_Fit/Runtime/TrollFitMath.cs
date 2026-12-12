@@ -3,6 +3,70 @@ using UnityEngine;
 
 namespace SteveTheTroll.Fit;
 
+/// <summary>The foot the figure stands on: its world position, its forward (FootForward) and which foot it is.</summary>
+public readonly struct FootFrame
+{
+    public FootFrame(Vector3 position, Vector3 forward, bool left)
+    {
+        Position = position;
+        Forward = forward;
+        Left = left;
+    }
+
+    public Vector3 Position { get; }
+    public Vector3 Forward { get; }
+    public bool Left { get; }
+}
+
+/// <summary>Where the figure stands in the foot frame: offsets (m), yaw (degrees) and the lowest vertex below the pivot.</summary>
+public readonly struct FigureOffset
+{
+    public FigureOffset(float forward, float side, float up, float yawDeg, float bottomBelowPivot)
+    {
+        Forward = forward;
+        Side = side;
+        Up = up;
+        YawDeg = yawDeg;
+        BottomBelowPivot = bottomBelowPivot;
+    }
+
+    public float Forward { get; }
+    public float Side { get; }
+    public float Up { get; }
+    public float YawDeg { get; }
+    public float BottomBelowPivot { get; }
+}
+
+/// <summary>The troll's log: its root and the mesh that gives its size.</summary>
+public readonly struct LogParts
+{
+    public LogParts(Transform root, MeshFilter mesh)
+    {
+        Root = root;
+        Mesh = mesh;
+    }
+
+    public Transform Root { get; }
+    public MeshFilter Mesh { get; }
+}
+
+/// <summary>The fitted log placement: figure height, length ratio, offset ratio (figure frame) and euler angles.</summary>
+public readonly struct LogFit
+{
+    public LogFit(float height, float lengthRatio, Vector3 offsetRatio, Vector3 euler)
+    {
+        Height = height;
+        LengthRatio = lengthRatio;
+        OffsetRatio = offsetRatio;
+        Euler = euler;
+    }
+
+    public float Height { get; }
+    public float LengthRatio { get; }
+    public Vector3 OffsetRatio { get; }
+    public Vector3 Euler { get; }
+}
+
 /// <summary>
 ///     The ONE place the mini troll's pose, size and placement are computed (D-014). Compiled into the Unity fit scene
 ///     AND into the mod (SteveTheTroll.csproj links Assets/SteveTheTroll_Fit/Runtime/*.cs), so what is fitted in Unity
@@ -63,10 +127,12 @@ public static class TrollFitMath
 
     /// World pose of the figure root in the FOOT's frame (footForward from FootForward). Expected outcome: rotation is
     /// upright.
-    public static void Place(Vector3 footPos, Vector3 footForward, bool leftFoot, float forward, float side, float up,
-        float yawDeg,
-        float bottomBelowPivot, out Vector3 position, out Quaternion rotation)
+    public static void Place(FootFrame foot, FigureOffset offset, out Vector3 position, out Quaternion rotation)
     {
+        Vector3 footPos = foot.Position, footForward = foot.Forward;
+        bool leftFoot = foot.Left;
+        float forward = offset.Forward, side = offset.Side, up = offset.Up, yawDeg = offset.YawDeg;
+        float bottomBelowPivot = offset.BottomBelowPivot;
         position = FitGeometry.FootFramePosition(footPos, footForward, leftFoot, forward, side, up, bottomBelowPivot);
         rotation = Quaternion.Euler(0f, FitGeometry.FigureYawDeg(footForward, yawDeg), 0f);
     }
@@ -137,19 +203,21 @@ public static class TrollFitMath
     /// right hand: longest mesh axis = lengthRatio * height (world m), mesh centre = hand + figure-frame offset
     /// (offsetRatio * height), rotation = figure rotation * euler. Expected outcome: returns the log's world length (m)
     /// after scaling.
-    public static float PlaceLog(Transform logRoot, MeshFilter logMesh, Transform figure, Transform hand, float height,
-        float lengthRatio, Vector3 offsetRatio, Vector3 euler)
+    public static float PlaceLog(LogParts log, Transform figure, Transform hand, LogFit fit)
     {
-        return PlaceLog(logRoot, logMesh, figure, hand, height, lengthRatio, offsetRatio, euler, Vector3.zero,
-            Quaternion.identity);
+        return PlaceLog(log, figure, hand, fit, Vector3.zero, Quaternion.identity);
     }
 
     /// Same, plus the in-game fine tune (D-019): extraOffset in metres in the figure frame (x right, y up, z forward)
     /// and extraTurn applied in the figure frame on top of the fitted rotation (yaw about up, pitch about right, roll
     /// about forward).
-    public static float PlaceLog(Transform logRoot, MeshFilter logMesh, Transform figure, Transform hand, float height,
-        float lengthRatio, Vector3 offsetRatio, Vector3 euler, Vector3 extraOffset, Quaternion extraTurn)
+    public static float PlaceLog(LogParts log, Transform figure, Transform hand, LogFit fit, Vector3 extraOffset,
+        Quaternion extraTurn)
     {
+        Transform logRoot = log.Root;
+        MeshFilter logMesh = log.Mesh;
+        float height = fit.Height, lengthRatio = fit.LengthRatio;
+        Vector3 offsetRatio = fit.OffsetRatio, euler = fit.Euler;
         if (logRoot == null || logMesh == null || logMesh.sharedMesh == null || figure == null || hand == null)
         {
             Warn("TrollFitMath: PlaceLog missing a part");

@@ -6,6 +6,44 @@ using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Fit;
 
+/// <summary>The player's foot the slipper goes on: its bones, the player's forward and which foot it is.</summary>
+public readonly struct FootRig
+{
+    public FootRig(Transform foot, Transform toe, Vector3 playerForward, bool left)
+    {
+        Foot = foot;
+        Toe = toe;
+        PlayerForward = playerForward;
+        Left = left;
+    }
+
+    public Transform Foot { get; }
+    public Transform Toe { get; }
+    public Vector3 PlayerForward { get; }
+    public bool Left { get; }
+}
+
+/// <summary>Where the slipper sits in the foot's frame: offsets (m), yaw (degrees), scale and width factor.</summary>
+public readonly struct SlipperPose
+{
+    public SlipperPose(float forward, float side, float up, float yawDeg, float scale, float width)
+    {
+        Forward = forward;
+        Side = side;
+        Up = up;
+        YawDeg = yawDeg;
+        Scale = scale;
+        Width = width;
+    }
+
+    public float Forward { get; }
+    public float Side { get; }
+    public float Up { get; }
+    public float YawDeg { get; }
+    public float Scale { get; }
+    public float Width { get; }
+}
+
 /// <summary>
 ///     D-025: the plush slipper on one foot, built at runtime and skinned to the PLAYER's own bones (shared by the
 ///     Unity fit scene and the mod). Parts (upper / rim / sole) come from the prefab "SlipperParts" (MeshFilter +
@@ -27,11 +65,10 @@ public static class SlipperFit
     public static readonly Quaternion MeshToFoot = Quaternion.Euler(0f, 180f, 0f); // mesh toe -Z -> foot forward +Z
 
     /// Builds the slipper next to `parent` with foot + toe weights (the Unity fit scene). See the full overload.
-    public static List<Part> Build([NotNull] GameObject partsPrefab, [NotNull] Transform parent,
-        [NotNull] Transform foot,
-        [NotNull] Transform toe, Vector3 playerForward, bool left,
-        float forward, float side, float up, float yawDeg, float scale, out Transform root)
+    public static List<Part> Build([NotNull] GameObject partsPrefab, [NotNull] Transform parent, FootRig rig,
+        SlipperPose pose, out Transform root)
     {
+        Transform foot = rig.Foot, toe = rig.Toe;
         if (partsPrefab == null)
         {
             throw new ArgumentNullException(nameof(partsPrefab));
@@ -52,18 +89,20 @@ public static class SlipperFit
             throw new ArgumentNullException(nameof(toe));
         }
 
-        return Build(partsPrefab, parent, foot, toe, playerForward, left, forward, side, up, yawDeg, scale, 1f, null,
-            out root);
+        return Build(partsPrefab, parent, rig, pose, null, out root);
     }
 
     /// Builds the slipper next to `parent` (the player root in game); width scales it across the foot only. skin
     /// (refreshed by the caller in the current pose) gives the weights; null or empty = foot + toe weights. Expected
     /// outcome: one skinned part per prefab child, all bound.
-    public static List<Part> Build(GameObject partsPrefab, Transform parent, Transform foot, Transform toe,
-        Vector3 playerForward, bool left,
-        float forward, float side, float up, float yawDeg, float scale, float width, SkinTransfer skin,
-        out Transform root)
+    public static List<Part> Build(GameObject partsPrefab, Transform parent, FootRig rig, SlipperPose pose,
+        SkinTransfer skin, out Transform root)
     {
+        Transform foot = rig.Foot, toe = rig.Toe;
+        Vector3 playerForward = rig.PlayerForward;
+        bool left = rig.Left;
+        float forward = pose.Forward, side = pose.Side, up = pose.Up, yawDeg = pose.YawDeg, scale = pose.Scale;
+        float width = pose.Width;
         var parts = new List<Part>();
         root = null;
         if (partsPrefab == null || foot == null)

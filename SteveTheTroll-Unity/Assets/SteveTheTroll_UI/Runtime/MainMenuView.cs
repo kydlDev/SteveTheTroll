@@ -5,6 +5,22 @@ using UnityEngine.UIElements;
 
 namespace SteveTheTroll.Ui;
 
+/// <summary>What the menu shows (see MainMenuView.Build): every member is optional (null / 0 = none).</summary>
+internal sealed class MenuContent
+{
+    internal SlipperData Slippers { get; set; }
+    internal Func<IModelScene> MakeScene { get; set; }
+    internal ViewerSettings Viewer { get; set; }
+    internal IList<TrollInfo> Trolls { get; set; }
+    internal Action<string, string> FocusChosen { get; set; }
+    internal Action<string> GoFarm { get; set; }
+    internal int StartTab { get; set; }
+    internal long NowTicks { get; set; }
+    internal CostumeData Costume { get; set; }
+    internal Func<IModelScene> MakeCostumeScene { get; set; }
+    internal TrollActions Actions { get; set; }
+}
+
 /// <summary>
 ///     WHAT the mod's menu shows (UI Toolkit, shared KydlCore.Ui look; D-039 / D-043): tab 1 Slippers = a 3D view of
 ///     the slippers + their details, Costume (D-080) = the mascot set, its pieces and the club, My trolls (D-119) =
@@ -24,12 +40,19 @@ internal static class MainMenuView
     /// `slippers` = the item's data, `makeScene` = the 3D scene (null = name only), `trolls` = the player's tamed
     /// trolls (D-043, live or last seen), `focusChosen(id, value)` = a troll's new focus; `startTab` 0 Slippers, 1
     /// Troll work, 2 Trolls (the preview can start on any).
-    internal static VisualElement Build(Func<string, string> text, Action onClose, SlipperData slippers,
-        Func<IModelScene> makeScene, ViewerSettings viewer,
-        IList<TrollInfo> trolls, Action<string, string> focusChosen, Action<string> goFarm, int startTab = 0,
-        long nowTicks = 0,
-        CostumeData costume = null, Func<IModelScene> makeCostumeScene = null, TrollActions actions = null)
+    internal static VisualElement Build(Func<string, string> text, Action onClose, MenuContent content)
     {
+        SlipperData slippers = content.Slippers;
+        Func<IModelScene> makeScene = content.MakeScene;
+        ViewerSettings viewer = content.Viewer;
+        IList<TrollInfo> trolls = content.Trolls;
+        Action<string, string> focusChosen = content.FocusChosen;
+        Action<string> goFarm = content.GoFarm;
+        int startTab = content.StartTab;
+        long nowTicks = content.NowTicks;
+        CostumeData costume = content.Costume;
+        Func<IModelScene> makeCostumeScene = content.MakeCostumeScene;
+        TrollActions actions = content.Actions;
         VisualElement w = UiKit.Window(text("stevethetroll_menu_title"), text("stevethetroll_menu_footer"), onClose,
             out UiScroll body);
         // D-046: the two troll tabs only exist while the player has at least one living tamed troll (near or far)
