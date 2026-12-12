@@ -483,19 +483,30 @@ internal static partial class CostumeItems
                 Bounds mb = mf.sharedMesh.bounds;
                 for (int i = 0; i < 8; i++)
                 {
-                    Vector3 c = mb.center + Vector3.Scale(mb.extents,
-                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                    points.Add(m.MultiplyPoint3x4(c));
+                    points.Add(m.MultiplyPoint3x4(Corner(mb, i)));
                 }
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.LookPoints:498", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.LookPoints:496", 2d))
         {
-            ModLog.Every("CostumeItems.LookPoints:498", 2d, $"CostumeItems.LookPoints: returns {points.Count} point(s) (line 498) - inputs (look={look})");
+            ModLog.Every("CostumeItems.LookPoints:496", 2d, $"CostumeItems.LookPoints: returns {points.Count} point(s) (line 496) - inputs (look={look})");
         }
 
         return points;
+    }
+
+    // Corner `i` (0 .. 7) of the box: the three low bits pick the side on x, y and z.
+    private static Vector3 Corner(Bounds mb, int i)
+    {
+        Vector3 corner = mb.center + Vector3.Scale(mb.extents,
+            new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Corner:509", 2d))
+        {
+            ModLog.Every("CostumeItems.Corner:509", 2d, $"CostumeItems.Corner: returns {corner} (line 509) - inputs (mb={mb}, i={i})");
+        }
+
+        return corner;
     }
 
     private static Bounds BoxAround(List<Vector3> points)
@@ -506,9 +517,9 @@ internal static partial class CostumeItems
             b.Encapsulate(points[i]);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.BoxAround:514", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.BoxAround:525", 2d))
         {
-            ModLog.Every("CostumeItems.BoxAround:514", 2d, $"CostumeItems.BoxAround: returns {b} (line 514) - {points.Count} point(s)");
+            ModLog.Every("CostumeItems.BoxAround:525", 2d, $"CostumeItems.BoxAround: returns {b} (line 525) - {points.Count} point(s)");
         }
 
         return b;
@@ -529,9 +540,9 @@ internal static partial class CostumeItems
         box.size = Vector3.Max(b.size, Vector3.one * 0.1f);
         string text = "box collider " + box.size.ToString("F2") + " m at " + box.center.ToString("F2") +
                       " (vanilla colliders removed " + removed + ")";
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:537", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:548", 2d))
         {
-            ModLog.Every("CostumeItems.ReplaceColliders:537", 2d, $"CostumeItems.ReplaceColliders: returns {text} (line 537) - inputs (item={item})");
+            ModLog.Every("CostumeItems.ReplaceColliders:548", 2d, $"CostumeItems.ReplaceColliders: returns {text} (line 548) - inputs (item={item})");
         }
 
         return text;
@@ -557,10 +568,10 @@ internal static partial class CostumeItems
 
         {
             int count = doomed.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:566", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:577", 2d))
             {
                 ModLog.Every("CostumeItems.StripWorn:423", 2d,
-                    $"CostumeItems.StripWorn: returns {count} (line 566)");
+                    $"CostumeItems.StripWorn: returns {count} (line 577)");
             }
 
             return count;
@@ -614,10 +625,10 @@ internal sealed class ClubPose : MonoBehaviour
             Mathf.Approximately(sl, _s))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:623", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:634", 2d))
                 {
                     ModLog.Every("ClubPose.LateUpdate:467", 2d,
-                        $"ClubPose.LateUpdate: returns (line 623) (tick {Environment.TickCount})");
+                        $"ClubPose.LateUpdate: returns (line 634) (tick {Environment.TickCount})");
                 }
 
                 return;

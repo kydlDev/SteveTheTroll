@@ -294,27 +294,22 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
     /// The rider's controls: walk, look, run. The troll's attacks come from the mouse buttons (Update), not from here.
     public void ApplyControlls(Vector3 moveDir, Vector3 lookDir, bool run, bool autoRun, bool block)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls", 2d))
+        if (_troll != null)
         {
-            ModLog.Every("CameraProbe.ApplyControlls", 2d,
-                $"CameraProbe.ApplyControlls(moveDir={moveDir}, lookDir={lookDir}, run={run}, autoRun={autoRun}, " +
-                $"block={block})");
+            Drive(moveDir, lookDir, run, autoRun, block);
         }
 
-        if (_troll == null)
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls:0", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.ApplyControlls:314", 2d))
-                {
-                    ModLog.Every("CameraProbe.ApplyControlls:385", 2d,
-                        $"CameraProbe.ApplyControlls: returns (line 314) - inputs (moveDir={moveDir}, " +
-                        $"lookDir={lookDir}, run={run}, autoRun={autoRun}, block={block})");
-                }
-
-                return;
-            }
+            ModLog.Every("CameraProbe.ApplyControlls:0", 2d,
+                $"CameraProbe.ApplyControlls: done - inputs (moveDir={moveDir}, lookDir={lookDir}, run={run}, " +
+                $"autoRun={autoRun}, block={block})");
         }
+    }
 
+    // Turns the rider's input into the troll's walk, run and look direction.
+    private void Drive(Vector3 moveDir, Vector3 lookDir, bool run, bool autoRun, bool block)
+    {
         if (TestDrive)
         {
             moveDir = _troll.transform.forward;
@@ -326,10 +321,31 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         Vector3 flat = lookDir;
         flat.y = 0f;
         flat = flat.sqrMagnitude > 0.0001f ? flat.normalized : _troll.transform.forward;
-        Vector3 world = Vector3.zero;
-        // 2026-11-06 (user: "the troll does not follow autorun"): the game clears the autorun flag for a doodad
-        // controller, so the toggle lives here: the key switches it on / off, S or block switches it off, and while it
-        // is on the troll walks the way the camera looks when no key is held
+        UpdateAutoRun(autoRun, block, moveDir);
+        Vector3 world = WalkDir(moveDir, flat);
+        LastMove = world;
+        Setting = true;
+        _troll.SetMoveDir(world);
+        Setting = false;
+        _lastRun = (run || AutoRunOn || TestRun) && world != Vector3.zero;
+        _troll.SetRun(_lastRun);
+        _troll.SetLookDir(FaceDir(flat, world));
+        if (world == Vector3.zero)
+        {
+            CalmIdle();
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Drive:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.Drive:0", 2d, $"TrollSaddle.Drive: done - world {world}, run {_lastRun} - inputs (moveDir={moveDir}, lookDir={lookDir})");
+        }
+    }
+
+    // 2026-11-06 (user: "the troll does not follow autorun"): the game clears the autorun flag for a doodad
+    // controller, so the toggle lives here: the key switches it on / off, S or block switches it off, and while it is
+    // on the troll walks the way the camera looks when no key is held.
+    private void UpdateAutoRun(bool autoRun, bool block, Vector3 moveDir)
+    {
         if (autoRun && !_prevAuto)
         {
             AutoRunOn = !AutoRunOn;
@@ -341,13 +357,23 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             AutoRunOn = false;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.UpdateAutoRun:0", 2d))
+        {
+            ModLog.Every("TrollSaddle.UpdateAutoRun:0", 2d, $"TrollSaddle.UpdateAutoRun: done - auto run {AutoRunOn} - inputs (autoRun={autoRun}, block={block}, moveDir={moveDir})");
+        }
+    }
+
+    // The world direction the troll walks: S alone stops (a troll does not walk backwards); anything else walks the
+    // way the camera and keys say; with no key held, auto run walks the way the camera looks.
+    private Vector3 WalkDir(Vector3 moveDir, Vector3 flat)
+    {
+        Vector3 world = Vector3.zero;
         if (TestDrive)
         {
             world = _troll.transform.forward;
         }
         else if (moveDir.sqrMagnitude > 0.01f && !(moveDir.z < -0.5f && Mathf.Abs(moveDir.x) < 0.5f))
         {
-            // S alone stops (a troll does not walk backwards); anything else walks the way the camera and keys say
             world = (Quaternion.LookRotation(flat) * moveDir).normalized;
         }
 
@@ -356,15 +382,19 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             world = flat;
         }
 
-        LastMove = world;
-        Setting = true;
-        _troll.SetMoveDir(world);
-        Setting = false;
-        _lastRun = (run || AutoRunOn || TestRun) && world != Vector3.zero;
-        _troll.SetRun(_lastRun);
-        // 2026-11-28 (repeat runs a38sttfix1-5: a troll that was mounted while it walked kept turning towards the
-        // camera for 2.5 s and swung the rider's hips +-5 cm): with no input the troll keeps its own heading; only the
-        // rider's steering (and an attack, which aims where the camera looks) turns it.
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.WalkDir:390", 2d))
+        {
+            ModLog.Every("TrollSaddle.WalkDir:390", 2d, $"TrollSaddle.WalkDir: returns {world} (line 390) - inputs (moveDir={moveDir}, flat={flat})");
+        }
+
+        return world;
+    }
+
+    // 2026-11-28 (repeat runs a38sttfix1-5: a troll that was mounted while it walked kept turning towards the camera
+    // for 2.5 s and swung the rider's hips +-5 cm): with no input the troll keeps its own heading; only the rider's
+    // steering (and an attack, which aims where the camera looks) turns it.
+    private Vector3 FaceDir(Vector3 flat, Vector3 world)
+    {
         bool attacking = _human != null && _human.InAttack();
         Vector3 faceDir = _troll.transform.forward;
         if (attacking)
@@ -376,11 +406,12 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             faceDir = world;
         }
 
-        _troll.SetLookDir(faceDir);
-        if (world == Vector3.zero)
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FaceDir:414", 2d))
         {
-            CalmIdle();
+            ModLog.Every("TrollSaddle.FaceDir:414", 2d, $"TrollSaddle.FaceDir: returns {faceDir} (line 414) - inputs (flat={flat}, world={world})");
         }
+
+        return faceDir;
     }
 
     /// The game calls this when the rider lets go of the control (the Use key): the ride ends like a normal dismount.
@@ -402,7 +433,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             Character getControlledComponent = _troll;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"TrollSaddle.GetControlledComponent: returns {getControlledComponent} (line 408)");
+                ModLog.Verbose($"TrollSaddle.GetControlledComponent: returns {getControlledComponent} (line 439)");
             }
 
             return getControlledComponent;
@@ -430,10 +461,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 getPosition = _troll.transform.position;
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:439", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:470", 2d))
             {
                 ModLog.Every("CameraProbe.GetPosition:447", 2d,
-                    $"CameraProbe.GetPosition: returns {getPosition} (line 439)");
+                    $"CameraProbe.GetPosition: returns {getPosition} (line 470)");
             }
 
             return getPosition;
@@ -446,7 +477,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             bool isValid = _troll != null && !_troll.IsDead();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollSaddle.IsValid:452", 2d, $"TrollSaddle.IsValid: returns {isValid} (line 452)");
+                ModLog.Every("TrollSaddle.IsValid:483", 2d, $"TrollSaddle.IsValid: returns {isValid} (line 483)");
             }
 
             return isValid;
@@ -467,10 +498,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (an == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:476", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:507", 2d))
                 {
                     ModLog.Every("TrollSaddle.AnimState:47", 2d,
-                        $"TrollSaddle.AnimState: returns \"no animator\" (line 476) (tick {Environment.TickCount})");
+                        $"TrollSaddle.AnimState: returns \"no animator\" (line 507) (tick {Environment.TickCount})");
                 }
 
                 return "no animator";
@@ -485,10 +516,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 $"{(an.IsInTransition(0) ? " (in transition)" : "")}" +
                 $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, " +
                 $"speed {_troll.GetVelocity().magnitude:F2} m/s";
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:494", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:525", 2d))
             {
                 ModLog.Every("TrollSaddle.AnimState:52", 2d,
-                    $"TrollSaddle.AnimState: returns {animState} (line 494)");
+                    $"TrollSaddle.AnimState: returns {animState} (line 525)");
             }
 
             return animState;
@@ -508,10 +539,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (!_sampling || GameCamera.instance == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:517", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:548", 2d))
                 {
                     ModLog.Every("TrollSaddle.CameraFrame:209", 2d,
-                        $"TrollSaddle.CameraFrame: returns (line 517) (tick {Environment.TickCount})");
+                        $"TrollSaddle.CameraFrame: returns (line 548) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -568,10 +599,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (Time.time < _nextSuspend || _troll == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:577", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:608", 2d))
                 {
                     ModLog.Every("CameraProbe.SuspendBehaviours:284", 2d,
-                        $"CameraProbe.SuspendBehaviours: returns (line 577) (tick {Environment.TickCount})");
+                        $"CameraProbe.SuspendBehaviours: returns (line 608) (tick {Environment.TickCount})");
                 }
 
                 return;

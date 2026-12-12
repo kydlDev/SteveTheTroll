@@ -417,34 +417,29 @@ internal static partial class TrollFarming
         int seen = 0, skipped = 0;
         foreach (Candidate c in cands)
         {
-            if (c.G == null || (c.Pos - center).sqrMagnitude > r2)
+            if (c.G != null && (c.Pos - center).sqrMagnitude <= r2)
             {
-                continue;
-            }
-
-            seen++;
-            FarmSourceCache src = c.Src;
-            if ((skip != null && skip(c.G)) || src.MinTier > tier || !src.Yields(item) ||
-                !TrollFocus.SourceMatches(goal, src.PrefabName))
-            {
-                continue;
-            }
-
-            if (src.Tier == TamingRules.TierNone || (src.Young && ModSettings.FarmSkipYoung.Value) ||
-                (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName)))
-            {
-                skipped++;
-                continue;
-            }
-
-            counts[src.Tier]++;
-            Vector3 at = src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from); // trees: the trunk (TEST-020)
-            float d = TamingRules.SourceScore(src.Tier, Vector3.Distance(from, at));
-            if (d < bestD)
-            {
-                bestD = d;
-                best = c.G;
-                hit = src.Collider;
+                seen++;
+                FarmSourceCache src = c.Src;
+                if (Wanted(c.G, src, goal, tier, skip))
+                {
+                    if (TooSmall(src))
+                    {
+                        skipped++;
+                    }
+                    else
+                    {
+                        counts[src.Tier]++;
+                        float d = TamingRules.SourceScore(src.Tier,
+                            Vector3.Distance(from, src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
+                        if (d < bestD)
+                        {
+                            bestD = d;
+                            best = c.G;
+                            hit = src.Collider;
+                        }
+                    }
+                }
             }
         }
 
@@ -459,7 +454,7 @@ internal static partial class TrollFarming
                 ModLog.Verbose("TrollFarming: search '" + item + "'" +
                                (goal.Sources.Length > 0 ? " from " + string.Join(" / ", goal.Sources) : "") +
                                " within " + range + " m of " + center.ToString("F0") + ": " + LastScan +
-                               (best != null ? " score " + bestD.ToString("F1") : ""));
+                               " score " + bestD.ToString("F1"));
             }
         }
         else
@@ -467,7 +462,39 @@ internal static partial class TrollFarming
             LastScan = "best " + (best != null ? best.name : "none");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindIn:470", 2d))
+        {
+            ModLog.Every("TrollFarming.FindIn:470", 2d, $"TrollFarming.FindIn: returns {best} (line 470) - inputs (item={item}, tier={tier}, from={from}) - {LastScan}");
+        }
+
         return best;
+    }
+
+    // Is the candidate one this troll may farm for the goal: not skipped by the caller, within its tier, and it yields
+    // the item and matches the goal's sources?
+    private static bool Wanted(GameObject g, FarmSourceCache src, TrollFocus.Goal goal, int tier, Func<GameObject, bool> skip)
+    {
+        bool wanted = !(skip != null && skip(g)) && src.MinTier <= tier && src.Yields(goal.Item) &&
+                      TrollFocus.SourceMatches(goal, src.PrefabName);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Wanted:484", 2d))
+        {
+            ModLog.Every("TrollFarming.Wanted:484", 2d, $"TrollFarming.Wanted: returns {wanted} (line 484) - inputs (g={g}, tier={tier})");
+        }
+
+        return wanted;
+    }
+
+    // Too small to farm: no tier, a young tree when those are skipped, or the petrified Gammeltroll.
+    private static bool TooSmall(FarmSourceCache src)
+    {
+        bool small = src.Tier == TamingRules.TierNone || (src.Young && ModSettings.FarmSkipYoung.Value) ||
+                     (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName));
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TooSmall:497", 2d))
+        {
+            ModLog.Every("TrollFarming.TooSmall:497", 2d, $"TrollFarming.TooSmall: returns {small} (line 497) - inputs (src={src})");
+        }
+
+        return small;
     }
 
     private static FarInfo FarOf(int hash)
@@ -482,9 +509,9 @@ internal static partial class TrollFarming
         {
             {
                 FarInfo farOf = fi;
-                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:490", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:517", 2d))
                 {
-                    ModLog.Every("SearchRange.FarOf:490", 2d, $"SearchRange.FarOf: returns {farOf} (line 490)");
+                    ModLog.Every("SearchRange.FarOf:517", 2d, $"SearchRange.FarOf: returns {farOf} (line 517)");
                 }
 
                 return farOf;
@@ -508,9 +535,9 @@ internal static partial class TrollFarming
         FarKnown[hash] = fi;
         {
             FarInfo farOfResult = fi;
-            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:516", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:543", 2d))
             {
-                ModLog.Every("SearchRange.FarOf:516", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 516)");
+                ModLog.Every("SearchRange.FarOf:543", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 543)");
             }
 
             return farOfResult;
@@ -586,10 +613,10 @@ internal sealed class FarmSourceCache : MonoBehaviour
 
         {
             bool yieldsResult = y;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:595", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmSourceCache.Yields:622", 2d))
             {
                 ModLog.Every("FarmSourceCache.Yields:424", 2d,
-                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 595)");
+                    $"FarmSourceCache.Yields: returns {yieldsResult} (line 622)");
             }
 
             return yieldsResult;
