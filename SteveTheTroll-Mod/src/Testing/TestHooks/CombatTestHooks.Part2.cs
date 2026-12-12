@@ -89,6 +89,22 @@ internal static partial class CombatTestHooks
     // when one was added.
     private static bool AddItemWith(Humanoid h, Inventory inv, string word, out ItemDrop.ItemData added)
     {
+        added = null;
+        foreach (GameObject g in ItemChoices(h))
+        {
+            if (NameHolds(g, word))
+            {
+                added = inv.AddItem(g, 1) ? inv.GetAllItems()[inv.GetAllItems().Count - 1] : null;
+                break;
+            }
+        }
+
+        return added != null;
+    }
+
+    // Every item prefab the troll's default / random weapon / random sets can give it.
+    private static List<GameObject> ItemChoices(Humanoid h)
+    {
         var all = new List<GameObject>();
         if (h.m_defaultItems != null)
         {
@@ -100,29 +116,20 @@ internal static partial class CombatTestHooks
             all.AddRange(h.m_randomWeapon);
         }
 
-        if (h.m_randomSets != null)
+        foreach (Humanoid.ItemSet set in h.m_randomSets ?? new Humanoid.ItemSet[0])
         {
-            foreach (Humanoid.ItemSet set in h.m_randomSets)
-            {
-                if (set != null && set.m_items != null)
-                {
-                    all.AddRange(set.m_items);
-                }
-            }
+            all.AddRange(set?.m_items ?? new GameObject[0]);
         }
 
-        added = null;
-        foreach (GameObject g in all)
-        {
-            ItemDrop drop = g != null ? g.GetComponent<ItemDrop>() : null;
-            if (added == null && drop != null && (g.name.ToLowerInvariant().Contains(word) ||
-                                                  drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains(word)))
-            {
-                added = inv.AddItem(g, 1) ? inv.GetAllItems()[inv.GetAllItems().Count - 1] : null;
-            }
-        }
+        return all;
+    }
 
-        return added != null;
+    // True when the prefab is an item whose prefab or item name holds `word`.
+    private static bool NameHolds(GameObject g, string word)
+    {
+        ItemDrop drop = g != null ? g.GetComponent<ItemDrop>() : null;
+        return drop != null && (g.name.ToLowerInvariant().Contains(word) ||
+                                drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains(word));
     }
 
     /// The troll carries its log (club troll "Steve"): the club tests must not depend on the random spawn set. Expected
