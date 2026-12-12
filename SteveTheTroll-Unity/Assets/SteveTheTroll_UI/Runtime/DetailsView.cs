@@ -24,32 +24,43 @@ internal static class DetailsView
         {
             foreach (DetailGroup g in groups)
             {
-                box.Add(UiControls.Heading(g.Title));
-                bool hasMax = false;
-                foreach (DetailRow r in g.Rows)
-                {
-                    if (r.HasMax)
-                    {
-                        hasMax = true;
-                        break;
-                    }
-                }
-
-                if (hasMax)
-                {
-                    box.Add(ColumnHeader(qualityHeader, maxQualityHeader));
-                }
-
-                foreach (DetailRow r in g.Rows)
-                {
-                    box.Add(StatRow(r, hasMax));
-                    rows++;
-                }
+                rows += AddGroup(box, g, qualityHeader, maxQualityHeader);
             }
         }
 
         UiLog.Verbose("DetailsView: " + (groups != null ? groups.Count : 0) + " group(s), " + rows + " row(s)");
         return box;
+    }
+
+    /// A heading, the column header when a row has a max value, then the rows. Returns the number of rows.
+    private static int AddGroup(VisualElement box, DetailGroup g, string qualityHeader, string maxQualityHeader)
+    {
+        box.Add(UiControls.Heading(g.Title));
+        bool hasMax = AnyMax(g);
+        if (hasMax)
+        {
+            box.Add(ColumnHeader(qualityHeader, maxQualityHeader));
+        }
+
+        foreach (DetailRow r in g.Rows)
+        {
+            box.Add(StatRow(r, hasMax));
+        }
+
+        return g.Rows.Count;
+    }
+
+    private static bool AnyMax(DetailGroup g)
+    {
+        foreach (DetailRow r in g.Rows)
+        {
+            if (r.HasMax)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static VisualElement ColumnHeader(string q, string max)

@@ -163,58 +163,71 @@ internal static class MainMenuView
             Cell(text("stevethetroll_troll_farming"), -1f, true)));
         foreach (TrollInfo t in trolls)
         {
-            TrollInfo troll = t;
-            string doing = text(t.Status) + (t.Loaded ? "" : " *");
-            // D-126: the choices + the items of the biome the troll is in
-            Button drop = UiControls.Dropdown(TrollFocus.ChoicesFor(t.Biome, t.Focus), TrollFocus.Normalize(t.Focus),
-                v => text(TrollFocus.KeyOf(v)), v =>
-                {
-                    string n = TrollFocus.Normalize(v);
-                    UiLog.Verbose("MainMenuView: focus of " + troll.Shown(null) + " [" + troll.Id + "] -> '" + n + "'");
-                    troll.Focus = n;
-                    if (chosen != null)
-                    {
-                        chosen(troll.Id, n);
-                    }
-                });
-            drop.style.width = FocusWidth;
-            drop.style.flexShrink = 0;
-            Button go = UiControls.Button(text("stevethetroll_gofarm"), () =>
-            {
-                UiLog.Verbose("MainMenuView: Go farm pressed for " + troll.Shown(null) + " [" + troll.Id +
-                              "], focus '" + troll.Focus + "'");
-                if (goFarm != null)
-                {
-                    goFarm(troll.Id);
-                }
-            });
-            go.style.width = GoWidth;
-            go.style.flexShrink = 0;
-            Label doingCell = Cell(doing, StatusWidth, false);
-            Label farmCell = Cell(TrollFocus.Shown(t.Farming, text), -1f, false);
-            tab.Add(Row(Cell(t.Shown(text), NameWidth, false), doingCell, drop, go,
-                farmCell)); // D-101: backpack fill only on the Trolls page
-            // TEST-019: "Go farm" looked like it only worked after closing the menu - the row now follows the live
-            // values every second
-            doingCell.schedule.Execute(() =>
-            {
-                string now = text(troll.Status) + (troll.Loaded ? "" : " *");
-                string farm = TrollFocus.Shown(troll.Farming, text);
-                if (doingCell.text != now)
-                {
-                    UiLog.Verbose("MainMenuView: " + troll.Shown(null) + " now '" + now + "'");
-                    doingCell.text = now;
-                }
-
-                if (farmCell.text != farm)
-                {
-                    farmCell.text = farm;
-                }
-            }).Every(1000);
+            tab.Add(WorkRow(text, t, chosen, goFarm));
         }
 
         tab.Add(UiControls.Note(text("stevethetroll_troll_lastseen_note")));
         return tab;
+    }
+
+    /// One troll: name | what it does | focus drop-down | Go farm | what it farms now.
+    private static VisualElement WorkRow(Func<string, string> text, TrollInfo troll, Action<string, string> chosen,
+        Action<string> goFarm)
+    {
+        string doing = text(troll.Status) + (troll.Loaded ? "" : " *");
+        // D-126: the choices + the items of the biome the troll is in
+        Button drop = UiControls.Dropdown(TrollFocus.ChoicesFor(troll.Biome, troll.Focus), TrollFocus.Normalize(troll.Focus),
+            v => text(TrollFocus.KeyOf(v)), v => ChooseFocus(troll, v, chosen));
+        drop.style.width = FocusWidth;
+        drop.style.flexShrink = 0;
+        Button go = UiControls.Button(text("stevethetroll_gofarm"), () => PressGoFarm(troll, goFarm));
+        go.style.width = GoWidth;
+        go.style.flexShrink = 0;
+        Label doingCell = Cell(doing, StatusWidth, false);
+        Label farmCell = Cell(TrollFocus.Shown(troll.Farming, text), -1f, false);
+        VisualElement row = Row(Cell(troll.Shown(text), NameWidth, false), doingCell, drop, go,
+            farmCell); // D-101: backpack fill only on the Trolls page
+        // TEST-019: "Go farm" looked like it only worked after closing the menu - the row now follows the live
+        // values every second
+        doingCell.schedule.Execute(() => RefreshWorkRow(text, troll, doingCell, farmCell)).Every(1000);
+        return row;
+    }
+
+    private static void ChooseFocus(TrollInfo troll, string v, Action<string, string> chosen)
+    {
+        string n = TrollFocus.Normalize(v);
+        UiLog.Verbose("MainMenuView: focus of " + troll.Shown(null) + " [" + troll.Id + "] -> '" + n + "'");
+        troll.Focus = n;
+        if (chosen != null)
+        {
+            chosen(troll.Id, n);
+        }
+    }
+
+    private static void PressGoFarm(TrollInfo troll, Action<string> goFarm)
+    {
+        UiLog.Verbose("MainMenuView: Go farm pressed for " + troll.Shown(null) + " [" + troll.Id +
+                      "], focus '" + troll.Focus + "'");
+        if (goFarm != null)
+        {
+            goFarm(troll.Id);
+        }
+    }
+
+    private static void RefreshWorkRow(Func<string, string> text, TrollInfo troll, Label doingCell, Label farmCell)
+    {
+        string now = text(troll.Status) + (troll.Loaded ? "" : " *");
+        string farm = TrollFocus.Shown(troll.Farming, text);
+        if (doingCell.text != now)
+        {
+            UiLog.Verbose("MainMenuView: " + troll.Shown(null) + " now '" + now + "'");
+            doingCell.text = now;
+        }
+
+        if (farmCell.text != farm)
+        {
+            farmCell.text = farm;
+        }
     }
 
     // Tab 3 (D-043): pick a troll, see its stats, stars, position and distance from your bed.
@@ -236,54 +249,87 @@ internal static class MainMenuView
 
         var details = new VisualElement { name = "stevethetroll-troll-details" };
         details.style.flexShrink = 0;
-        string current = ids[0], shownState = null;
-        long opened = DateTime.UtcNow.Ticks;
-        Action<string, bool> build = (id, quiet) =>
+        var panel = new TrollDetailsPanel(text, trolls, nowTicks, details, ids[0]);
+        details.schedule.Execute(panel.Follow).Every(2000);
+        tab.Add(UiControls.Row(text("stevethetroll_troll_pick"),
+            UiControls.Dropdown(ids, ids[0], panel.NameOf, panel.Show)));
+        tab.Add(details);
+        panel.Show(ids[0]);
+        return tab;
+    }
+
+    /// The details page of the Trolls tab: shows the picked troll and follows its live values.
+    private sealed class TrollDetailsPanel
+    {
+        private readonly Func<string, string> _text;
+        private readonly IList<TrollInfo> _trolls;
+        private readonly long _nowTicks;
+        private readonly long _opened = DateTime.UtcNow.Ticks;
+        private readonly VisualElement _details;
+        private string _current, _shownState;
+
+        internal TrollDetailsPanel(Func<string, string> text, IList<TrollInfo> trolls, long nowTicks,
+            VisualElement details, string first)
+        {
+            _text = text;
+            _trolls = trolls;
+            _nowTicks = nowTicks;
+            _details = details;
+            _current = first;
+        }
+
+        /// The drop-down text of a troll id (the id itself when it is gone).
+        internal string NameOf(string id)
+        {
+            TrollInfo pick = Find(id);
+            return pick != null ? pick.Shown(_text) : id;
+        }
+
+        internal void Show(string id)
+        {
+            Rebuild(id, false);
+        }
+
+        /// Every 2 s: the page follows the live values (backpack, health, doing ...).
+        internal void Follow()
+        {
+            Rebuild(_current, true);
+        }
+
+        private TrollInfo Find(string id)
         {
             TrollInfo pick = null;
-            foreach (TrollInfo t in trolls)
+            foreach (TrollInfo t in _trolls)
             {
                 if (t.Id == id)
                 {
                     pick = t;
+                    break;
                 }
             }
 
-            // D-096: the page follows the live values (backpack, health, doing ...) - rebuilt only when something shown
-            // changed
-            string state = pick != null ? pick.Encode() + pick.Loaded : "";
-            if (quiet && state == shownState)
-            {
-                return;
-            }
+            return pick;
+        }
 
-            shownState = state;
-            current = id;
-            details.Clear();
-            details.Add(DetailsView.Build(
-                TrollDetailsBuilder.Build(pick, text, nowTicks + (DateTime.UtcNow.Ticks - opened)), "", ""));
-            if (!quiet)
-            {
-                UiLog.Verbose("MainMenuView: troll details " + (pick != null ? pick.ToString() : "none for " + id));
-            }
-        };
-        Action<string> show = id => build(id, false);
-        details.schedule.Execute(() => build(current, true)).Every(2000);
-        tab.Add(UiControls.Row(text("stevethetroll_troll_pick"), UiControls.Dropdown(ids, ids[0], id =>
+        // D-096: the page follows the live values (backpack, health, doing ...) - rebuilt only when something shown
+        // changed
+        private void Rebuild(string id, bool quiet)
         {
-            foreach (TrollInfo t in trolls)
+            TrollInfo pick = Find(id);
+            string state = pick != null ? pick.Encode() + pick.Loaded : "";
+            if (!quiet || state != _shownState)
             {
-                if (t.Id == id)
+                _shownState = state;
+                _current = id;
+                _details.Clear();
+                _details.Add(DetailsView.Build(
+                    TrollDetailsBuilder.Build(pick, _text, _nowTicks + (DateTime.UtcNow.Ticks - _opened)), "", ""));
+                if (!quiet)
                 {
-                    return t.Shown(text);
+                    UiLog.Verbose("MainMenuView: troll details " + (pick != null ? pick.ToString() : "none for " + id));
                 }
             }
-
-            return id;
-        }, show)));
-        tab.Add(details);
-        show(ids[0]);
-        return tab;
+        }
     }
 
     private static VisualElement Row(params VisualElement[] cells)
