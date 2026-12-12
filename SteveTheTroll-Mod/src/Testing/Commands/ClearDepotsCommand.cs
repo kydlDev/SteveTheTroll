@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
@@ -54,21 +54,8 @@ internal sealed class ClearDepotsCommand : SttCommand
     // Removes every depot frame and depot chest within the radius and says how many.
     private static void Clear(Vector3 at, float radius)
     {
-        int frameHash = DepotPrefab.Name.GetStableHashCode(), chestHash = DepotData.ChestPrefab.GetStableHashCode();
-        var gone = new List<ZDO>();
-        foreach (ZDO z in Objects(ZDOMan.instance).Values)
-        {
-            if (z != null)
-            {
-                int h = z.GetPrefab();
-                bool ours = h == frameHash || (h == chestHash && z.GetBool(TrollDepot.FlagKey));
-                if (ours && ClearCommand.Within(at, z.GetPosition(), radius))
-                {
-                    gone.Add(z);
-                }
-            }
-        }
-
+        int frameHash = DepotPrefab.Name.GetStableHashCode();
+        List<ZDO> gone = Ours(at, radius, frameHash);
         int frames = 0, chests = 0, loaded = 0;
         long me = ZDOMan.GetSessionID();
         foreach (ZDO z in gone)
@@ -98,6 +85,27 @@ internal sealed class ClearDepotsCommand : SttCommand
             $"){radiusText}";
         Console.instance.Print(msg);
         ModLog.Info($"ClearDepotsCommand: {msg}");
+    }
+
+    // The depot frames and the mod's depot chests within the radius of the point.
+    private static List<ZDO> Ours(Vector3 at, float radius, int frameHash)
+    {
+        int chestHash = DepotData.ChestPrefab.GetStableHashCode();
+        var gone = new List<ZDO>();
+        foreach (ZDO z in Objects(ZDOMan.instance).Values)
+        {
+            if (z != null)
+            {
+                int h = z.GetPrefab();
+                bool ours = h == frameHash || (h == chestHash && z.GetBool(TrollDepot.FlagKey));
+                if (ours && ClearCommand.Within(at, z.GetPosition(), radius))
+                {
+                    gone.Add(z);
+                }
+            }
+        }
+
+        return gone;
     }
 
     // Destroys one depot object. Expected outcome: true when it was loaded (its instance went), false when it was far

@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -154,39 +155,55 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
     // The bounds of all the meshes of the copy (in its space); a default chest box when it has no mesh.
     private static Bounds MeshBounds(GameObject copy)
     {
-        var b = new Bounds();
-        bool any = false;
+        var points = new List<Vector3>();
         foreach (MeshFilter mf in copy.GetComponentsInChildren<MeshFilter>())
         {
             if (mf.sharedMesh != null)
             {
-                Bounds mb = mf.sharedMesh.bounds;
-                for (int k = 0; k < 8; k++)
-                {
-                    Vector3 corner = mb.center + Vector3.Scale(mb.extents,
-                        new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
-                    Vector3 p = copy.transform.InverseTransformPoint(mf.transform.TransformPoint(corner));
-                    if (!any)
-                    {
-                        b = new Bounds(p, Vector3.zero);
-                        any = true;
-                    }
-                    else
-                    {
-                        b.Encapsulate(p);
-                    }
-                }
+                AddCorners(copy, mf, points);
             }
         }
 
-        if (!any)
+        Bounds b = points.Count > 0
+            ? Around(points)
+            : new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 0.9f));
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.MeshBounds:174", 2d))
         {
-            b = new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 0.9f));
+            ModLog.Every("BackpackChest.MeshBounds:174", 2d, $"BackpackChest.MeshBounds: returns {b} (line 174) - inputs (copy={copy})");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.MeshBounds:192", 2d))
+        return b;
+    }
+
+    // The 8 corners of the mesh's box in the space of the copy.
+    private static void AddCorners(GameObject copy, MeshFilter mf, List<Vector3> points)
+    {
+        Bounds mb = mf.sharedMesh.bounds;
+        for (int k = 0; k < 8; k++)
         {
-            ModLog.Every("BackpackChest.MeshBounds:192", 2d, $"BackpackChest.MeshBounds: returns {b} (line 192) - inputs (copy={copy})");
+            Vector3 corner = mb.center + Vector3.Scale(mb.extents,
+                new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+            points.Add(copy.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)));
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.AddCorners:0", 2d))
+        {
+            ModLog.Every("BackpackChest.AddCorners:0", 2d, $"BackpackChest.AddCorners: done - {points.Count} point(s) - inputs (mf={mf})");
+        }
+    }
+
+    // The smallest box around the points (at least one).
+    private static Bounds Around(List<Vector3> points)
+    {
+        var b = new Bounds(points[0], Vector3.zero);
+        for (int i = 1; i < points.Count; i++)
+        {
+            b.Encapsulate(points[i]);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Around:208", 2d))
+        {
+            ModLog.Every("BackpackChest.Around:208", 2d, $"BackpackChest.Around: returns {b} (line 208) - {points.Count} point(s)");
         }
 
         return b;
@@ -205,9 +222,9 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.IgnoreTroll:213", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.IgnoreTroll:229", 2d))
         {
-            ModLog.Every("BackpackChest.IgnoreTroll:213", 2d, $"BackpackChest.IgnoreTroll: returns {ignored} (line 213) - inputs (troll={troll})");
+            ModLog.Every("BackpackChest.IgnoreTroll:229", 2d, $"BackpackChest.IgnoreTroll: returns {ignored} (line 229) - inputs (troll={troll})");
         }
 
         return ignored;

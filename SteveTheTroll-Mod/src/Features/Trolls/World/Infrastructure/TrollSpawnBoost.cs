@@ -550,29 +550,39 @@ internal static class TrollSpawnBoost
             else
             {
                 inst.m_randomSets = keep; // the prefab keeps its array
-                if (zdo != null && zdo.GetString(SetKey) != want &&
-                    (boosted || inst.GetComponent<ZNetView>().IsOwner()))
-                {
-                    zdo.Set(SetKey, want);
-                }
-
-                if (boosted)
-                {
-                    int stars = TamingRules.BoostedStars(Random.value); // D-068: 50 % none, 25 % one, 25 % two stars
-                    int before = inst.GetLevel();
-                    inst.SetLevel(stars + 1);
-                    ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " boosted spawn level " + before +
-                                " -> " + (stars + 1) + " (" + stars + " star(s))");
-                }
-
-                ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
-                            inst.transform.position.ToString("F0") + " gets the " + want + " set (" +
-                            (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
+                Remember(inst, zdo, want, boosted);
             }
 
             if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Restrict:0", 2d))
             {
                 ModLog.Every("LogForBoosted.Restrict:0", 2d, $"LogForBoosted.Restrict: done - kept {keep.Length} set(s) - inputs (inst={inst}, want={want})");
+            }
+        }
+
+        // The wanted set is stored in the ZDO and, for a boosted spawn, the troll gets its star level.
+        private static void Remember(Humanoid inst, ZDO zdo, string want, bool boosted)
+        {
+            if (zdo != null && zdo.GetString(SetKey) != want &&
+                (boosted || inst.GetComponent<ZNetView>().IsOwner()))
+            {
+                zdo.Set(SetKey, want);
+            }
+
+            if (boosted)
+            {
+                int stars = TamingRules.BoostedStars(Random.value); // D-068: 50 % none, 25 % one, 25 % two stars
+                int before = inst.GetLevel();
+                inst.SetLevel(stars + 1);
+                ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " boosted spawn level " + before +
+                            " -> " + (stars + 1) + " (" + stars + " star(s))");
+            }
+
+            ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
+                        inst.transform.position.ToString("F0") + " gets the " + want + " set (" +
+                        (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
+            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Remember:0", 2d))
+            {
+                ModLog.Every("LogForBoosted.Remember:0", 2d, $"LogForBoosted.Remember: done - boosted {boosted} - inputs (inst={inst}, want={want})");
             }
         }
     }
