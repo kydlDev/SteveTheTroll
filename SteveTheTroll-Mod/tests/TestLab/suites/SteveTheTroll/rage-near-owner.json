@@ -42,6 +42,15 @@
     },
     {
       "do": "hook",
+      "name": "stt.stay",
+      "args": {
+        "troll": "troll"
+      },
+      "expect": true,
+      "label": "the idle troll does not roam away from where the test put it (it must stay within the 20 m rage range)"
+    },
+    {
+      "do": "hook",
       "name": "stt.spawnMob",
       "args": {
         "prefab": "Greydwarf",

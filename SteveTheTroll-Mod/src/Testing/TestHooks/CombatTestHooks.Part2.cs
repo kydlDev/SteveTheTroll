@@ -132,6 +132,18 @@ internal static partial class CombatTestHooks
                                 drop.m_itemData.m_shared.m_name.ToLowerInvariant().Contains(word));
     }
 
+    /// The troll does not roam while it has no job (the game's idle random walk took a test troll 9 m in 10 s, 3 m past
+    /// the 20 m the rage rule needs). Orders, chases and rage still move it. Expected outcome: true.
+    [TestHook("stt.stay")]
+    private static bool Stay(GameObject troll)
+    {
+        MonsterAI ai = troll.GetComponent<MonsterAI>();
+        ai.m_randomMoveRange = 0f;
+        ai.m_randomMoveInterval = 100000f;
+        ModLog.Info("CombatTestHooks: " + TrollTaming.Tag(troll.GetComponent<Humanoid>()) + " stays put when idle");
+        return true;
+    }
+
     /// The troll carries its log (club troll "Steve"): the club tests must not depend on the random spawn set. Expected
     /// outcome: true when the troll has a log afterwards.
     [TestHook("stt.arm")]
