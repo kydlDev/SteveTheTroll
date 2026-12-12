@@ -50,7 +50,8 @@ internal static partial class CombatTestHooks
         if (Time.time >= _nextNearLog)
         {
             _nextNearLog = Time.time + 1f;
-            ModLog.Info($"CombatTestHooks.trollWithinOfPlayer: {troll} is {flat:F1} m from the player (limit {metres})");
+            ModLog.Info(
+                $"CombatTestHooks.trollWithinOfPlayer: {troll} is {flat:F1} m from the player (limit {metres})");
         }
 
         return within;

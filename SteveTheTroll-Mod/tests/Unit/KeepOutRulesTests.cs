@@ -1,3 +1,4 @@
+using System;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
@@ -18,7 +19,10 @@ public class KeepOutRulesTests
         return (c, wx, wz);
     }
 
-    private static float FromPlayer(float x, float z) => (float)System.Math.Sqrt(x * x + z * z);
+    private static float FromPlayer(float x, float z)
+    {
+        return (float)Math.Sqrt(x * x + z * z);
+    }
 
     [Test]
     public void Detour_FreeWay_GoalUnchanged()
@@ -71,7 +75,7 @@ public class KeepOutRulesTests
         {
             Assert.That(changed, Is.True);
             Assert.That(FromPlayer(x, z), Is.GreaterThanOrEqualTo(5f), "never inside the circle");
-            Assert.That(System.Math.Abs(z), Is.GreaterThan(3f), "to one side");
+            Assert.That(Math.Abs(z), Is.GreaterThan(3f), "to one side");
         }
     }
 

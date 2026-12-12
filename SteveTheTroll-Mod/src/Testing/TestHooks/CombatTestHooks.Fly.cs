@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.Text;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
-/// <summary>2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do against them.</summary>
+/// <summary>2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do against
+/// them.</summary>
 internal static partial class CombatTestHooks
 {
     /// A flying creature (Gjall, FallenValkyrie ...) hovering `height` metres above the ground at (dx, dz) from the
@@ -17,8 +19,10 @@ internal static partial class CombatTestHooks
         mob.transform.position += new Vector3(0f, height, 0f);
         bool frozen = FreezeMob(mob);
         Character ch = mob.GetComponent<Character>();
-        ModLog.Info($"CombatTestHooks.spawnFlyer: {prefab} at {mob.transform.position:F1}, flying {ch != null && ch.IsFlying()}, " +
-                    $"frozen {frozen}");
+        ModLog.Info(
+            $"CombatTestHooks.spawnFlyer: {prefab} at {mob.transform.position:F1}, " +
+                $"flying {ch != null && ch.IsFlying()}, " +
+            $"frozen {frozen}");
         return mob;
     }
 
@@ -42,7 +46,8 @@ internal static partial class CombatTestHooks
     private static int DumpPrefabs(string contains)
     {
         var found = new List<string>();
-        var named = (Dictionary<int, GameObject>)HarmonyLib.AccessTools.Field(typeof(ZNetScene), "m_namedPrefabs").GetValue(ZNetScene.instance);
+        var named = (Dictionary<int, GameObject>)AccessTools.Field(typeof(ZNetScene), "m_namedPrefabs")
+            .GetValue(ZNetScene.instance);
         foreach (KeyValuePair<int, GameObject> kv in named)
         {
             if (kv.Value != null && kv.Value.name.ToLowerInvariant().Contains(contains.ToLowerInvariant()))
@@ -57,8 +62,8 @@ internal static partial class CombatTestHooks
         return found.Count;
     }
 
-    /// Research: logs a troll's items, attack types, animator parameters and the bones of its hands. Expected
-    /// outcome: how many bones were listed.
+    /// Research: logs a troll's items, attack types, animator parameters and the bones of its hands. Expected outcome:
+    /// how many bones were listed.
     [TestHook("stt.dumpTroll")]
     private static int DumpTroll(GameObject troll)
     {
@@ -70,8 +75,11 @@ internal static partial class CombatTestHooks
             if (item != null)
             {
                 Attack a = item.m_itemData.m_shared.m_attack;
-                sb.Append($"[default {d.name}: attack {a.m_attackType}, anim '{a.m_attackAnimation}', range {a.m_attackRange}, " +
-                          $"height {a.m_attackHeight}, projectile {(a.m_attackProjectile != null ? a.m_attackProjectile.name : "none")}] ");
+                sb.Append(
+                    $"[default {d.name}: attack {a.m_attackType}, anim '{a.m_attackAnimation}', " +
+                        $"range {a.m_attackRange}, " +
+                    $"height {a.m_attackHeight}, " +
+                        $"projectile {(a.m_attackProjectile != null ? a.m_attackProjectile.name : "none")}] ");
             }
         }
 
@@ -93,8 +101,9 @@ internal static partial class CombatTestHooks
             }
         }
 
-        ModLog.Info($"CombatTestHooks.dumpTroll: {troll} items {sb} | animator params {string.Join(", ", pars)} | bones " +
-                    string.Join(", ", bones));
+        ModLog.Info(
+            $"CombatTestHooks.dumpTroll: {troll} items {sb} | animator params {string.Join(", ", pars)} | bones " +
+            string.Join(", ", bones));
         return bones.Count;
     }
 }

@@ -14,8 +14,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
 ///     D-065 (user: "if a mob, any mob is attacking either the tamed troll or the player, instantly target that mob"):
-///     once a second, on the client that owns it, a tamed troll looks for creatures within DefendRange that target
-///     its owner or itself. One or a few -> it attacks the nearest of them at once (and keeps that one while it still
+///     once a second, on the client that owns it, a tamed troll looks for creatures within DefendRange that target its
+///     owner or itself. One or a few -> it attacks the nearest of them at once (and keeps that one while it still
 ///     attacks).
 /// </summary>
 internal static partial class TrollGuard

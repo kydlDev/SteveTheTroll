@@ -14,13 +14,13 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 /// <summary>
 ///     D-238 (user 2026-12-11), replaces the rage of D-082 and the close-creature rule of D-237: a hostile creature
-///     (bosses too) within RageRange of an own troll, or of its owner while the troll is within RageOwnerRange of
-///     the owner, sends the troll into RAGE. A raging troll runs and
-///     swings at RageSpeedFactor x the speed of a calm tamed troll, uses its secondary attack, ignores a follow command
-///     and carries a red glow. RageRules holds the clock: RageSeconds at first, RageExtendSeconds more while an enemy
-///     is still near or another one comes near, at most RageMaxSeconds, then RageLockSeconds of calm. The troll calms
-///     down at once when no enemy is near any more. The game's AI is skipped while it rages (MonsterAI.UpdateAI prefix,
-///     TrollFarming.Steer); in calm mode the guard and counter code still defend at the normal speed.
+///     (bosses too) within RageRange of an own troll, or of its owner while the troll is within RageOwnerRange of the
+///     owner, sends the troll into RAGE. A raging troll runs and swings at RageSpeedFactor x the speed of a calm tamed
+///     troll, uses its secondary attack, ignores a follow command and carries a red glow. RageRules holds the clock:
+///     RageSeconds at first, RageExtendSeconds more while an enemy is still near or another one comes near, at most
+///     RageMaxSeconds, then RageLockSeconds of calm. The troll calms down at once when no enemy is near any more. The
+///     game's AI is skipped while it rages (MonsterAI.UpdateAI prefix, TrollFarming.Steer); in calm mode the guard and
+///     counter code still defend at the normal speed.
 /// </summary>
 internal sealed partial class TrollRage : MonoBehaviour
 {
@@ -217,7 +217,8 @@ internal sealed partial class TrollRage : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.Nearest", 2d, $"TrollRage.Nearest(me={me}, owner={owner}, seen={seen}, raging={raging})");
+            ModLog.Every("TrollRage.Nearest", 2d,
+                $"TrollRage.Nearest(me={me}, owner={owner}, seen={seen}, raging={raging})");
         }
 
         newEnemy = false;
@@ -409,7 +410,8 @@ internal sealed partial class TrollRage : MonoBehaviour
         Character target = _target;
         if (target != null && TrollSkyAttack.Drive(me, ai, dt, target))
         {
-            ModLog.Every("TrollRage.Fight:sky", 2d, $"TrollRage.Fight: returns true - flying target {target} (stone / club swing up)");
+            ModLog.Every("TrollRage.Fight:sky", 2d,
+                $"TrollRage.Fight: returns true - flying target {target} (stone / club swing up)");
             return true;
         }
 

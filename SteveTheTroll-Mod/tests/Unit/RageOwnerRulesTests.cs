@@ -40,7 +40,8 @@ public class RageOwnerRulesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(RageRules.Protects(17f, 17f, 17f, Range, OwnerRange, false), Is.False, "not calm-start");
-            Assert.That(RageRules.Protects(17f, 17f, 17f, Range, OwnerRange, true), Is.False, "not while raging either");
+            Assert.That(RageRules.Protects(17f, 17f, 17f, Range, OwnerRange, true), Is.False,
+                "not while raging either");
         }
     }
 
@@ -61,7 +62,8 @@ public class RageOwnerRulesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(RageRules.Protects(5f, 5f, 5f, 0f, OwnerRange, false), Is.False, "RageRange 0 = rage off");
-            Assert.That(RageRules.Protects(40f, 5f, 5f, Range, 0f, false), Is.False, "RageOwnerRange 0: no owner clause");
+            Assert.That(RageRules.Protects(40f, 5f, 5f, Range, 0f, false), Is.False,
+                "RageOwnerRange 0: no owner clause");
             Assert.That(RageRules.Protects(40f, -1f, 5f, Range, OwnerRange, false), Is.False, "no owner around");
             Assert.That(RageRules.Protects(40f, 5f, -1f, Range, OwnerRange, false), Is.False, "troll distance unknown");
         }

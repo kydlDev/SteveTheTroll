@@ -63,7 +63,7 @@ internal static class TrollKeepOut
     // A troll with a creature to fight walks to it wherever it is. Expected outcome: false for any other AI.
     private static bool FightsCreature(BaseAI ai)
     {
-        MonsterAI monster = ai as MonsterAI;
+        var monster = ai as MonsterAI;
         bool fights = monster != null && monster.GetTargetCreature() != null;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.FightsCreature", 2d))
         {
