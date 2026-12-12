@@ -170,150 +170,213 @@ internal static partial class TrollDepot
     // in it, so it is not removed before the troll fills it).
     internal static void RemoveIfEmpty(Container saved)
     {
-        if (!ModSettings.DepotRemoveEmpty.Value || saved == null)
+        ZNetView sv = ModSettings.DepotRemoveEmpty.Value && saved != null ? saved.GetComponent<ZNetView>() : null;
+        bool check = sv != null && sv.IsValid() && sv.GetZDO().GetBool(FlagKey) && sv.IsOwner();
+        if (check)
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:182", 2d))
-                {
-                    ModLog.Every("TrollDepot.RemoveIfEmpty:126", 2d,
-                        $"TrollDepot.RemoveIfEmpty: returns (line 182) - inputs (saved={saved})");
-                }
-
-                return;
-            }
+            CheckFrames(saved, sv.GetZDO().GetLong(OwnerKey));
         }
 
-        ZNetView sv = saved.GetComponent<ZNetView>();
-        if (sv == null || !sv.IsValid() || !sv.GetZDO().GetBool(FlagKey) || !sv.IsOwner())
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:196", 2d))
-                {
-                    ModLog.Every("TrollDepot.RemoveIfEmpty:132", 2d,
-                        $"TrollDepot.RemoveIfEmpty: returns (line 196) - inputs (saved={saved})");
-                }
-
-                return;
-            }
+            ModLog.Every("TrollDepot.RemoveIfEmpty", 2d, $"TrollDepot.RemoveIfEmpty: checked {check} - inputs (saved={saved})");
         }
+    }
 
-        long owner = sv.GetZDO().GetLong(OwnerKey);
+    /// The first frame of this owner that holds the saved chest is judged (kept or removed); the others are not looked at.
+    private static void CheckFrames(Container saved, long owner)
+    {
         var chestViews = new List<ZNetView>(Near(saved.transform.position, DepotData.ChestPrefab));
         var frames = new List<ZNetView>(Near(saved.transform.position, DepotPrefab.Name));
         foreach (ZNetView f in frames)
         {
-            if (f.GetZDO().GetLong(OwnerKey) != owner)
+            if (f.GetZDO().GetLong(OwnerKey) == owner && Judge(saved, f, chestViews, frames))
             {
-                continue;
-            }
-
-            var mine = new List<Container>();
-            bool hasSaved = false;
-            foreach (DepotData.Part p in DepotData.Chests)
-            {
-                Vector3 expected = f.transform.position + f.transform.rotation * new Vector3(p.X, p.Y, p.Z);
-                foreach (ZNetView cv in chestViews)
-                {
-                    if ((cv.transform.position - expected).sqrMagnitude > 0.6f * 0.6f || !cv.GetZDO().GetBool(FlagKey))
-                    {
-                        continue;
-                    }
-
-                    Container c = cv.GetComponent<Container>();
-                    if (c == null)
-                    {
-                        continue;
-                    }
-
-                    mine.Add(c);
-                    if (c == saved)
-                    {
-                        hasSaved = true;
-                    }
-
-                    break;
-                }
-            }
-
-            if (!hasSaved)
-            {
-                continue;
-            }
-
-            int empty = 0;
-            bool inUse = false, reserved = false;
-            foreach (Container c in mine)
-            {
-                if (c.GetInventory().NrOfItems() == 0)
-                {
-                    empty++;
-                }
-
-                if (c.IsInUse())
-                {
-                    inUse = true;
-                }
-
-                KeyValuePair<int, float> r;
-                if (Reserved.TryGetValue(c.GetInstanceID(), out r) && Time.time - r.Value < ReserveSeconds)
-                {
-                    reserved = true;
-                }
-            }
-
-            bool above = false;
-            foreach (ZNetView o in frames)
-            {
-                if (o != f && Flat(o.transform.position - f.transform.position) <= ColumnMatch &&
-                    o.transform.position.y > f.transform.position.y + 0.1f)
-                {
-                    above = true;
-                }
-            }
-
-            if (!DepotRules.Dismantle(mine.Count, empty, inUse, reserved, above))
-            {
-                if (DepotRules.Lifecycle(mine.Count, empty, inUse, reserved, above) == DepotRules.Verdict.Wait)
-                {
-                    Retry[saved.GetInstanceID()] = saved;
-                    if (!WaitingSince.ContainsKey(saved.GetInstanceID()))
-                    {
-                        WaitingSince[saved.GetInstanceID()] = new KeyValuePair<Container, float>(saved, Time.time);
-                    }
-                } // D-159: empty but blocked (open / reserved / column) - looked at again by Tick
-
-                ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1") + " kept (chests " +
-                               mine.Count + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
-                               ", frameAbove " + above + ")");
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:295", 2d))
-                    {
-                        ModLog.Every("TrollDepot.RemoveIfEmpty:223", 2d,
-                            $"TrollDepot.RemoveIfEmpty: returns (line 295) - inputs (saved={saved})");
-                    }
-
-                    return;
-                }
-            }
-
-            ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1") + " is empty - removed (" +
-                        mine.Count + " chests + frame)");
-            foreach (Container c in mine)
-            {
-                Remove(c.gameObject);
-            }
-
-            Remove(f.gameObject);
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty:314", 2d))
-                {
-                    ModLog.Every("TrollDepot.RemoveIfEmpty:234", 2d,
-                        $"TrollDepot.RemoveIfEmpty: returns (line 314) - inputs (saved={saved})");
-                }
-
-                return;
+                break;
             }
         }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.CheckFrames", 2d))
+        {
+            ModLog.Every("TrollDepot.CheckFrames", 2d, $"TrollDepot.CheckFrames: {frames.Count} frame(s), {chestViews.Count} chest(s), owner {owner}");
+        }
+    }
+
+    /// The frame holds the saved chest: it is kept (still in use / reserved / blocked) or removed. Returns whether it did.
+    private static bool Judge(Container saved, ZNetView f, List<ZNetView> chestViews, List<ZNetView> frames)
+    {
+        bool hasSaved;
+        List<Container> mine = ChestsOf(f, chestViews, saved, out hasSaved);
+        if (hasSaved)
+        {
+            int empty = CountEmpty(mine);
+            bool inUse = AnyInUse(mine), reserved = AnyReserved(mine);
+            bool above = FrameAbove(f, frames);
+            if (DepotRules.Dismantle(mine.Count, empty, inUse, reserved, above))
+            {
+                Dismantle(f, mine);
+            }
+            else
+            {
+                KeepWaiting(saved, f, mine.Count, empty, inUse, reserved, above);
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Judge:230", 2d))
+        {
+            ModLog.Every("TrollDepot.Judge:230", 2d, $"TrollDepot.Judge: returns {hasSaved} (line 230) - {mine.Count} chest(s)");
+        }
+
+        return hasSaved;
+    }
+
+    /// The 4 flagged chests that belong to the frame; `hasSaved` = the saved chest is one of them.
+    private static List<Container> ChestsOf(ZNetView f, List<ZNetView> chestViews, Container saved, out bool hasSaved)
+    {
+        var mine = new List<Container>();
+        hasSaved = false;
+        foreach (DepotData.Part p in DepotData.Chests)
+        {
+            Container c = ChestAt(f.transform.position + f.transform.rotation * new Vector3(p.X, p.Y, p.Z), chestViews);
+            if (c != null)
+            {
+                mine.Add(c);
+                hasSaved |= c == saved;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ChestsOf:253", 2d))
+        {
+            ModLog.Every("TrollDepot.ChestsOf:253", 2d, $"TrollDepot.ChestsOf: returns {mine.Count} chest(s) (line 253) - holds the saved one {hasSaved}");
+        }
+
+        return mine;
+    }
+
+    private static Container ChestAt(Vector3 expected, List<ZNetView> chestViews)
+    {
+        Container found = null;
+        foreach (ZNetView cv in chestViews)
+        {
+            bool match = (cv.transform.position - expected).sqrMagnitude <= 0.6f * 0.6f && cv.GetZDO().GetBool(FlagKey);
+            Container c = match ? cv.GetComponent<Container>() : null;
+            if (c != null)
+            {
+                found = c;
+                break;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ChestAt:275", 2d))
+        {
+            ModLog.Every("TrollDepot.ChestAt:275", 2d, $"TrollDepot.ChestAt: returns {found} (line 275) - at {expected}");
+        }
+
+        return found;
+    }
+
+    private static int CountEmpty(List<Container> mine)
+    {
+        int empty = 0;
+        foreach (Container c in mine)
+        {
+            if (c.GetInventory().NrOfItems() == 0)
+            {
+                empty++;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.CountEmpty:294", 2d))
+        {
+            ModLog.Every("TrollDepot.CountEmpty:294", 2d, $"TrollDepot.CountEmpty: returns {empty} (line 294) - of {mine.Count}");
+        }
+
+        return empty;
+    }
+
+    private static bool AnyInUse(List<Container> mine)
+    {
+        bool inUse = false;
+        foreach (Container c in mine)
+        {
+            inUse |= c.IsInUse();
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnyInUse:310", 2d))
+        {
+            ModLog.Every("TrollDepot.AnyInUse:310", 2d, $"TrollDepot.AnyInUse: returns {inUse} (line 310) - of {mine.Count}");
+        }
+
+        return inUse;
+    }
+
+    private static bool AnyReserved(List<Container> mine)
+    {
+        bool reserved = false;
+        foreach (Container c in mine)
+        {
+            KeyValuePair<int, float> r;
+            if (Reserved.TryGetValue(c.GetInstanceID(), out r) && Time.time - r.Value < ReserveSeconds)
+            {
+                reserved = true;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnyReserved:330", 2d))
+        {
+            ModLog.Every("TrollDepot.AnyReserved:330", 2d, $"TrollDepot.AnyReserved: returns {reserved} (line 330) - of {mine.Count}");
+        }
+
+        return reserved;
+    }
+
+    private static bool FrameAbove(ZNetView f, List<ZNetView> frames)
+    {
+        bool above = false;
+        foreach (ZNetView o in frames)
+        {
+            if (o != f && Flat(o.transform.position - f.transform.position) <= ColumnMatch &&
+                o.transform.position.y > f.transform.position.y + 0.1f)
+            {
+                above = true;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.FrameAbove:350", 2d))
+        {
+            ModLog.Every("TrollDepot.FrameAbove:350", 2d, $"TrollDepot.FrameAbove: returns {above} (line 350) - {frames.Count} frame(s)");
+        }
+
+        return above;
+    }
+
+    /// Not removable now. D-159: empty but blocked (open / reserved / column) - looked at again by Tick.
+    private static void KeepWaiting(Container saved, ZNetView f, int chests, int empty, bool inUse, bool reserved, bool above)
+    {
+        if (DepotRules.Lifecycle(chests, empty, inUse, reserved, above) == DepotRules.Verdict.Wait)
+        {
+            Retry[saved.GetInstanceID()] = saved;
+            if (!WaitingSince.ContainsKey(saved.GetInstanceID()))
+            {
+                WaitingSince[saved.GetInstanceID()] = new KeyValuePair<Container, float>(saved, Time.time);
+            }
+        }
+
+        ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1") + " kept (chests " +
+                       chests + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
+                       ", frameAbove " + above + ")");
+    }
+
+    private static void Dismantle(ZNetView f, List<Container> mine)
+    {
+        ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1") + " is empty - removed (" +
+                    mine.Count + " chests + frame)");
+        foreach (Container c in mine)
+        {
+            Remove(c.gameObject);
+        }
+
+        Remove(f.gameObject);
     }
 
     /// D-160 (RuntimeHealth): how long the longest-waiting empty structure has been blocked (0 = none).
@@ -344,10 +407,10 @@ internal static partial class TrollDepot
 
         {
             float longestWait = worst;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:353", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:416", 2d))
             {
                 ModLog.Every("TrollDepot.LongestWait:260", 2d,
-                    $"TrollDepot.LongestWait: returns {longestWait} (line 353)");
+                    $"TrollDepot.LongestWait: returns {longestWait} (line 416)");
             }
 
             return longestWait;
@@ -368,10 +431,10 @@ internal static partial class TrollDepot
         if (Retry.Count == 0 || Time.time < _nextRetry)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:377", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:440", 2d))
                 {
                     ModLog.Every("TrollDepot.Tick:274", 2d,
-                        $"TrollDepot.Tick: returns (line 377) (tick {Environment.TickCount})");
+                        $"TrollDepot.Tick: returns (line 440) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -415,10 +478,10 @@ internal static partial class TrollDepot
         if (v == null || !v.IsValid())
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:424", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:487", 2d))
                 {
                     ModLog.Every("TrollDepot.Remove:309", 2d,
-                        $"TrollDepot.Remove: returns (line 424) - inputs (go={go})");
+                        $"TrollDepot.Remove: returns (line 487) - inputs (go={go})");
                 }
 
                 return;
@@ -454,10 +517,10 @@ internal static partial class TrollDepot
             if (inUse)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:464", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:527", 2d))
                     {
                         ModLog.Every("CloseCheck.Postfix:340", 2d,
-                            $"CloseCheck.Postfix: returns (line 464) - inputs (__instance={__instance}, " +
+                            $"CloseCheck.Postfix: returns (line 527) - inputs (__instance={__instance}, " +
                             $"inUse={inUse})");
                     }
 
@@ -490,10 +553,10 @@ internal static partial class TrollDepot
             if (v == null || !v.IsValid() || !v.GetZDO().GetBool(FlagKey))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:499", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:562", 2d))
                     {
                         ModLog.Every("ChestFlags.Postfix:363", 2d,
-                            $"ChestFlags.Postfix: returns (line 499) - inputs (__instance={__instance})");
+                            $"ChestFlags.Postfix: returns (line 562) - inputs (__instance={__instance})");
                     }
 
                     return;
