@@ -1,0 +1,75 @@
+using KydlCore.Common;
+using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
+using SteveTheTroll.Features.Trolls.Home.Domain;
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using UnityEngine;
+
+namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
+
+/// <summary>
+///     2026-12-12 (user: "trolls get far too close to the player ... pathfind around the player, not into the player"):
+///     every walk of a tamed troll (BaseAI.MoveTo - follow, farming, home, orders) keeps out of the circle of
+///     PlayerKeepOutRange (5 m) around the local player (KeepOutRules): it stops at the edge or walks around it. The
+///     player may walk into the circle. A troll with a creature to fight is not held back.
+/// </summary>
+internal static class TrollKeepOut
+{
+    private static float _nextLog;
+
+    /// <summary>
+    ///     Harmony prefix of BaseAI.MoveTo: changes the walk target. Expected outcome: always true (the walk goes on,
+    ///     to the new target).
+    /// </summary>
+    internal static bool Prefix(BaseAI ai, Character body, ref Vector3 point)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.Prefix", 2d))
+        {
+            ModLog.Every("TrollKeepOut.Prefix", 2d, $"TrollKeepOut.Prefix(ai={ai}, body={body}, point={point})");
+        }
+
+        float radius = ModSettings.PlayerKeepOutRange.Value;
+        Player player = Player.m_localPlayer;
+        bool applies = radius > 0f && player != null && body != null && body.IsTamed() && TrollTaming.IsTroll(body) &&
+                       !FightsCreature(ai);
+        if (applies)
+        {
+            Vector3 me = body.transform.position, p = player.transform.position;
+            float wx, wz;
+            if (KeepOutRules.Detour(me.x, me.z, p.x, p.z, point.x, point.z, radius, out wx, out wz))
+            {
+                if (Time.time >= _nextLog)
+                {
+                    _nextLog = Time.time + 5f;
+                    ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of " + radius.ToString("F1") +
+                                   " m around " + player.GetPlayerName() + " - walks to (" + wx.ToString("F1") + ", " +
+                                   wz.ToString("F1") + ") instead of (" + point.x.ToString("F1") + ", " +
+                                   point.z.ToString("F1") + ")");
+                }
+
+                point = new Vector3(wx, point.y, wz);
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.Prefix:ret", 2d))
+        {
+            ModLog.Every("TrollKeepOut.Prefix:ret", 2d,
+                $"TrollKeepOut.Prefix: returns true - applies {applies}, point {point}");
+        }
+
+        return true;
+    }
+
+    // A troll with a creature to fight walks to it wherever it is. Expected outcome: false for any other AI.
+    private static bool FightsCreature(BaseAI ai)
+    {
+        MonsterAI monster = ai as MonsterAI;
+        bool fights = monster != null && monster.GetTargetCreature() != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.FightsCreature", 2d))
+        {
+            ModLog.Every("TrollKeepOut.FightsCreature", 2d, $"TrollKeepOut.FightsCreature: returns {fights} - ai {ai}");
+        }
+
+        return fights;
+    }
+}

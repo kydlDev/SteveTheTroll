@@ -211,6 +211,7 @@
     "backpack-ignores-stone",
     "recovery-walled-tree",
     "attack-key-range-25",
+    "keepout-walks-around-player",
     "attack-key-range-32",
     "attack-key-tree-press",
     "attack-key-creature",

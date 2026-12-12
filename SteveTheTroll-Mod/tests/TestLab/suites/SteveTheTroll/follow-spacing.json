@@ -1,6 +1,6 @@
 {
   "name": "follow-spacing",
-  "description": "D-237 (user 2026-12-11): trolls that follow the player keep about 3 m from him and from each other (SpacingRules / TrollSpacing). Two following trolls spawned 0.6 m apart end up at least 2.5 m apart and at least 2.5 m from the player.",
+  "description": "D-237 (user 2026-12-11, 2026-12-12): trolls that follow the player keep 3 m from each other (SpacingRules / TrollSpacing) and stay out of the 5 m circle around him (TrollKeepOut). Two following trolls spawned 0.6 m apart end up at least 2.5 m apart and at least 4.7 m from the player.",
   "timeout": 90,
   "steps": [
     { "do": "use", "block": "start", "args": { "clearTrolls": true, "slippers": true, "hub": false } },
@@ -13,8 +13,8 @@
     { "do": "wait", "until": { "check": "hook", "name": "stt.gapCm", "args": { "a": "a", "b": "b" }, "min": 250 }, "timeout": 30, "label": "the two followers are at least 2.5 m apart" },
     { "do": "wait", "seconds": 12 },
     { "do": "check", "check": "hook", "name": "stt.gapCm", "args": { "a": "a", "b": "b" }, "min": 250, "label": "12 s later still at least 2.5 m apart" },
-    { "do": "check", "check": "hook", "name": "stt.gapToPlayerCm", "args": { "troll": "a" }, "min": 250, "label": "follower a is at least 2.5 m from the player" },
-    { "do": "check", "check": "hook", "name": "stt.gapToPlayerCm", "args": { "troll": "b" }, "min": 250, "label": "follower b is at least 2.5 m from the player" },
+    { "do": "check", "check": "hook", "name": "stt.gapToPlayerCm", "args": { "troll": "a" }, "min": 470, "label": "follower a is at least 4.7 m from the player (5 m circle)" },
+    { "do": "check", "check": "hook", "name": "stt.gapToPlayerCm", "args": { "troll": "b" }, "min": 470, "label": "follower b is at least 4.7 m from the player (5 m circle)" },
     { "do": "console", "command": "killall" }
   ],
   "asserts": [
