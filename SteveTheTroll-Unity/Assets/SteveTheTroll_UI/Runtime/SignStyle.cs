@@ -109,16 +109,37 @@ internal sealed class SignStyle
             }
 
             string key = parts[i].Substring(0, eq), val;
-            try
+            if (!TryUnescape(parts[i].Substring(eq + 1), key, problems, out val))
             {
-                val = Uri.UnescapeDataString(parts[i].Substring(eq + 1));
-            }
-            catch (UriFormatException)
-            {
-                problems?.Add("bad escape in '" + key + "'");
                 continue;
             }
 
+            ApplyKey(s, key, val, problems);
+        }
+
+        s.Clamp();
+        return s;
+    }
+
+    private static bool TryUnescape(string raw, string key, List<string> problems, out string val)
+    {
+        bool ok = true;
+        val = "";
+        try
+        {
+            val = Uri.UnescapeDataString(raw);
+        }
+        catch (UriFormatException)
+        {
+            problems?.Add("bad escape in '" + key + "'");
+            ok = false;
+        }
+
+        return ok;
+    }
+
+    private static void ApplyKey(SignStyle s, string key, string val, List<string> problems)
+    {
             switch (key)
             {
                 case "font": s.Font = val; break;
@@ -145,10 +166,6 @@ internal sealed class SignStyle
                 case "lc": ReadLetters(s, val, problems); break;
                 default: problems?.Add("unknown key '" + key + "'"); break;
             }
-        }
-
-        s.Clamp();
-        return s;
     }
 
     private static void ReadLetters(SignStyle s, string val, List<string> problems)
@@ -314,66 +331,25 @@ internal sealed class SignStyle
     internal string Render(string name, string emojiFont)
     {
         var sb = new StringBuilder();
-        string alignName = "center";
-        if (Align == 'l')
-        {
-            alignName = "left";
-        }
-        else if (Align == 'r')
-        {
-            alignName = "right";
-        }
-
-        sb.Append("<align=").Append(alignName).Append('>');
+        sb.Append("<align=").Append(AlignName()).Append('>');
         if (Spacing != 0f)
         {
             sb.Append("<cspace=").Append((Spacing / 100f).ToString("0.###", CultureInfo.InvariantCulture))
                 .Append("em>");
         }
 
-        if (Bold)
-        {
-            sb.Append("<b>");
-        }
-
-        if (Italic)
-        {
-            sb.Append("<i>");
-        }
-
-        if (Underline)
-        {
-            sb.Append("<u>");
-        }
-
-        if (Strike)
-        {
-            sb.Append("<s>");
-        }
-
-        if (Upper)
-        {
-            sb.Append("<uppercase>");
-        }
-
+        AppendOpenTags(sb, true);
         sb.Append("<color=").Append(Color).Append('>');
         List<string> letters = SplitLetters(name);
         for (int i = 0; i < letters.Count; i++)
         {
-            string letter = Safe(letters[i]), hex;
+            string letter = Safe(letters[i]);
             if (!string.IsNullOrEmpty(emojiFont) && IsEmoji(letters[i]))
             {
                 letter = "<font=\"" + emojiFont + "\">" + letter + "</font>";
             }
 
-            if (Letters.TryGetValue(i, out hex) && hex != Color)
-            {
-                sb.Append("<color=").Append(hex).Append('>').Append(letter).Append("</color>");
-            }
-            else
-            {
-                sb.Append(letter);
-            }
+            AppendLetter(sb, i, letter);
         }
 
         sb.Append("</color>");
@@ -387,6 +363,47 @@ internal sealed class SignStyle
     internal string RenderForUi(string name)
     {
         var sb = new StringBuilder();
+        AppendOpenTags(sb, false);
+        sb.Append("<color=").Append(Color).Append('>');
+        List<string> letters = SplitLetters(Upper ? (name ?? "").ToUpperInvariant() : name);
+        for (int i = 0; i < letters.Count; i++)
+        {
+            string letter = letters[i];
+            if (letter == "<")
+            {
+                letter = "‹";
+            }
+            else if (letter == ">")
+            {
+                letter = "›";
+            }
+
+            AppendLetter(sb, i, letter);
+        }
+
+        sb.Append("</color>");
+        AppendCloseTags(sb);
+        return sb.ToString();
+    }
+
+    private string AlignName()
+    {
+        string name = "center";
+        if (Align == 'l')
+        {
+            name = "left";
+        }
+        else if (Align == 'r')
+        {
+            name = "right";
+        }
+
+        return name;
+    }
+
+    /// The bold, italic, underline and strike tags (and uppercase for the sign text), in this order, for the styles that are on.
+    private void AppendOpenTags(StringBuilder sb, bool withUpper)
+    {
         if (Bold)
         {
             sb.Append("<b>");
@@ -407,31 +424,14 @@ internal sealed class SignStyle
             sb.Append("<s>");
         }
 
-        sb.Append("<color=").Append(Color).Append('>');
-        List<string> letters = SplitLetters(Upper ? (name ?? "").ToUpperInvariant() : name);
-        for (int i = 0; i < letters.Count; i++)
+        if (withUpper && Upper)
         {
-            string letter = letters[i], hex;
-            if (letter == "<")
-            {
-                letter = "‹";
-            }
-            else if (letter == ">")
-            {
-                letter = "›";
-            }
-
-            if (Letters.TryGetValue(i, out hex) && hex != Color)
-            {
-                sb.Append("<color=").Append(hex).Append('>').Append(letter).Append("</color>");
-            }
-            else
-            {
-                sb.Append(letter);
-            }
+            sb.Append("<uppercase>");
         }
+    }
 
-        sb.Append("</color>");
+    private void AppendCloseTags(StringBuilder sb)
+    {
         if (Strike)
         {
             sb.Append("</s>");
@@ -451,8 +451,20 @@ internal sealed class SignStyle
         {
             sb.Append("</b>");
         }
+    }
 
-        return sb.ToString();
+    /// One letter, in its own colour when the style has one for this index.
+    private void AppendLetter(StringBuilder sb, int index, string letter)
+    {
+        string hex;
+        if (Letters.TryGetValue(index, out hex) && hex != Color)
+        {
+            sb.Append("<color=").Append(hex).Append('>').Append(letter).Append("</color>");
+        }
+        else
+        {
+            sb.Append(letter);
+        }
     }
 
     private static string Safe(string letter)

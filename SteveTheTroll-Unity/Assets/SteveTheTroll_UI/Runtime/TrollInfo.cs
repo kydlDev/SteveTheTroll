@@ -95,21 +95,33 @@ internal sealed class TrollInfo
     /// Expected outcome: the info, or null for a line that is not 14 / 16 / 18 / 19 fields / has no id / bad numbers.
     internal static TrollInfo Decode(string line)
     {
-        if (string.IsNullOrEmpty(line))
+        string[] f = string.IsNullOrEmpty(line) ? null : line.Split(Sep);
+        TrollInfo result = null;
+        if (f != null && KnownFieldCount(f.Length) && f[0].Length > 0)
         {
-            return null;
+            var t = new TrollInfo { Id = f[0], Name = f[1], Status = f[2], Focus = f[3], Farming = f[4] };
+            // every field is parsed even when an earlier one failed (so all out values are set)
+            bool numbers = ReadNumbers(t, f);
+            bool extras = ReadExtras(t, f);
+            if (numbers && extras)
+            {
+                result = t;
+            }
         }
 
-        string[] f = line.Split(Sep);
-        if ((f.Length != DestFields && f.Length != Fields && f.Length != PackFields && f.Length != MidFields &&
-             f.Length != OldFields) || f[0].Length == 0)
-        {
-            return null;
-        }
+        return result;
+    }
 
+    private static bool KnownFieldCount(int n)
+    {
+        return n == DestFields || n == Fields || n == PackFields || n == MidFields || n == OldFields;
+    }
+
+    /// The 9 numbers every line version has (fields 5 - 13); false when one is bad.
+    private static bool ReadNumbers(TrollInfo t, string[] f)
+    {
         CultureInfo c = CultureInfo.InvariantCulture;
-        var t = new TrollInfo { Id = f[0], Name = f[1], Status = f[2], Focus = f[3], Farming = f[4] };
-        // every field is parsed even when an earlier one failed (so all out values are set): '&&' with the result last
+        // '&&' with the result last, so every field is parsed even when an earlier one failed
         bool ok = float.TryParse(f[5], NumberStyles.Float, c, out t.Health);
         ok = float.TryParse(f[6], NumberStyles.Float, c, out t.MaxHealth) && ok;
         ok = int.TryParse(f[7], NumberStyles.Integer, c, out t.Stars) && ok;
@@ -119,6 +131,14 @@ internal sealed class TrollInfo
         ok = float.TryParse(f[11], NumberStyles.Float, c, out t.Z) && ok;
         ok = float.TryParse(f[12], NumberStyles.Float, c, out t.BedDistance) && ok;
         ok = long.TryParse(f[13], NumberStyles.Integer, c, out t.LastSeenTicks) && ok;
+        return ok;
+    }
+
+    /// The fields newer line versions add (attacks / resists, backpack, biome, destination); false when a number is bad.
+    private static bool ReadExtras(TrollInfo t, string[] f)
+    {
+        CultureInfo c = CultureInfo.InvariantCulture;
+        bool ok = true;
         if (f.Length >= MidFields)
         {
             t.Attacks = f[14];
@@ -129,10 +149,7 @@ internal sealed class TrollInfo
         {
             ok = int.TryParse(f[16], NumberStyles.Integer, c, out t.BackpackUsed) && ok;
             ok = int.TryParse(f[17], NumberStyles.Integer, c, out t.BackpackSlots) && ok;
-            if (t.BackpackUsed < 0 || t.BackpackSlots < 0)
-            {
-                ok = false;
-            }
+            ok = ok && t.BackpackUsed >= 0 && t.BackpackSlots >= 0;
         }
 
         if (f.Length >= Fields)
@@ -145,7 +162,7 @@ internal sealed class TrollInfo
             t.Dest = f[19];
         }
 
-        return ok ? t : null;
+        return ok;
     }
 
     private static string Clean(string s)

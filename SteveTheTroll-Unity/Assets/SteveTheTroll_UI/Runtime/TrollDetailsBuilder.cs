@@ -77,45 +77,51 @@ internal static class TrollDetailsBuilder
     internal static List<KeyValuePair<string, string>> Attacks(string encoded, Func<string, string> text)
     {
         var rows = new List<KeyValuePair<string, string>>();
-        if (string.IsNullOrEmpty(encoded))
+        if (!string.IsNullOrEmpty(encoded))
         {
-            return rows;
-        }
-
-        foreach (string a in encoded.Split(';'))
-        {
-            string[] f = a.Split('~');
-            if (f.Length != 3 || f[0].Length == 0)
+            foreach (string a in encoded.Split(';'))
             {
-                continue;
-            }
-
-            var sb = new StringBuilder();
-            foreach (string d in f[1].Split(','))
-            {
-                int eq = d.IndexOf('=');
-                if (eq <= 0)
+                string[] f = a.Split('~');
+                if (f.Length == 3 && f[0].Length > 0)
                 {
-                    continue;
+                    rows.Add(new KeyValuePair<string, string>(f[0], AttackText(f, text)));
                 }
-
-                if (sb.Length > 0)
-                {
-                    sb.Append(", ");
-                }
-
-                sb.Append(d.Substring(eq + 1)).Append(' ').Append(d.Substring(0, eq));
             }
-
-            if (f[2].Length > 0 && f[2] != "0")
-            {
-                sb.Append(" (").Append(text("stevethetroll_troll_every")).Append(' ').Append(f[2]).Append(" s)");
-            }
-
-            rows.Add(new KeyValuePair<string, string>(f[0], sb.Length > 0 ? sb.ToString() : "-"));
         }
 
         return rows;
+    }
+
+    /// "60 Blunt, 100 Chop (every 4 s)" from the damage part f[1] and the interval f[2]; "-" when there is none.
+    private static string AttackText(string[] f, Func<string, string> text)
+    {
+        var sb = new StringBuilder();
+        foreach (string d in f[1].Split(','))
+        {
+            AppendDamage(sb, d);
+        }
+
+        if (f[2].Length > 0 && f[2] != "0")
+        {
+            sb.Append(" (").Append(text("stevethetroll_troll_every")).Append(' ').Append(f[2]).Append(" s)");
+        }
+
+        return sb.Length > 0 ? sb.ToString() : "-";
+    }
+
+    /// "Blunt=60" -> "60 Blunt" (parts without a name are skipped).
+    private static void AppendDamage(StringBuilder sb, string d)
+    {
+        int eq = d.IndexOf('=');
+        if (eq > 0)
+        {
+            if (sb.Length > 0)
+            {
+                sb.Append(", ");
+            }
+
+            sb.Append(d.Substring(eq + 1)).Append(' ').Append(d.Substring(0, eq));
+        }
     }
 
     /// D-096: "12 / 96 stacks" (stacks used / all slots of the 4 backpack chests), "-" while not known. Expected

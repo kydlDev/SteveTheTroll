@@ -54,65 +54,97 @@ internal static class MyTrollsTab
         buttons.style.alignItems = Align.Center;
         buttons.style.flexGrow = 1;
         VisualElement row = Row(Cell(troll.Shown(text), NameWidth, false), distance, buttons);
-        Action normal = null;
-        normal = () =>
+        var rowButtons = new RowButtons(text, troll, actions, buttons);
+        rowButtons.Normal();
+        distance.schedule.Execute(() => rowButtons.Refresh(distance)).Every(1000);
+        return row;
+    }
+
+    /// The buttons of one troll row: Follow / Kill, "Kill ...? Yes / No" after Kill, the "dead" text once it died.
+    private sealed class RowButtons
+    {
+        private readonly Func<string, string> _text;
+        private readonly TrollInfo _troll;
+        private readonly TrollActions _actions;
+        private readonly VisualElement _buttons;
+        private bool _dead;
+
+        internal RowButtons(Func<string, string> text, TrollInfo troll, TrollActions actions, VisualElement buttons)
         {
-            buttons.Clear();
-            if (troll.DiedTicks > 0)
+            _text = text;
+            _troll = troll;
+            _actions = actions;
+            _buttons = buttons;
+            _dead = troll.DiedTicks > 0;
+        }
+
+        /// The row's normal state: Follow and Kill, or the dead text.
+        internal void Normal()
+        {
+            _buttons.Clear();
+            if (_troll.DiedTicks > 0)
             {
-                buttons.Add(Cell(text("stevethetroll_mytrolls_dead"), -1f, false));
-                return;
+                _buttons.Add(Cell(_text("stevethetroll_mytrolls_dead"), -1f, false));
             }
-
-            buttons.Add(Fixed(UiControls.Button(text("stevethetroll_follow"), () =>
+            else
             {
-                UiLog.Verbose("MyTrollsTab: Follow pressed for " + troll.Shown(null) + " [" + troll.Id + "], " +
-                              (troll.Loaded ? "loaded" : "far"));
-                if (actions != null && actions.Follow != null)
-                {
-                    actions.Follow(troll.Id);
-                }
-            })));
-            buttons.Add(Fixed(UiControls.Button(text("stevethetroll_kill"), () =>
-            {
-                UiLog.Verbose("MyTrollsTab: Kill pressed for " + troll.Shown(null) + " [" + troll.Id + "] - asking");
-                buttons.Clear();
-                buttons.Add(Cell(string.Format(text("stevethetroll_kill_confirm"), troll.Shown(text)), -1f, false));
-                buttons.Add(Fixed(UiControls.Button(text("stevethetroll_yes"), () =>
-                {
-                    UiLog.Verbose("MyTrollsTab: Kill confirmed for " + troll.Shown(null) + " [" + troll.Id + "]");
-                    if (actions != null && actions.Kill != null)
-                    {
-                        actions.Kill(troll.Id);
-                    }
+                _buttons.Add(Fixed(UiControls.Button(_text("stevethetroll_follow"), PressFollow)));
+                _buttons.Add(Fixed(UiControls.Button(_text("stevethetroll_kill"), AskKill)));
+            }
+        }
 
-                    normal();
-                }, true)));
-                buttons.Add(Fixed(UiControls.Button(text("stevethetroll_no"), () =>
-                {
-                    UiLog.Verbose("MyTrollsTab: Kill cancelled for " + troll.Shown(null));
-                    normal();
-                })));
-            })));
-        };
-        normal();
-        bool dead = troll.DiedTicks > 0;
-        distance.schedule.Execute(() =>
+        /// Every second: the distance text follows the live value and the buttons go off when the troll died.
+        internal void Refresh(Label distance)
         {
-            string now = DistanceText(Distance(actions, troll));
+            string now = DistanceText(Distance(_actions, _troll));
             if (distance.text != now)
             {
                 distance.text = now;
             }
 
-            if (dead != troll.DiedTicks > 0)
+            if (_dead != _troll.DiedTicks > 0)
             {
-                dead = troll.DiedTicks > 0;
-                UiLog.Verbose("MyTrollsTab: " + troll.Shown(null) + " died - buttons off");
-                normal();
+                _dead = _troll.DiedTicks > 0;
+                UiLog.Verbose("MyTrollsTab: " + _troll.Shown(null) + " died - buttons off");
+                Normal();
             }
-        }).Every(1000);
-        return row;
+        }
+
+        private void PressFollow()
+        {
+            UiLog.Verbose("MyTrollsTab: Follow pressed for " + _troll.Shown(null) + " [" + _troll.Id + "], " +
+                          (_troll.Loaded ? "loaded" : "far"));
+            if (_actions != null && _actions.Follow != null)
+            {
+                _actions.Follow(_troll.Id);
+            }
+        }
+
+        private void AskKill()
+        {
+            UiLog.Verbose("MyTrollsTab: Kill pressed for " + _troll.Shown(null) + " [" + _troll.Id + "] - asking");
+            _buttons.Clear();
+            _buttons.Add(Cell(string.Format(_text("stevethetroll_kill_confirm"), _troll.Shown(_text)), -1f, false));
+            _buttons.Add(Fixed(UiControls.Button(_text("stevethetroll_yes"), ConfirmKill, true)));
+            _buttons.Add(Fixed(UiControls.Button(_text("stevethetroll_no"), CancelKill)));
+        }
+
+        private void ConfirmKill()
+        {
+            UiLog.Verbose("MyTrollsTab: Kill confirmed for " + _troll.Shown(null) + " [" + _troll.Id + "]");
+            if (_actions != null && _actions.Kill != null)
+            {
+                _actions.Kill(_troll.Id);
+            }
+
+            Normal();
+        }
+
+        private void CancelKill()
+        {
+            UiLog.Verbose("MyTrollsTab: Kill cancelled for " + _troll.Shown(null));
+            Normal();
+        }
     }
 
     private static float Distance(TrollActions actions, TrollInfo t)
