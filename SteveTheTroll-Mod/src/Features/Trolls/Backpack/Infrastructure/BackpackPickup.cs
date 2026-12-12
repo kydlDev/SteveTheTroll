@@ -119,49 +119,66 @@ internal static class BackpackPickup
     /// Plugin.Update. Expected outcome: how many items went into backpacks this time.
     internal static int Tick()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick", 2d))
+        int result = 0;
+        if (Time.time >= _next && ModSettings.On)
         {
-            ModLog.Every("BackpackPickup.Tick", 2d, $"BackpackPickup.Tick: entered (tick {Environment.TickCount})");
+            result = _resumeAt > 0 ? ResumePass() : NewPass();
         }
 
-        if (Time.time < _next || !ModSettings.On)
+        int tickResult = result;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:134", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:136", 2d))
-                {
-                    ModLog.Every("BackpackPickup.Tick:87", 2d,
-                        $"BackpackPickup.Tick: returns 0 (line 136) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
+            ModLog.Every("BackpackPickup.Tick:134", 2d, $"BackpackPickup.Tick: returns {tickResult} (line 134)");
         }
 
-        if (_resumeAt > 0)
-        {
-            // the last pass ran out of its frame budget in the collect phase: this frame goes on with the next trolls
-            // (no new scan)
-            Clock.Reset();
-            Clock.Start();
-            int more = CollectPhase(_resumeAt);
-            {
-                int returnedAtResume = more;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:resume", 2d))
-                {
-                    ModLog.Every("BackpackPickup.Tick:resume", 2d,
-                        $"BackpackPickup.Tick: resumed the collect phase, returns {returnedAtResume} " +
-                        $"(jobs {Jobs.Count}, resume at {_resumeAt})");
-                }
+        return tickResult;
+    }
 
-                return returnedAtResume;
-            }
+    // The last pass ran out of its frame budget in the collect phase: this frame goes on with the next trolls (no new scan).
+    private static int ResumePass()
+    {
+        Clock.Reset();
+        Clock.Start();
+        int more = CollectPhase(_resumeAt);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ResumePass:150", 2d))
+        {
+            ModLog.Every("BackpackPickup.ResumePass:0", 2d,
+                $"BackpackPickup.ResumePass: resumed the collect phase, returns {more} (line 150) " +
+                $"(jobs {Jobs.Count}, resume at {_resumeAt})");
         }
 
+        return more;
+    }
+
+    // A new pass: the trolls, their jobs, the scan of the dropped items, then the collect phase. Returns how many were picked up.
+    private static int NewPass()
+    {
         _next = Time.time + 1f;
         Clock.Reset();
         Clock.Start();
+        FindTrolls();
+        MakeJobs();
+        int picked = 0;
+        List<ItemDrop> all = InstancesField != null ? InstancesField.GetValue(null) as List<ItemDrop> : null;
+        if (Jobs.Count > 0 && all != null)
+        {
+            picked = ScanAndCollect(all);
+        }
+
+        int passResult = picked;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.NewPass:175", 2d))
+        {
+            ModLog.Every("BackpackPickup.NewPass:0", 2d,
+                $"BackpackPickup.NewPass: returns {passResult} (line 175) (jobs {Jobs.Count}, drops {(all != null ? all.Count : -1)})");
+        }
+
+        return passResult;
+    }
+
+    // Every living tamed troll of the world.
+    private static void FindTrolls()
+    {
         Trolls.Clear();
-        Jobs.Clear();
         foreach (Character c in Character.GetAllCharacters())
         {
             if (c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c))
@@ -170,54 +187,51 @@ internal static class BackpackPickup
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.FindTrolls:0", 2d))
+        {
+            ModLog.Every("BackpackPickup.FindTrolls:0", 2d, $"BackpackPickup.FindTrolls: {Trolls.Count} troll(s)");
+        }
+    }
+
+    // One job per troll that collects at all.
+    private static void MakeJobs()
+    {
+        Jobs.Clear();
         foreach (Character t in Trolls)
         {
             ZNetView view = t.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid())
+            if (view != null && view.IsValid() && Collects(t, view))
             {
-                continue;
+                Jobs.Add(new Job { Troll = t, At = t.transform.position });
             }
-
-            // D-173: the troll-level checks are the pipeline's validation (owner / chest open / full); a drop-less
-            // probe answers whether the troll collects at all
-            OperationResponse<PickupAction> probe = Pipeline.Evaluate(new PickupInput(view.IsOwner(),
-                view.IsOwner() && BackpackStore.Busy(BackpackStore.Store(t)),
-                view.IsOwner() && BackpackStore.IsFullCached(view.GetZDO()), false, false, false));
-            if (probe.Status != ResponseStatus.Success)
-            {
-                continue; // D-144: a full backpack takes nothing
-            }
-
-            Jobs.Add(new Job { Troll = t, At = t.transform.position });
         }
 
-        if (Jobs.Count == 0)
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.MakeJobs:0", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:203", 2d))
-                {
-                    ModLog.Every("BackpackPickup.Tick:125", 2d,
-                        $"BackpackPickup.Tick: returns 0 (line 203) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
+            ModLog.Every("BackpackPickup.MakeJobs:0", 2d, $"BackpackPickup.MakeJobs: {Jobs.Count} job(s) for {Trolls.Count} troll(s)");
         }
+    }
 
-        List<ItemDrop> all = InstancesField != null ? InstancesField.GetValue(null) as List<ItemDrop> : null;
-        if (all == null)
+    // D-173: the troll-level checks are the pipeline's validation (owner / chest open / full); a drop-less probe answers
+    // whether the troll collects at all. D-144: a full backpack takes nothing.
+    private static bool Collects(Character t, ZNetView view)
+    {
+        bool owner = view.IsOwner();
+        OperationResponse<PickupAction> probe = Pipeline.Evaluate(new PickupInput(owner,
+            owner && BackpackStore.Busy(BackpackStore.Store(t)),
+            owner && BackpackStore.IsFullCached(view.GetZDO()), false, false, false));
+        bool collects = probe.Status == ResponseStatus.Success;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collects:229", 2d))
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:217", 2d))
-                {
-                    ModLog.Every("BackpackPickup.Tick:131", 2d,
-                        $"BackpackPickup.Tick: returns 0 (line 217) (tick {Environment.TickCount})");
-                }
-
-                return 0;
-            }
+            ModLog.Every("BackpackPickup.Collects:229", 2d, $"BackpackPickup.Collects: returns {collects} (line 229) - owner {owner}, status {probe.Status}");
         }
 
+        return collects;
+    }
+
+    // The scan of the dropped items under the frame budget, then the collect phase. Returns how many were picked up.
+    private static int ScanAndCollect(List<ItemDrop> all)
+    {
         float r2 = ModSettings.PickupRange.Value * ModSettings.PickupRange.Value;
         if (AllowedDrop.Count > 6000)
         {
@@ -231,69 +245,113 @@ internal static class BackpackPickup
         // (the cursor), so no drop at the end of a long list is starved; the names cached so far stay.
         int dropCount = all.Count;
         int start = ScanBudget.StartIndex(_cursor, dropCount);
-        int i = 0;
-        for (; i < dropCount; i++)
-        {
-            if ((i & (ScanBudget.CheckEvery - 1)) == 0 && i > 0 &&
-                ScanBudget.ShouldStop(i, Clock.Elapsed.TotalMilliseconds, BudgetMs))
-            {
-                break;
-            }
-
-            ItemDrop d = all[(start + i) % dropCount];
-            if (d == null || d.m_itemData == null)
-            {
-                continue;
-            }
-
-            Vector3 pos = d.transform.position;
-            bool? ok = null;
-            foreach (Job j in Jobs)
-            {
-                if (!BackpackRules.InRange((pos - j.At).sqrMagnitude, r2))
-                {
-                    continue;
-                }
-
-                if (ok == null)
-                {
-                    ok = IsAllowed(d);
-                }
-
-                if (!ok.Value)
-                {
-                    break;
-                }
-
-                j.Near.Add(d);
-            }
-        }
-
-        int scanned = i;
+        int scanned = ScanDrops(all, start, r2);
         _cursor = ScanBudget.NextCursor(start, scanned, dropCount);
         double afterScan = Clock.Elapsed.TotalMilliseconds;
         _nextAfterPass = _next;
         _passRotate = _rotate;
         int n = CollectPhase(0);
-        double total = Clock.Elapsed.TotalMilliseconds;
-        if (ScanBudget.IsSlow(total, ScanBudget.SlowPickupMs))
+        ReportSlow(Clock.Elapsed.TotalMilliseconds, sinceTrolls, afterScan, scanned, n);
+
+        int scanResult = n;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanAndCollect:262", 2d))
         {
+            ModLog.Every("BackpackPickup.ScanAndCollect:262", 2d, $"BackpackPickup.ScanAndCollect: returns {scanResult} (line 262) - scanned {scanned} of {dropCount}");
+        }
+
+        return scanResult;
+    }
+
+    // Hands every dropped item in range of a job to that job, until the budget is used. Returns how many were looked at.
+    private static int ScanDrops(List<ItemDrop> all, int start, float r2)
+    {
+        int dropCount = all.Count;
+        int i = 0;
+        for (; i < dropCount; i++)
+        {
+            if (ScanStops(i))
+            {
+                break;
+            }
+
+            ItemDrop d = all[(start + i) % dropCount];
+            if (d != null && d.m_itemData != null)
+            {
+                AssignDrop(d, r2);
+            }
+        }
+
+        int looked = i;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanDrops:290", 2d))
+        {
+            ModLog.Every("BackpackPickup.ScanDrops:290", 2d, $"BackpackPickup.ScanDrops: returns {looked} (line 290) - of {dropCount}, start {start}");
+        }
+
+        return looked;
+    }
+
+    // True when the scan has used its frame budget (checked every ScanBudget.CheckEvery drops).
+    private static bool ScanStops(int i)
+    {
+        bool stops = (i & (ScanBudget.CheckEvery - 1)) == 0 && i > 0 &&
+                     ScanBudget.ShouldStop(i, Clock.Elapsed.TotalMilliseconds, BudgetMs);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanStops:303", 2d))
+        {
+            ModLog.Every("BackpackPickup.ScanStops:303", 2d, $"BackpackPickup.ScanStops: returns {stops} (line 303) - at {i}");
+        }
+
+        return stops;
+    }
+
+    // Adds the drop to every job whose troll is in range, when the drop is one the trolls take.
+    private static void AssignDrop(ItemDrop d, float r2)
+    {
+        Vector3 pos = d.transform.position;
+        bool? ok = null;
+        foreach (Job j in Jobs)
+        {
+            if (!BackpackRules.InRange((pos - j.At).sqrMagnitude, r2))
+            {
+                continue;
+            }
+
+            if (ok == null)
+            {
+                ok = IsAllowed(d);
+            }
+
+            if (!ok.Value)
+            {
+                break;
+            }
+
+            j.Near.Add(d);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.AssignDrop:0", 2d))
+        {
+            ModLog.Every("BackpackPickup.AssignDrop:0", 2d, $"BackpackPickup.AssignDrop: allowed {ok}, jobs {Jobs.Count}");
+        }
+    }
+
+    // A pass that took longer than the budget says where the time went.
+    private static void ReportSlow(double total, double sinceTrolls, double afterScan, int scanned, int picked)
+    {
+        bool slow = ScanBudget.IsSlow(total, ScanBudget.SlowPickupMs);
+        if (slow)
+        {
+            int dropCount = InstancesField != null && InstancesField.GetValue(null) is List<ItemDrop> all ? all.Count : -1;
             ModLog.Every("BackpackPickup.slow", 5d,
                 $"BackpackPickup: slow pass {total:F1} ms - trolls {sinceTrolls:F1} ms, drop " +
-                $"scan {afterScan - sinceTrolls:F1} ms ({scanned} of {all.Count} " +
+                $"scan {afterScan - sinceTrolls:F1} ms ({scanned} of {dropCount} " +
                 $"drops{(ScanBudget.Covered(scanned, dropCount) ? "" : ", pass goes on next tick")}," +
-                $" {AllowedDrop.Count} names cached), collect {total - afterScan:F1} ms ({n} picked " +
+                $" {AllowedDrop.Count} names cached), collect {total - afterScan:F1} ms ({picked} picked " +
                 $"up, {Jobs.Count} troll(s))");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ReportSlow:0", 2d))
         {
-            int tickResult = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:296", 2d))
-            {
-                ModLog.Every("BackpackPickup.Tick:296", 2d, $"BackpackPickup.Tick: returns {tickResult} (line 296)");
-            }
-
-            return tickResult;
+            ModLog.Every("BackpackPickup.ReportSlow:0", 2d, $"BackpackPickup.ReportSlow: slow {slow}, total {total:F1} ms");
         }
     }
 
@@ -359,10 +417,10 @@ internal static class BackpackPickup
         {
             {
                 bool isAllowed = ok;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:368", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:426", 2d))
                 {
                     ModLog.Every("BackpackPickup.IsAllowed:193", 2d,
-                        $"BackpackPickup.IsAllowed: returns {isAllowed} (line 368)");
+                        $"BackpackPickup.IsAllowed: returns {isAllowed} (line 426)");
                 }
 
                 return isAllowed;
@@ -373,10 +431,10 @@ internal static class BackpackPickup
         AllowedDrop[id] = ok;
         {
             bool isAllowedResult = ok;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:382", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:440", 2d))
             {
                 ModLog.Every("BackpackPickup.IsAllowed:198", 2d,
-                    $"BackpackPickup.IsAllowed: returns {isAllowedResult} (line 382)");
+                    $"BackpackPickup.IsAllowed: returns {isAllowedResult} (line 440)");
             }
 
             return isAllowedResult;
@@ -409,10 +467,10 @@ internal static class BackpackPickup
             _store = null;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:418", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:476", 2d))
         {
             ModLog.Every("BackpackPickup.Collect:0", 2d,
-                $"BackpackPickup.Collect: returns {picked} (line 418) - inputs (job={job})");
+                $"BackpackPickup.Collect: returns {picked} (line 476) - inputs (job={job})");
         }
 
         return picked;
@@ -451,10 +509,10 @@ internal static class BackpackPickup
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.PickOne:460", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.PickOne:518", 2d))
         {
             ModLog.Every("BackpackPickup.PickOne:0", 2d,
-                $"BackpackPickup.PickOne: returns {result} (line 460) - inputs (d={d}, troll={troll})");
+                $"BackpackPickup.PickOne: returns {result} (line 518) - inputs (d={d}, troll={troll})");
         }
 
         return result;
