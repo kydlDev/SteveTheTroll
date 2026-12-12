@@ -49,36 +49,52 @@ internal static class SlipperUpgradeCostPatch
     {
         ObjectDB db = ObjectDB.instance;
         int count = db != null && db.m_recipes != null ? db.m_recipes.Count : -1;
-        if (db == _db && count == _recipeCount)
+        if (db != _db || count != _recipeCount)
         {
-            {
-                int refresh = Ours.Count;
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:47", 2d))
-                {
-                    ModLog.Every("SlipperUpgradeCostPatch.Refresh:47", 2d,
-                        $"SlipperUpgradeCostPatch.Refresh: returns {refresh} (line 47)");
-                }
-
-                return refresh;
-            }
+            Rebuild(db, count);
         }
 
+        int refresh = Ours.Count;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:63", 2d))
+        {
+            ModLog.Every("SlipperUpgradeCostPatch.Refresh:63", 2d, $"SlipperUpgradeCostPatch.Refresh: returns {refresh} (line 63)");
+        }
+
+        return refresh;
+    }
+
+    // The recipes changed: the requirements of our items are collected again and checked against what is registered.
+    private static void Rebuild(ObjectDB db, int count)
+    {
         _db = db;
         _recipeCount = count;
         Ours.Clear();
         if (db == null || db.m_recipes == null)
         {
             ModLog.Verbose($"SlipperUpgradeCostPatch: no ObjectDB recipes yet (tick {Environment.TickCount})");
-            return Ours.Count;
         }
-
-        foreach (Recipe r in db.m_recipes)
+        else
         {
-            if (r == null || r.m_item == null || !Items.ContainsKey(r.m_item.name) || r.m_resources == null)
+            foreach (Recipe r in db.m_recipes)
             {
-                continue;
+                AddRequirements(r);
             }
 
+            CheckTracked(db, count);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Rebuild:0", 2d))
+        {
+            ModLog.Every("SlipperUpgradeCostPatch.Rebuild:0", 2d,
+                $"SlipperUpgradeCostPatch.Rebuild: done - tracked {Ours.Count} - inputs (db={db}, count={count})");
+        }
+    }
+
+    // The requirements of one recipe when it is the recipe of one of our items.
+    private static void AddRequirements(Recipe r)
+    {
+        if (r != null && r.m_item != null && Items.ContainsKey(r.m_item.name) && r.m_resources != null)
+        {
             foreach (Piece.Requirement req in r.m_resources)
             {
                 if (req != null)
@@ -88,8 +104,17 @@ internal static class SlipperUpgradeCostPatch
             }
         }
 
-        // expect only the requirements of the items that are registered now (the main-menu ObjectDB and a switched-off
-        // mod have none)
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.AddRequirements:0", 2d))
+        {
+            ModLog.Every("SlipperUpgradeCostPatch.AddRequirements:0", 2d,
+                $"SlipperUpgradeCostPatch.AddRequirements: done - tracked {Ours.Count} - inputs (r={r})");
+        }
+    }
+
+    // Expect only the requirements of the items that are registered now (the main-menu ObjectDB and a switched-off mod
+    // have none).
+    private static void CheckTracked(ObjectDB db, int count)
+    {
         var counts = new List<int>();
         var registered = new List<bool>();
         var missing = new List<string>();
@@ -113,15 +138,10 @@ internal static class SlipperUpgradeCostPatch
             ModLog.Check("SlipperUpgradeCostPatch: constant-cost requirements", Ours.Count, expected, 0, "");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.CheckTracked:0", 2d))
         {
-            int refreshResult = Ours.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch.Refresh:96", 2d))
-            {
-                ModLog.Every("SlipperUpgradeCostPatch.Refresh:96", 2d,
-                    $"SlipperUpgradeCostPatch.Refresh: returns {refreshResult} (line 96)");
-            }
-
-            return refreshResult;
+            ModLog.Every("SlipperUpgradeCostPatch.CheckTracked:0", 2d,
+                $"SlipperUpgradeCostPatch.CheckTracked: done - expected {expected} - inputs (count={count})");
         }
     }
 
@@ -134,10 +154,10 @@ internal static class SlipperUpgradeCostPatch
             if (qualityLevel <= 1 || __instance == null)
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:106", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:164", 2d))
                     {
                         ModLog.Every("GetAmount.Postfix:106", 2d,
-                            $"GetAmount.Postfix: returns (line 106) - inputs (__instance={__instance}, " +
+                            $"GetAmount.Postfix: returns (line 164) - inputs (__instance={__instance}, " +
                             $"qualityLevel={qualityLevel}, __result={__result})");
                     }
 
@@ -148,10 +168,10 @@ internal static class SlipperUpgradeCostPatch
             if (Refresh() == 0 || !Ours.Contains(__instance))
             {
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:111", 2d))
+                    if (RuleLog.IsOn() && ModLog.IsDue("GetAmount.Postfix:178", 2d))
                     {
                         ModLog.Every("GetAmount.Postfix:111", 2d,
-                            $"GetAmount.Postfix: returns (line 111) - inputs (__instance={__instance}, " +
+                            $"GetAmount.Postfix: returns (line 178) - inputs (__instance={__instance}, " +
                             $"qualityLevel={qualityLevel}, __result={__result})");
                     }
 

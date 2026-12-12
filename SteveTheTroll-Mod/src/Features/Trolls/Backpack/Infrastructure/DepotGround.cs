@@ -66,10 +66,10 @@ internal static class DepotGround
 
         {
             float levelRadius = LevelRules.Radius(halfX, halfZ);
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius:63", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius:75", 2d))
             {
                 ModLog.Every("DepotGround.LevelRadius:63", 2d,
-                    $"DepotGround.LevelRadius: returns {levelRadius} (line 63)");
+                    $"DepotGround.LevelRadius: returns {levelRadius} (line 75)");
             }
 
             return levelRadius;
@@ -119,10 +119,10 @@ internal static class DepotGround
             ModLog.Warn("DepotGround: could not copy '" + OwnBase + "' (" +
                         (clone != null ? "no TerrainOp" : "not found") + ") - depots only on flat ground");
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:99", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:128", 2d))
                 {
                     ModLog.Every("DepotGround.Make:99", 2d,
-                        $"DepotGround.Make: returns null (line 99) - inputs (name={name}, radius={radius})");
+                        $"DepotGround.Make: returns null (line 128) - inputs (name={name}, radius={radius})");
                 }
 
                 return null;
@@ -152,9 +152,9 @@ internal static class DepotGround
                     radius.ToString("F2") + " m, paint " + s.m_paintCleared + ")");
         {
             GameObject make = clone;
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:123", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:160", 2d))
             {
-                ModLog.Every("DepotGround.Make:123", 2d, $"DepotGround.Make: returns {make} (line 123)");
+                ModLog.Every("DepotGround.Make:160", 2d, $"DepotGround.Make: returns {make} (line 160)");
             }
 
             return make;
@@ -168,10 +168,10 @@ internal static class DepotGround
         if (db == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.RegisterOwn:132", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.RegisterOwn:177", 2d))
                 {
                     ModLog.Every("DepotGround.RegisterOwn:132", 2d,
-                        $"DepotGround.RegisterOwn: returns (line 132) (tick {Environment.TickCount})");
+                        $"DepotGround.RegisterOwn: returns (line 177) (tick {Environment.TickCount})");
                 }
 
                 return;
@@ -219,12 +219,27 @@ internal static class DepotGround
         int n = 0;
         foreach (Heightmap hm in Maps)
         {
-            TerrainComp comp = hm != null ? hm.GetAndCreateTerrainCompiler() : null;
-            if (comp == null)
+            if (PrepareTile(hm, views))
             {
-                continue;
+                n++;
             }
+        }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:233", 2d))
+        {
+            ModLog.Every("DepotGround.Prepare:233", 2d, $"DepotGround.Prepare: returns {n} (line 233) - inputs (centre={centre}, radius={radius})");
+        }
+
+        return n;
+    }
+
+    // Makes one terrain tile ready (initialised, loaded, owned by this game). Expected outcome: true when it was done.
+    private static bool PrepareTile(Heightmap hm, List<ZNetView> views)
+    {
+        bool done = false;
+        TerrainComp comp = hm != null ? hm.GetAndCreateTerrainCompiler() : null;
+        if (comp != null)
+        {
             try
             {
                 if (CompInitialized != null && CompInit != null && !(bool)CompInitialized.GetValue(comp))
@@ -235,23 +250,10 @@ internal static class DepotGround
                 ZNetView nv = CompView != null ? CompView.GetValue(comp) as ZNetView : null;
                 if (nv != null && nv.IsValid())
                 {
-                    if (CompCheckLoad != null)
-                    {
-                        CompCheckLoad.Invoke(comp, null);
-                    }
-
-                    if (!nv.IsOwner())
-                    {
-                        nv.ClaimOwnership();
-                    }
-
-                    if (views != null)
-                    {
-                        views.Add(nv);
-                    }
+                    Claim(comp, nv, views);
                 }
 
-                n++;
+                done = true;
             }
             catch (Exception e)
             {
@@ -259,14 +261,35 @@ internal static class DepotGround
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.PrepareTile:269", 2d))
         {
-            int prepareResult = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:210", 2d))
-            {
-                ModLog.Every("DepotGround.Prepare:210", 2d, $"DepotGround.Prepare: returns {prepareResult} (line 210)");
-            }
+            ModLog.Every("DepotGround.PrepareTile:269", 2d, $"DepotGround.PrepareTile: returns {done} (line 269) - inputs (hm={hm})");
+        }
 
-            return prepareResult;
+        return done;
+    }
+
+    // Loads the tile's data, takes its ownership and lists its view.
+    private static void Claim(TerrainComp comp, ZNetView nv, List<ZNetView> views)
+    {
+        if (CompCheckLoad != null)
+        {
+            CompCheckLoad.Invoke(comp, null);
+        }
+
+        if (!nv.IsOwner())
+        {
+            nv.ClaimOwnership();
+        }
+
+        if (views != null)
+        {
+            views.Add(nv);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Claim:0", 2d))
+        {
+            ModLog.Every("DepotGround.Claim:0", 2d, $"DepotGround.Claim: done - inputs (comp={comp}, nv={nv})");
         }
     }
 
@@ -282,10 +305,10 @@ internal static class DepotGround
         if (ZDOMan.instance == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush:219", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush:314", 2d))
                 {
                     ModLog.Every("DepotGround.Flush:219", 2d,
-                        $"DepotGround.Flush: returns (line 219) - inputs (views={views})");
+                        $"DepotGround.Flush: returns (line 314) - inputs (views={views})");
                 }
 
                 return;
@@ -325,10 +348,10 @@ internal static class DepotGround
         if (!CanLevel)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:253", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:357", 2d))
                 {
                     ModLog.Every("DepotGround.Flatten:253", 2d,
-                        $"DepotGround.Flatten: returns false (line 253) - inputs (ground={ground}, rot={rot})");
+                        $"DepotGround.Flatten: returns false (line 357) - inputs (ground={ground}, rot={rot})");
                 }
 
                 return false;
@@ -340,10 +363,10 @@ internal static class DepotGround
                     (2f * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1") + " m square at " +
                     ground.ToString("F1"));
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:260", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:372", 2d))
             {
                 ModLog.Every("DepotGround.Flatten:260", 2d,
-                    $"DepotGround.Flatten: returns true (line 260) - inputs (ground={ground}, rot={rot})");
+                    $"DepotGround.Flatten: returns true (line 372) - inputs (ground={ground}, rot={rot})");
             }
 
             return true;
@@ -357,10 +380,10 @@ internal static class DepotGround
         if (!Registered(_hub))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.FlattenHub:268", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.FlattenHub:389", 2d))
                 {
                     ModLog.Every("DepotGround.FlattenHub:268", 2d,
-                        $"DepotGround.FlattenHub: returns false (line 268) - inputs (ground={ground})");
+                        $"DepotGround.FlattenHub: returns false (line 389) - inputs (ground={ground})");
                 }
 
                 return false;
@@ -379,10 +402,10 @@ internal static class DepotGround
         if (!Registered(_repair))
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:281", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:411", 2d))
                 {
                     ModLog.Every("DepotGround.Repair:281", 2d,
-                        $"DepotGround.Repair: returns false (line 281) - inputs (centre={centre}, height={height})");
+                        $"DepotGround.Repair: returns false (line 411) - inputs (centre={centre}, height={height})");
                 }
 
                 return false;
@@ -393,10 +416,10 @@ internal static class DepotGround
         ModLog.Info("DepotGround: repaired a " + (2f * RepairRadius).ToString("0") + " m square at " +
                     centre.ToString("F1") + " to height " + height.ToString("F2"));
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:287", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:425", 2d))
             {
                 ModLog.Every("DepotGround.Repair:287", 2d,
-                    $"DepotGround.Repair: returns true (line 287) - inputs (centre={centre}, height={height})");
+                    $"DepotGround.Repair: returns true (line 425) - inputs (centre={centre}, height={height})");
             }
 
             return true;

@@ -33,10 +33,10 @@ internal static class TrollHold
         if (near == null || c == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Describe:32", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Describe:42", 2d))
                 {
                     ModLog.Every("TrollHold.Describe:32", 2d,
-                        $"TrollHold.Describe: returns \"no local player\" (line 32) - inputs (c={c})");
+                        $"TrollHold.Describe: returns \"no local player\" (line 42) - inputs (c={c})");
                 }
 
                 return "no local player";
@@ -66,10 +66,10 @@ internal static class TrollHold
         if (near == null || c == null)
         {
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.IsHolding:51", 2d))
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.IsHolding:75", 2d))
                 {
                     ModLog.Every("TrollHold.IsHolding:51", 2d,
-                        $"TrollHold.IsHolding: returns false (line 51) - inputs (c={c})");
+                        $"TrollHold.IsHolding: returns false (line 75) - inputs (c={c})");
                 }
 
                 return false;
@@ -82,9 +82,9 @@ internal static class TrollHold
             bool isHolding = HomeRules.Holds(ModSettings.HoldNearPlayerRange.Value, false, false,
                 Vector3.Distance(near.transform.position, c.transform.position), looked, Time.time - seen,
                 HoldGraceSeconds);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.IsHolding:56", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.IsHolding:90", 2d))
             {
-                ModLog.Every("TrollHold.IsHolding:56", 2d, $"TrollHold.IsHolding: returns {isHolding} (line 56)");
+                ModLog.Every("TrollHold.IsHolding:90", 2d, $"TrollHold.IsHolding: returns {isHolding} (line 90)");
             }
 
             return isHolding;
@@ -95,55 +95,59 @@ internal static class TrollHold
     internal static bool Holds(MonsterAI ai)
     {
         float range = ModSettings.HoldNearPlayerRange.Value;
+        bool holds;
         if (range <= 0f || ai.GetFollowTarget() != null || ai.GetTargetCreature() != null)
         {
-            {
-                bool holdsResult = range < 0f;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Holds:65", 2d))
-                {
-                    ModLog.Every("TrollHold.Holds:65", 2d, $"TrollHold.Holds: returns {holdsResult} (line 65)");
-                }
-
-                return holdsResult;
-            }
+            holds = range < 0f;
         }
-
-        Character c = ai.GetComponent<Character>();
-        if (c == null || !c.IsTamed() || !TrollTaming.IsTroll(c))
+        else
         {
-            {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Holds:71", 2d))
-                {
-                    ModLog.Every("TrollHold.Holds:71", 2d,
-                        $"TrollHold.Holds: returns false (line 71) - inputs (ai={ai})");
-                }
-
-                return false;
-            }
+            Character c = ai.GetComponent<Character>();
+            holds = c != null && c.IsTamed() && TrollTaming.IsTroll(c) && Looks(c, range);
         }
 
-        // D-077 (TEST-032: Spencer stood at the bed for minutes while the player was near): only while the local player
-        // within range LOOKS at the troll or its backpack (hover), + HoldGraceSeconds after that - not just for
-        // standing near it
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Holds:114", 2d))
+        {
+            ModLog.Every("TrollHold.Holds:114", 2d, $"TrollHold.Holds: returns {holds} (line 114) - inputs (ai={ai})");
+        }
+
+        return holds;
+    }
+
+    // The local player is within range of the troll: D-077 (TEST-032: Spencer stood at the bed for minutes while the
+    // player was near): only while the player LOOKS at the troll or its backpack (hover), + HoldGraceSeconds after that
+    // - not just for standing near it. Expected outcome: true while the troll is held.
+    private static bool Looks(Character c, float range)
+    {
+        bool holds = false;
         Player near = Player.m_localPlayer;
-        if (near == null || Vector3.Distance(near.transform.position, c.transform.position) > range)
+        if (near != null)
         {
+            float dist = Vector3.Distance(near.transform.position, c.transform.position);
+            if (dist <= range)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Holds:79", 2d))
-                {
-                    ModLog.Every("TrollHold.Holds:79", 2d,
-                        $"TrollHold.Holds: returns false (line 79) - inputs (ai={ai})");
-                }
-
-                return false;
+                holds = Judge(c, near, range, dist);
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Looks:138", 2d))
+        {
+            ModLog.Every("TrollHold.Looks:138", 2d, $"TrollHold.Looks: returns {holds} (line 138) - inputs (c={c}, range={range})");
+        }
+
+        return holds;
+    }
+
+    // Notes that the player looks at the troll, and decides by HomeRules (game-free; range / follow / fight were checked
+    // before to skip the work, HomeRules repeats them for the record). D-171 (P9 audit): entries of removed trolls were
+    // never dropped.
+    private static bool Judge(Character c, Player near, float range, float dist)
+    {
         GameObject hover = near.GetHoverObject();
         int id = c.GetInstanceID();
         if (LastLook.Count > 200)
         {
-            LastLook.Clear(); // D-171 (P9 audit): entries of removed trolls were never dropped
+            LastLook.Clear();
         }
 
         if (hover != null && hover.transform.IsChildOf(c.transform))
@@ -153,37 +157,19 @@ internal static class TrollHold
 
         float seen;
         bool looked = LastLook.TryGetValue(id, out seen);
-        // D-171: the decision is game-free (range / follow / fight were checked above to skip the work; HomeRules
-        // repeats them for the record)
-        if (!HomeRules.Holds(range, false, false, Vector3.Distance(near.transform.position, c.transform.position),
-                looked, Time.time - seen, HoldGraceSeconds))
-        {
-            {
-                bool holdsValue = looked && !looked;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Holds:100", 2d))
-                {
-                    ModLog.Every("TrollHold.Holds:100", 2d, $"TrollHold.Holds: returns {holdsValue} (line 100)");
-                }
-
-                return holdsValue;
-            }
-        }
-
-        if (Time.time >= _nextLog)
+        bool holds = HomeRules.Holds(range, false, false, dist, looked, Time.time - seen, HoldGraceSeconds);
+        if (holds && Time.time >= _nextLog)
         {
             _nextLog = Time.time + 10f;
             ModLog.Verbose("TrollHold: " + TrollTaming.Tag(c) + " stands still - " + near.GetPlayerName() +
-                           " looks at it, " +
-                           Vector3.Distance(near.transform.position, c.transform.position).ToString("F1") + " m away");
+                           " looks at it, " + dist.ToString("F1") + " m away");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Judge:173", 2d))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Holds:111", 2d))
-            {
-                ModLog.Every("TrollHold.Holds:111", 2d, $"TrollHold.Holds: returns true (line 111) - inputs (ai={ai})");
-            }
-
-            return true;
+            ModLog.Every("TrollHold.Judge:173", 2d, $"TrollHold.Judge: returns {holds} (line 173) - inputs (c={c}, dist={dist})");
         }
+
+        return holds;
     }
 }
