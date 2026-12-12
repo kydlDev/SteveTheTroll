@@ -1,15 +1,21 @@
+using System;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
-///     2026-12-12 (test quality G14: StuckRules.Split1.cs mutation score 76.9 %): exact boundaries of the three
-///     rules in StuckRules.Split1.cs - which side a detour leg goes, when a leg is over, when two trolls are head on.
-///     A mutant that moves a boundary (>= to >, - 0.5 to + 0.5, <= to <) must fail one of these.
+///     2026-12-12 (test quality G14: StuckRules.Split1.cs mutation score 76.9 %): exact boundaries of the three rules
+///     in StuckRules.Split1.cs - which side a detour leg goes, when a leg is over, when two trolls are head on. A
+///     mutant that moves a boundary (>= to >, - 0.5 to + 0.5, <= to <) must fail one of these.
 /// </summary>
 public class StuckSplitBoundaryTests
 {
+    // ---------------------------------------------------------------- HeadOn / HeadOnClear
+
+    private static readonly GroundPoint Origin = new(0f, 0f);
+
+    private static readonly GroundPoint East = new(1f, 0f);
     // ---------------------------------------------------------------- ChooseSide
 
     [Test]
@@ -96,11 +102,6 @@ public class StuckSplitBoundaryTests
         Assert.That(StuckRules.LegDone(0f, 4f, 0f, StuckRules.LegStallSeconds - 0.01f), Is.False);
     }
 
-    // ---------------------------------------------------------------- HeadOn / HeadOnClear
-
-    private static readonly GroundPoint Origin = new(0f, 0f);
-    private static readonly GroundPoint East = new(1f, 0f);
-
     [Test]
     public void HeadOn_OtherAheadAndFacingBack_IsHeadOn()
     {
@@ -136,10 +137,10 @@ public class StuckSplitBoundaryTests
     {
         // my facing (1, 0): the dot product is the other's X
         float x = StuckRules.HeadOnOpposed;
-        float z = (float)System.Math.Sqrt(1f - x * x);
+        float z = (float)Math.Sqrt(1f - x * x);
         Assert.That(StuckRules.HeadOn(Origin, East, new GroundPoint(2f, 0f), new GroundPoint(x, z)), Is.True);
         float above = x + 0.02f;
-        float zAbove = (float)System.Math.Sqrt(1f - above * above);
+        float zAbove = (float)Math.Sqrt(1f - above * above);
         Assert.That(StuckRules.HeadOn(Origin, East, new GroundPoint(2f, 0f), new GroundPoint(above, zAbove)),
             Is.False);
     }
