@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using KydlCore.Common;
+using SteveTheTroll.Configuration;
+using SteveTheTroll.Core;
+using SteveTheTroll.Features.Costume.Infrastructure;
+using SteveTheTroll.Features.Slippers.Infrastructure;
+using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
+using UnityEngine;
+
+namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+
+// Size split of TrollTaming (PROJECT_RULES 7): the members of TrollTaming.cs that did not fit the 500-line limit, unchanged.
+internal static partial class TrollTaming
+{
+
+    /// Nearest slipper wearer to pos (any distance; null if none) and its distance in metres (-1 if none).
+    public static Player NearestWearer(Vector3 pos, out float distance)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer", 2d))
+        {
+            ModLog.Every("TrollTaming.NearestWearer", 2d, $"TrollTaming.NearestWearer(pos={pos})");
+        }
+
+        Player best = null;
+        distance = -1f;
+        foreach (Player p in Player.GetAllPlayers())
+        {
+            if (p == null || p.IsDead() || !Wears(p))
+            {
+                continue;
+            }
+
+            float d = Vector3.Distance(pos, p.transform.position);
+            if (best == null || d < distance)
+            {
+                best = p;
+                distance = d;
+            }
+        }
+
+        {
+            Player nearestWearer = best;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer:504", 2d))
+            {
+                ModLog.Every("TrollTaming.NearestWearer:343", 2d,
+                    $"TrollTaming.NearestWearer: returns {nearestWearer} (line 504)");
+            }
+
+            return nearestWearer;
+        }
+    }
+
+
+    /// D-076: how many of the player's own tamed trolls are loaded within range metres of the player.
+    public static int OwnTrollCount(Player p, float range)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount", 2d))
+        {
+            ModLog.Every("TrollTaming.OwnTrollCount", 2d, $"TrollTaming.OwnTrollCount(p={p}, range={range})");
+        }
+
+        if (p == null)
+        {
+            {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:525", 2d))
+                {
+                    ModLog.Every("TrollTaming.OwnTrollCount:352", 2d,
+                        $"TrollTaming.OwnTrollCount: returns 0 (line 525) - inputs (p={p}, range={range})");
+                }
+
+                return 0;
+            }
+        }
+
+        long id = p.GetPlayerID();
+        int n = 0;
+        foreach (Character c in Character.GetAllCharacters())
+        {
+            if (c != null && !c.IsDead() && c.IsTamed() && IsTroll(c) && Owner(c) == id &&
+                Vector3.Distance(p.transform.position, c.transform.position) <= range)
+            {
+                n++;
+            }
+        }
+
+        {
+            int ownTrollCount = n;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount:548", 2d))
+            {
+                ModLog.Every("TrollTaming.OwnTrollCount:366", 2d,
+                    $"TrollTaming.OwnTrollCount: returns {ownTrollCount} (line 548)");
+            }
+
+            return ownTrollCount;
+        }
+    }
+
+
+    /// D-076: own tamed trolls a wearer may have: 1, or CostumeItems.SetTrollLimit (5) while the set effect "Steve The
+    /// Troll" is on.
+    public static int TrollLimit(Player p)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollLimit", 2d))
+        {
+            ModLog.Every("TrollTaming.TrollLimit", 2d, $"TrollTaming.TrollLimit(p={p})");
+        }
+
+        int h = CostumeItems.SetEffectHash;
+        return p != null && h != 0 && p.GetSEMan() != null && p.GetSEMan().HaveStatusEffect(h)
+            ? CostumeItems.SetTrollLimit
+            : 1;
+    }
+
+
+    /// The player's own tamed troll among the loaded characters, nearest to the player (null if none loaded); distance
+    /// in metres (-1).
+    public static Character OwnTroll(Player p, out float distance)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll", 2d))
+        {
+            ModLog.Every("TrollTaming.OwnTroll", 2d, $"TrollTaming.OwnTroll(p={p})");
+        }
+
+        Character best = null;
+        distance = -1f;
+        if (p != null)
+        {
+            CollectOwn(p.GetPlayerID());
+            best = NearestOwn(p, out distance);
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll:590", 2d))
+        {
+            ModLog.Every("TrollTaming.OwnTroll:0", 2d,
+                $"TrollTaming.OwnTroll: returns {best} (line 590) - distance {distance}");
+        }
+
+        return best;
+    }
+
+
+    // Fills Trolls with the living tamed trolls of this player id.
+    private static void CollectOwn(long id)
+    {
+        Trolls.Clear();
+        foreach (Character c in Character.GetAllCharacters())
+        {
+            if (c != null && !c.IsDead() && c.IsTamed() && IsTroll(c) && Owner(c) == id)
+            {
+                Trolls.Add(c);
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.CollectOwn:0", 2d))
+        {
+            ModLog.Every("TrollTaming.CollectOwn:0", 2d, $"TrollTaming.CollectOwn: {Trolls.Count} troll(s) for id {id}");
+        }
+    }
+
+
+    // The nearest of Trolls to the player. Expected outcome: null with -1 when Trolls is empty.
+    private static Character NearestOwn(Player p, out float distance)
+    {
+        Character best = null;
+        distance = -1f;
+        foreach (Character c in Trolls)
+        {
+            float d = Vector3.Distance(p.transform.position, c.transform.position);
+            if (best == null || d < distance)
+            {
+                best = c;
+                distance = d;
+            }
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestOwn:631", 2d))
+        {
+            ModLog.Every("TrollTaming.NearestOwn:631", 2d, $"TrollTaming.NearestOwn: returns {best} (line 631) - distance {distance}");
+        }
+
+        return best;
+    }
+}

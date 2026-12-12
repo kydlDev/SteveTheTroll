@@ -27,7 +27,7 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 ///     (animator speed ~0, the hit pause) is never touched. The owner's animator speed reaches other clients through
 ///     ZSyncAnimation (s_animationSpeed). Wild trolls and every other creature stay vanilla.
 /// </summary>
-internal static class TamedTrollSpeed
+internal static partial class TamedTrollSpeed
 {
     private const int PruneFromCount = 16;
 
@@ -468,48 +468,6 @@ internal static class TamedTrollSpeed
             {
                 ModLog.Every("Free.ApplyFree:491", 2d, $"Free.ApplyFree: returns (line 491) - factor {f}, anim {anim}");
             }
-        }
-    }
-
-    // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_AttackClip (MIGRATION_DECISIONS
-    // A5)
-    internal static class AttackClip
-    {
-        internal static void Postfix(CharacterAnimEvent __instance, float speedScale)
-        {
-            Character c = EventCharacter(__instance);
-            if (!TamedTrollStats.IsTamedTroll(c))
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:491", 2d))
-                    {
-                        ModLog.Every("AttackClip.Postfix:337", 2d,
-                            $"AttackClip.Postfix: returns (line 491) - inputs (__instance={__instance}, " +
-                            $"speedScale={speedScale})");
-                    }
-
-                    return;
-                }
-            }
-
-            Animator anim = EventAnimator(__instance);
-            if (anim == null)
-            {
-                {
-                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:506", 2d))
-                    {
-                        ModLog.Every("AttackClip.Postfix:343", 2d,
-                            $"AttackClip.Postfix: returns (line 506) - inputs (__instance={__instance}, " +
-                            $"speedScale={speedScale})");
-                    }
-
-                    return;
-                }
-            }
-
-            anim.speed = TamingRules.AttackAnimSpeed(speedScale, FactorOf(c));
-            ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " attack clip speed " +
-                           speedScale.ToString("F2") + " -> " + anim.speed.ToString("F2"));
         }
     }
 }

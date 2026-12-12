@@ -20,6 +20,7 @@
     <Compile Include="..\..\src\Features\Trolls\Farming\Domain\GroundPoint.cs" Link="Mod\GroundPoint.cs" />
     <Compile Include="..\..\src\Features\Trolls\Farming\Domain\TargetRules.cs" Link="Mod\TargetRules.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\StuckRules.cs" Link="Mod\StuckRules.cs" />
+    <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\StuckRules.Split1.cs" Link="Mod\StuckRules.Split1.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\Side.cs" Link="Mod\Side.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\Obstruction.cs" Link="Mod\Obstruction.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\ProgressMeter.cs" Link="Mod\ProgressMeter.cs" />
