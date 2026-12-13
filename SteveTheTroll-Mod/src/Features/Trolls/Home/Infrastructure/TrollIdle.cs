@@ -17,9 +17,8 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
 /// <summary>
 ///     D-062 (user: the 2-minute check "for any moment when no job was given and the backpack storages are not full"):
-///     on the client that owns it, a tamed troll that is not farming, not walking to its tamer, not following and not
-///     fighting, with room in its backpack, starts farming on its own after AutoFarmSeconds (its focus item first, then
-///     the default priority, D-058) - with the dark-yellow message.
+///     on the client that owns it, a tamed troll that is not farming, walking to its tamer, following or fighting, with
+///     room in its backpack, starts farming after AutoFarmSeconds (focus item first, then D-058) - dark-yellow message.
 /// </summary>
 internal static class TrollIdle
 {
@@ -39,14 +38,12 @@ internal static class TrollIdle
 
     /// D-144: every own troll is watched; one that travels with no job (no farm, follow, fight, arrival) is reported by
     /// name with where it is and what it holds.
-    // D-176 (fix10, depot-full-builds-new: "wanders - moved 24 m in 10 s with no job" one second after the troll had
-    // walked to the depot and unloaded - the job was looked at only at the END of the window): a troll that had a job
-    // at any moment of the window is not reported
+    // D-176 (fix10, depot-full-builds-new: "wanders" right after unloading - the job was looked at only at the END of
+    // the window): a troll that had a job at any moment of the window is not reported
     private static readonly HashSet<int> BusyInWindow = new();
 
     /// <summary>
-    ///     For the lab: ends the "slippers on, idle trolls farm at once" window, so a test troll stays where the test
-    ///     put it. Expected outcome: the seconds that were left of the window.
+    ///     For the lab: ends the farm-at-once window, so a test troll stays put. Expected outcome: the seconds left.
     /// </summary>
     internal static float CancelResume()
     {
@@ -57,8 +54,8 @@ internal static class TrollIdle
     }
 
     /// D-077 (TEST-032: "after I logged back in, Spencer has not gone back to farming"): for the next minute idle
-    /// trolls start farming at once instead of after AutoFarmSeconds. Called when the owner wears the slippers again
-    /// (TrollHome) and after a login (Tick).
+    /// trolls farm at once, not after AutoFarmSeconds. Called when the owner wears the slippers again (TrollHome) and
+    /// after a login.
     internal static void ResumeNow(string why)
     {
         _dueUntil = Time.time + ResumeWindowSeconds;
