@@ -5,13 +5,13 @@
 ### New
 - A first troll for new players: when you have no tamed troll and you are 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers). It comes once each time you cross that distance.
 - Trolls that follow you keep 5 m from you and 3 m from each other.
-- A steady camera while you ride a troll (`[TrollRiding] CameraSteady`, on by default): the view no longer rolls with the leaning seat and no longer jerks sideways when the troll swings its club. Off = the game's own camera.
+- A steady camera while you ride a troll: the view no longer rolls with the leaning seat and no longer jerks sideways when the troll swings its club.
 - Translation files: KydlCore 1.2.4 writes an `English.json` per mod into `config/<Mod>/translation/` (for SteveTheTroll: `config/SteveTheTroll/translation/`). Put a `<GameLanguage>.json` (for example `German.json`) next to it to translate; keys you leave out stay English. Nothing else is shipped.
 
 ### Changed
 - Needs KydlCore 1.2.4 or newer (see Fixed).
 - Troll Hub ranges are 1000 m larger: a hub serves a circle with a radius of 2000 m (was 500 m) and reaches 2000 m (was 1000 m), two hubs must be at least 2000 m apart (was 1000 m), trolls with no hub within 2250 m work at half speed (was 1250 m) and a troll with a hub farms up to 1950 m from it (was 950 m). All still count from the hub's outer edge.
-- A follow order now ends by itself: a troll that follows you for 30 seconds without another command from you stops following and goes back to guarding and farming (`[TrollTamed] FollowSeconds`, 0 = never). Handy when you bring trolls to you and forget to cancel the follow.
+- A follow order now ends by itself: a troll that follows you for 30 seconds without another command from you stops following and goes back to guarding and farming. Handy when you bring trolls to you and forget to cancel the follow.
 - New rage mode (replaces the old rage, which only started when you were hit). A troll goes into a rage when any hostile creature (bosses too) comes within 15 m of the troll, or within 15 m of you while the troll is within 20 m of you, even if the creature has not attacked anyone. A raging troll runs and swings 1.5 times as fast, uses its secondary attack, does not follow you, and shows a red outline like the one FocusFollowedPlayer draws (the troll's skin keeps its colour). Players choose Normal (4 px), Thin (2 px) or Off in the F6 menu (`[Trolls] RageAura`). The rage lasts 10 seconds and gets 5 more while an enemy is still near or a new one comes near, up to 30 seconds. When its time is up and no enemy is left (or after 30 seconds), the troll is calm for 30 seconds: it still defends you at its normal speed, but cannot rage again. After the rage the troll goes on with what it did before (follow, farming, guarding).
 - The attack key (mouse 4) now reaches 30 m: the creature you look at and the troll that gets the order must both be within 30 m of you (before: 80 m and 100 m). You can make it 20 m or 15 m in the F6 menu (`[Trolls] AttackRange`: `Metres30`, `Metres20`, `Metres15`).
 - Tamed trolls keep out of a 5 m circle around you (before: 3 m, and only for trolls that follow you). Every walk of a troll stops at the edge of the circle or goes round it, so they no longer run into you and get stuck. You can still walk closer to a troll; a troll you walked up to that wants to move backs out to the edge instead of coming closer, and a troll that is fighting a creature is not held back. A troll within 4 m of you now pauses what it is doing whether or not you look at it.
@@ -26,7 +26,7 @@
 - Some players saw the bare names of buttons, tabs and items (for example `[stevethetroll_tab_name]`) instead of the English text. Cause found: after a language change the game had only part of the mod's texts, because the mod's two text tables replaced each other. Fixed in KydlCore 1.2.4; a language the mod has no translation for now shows English everywhere. Checked in game with all 36 game languages.
 
 ### Docs
-- README: the new settings (`AttackPad`, `FollowSeconds`, `RageRange`, `CameraSteady`, `NoSpawnRadius`), a Translation section, where the troll history file lives, the hub platform rule and KydlCore 1.2.4.
+- README: the new settings (`AttackPad`, `NoSpawnRadius`), a Translation section, where the troll history file lives, the hub platform rule and KydlCore 1.2.4.
 - README: a section on the 5 m keep-out circle and a paragraph on flying enemies.
 - The FAQ has 20 questions (new: first troll, red glow / rage, follow ends after 30 seconds, names in square brackets instead of text, translating the mod, why a troll keeps away from you, how trolls fight flying enemies; the orders and stuck-troll answers now cover the 30 m reach and the keep-out circle).
 

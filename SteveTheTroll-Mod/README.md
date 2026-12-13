@@ -62,7 +62,7 @@ trolls never damage a ship.
 
 ### More trolls near home
 
-If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep 5 m from you and 3 m from each other. A follow order ends after 30 seconds without another command (`FollowSeconds`), and the troll goes back to guarding and farming. A troll also takes on a hostile creature that comes within 15 m of it or of you, even when the creature has not gone for anyone yet (see Rage below).
+If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep 5 m from you and 3 m from each other. A follow order ends after 30 seconds without another command, and the troll goes back to guarding and farming. A troll also takes on a hostile creature that comes within 15 m of it or of you, even when the creature has not gone for anyone yet (see Rage below).
 
 With the slippers on, wild trolls spawn 200 - 500 m from your bed in any land biome (never closer to the house), up to 2
 at a time; with
@@ -187,7 +187,7 @@ With the **Troll Halter and Seat** in your inventory, press the alternative inte
 - Left mouse button: a swing with the troll's weapon. Right mouse button: the overhead chop.
 - You sit on the seat the whole time: it moves with the troll's back when it breathes, walks or swings, and you move and lean with it.
 - A ridden troll does only what its rider says: no farming, no guard duty, no walk back to its hub. Your other trolls still guard you. When you get off it goes back to work.
-- The camera stays level and steady while you ride, also when the troll swings its club (`[TrollRiding] CameraSteady`, on by default).
+- The camera stays level and steady while you ride, also when the troll swings its club.
 - One rider per troll, and you can only ride your own trolls. The item stays in your inventory (after a death it is in your tombstone).
 - Other players do not see the halter and the seat yet (they see you on the troll's back).
 
@@ -237,9 +237,6 @@ Removing a hub with the hammer gives back what it cost.
 | Trolls   | AttackKey        | Mouse 4 | Orders your nearest troll                                                                                                                                                                            |
 | Trolls   | AttackRange      | Metres30| How far the attack key reaches, for the creature you look at and for the troll that gets the order: `Metres30` (30 m), `Metres20` or `Metres15`                                                      |
 | Trolls   | AttackPad        | LT + LB + Y | Gamepad combo that orders your nearest troll (`None` = off)                                                                                                                                  |
-| TrollTamed | FollowSeconds  | 30      | A troll that follows you this many seconds without another command goes back to guarding and farming (0 = never)                                                                                    |
-| TrollTamed | RageRange      | 15      | A troll rages when a hostile creature comes this close (metres) to the troll, or to you while the troll is within 20 m of you (`RageOwnerRange`) (0 = no rage).               |
-| TrollRiding | CameraSteady  | true    | A level, steady camera while riding: no roll with the leaning seat, no sideways jerk when the troll swings its club. Off = the game's own camera                                                    |
 | TrollHub | NoSpawnRadius    | 50      | No wild creatures spawn this close (metres) to a hub's outer edge (0 = off, restart after a change)                                                                                                  |
 | Trolls   | Two star trolls break fortress walls | true | Your tamed trolls with two stars break Ashlands fortress walls. Off: they leave them alone                                                                                                  |
 | Trolls   | Trolls mine Petrified Gammeltroll | true | Your tamed trolls break and mine the Petrified Gammeltroll. Off: they leave it alone                                                                                                          |
