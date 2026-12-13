@@ -4,7 +4,7 @@
 
 ### New
 - A first troll for new players: when you have no tamed troll and you are 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers). It comes once each time you cross that distance.
-- Trolls that follow you keep about 3 m from you and from each other.
+- Trolls that follow you keep 5 m from you and 3 m from each other.
 - A steady camera while you ride a troll (`[TrollRiding] CameraSteady`, on by default): the view no longer rolls with the leaning seat and no longer jerks sideways when the troll swings its club. Off = the game's own camera.
 - Translation files: KydlCore 1.2.4 writes an `English.json` per mod into `config/<Mod>/translation/` (for SteveTheTroll: `config/SteveTheTroll/translation/`). Put a `<GameLanguage>.json` (for example `German.json`) next to it to translate; keys you leave out stay English. Nothing else is shipped.
 
