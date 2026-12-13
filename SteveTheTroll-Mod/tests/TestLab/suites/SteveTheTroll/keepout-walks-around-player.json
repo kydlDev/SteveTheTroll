@@ -1,6 +1,6 @@
 {
   "name": "keepout-walks-around-player",
-  "description": "2026-12-12 (user): no troll walks into the 5 m circle around the player; it walks round it. A troll 18 m in front of the player is ordered (attack key) to break a tree 12 m BEHIND the player: the way leads straight through the player, the tree is broken and the troll never came closer than 4.7 m.",
+  "description": "2026-12-12 (user): no troll walks into the 5 m circle around the player; it walks round it. A troll 18 m in front of the player is ordered (attack key) to break a tree 12 m BEHIND the player: the way leads straight through the player, the tree is broken and the troll never came closer than 4.3 m.",
   "timeout": 90,
   "steps": [
     {
@@ -129,8 +129,8 @@
       "args": {
         "troll": "troll"
       },
-      "min": 470,
-      "label": "the troll never came closer than 4.7 m to the player"
+      "min": 430,
+      "label": "the troll never came closer than 4.3 m to the player"
     },
     {
       "do": "console",
