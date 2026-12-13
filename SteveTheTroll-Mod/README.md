@@ -62,7 +62,7 @@ trolls never damage a ship.
 
 ### More trolls near home
 
-If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep about 3 m from you and from each other. A follow order ends after 30 seconds without another command (`FollowSeconds`), and the troll goes back to guarding and farming. A troll also takes on a hostile creature that comes within 15 m of it or of you, even when the creature has not gone for anyone yet (see Rage below).
+If you have no tamed troll and walk 200 m or more from your bed, one wild troll appears 50 m in front of you (even without the slippers), once each time you cross that distance. Trolls that follow you keep 5 m from you and 3 m from each other. A follow order ends after 30 seconds without another command (`FollowSeconds`), and the troll goes back to guarding and farming. A troll also takes on a hostile creature that comes within 15 m of it or of you, even when the creature has not gone for anyone yet (see Rage below).
 
 With the slippers on, wild trolls spawn 200 - 500 m from your bed in any land biome (never closer to the house), up to 2
 at a time; with
@@ -104,7 +104,7 @@ soon, and the depot is cleaned up once you have emptied it.
 Tamed trolls keep out of a 5 m circle around you, whether they follow you or not. Every walk of a troll stops at the edge of the
 circle or goes round it, so they do not run into you and get stuck. You can still walk closer to a troll: a troll you walked up
 to that wants to move backs out to the edge instead of coming closer, and a troll that is fighting a creature is not held back.
-A troll within 4 m of you pauses what it is doing, whether or not you look at it. Trolls that follow you keep about 3 m
+A troll within 4 m of you pauses what it is doing, whether or not you look at it. Trolls that follow you keep 3 m
 from each other.
 
 ### Stuck trolls
