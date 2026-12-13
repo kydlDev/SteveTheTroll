@@ -32,52 +32,52 @@
     {
       "do": "perfWorker",
       "i": 1,
-      "dx": -95
-    },
-    {
-      "do": "perfWorker",
-      "i": 2,
       "dx": -85
     },
     {
       "do": "perfWorker",
+      "i": 2,
+      "dx": -76
+    },
+    {
+      "do": "perfWorker",
       "i": 3,
-      "dx": -75
+      "dx": -67
     },
     {
       "do": "perfWorker",
       "i": 4,
-      "dx": -65
+      "dx": -58
     },
     {
       "do": "perfWorker",
       "i": 5,
-      "dx": -55
+      "dx": -49
     },
     {
       "do": "perfWorker",
       "i": 6,
-      "dx": -45
+      "dx": -40
     },
     {
       "do": "perfWorker",
       "i": 7,
-      "dx": -35
+      "dx": -31
     },
     {
       "do": "perfWorker",
       "i": 8,
-      "dx": -25
+      "dx": -22
     },
     {
       "do": "perfWorker",
       "i": 9,
-      "dx": -15
+      "dx": -13
     },
     {
       "do": "perfWorker",
       "i": 10,
-      "dx": -5
+      "dx": -4
     },
     {
       "do": "perfWorker",
@@ -87,47 +87,47 @@
     {
       "do": "perfWorker",
       "i": 12,
-      "dx": 15
+      "dx": 14
     },
     {
       "do": "perfWorker",
       "i": 13,
-      "dx": 25
+      "dx": 23
     },
     {
       "do": "perfWorker",
       "i": 14,
-      "dx": 35
+      "dx": 32
     },
     {
       "do": "perfWorker",
       "i": 15,
-      "dx": 45
+      "dx": 41
     },
     {
       "do": "perfWorker",
       "i": 16,
-      "dx": 55
+      "dx": 50
     },
     {
       "do": "perfWorker",
       "i": 17,
-      "dx": 65
+      "dx": 59
     },
     {
       "do": "perfWorker",
       "i": 18,
-      "dx": 75
+      "dx": 68
     },
     {
       "do": "perfWorker",
       "i": 19,
-      "dx": 85
+      "dx": 77
     },
     {
       "do": "perfWorker",
       "i": 20,
-      "dx": 95
+      "dx": 86
     },
     {
       "do": "wait",
