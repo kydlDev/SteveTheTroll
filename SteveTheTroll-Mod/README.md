@@ -99,6 +99,14 @@ that it builds
 tries again
 soon, and the depot is cleaned up once you have emptied it.
 
+### Keeping out of your way
+
+Tamed trolls keep out of a 5 m circle around you, whether they follow you or not. Every walk of a troll stops at the edge of the
+circle or goes round it, so they do not run into you and get stuck. You can still walk closer to a troll: a troll you walked up
+to that wants to move backs out to the edge instead of coming closer, and a troll that is fighting a creature is not held back.
+A troll within 4 m of you pauses what it is doing, whether or not you look at it. Trolls that follow you keep about 3 m
+from each other.
+
 ### Stuck trolls
 
 When the game finds no path (a cliff in a meadow, up or down), the last step of that recovery is the ledge walk: the troll walks the straight line to its goal itself over the ground, for up to 80 m and 40 m of height difference. It applies to every walk (tree, rock, far place, hub).
@@ -128,6 +136,11 @@ runs and swings 1.5 times as fast, uses its secondary attack, does not follow yo
 seconds, 5 more while an enemy is still near or a new one comes near, at most 30 seconds. When its time is up and no
 enemy is left (or after 30 seconds) the troll is calm for 30 seconds: it still defends you at its normal speed but
 cannot rage again. Then the troll goes on with what it did before (follow, farming, guarding).
+
+**Flying enemies.** Creatures that hover more than 3.5 m above the ground (Gjall, Fallen Valkyrie and others) are fought
+differently: a troll without a club throws a stone at them (up to 28 m, 80 damage, the stone always arrives). A troll with a
+club walks under them and swings up (reach 4 m, up to 9 m high, 120 damage); a swing at something hovering higher misses.
+Both keep the target locked while it is alive. All numbers are in the F7 menu.
 
 ### Fortress walls
 

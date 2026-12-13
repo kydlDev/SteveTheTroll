@@ -25,6 +25,7 @@
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\Obstruction.cs" Link="Mod\Obstruction.cs" />
     <Compile Include="..\..\src\Features\Trolls\Recovery\Domain\ProgressMeter.cs" Link="Mod\ProgressMeter.cs" />
     <Compile Include="..\..\src\Features\Trolls\Movement\Domain\PathRules.cs" Link="Mod\PathRules.cs" />
+    <Compile Include="..\..\src\Features\Trolls\Home\Domain\KeepOutRules.cs" Link="Mod\KeepOutRules.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />

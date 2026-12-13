@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BenchmarkDotNet.Attributes;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
+using SteveTheTroll.Features.Trolls.Home.Domain;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 
@@ -204,4 +205,32 @@ public class PathRulesBenchmarks
     {
         return PathRules.FeelerScore(_metres, _angle, false);
     }
+}
+
+/// <summary>
+///     Keep-out detour (2.0.5): runs per tick for every troll that stands inside the keep-out circle, so its cost is
+///     the per-tick price of the feature. Comparison axis: the troll is outside the circle (early exit) or inside it.
+/// </summary>
+[MemoryDiagnoser]
+public class KeepOutRulesBenchmarks
+{
+    private KeepOutRules.Flat _player;
+    private KeepOutRules.Flat _goal;
+    private KeepOutRules.Flat _outside;
+    private KeepOutRules.Flat _inside;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _player = new KeepOutRules.Flat(100f, 100f);
+        _goal = new KeepOutRules.Flat(130f, 100f);
+        _outside = new KeepOutRules.Flat(60f, 100f);
+        _inside = new KeepOutRules.Flat(102f, 101f);
+    }
+
+    [Benchmark(Baseline = true)]
+    public bool Detour_Outside() => KeepOutRules.Detour(_outside, _player, _goal, 4.7f, 0.5f, out _);
+
+    [Benchmark]
+    public bool Detour_Inside() => KeepOutRules.Detour(_inside, _player, _goal, 4.7f, 0.5f, out _);
 }
