@@ -140,7 +140,7 @@ cannot rage again. Then the troll goes on with what it did before (follow, farmi
 **Flying enemies.** Creatures that hover more than 3.5 m above the ground (Gjall, Fallen Valkyrie and others) are fought
 differently: a troll without a club throws a stone at them (up to 28 m, 80 damage, the stone always arrives). A troll with a
 club walks under them and swings up (reach 4 m, up to 9 m high, 120 damage); a swing at something hovering higher misses.
-Both keep the target locked while it is alive. All numbers are in the F7 menu.
+Both keep the target locked while it is alive.
 
 ### Fortress walls
 
@@ -238,7 +238,7 @@ Removing a hub with the hammer gives back what it cost.
 | Trolls   | AttackRange      | Metres30| How far the attack key reaches, for the creature you look at and for the troll that gets the order: `Metres30` (30 m), `Metres20` or `Metres15`                                                      |
 | Trolls   | AttackPad        | LT + LB + Y | Gamepad combo that orders your nearest troll (`None` = off)                                                                                                                                  |
 | TrollTamed | FollowSeconds  | 30      | A troll that follows you this many seconds without another command goes back to guarding and farming (0 = never)                                                                                    |
-| TrollTamed | RageRange      | 15      | A troll rages when a hostile creature comes this close (metres) to the troll, or to you while the troll is within 20 m of you (`RageOwnerRange`) (0 = no rage). The other `Rage...` settings in the same section set the times, speed and the red outline (`RageAuraWidth`, `RageAuraRed` / `Green` / `Blue`, `RageAuraThroughWalls`, `RageAuraPulse`, `RageAuraPulseSpeed`; an optional red light `RageAuraIntensity` / `Size` / `Height`; `RageAuraPreview` spawns a raging test troll in front of you)               |
+| TrollTamed | RageRange      | 15      | A troll rages when a hostile creature comes this close (metres) to the troll, or to you while the troll is within 20 m of you (`RageOwnerRange`) (0 = no rage).               |
 | TrollRiding | CameraSteady  | true    | A level, steady camera while riding: no roll with the leaning seat, no sideways jerk when the troll swings its club. Off = the game's own camera                                                    |
 | TrollHub | NoSpawnRadius    | 50      | No wild creatures spawn this close (metres) to a hub's outer edge (0 = off, restart after a change)                                                                                                  |
 | Trolls   | Two star trolls break fortress walls | true | Your tamed trolls with two stars break Ashlands fortress walls. Off: they leave them alone                                                                                                  |
