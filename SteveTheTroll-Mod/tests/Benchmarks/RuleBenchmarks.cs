@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BenchmarkDotNet.Attributes;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -214,10 +214,10 @@ public class PathRulesBenchmarks
 [MemoryDiagnoser]
 public class KeepOutRulesBenchmarks
 {
-    private KeepOutRules.Flat _player;
     private KeepOutRules.Flat _goal;
-    private KeepOutRules.Flat _outside;
     private KeepOutRules.Flat _inside;
+    private KeepOutRules.Flat _outside;
+    private KeepOutRules.Flat _player;
 
     [GlobalSetup]
     public void Setup()
@@ -229,8 +229,14 @@ public class KeepOutRulesBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public bool Detour_Outside() => KeepOutRules.Detour(_outside, _player, _goal, 4.7f, 0.5f, out _);
+    public bool Detour_Outside()
+    {
+        return KeepOutRules.Detour(_outside, _player, _goal, 4.7f, 0.5f, out _);
+    }
 
     [Benchmark]
-    public bool Detour_Inside() => KeepOutRules.Detour(_inside, _player, _goal, 4.7f, 0.5f, out _);
+    public bool Detour_Inside()
+    {
+        return KeepOutRules.Detour(_inside, _player, _goal, 4.7f, 0.5f, out _);
+    }
 }
