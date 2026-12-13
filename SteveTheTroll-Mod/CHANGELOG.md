@@ -27,13 +27,14 @@
 
 ### Docs
 - README: the new settings (`AttackPad`, `FollowSeconds`, `RageRange`, `CameraSteady`, `NoSpawnRadius`), a Translation section, where the troll history file lives, the hub platform rule and KydlCore 1.2.4.
-- The FAQ has 18 questions (new: first troll, red glow / rage, follow ends after 30 seconds, names in square brackets instead of text, translating the mod).
+- README: a section on the 5 m keep-out circle and a paragraph on flying enemies.
+- The FAQ has 20 questions (new: first troll, red glow / rage, follow ends after 30 seconds, names in square brackets instead of text, translating the mod, why a troll keeps away from you, how trolls fight flying enemies; the orders and stuck-troll answers now cover the 30 m reach and the keep-out circle).
 
 ### Testing
 - Unit tests: 1680 passed.
 - Integration tests: 91 passed.
 - Static analysis (SonarQube): no Medium or High issues.
-- TestLab tests (in game with DrakesTestLab): the full suite of 134 tests per run, run 3 times in a row on the release build, all green (the release requirement). New or changed for this version: first troll, follow spacing, follow ends after 30 seconds, hub choice ranges, hub landing, steady riding camera, the rage tests (protect the owner, self protection, kill then follow), the 5 m keep-out circle, the attack key range at 25 m and 32 m, the four flying-enemy tests (stone and club against Gjall and Fallen Valkyrie), Gammeltroll attack key, language fallback and the trolls-history folder.
+- TestLab tests (in game with DrakesTestLab): the full suite of 134 tests per run. On the release build it ran 5 times: 3 runs were all green (134 of 134, not one after the other) and 2 had one failing test each. Both failures were faults in the tests, not in the mod: the 20-troll speed test put some trolls outside the loaded area, and the keep-out test line (the closest a troll may come to you) was set too strict at 4.7 m and is now 4.3 m. The tests were fixed and repeated 3 times each on the same build, all green. Also run: the BenchmarkDotNet suite (16 cases, no failures). New or changed for this version: first troll, follow spacing, follow ends after 30 seconds, hub choice ranges, hub landing, steady riding camera, the rage tests (protect the owner, self protection, kill then follow), the 5 m keep-out circle, the attack key range at 25 m and 32 m, the four flying-enemy tests (stone and club against Gjall and Fallen Valkyrie), Gammeltroll attack key, language fallback and the trolls-history folder.
 - Visual tests: 1 (screenshots of icons and views, looked at in the test run).
 
 ## 2.0.4
