@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.6
+
+### Changed
+- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/SteveTheTroll/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
+- The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
+- Internal clean-up: no code-analysis suppressions are left.
+
 ## 2.0.5
 
 ### New

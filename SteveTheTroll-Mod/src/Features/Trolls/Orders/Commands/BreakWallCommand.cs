@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
 /// <summary>D-170 (D-124): break a fortress wall (2-star trolls only - TrollWalls decides).</summary>
-internal sealed class BreakWallCommand : ICommand<bool>
+internal sealed class BreakWallCommand : Command<bool>
 {
     internal BreakWallCommand(Character troll, GameObject wall, string focus)
     {

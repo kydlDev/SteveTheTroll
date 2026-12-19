@@ -8,7 +8,7 @@ namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 ///     D-170: "go farm" - the troll farms its focus (or the default priority). `Announce` (D-058): it started on its
 ///     own, its owner gets a message with the item found.
 /// </summary>
-internal sealed class FarmFocusCommand : ICommand<bool>
+internal sealed class FarmFocusCommand : Command<bool>
 {
     internal FarmFocusCommand(Character troll, string focus, bool announce = false)
     {

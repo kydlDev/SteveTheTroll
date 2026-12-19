@@ -53,8 +53,8 @@ internal static class MainMenuView
         CostumeData costume = content.Costume;
         Func<IModelScene> makeCostumeScene = content.MakeCostumeScene;
         TrollActions actions = content.Actions;
-        VisualElement w = UiKit.Window(text("stevethetroll_menu_title"), text("stevethetroll_menu_footer"), onClose,
-            out UiScroll body);
+        (VisualElement w, UiScroll body) = UiKit.Window(text("stevethetroll_menu_title"),
+            text("stevethetroll_menu_footer"), onClose);
         // D-046: the two troll tabs only exist while the player has at least one living tamed troll (near or far)
         bool anyTroll = false;
         if (trolls != null)

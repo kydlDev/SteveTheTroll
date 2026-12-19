@@ -42,7 +42,7 @@ namespace SteveTheTroll.Bootstrap;
 ///     then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 [BepInDependency(KydlToolsGuid,
     BepInDependency.DependencyFlags
         .SoftDependency)] // the stt_ console commands exist only with the developer's KydlTools
@@ -54,7 +54,7 @@ public class Plugin : BaseUnityPlugin
     public const string ModGuid = "com.kydldev.SteveTheTroll";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
     public const string ModName = "SteveTheTroll";
-    public const string ModVersion = "2.0.5";
+    public const string ModVersion = "2.0.6";
 
     public const string BundleName = "stevethetroll";
 
@@ -143,6 +143,7 @@ public class Plugin : BaseUnityPlugin
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(slippers, costume, trolls, hubs, riding); // the KY hub page (F6) + the five features
+        KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
         Config.SettingChanged += (s, e) =>
         {
             if (_installer != null)

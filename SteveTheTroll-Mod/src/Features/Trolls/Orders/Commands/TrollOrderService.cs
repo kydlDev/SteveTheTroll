@@ -34,7 +34,7 @@ internal static class TrollOrderService
     }
 
     /// Expected outcome: true when the order was taken (Success with value true).
-    internal static bool Send(ICommand<bool> command)
+    internal static bool Send(Command<bool> command)
     {
         OperationResponse<bool> r = Dispatcher.Dispatch(command);
         if (r.Status == ResponseStatus.Failed)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -97,7 +98,7 @@ internal static class KyItemsContributions
         }
     }
 
-    private static void ContributePending()
+    private static void ContributePending(object sender, EventArgs e)
     {
         int listed = 0;
         foreach (Wish w in new List<Wish>(Wanted.Values))

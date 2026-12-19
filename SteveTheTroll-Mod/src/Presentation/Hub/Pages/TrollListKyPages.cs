@@ -120,7 +120,8 @@ internal static class TrollListKyPages
             rows.Add(RowOf(t, actions, text));
         }
 
-        s.Table(new[] { text("stevethetroll_troll_name"), text("stevethetroll_troll_distance") }, rows);
+        s.Table(new[] { text("stevethetroll_troll_name"), text("stevethetroll_troll_distance") },
+            rows.ConvertAll(r => new List<KyCell>(r).ToArray()));
         page.State = state.ToString();
         if (RuleLog.IsOn() && ModLog.IsDue("TrollListKyPages.Listed:130", 2d))
         {
@@ -240,7 +241,7 @@ internal static class TrollListKyPages
             {
                 text("stevethetroll_troll_name"), text("stevethetroll_troll_doing"), text("stevethetroll_focus_label"),
                 "", text("stevethetroll_troll_farming")
-            }, rows);
+            }, rows.ConvertAll(r => new List<KyCell>(r).ToArray()));
         s.Note(text("stevethetroll_troll_lastseen_note"));
         page.State = state.ToString();
         {

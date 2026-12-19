@@ -201,7 +201,7 @@ public class CoreFoundationTests
     }
 
     // ---- CommandDispatcher ----
-    private sealed class Add : ICommand<int>
+    private sealed class Add : Command<int>
     {
         internal readonly int A, B;
 
@@ -212,7 +212,7 @@ public class CoreFoundationTests
         }
     }
 
-    private sealed class Shout : ICommand<string>
+    private sealed class Shout : Command<string>
     {
         internal readonly string Text;
 
@@ -222,7 +222,7 @@ public class CoreFoundationTests
         }
     }
 
-    private sealed class Boom : ICommand<int>
+    private sealed class Boom : Command<int>
     {
     }
 

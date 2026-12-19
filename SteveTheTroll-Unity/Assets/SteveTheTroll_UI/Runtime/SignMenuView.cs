@@ -51,8 +51,8 @@ internal sealed class SignMenuView
         Name = name ?? "";
         Style = style != null ? style.Clone() : new SignStyle();
         UiScroll body;
-        Window = UiKit.Window(_host.T("stevethetroll_sign_title"), _host.T("stevethetroll_sign_esc_close"),
-            () => _host.Close("X"), out body);
+        (Window, body) = UiKit.Window(_host.T("stevethetroll_sign_title"), _host.T("stevethetroll_sign_esc_close"),
+            () => _host.Close("X"));
         _content = body.Content;
         Build();
         UiLog.Verbose("SignMenuView: built for '" + Name + "' (" + _host.Fonts.Count + " font(s), style " + Style +
@@ -157,7 +157,9 @@ internal sealed class SignMenuView
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_colour")));
         Action<string> setBase;
-        _content.Add(UiControls.ColorPicker(Style.Color, BaseColour, out setBase));
+        (VisualElement baseRoot, Action<string> baseSet) = UiControls.ColorPicker(Style.Color, BaseColour);
+        _content.Add(baseRoot);
+        setBase = baseSet;
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_letters")));
         _content.Add(UiControls.Note(_host.T("stevethetroll_sign_letters_note")));
@@ -179,7 +181,9 @@ internal sealed class SignMenuView
             UiControls.Button(_host.T("stevethetroll_sign_gradient"), Gradient),
             UiControls.Button(_host.T("stevethetroll_sign_clear"), ClearLetters)));
         Action<string> setLetter;
-        _content.Add(UiControls.ColorPicker(_letterColour, LetterColour, out setLetter));
+        (VisualElement letterRoot, Action<string> letterSet) = UiControls.ColorPicker(_letterColour, LetterColour);
+        _content.Add(letterRoot);
+        setLetter = letterSet;
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_pref")));
         _content.Add(UiControls.Line(

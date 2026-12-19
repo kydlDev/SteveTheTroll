@@ -163,7 +163,7 @@ internal static class HubTab
                 KyCell.Button("\u270E", () => HubSignMenu.Open(hub))
             }
         };
-        hubSection.Table(new string[0], rows);
+        hubSection.Table(new string[0], rows.ConvertAll(r => new List<KyCell>(r).ToArray()));
         List<string> names;
         string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (byHub.TryGetValue(hub.Number, out names)
             ? string.Join(", ", names.ToArray())

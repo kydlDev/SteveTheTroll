@@ -5,7 +5,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 
 /// <summary>D-170 (D-065): attack this creature.</summary>
-internal sealed class AttackTargetCommand : ICommand<bool>
+internal sealed class AttackTargetCommand : Command<bool>
 {
     internal AttackTargetCommand(Character troll, Character target)
     {
