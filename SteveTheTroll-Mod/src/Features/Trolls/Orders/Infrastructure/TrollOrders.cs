@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
@@ -163,11 +165,13 @@ internal static class TrollOrders
     // The key (or the gamepad combo) and whether the player may act now, written into the key record.
     private static OrderScene ReadKey(KeyRecord rec)
     {
-        KeyCode key = ModSettings.AttackKey != null ? ModSettings.AttackKey.Value : KeyCode.None;
+        KeyboardShortcut shortcut =
+            ModSettings.AttackKey != null ? ModSettings.AttackKey.Value : KeyboardShortcut.Empty;
+        KeyCode key = shortcut.MainKey;
         _fakeThisFrame = false;
         _lastRay = "";
         bool padDown = ModSettings.AttackPad != null && ModSettings.AttackPad.Down();
-        bool pressed = (key != KeyCode.None && Pressed(key)) || padDown;
+        bool pressed = (key != KeyCode.None && shortcut.Modifiers.All(Input.GetKey) && Pressed(key)) || padDown;
         rec.KeyPressed = pressed;
         rec.Fake = _fakeThisFrame;
         rec.Pad = padDown;

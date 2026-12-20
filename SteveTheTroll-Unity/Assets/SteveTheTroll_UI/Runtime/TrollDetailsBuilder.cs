@@ -134,14 +134,11 @@ internal static class TrollDetailsBuilder
         }
 
         string f = text != null ? text("stevethetroll_troll_stacks") : "{0} / {1} stacks";
-        try
-        {
-            return string.Format(CultureInfo.InvariantCulture, f, t.BackpackUsed, t.BackpackSlots);
-        }
-        catch (FormatException)
-        {
-            return t.BackpackUsed + " / " + t.BackpackSlots;
-        }
+        // plain placeholder replacement: a translator's text with a broken format never throws
+        string used = t.BackpackUsed.ToString(CultureInfo.InvariantCulture);
+        string slots = t.BackpackSlots.ToString(CultureInfo.InvariantCulture);
+        string line = f.Replace("{0}", used).Replace("{1}", slots);
+        return line.Contains("{") ? used + " / " + slots : line;
     }
 
     /// "N s / min / h" for a tick span (negative = 0 s).

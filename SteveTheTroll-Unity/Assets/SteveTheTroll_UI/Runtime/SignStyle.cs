@@ -129,9 +129,9 @@ internal sealed class SignStyle
         {
             val = Uri.UnescapeDataString(raw);
         }
-        catch (UriFormatException)
+        catch (UriFormatException e)
         {
-            problems?.Add("bad escape in '" + key + "'");
+            problems?.Add("bad escape in '" + key + "': " + e.GetType().FullName + ": " + e.Message);
             ok = false;
         }
 

@@ -118,7 +118,6 @@ internal static class HubPrefab
         bool noSpawn = AddNoSpawnArea(go, HubRules.NoSpawnSphereRadius(ModSettings.HubNoSpawnRadius.Value));
         go.AddComponent<TrollHubPiece>();
         Piece piece = go.AddComponent<Piece>();
-        piece.m_name = "Troll Hub";
         piece.m_canBeRemoved = true;
         piece.m_groundOnly = true;
         piece.m_canRotate = true;

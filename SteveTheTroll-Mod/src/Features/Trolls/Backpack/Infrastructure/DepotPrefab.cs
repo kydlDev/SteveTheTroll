@@ -254,8 +254,8 @@ internal static class DepotPrefab
         }
 
         Piece piece = go.AddComponent<Piece>();
-        piece.m_name = "Troll depot";
-        piece.m_description = "Where a tamed troll empties its full backpack.";
+        piece.m_name = Loc.Token("stevethetroll_depot_piece");
+        piece.m_description = Loc.Token("stevethetroll_depot_piece_desc");
         piece.m_canBeRemoved = true;
         piece.m_resources = new Piece.Requirement[0];
         KyPrefabs.Add(go);

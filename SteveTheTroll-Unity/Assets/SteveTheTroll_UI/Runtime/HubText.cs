@@ -56,6 +56,8 @@ internal static class HubText
         { "stevethetroll_sign_save", "Save" },
         { "stevethetroll_sign_cancel", "Cancel" },
         { "stevethetroll_hub_piece", "Troll Hub" },
+        { "stevethetroll_depot_piece", "Troll depot" },
+        { "stevethetroll_depot_piece_desc", "Where a tamed troll empties its full backpack." },
         {
             "stevethetroll_hub_piece_desc",
             "Where your tamed trolls go when you log out and where they unload. Serves 500 m around it. Removing it " +

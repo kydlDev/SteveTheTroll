@@ -6,9 +6,9 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
-using SteveTheTroll.Bootstrap;
 using KydlCore.Common;
 using KydlCore.Core;
+using SteveTheTroll.Bootstrap;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
