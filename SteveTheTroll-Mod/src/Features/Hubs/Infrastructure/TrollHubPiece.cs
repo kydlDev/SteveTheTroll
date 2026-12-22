@@ -36,8 +36,11 @@ internal class TrollHubPiece : MonoBehaviour
     {
         if (ModLog.IsDue("TrollHubPiece.status", 10d))
         {
-            ModLog.Every("TrollHubPiece.status", 10d,
-                "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1") + " s");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollHubPiece.status", 10d,
+                    "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1") + " s");
+            }
         }
 
         bool mine = _nview != null && _nview.IsValid() && _nview.IsOwner();

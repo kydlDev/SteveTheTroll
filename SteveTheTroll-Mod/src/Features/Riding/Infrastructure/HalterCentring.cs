@@ -218,10 +218,14 @@ internal sealed partial class HalterCentring
             {
                 _runStart = -1f;
                 _settled = 0;
-                ModLog.Every("HalterCentring.waitStand", 1d,
-                    $"HalterVisual: the troll walks ({speed:F2} m/s), turns ({_turnDegPerSec:F0} deg/s) or its chair " +
-                    $"sways (calm {Calm}) - the rider is centred once it stands (measures " +
-                    $"anyway {ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
+
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("HalterCentring.waitStand", 1d,
+                        $"HalterVisual: the troll walks ({speed:F2} m/s), turns ({_turnDegPerSec:F0} deg/s) or its chair " +
+                        $"sways (calm {Calm}) - the rider is centred once it stands (measures " +
+                        $"anyway {ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
+                }
             }
             else
             {

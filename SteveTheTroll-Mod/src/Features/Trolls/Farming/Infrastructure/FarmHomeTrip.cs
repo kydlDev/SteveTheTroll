@@ -462,12 +462,15 @@ internal sealed partial class FarmHomeTrip
         {
             // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit, whether
             // recovery is busy
-            ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0,
-                TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1") + ": " +
-                flat.magnitude.ToString("F1") + " m to go (unloads within " + UnloadMetres.ToString("F0") +
-                " m), walked " +
-                (Time.time - _unloadStart).ToString("F0") + " of " + UnloadWalkSeconds.ToString("F0") +
-                " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1"));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0,
+                    TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1") + ": " +
+                    flat.magnitude.ToString("F1") + " m to go (unloads within " + UnloadMetres.ToString("F0") +
+                    " m), walked " +
+                    (Time.time - _unloadStart).ToString("F0") + " of " + UnloadWalkSeconds.ToString("F0") +
+                    " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1"));
+            }
         }
 
         if (!TrollRecovery.Of(_f).Tick(dt, _unloadAt, ka, kb, false, true, null))

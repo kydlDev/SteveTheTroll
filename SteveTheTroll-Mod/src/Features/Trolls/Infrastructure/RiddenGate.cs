@@ -55,9 +55,12 @@ internal static class RiddenGate
             Refusals++;
             if (ModLog.IsDue(driver, LogEverySeconds))
             {
-                ModLog.Every(driver, LogEverySeconds,
-                    $"RiddenGate: {driver} refused on the ridden {troll.name} - the rider steers it ({Refusals} " +
-                    $"refusal(s) of all drivers since the last reset)");
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every(driver, LogEverySeconds,
+                        $"RiddenGate: {driver} refused on the ridden {troll.name} - the rider steers it ({Refusals} " +
+                        $"refusal(s) of all drivers since the last reset)");
+                }
             }
         }
 

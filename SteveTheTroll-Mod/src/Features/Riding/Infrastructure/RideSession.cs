@@ -72,10 +72,13 @@ internal static class RideSession
             new Vector2(top.x, top.z), new Vector2(c.transform.position.x, c.transform.position.z));
         if (ModLog.IsDue("RideNameTag", 3d))
         {
-            ModLog.Every("RideNameTag", 3d,
-                $"RideNameTag: the game's anchor is {top.y - c.transform.position.y:F2} m above the troll's root " +
-                $"(sideways" +
-                $" {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("RideNameTag", 3d,
+                    $"RideNameTag: the game's anchor is {top.y - c.transform.position.y:F2} m above the troll's root " +
+                    $"(sideways" +
+                    $" {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
+            }
         }
 
         top = glued;

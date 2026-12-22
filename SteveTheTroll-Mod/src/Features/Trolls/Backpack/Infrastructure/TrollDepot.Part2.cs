@@ -439,9 +439,12 @@ internal static partial class TrollDepot
     {
         if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.retry", 10d))
         {
-            ModLog.Every("TrollDepot.retry", 10d, "TrollDepot: " + Retry.Count +
-                                                  " empty structure(s) waiting to be removed, next check in " +
-                                                  Math.Max(0f, _nextRetry - Time.time).ToString("F1") + " s");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollDepot.retry", 10d, "TrollDepot: " + Retry.Count +
+                                                      " empty structure(s) waiting to be removed, next check in " +
+                                                      Math.Max(0f, _nextRetry - Time.time).ToString("F1") + " s");
+            }
         }
 
         if (Retry.Count == 0 || Time.time < _nextRetry)

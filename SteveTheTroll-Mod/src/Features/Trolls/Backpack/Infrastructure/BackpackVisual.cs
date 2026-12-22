@@ -80,8 +80,11 @@ internal sealed class BackpackVisual : MonoBehaviour
     {
         if (ModLog.IsDue("BackpackVisual.status", 10d))
         {
-            ModLog.Every("BackpackVisual.status", 10d,
-                "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("BackpackVisual.status", 10d,
+                    "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
+            }
         }
 
         if (_root == null)

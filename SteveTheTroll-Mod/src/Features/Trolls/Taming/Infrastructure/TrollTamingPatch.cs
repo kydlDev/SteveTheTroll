@@ -130,9 +130,12 @@ internal static class TrollTamingPatch
     {
         if (t != null && ModLog.IsDue("TrollTamingPatch.status", 10d))
         {
-            ModLog.Every("TrollTamingPatch.status", 10d,
-                "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
-                (TCharacter(t) != null && TCharacter(t).IsTamed()));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollTamingPatch.status", 10d,
+                    "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
+                    (TCharacter(t) != null && TCharacter(t).IsTamed()));
+            }
         }
 
         ZNetView nview = TView(t);

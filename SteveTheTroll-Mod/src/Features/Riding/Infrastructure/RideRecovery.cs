@@ -98,8 +98,12 @@ internal static class RideRecovery
         {
             case LoginRecovery.WaitForTroll:
             {
-                ModLog.Every("RideRecoveryWait", 60d,
-                    $"RideRecovery: troll {Pending} is not loaded yet (its zone is far away) - still waiting");
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("RideRecoveryWait", 60d,
+                        $"RideRecovery: troll {Pending} is not loaded yet (its zone is far away) - still waiting");
+                }
+
                 Last = "waiting";
                 string apply = Last;
                 if (RuleLog.IsOn() && ModLog.IsDue("RideRecovery.Apply:110", 2d))

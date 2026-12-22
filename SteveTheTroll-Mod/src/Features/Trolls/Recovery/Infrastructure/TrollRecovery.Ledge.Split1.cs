@@ -27,11 +27,14 @@ internal sealed partial class TrollRecovery
             string key = "TrollRecovery.ledgestep." + TrollTaming.Tag(this);
             if (ModLog.IsDue(key, 1d))
             {
-                ModLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1") +
-                                      " towards " + next.ToString("F1") + ": " +
-                                      (zoneLoaded
-                                          ? "something solid at chest height is in the way (" + _lastBlocker + ")"
-                                          : "the zone ahead is not loaded"));
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1") +
+                                          " towards " + next.ToString("F1") + ": " +
+                                          (zoneLoaded
+                                              ? "something solid at chest height is in the way (" + _lastBlocker + ")"
+                                              : "the zone ahead is not loaded"));
+                }
             }
         }
         else

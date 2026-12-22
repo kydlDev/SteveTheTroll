@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using UnityEngine;
+using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -32,8 +33,12 @@ internal sealed class ThrownRock : MonoBehaviour
             Vector3 pos = Vector3.Lerp(_start, end, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * _apex);
             transform.position = pos;
             transform.Rotate(540f * Time.deltaTime, 360f * Time.deltaTime, 0f);
-            ModLog.Every("ThrownRock.Update", 0.5d,
-                $"ThrownRock.Update: stone at {pos:F1}, {(1f - t) * _seconds:F2} s from {_target}");
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ThrownRock.Update", 0.5d,
+                    $"ThrownRock.Update: stone at {pos:F1}, {(1f - t) * _seconds:F2} s from {_target}");
+            }
         }
     }
 

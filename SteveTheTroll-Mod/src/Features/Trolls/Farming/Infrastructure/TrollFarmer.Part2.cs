@@ -250,12 +250,15 @@ internal sealed partial class TrollFarmer
         {
             // 2026-11-06 (run 144859: a troll stood 2.6 m from a stump for 30 s without one swing and no line said
             // why): every reason that holds the swing back, with its value
-            ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), 3.0,
-                "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1") +
-                " m, reach " + v.Reach.ToString("F1") + " m) but does not swing: InAttack " + inAttack +
-                ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2") + " s, looking at it " +
-                looking + " (limit " + LookAngle.ToString("F0") + " deg), " + Attacks + " attack(s) so far, " +
-                _ladder);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), 3.0,
+                    "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1") +
+                    " m, reach " + v.Reach.ToString("F1") + " m) but does not swing: InAttack " + inAttack +
+                    ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2") + " s, looking at it " +
+                    looking + " (limit " + LookAngle.ToString("F0") + " deg), " + Attacks + " attack(s) so far, " +
+                    _ladder);
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingHeldBack:271", 2d))

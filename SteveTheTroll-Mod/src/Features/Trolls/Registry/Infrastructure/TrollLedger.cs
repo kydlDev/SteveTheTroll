@@ -142,8 +142,13 @@ internal static partial class TrollLedger
             File.WriteAllText(path, json, new UTF8Encoding(false));
             _last = json;
             _lastWritten = true;
-            ModLog.Every("TrollLedger.written", 120d,
-                "troll ledger written to " + Path.GetDirectoryName(path) + " (" + json.Length + " bytes)");
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollLedger.written", 120d,
+                    "troll ledger written to " + Path.GetDirectoryName(path) + " (" + json.Length + " bytes)");
+            }
+
             return json.Length;
         }
         catch (Exception e)
@@ -372,9 +377,14 @@ internal static partial class TrollLedger
         if (done)
         {
             HashSet<string> ids = RememberScan(IdsOf(_scan));
-            ModLog.Every("TrollLedger.scan", 300d,
-                "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
-                " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00") + " ms)");
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollLedger.scan", 300d,
+                    "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
+                    " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00") + " ms)");
+            }
+
             _scan = null;
         }
 

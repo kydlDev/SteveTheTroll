@@ -30,9 +30,12 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     {
         if (ModLog.IsDue("CostumeBareFeet.status", 10d))
         {
-            ModLog.Every("CostumeBareFeet.status", 10d, "CostumeBareFeet: " + name + " body hidden " +
-                                                        (_body != null && _body.forceRenderingOff) +
-                                                        ", feet built " + (_feet != null) + ", failed " + _failed);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CostumeBareFeet.status", 10d, "CostumeBareFeet: " + name + " body hidden " +
+                                                            (_body != null && _body.forceRenderingOff) +
+                                                            ", feet built " + (_feet != null) + ", failed " + _failed);
+            }
         }
 
         if (_vis == null)

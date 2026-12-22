@@ -27,11 +27,14 @@ internal sealed partial class TrollFarmer
         _statusKey ??= "TrollFarmer.status." + GetInstanceID();
         if (Target != null && ModLog.IsDue(_statusKey, 5d))
         {
-            ModLog.Every(_statusKey, 5d, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
-                                         ", last farming step " + (_lastStep < 0f
-                                             ? "never"
-                                             : (Time.time - _lastStep).ToString("F1") + " s ago") +
-                                         ", position " + transform.position.ToString("F0"));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every(_statusKey, 5d, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
+                                             ", last farming step " + (_lastStep < 0f
+                                                 ? "never"
+                                                 : (Time.time - _lastStep).ToString("F1") + " s ago") +
+                                             ", position " + transform.position.ToString("F0"));
+            }
         }
 
         bool stalled = Stalled();

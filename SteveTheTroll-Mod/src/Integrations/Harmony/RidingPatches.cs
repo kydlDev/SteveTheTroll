@@ -218,10 +218,13 @@ internal static class RidingPatch_MoveDirTrace
             who += (i > 0 ? " <- " : "") + m.DeclaringType + "." + m.Name;
         }
 
-        ModLog.Every("RidingPatch.moveDirTrace", 1d,
-            $"RidingPatch: the ridden troll's move direction was set to {dir:F2} by {who} " +
-            $"({TrollSaddle.ForeignMoveSets} foreign set(s) since the last count reset; expected 0 - every " +
-            $"driver asks RiddenGate first)");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RidingPatch.moveDirTrace", 1d,
+                $"RidingPatch: the ridden troll's move direction was set to {dir:F2} by {who} " +
+                $"({TrollSaddle.ForeignMoveSets} foreign set(s) since the last count reset; expected 0 - every " +
+                $"driver asks RiddenGate first)");
+        }
     }
 }
 

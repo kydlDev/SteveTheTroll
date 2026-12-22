@@ -64,7 +64,11 @@ internal sealed partial class TrollFarmer
         {
             ModLog.Decision("TrollFarmer.step", "game AI runs",
                 TrollTaming.Tag(this) + ": farming " + decision.Status + ", " + decision.Reason);
-            ModLog.Every("TrollFarmer.step." + GetInstanceID(), 5d, "step refused: " + decision.Status);
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollFarmer.step." + GetInstanceID(), 5d, "step refused: " + decision.Status);
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogRefused:0", 2d))

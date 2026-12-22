@@ -281,7 +281,11 @@ public class Plugin : BaseUnityPlugin
         }
 
         string key = "rule:" + keyText;
-        ModLog.Every(key, 2d, message);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every(key, 2d, message);
+        }
     }
 
     // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks

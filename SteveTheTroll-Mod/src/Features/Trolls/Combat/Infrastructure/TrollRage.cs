@@ -428,8 +428,12 @@ internal sealed partial class TrollRage : MonoBehaviour
         Character target = _target;
         if (target != null && TrollSkyAttack.Drive(me, ai, dt, target))
         {
-            ModLog.Every("TrollRage.Fight:sky", 2d,
-                $"TrollRage.Fight: returns true - flying target {target} (stone / club swing up)");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollRage.Fight:sky", 2d,
+                    $"TrollRage.Fight: returns true - flying target {target} (stone / club swing up)");
+            }
+
             return true;
         }
 

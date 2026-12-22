@@ -342,9 +342,13 @@ internal sealed class TrollReturn : MonoBehaviour
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + 30f;
-            ModLog.Every("TrollReturn.walk." + c.GetInstanceID(), 30d,
-                TrollTaming.Tag(c) + " " + d.ToString("F0") + " m from " + _hub.Name +
-                ", walking back for " + (Time.time - _start).ToString("F0") + " s");
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollReturn.walk." + c.GetInstanceID(), 30d,
+                    TrollTaming.Tag(c) + " " + d.ToString("F0") + " m from " + _hub.Name +
+                    ", walking back for " + (Time.time - _start).ToString("F0") + " s");
+            }
         }
 
         Vector3 dir = _hub.Pos - transform.position;

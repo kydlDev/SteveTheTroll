@@ -512,9 +512,12 @@ internal sealed class ClubPose : MonoBehaviour
     {
         if (ModLog.IsDue("ClubPose.status", 10d))
         {
-            ModLog.Every("ClubPose.status", 10d, "ClubPose: " + name + " outward " + _o.ToString("F0") + ", up " +
-                                                 _u.ToString("F0") + " deg, twist " +
-                                                 _t.ToString("F0") + " deg, slide " + _s.ToString("F2") + " m");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ClubPose.status", 10d, "ClubPose: " + name + " outward " + _o.ToString("F0") + ", up " +
+                                                     _u.ToString("F0") + " deg, twist " +
+                                                     _t.ToString("F0") + " deg, slide " + _s.ToString("F2") + " m");
+            }
         }
 
         float o = ModSettings.ClubOutward.Value,

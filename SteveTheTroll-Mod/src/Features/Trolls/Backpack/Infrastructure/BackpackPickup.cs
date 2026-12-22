@@ -352,12 +352,16 @@ internal static partial class BackpackPickup
             int dropCount = InstancesField != null && InstancesField.GetValue(null) is List<ItemDrop> all
                 ? all.Count
                 : -1;
-            ModLog.Every("BackpackPickup.slow", 5d,
-                $"BackpackPickup: slow pass {total:F1} ms - trolls {sinceTrolls:F1} ms, drop " +
-                $"scan {afterScan - sinceTrolls:F1} ms ({scanned} of {dropCount} " +
-                $"drops{(ScanBudget.Covered(scanned, dropCount) ? "" : ", pass goes on next tick")}," +
-                $" {AllowedDrop.Count} names cached), collect {total - afterScan:F1} ms ({picked} picked " +
-                $"up, {Jobs.Count} troll(s))");
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("BackpackPickup.slow", 5d,
+                    $"BackpackPickup: slow pass {total:F1} ms - trolls {sinceTrolls:F1} ms, drop " +
+                    $"scan {afterScan - sinceTrolls:F1} ms ({scanned} of {dropCount} " +
+                    $"drops{(ScanBudget.Covered(scanned, dropCount) ? "" : ", pass goes on next tick")}," +
+                    $" {AllowedDrop.Count} names cached), collect {total - afterScan:F1} ms ({picked} picked " +
+                    $"up, {Jobs.Count} troll(s))");
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ReportSlow:0", 2d))

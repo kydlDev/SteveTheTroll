@@ -141,8 +141,11 @@ internal static partial class TrollFrozenWatch
 
         if (ModLog.IsDue("TrollFrozenWatch.status", 30d))
         {
-            ModLog.Every("TrollFrozenWatch.status", 30d,
-                "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollFrozenWatch.status", 30d,
+                    "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("Watch.Sweep:0", 2d))
@@ -384,9 +387,13 @@ internal static partial class TrollFrozenWatch
         {
             // 2026-11-09 (agent24-y5): blocked by a wall and climbing the recovery ladder (detours, ledge walk) is not
             // a freeze; rebuilding the troll threw the ladder away every 30 s
-            ModLog.Every("TrollFrozenWatch.recovering." + c.GetInstanceID(), 30d,
-                "TrollFrozenWatch: " + TrollTaming.Tag(c) +
-                " is working through a recovery cycle - not counted as frozen");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollFrozenWatch.recovering." + c.GetInstanceID(), 30d,
+                    "TrollFrozenWatch: " + TrollTaming.Tag(c) +
+                    " is working through a recovery cycle - not counted as frozen");
+            }
+
             travelling = false;
         }
 

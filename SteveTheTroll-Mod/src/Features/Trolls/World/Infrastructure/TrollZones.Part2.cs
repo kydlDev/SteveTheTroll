@@ -155,17 +155,21 @@ internal static partial class TrollZones
 
         Vector2s zone = ZoneSystem.GetZone(pos);
         Vector3 zc = ZoneSystem.GetZonePos(zone);
-        ModLog.Every(key, 3d, "TrollZones: troll " + z.m_uid + " decision " + decision + " - at " + pos.ToString("F0") +
-                              ", " +
-                              Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(refPos.x, refPos.z))
-                                  .ToString("F0") + " m from the player, zone " + zone.x + "," + zone.y + " (centre " +
-                              zc.ToString("F0") + "), inside the game's active area: troll position " +
-                              ZNetScene.InActiveArea(pos, refPos) + " / zone centre " +
-                              ZNetScene.InActiveArea(zc, refPos) +
-                              ", near band " + Within(centre, zone, sim.Near, sim.Classic, false) +
-                              ", simulation near " + sim.Near + " total " + sim.Total +
-                              (sim.Classic ? " classic" : "") +
-                              ", owner " + z.GetOwner() + " (this client " + ZDOMan.GetSessionID() + ")");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every(key, 3d, "TrollZones: troll " + z.m_uid + " decision " + decision + " - at " + pos.ToString("F0") +
+                                  ", " +
+                                  Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(refPos.x, refPos.z))
+                                      .ToString("F0") + " m from the player, zone " + zone.x + "," + zone.y + " (centre " +
+                                  zc.ToString("F0") + "), inside the game's active area: troll position " +
+                                  ZNetScene.InActiveArea(pos, refPos) + " / zone centre " +
+                                  ZNetScene.InActiveArea(zc, refPos) +
+                                  ", near band " + Within(centre, zone, sim.Near, sim.Classic, false) +
+                                  ", simulation near " + sim.Near + " total " + sim.Total +
+                                  (sim.Classic ? " classic" : "") +
+                                  ", owner " + z.GetOwner() + " (this client " + ZDOMan.GetSessionID() + ")");
+        }
     }
 
     /// Why the zone tick does nothing (every 10 s): no player, the world is not ready, the mod is off, the radius is 0,
@@ -207,7 +211,10 @@ internal static partial class TrollZones
             why = "the player wears no slippers (skip-because-slippers-off: far trolls are left to the game)";
         }
 
-        ModLog.Every("TrollZones.off", 10d, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollZones.off", 10d, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
+        }
     }
 
     /// Is `at` within sqrt(reach2) metres (flat) of a far troll of this tick? Expected outcome: true when a troll can

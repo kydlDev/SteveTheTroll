@@ -257,8 +257,11 @@ internal sealed class HubSignMenu : ISignMenuHost
     {
         if (_open != null && ModLog.IsDue("HubSignMenu.status", 10d))
         {
-            ModLog.Every("HubSignMenu.status", 10d,
-                $"HubSignMenu: the sign menu is open (tick {Environment.TickCount})");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("HubSignMenu.status", 10d,
+                    $"HubSignMenu: the sign menu is open (tick {Environment.TickCount})");
+            }
         }
 
         HubSignMenu m = _open;

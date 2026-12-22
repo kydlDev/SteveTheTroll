@@ -297,23 +297,30 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (ModLog.IsDue("TrollSaddle.detail", 2d))
         {
             ZNetView view = _troll.GetComponent<ZNetView>();
-            ModLog.Every("TrollSaddle.detail", 2d,
-                $"TrollSaddle: detail - owner {view != null && view.IsValid() && view.IsOwner()}, move dir in " +
-                $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
-                $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
-                $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
-                $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
-                $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
-                $"(flat {Still.SpeedXZCm / 100f:F2} m/s), standing verdict {still} (biggest " +
-                $"drift with no input {Still.DriftCm:F0} cm), foreign move " +
-                $"sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
-                $"tamed {_troll.IsTamed()}");
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollSaddle.detail", 2d,
+                    $"TrollSaddle: detail - owner {view != null && view.IsValid() && view.IsOwner()}, move dir in " +
+                    $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
+                    $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
+                    $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
+                    $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
+                    $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
+                    $"(flat {Still.SpeedXZCm / 100f:F2} m/s), standing verdict {still} (biggest " +
+                    $"drift with no input {Still.DriftCm:F0} cm), foreign move " +
+                    $"sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
+                    $"tamed {_troll.IsTamed()}");
+            }
         }
 
         if (ModLog.IsDue("TrollSaddle.status", 10d))
         {
-            ModLog.Every("TrollSaddle.status", 10d,
-                $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollSaddle.status", 10d,
+                    $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Watch:0", 2d))
@@ -356,9 +363,14 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         Attacking = true;
         bool started = weapon != null && _human.StartAttack(null, false);
         Attacking = false;
-        ModLog.Every("TrollSaddle.attack", 1d,
-            $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, " +
-            $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollSaddle.attack", 1d,
+                $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, " +
+                $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
+        }
+
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Swing:0", 2d))
         {
             ModLog.Every("TrollSaddle.Swing:0", 2d,

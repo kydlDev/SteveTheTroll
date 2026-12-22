@@ -172,12 +172,15 @@ internal sealed partial class TrollRecovery
         string key = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
         if (ModLog.IsDue(key, 2d))
         {
-            ModLog.Every(key, 2d, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
-                                      ? "no zone system"
-                                      : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
-                                        ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
-                                  ", " +
-                                  flat.ToString("F1") + " m flat to the goal");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every(key, 2d, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
+                                          ? "no zone system"
+                                          : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
+                                            ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
+                                      ", " +
+                                      flat.ToString("F1") + " m flat to the goal");
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SayNotJudged:0", 2d))
@@ -207,20 +210,24 @@ internal sealed partial class TrollRecovery
             // 2026-11-06 (user: "check the log, how steep was the cliff"): the slope in degrees, the steepest single
             // metre, and WHICH rule allowed / refused the walk
             string why = Verdict(cliff, ok, flat, toGoalHeight);
-            ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
-                                       (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
-                                       .ToString("F0") + " deg over " + (int)LedgeRules.CliffProbeMetres +
-                                       " m, steepest metre " + steepestMetre.ToString("F1") + " m (" +
-                                       (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0") +
-                                       " deg), verdict: " + why + "; " +
-                                       "the ground changes " + worst.ToString("F1") + " m within " +
-                                       (int)LedgeRules.CliffProbeMetres + " m ahead (cliff from " +
-                                       LedgeRules.CliffRise.ToString("F1") + " m) = cliff " + cliff + ", goal " +
-                                       flat.ToString("F1") + " m flat and " + toGoalHeight.ToString("F1") +
-                                       " m higher (goal height from " +
-                                       (goalLoaded ? "the loaded ground" : "its known position, zone not loaded") +
-                                       ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0") +
-                                       " m / " + LedgeRules.MaxHeightDifference.ToString("F0") + " m) = " + ok);
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
+                                           (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
+                                           .ToString("F0") + " deg over " + (int)LedgeRules.CliffProbeMetres +
+                                           " m, steepest metre " + steepestMetre.ToString("F1") + " m (" +
+                                           (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0") +
+                                           " deg), verdict: " + why + "; " +
+                                           "the ground changes " + worst.ToString("F1") + " m within " +
+                                           (int)LedgeRules.CliffProbeMetres + " m ahead (cliff from " +
+                                           LedgeRules.CliffRise.ToString("F1") + " m) = cliff " + cliff + ", goal " +
+                                           flat.ToString("F1") + " m flat and " + toGoalHeight.ToString("F1") +
+                                           " m higher (goal height from " +
+                                           (goalLoaded ? "the loaded ground" : "its known position, zone not loaded") +
+                                           ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0") +
+                                           " m / " + LedgeRules.MaxHeightDifference.ToString("F0") + " m) = " + ok);
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.JudgeLedge:0", 2d))
@@ -442,12 +449,15 @@ internal sealed partial class TrollRecovery
         {
             // Diagnosis of the forced ledge walks that sometimes move the troll 0 m: is dt zero, is the step zero, or
             // does something else move the troll back?
-            ModLog.Every(moveKey, 2d, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4") + " s, step " +
-                                      step.ToString("F3") + " m, " + d.ToString("F1") + " m to " +
-                                      LedgeGoal.ToString("F1") +
-                                      ", at " + pos.ToString("F1") + ", game move dir " +
-                                      GetComponent<Character>().GetMoveDir().ToString("F1") + ", time scale " +
-                                      Time.timeScale.ToString("F2"));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every(moveKey, 2d, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4") + " s, step " +
+                                          step.ToString("F3") + " m, " + d.ToString("F1") + " m to " +
+                                          LedgeGoal.ToString("F1") +
+                                          ", at " + pos.ToString("F1") + ", game move dir " +
+                                          GetComponent<Character>().GetMoveDir().ToString("F1") + ", time scale " +
+                                          Time.timeScale.ToString("F2"));
+            }
         }
 
         if (zs != null && step > 0f && d >= 0.01f)

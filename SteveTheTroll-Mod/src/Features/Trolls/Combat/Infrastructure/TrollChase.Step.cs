@@ -95,8 +95,12 @@ internal sealed partial class TrollChase
     {
         if (TrollSkyAttack.Drive(me, ai, dt, Target))
         {
-            ModLog.Every("TrollChase.Chase:sky", 2d,
-                $"TrollChase.Chase: returns - flying target {Target} (stone / club swing up)");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollChase.Chase:sky", 2d,
+                    $"TrollChase.Chase: returns - flying target {Target} (stone / club swing up)");
+            }
+
             return;
         }
 

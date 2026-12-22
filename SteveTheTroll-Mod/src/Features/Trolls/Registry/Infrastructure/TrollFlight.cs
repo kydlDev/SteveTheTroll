@@ -22,9 +22,14 @@ internal static class TrollFlight
     internal static bool Track(Character troll, string label)
     {
         bool tracked = FlightRecorder.Track(troll, label, () => Facts(troll));
-        ModLog.Every("TrollFlight.track", 60d,
-            "TrollFlight: tracking " + label + " -> " + tracked + " (" + FlightRecorder.TrackedCount +
-            " object(s) tracked)");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollFlight.track", 60d,
+                "TrollFlight: tracking " + label + " -> " + tracked + " (" + FlightRecorder.TrackedCount +
+                " object(s) tracked)");
+        }
+
         return tracked;
     }
 

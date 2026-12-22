@@ -190,11 +190,14 @@ internal static partial class TrollRegistry
         double total = (refreshDone - start) * f;
         if (ScanBudget.IsSlow(total, ScanBudget.SlowTickMs))
         {
-            ModLog.Every("TrollRegistry.slow", 5d,
-                $"TrollRegistry: slow tick {total:F1} ms - ledger scan slice {(scanDone - start) * f:F1} ms, frozen " +
-                $"watch {(frozenDone - scanDone) * f:F1} ms, ledger tick {(ledgerDone - frozenDone) * f:F1} ms, " +
-                $"refresh + save {(refreshDone - ledgerDone) * f:F1} ms (reading the trolls {_lastReadMs:F1} " +
-                $"ms, saving {_lastSaveMs:F1} ms) ({Known.Count} troll(s) known)");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollRegistry.slow", 5d,
+                    $"TrollRegistry: slow tick {total:F1} ms - ledger scan slice {(scanDone - start) * f:F1} ms, frozen " +
+                    $"watch {(frozenDone - scanDone) * f:F1} ms, ledger tick {(ledgerDone - frozenDone) * f:F1} ms, " +
+                    $"refresh + save {(refreshDone - ledgerDone) * f:F1} ms (reading the trolls {_lastReadMs:F1} " +
+                    $"ms, saving {_lastSaveMs:F1} ms) ({Known.Count} troll(s) known)");
+            }
         }
     }
 
