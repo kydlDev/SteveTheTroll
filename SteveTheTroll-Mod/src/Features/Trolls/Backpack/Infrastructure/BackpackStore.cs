@@ -191,7 +191,7 @@ internal static partial class BackpackStore
 
         for (int i = 0; i < ChestCount; i++)
         {
-            Inventory inv = Read(zdo, i);
+            Inventory inv = Peek(zdo, i);
             used += inv.NrOfItems();
             slots += inv.GetWidth() * inv.GetHeight();
         }
@@ -290,7 +290,7 @@ internal static partial class BackpackStore
             }
         }
 
-        return BackpackRules.Full(ChestCount, i => Read(zdo, i).HaveEmptySlot()); // D-171: the rule is game-free
+        return BackpackRules.Full(ChestCount, i => Peek(zdo, i).HaveEmptySlot()); // D-171: the rule is game-free
     }
 
     /// Puts the item (whole stack) into the first chest with room (owner of the troll's ZDO). Expected outcome: the
@@ -325,10 +325,18 @@ internal static partial class BackpackStore
         int at = -1;
         for (int i = 0; i < ChestCount && at < 0; i++)
         {
-            Inventory inv = Read(zdo, i);
-            if (inv.CanAddItem(item) && inv.AddItem(item.Clone()))
+            Inventory inv = Peek(zdo, i);
+            bool room = inv.CanAddItem(item);
+            bool added = room && inv.AddItem(item.Clone());
+            if (room && !added)
+            {
+                ForgetChests(zdo); // the kept chest may hold a part of the item now: read it again
+            }
+
+            if (added)
             {
                 Write(zdo, i, inv);
+                KeepWritten(zdo, i, inv);
                 if (store != null)
                 {
                     LastRevision(store) = uint.MaxValue; // the shown chest re-reads
