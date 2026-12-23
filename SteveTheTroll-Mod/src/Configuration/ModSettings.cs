@@ -3,6 +3,7 @@
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.Core;
 using KydlCore.Ui;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using UnityEngine;
@@ -390,17 +391,17 @@ internal static partial class ModSettings
     /// A functionality is on only when Enable Mod AND its own Enable are on (the rule itself is Functions.IsOn). Read
     /// live: the features (Bootstrap.ModInstaller) start / stop their tabs, KY-Items entries and ticks at once. The
     /// prefabs of a part that was off at game start are not added, so switching it ON needs a restart.
-    internal static bool SlippersOn => Functions.IsOn(On, SlippersEnable == null || SlippersEnable.Value);
+    internal static bool SlippersOn => FeatureRules.IsOn(On, SlippersEnable == null || SlippersEnable.Value);
 
-    internal static bool CostumeOn => Functions.IsOn(On, CostumeEnable == null || CostumeEnable.Value);
-    internal static bool TrollsOn => Functions.IsOn(On, TrollsEnable == null || TrollsEnable.Value);
+    internal static bool CostumeOn => FeatureRules.IsOn(On, CostumeEnable == null || CostumeEnable.Value);
+    internal static bool TrollsOn => FeatureRules.IsOn(On, TrollsEnable == null || TrollsEnable.Value);
 
     /// The rideable troll (T-213): [General] Enable Mod AND Enable Trolls AND Enable Riding. Read live; the item needs
     /// a restart to appear.
-    internal static bool RidingOn => Functions.IsOn(TrollsOn, RidingEnable == null || RidingEnable.Value);
+    internal static bool RidingOn => FeatureRules.IsOn(TrollsOn, RidingEnable == null || RidingEnable.Value);
 
     /// The Troll Hubs (D-135): [General] Enable Mod AND Enable Trolls AND Enable Troll Hub. Read live like the others.
-    internal static bool HubsOn => Functions.IsOn(TrollsOn, HubEnable == null || HubEnable.Value);
+    internal static bool HubsOn => FeatureRules.IsOn(TrollsOn, HubEnable == null || HubEnable.Value);
 
     /// 2-star tamed trolls break Ashlands fortress walls ([Trolls] Two star trolls break fortress walls).
     internal static bool WallsOn => BreakWalls == null || BreakWalls.Value;
