@@ -13,7 +13,8 @@ internal sealed class SendHomeCommand : Command<bool>
     {
         if (RuleLog.Due("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds, $"SendHomeCommand.SendHomeCommand(troll={troll})");
+            RuleLog.Every("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds,
+                $"SendHomeCommand.SendHomeCommand(troll={troll})");
         }
 
         Troll = troll;

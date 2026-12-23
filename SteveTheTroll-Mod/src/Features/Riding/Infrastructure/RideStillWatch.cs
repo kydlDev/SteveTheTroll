@@ -38,7 +38,8 @@ internal sealed class RideStillWatch
     {
         if (RuleLog.Due("RideStillWatch.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideStillWatch.Reset", RuleLog.StatusSeconds, $"RideStillWatch.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("RideStillWatch.Reset", RuleLog.StatusSeconds,
+                $"RideStillWatch.Reset: entered (tick {Environment.TickCount})");
         }
 
         DriftCm = 0f;
@@ -54,9 +55,8 @@ internal sealed class RideStillWatch
     }
 
     /// One frame. `movementExpected` = the rider drives (or autorun), or the troll attacks / staggers / is off the
-    /// ground /
-    /// swims. Expected outcome: the verdict of this frame;
-    /// Drifting is logged once per still period as a warning with a flight dump.
+    /// ground / swims. Expected outcome: the verdict of this frame; Drifting is logged once per still period as a
+    /// warning with a flight dump.
     internal StillVerdict Tick(Character troll, bool movementExpected, float now)
     {
         Vector3 pos = troll.transform.position;
@@ -95,8 +95,8 @@ internal sealed class RideStillWatch
         if (verdict != Last)
         {
             ModLog.State("RideStillWatch " + troll.name, Last.ToString(), verdict.ToString(),
-                $"drift {drift:F2} m from the settled place (limit {RideStill.DriftLimitMetres:F1} m), flat " +
-                $"speed {SpeedXZCm:F0} cm/s, {now - _expectedAt:F1} s since movement was last expected");
+                $"drift {drift:F2} m from the settled place (limit {RideStill.DriftLimitMetres:F1} m), flat speed " +
+                $"{SpeedXZCm:F0} cm/s, {now - _expectedAt:F1} s since movement was last expected");
             Last = verdict;
         }
 
@@ -105,9 +105,8 @@ internal sealed class RideStillWatch
             _dumped = true;
             string what =
                 $"RideStillWatch: the ridden {troll.name} moved {drift:F2} m from {_settledAt:F1} to {pos:F1} while " +
-                $"its rider asked for nothing (limit {RideStill.DriftLimitMetres:F1} m, flat " +
-                $"speed {SpeedXZCm:F0} cm/s, move dir {troll.GetMoveDir():F2}) - something other than the " +
-                $"saddle moves it";
+                $"its rider asked for nothing (limit {RideStill.DriftLimitMetres:F1} m, flat speed {SpeedXZCm:F0} " +
+                $"cm/s, move dir {troll.GetMoveDir():F2}) - something other than the saddle moves it";
             ModLog.Warn(what);
             FlightRecorder.Dump(what);
         }
@@ -115,7 +114,8 @@ internal sealed class RideStillWatch
         StillVerdict tickResult = verdict;
         if (RuleLog.Due("RideStillWatch.Tick:88", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideStillWatch.Tick:88", RuleLog.StatusSeconds, $"RideStillWatch.Tick: returns {tickResult}");
+            RuleLog.Every("RideStillWatch.Tick:88", RuleLog.StatusSeconds,
+                $"RideStillWatch.Tick: returns {tickResult}");
         }
 
         return tickResult;

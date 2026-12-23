@@ -80,7 +80,8 @@ internal static class TrollTamingPatch
 
         if (RuleLog.Due("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds, $"TrollTamingPatch.ReadTick: returns {tick}");
+            RuleLog.Every("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds,
+                $"TrollTamingPatch.ReadTick: returns {tick}");
         }
 
         return tick;
@@ -92,7 +93,8 @@ internal static class TrollTamingPatch
         object v = f.IsLiteral ? f.GetRawConstantValue() : f.GetValue(null);
         if (RuleLog.Due("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds, $"TrollTamingPatch.RawValue: returns {v}");
+            RuleLog.Every("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds,
+                $"TrollTamingPatch.RawValue: returns {v}");
         }
 
         return v;
@@ -138,7 +140,7 @@ internal static class TrollTamingPatch
     // One taming tick of one troll (this client owns its ZDO).
     private static void Tick(Tameable t)
     {
-        if (t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause))
+        if (t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause) && RuleLog.IsOn())
         {
             ModLog.Every("TrollTamingPatch.status", StatusPause,
                 "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
@@ -156,7 +158,8 @@ internal static class TrollTamingPatch
 
         if (RuleLog.Due("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds, $"TrollTamingPatch.Tick: done - wild {wild} - inputs (t={t})");
+            RuleLog.Every("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds,
+                $"TrollTamingPatch.Tick: done - wild {wild} - inputs (t={t})");
         }
     }
 
@@ -198,7 +201,8 @@ internal static class TrollTamingPatch
             if (diag)
             {
                 Diag(troll, WildText(wearer, wearerDist, own, ownDist) + "(limit " + ModSettings.OwnTrollRange.Value +
-                            " m: " + ownNear + " of " + limit + " allowed), left " + before.ToString("F1", CultureInfo.InvariantCulture) + " s (" +
+                            " m: " + ownNear + " of " + limit + " allowed), left "
+                                + before.ToString("F1", CultureInfo.InvariantCulture) + " s (" +
                             TamingRules.Percent(before, t.m_tamingTime) + " %), step " + step);
             }
 
@@ -226,8 +230,10 @@ internal static class TrollTamingPatch
     private static string WildText(Player wearer, float wearerDist, Character own, float ownDist)
     {
         string text = "wild, nearest wearer " + (wearer != null ? wearer.GetPlayerName() : "none") + " at " +
-                      wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m (range " + ModSettings.TameRange.Value + "), own tamed troll " +
-                      (own != null ? own.name : "none") + " at " + ownDist.ToString("F1", CultureInfo.InvariantCulture) + " m ";
+                      wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m (range "
+                          + ModSettings.TameRange.Value + "), own tamed troll " +
+                      (own != null ? own.name : "none") + " at " + ownDist.ToString("F1", CultureInfo.InvariantCulture)
+                          + " m ";
         if (RuleLog.Due("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds,
@@ -244,9 +250,11 @@ internal static class TrollTamingPatch
         float left = TamingRules.CountDown(before, TickSeconds);
         nview.GetZDO().Set(ZDOVars.s_tameTimeLeft, left);
         float stored = GetRemaining(t);
-        ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " stored taming time", stored, left, TimeTolerance, "s");
+        ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " stored taming time", stored, left, TimeTolerance,
+            "s");
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming by " + wearer.GetPlayerName() + " at " +
-                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: " + before.ToString("F1", CultureInfo.InvariantCulture) +
+                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: "
+                           + before.ToString("F1", CultureInfo.InvariantCulture) +
                        " -> " + left.ToString("F1", CultureInfo.InvariantCulture) +
                        " s left");
         if (TamingRules.Done(left))
@@ -365,7 +373,8 @@ internal static class TrollTamingPatch
             ai.GetFollowTarget() == wearer.gameObject ? 1 : 0, 1, 0, "");
         if (RuleLog.Due("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds, $"TrollTamingPatch.Follow: own={own}, wearer={wearer}");
+            RuleLog.Every("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds,
+                $"TrollTamingPatch.Follow: own={own}, wearer={wearer}");
         }
     }
 
@@ -384,7 +393,8 @@ internal static class TrollTamingPatch
         {
             if (RuleLog.Due("TamingUpdate.Prefix", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TamingUpdate.Prefix", RuleLog.StatusSeconds, $"TamingUpdate.Prefix(__instance={__instance})");
+                RuleLog.Every("TamingUpdate.Prefix", RuleLog.StatusSeconds,
+                    $"TamingUpdate.Prefix(__instance={__instance})");
             }
 
             if (!TrollTaming.IsTroll(__instance))

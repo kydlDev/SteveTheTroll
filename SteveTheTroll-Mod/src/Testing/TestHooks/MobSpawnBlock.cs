@@ -17,9 +17,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 ///     Boar could still exist - and be chosen as a target by a troll - for up to half a second. While this block is
 ///     armed (stt.keepMobsClear, until stt.reset) SpawnSystem.Spawn (patch MobSpawnBlock_Patch in
 ///     Integrations/Harmony/TestingPatches.cs) is skipped for every spawn point within the radius of the local player,
-///     so the creature is never created. Troll spawns made by the test hooks
-///     (Object.Instantiate) do not go through SpawnSystem and are not affected;
-///     nothing is armed outside a test that asks for it, so the game and the lab's other tests spawn as usual.
+///     so the creature is never created. Troll spawns made by the test hooks (Object.Instantiate) do not go through
+///     SpawnSystem and are not affected; nothing is armed outside a test that asks for it, so the game and the lab's
+///     other tests spawn as usual.
 /// </summary>
 internal static class MobSpawnBlock
 {

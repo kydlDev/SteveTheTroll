@@ -242,10 +242,12 @@ internal static partial class CostumeItems
             -SetStaggerResistance;
         bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("CostumeItems: set effect " + SetEffectName + " added " + added + " (icon " +
-                       (se.m_icon != null) + ", speed +" + SetSpeed * Percent + " %, carry +" + SetCarryPercent * Percent +
+                       (se.m_icon != null) + ", speed +" + SetSpeed * Percent + " %, carry +"
+                           + SetCarryPercent * Percent +
                        " %, stamina use " + SetStamina * Percent + " %, trolls " + SetTrollLimit + ", stagger " +
                        (se.m_staggerModifier * Percent).ToString("0", CultureInfo.InvariantCulture) + " %)");
-        ModLog.Check("CostumeItems: set stagger modifier", se.m_staggerModifier, -StaggerResistance, CheckTolerance, "");
+        ModLog.Check("CostumeItems: set stagger modifier", se.m_staggerModifier, -StaggerResistance, CheckTolerance,
+            "");
         ModLog.Check("CostumeItems: set effect registered", added ? 1 : 0, 1, 0, "");
         return se;
     }
@@ -348,15 +350,15 @@ internal static partial class CostumeItems
                            + (type == ItemDrop.ItemData.ItemType.Helmet
                                ? ", hair " + s.m_helmetHideHair + ", beard " + s.m_helmetHideBeard
                                : ""));
-            ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor + s.m_armorPerLevel * UpgradesToBest, BestArmor, CheckTolerance,
+            ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor
+                + s.m_armorPerLevel * UpgradesToBest, BestArmor, CheckTolerance,
                 "");
         }
 
         if (RuleLog.Due("CostumeItems.CloneArmor:352", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.CloneArmor:352", RuleLog.StatusSeconds,
-                $"CostumeItems.CloneArmor: returns {added} - inputs (name={name}, " +
-                $"basePrefab={basePrefab}, " +
+                $"CostumeItems.CloneArmor: returns {added} - inputs (name={name}, basePrefab={basePrefab}, " +
                 $"token={token}, partChild={partChild}, type={type})");
         }
 
@@ -374,8 +376,7 @@ internal static partial class CostumeItems
         if (RuleLog.Due("CostumeItems.MountPart:369", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.MountPart:369", RuleLog.StatusSeconds,
-                $"CostumeItems.MountPart: returns {mine} - removed {removed} - inputs " +
-                $"(partChild={partChild})");
+                $"CostumeItems.MountPart: returns {mine} - removed {removed} - inputs (partChild={partChild})");
         }
 
         return mine;
@@ -423,8 +424,7 @@ internal static partial class CostumeItems
         if (RuleLog.Due("CostumeItems.GroundLook:418", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.GroundLook:418", RuleLog.StatusSeconds,
-                $"CostumeItems.GroundLook: returns {ground} - removed {groundRemoved} - inputs " +
-                $"(name={name}, " +
+                $"CostumeItems.GroundLook: returns {ground} - removed {groundRemoved} - inputs (name={name}, " +
                 $"type={type})");
         }
 
@@ -513,7 +513,8 @@ internal sealed class ClubPose : MonoBehaviour
     {
         if (RuleLog.Due("ClubPose.Awake", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClubPose.Awake", RuleLog.StatusSeconds, $"ClubPose.Awake: entered (tick {Environment.TickCount})");
+            RuleLog.Every("ClubPose.Awake", RuleLog.StatusSeconds,
+                $"ClubPose.Awake: entered (tick {Environment.TickCount})");
         }
 
         _rest = transform.localRotation;
@@ -524,9 +525,11 @@ internal sealed class ClubPose : MonoBehaviour
     {
         if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.status", StatusPause))
         {
-            ModLog.Every("ClubPose.status", StatusPause, "ClubPose: " + name + " outward " + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
+            ModLog.Every("ClubPose.status", StatusPause, "ClubPose: " + name + " outward "
+                + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
                                                  _u.ToString("F0", CultureInfo.InvariantCulture) + " deg, twist " +
-                                                 _t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide " + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
+                                                 _t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide "
+                                                     + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
         }
 
         float o = ModSettings.ClubOutward.Value,
@@ -552,7 +555,9 @@ internal sealed class ClubPose : MonoBehaviour
         Quaternion turn = Quaternion.AngleAxis(o, UpAxis) * Quaternion.AngleAxis(u, SideAxis);
         transform.localRotation = turn * _rest * Quaternion.AngleAxis(t, Vector3.up); // the model's own +Y is the trunk
         transform.localPosition = _restPos + turn * Vector3.forward * sl;
-        ModLog.Verbose("ClubPose: " + name + " outward " + o.ToString("F0", CultureInfo.InvariantCulture) + ", up " + u.ToString("F0", CultureInfo.InvariantCulture) + ", twist " +
-                       t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide " + sl.ToString("F2", CultureInfo.InvariantCulture) + " m");
+        ModLog.Verbose("ClubPose: " + name + " outward " + o.ToString("F0", CultureInfo.InvariantCulture) + ", up "
+            + u.ToString("F0", CultureInfo.InvariantCulture) + ", twist " +
+                       t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide "
+                           + sl.ToString("F2", CultureInfo.InvariantCulture) + " m");
     }
 }

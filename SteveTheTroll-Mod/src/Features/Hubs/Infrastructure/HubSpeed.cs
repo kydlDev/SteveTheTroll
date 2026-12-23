@@ -17,9 +17,8 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// <summary>
 ///     D-135 (user 2026-10-30): with Troll Hubs on and the set bonus active, a tamed troll with no hub within 2250 m
 ///     works at half its usual tamed speed (the player is told), and inside a hub's 500 m circle it is 50 % faster than
-///     vanilla instead of 25 %. The
-///     numbers are HubRules.SpeedFactor;
-///     this reads the world. The distance to the nearest hub is looked up once a second per troll.
+///     vanilla instead of 25 %. The numbers are HubRules.SpeedFactor; this reads the world. The distance to the nearest
+///     hub is looked up once a second per troll.
 /// </summary>
 internal static class HubSpeed
 {
@@ -180,7 +179,8 @@ internal static class HubSpeed
         foreach (Character c in Character.GetAllCharacters())
         {
             bool own = TrollIs.TamedBy(c, me);
-            if (own && Factor(c, ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - SpeedTolerance)
+            if (own && Factor(c,
+                ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - SpeedTolerance)
             {
                 slow++;
             }
@@ -201,7 +201,8 @@ internal static class HubSpeed
         if (slow > 0 && Time.time >= _nextNotice)
         {
             _nextNotice = Time.time + NoticePause;
-            Notify.Timed(Loc.T("stevethetroll_hub_msg_half", HubRules.FarRadius.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Bad, NoticeSeconds);
+            Notify.Timed(Loc.T("stevethetroll_hub_msg_half",
+                HubRules.FarRadius.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Bad, NoticeSeconds);
             ModLog.Info("HubSpeed: " + slow + " own troll(s) work at half speed - no Troll Hub within " +
                         HubRules.FarRadius + " m");
         }

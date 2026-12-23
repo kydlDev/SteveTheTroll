@@ -36,7 +36,8 @@ internal sealed class HubSignMenu : ISignMenuHost
     {
         if (RuleLog.Due("HubSignMenu.HubSignMenu", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSignMenu.HubSignMenu", RuleLog.StatusSeconds, $"HubSignMenu.HubSignMenu(sign={sign}, zdo={zdo})");
+            RuleLog.Every("HubSignMenu.HubSignMenu", RuleLog.StatusSeconds,
+                $"HubSignMenu.HubSignMenu(sign={sign}, zdo={zdo})");
         }
 
         _sign = sign;
@@ -72,7 +73,8 @@ internal sealed class HubSignMenu : ISignMenuHost
     {
         if (RuleLog.Due("HubSignMenu.Preview", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSignMenu.Preview", RuleLog.StatusSeconds, $"HubSignMenu.Preview(name={name}, style={style})");
+            RuleLog.Every("HubSignMenu.Preview", RuleLog.StatusSeconds,
+                $"HubSignMenu.Preview(name={name}, style={style})");
         }
 
         if (_sign != null)
@@ -248,7 +250,7 @@ internal sealed class HubSignMenu : ISignMenuHost
     /// Plugin.Update: Escape closes, so does the sign being gone.
     internal static void Tick()
     {
-        if (_open != null && ModLog.IsDue("HubSignMenu.status", StatusPause))
+        if (_open != null && ModLog.IsDue("HubSignMenu.status", StatusPause) && RuleLog.IsOn())
         {
             ModLog.Every("HubSignMenu.status", StatusPause,
                 $"HubSignMenu: the sign menu is open (tick {Environment.TickCount})");
@@ -288,7 +290,8 @@ internal sealed class HubSignMenu : ISignMenuHost
     {
         if (RuleLog.Due("HubSignMenu.Closed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSignMenu.Closed", RuleLog.StatusSeconds, $"HubSignMenu.Closed: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubSignMenu.Closed", RuleLog.StatusSeconds,
+                $"HubSignMenu.Closed: entered (tick {Environment.TickCount})");
         }
 
         if (_sign != null)

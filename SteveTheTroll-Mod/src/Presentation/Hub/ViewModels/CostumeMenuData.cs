@@ -40,8 +40,8 @@ internal static class CostumeMenuData
         if (!RecipeUnlockPatch.CostumeComplete(Player.m_localPlayer, db))
         {
             ModLog.Verbose(
-                $"CostumeMenuData: not all 4 costume items crafted yet - no Costume tab (D-088) " +
-                $"(tick {Environment.TickCount})");
+                $"CostumeMenuData: not all 4 costume items crafted yet - no Costume tab (D-088) (tick " +
+                $"{Environment.TickCount})");
             return null;
         }
 
@@ -75,10 +75,12 @@ internal static class CostumeMenuData
     {
         if (RuleLog.Due("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds, $"CostumeMenuData.AddSetEffects(d={d})");
+            RuleLog.Every("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds,
+                $"CostumeMenuData.AddSetEffects(d={d})");
         }
 
-        d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * Percent).ToString("0", CultureInfo.InvariantCulture)));
+        d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"),
+            (CostumeItems.SetSpeed * Percent).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_carry"),
             (CostumeItems.SetCarryPercent * Percent).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_stamina"),
@@ -125,7 +127,8 @@ internal static class CostumeMenuData
     {
         if (RuleLog.Due("CostumeMenuData.Drop", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeMenuData.Drop", RuleLog.StatusSeconds, $"CostumeMenuData.Drop(db={db}, prefab={prefab})");
+            RuleLog.Every("CostumeMenuData.Drop", RuleLog.StatusSeconds,
+                $"CostumeMenuData.Drop(db={db}, prefab={prefab})");
         }
 
         GameObject go = db.GetItemPrefab(prefab);

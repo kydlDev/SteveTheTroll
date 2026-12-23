@@ -54,8 +54,10 @@ internal static partial class GapTestHooks
 
                 q.y = water + AboveWater;
                 p.TeleportTo(q, Quaternion.identity, true);
-                string info = "open water " + r.ToString("F0", CultureInfo.InvariantCulture) + " m away at " + q.ToString("F0", CultureInfo.InvariantCulture) + ", ground " +
-                              (wg.GetHeight(q.x, q.z) - water).ToString("F1", CultureInfo.InvariantCulture) + " m under the surface";
+                string info = "open water " + r.ToString("F0", CultureInfo.InvariantCulture) + " m away at "
+                    + q.ToString("F0", CultureInfo.InvariantCulture) + ", ground " +
+                              (wg.GetHeight(q.x, q.z) - water).ToString("F1", CultureInfo.InvariantCulture)
+                                  + " m under the surface";
                 ModLog.Info("GapTestHooks: " + info);
                 return info;
             }
@@ -88,7 +90,8 @@ internal static partial class GapTestHooks
         Character c = troll.GetComponent<Character>();
         Vector3 d = troll.transform.position - Player.m_localPlayer.transform.position;
         d.y = 0f;
-        string s = d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m, keeps " + TrollWaterKeep.Keeps(c) + ", swimming " + c.IsSwimming();
+        string s = d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m, keeps " + TrollWaterKeep.Keeps(c)
+            + ", swimming " + c.IsSwimming();
         return s;
     }
 
@@ -283,8 +286,8 @@ internal static partial class GapTestHooks
             // A measurement hook never passes when it cannot measure (PLAN D3): -1 = unknown, not "the prefab's full
             // health".
             ModLog.Warn(
-                $"GapTestHooks: objectHealth cannot read {target.name} (ZNetView {v != null}, " +
-                $"valid {v != null && v.IsValid()}) - unknown (-1)");
+                $"GapTestHooks: objectHealth cannot read {target.name} (ZNetView {v != null}, valid " +
+                $"{v != null && v.IsValid()}) - unknown (-1)");
             return -1;
         }
 

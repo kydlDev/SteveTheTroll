@@ -136,7 +136,8 @@ internal static class BackpackDeath
 
         if (RuleLog.Due("BackpackDeath.FillCrates:139", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackDeath.FillCrates:139", RuleLog.StatusSeconds, $"BackpackDeath.FillCrates: returns {crates}");
+            RuleLog.Every("BackpackDeath.FillCrates:139", RuleLog.StatusSeconds,
+                $"BackpackDeath.FillCrates: returns {crates}");
         }
 
         return crates;

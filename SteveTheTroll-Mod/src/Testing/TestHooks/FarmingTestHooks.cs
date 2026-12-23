@@ -107,9 +107,9 @@ internal static class FarmingTestHooks
 
         ModLog.Info(
             $"FarmingTestHooks: pathReady false - player {player:F0}, from {from:F0}, to {to:F0}; navmesh at 'from' " +
-            $"(1 m step) {fromAlone}, at 'to' (1 m step) {toAlone}, player -> from {playerFrom}, player -> " +
-            $"to {playerTo}; {hits.Length} collider(s) within 3 m of 'to', " +
-            $"first: {(around.Count == 0 ? "none" : string.Join("; ", around))}");
+            $"(1 m step) {fromAlone}, at 'to' (1 m step) {toAlone}, player -> from {playerFrom}, player -> to " +
+            $"{playerTo}; {hits.Length} collider(s) within 3 m of 'to', first: " +
+            $"{(around.Count == 0 ? "none" : string.Join("; ", around))}");
     }
 
     /// Planted trees still standing untouched (a felled tree is destroyed, so the lab cannot name it any more - this
@@ -132,8 +132,8 @@ internal static class FarmingTestHooks
                 // A measurement hook never passes when it cannot measure (PLAN D3): -1 matches no expected value, so
                 // the test fails with this reason in the log.
                 ModLog.Warn(
-                    $"FarmingTestHooks: plantedUntouched cannot read a planted tree (TreeBase {t != null}, " +
-                    $"ZNetView {v != null}, valid {v != null && v.IsValid()}) - unknown (-1); the hit counter " +
+                    $"FarmingTestHooks: plantedUntouched cannot read a planted tree (TreeBase {t != null}, ZNetView " +
+                    $"{v != null}, valid {v != null && v.IsValid()}) - unknown (-1); the hit counter " +
                     $"stt.plantedHitAtLeast is the other measure");
                 return -1;
             }
@@ -227,7 +227,8 @@ internal static class FarmingTestHooks
         if (PlantedAt.Count > 0)
         {
             ModLog.Info("FarmingTestHooks: " + n + " planted tree(s) removed, " + debris +
-                        " stump / log / debris object(s) within " + DebrisRadius.ToString("F0", CultureInfo.InvariantCulture) +
+                        " stump / log / debris object(s) within "
+                            + DebrisRadius.ToString("F0", CultureInfo.InvariantCulture) +
                         " m of the planting spots removed");
         }
 

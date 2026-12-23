@@ -17,7 +17,8 @@ internal static class PieceCopy
     {
         if (RuleLog.Due("PieceCopy.Colliders", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PieceCopy.Colliders", RuleLog.StatusSeconds, $"PieceCopy.Colliders(prefab={prefab}, to={to})");
+            RuleLog.Every("PieceCopy.Colliders", RuleLog.StatusSeconds,
+                $"PieceCopy.Colliders(prefab={prefab}, to={to})");
         }
 
         Transform src = prefab.transform;

@@ -66,14 +66,16 @@ internal static partial class TrollRegistry
     {
         if (RuleLog.Due("TrollRegistry.Trolls", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.Trolls", RuleLog.StatusSeconds, $"TrollRegistry.Trolls: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRegistry.Trolls", RuleLog.StatusSeconds,
+                $"TrollRegistry.Trolls: entered (tick {Environment.TickCount})");
         }
 
         Refresh(true);
         List<TrollInfo> trollsResult = Known;
         if (RuleLog.Due("TrollRegistry.Trolls:72", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.Trolls:72", RuleLog.StatusSeconds, $"TrollRegistry.Trolls: returns {trollsResult}");
+            RuleLog.Every("TrollRegistry.Trolls:72", RuleLog.StatusSeconds,
+                $"TrollRegistry.Trolls: returns {trollsResult}");
         }
 
         return trollsResult;
@@ -85,7 +87,8 @@ internal static partial class TrollRegistry
     {
         if (RuleLog.Due("TrollRegistry.Peek", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.Peek", RuleLog.StatusSeconds, $"TrollRegistry.Peek: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRegistry.Peek", RuleLog.StatusSeconds,
+                $"TrollRegistry.Peek: entered (tick {Environment.TickCount})");
         }
 
         Load();
@@ -133,7 +136,8 @@ internal static partial class TrollRegistry
     {
         if (RuleLog.Due("TrollRegistry.Tick", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.Tick", RuleLog.StatusSeconds, $"TrollRegistry.Tick: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRegistry.Tick", RuleLog.StatusSeconds,
+                $"TrollRegistry.Tick: entered (tick {Environment.TickCount})");
         }
 
         if (Player.m_localPlayer == null || !ModSettings.On)
@@ -179,9 +183,9 @@ internal static partial class TrollRegistry
         return tickResult;
     }
 
-    /// 2026-11-27 (user: "15 ms is a lot"; TickRunner.Meter warned 15 - 31 ms for this tick): when one frame of the tick
-    /// took 5 ms or more, ONE line names the slow stage, so the next run shows whether it is the ledger scan slice, the
-    /// frozen watch, the ledger tick or the refresh (and its save).
+    /// 2026-11-27 (user: "15 ms is a lot"; TickRunner.Meter warned 15 - 31 ms for this tick): when one frame of the
+    /// tick took 5 ms or more, ONE line names the slow stage, so the next run shows whether it is the ledger scan
+    /// slice, the frozen watch, the ledger tick or the refresh (and its save).
     private static void SlowStages(long start, long scanDone, long frozenDone, long ledgerDone, long refreshDone)
     {
         double f = 1000d / Stopwatch.Frequency;
@@ -191,8 +195,8 @@ internal static partial class TrollRegistry
             ModLog.Every("TrollRegistry.slow", SlowLogSeconds,
                 $"TrollRegistry: slow tick {total:F1} ms - ledger scan slice {(scanDone - start) * f:F1} ms, frozen " +
                 $"watch {(frozenDone - scanDone) * f:F1} ms, ledger tick {(ledgerDone - frozenDone) * f:F1} ms, " +
-                $"refresh + save {(refreshDone - ledgerDone) * f:F1} ms (reading the trolls {_lastReadMs:F1} " +
-                $"ms, saving {_lastSaveMs:F1} ms) ({Known.Count} troll(s) known)");
+                $"refresh + save {(refreshDone - ledgerDone) * f:F1} ms (reading the trolls {_lastReadMs:F1} ms, " +
+                $"saving {_lastSaveMs:F1} ms) ({Known.Count} troll(s) known)");
         }
     }
 

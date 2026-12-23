@@ -16,12 +16,11 @@ public class TooltipAndClearTests
     // the 1.0.20 SE_Stats lines of our set (speed, carry and the 8 stamina modifiers)
     private const string Game =
         "$stevethetroll_se_set_tooltip\n$se_runstamina: <color=orange>-50%</color>\n$se_max_carryweight: " +
-        "<color=orange>+75</color>\n"
-        + "$se_movespeed: <color=orange>+50%</color>\n$se_jumpstamina: " +
-        "<color=orange>-50%</color>\n$se_attackstamina: <color=orange>-50%</color>\n"
-        + "$se_blockstamina: <color=orange>-50%</color>\n$se_dodgestamina: " +
-        "<color=orange>-50%</color>\n$se_swimstamina: <color=orange>-50%</color>\n"
-        + "$base_item_modifier: <color=orange>-50%</color>\n$se_sneakstamina: <color=orange>-50%</color>\n";
+        "<color=orange>+75</color>\n$se_movespeed: <color=orange>+50%</color>\n$se_jumpstamina: " +
+        "<color=orange>-50%</color>\n$se_attackstamina: <color=orange>-50%</color>\n$se_blockstamina: " +
+        "<color=orange>-50%</color>\n$se_dodgestamina: <color=orange>-50%</color>\n$se_swimstamina: " +
+        "<color=orange>-50%</color>\n$base_item_modifier: <color=orange>-50%</color>\n$se_sneakstamina: " +
+        "<color=orange>-50%</color>\n";
 
     private static string Compact(string s)
     {
@@ -32,8 +31,9 @@ public class TooltipAndClearTests
     public void SetTooltip_OneStaminaLine_InPlaceOfTheFirst()
     {
         Assert.That(Compact(Game), Is.EqualTo(
-            "$stevethetroll_se_set_tooltip\n$stevethetroll_se_stamina: <color=orange>-50%</color>\n"
-            + "$se_max_carryweight: <color=orange>+75</color>\n$se_movespeed: <color=orange>+50%</color>\n"));
+            "$stevethetroll_se_set_tooltip\n$stevethetroll_se_stamina: " +
+            "<color=orange>-50%</color>\n$se_max_carryweight: <color=orange>+75</color>\n$se_movespeed: " +
+            "<color=orange>+50%</color>\n"));
     }
 
     [Test]

@@ -18,7 +18,8 @@ internal static class TrollMessages_Command
     {
         if (RuleLog.Due("TrollMessages_Command.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollMessages_Command.Prefix", RuleLog.StatusSeconds, $"TrollMessages_Command.Prefix(__instance={__instance})");
+            RuleLog.Every("TrollMessages_Command.Prefix", RuleLog.StatusSeconds,
+                $"TrollMessages_Command.Prefix(__instance={__instance})");
         }
 
         TrollMessages.Command.Prefix(__instance);
@@ -71,7 +72,8 @@ internal static class TrollMessages_Tame
     {
         if (RuleLog.Due("TrollMessages_Tame.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollMessages_Tame.Prefix", RuleLog.StatusSeconds, $"TrollMessages_Tame.Prefix(__instance={__instance})");
+            RuleLog.Every("TrollMessages_Tame.Prefix", RuleLog.StatusSeconds,
+                $"TrollMessages_Tame.Prefix(__instance={__instance})");
         }
 
         TrollMessages.Tame.Prefix(__instance);
@@ -81,7 +83,8 @@ internal static class TrollMessages_Tame
     {
         if (RuleLog.Due("TrollMessages_Tame.Finalizer", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollMessages_Tame.Finalizer", RuleLog.StatusSeconds, $"TrollMessages_Tame.Finalizer(__instance={__instance})");
+            RuleLog.Every("TrollMessages_Tame.Finalizer", RuleLog.StatusSeconds,
+                $"TrollMessages_Tame.Finalizer(__instance={__instance})");
         }
 
         TrollMessages.Tame.Finalizer(__instance);
@@ -96,7 +99,8 @@ internal static class TrollMessages_ToLeft
     {
         if (RuleLog.Due("TrollMessages_ToLeft.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollMessages_ToLeft.Prefix", RuleLog.StatusSeconds, $"TrollMessages_ToLeft.Prefix(type={type}, msg={msg})");
+            RuleLog.Every("TrollMessages_ToLeft.Prefix", RuleLog.StatusSeconds,
+                $"TrollMessages_ToLeft.Prefix(type={type}, msg={msg})");
         }
 
         bool prefix = TrollMessages.ToLeft.Prefix(ref type, ref msg);

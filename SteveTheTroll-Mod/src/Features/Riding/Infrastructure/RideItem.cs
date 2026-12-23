@@ -110,8 +110,8 @@ internal static class RideItem
         SharedName = shared.m_name;
         bool added = ItemKit.Publish("halter", item, cfg, KyKind.Item);
         ModLog.Info(
-            $"RideItem: {RideRecipe.PrefabName} added {added} (workbench " +
-            $"level {RideRecipe.StationLevel}, {RideRecipe.Lines.Count} recipe lines, shared name '{SharedName}')");
+            $"RideItem: {RideRecipe.PrefabName} added {added} (workbench level {RideRecipe.StationLevel}, " +
+            $"{RideRecipe.Lines.Count} recipe lines, shared name '{SharedName}')");
         ModLog.Check("RideItem: recipe lines", cfg.Resources.Count, RideRecipe.Lines.Count, 0, "");
     }
 

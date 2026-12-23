@@ -18,8 +18,7 @@ namespace SteveTheTroll.Features.Trolls.Water.Infrastructure;
 ///     - a tamed troll that follows a player and is in water (BreakRules.InWater: swimming or deeper than knee deep)
 ///     keeps WaterKeepDistance (15 m) from that player: BaseAI.Follow prefix - on the ring (+-1.5 m) it stands still,
 ///     closer it backs off to the ring, farther it goes to the ring point on its own side of the player (the D-130 swim
-///     catch-up counts the distance behind the ring). On land the
-///     game's follow (stops at 3 m) runs unchanged;
+///     catch-up counts the distance behind the ring). On land the game's follow (stops at 3 m) runs unchanged;
 ///     - tamed trolls never damage a ship (WearNTear.Damage prefix: attacker a tamed troll, piece part of a Ship -> the
 ///     hit is dropped).
 /// </summary>
@@ -130,8 +129,7 @@ internal static class TrollWaterKeep
             if (RuleLog.Due("KeepAway.Prefix:135", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("KeepAway.Prefix:135", RuleLog.StatusSeconds,
-                    $"KeepAway.Prefix: returns {!applies} - inputs (__instance={__instance}, go={go}, " +
-                    $"dt={dt})");
+                    $"KeepAway.Prefix: returns {!applies} - inputs (__instance={__instance}, go={go}, dt={dt})");
             }
 
             return !applies;
@@ -162,8 +160,10 @@ internal static class TrollWaterKeep
                 _lastState = state;
                 _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollWaterKeep: " + TrollTaming.Tag(c) + " in water (swimming " + c.IsSwimming() +
-                               ") " + state + " the " + keep.ToString("0", CultureInfo.InvariantCulture) + " m ring around "
-                               + go.GetComponent<Player>().GetPlayerName() + " (now " + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
+                               ") " + state + " the " + keep.ToString("0", CultureInfo.InvariantCulture)
+                                   + " m ring around "
+                               + go.GetComponent<Player>().GetPlayerName() + " (now "
+                                   + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
             }
 
             if (RuleLog.Due("KeepAway.Keep:0", RuleLog.StatusSeconds))

@@ -43,10 +43,9 @@ internal static class RiddenGate
     }
 
     /// Expected outcome: true = the troll is ridden, so `driver` must return at once without moving, turning or
-    /// ordering it
-    /// (counted, logged every few seconds per driver);
-    /// false = not ridden, the driver works as usual. `driver` is a constant name such as "TrollFarming.Steer" (it is
-    /// also the log key, so no string is built per call).
+    /// ordering it (counted, logged every few seconds per driver); false = not ridden, the driver works as usual.
+    /// `driver` is a constant name such as "TrollFarming.Steer" (it is also the log key, so no string is built per
+    /// call).
     internal static bool Refuses(Character troll, string driver)
     {
         bool ridden = TrollRiding.Is(troll);

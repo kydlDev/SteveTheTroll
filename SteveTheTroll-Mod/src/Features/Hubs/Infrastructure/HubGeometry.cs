@@ -18,7 +18,8 @@ internal static class HubGeometry
     {
         if (RuleLog.Due("HubGeometry.Nearest", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubGeometry.Nearest", RuleLog.StatusSeconds, $"HubGeometry.Nearest(points={points}, at={at})");
+            RuleLog.Every("HubGeometry.Nearest", RuleLog.StatusSeconds,
+                $"HubGeometry.Nearest(points={points}, at={at})");
         }
 
         int best = -1;
@@ -48,7 +49,8 @@ internal static class HubGeometry
         int bestResult = best;
         if (RuleLog.Due("HubGeometry.Nearest:35", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubGeometry.Nearest:35", RuleLog.StatusSeconds, $"HubGeometry.Nearest: returns {bestResult}");
+            RuleLog.Every("HubGeometry.Nearest:35", RuleLog.StatusSeconds,
+                $"HubGeometry.Nearest: returns {bestResult}");
         }
 
         return bestResult;
@@ -60,13 +62,15 @@ internal static class HubGeometry
     {
         if (RuleLog.Due("HubGeometry.FromEdge", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubGeometry.FromEdge", RuleLog.StatusSeconds, $"HubGeometry.FromEdge(hubPos={hubPos}, at={at})");
+            RuleLog.Every("HubGeometry.FromEdge", RuleLog.StatusSeconds,
+                $"HubGeometry.FromEdge(hubPos={hubPos}, at={at})");
         }
 
         float edgeDistance = HubRules.EdgeDistance(Flat(hubPos - at));
         if (RuleLog.Due("HubGeometry.FromEdge:42", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubGeometry.FromEdge:42", RuleLog.StatusSeconds, $"HubGeometry.FromEdge: returns {edgeDistance}");
+            RuleLog.Every("HubGeometry.FromEdge:42", RuleLog.StatusSeconds,
+                $"HubGeometry.FromEdge: returns {edgeDistance}");
         }
 
         return edgeDistance;

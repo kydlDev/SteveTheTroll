@@ -54,8 +54,8 @@ internal sealed partial class TrollSaddle
         if (RuleLog.IsOn())
         {
             ModLog.Every("TrollSaddle.attack", 1d,
-                $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, " +
-                $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
+                $"TrollSaddle: {(secondary ? "secondary" : "primary")} attack asked - started {started}, weapon " +
+                $"{(weapon != null ? weapon.m_shared.m_name : "none")}");
         }
 
         if (RuleLog.Due("TrollSaddle.Swing:0", RuleLog.StatusSeconds))

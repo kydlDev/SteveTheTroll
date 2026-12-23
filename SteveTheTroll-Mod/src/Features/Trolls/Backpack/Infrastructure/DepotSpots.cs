@@ -54,10 +54,13 @@ internal static class DepotSpots
         // from the bed
         float ringMin = DepotRing.MinFrom(bed);
         float ringMax = DepotRing.MaxFrom(bed);
-        ModLog.Verbose("DepotSpots: depot ring around " + bed.ToString("F0", CultureInfo.InvariantCulture) + " = " + ringMin.ToString("F1", CultureInfo.InvariantCulture) + " .. " +
+        ModLog.Verbose("DepotSpots: depot ring around " + bed.ToString("F0", CultureInfo.InvariantCulture) + " = "
+            + ringMin.ToString("F1", CultureInfo.InvariantCulture) + " .. " +
                        ringMax.ToString("F1", CultureInfo.InvariantCulture) + " m from its middle (" +
-                       TrollDepot.MinFromBed.ToString("F0", CultureInfo.InvariantCulture) + " .. " + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
-                       " m from its outer edge, which is " + DepotRing.AnchorOuter(bed).ToString("F1", CultureInfo.InvariantCulture) + " m out)");
+                       TrollDepot.MinFromBed.ToString("F0", CultureInfo.InvariantCulture) + " .. "
+                           + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
+                       " m from its outer edge, which is " + DepotRing.AnchorOuter(bed).ToString("F1",
+                           CultureInfo.InvariantCulture) + " m out)");
         for (int pass = 0; pass < Passes && !q.Found; pass++)
         {
             bool relaxed = pass == 1;
@@ -140,8 +143,10 @@ internal static class DepotSpots
             q.Rot = rot;
             q.IsLevel = flatten;
             q.Found = true;
-            ModLog.Info("TrollDepot: new stack at " + ground.ToString("F1", CultureInfo.InvariantCulture) + ", " + r.ToString("0", CultureInfo.InvariantCulture) +
-                        " m from the bed, ground uneven by " + slope.ToString("F2", CultureInfo.InvariantCulture) + " m" +
+            ModLog.Info("TrollDepot: new stack at " + ground.ToString("F1", CultureInfo.InvariantCulture) + ", "
+                + r.ToString("0", CultureInfo.InvariantCulture) +
+                        " m from the bed, ground uneven by " + slope.ToString("F2", CultureInfo.InvariantCulture)
+                            + " m" +
                         (flatten ? " -> levelled" : "") +
                         (relaxed ? " (relaxed search: reachability not checked)" : "") + " (" + q.Tried +
                         " spot(s) checked)");
@@ -233,7 +238,8 @@ internal static class DepotSpots
     {
         if (RuleLog.Due("DepotSpots.AwayFromStacks", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotSpots.AwayFromStacks", RuleLog.StatusSeconds, $"DepotSpots.AwayFromStacks(ground={ground})");
+            RuleLog.Every("DepotSpots.AwayFromStacks", RuleLog.StatusSeconds,
+                $"DepotSpots.AwayFromStacks(ground={ground})");
         }
 
         foreach (ZNetView v in DepotFrames.Near(ground, DepotPrefab.Name))
@@ -304,7 +310,8 @@ internal static class DepotSpots
     {
         if (RuleLog.Due("DepotSpots.CanReach", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotSpots.CanReach", RuleLog.StatusSeconds, $"DepotSpots.CanReach(troll={troll}, ground={ground})");
+            RuleLog.Every("DepotSpots.CanReach", RuleLog.StatusSeconds,
+                $"DepotSpots.CanReach(troll={troll}, ground={ground})");
         }
 
         BaseAI ai = troll.GetComponent<BaseAI>();
@@ -331,8 +338,7 @@ internal static class DepotSpots
             if (RuleLog.Due("DepotSpots.Reachable:367", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotSpots.Reachable:367", RuleLog.StatusSeconds,
-                    $"DepotSpots.Reachable: returns true - inputs (troll={troll}, agent={agent}, " +
-                    $"ground={ground})");
+                    $"DepotSpots.Reachable: returns true - inputs (troll={troll}, agent={agent}, ground={ground})");
             }
 
             return true;
@@ -344,8 +350,7 @@ internal static class DepotSpots
             if (RuleLog.Due("DepotSpots.Reachable:382", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotSpots.Reachable:382", RuleLog.StatusSeconds,
-                    $"DepotSpots.Reachable: returns false - inputs (troll={troll}, agent={agent}, " +
-                    $"ground={ground})");
+                    $"DepotSpots.Reachable: returns false - inputs (troll={troll}, agent={agent}, ground={ground})");
             }
 
             return false;

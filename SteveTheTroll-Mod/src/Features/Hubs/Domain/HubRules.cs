@@ -10,10 +10,9 @@ namespace SteveTheTroll.Features.Hubs.Domain;
 ///     D-135 (user 2026-10-30): the pure rules of the Troll Hubs, unit-tested (HubRulesTests). Distances are flat
 ///     metres. Max 10 hubs per player; hubs at least 2000 m apart; a hub serves a 2000 m circle; inside a served circle
 ///     tamed trolls are 50 % faster than vanilla (instead of 25 %). D-159 (user 2026-10-31): a troll auto-assigns to
-///     and goes to any hub within AutoReach (2000
-///     m);
-///     with no hub within FarRadius (2250 m) it works at half speed; it does not go further than FarmLeash (1950 m)
-///     from its hub to farm (only following the player, or the F6 teleport, takes it further).
+///     and goes to any hub within AutoReach (2000 m); with no hub within FarRadius (2250 m) it works at half speed; it
+///     does not go further than FarmLeash (1950 m) from its hub to farm (only following the player, or the F6 teleport,
+///     takes it further).
 /// </summary>
 internal static partial class HubRules
 {
@@ -37,7 +36,8 @@ internal static partial class HubRules
     {
         if (RuleLog.Due("HubRules.NoSpawnRadius", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.NoSpawnRadius", RuleLog.StatusSeconds, $"HubRules.NoSpawnRadius(configured={configured})");
+            RuleLog.Every("HubRules.NoSpawnRadius", RuleLog.StatusSeconds,
+                $"HubRules.NoSpawnRadius(configured={configured})");
         }
 
         float noSpawnRadius = configured <= 0f || float.IsNaN(configured)
@@ -59,7 +59,8 @@ internal static partial class HubRules
     {
         if (RuleLog.Due("HubRules.NoSpawnSphereRadius", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.NoSpawnSphereRadius", RuleLog.StatusSeconds, $"HubRules.NoSpawnSphereRadius(configured={configured})");
+            RuleLog.Every("HubRules.NoSpawnSphereRadius", RuleLog.StatusSeconds,
+                $"HubRules.NoSpawnSphereRadius(configured={configured})");
         }
 
         float r = NoSpawnRadius(configured);
@@ -76,14 +77,14 @@ internal static partial class HubRules
     /// D-217 (user 2026-11-10: "yes, everything should be from the outer limit"): EVERY hub distance the rules below
     /// are given
     /// - ServeRadius, FarRadius, ManualReach, AutoReach, FarmLeash - is the flat distance from the hub's OUTER edge
-    /// (HubData.OuterRadius from its middle), not from its middle.
-    /// Expected outcomes: -1 stays -1 (no hub);
-    /// 0 anywhere inside the building; else the middle distance minus OuterRadius.
+    /// (HubData.OuterRadius from its middle), not from its middle. Expected outcomes: -1 stays -1 (no hub); 0 anywhere
+    /// inside the building; else the middle distance minus OuterRadius.
     internal static float EdgeDistance(float fromMiddle)
     {
         if (RuleLog.Due("HubRules.EdgeDistance", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.EdgeDistance", RuleLog.StatusSeconds, $"HubRules.EdgeDistance(fromMiddle={fromMiddle})");
+            RuleLog.Every("HubRules.EdgeDistance", RuleLog.StatusSeconds,
+                $"HubRules.EdgeDistance(fromMiddle={fromMiddle})");
         }
 
         if (fromMiddle < 0f)
@@ -114,7 +115,8 @@ internal static partial class HubRules
     {
         if (RuleLog.Due("HubRules.EdgeToEdge", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.EdgeToEdge", RuleLog.StatusSeconds, $"HubRules.EdgeToEdge(middleToMiddle={middleToMiddle})");
+            RuleLog.Every("HubRules.EdgeToEdge", RuleLog.StatusSeconds,
+                $"HubRules.EdgeToEdge(middleToMiddle={middleToMiddle})");
         }
 
         if (middleToMiddle < 0f)
@@ -132,7 +134,8 @@ internal static partial class HubRules
         float edgeToEdge = middleToMiddle <= both ? 0f : middleToMiddle - both;
         if (RuleLog.Due("HubRules.EdgeToEdge:71", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.EdgeToEdge:71", RuleLog.StatusSeconds, $"HubRules.EdgeToEdge: returns {edgeToEdge}");
+            RuleLog.Every("HubRules.EdgeToEdge:71", RuleLog.StatusSeconds,
+                $"HubRules.EdgeToEdge: returns {edgeToEdge}");
         }
 
         return edgeToEdge;
@@ -243,7 +246,8 @@ internal static partial class HubRules
     {
         if (RuleLog.Due("HubRules.Serves", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.Serves", RuleLog.StatusSeconds, $"HubRules.Serves(distance={distance}, radius={radius})");
+            RuleLog.Every("HubRules.Serves", RuleLog.StatusSeconds,
+                $"HubRules.Serves(distance={distance}, radius={radius})");
         }
 
         bool servesResult = distance >= 0f && distance <= radius;
@@ -256,9 +260,8 @@ internal static partial class HubRules
     }
 
     /// The movement factor of a tamed troll. `tamed` = the usual tamed factor (1.25). Hubs off or no set bonus ->
-    /// `tamed`;
-    /// inside a served circle -> HubSpeedFactor; no hub within FarRadius (nearest = -1: no hub at all) -> tamed x
-    /// FarSpeedShare; in between -> `tamed`.
+    /// `tamed`; inside a served circle -> HubSpeedFactor; no hub within FarRadius (nearest = -1: no hub at all) ->
+    /// tamed x FarSpeedShare; in between -> `tamed`.
     internal static float SpeedFactor(float tamed, bool hubsOn, bool setActive, float nearest)
     {
         if (RuleLog.Due("HubRules.SpeedFactor", RuleLog.StatusSeconds))
@@ -371,8 +374,8 @@ internal static partial class HubRules
             if (RuleLog.Due("HubRules.ShouldReturn:200", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubRules.ShouldReturn:200", RuleLog.StatusSeconds,
-                    $"HubRules.ShouldReturn: returns false - inputs (hasHub={hasHub}, " +
-                    $"distance={distance}, returning={returning})");
+                    $"HubRules.ShouldReturn: returns false - inputs (hasHub={hasHub}, distance={distance}, " +
+                    $"returning={returning})");
             }
 
             return false;

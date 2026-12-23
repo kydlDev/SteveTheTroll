@@ -28,7 +28,8 @@ internal static class SetCarryPatch
     {
         if (RuleLog.Due("SetCarryPatch.WithSet", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SetCarryPatch.WithSet", RuleLog.StatusSeconds, $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
+            RuleLog.Every("SetCarryPatch.WithSet", RuleLog.StatusSeconds,
+                $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
         }
 
         float withSet = percent > 0f ? limit * (1f + percent) : limit;
@@ -49,8 +50,7 @@ internal static class SetCarryPatch
             if (RuleLog.Due("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds,
-                    $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, " +
-                    $"__result={__result})");
+                    $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
             }
 
             return;
@@ -62,8 +62,7 @@ internal static class SetCarryPatch
             if (RuleLog.Due("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds,
-                    $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, " +
-                    $"__result={__result})");
+                    $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
             }
 
             return;
@@ -74,9 +73,11 @@ internal static class SetCarryPatch
         if (!Mathf.Approximately(before, _lastLogged))
         {
             _lastLogged = before;
-            ModLog.Verbose("SetCarryPatch: " + __instance.GetPlayerName() + " max carry " + before.ToString("F0", CultureInfo.InvariantCulture) +
+            ModLog.Verbose("SetCarryPatch: " + __instance.GetPlayerName() + " max carry "
+                + before.ToString("F0", CultureInfo.InvariantCulture) +
                            " -> " + __result.ToString("F0", CultureInfo.InvariantCulture) + " (set +" +
-                           (CostumeItems.SetCarryPercent * Percent).ToString("0", CultureInfo.InvariantCulture) + " %)");
+                           (CostumeItems.SetCarryPercent * Percent).ToString("0", CultureInfo.InvariantCulture)
+                               + " %)");
             ModLog.Check("SetCarryPatch: carry with the set", __result, before * (1f + CostumeItems.SetCarryPercent),
                 CarryTolerance, "kg");
         }

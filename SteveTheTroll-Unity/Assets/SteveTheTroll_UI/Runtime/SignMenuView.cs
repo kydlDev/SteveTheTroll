@@ -190,7 +190,8 @@ internal sealed class SignMenuView
                 Style.Align = a[0];
                 Changed("align");
             })));
-        _content.Add(UiControls.Row(_host.T("stevethetroll_sign_spacing"), UiControls.Slider(-TightestSpacing, WidestSpacing, Style.Spacing,
+        _content.Add(UiControls.Row(_host.T("stevethetroll_sign_spacing"),
+            UiControls.Slider(-TightestSpacing, WidestSpacing, Style.Spacing,
             "0", v =>
             {
                 Style.Spacing = v;

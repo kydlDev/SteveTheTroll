@@ -183,12 +183,15 @@ public class MutationGapTests
             IsAlive = true,
             IsOwner = true
         };
-        Assert.That(all.ToString(), Is.EqualTo("t " + 1.5f.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck " + 2.5f.ToString("F1", CultureInfo.InvariantCulture) +
+        Assert.That(all.ToString(), Is.EqualTo("t " + 1.5f.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck "
+            + 2.5f.ToString("F1", CultureInfo.InvariantCulture) +
                                                " s, progress " + 3.5f.ToString("F1", CultureInfo.InvariantCulture)
                                                + " s, rageable True, head-on True, leg done True, alive True, owner " +
                                                "True"));
-        Assert.That(default(RecoveryInput).ToString(), Is.EqualTo("t " + 0f.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck " +
-                                                                  0f.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+        Assert.That(default(RecoveryInput).ToString(), Is.EqualTo("t " + 0f.ToString("F1", CultureInfo.InvariantCulture)
+            + " s, stuck " +
+                                                                  0f.ToString("F1", CultureInfo.InvariantCulture)
+                                                                      + " s, progress " +
                                                                   0f.ToString("F1", CultureInfo.InvariantCulture)
                                                                   + " s, rageable False, head-on False, leg done " +
                                                                   "False, alive False, owner False"));

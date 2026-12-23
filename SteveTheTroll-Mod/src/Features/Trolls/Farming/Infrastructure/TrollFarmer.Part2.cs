@@ -150,10 +150,13 @@ internal sealed partial class TrollFarmer
         {
             _nextLog = Time.time + LogSeconds;
             ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " -> " + Target.name + " (" +
-                           FarmTiers.KindOf(Target) + ", " + CurrentItem + ") " + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
+                           FarmTiers.KindOf(Target) + ", " + CurrentItem + ") "
+                               + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
                            v.Reach.ToString("F1", CultureInfo.InvariantCulture)
-                           + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1", CultureInfo.InvariantCulture) + " m, " + _ladder +
-                           ", attacks " + Attacks + ", stuck " + _approach.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");
+                           + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1",
+                               CultureInfo.InvariantCulture) + " m, " + _ladder +
+                           ", attacks " + Attacks + ", stuck "
+                               + _approach.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         if (RuleLog.Due("TrollFarmer.LogApproach", RuleLog.StatusSeconds))
@@ -179,7 +182,8 @@ internal sealed partial class TrollFarmer
         {
             if (rec.TakeAbandon())
             {
-                GiveUp("cannot reach it (" + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, two complete recovery cycles failed)");
+                GiveUp("cannot reach it (" + v.D.ToString("F1", CultureInfo.InvariantCulture)
+                    + " m, two complete recovery cycles failed)");
                 result = Target == null;
             }
             else
@@ -190,7 +194,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.Due("TrollFarmer.WalkTo:192", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.WalkTo:192", RuleLog.StatusSeconds, $"TrollFarmer.WalkTo: returns {result} - {v.D:F1} m");
+            RuleLog.Every("TrollFarmer.WalkTo:192", RuleLog.StatusSeconds,
+                $"TrollFarmer.WalkTo: returns {result} - {v.D:F1} m");
         }
 
         return result;
@@ -262,10 +267,14 @@ internal sealed partial class TrollFarmer
             // 2026-11-06 (run 144859: a troll stood 2.6 m from a stump for 30 s without one swing and no line said
             // why): every reason that holds the swing back, with its value
             ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), SwingLogSeconds,
-                "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1", CultureInfo.InvariantCulture) +
-                " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture) + " m) but does not swing: InAttack " + inAttack +
-                ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2", CultureInfo.InvariantCulture) + " s, looking at it " +
-                looking + " (limit " + LookAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg), " + Attacks + " attack(s) so far, " +
+                "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " ("
+                    + v.D.ToString("F1", CultureInfo.InvariantCulture) +
+                " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture)
+                    + " m) but does not swing: InAttack " + inAttack +
+                ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2",
+                    CultureInfo.InvariantCulture) + " s, looking at it " +
+                looking + " (limit " + LookAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg), " + Attacks
+                    + " attack(s) so far, " +
                 _ladder);
         }
 
@@ -423,7 +432,8 @@ internal sealed partial class TrollFarmer
     {
         if (RuleLog.Due("TrollFarmer.Release", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.Release", RuleLog.StatusSeconds, $"TrollFarmer.Release: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.Release", RuleLog.StatusSeconds,
+                $"TrollFarmer.Release: entered (tick {Environment.TickCount})");
         }
 
         FarmReservations.Release(Target, Me);

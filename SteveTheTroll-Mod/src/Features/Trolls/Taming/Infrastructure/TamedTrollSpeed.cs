@@ -22,8 +22,8 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 ///     prefab stays vanilla) and its animations play TamedSpeedFactor x faster, so the legs match the speed and every
 ///     swing / slam hits sooner. Hooks (1.0.21):
 ///     - CharacterAnimEvent.CustomFixedUpdate: the game puts the animator speed back to 1 there whenever the character
-///     is free (no attack,
-///     no minor action, no emote); the postfix makes that 1 the factor and keeps the movement speeds scaled;
+///     is free (no attack, no minor action, no emote); the postfix makes that 1 the factor and keeps the movement
+///     speeds scaled;
 ///     - CharacterAnimEvent.Speed: an attack clip's own speed event (scale) becomes scale x factor. D-130 (user
 ///     2026-10-29): swimming has its own update (Character.UpdateSwimming prefix, every physics tick the game swims the
 ///     troll), separate from the animation callback, and the troll keeps the fast factor while swimming. A freeze frame
@@ -199,11 +199,15 @@ internal static partial class TamedTrollSpeed
             c.m_speed = b.Speed * factor;
             c.m_walkSpeed = b.Walk * factor;
             c.m_runSpeed = b.Run * factor;
-            ModLog.Info("TamedTrollSpeed: " + TrollTaming.Tag(c) + " speed x" + factor.ToString("0.00", CultureInfo.InvariantCulture) + " (was x" +
-                        b.FactorSet.ToString("0.00", CultureInfo.InvariantCulture) + "): jog " + c.m_speed.ToString("F1", CultureInfo.InvariantCulture)
-                        + ", walk " + c.m_walkSpeed.ToString("F1", CultureInfo.InvariantCulture) + ", run " + c.m_runSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
+            ModLog.Info("TamedTrollSpeed: " + TrollTaming.Tag(c) + " speed x"
+                + factor.ToString("0.00", CultureInfo.InvariantCulture) + " (was x" +
+                        b.FactorSet.ToString("0.00", CultureInfo.InvariantCulture) + "): jog "
+                            + c.m_speed.ToString("F1", CultureInfo.InvariantCulture)
+                        + ", walk " + c.m_walkSpeed.ToString("F1", CultureInfo.InvariantCulture) + ", run "
+                            + c.m_runSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
             b.FactorSet = factor;
-            ModLog.Check("TamedTrollSpeed: " + TrollTaming.Tag(c) + " run speed", c.m_runSpeed, b.Run * factor, CheckTolerance,
+            ModLog.Check("TamedTrollSpeed: " + TrollTaming.Tag(c) + " run speed", c.m_runSpeed, b.Run * factor,
+                CheckTolerance,
                 "m/s");
         }
 
@@ -354,15 +358,21 @@ internal static partial class TamedTrollSpeed
         if (Time.time >= _nextSwimLog)
         {
             _nextSwimLog = Time.time + SwimLogPause;
-            ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " swims at " + want.ToString("F1", CultureInfo.InvariantCulture) +
-                           " m/s, real " + c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s (vanilla swim " +
+            ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " swims at "
+                + want.ToString("F1", CultureInfo.InvariantCulture) +
+                           " m/s, real " + c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture)
+                               + " m/s (vanilla swim " +
                            b.SwimSpeed.ToString("F1", CultureInfo.InvariantCulture)
-                           + ", run " + b.Run.ToString("F1", CultureInfo.InvariantCulture) + ", following " + (player != null
-                               ? player.GetPlayerName() + " at " + playerSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s, " +
+                           + ", run " + b.Run.ToString("F1", CultureInfo.InvariantCulture) + ", following "
+                               + (player != null
+                               ? player.GetPlayerName() + " at "
+                                   + playerSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s, " +
                                  distance.ToString("F1", CultureInfo.InvariantCulture) + " m away"
                                : "nobody")
-                           + "), acceleration " + c.m_swimAcceleration.ToString("F2", CultureInfo.InvariantCulture) + ", turn " +
-                           c.m_swimTurnSpeed.ToString("F0", CultureInfo.InvariantCulture) + ", swim depth " + c.m_swimDepth.ToString("F1", CultureInfo.InvariantCulture) + " m");
+                           + "), acceleration " + c.m_swimAcceleration.ToString("F2", CultureInfo.InvariantCulture)
+                               + ", turn " +
+                           c.m_swimTurnSpeed.ToString("F0", CultureInfo.InvariantCulture) + ", swim depth "
+                               + c.m_swimDepth.ToString("F1", CultureInfo.InvariantCulture) + " m");
         }
 
         if (RuleLog.Due("TamedTrollSpeed.LogSwim:0", RuleLog.StatusSeconds))
@@ -396,7 +406,8 @@ internal static partial class TamedTrollSpeed
         {
             if (RuleLog.Due("SwimUpdate.Prefix", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("SwimUpdate.Prefix", RuleLog.StatusSeconds, $"SwimUpdate.Prefix(__instance={__instance})");
+                RuleLog.Every("SwimUpdate.Prefix", RuleLog.StatusSeconds,
+                    $"SwimUpdate.Prefix(__instance={__instance})");
             }
 
             if (TamedTrollStats.IsTamedTroll(__instance))
@@ -457,15 +468,19 @@ internal static partial class TamedTrollSpeed
                 if (Time.time >= _nextLog)
                 {
                     _nextLog = Time.time + LogPause;
-                    ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " animator speed " + was.ToString("F3", CultureInfo.InvariantCulture) +
-                                   " -> " + now.ToString("F3", CultureInfo.InvariantCulture) + " (factor " + f.ToString("F2", CultureInfo.InvariantCulture) + ", real speed " +
-                                   c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s, attack " + c.InAttack() + ")");
+                    ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " animator speed "
+                        + was.ToString("F3", CultureInfo.InvariantCulture) +
+                                   " -> " + now.ToString("F3", CultureInfo.InvariantCulture) + " (factor "
+                                       + f.ToString("F2", CultureInfo.InvariantCulture) + ", real speed " +
+                                   c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture)
+                                       + " m/s, attack " + c.InAttack() + ")");
                 }
             }
 
             if (RuleLog.Due("Free.ApplyFree:491", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Free.ApplyFree:491", RuleLog.StatusSeconds, $"Free.ApplyFree: returns - factor {f}, anim {anim}");
+                RuleLog.Every("Free.ApplyFree:491", RuleLog.StatusSeconds,
+                    $"Free.ApplyFree: returns - factor {f}, anim {anim}");
             }
         }
     }

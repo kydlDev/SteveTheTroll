@@ -70,7 +70,8 @@ internal sealed partial class TrollRecovery
         string headOnText = decision.HeadOn ? " (head on with " + otherName + ")" : "";
         ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber + headOnText + ", leg 1: " +
                     (pick >= 0
-                        ? "turns " + CandNames[pick] + " degrees, walks " + metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
+                        ? "turns " + CandNames[pick] + " degrees, walks "
+                            + metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
                         : "no walkable candidate") + " - candidates:" + why);
         if (RuleLog.Due("TrollRecovery.FirstLeg:0", RuleLog.StatusSeconds))
         {
@@ -102,7 +103,8 @@ internal sealed partial class TrollRecovery
                 CandMetres.Add(m);
                 CandDirs.Add(cdir);
                 CandNames.Add(sd + " " + a.ToString("0", CultureInfo.InvariantCulture));
-                why.Append(" ").Append(sd == Side.Right ? "R" : "L").Append(a.ToString("0", CultureInfo.InvariantCulture)).Append(" ")
+                why.Append(" ").Append(sd == Side.Right ? "R" : "L")
+                    .Append(a.ToString("0", CultureInfo.InvariantCulture)).Append(" ")
                     .Append(m.ToString("0", CultureInfo.InvariantCulture)).Append(" m");
                 if (reason.Length > 0)
                 {
@@ -131,7 +133,8 @@ internal sealed partial class TrollRecovery
         metres = PlanMetres(from, dir, StuckRules.LegMetres, out reason2);
         ModLog.Info("TrollRecovery: " + tag +
                     " detour 2, leg 2: turns back to its intended direction, valid ground " +
-                    metres.ToString("F0", CultureInfo.InvariantCulture) + " m" + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
+                    metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
+                        + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
         if (RuleLog.Due("TrollRecovery.SecondLeg:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.SecondLeg:0", RuleLog.StatusSeconds,
@@ -192,7 +195,8 @@ internal sealed partial class TrollRecovery
 
         if (RuleLog.Due("TrollRecovery.GroundY:187", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRecovery.GroundY:187", RuleLog.StatusSeconds, $"TrollRecovery.GroundY: returns {groundY}");
+            RuleLog.Every("TrollRecovery.GroundY:187", RuleLog.StatusSeconds,
+                $"TrollRecovery.GroundY: returns {groundY}");
         }
 
         return groundY;
@@ -304,8 +308,8 @@ internal sealed partial class TrollRecovery
         if (RuleLog.Due("TrollRecovery.ProbeSteps:297", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.ProbeSteps:297", RuleLog.StatusSeconds,
-                $"TrollRecovery.ProbeSteps: returns {steps} - reason {reason} - inputs (from={from}, " +
-                $"dir={dir}, max={max})");
+                $"TrollRecovery.ProbeSteps: returns {steps} - reason {reason} - inputs (from={from}, dir={dir}, " +
+                $"max={max})");
         }
 
         return steps;

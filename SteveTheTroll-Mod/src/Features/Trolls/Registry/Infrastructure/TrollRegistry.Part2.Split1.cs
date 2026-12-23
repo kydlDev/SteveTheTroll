@@ -1,4 +1,5 @@
-// TrollRegistry.Part2.Split1.cs - Size split of TrollRegistry (PROJECT_RULES 7): the members of TrollRegistry.Part2.cs ...
+// TrollRegistry.Part2.Split1.cs - Size split of TrollRegistry (PROJECT_RULES 7): the members of TrollRegistry.Part2.cs
+// ...
 
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,8 @@ internal static partial class TrollRegistry
     {
         if (RuleLog.Due("TrollRegistry.Save", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.Save", RuleLog.StatusSeconds, $"TrollRegistry.Save: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRegistry.Save", RuleLog.StatusSeconds,
+                $"TrollRegistry.Save: entered (tick {Environment.TickCount})");
         }
 
         Player p = Player.m_localPlayer;

@@ -76,11 +76,13 @@ public class LedgeRulesTests
     public void CliffAhead_LedgeWalkComesBeforeAnyDetour()
     {
         var m = new RecoveryMachine();
-        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, CliffAhead = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLedge));
+        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, CliffAhead = true, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.StartLedge));
         Assert.That(m.Stage, Is.EqualTo(RecoveryStage.Ledge));
         Assert.That(m.Step(new RecoveryInput { Now = 11f, StuckSeconds = 0f }), Is.EqualTo(RecoveryCmd.None),
             "it runs until the adapter says it is done");
-        Assert.That(m.Step(new RecoveryInput { Now = 12f, StuckSeconds = 0f, LedgeDone = true }), Is.EqualTo(RecoveryCmd.EndLedge));
+        Assert.That(m.Step(new RecoveryInput { Now = 12f, StuckSeconds = 0f, LedgeDone = true }),
+            Is.EqualTo(RecoveryCmd.EndLedge));
         Assert.That(m.Stage, Is.EqualTo(RecoveryStage.Travel));
     }
 
@@ -88,22 +90,30 @@ public class LedgeRulesTests
     public void RageStillComesFirst_ThenTheLedgeWalk()
     {
         var m = new RecoveryMachine();
-        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, Rageable = true, CliffAhead = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartRage));
+        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, Rageable = true, CliffAhead = true,
+            LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartRage));
         Assert.That(m.Step(new RecoveryInput { Now = 15f, StuckSeconds = 0f }), Is.EqualTo(RecoveryCmd.EndRage));
-        Assert.That(m.Step(new RecoveryInput { Now = 16f, StuckSeconds = Stuck, Rageable = true, CliffAhead = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLedge));
+        Assert.That(m.Step(new RecoveryInput { Now = 16f, StuckSeconds = Stuck, Rageable = true, CliffAhead = true,
+            LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLedge));
     }
 
     [Test]
     public void NoCliff_DetoursFirst_TheLedgeWalkIsTheLastRungBeforeTheCycleFails()
     {
         var m = new RecoveryMachine();
-        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLeg));
-        Assert.That(m.Step(new RecoveryInput { Now = 11f, StuckSeconds = 0f, LegDone = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.EndLeg));
-        Assert.That(m.Step(new RecoveryInput { Now = 12f, StuckSeconds = Stuck, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLeg));
-        Assert.That(m.Step(new RecoveryInput { Now = 13f, StuckSeconds = 0f, LegDone = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLeg),
+        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.StartLeg));
+        Assert.That(m.Step(new RecoveryInput { Now = 11f, StuckSeconds = 0f, LegDone = true, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.EndLeg));
+        Assert.That(m.Step(new RecoveryInput { Now = 12f, StuckSeconds = Stuck, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.StartLeg));
+        Assert.That(m.Step(new RecoveryInput { Now = 13f, StuckSeconds = 0f, LegDone = true, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.StartLeg),
             "detour 2, leg 2");
-        Assert.That(m.Step(new RecoveryInput { Now = 14f, StuckSeconds = 0f, LegDone = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.EndLeg));
-        Assert.That(m.Step(new RecoveryInput { Now = 15f, StuckSeconds = Stuck, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLedge));
+        Assert.That(m.Step(new RecoveryInput { Now = 14f, StuckSeconds = 0f, LegDone = true, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.EndLeg));
+        Assert.That(m.Step(new RecoveryInput { Now = 15f, StuckSeconds = Stuck, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.StartLedge));
     }
 
     [Test]
@@ -113,7 +123,8 @@ public class LedgeRulesTests
         m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, CliffAhead = true, LedgeOk = true });
         m.Step(new RecoveryInput { Now = 11f, StuckSeconds = 0f, LedgeDone = true });
         Assert.That(m.LedgeUsed, Is.True);
-        Assert.That(m.Step(new RecoveryInput { Now = 12f, StuckSeconds = Stuck, CliffAhead = true, LedgeOk = true }), Is.EqualTo(RecoveryCmd.StartLeg),
+        Assert.That(m.Step(new RecoveryInput { Now = 12f, StuckSeconds = Stuck, CliffAhead = true, LedgeOk = true }),
+            Is.EqualTo(RecoveryCmd.StartLeg),
             "a second ledge walk is not started in the same cycle");
         m.BeginCycle(1);
         Assert.That(m.LedgeUsed, Is.False);
@@ -123,6 +134,7 @@ public class LedgeRulesTests
     public void LedgeNotPossible_BehavesExactlyAsBefore()
     {
         var m = new RecoveryMachine();
-        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, CliffAhead = true }), Is.EqualTo(RecoveryCmd.StartLeg));
+        Assert.That(m.Step(new RecoveryInput { Now = 10f, StuckSeconds = Stuck, CliffAhead = true }),
+            Is.EqualTo(RecoveryCmd.StartLeg));
     }
 }

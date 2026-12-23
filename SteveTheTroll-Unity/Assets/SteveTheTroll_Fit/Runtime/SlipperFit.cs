@@ -120,9 +120,9 @@ internal static class SlipperFit
         string weights = source != null ? $"the player's skin ({source.Count} source verts)" : "foot + toe";
         List<string> texts = parts.ConvertAll(p =>
             $"{p.Name} ({p.ToeWeighted} toe verts, {p.Renderer.bones.Length} bones)");
-        TrollFitMath.Log($"SlipperFit: {root.name} at {root.position:F3}, foot forward {ahead:F2}, " +
-                         $"scale {pose.Scale:F2} x width {pose.Width:F2}, weights from {weights}, " +
-                         $"{parts.Count} part(s): {string.Join(", ", texts)}");
+        TrollFitMath.Log($"SlipperFit: {root.name} at {root.position:F3}, foot forward {ahead:F2}, scale " +
+                         $"{pose.Scale:F2} x width {pose.Width:F2}, weights from {weights}, {parts.Count} part(s): " +
+                         $"{string.Join(", ", texts)}");
         return parts;
     }
 

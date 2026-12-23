@@ -18,7 +18,8 @@ internal static class TrollRegistry_Death
     {
         if (RuleLog.Due("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds, $"TrollRegistry_Death.Postfix(__instance={__instance})");
+            RuleLog.Every("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds,
+                $"TrollRegistry_Death.Postfix(__instance={__instance})");
         }
 
         TrollRegistry.Death.Postfix(__instance);

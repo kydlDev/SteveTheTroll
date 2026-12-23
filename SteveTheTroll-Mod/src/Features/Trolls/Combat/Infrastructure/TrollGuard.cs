@@ -127,8 +127,8 @@ internal static partial class TrollGuard
         if (RuleLog.Due("TrollGuard.ScanAndGuard:126", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.ScanAndGuard:126", RuleLog.StatusSeconds,
-                $"TrollGuard.ScanAndGuard: returns {changed} - {all.Count} character(s), {Mine.Count} own " +
-                $"troll(s), {Hunters.Count} hunter(s)");
+                $"TrollGuard.ScanAndGuard: returns {changed} - {all.Count} character(s), {Mine.Count} own troll(s), " +
+                $"{Hunters.Count} hunter(s)");
         }
 
         return changed;
@@ -207,11 +207,13 @@ internal static partial class TrollGuard
         {
             _nextStats = Time.time + LogPause;
             ModLog.Verbose("TrollGuard: last 5 s - " + _ticks + " tick(s), avg " + (_ticks > 0 ? _chars / _ticks : 0) +
-                           " character(s), " + (_ticks > 0 ? _trolls / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
+                           " character(s), " + (_ticks > 0 ? _trolls / (float)_ticks : 0).ToString("F1",
+                               CultureInfo.InvariantCulture) +
                            " own troll(s), "
                            + (_ticks > 0 ? _hunters / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
                            " creature(s) after the owner; one pass took " +
-                           (_ticks > 0 ? _scanTicks * MillisecondsPerSecond / Stopwatch.Frequency / _ticks : 0).ToString("F3", CultureInfo.InvariantCulture) +
+                           (_ticks > 0 ? _scanTicks * MillisecondsPerSecond / Stopwatch.Frequency / _ticks : 0)
+                               .ToString("F3", CultureInfo.InvariantCulture) +
                            " ms on average");
             _ticks = _chars = _trolls = _hunters = 0;
             _scanTicks = 0;
@@ -253,7 +255,8 @@ internal static partial class TrollGuard
         }
 
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " ordered / hit - attacks " + creature.name + " (" +
-                    Vector3.Distance(troll.transform.position, creature.transform.position).ToString("F1", CultureInfo.InvariantCulture) + " m)" +
+                    Vector3.Distance(troll.transform.position, creature.transform.position)
+                        .ToString("F1", CultureInfo.InvariantCulture) + " m)" +
                     (applied ? "" : " - the AI did not take the target"));
         bool orderResult = applied;
         return RuleLog.Decision("TrollGuard.Order:261", orderResult);
@@ -270,7 +273,8 @@ internal static partial class TrollGuard
     {
         if (RuleLog.Due("TrollGuard.Engage", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollGuard.Engage", RuleLog.StatusSeconds, $"TrollGuard.Engage(troll={troll}, creature={creature})");
+            RuleLog.Every("TrollGuard.Engage", RuleLog.StatusSeconds,
+                $"TrollGuard.Engage(troll={troll}, creature={creature})");
         }
 
         bool valid = troll != null && creature != null && !TrollNoHit.InZone(troll.transform.position) &&
@@ -299,7 +303,8 @@ internal static partial class TrollGuard
     {
         if (RuleLog.Due("TrollGuard.ApplyTarget", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollGuard.ApplyTarget", RuleLog.StatusSeconds, $"TrollGuard.ApplyTarget(ai={ai}, target={target})");
+            RuleLog.Every("TrollGuard.ApplyTarget", RuleLog.StatusSeconds,
+                $"TrollGuard.ApplyTarget(ai={ai}, target={target})");
         }
 
         if (ai == null || target == null)
@@ -366,7 +371,8 @@ internal static partial class TrollGuard
         bool keep = id != 0 && Forced.TryGetValue(id, out t) && KeepTarget(ai, id, t);
         if (RuleLog.Due("TrollGuard.Keep:383", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollGuard.Keep:383", RuleLog.StatusSeconds, $"TrollGuard.Keep: returns {keep} - inputs (ai={ai})");
+            RuleLog.Every("TrollGuard.Keep:383", RuleLog.StatusSeconds,
+                $"TrollGuard.Keep: returns {keep} - inputs (ai={ai})");
         }
 
         return keep;

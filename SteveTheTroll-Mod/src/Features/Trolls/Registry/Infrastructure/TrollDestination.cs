@@ -57,7 +57,8 @@ internal static class TrollDestination
     {
         if (RuleLog.Due("TrollDestination.BedDistance", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDestination.BedDistance", RuleLog.StatusSeconds, $"TrollDestination.BedDistance(pos={pos})");
+            RuleLog.Every("TrollDestination.BedDistance", RuleLog.StatusSeconds,
+                $"TrollDestination.BedDistance(pos={pos})");
         }
 
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;

@@ -42,14 +42,13 @@ internal static class PerfTestHooks
         _meter.Elapsed = 0f;
         _meter.Worst = 0f;
         ModLog.Info(
-            $"PerfTestHooks: frame meter started - vsync count {QualitySettings.vSyncCount}, target frame " +
-            $"rate {Application.targetFrameRate}, " +
-            $"display {Screen.currentResolution.width}x{Screen.currentResolution.height} " +
-            $"at {Screen.currentResolution.refreshRateRatio.value:F0} Hz, " +
-            $"window {Screen.width}x{Screen.height}, quality " +
-            $"level {QualitySettings.GetQualityLevel()} " +
-            $"({QualitySettings.names[QualitySettings.GetQualityLevel()]}), debug " +
-            $"log {(ModLog.DebugOn ? "ON (its lines cost frames)" : "off")}");
+            $"PerfTestHooks: frame meter started - vsync count {QualitySettings.vSyncCount}, target frame rate " +
+            $"{Application.targetFrameRate}, display " +
+            $"{Screen.currentResolution.width}x{Screen.currentResolution.height} at " +
+            $"{Screen.currentResolution.refreshRateRatio.value:F0} Hz, window {Screen.width}x{Screen.height}, " +
+            $"quality level {QualitySettings.GetQualityLevel()} " +
+            $"({QualitySettings.names[QualitySettings.GetQualityLevel()]}), debug log " +
+            $"{(ModLog.DebugOn ? "ON (its lines cost frames)" : "off")}");
         return _meter.Frames.Count;
     }
 
@@ -79,13 +78,13 @@ internal static class PerfTestHooks
     {
         float fps = AverageFps();
         ModLog.Info(
-            $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - average {fps:F1} fps, 1 % " +
-            $"low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * MillisecondsPerSecond : 0f):F0} " +
-            $"ms, {(_meter != null ? _meter.Frames.Count : 0)} frames " +
-            $"in {(_meter != null ? _meter.Elapsed : 0f):F1} s, " +
-            $"baseline {(_baselineFps > 0f ? _baselineFps.ToString("F1", CultureInfo.InvariantCulture) + " fps" : "not set")}, " +
-            $"debug log {(ModLog.DebugOn ? "ON" : "off")}, vsync " +
-            $"count {QualitySettings.vSyncCount}");
+            $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - average {fps:F1} fps, 1 % low " +
+            $"{OnePercentLowFps():F1} fps, worst frame " +
+            $"{(_meter != null ? _meter.Worst * MillisecondsPerSecond : 0f):F0} ms, " +
+            $"{(_meter != null ? _meter.Frames.Count : 0)} frames in {(_meter != null ? _meter.Elapsed : 0f):F1} s, " +
+            $"baseline " +
+            $"{(_baselineFps > 0f ? _baselineFps.ToString("F1", CultureInfo.InvariantCulture) + " fps" : "not set")}" +
+            $", debug log {(ModLog.DebugOn ? "ON" : "off")}, vsync count {QualitySettings.vSyncCount}");
         return Mathf.RoundToInt(fps);
     }
 
@@ -106,9 +105,9 @@ internal static class PerfTestHooks
         float fps = AverageFps();
         int percent = _baselineFps > 0f ? Mathf.RoundToInt(fps / _baselineFps * 100f) : -1;
         ModLog.Info(
-            $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - {fps:F1} fps = {percent} % of the " +
-            $"baseline {_baselineFps:F1} fps (1 % low {OnePercentLowFps():F1} fps, worst " +
-            $"frame {(_meter != null ? _meter.Worst * MillisecondsPerSecond : 0f):F0} ms)");
+            $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - {fps:F1} fps = {percent} % of the baseline " +
+            $"{_baselineFps:F1} fps (1 % low {OnePercentLowFps():F1} fps, worst frame " +
+            $"{(_meter != null ? _meter.Worst * MillisecondsPerSecond : 0f):F0} ms)");
         return percent;
     }
 
@@ -128,16 +127,16 @@ internal static class PerfTestHooks
     // ---- 2026-11-27 (user: p95 / p99 tick time and allocations per tick asserted by a lab suite): the per-tick
     // statistics TickRunner.Run records while this is on ----
 
-    /// Starts recording every TickRunner.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book. Expected
-    /// outcome: 0 names recorded.
+    /// Starts recording every TickRunner.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book.
+    /// Expected outcome: 0 names recorded.
     [TestHook("stt.tickStatsStart")]
     private static int TickStatsStart()
     {
         TickStatsBook.Reset();
         TickStatsBook.Enabled = true;
         ModLog.Info(
-            $"PerfTestHooks: tick statistics started - every TickRunner.Run tick is recorded now (ring " +
-            $"of {TickStats.Capacity} per tick name)");
+            $"PerfTestHooks: tick statistics started - every TickRunner.Run tick is recorded now (ring of " +
+            $"{TickStats.Capacity} per tick name)");
         return TickStatsBook.Names().Count;
     }
 

@@ -47,7 +47,8 @@ internal sealed class RideTiltProbe
     {
         if (RuleLog.Due("RideTiltProbe.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideTiltProbe.Reset", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("RideTiltProbe.Reset", RuleLog.StatusSeconds,
+                $"RideTiltProbe.Reset: entered (tick {Environment.TickCount})");
         }
 
         GapDegMax = 0f;
@@ -110,10 +111,9 @@ internal sealed class RideTiltProbe
             if (gapNow > WorthALogCm && RuleLog.IsOn())
             {
                 ModLog.Verbose($"RideTiltProbe.Frame: new worst gap {gapNow} deg at frame {_frames}, " +
-                               $"{now - _refTime} s after the reference frame, attacking={attacking}, " +
-                               $"rider lean {Quaternion.Angle(Quaternion.identity, riderLean)} deg, " +
-                               $"seat lean {Quaternion.Angle(Quaternion.identity, anchorLean)} deg, " +
-                               $"dt {Time.deltaTime} s");
+                               $"{now - _refTime} s after the reference frame, attacking={attacking}, rider lean " +
+                               $"{Quaternion.Angle(Quaternion.identity, riderLean)} deg, seat lean " +
+                               $"{Quaternion.Angle(Quaternion.identity, anchorLean)} deg, dt {Time.deltaTime} s");
             }
         }
 

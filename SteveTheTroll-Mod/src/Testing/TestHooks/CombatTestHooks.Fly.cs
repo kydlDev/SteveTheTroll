@@ -30,9 +30,8 @@ internal static partial class CombatTestHooks
         bool frozen = FreezeMob(mob);
         Character ch = mob.GetComponent<Character>();
         ModLog.Info(
-            $"CombatTestHooks.spawnFlyer: {prefab} at {mob.transform.position:F1}, " +
-            $"flying {ch != null && ch.IsFlying()}, " +
-            $"frozen {frozen}");
+            $"CombatTestHooks.spawnFlyer: {prefab} at {mob.transform.position:F1}, flying " +
+            $"{ch != null && ch.IsFlying()}, frozen {frozen}");
         return mob;
     }
 
@@ -86,10 +85,9 @@ internal static partial class CombatTestHooks
             {
                 Attack a = item.m_itemData.m_shared.m_attack;
                 sb.Append(
-                    $"[default {d.name}: attack {a.m_attackType}, anim '{a.m_attackAnimation}', " +
-                    $"range {a.m_attackRange}, " +
-                    $"height {a.m_attackHeight}, " +
-                    $"projectile {(a.m_attackProjectile != null ? a.m_attackProjectile.name : "none")}] ");
+                    $"[default {d.name}: attack {a.m_attackType}, anim '{a.m_attackAnimation}', range " +
+                    $"{a.m_attackRange}, height {a.m_attackHeight}, projectile " +
+                    $"{(a.m_attackProjectile != null ? a.m_attackProjectile.name : "none")}] ");
             }
         }
 

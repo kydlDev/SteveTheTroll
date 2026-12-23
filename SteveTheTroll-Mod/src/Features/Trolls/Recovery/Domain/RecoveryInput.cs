@@ -54,8 +54,10 @@ internal record struct RecoveryInput
                 $"RecoveryInput.ToString: entered (tick {Environment.TickCount})");
         }
 
-        return "t " + Now.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck " + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
-               SustainedSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, rageable " + Rageable + ", head-on " + HeadOn
+        return "t " + Now.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck "
+            + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+               SustainedSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, rageable " + Rageable + ", head-on "
+                   + HeadOn
                + ", leg done " + LegDone + ", alive " + IsAlive + ", owner " + IsOwner;
     }
 }

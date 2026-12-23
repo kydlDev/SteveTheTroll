@@ -1,4 +1,5 @@
-// CostumeDetailsBuilderTests.cs - F6 Costume tab details (D-080): set block, one block per piece (armor 20 -> 35), club ...
+// CostumeDetailsBuilderTests.cs - F6 Costume tab details (D-080): set block, one block per piece (armor 20 -> 35), club
+// ...
 
 using System.Collections.Generic;
 using SteveTheTroll.Ui;

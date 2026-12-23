@@ -44,7 +44,8 @@ internal static class SlipperStatsPatch
     {
         if (RuleLog.Due("SlipperStatsPatch.FrostResistant", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SlipperStatsPatch.FrostResistant", RuleLog.StatusSeconds, $"SlipperStatsPatch.FrostResistant(s={s})");
+            RuleLog.Every("SlipperStatsPatch.FrostResistant", RuleLog.StatusSeconds,
+                $"SlipperStatsPatch.FrostResistant(s={s})");
         }
 
         return s != null && s.m_damageModifiers != null && s.m_damageModifiers.Exists(m =>
@@ -55,7 +56,8 @@ internal static class SlipperStatsPatch
     {
         if (RuleLog.Due("SlipperStatsPatch.IsSlippers", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SlipperStatsPatch.IsSlippers", RuleLog.StatusSeconds, $"SlipperStatsPatch.IsSlippers(item={item})");
+            RuleLog.Every("SlipperStatsPatch.IsSlippers", RuleLog.StatusSeconds,
+                $"SlipperStatsPatch.IsSlippers(item={item})");
         }
 
         bool isSlippers = item != null && item.m_shared != null && item.m_shared.m_name == SlipperItem.TokenName;
@@ -81,8 +83,7 @@ internal static class SlipperStatsPatch
                 if (RuleLog.Due("BodyArmor.Postfix:54", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("BodyArmor.Postfix:54", RuleLog.StatusSeconds,
-                        $"BodyArmor.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
+                        $"BodyArmor.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
                 }
 
                 return;
@@ -111,8 +112,7 @@ internal static class SlipperStatsPatch
                 if (RuleLog.Due("ArmorDamageMods.Postfix:76", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("ArmorDamageMods.Postfix:76", RuleLog.StatusSeconds,
-                        $"ArmorDamageMods.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"mods={mods})");
+                        $"ArmorDamageMods.Postfix: returns - inputs (__instance={__instance}, mods={mods})");
                 }
 
                 return;

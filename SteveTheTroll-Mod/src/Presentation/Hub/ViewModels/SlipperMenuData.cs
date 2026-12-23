@@ -99,7 +99,8 @@ internal static class SlipperMenuData
     {
         if (RuleLog.Due("SlipperMenuData.Tell", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SlipperMenuData.Tell", RuleLog.StatusSeconds, $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
+            RuleLog.Every("SlipperMenuData.Tell", RuleLog.StatusSeconds,
+                $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
         }
 
         Notify.Show(msg, kind);

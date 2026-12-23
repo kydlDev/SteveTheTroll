@@ -91,10 +91,10 @@ internal sealed class BuildDumpCommand : SttCommand
     {
         List<KeyValuePair<string, Transform>> found = Collect(centre, radius, out int pieces);
         ModLog.Info(
-            $"BuildDump: player at {player:F2}, " +
-            $"centre {centre:F2}{(anchored ? " (anchor)" : " (the player, no anchor set)")}, " +
-            $"radius {radius.ToString("F1", CultureInfo.InvariantCulture)} m (+-{VerticalWindow} m " +
-            $"high): {pieces} piece(s), {found.Count - pieces} dropped item(s)");
+            $"BuildDump: player at {player:F2}, centre " +
+            $"{centre:F2}{(anchored ? " (anchor)" : " (the player, no anchor set)")}, radius " +
+            $"{radius.ToString("F1", CultureInfo.InvariantCulture)} m (+-{VerticalWindow} m high): {pieces} " +
+            $"piece(s), {found.Count - pieces} dropped item(s)");
         if (found.Count == 0)
         {
             return $"nothing within {radius} m of {centre:F1}";
@@ -113,11 +113,10 @@ internal sealed class BuildDumpCommand : SttCommand
             sum += t.position;
             minY = Mathf.Min(minY, t.position.y);
             lines.Add(
-                $"{f.Key} | {lp.x.ToString("0.###", c)} {lp.y.ToString("0.###", c)} {lp.z.ToString("0.###", c)} " +
-                $"| {e.x.ToString("0.#", c)} {e.y.ToString("0.#", c)} {e.z.ToString("0.#", c)} " +
-                $"| {s.x.ToString("0.###", c)} {s.y.ToString("0.###", c)} {s.z.ToString("0.###", c)} | " +
-                $"world" +
-                $" {t.position.x.ToString("0.###", c)} {t.position.y.ToString("0.###", c)} " +
+                $"{f.Key} | {lp.x.ToString("0.###", c)} {lp.y.ToString("0.###", c)} {lp.z.ToString("0.###", c)} | " +
+                $"{e.x.ToString("0.#", c)} {e.y.ToString("0.#", c)} {e.z.ToString("0.#", c)} | " +
+                $"{s.x.ToString("0.###", c)} {s.y.ToString("0.###", c)} {s.z.ToString("0.###", c)} | world " +
+                $"{t.position.x.ToString("0.###", c)} {t.position.y.ToString("0.###", c)} " +
                 $"{t.position.z.ToString("0.###", c)}");
         }
 
@@ -129,12 +128,12 @@ internal sealed class BuildDumpCommand : SttCommand
             $"# stt_dumpbuild {KyClock.Now.ToString("yyyy-MM-dd HH:mm:ss", c)}, {found.Count} object(s): {pieces} " +
             $"piece(s), {found.Count - pieces} dropped item(s)");
         sb.AppendLine(
-            $"# player at {player:F3}; capture " +
-            $"centre {centre:F3}{(anchored ? " (anchor)" : " (the player: no anchor set)")}; " +
-            $"radius {radius.ToString("F1", c)} m horizontal, +-{VerticalWindow} m vertical");
+            $"# player at {player:F3}; capture centre " +
+            $"{centre:F3}{(anchored ? " (anchor)" : " (the player: no anchor set)")}; radius " +
+            $"{radius.ToString("F1", c)} m horizontal, +-{VerticalWindow} m vertical");
         sb.AppendLine(
-            $"# centre of the objects, lowest y (for a construction base): {centreOfAll:F3} = " +
-            $"offset {centreOfAll - centre:F3} from the capture centre");
+            $"# centre of the objects, lowest y (for a construction base): {centreOfAll:F3} = offset " +
+            $"{centreOfAll - centre:F3} from the capture centre");
         sb.AppendLine(
             "# prefab | offset x y z from the capture centre, WORLD axes | rotation euler x y z, WORLD | lossy scale " +
             "x y z | world position x y z");
@@ -163,7 +162,8 @@ internal sealed class BuildDumpCommand : SttCommand
         List<KeyValuePair<string, Transform>> found = Object.FindObjectsByType<Piece>(FindObjectsSortMode.None)
             .Where(piece => piece.GetComponent<ZNetView>() != null)
             .Where(piece => Inside(piece.transform.position, centre, radius))
-            .Select(piece => new KeyValuePair<string, Transform>(Utils.GetPrefabName(piece.gameObject), piece.transform))
+            .Select(piece => new KeyValuePair<string, Transform>(Utils.GetPrefabName(piece.gameObject),
+                piece.transform))
             .ToList();
         pieces = found.Count;
         found.AddRange(Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None)

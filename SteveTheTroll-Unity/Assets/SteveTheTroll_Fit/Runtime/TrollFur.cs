@@ -22,7 +22,8 @@ internal static class TrollFur
         var list = new List<SkinnedMeshRenderer>();
         if (body == null || template == null || shells <= 0)
         {
-            TrollFitMath.Warn($"TrollFur: AddShells - body {body != null}, fur material {template != null}, {shells} shells");
+            TrollFitMath.Warn($"TrollFur: AddShells - body {body != null}, fur material {template != null}, {shells} " +
+                $"shells");
             return list;
         }
 

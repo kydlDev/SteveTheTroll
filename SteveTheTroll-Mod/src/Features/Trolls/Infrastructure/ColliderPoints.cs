@@ -76,8 +76,8 @@ internal static class ColliderPoints
         {
             ModLog.Verbose(
                 $"ColliderPoints: {c.name} ({shape}, bounds {c.bounds.size:F1} m) cannot give an exact closest point " +
-                $"- its bounds are used ({Vector3.Distance(from, onBounds):F1} m from the asked point), asked " +
-                $"by {asker}; {BoundsFallbacks} fallback(s) so far");
+                $"- its bounds are used ({Vector3.Distance(from, onBounds):F1} m from the asked point), asked by " +
+                $"{asker}; {BoundsFallbacks} fallback(s) so far");
         }
 
         Vector3 closestResult = onBounds;

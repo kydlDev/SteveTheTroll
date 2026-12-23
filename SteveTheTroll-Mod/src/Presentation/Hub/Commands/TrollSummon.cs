@@ -39,8 +39,7 @@ internal static class TrollSummon
         if (RuleLog.Due("TrollSummon.Bring:207", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSummon.Bring:207", RuleLog.StatusSeconds,
-                $"TrollSummon.Bring: returns {ok} - inputs (id={id}, p={p}, shown={shown}, " +
-                $"follow={follow})");
+                $"TrollSummon.Bring: returns {ok} - inputs (id={id}, p={p}, shown={shown}, follow={follow})");
         }
 
         return ok;
@@ -75,7 +74,8 @@ internal static class TrollSummon
 
             TrollRegistry.MovedTo(id, spot);
             ModLog.Info("TrollSummon: " + shown + " (loaded, outside the player's area) moved from " +
-                        was.ToString("F0", CultureInfo.InvariantCulture) + " to " + spot.ToString("F1", CultureInfo.InvariantCulture) + (follow ? ", follows" : ", to die"));
+                        was.ToString("F0", CultureInfo.InvariantCulture) + " to "
+                            + spot.ToString("F1", CultureInfo.InvariantCulture) + (follow ? ", follows" : ", to die"));
             ok = true;
         }
 
@@ -114,8 +114,10 @@ internal static class TrollSummon
             }
 
             TrollRegistry.MovedTo(id, spot);
-            ModLog.Info("TrollSummon: " + shown + " (not loaded) moved from " + from.ToString("F0", CultureInfo.InvariantCulture) + " (" +
-                        Vector3.Distance(from, p.transform.position).ToString("F0", CultureInfo.InvariantCulture) + " m) to " + spot.ToString("F1", CultureInfo.InvariantCulture)
+            ModLog.Info("TrollSummon: " + shown + " (not loaded) moved from "
+                + from.ToString("F0", CultureInfo.InvariantCulture) + " (" +
+                        Vector3.Distance(from, p.transform.position).ToString("F0", CultureInfo.InvariantCulture)
+                            + " m) to " + spot.ToString("F1", CultureInfo.InvariantCulture)
                         + (follow ? ", follow target '" + p.GetPlayerName() + "'" : ", to die when loaded"));
             ok = true;
         }

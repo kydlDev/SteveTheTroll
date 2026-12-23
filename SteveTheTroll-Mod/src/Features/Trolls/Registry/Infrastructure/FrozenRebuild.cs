@@ -20,12 +20,16 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// <summary>The last steps that get a frozen troll moving again.</summary>
 internal static class FrozenRebuild
 {
-    internal static void Climb(ZDO z, Character c, ZNetView view, TrollFrozenWatch.Watch w, FrozenStage stage, Vector3 pos)
+    internal static void Climb(ZDO z, Character c, ZNetView view, TrollFrozenWatch.Watch w, FrozenStage stage,
+        Vector3 pos)
     {
         float still = Time.time - w.StillSince;
         string who = c != null ? TrollTaming.Tag(c) : "troll " + z.m_uid;
-        ModLog.State("troll " + z.m_uid, w.Stage.ToString(), stage.ToString(), "not moved for " + still.ToString("F0", CultureInfo.InvariantCulture) +
-                                                                               " s at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
+        ModLog.State("troll " + z.m_uid, w.Stage.ToString(), stage.ToString(), "not moved for "
+            + still.ToString("F0", CultureInfo.InvariantCulture) +
+                                                                               " s at "
+                                                                                   + pos.ToString("F0",
+                                                                                   CultureInfo.InvariantCulture) +
                                                                                ", loaded " + (c != null) +
                                                                                ", owner here " + z.IsOwner());
         w.Stage = stage;
@@ -66,8 +70,8 @@ internal static class FrozenRebuild
             view.ClaimOwnership();
             bool dropped = TrollFrozenWatch.DropInstanceKeepZdo(view);
             bool there = zdo != null && ZDOMan.instance.GetZDO(zdo.m_uid) != null;
-            ModLog.Warn($"FrozenRebuild: {who} rebuilt from its ZDO={dropped} (frozen for {still:F0} s), its ZDO " +
-                        $"is still there={there}");
+            ModLog.Warn($"FrozenRebuild: {who} rebuilt from its ZDO={dropped} (frozen for {still:F0} s), its ZDO is " +
+                        $"still there={there}");
         }
         else
         {

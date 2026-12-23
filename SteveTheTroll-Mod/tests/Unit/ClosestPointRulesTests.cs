@@ -1,4 +1,5 @@
-// ClosestPointRulesTests.cs - T-217 O3: Collider.ClosestPoint is only asked for the four shapes Unity answers (1,019 ...
+// ClosestPointRulesTests.cs - T-217 O3: Collider.ClosestPoint is only asked for the four shapes Unity answers (1,019
+// ...
 
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 

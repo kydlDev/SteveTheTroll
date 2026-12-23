@@ -37,7 +37,8 @@ internal sealed class TrollArrival : MonoBehaviour
         {
             ModLog.Every("TrollArrival.status", StatusPause,
                 "TrollArrival: " + TrollTaming.Tag(this) + " walking to its player, " +
-                (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after " + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after "
+                    + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                 " s)");
         }
 
@@ -57,7 +58,8 @@ internal sealed class TrollArrival : MonoBehaviour
 
         if (RuleLog.Due("TrollArrival.Update:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollArrival.Update:0", RuleLog.StatusSeconds, $"TrollArrival.Update: done (tick {Environment.TickCount})");
+            RuleLog.Every("TrollArrival.Update:0", RuleLog.StatusSeconds,
+                $"TrollArrival.Update: done (tick {Environment.TickCount})");
         }
     }
 
@@ -73,7 +75,8 @@ internal sealed class TrollArrival : MonoBehaviour
             ModLog.Info("TrollArrival: " + TrollTaming.Tag(this) +
                         (late
                             ? " gave up walking after " + GiveUpSeconds + " s"
-                            : " arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)") + " - stays and waits for orders");
+                            : " arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)")
+                                + " - stays and waits for orders");
             if (!late && _player == Player.m_localPlayer)
             {
                 Notify.Show(Loc.T("stevethetroll_troll_waits", Shown()), Notify.Kind.Good);
@@ -105,7 +108,8 @@ internal sealed class TrollArrival : MonoBehaviour
         ai.SetFollowTarget(player.gameObject);
         TrollFollowTimeout.Touch(troll);
         ModLog.Info("TrollArrival: " + TrollTaming.Tag(troll) + " walks to " + player.GetPlayerName() + " (" +
-                    Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1", CultureInfo.InvariantCulture) + " m)");
+                    Vector3.Distance(troll.transform.position, player.transform.position)
+                        .ToString("F1", CultureInfo.InvariantCulture) + " m)");
         TrollArrival begin = a;
         if (RuleLog.Due("TrollArrival.Begin:105", RuleLog.StatusSeconds))
         {
@@ -119,7 +123,8 @@ internal sealed class TrollArrival : MonoBehaviour
     {
         if (RuleLog.Due("TrollArrival.Shown", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollArrival.Shown", RuleLog.StatusSeconds, $"TrollArrival.Shown: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollArrival.Shown", RuleLog.StatusSeconds,
+                $"TrollArrival.Shown: entered (tick {Environment.TickCount})");
         }
 
         string shownName = TrollTaming.ShownName(this);

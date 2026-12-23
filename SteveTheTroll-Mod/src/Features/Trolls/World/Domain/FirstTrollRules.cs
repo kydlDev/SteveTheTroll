@@ -66,8 +66,8 @@ internal static class FirstTrollRules
         if (RuleLog.Due("FirstTrollRules.Step:71", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FirstTrollRules.Step:71", RuleLog.StatusSeconds,
-                $"FirstTrollRules.Step: returns {stepResult} - armedAfter={armedAfter}, " +
-                $"usable={usable}, inside={inside}");
+                $"FirstTrollRules.Step: returns {stepResult} - armedAfter={armedAfter}, usable={usable}, " +
+                $"inside={inside}");
         }
 
         return stepResult;

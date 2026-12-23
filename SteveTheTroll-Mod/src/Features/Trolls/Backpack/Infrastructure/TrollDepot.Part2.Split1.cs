@@ -63,8 +63,7 @@ internal static partial class TrollDepot
                 if (RuleLog.Due("CloseCheck.Postfix:527", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("CloseCheck.Postfix:527", RuleLog.StatusSeconds,
-                        $"CloseCheck.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"inUse={inUse})");
+                        $"CloseCheck.Postfix: returns - inputs (__instance={__instance}, inUse={inUse})");
                 }
 
                 return;
@@ -89,7 +88,8 @@ internal static partial class TrollDepot
         {
             if (RuleLog.Due("ChestFlags.Postfix", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("ChestFlags.Postfix", RuleLog.StatusSeconds, $"ChestFlags.Postfix(__instance={__instance})");
+                RuleLog.Every("ChestFlags.Postfix", RuleLog.StatusSeconds,
+                    $"ChestFlags.Postfix(__instance={__instance})");
             }
 
             ZNetView v = __instance.GetComponent<ZNetView>();

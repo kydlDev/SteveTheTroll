@@ -164,7 +164,8 @@ internal static class ReadableName
         string upperResult = s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ReadableName.Upper:174", RuleLog.StatusSeconds, $"ReadableName.Upper: returns {upperResult}");
+            RuleLog.Every("ReadableName.Upper:174", RuleLog.StatusSeconds,
+                $"ReadableName.Upper: returns {upperResult}");
         }
 
         return upperResult;

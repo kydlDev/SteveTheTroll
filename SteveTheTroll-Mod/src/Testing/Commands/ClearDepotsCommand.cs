@@ -83,10 +83,8 @@ internal sealed class ClearDepotsCommand : SttCommand
             ? $" within {radius.ToString("0", CultureInfo.InvariantCulture)} m"
             : " in the whole world";
         string msg =
-            $"stt_cleardepots: removed {frames} depot frame(s) and {chests} depot chest(s) ({loaded} " +
-            $"loaded, {gone.Count - loaded} far " +
-            $"away" +
-            $"){radiusText}";
+            $"stt_cleardepots: removed {frames} depot frame(s) and {chests} depot chest(s) ({loaded} loaded, " +
+            $"{gone.Count - loaded} far away){radiusText}";
         Say(msg);
         ModLog.Info($"ClearDepotsCommand: {msg}");
     }

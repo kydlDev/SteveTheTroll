@@ -161,9 +161,11 @@ internal static partial class TestHooks
         BackpackStore.Fill(z, out used, out slots);
         HubInfo hub = c != null ? HubRegistry.For(c) : null;
         string s = "followed troll " + FollowedTroll + ": " + (c != null ? "loaded" : "not loaded") + ", at " +
-                   z.GetPosition().ToString("F0", CultureInfo.InvariantCulture) + ", backpack " + used + " of " + slots + ", " + UnloadLedgerText()
+                   z.GetPosition().ToString("F0", CultureInfo.InvariantCulture) + ", backpack " + used + " of " + slots
+                       + ", " + UnloadLedgerText()
                    + (hub != null
-                       ? ", " + HubGeometry.Flat(hub.Pos - z.GetPosition()).ToString("F0", CultureInfo.InvariantCulture) + " m from " + hub.Name
+                       ? ", " + HubGeometry.Flat(hub.Pos - z.GetPosition()).ToString("F0", CultureInfo.InvariantCulture)
+                           + " m from " + hub.Name
                        : "");
         ModLog.Info("TestHooks: " + s);
         return s;

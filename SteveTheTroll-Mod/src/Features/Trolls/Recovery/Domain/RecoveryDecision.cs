@@ -57,7 +57,8 @@ internal readonly record struct RecoveryDecision
     {
         if (RuleLog.Due("RecoveryDecision.Of", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryDecision.Of", RuleLog.StatusSeconds, $"RecoveryDecision.Of(command={command}, m={m})");
+            RuleLog.Every("RecoveryDecision.Of", RuleLog.StatusSeconds,
+                $"RecoveryDecision.Of(command={command}, m={m})");
         }
 
         var ofResult = new RecoveryDecision(command, m);

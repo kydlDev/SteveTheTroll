@@ -119,7 +119,8 @@ internal static class TrollSpacing
         bool left = dx * dx + dz * dz > 0.01f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollSpacing.KeepOutward", RuleLog.StatusSeconds, $"TrollSpacing.KeepOutward: returns {left} - step {dx}, {dz}");
+            ModLog.Every("TrollSpacing.KeepOutward", RuleLog.StatusSeconds,
+                $"TrollSpacing.KeepOutward: returns {left} - step {dx}, {dz}");
         }
 
         return left;

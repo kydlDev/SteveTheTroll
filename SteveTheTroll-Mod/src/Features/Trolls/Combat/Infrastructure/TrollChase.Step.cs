@@ -51,7 +51,8 @@ internal sealed partial class TrollChase
                     Vector3.Distance(transform.position, Target.transform.position) > ChaseRange;
         if (RuleLog.Due("TrollChase.IsOver:71", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.IsOver:71", RuleLog.StatusSeconds, $"TrollChase.IsOver: returns {over} - swings {Swings}");
+            RuleLog.Every("TrollChase.IsOver:71", RuleLog.StatusSeconds,
+                $"TrollChase.IsOver: returns {over} - swings {Swings}");
         }
 
         return over;
@@ -63,7 +64,8 @@ internal sealed partial class TrollChase
         {
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " done (" +
                         (Target == null || Target.IsDead() ? "enemy dead" : "enemy gone / too long") + ", " +
-                        Swings + " swing(s), " + _detours + " detour(s), " + (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) +
+                        Swings + " swing(s), " + _detours + " detour(s), "
+                            + (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) +
                         " s, last blocker '" + LastBlocker + "')");
             if (_guard)
             {
@@ -94,7 +96,8 @@ internal sealed partial class TrollChase
         Destroy(this);
         if (RuleLog.Due("TrollChase.EndInNoHitZone", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.EndInNoHitZone", RuleLog.StatusSeconds, $"TrollChase.EndInNoHitZone: ended after {Swings} swing(s)");
+            RuleLog.Every("TrollChase.EndInNoHitZone", RuleLog.StatusSeconds,
+                $"TrollChase.EndInNoHitZone: ended after {Swings} swing(s)");
         }
     }
 
@@ -206,7 +209,8 @@ internal sealed partial class TrollChase
         ai.StopMoving();
         if (RuleLog.Due("TrollChase.Settle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.Settle", RuleLog.StatusSeconds, $"TrollChase.Settle: window restarted at {_winPos}");
+            RuleLog.Every("TrollChase.Settle", RuleLog.StatusSeconds,
+                $"TrollChase.Settle: window restarted at {_winPos}");
         }
     }
 
@@ -236,9 +240,9 @@ internal sealed partial class TrollChase
         return now;
     }
 
-    // D-176 (fix10, guard-mob-kills: the window called a troll stalled 5.3 m from the creature while it was
-    // swinging - "in attack True" - and started a detour mid-swing): a troll in an attack is not stalled;
-    // neither timer runs while it swings
+    // D-176 (fix10, guard-mob-kills: the window called a troll stalled 5.3 m from the creature while it was swinging -
+    // "in attack True" - and started a detour mid-swing): a troll in an attack is not stalled; neither timer runs while
+    // it swings
     private bool JudgeWindow(Humanoid me, bool detouring)
     {
         bool windowStuck = false;
@@ -279,11 +283,14 @@ internal sealed partial class TrollChase
     private string StuckReason(bool windowStuck)
     {
         string reason = windowStuck
-            ? "moved only " + _windowMoved.ToString("F1", CultureInfo.InvariantCulture) + " m in " + WindowSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s"
-            : "speed under " + StuckSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s for " + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
+            ? "moved only " + _windowMoved.ToString("F1", CultureInfo.InvariantCulture) + " m in "
+                + WindowSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s"
+            : "speed under " + StuckSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s for "
+                + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
         if (RuleLog.Due("TrollChase.StuckReason:281", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.StuckReason:281", RuleLog.StatusSeconds, $"TrollChase.StuckReason: returns {reason}");
+            RuleLog.Every("TrollChase.StuckReason:281", RuleLog.StatusSeconds,
+                $"TrollChase.StuckReason: returns {reason}");
         }
 
         return reason;
@@ -323,7 +330,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.Due("TrollChase.WhyNot:317", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.WhyNot:317", RuleLog.StatusSeconds, $"TrollChase.WhyNot: returns {why ?? "may swing"}");
+            RuleLog.Every("TrollChase.WhyNot:317", RuleLog.StatusSeconds,
+                $"TrollChase.WhyNot: returns {why ?? "may swing"}");
         }
 
         return why;
@@ -363,12 +371,14 @@ internal sealed partial class TrollChase
     // "swings that do not hurt" case could not be told from a wrong type)
     private void NoteSwing(Humanoid me, ItemDrop.ItemData weapon, bool low, float dy)
     {
-        LastSwing = (low ? "downward" : "level") + " swing, target " + (-dy).ToString("F1", CultureInfo.InvariantCulture) + " m below, " +
+        LastSwing = (low ? "downward" : "level") + " swing, target "
+            + (-dy).ToString("F1", CultureInfo.InvariantCulture) + " m below, " +
                     _drySwings + " dry swing(s) before";
         if ((low || _drySwings > 0) && Time.time >= _nextLowLog)
         {
             _nextLowLog = Time.time + LowLogSeconds;
-            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is " + (-dy).ToString("F1", CultureInfo.InvariantCulture) +
+            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is "
+                + (-dy).ToString("F1", CultureInfo.InvariantCulture) +
                         " m below, " + _drySwings + " dry swing(s): " + (low ? "downward" : "level") +
                         " swing (" + (weapon != null ? weapon.m_shared.m_name : "no weapon") + ")");
         }
@@ -391,7 +401,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.Due("TrollChase.Equip:384", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.Equip:384", RuleLog.StatusSeconds, $"TrollChase.Equip: returns {failed ?? "equipped"}");
+            RuleLog.Every("TrollChase.Equip:384", RuleLog.StatusSeconds,
+                $"TrollChase.Equip: returns {failed ?? "equipped"}");
         }
 
         return failed;
@@ -415,7 +426,8 @@ internal sealed partial class TrollChase
 
         if (RuleLog.Due("TrollChase.StartSwing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.StartSwing", RuleLog.StatusSeconds, $"TrollChase.StartSwing: started {started}, {Swings} swing(s)");
+            RuleLog.Every("TrollChase.StartSwing", RuleLog.StatusSeconds,
+                $"TrollChase.StartSwing: started {started}, {Swings} swing(s)");
         }
     }
 

@@ -6,11 +6,9 @@ namespace SteveTheTroll.Features.Slippers.Domain;
 
 /// <summary>
 ///     D-035 (user 2026-10-27): every upgrade of the slippers costs the SAME amount of each upgrade resource (2
-///     TrollHide
-///     + 2 Blueberries). Vanilla Piece.Requirement.GetAmount (1.0.20) multiplies m_amountPerLevel by (quality - 1) up
-///     to quality 3 and by 4
-///     + (quality - 4) / 2 from quality 4 on, so the slippers' 4th quality asked for 8. Pure logic (no game types):
-///     unit-tested in SteveTheTroll-Mod/tests/Unit.
+///     TrollHide + 2 Blueberries). Vanilla Piece.Requirement.GetAmount (1.0.20) multiplies m_amountPerLevel by (quality
+///     - 1) up to quality 3 and by 4 + (quality - 4) / 2 from quality 4 on, so the slippers' 4th quality asked for 8.
+///     Pure logic (no game types): unit-tested in SteveTheTroll-Mod/tests/Unit.
 /// </summary>
 internal static class UpgradeCost
 {
@@ -30,7 +28,8 @@ internal static class UpgradeCost
             int amountResult = baseAmount;
             if (RuleLog.Due("UpgradeCost.Amount:23", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("UpgradeCost.Amount:23", RuleLog.StatusSeconds, $"UpgradeCost.Amount: returns {amountResult}");
+                RuleLog.Every("UpgradeCost.Amount:23", RuleLog.StatusSeconds,
+                    $"UpgradeCost.Amount: returns {amountResult}");
             }
 
             return amountResult;
@@ -64,8 +63,8 @@ internal static class UpgradeCost
             if (RuleLog.Due("UpgradeCost.ExpectedRequirements:39", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("UpgradeCost.ExpectedRequirements:39", RuleLog.StatusSeconds,
-                    $"UpgradeCost.ExpectedRequirements: returns 0 - inputs " +
-                    $"(requirementCounts={requirementCounts}, registered={registered})");
+                    $"UpgradeCost.ExpectedRequirements: returns 0 - inputs (requirementCounts={requirementCounts}, " +
+                    $"registered={registered})");
             }
 
             return 0;

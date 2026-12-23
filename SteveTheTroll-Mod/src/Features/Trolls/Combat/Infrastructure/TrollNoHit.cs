@@ -38,7 +38,8 @@ internal static class TrollNoHit
     {
         if (RuleLog.Due("TrollNoHit.Bed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollNoHit.Bed", RuleLog.StatusSeconds, $"TrollNoHit.Bed: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollNoHit.Bed", RuleLog.StatusSeconds,
+                $"TrollNoHit.Bed: entered (tick {Environment.TickCount})");
         }
 
         bed = Vector3.zero;
@@ -71,7 +72,8 @@ internal static class TrollNoHit
     {
         if (RuleLog.Due("TrollNoHit.Circles", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollNoHit.Circles", RuleLog.StatusSeconds, $"TrollNoHit.Circles: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollNoHit.Circles", RuleLog.StatusSeconds,
+                $"TrollNoHit.Circles: entered (tick {Environment.TickCount})");
         }
 
         CircleBuffer.Clear();
@@ -81,7 +83,8 @@ internal static class TrollNoHit
             List<NoHitCircle> circleBuffer = CircleBuffer;
             if (RuleLog.Due("TrollNoHit.Circles:57", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TrollNoHit.Circles:57", RuleLog.StatusSeconds, $"TrollNoHit.Circles: returns {circleBuffer}");
+                RuleLog.Every("TrollNoHit.Circles:57", RuleLog.StatusSeconds,
+                    $"TrollNoHit.Circles: returns {circleBuffer}");
             }
 
             return circleBuffer;
@@ -98,7 +101,8 @@ internal static class TrollNoHit
             List<NoHitCircle> circlesResult = CircleBuffer;
             if (RuleLog.Due("TrollNoHit.Circles:68", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TrollNoHit.Circles:68", RuleLog.StatusSeconds, $"TrollNoHit.Circles: returns {circlesResult}");
+                RuleLog.Every("TrollNoHit.Circles:68", RuleLog.StatusSeconds,
+                    $"TrollNoHit.Circles: returns {circlesResult}");
             }
 
             return circlesResult;
@@ -125,13 +129,15 @@ internal static class TrollNoHit
     {
         if (RuleLog.Due("TrollNoHit.InsideAny", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollNoHit.InsideAny", RuleLog.StatusSeconds, $"TrollNoHit.InsideAny(circles={circles}, pos={pos})");
+            RuleLog.Every("TrollNoHit.InsideAny", RuleLog.StatusSeconds,
+                $"TrollNoHit.InsideAny(circles={circles}, pos={pos})");
         }
 
         bool insideAny = NoHitRules.InsideAny(circles, pos.x, pos.z);
         if (RuleLog.Due("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds, $"TrollNoHit.InsideAny: returns {insideAny}");
+            RuleLog.Every("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds,
+                $"TrollNoHit.InsideAny: returns {insideAny}");
         }
 
         return insideAny;
@@ -142,7 +148,8 @@ internal static class TrollNoHit
     {
         if (RuleLog.Due("TrollNoHit.Inside", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollNoHit.Inside", RuleLog.StatusSeconds, $"TrollNoHit.Inside(bed={bed}, pos={pos}, radius={radius})");
+            RuleLog.Every("TrollNoHit.Inside", RuleLog.StatusSeconds,
+                $"TrollNoHit.Inside(bed={bed}, pos={pos}, radius={radius})");
         }
 
         // D-171: the rule is game-free
@@ -196,8 +203,10 @@ internal static class TrollNoHit
             {
                 _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollNoHit: " + TrollTaming.Tag(__instance) + " is within " +
-                               ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m of the bed or " +
-                               ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m of a hub's walls - no swing (" +
+                               ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture)
+                                   + " m of the bed or " +
+                               ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture)
+                                   + " m of a hub's walls - no swing (" +
                                _blocked +
                                " swing(s) stopped so far)");
             }

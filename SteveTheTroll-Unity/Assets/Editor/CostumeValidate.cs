@@ -83,8 +83,8 @@ public static class CostumeValidate
                     var d = new StringBuilder();
                     for (int k = 0; k < 4; k++) if (ww[k] > 0f)
                         d.Append(bones[idx[k]].name).Append(' ').Append(ww[k].ToString("F2")).Append(", ");
-                    rep.AppendLine("    both-legs sample v" + i + " x " + m.vertices[i].x.ToString("F3") + " y" +
-                        " " + m.vertices[i].y.ToString("F3") + " z " + m.vertices[i].z.ToString("F3") + ": " + d);
+                    rep.AppendLine("    both-legs sample v" + i + " x " + m.vertices[i].x.ToString("F3") + " " +
+                        "y " + m.vertices[i].y.ToString("F3") + " z " + m.vertices[i].z.ToString("F3") + ": " + d);
                 }
             }
             side[i] = left > right && left > 0.5f ? -1 : right > left && right > 0.5f ? 1 : 0;
@@ -122,11 +122,11 @@ public static class CostumeValidate
                 if (e > bridgeEdge) bridgeEdge = e;
             }
         }
-        rep.AppendLine("  " + id + ": " + m.vertexCount + " verts, " + m.triangles.Length / 3 + " triangles," +
-            " " + bones.Length + " bones; bad bone index " + badIndex + ", weights not normalised " + notNorm
+        rep.AppendLine("  " + id + ": " + m.vertexCount + " verts, " + m.triangles.Length / 3 + " " +
+            "triangles, " + bones.Length + " bones; bad bone index " + badIndex + ", weights not normalised " + notNorm
             + (legs ? ", mesh bounds " + m.bounds.min.ToString("F2") + ".." + m.bounds.max.ToString("F2") + ", " +
                 "both-legs vertices " +
-                    "span " + bothBounds.min.ToString("F2") + ".." + bothBounds.max.ToString("F2") + ", vertices " +
+                "span " + bothBounds.min.ToString("F2") + ".." + bothBounds.max.ToString("F2") + ", vertices " +
                         "following both legs " + both + ", triangles joining the " +
                             "legs " + bridges + (bridges > 0 ? " (centroids" +
                                 " " + bridgeBox.min.ToString("F4") + ".." + bridgeBox.max.ToString("F4") + ", " +

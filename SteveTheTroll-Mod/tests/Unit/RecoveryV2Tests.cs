@@ -25,7 +25,8 @@ public class RecoveryV2Tests
     [Test]
     public void NotStuck_SuccessWithNone()
     {
-        OperationResponse<RecoveryDecision> r = new RecoveryPipeline().Evaluate(Walking with { Now = 0f, StuckSeconds = Stuck - 0.1f });
+        OperationResponse<RecoveryDecision> r = new RecoveryPipeline().Evaluate(Walking with { Now = 0f, StuckSeconds =
+            Stuck - 0.1f });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.IsSuccess, Is.True);
@@ -37,7 +38,8 @@ public class RecoveryV2Tests
     public void DeadTroll_Ignored_MachineUntouched()
     {
         var p = new RecoveryPipeline();
-        OperationResponse<RecoveryDecision> r = p.Evaluate(Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true, IsAlive = false });
+        OperationResponse<RecoveryDecision> r = p.Evaluate(Walking with { Now = 0f, StuckSeconds = Stuck, Rageable =
+            true, IsAlive = false });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Ignored));
@@ -51,7 +53,8 @@ public class RecoveryV2Tests
     public void NotOwner_Rejected_MachineUntouched()
     {
         var p = new RecoveryPipeline();
-        OperationResponse<RecoveryDecision> r = p.Evaluate(Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true, IsOwner = false });
+        OperationResponse<RecoveryDecision> r = p.Evaluate(Walking with { Now = 0f, StuckSeconds = Stuck, Rageable =
+            true, IsOwner = false });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Rejected));
@@ -85,7 +88,8 @@ public class RecoveryV2Tests
             Assert.That(d1.DetourNumber, Is.EqualTo(1));
             Assert.That(d1.Leg, Is.EqualTo(0));
             Assert.That(d1.LegSide, Is.EqualTo(Side.Right));
-            Assert.That(p.Evaluate(Walking with { Now = 1f, LegDone = true }).Value.Command, Is.EqualTo(RecoveryCmd.EndLeg));
+            Assert.That(p.Evaluate(Walking with { Now = 1f, LegDone = true }).Value.Command,
+                Is.EqualTo(RecoveryCmd.EndLeg));
         }
 
         RecoveryDecision d2 = p.Evaluate(Walking with { Now = 2f, StuckSeconds = Stuck }).Value;
@@ -197,7 +201,8 @@ public class RecoveryV2Tests
         var log = new List<string>();
         RecoveryExecutor x = Exec(new Owner(), log);
         var p = new RecoveryPipeline();
-        Assert.That(x.Execute(Decide(p, Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true })).Value, Is.EqualTo(RecoveryCmd.StartRage));
+        Assert.That(x.Execute(Decide(p, Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true })).Value,
+            Is.EqualTo(RecoveryCmd.StartRage));
         x.Execute(Decide(p, Walking with { Now = 5f }));
         x.Execute(Decide(p, Walking with { Now = 6f, StuckSeconds = Stuck }));
         x.Execute(Decide(p, Walking with { Now = 7f, LegDone = true }));
@@ -212,7 +217,8 @@ public class RecoveryV2Tests
         p.Evaluate(Walking with { Now = 13f, LegDone = true });
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(x.Execute(Decide(p, Walking with { Now = 14f, StuckSeconds = 0f, SustainedSeconds = StuckRules.SustainedReset })).Value,
+            Assert.That(x.Execute(Decide(p, Walking with { Now = 14f, StuckSeconds = 0f, SustainedSeconds =
+                StuckRules.SustainedReset })).Value,
                 Is.EqualTo(RecoveryCmd.CycleReset));
             Assert.That(log[log.Count - 1], Is.EqualTo("reset"));
         }
@@ -222,7 +228,8 @@ public class RecoveryV2Tests
     public void Executor_None_Ignored_NothingRuns()
     {
         var log = new List<string>();
-        OperationResponse<RecoveryCmd> r = Exec(new Owner(), log).Execute(Decide(new RecoveryPipeline(), Walking with { Now = 0f }));
+        OperationResponse<RecoveryCmd> r = Exec(new Owner(), log).Execute(Decide(new RecoveryPipeline(),
+            Walking with { Now = 0f }));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Ignored));
@@ -237,7 +244,8 @@ public class RecoveryV2Tests
         var log = new List<string>();
         var o = new Owner();
         RecoveryExecutor x = Exec(o, log);
-        RecoveryDecision d = Decide(new RecoveryPipeline(), Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true });
+        RecoveryDecision d = Decide(new RecoveryPipeline(), Walking with { Now = 0f, StuckSeconds = Stuck, Rageable =
+            true });
         o.Mine = false; // ownership moved to another peer between the decision and the execution
         OperationResponse<RecoveryCmd> r = x.Execute(d);
         using (Assert.EnterMultipleScope())
@@ -254,7 +262,8 @@ public class RecoveryV2Tests
         var log = new List<string>();
         Assert.That(
             new RecoveryExecutor(null, new RecoveryActions())
-                .Execute(Decide(new RecoveryPipeline(), Walking with { Now = 0f, StuckSeconds = Stuck })).Status, Is.EqualTo(ResponseStatus.Rejected));
+                .Execute(Decide(new RecoveryPipeline(), Walking with { Now = 0f, StuckSeconds = Stuck })).Status,
+                    Is.EqualTo(ResponseStatus.Rejected));
     }
 
     [Test]

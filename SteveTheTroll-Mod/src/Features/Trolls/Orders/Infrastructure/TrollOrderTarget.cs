@@ -182,7 +182,8 @@ internal static class TrollOrderTarget
 
         if (!done)
         {
-            TrollOrders._lastRay += "nothing hit within " + TrollOrders.RayMetres.ToString("F0", CultureInfo.InvariantCulture) + " m";
+            TrollOrders._lastRay += "nothing hit within " + TrollOrders.RayMetres.ToString("F0",
+                CultureInfo.InvariantCulture) + " m";
         }
 
         if (RuleLog.Due("TrollOrderTarget.RayLook:192", RuleLog.StatusSeconds))
@@ -212,15 +213,18 @@ internal static class TrollOrderTarget
             if (OrderTargetKind.IsSource(g))
             {
                 source = g;
-                TrollOrders._lastRay += "hit source " + g.name + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
+                TrollOrders._lastRay += "hit source " + g.name + " at "
+                    + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
                 ModLog.Info(TrollOrders.KeyLog + g.name + " (" + FarmTiers.KindOf(g) + ") at " +
                             hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m");
             }
             else
             {
                 TrollOrders._lastRay += "hit " + col.name + " of " + col.transform.root.name + " at " +
-                                        hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m (nothing to attack)";
-                ModLog.Info(TrollOrders.KeyLog + col.name + " (nothing to attack) at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) +
+                                        hit.distance.ToString("F1", CultureInfo.InvariantCulture)
+                                            + " m (nothing to attack)";
+                ModLog.Info(TrollOrders.KeyLog + col.name + " (nothing to attack) at "
+                    + hit.distance.ToString("F1", CultureInfo.InvariantCulture) +
                             " m");
             }
         }
@@ -232,8 +236,7 @@ internal static class TrollOrderTarget
         if (RuleLog.Due("TrollOrderTarget.Judge:231", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderTarget.Judge:231", RuleLog.StatusSeconds,
-                $"TrollOrderTarget.Judge: returns {done} - inputs (col={col}, ch={ch}, " +
-                $"distance={hit.distance})");
+                $"TrollOrderTarget.Judge: returns {done} - inputs (col={col}, ch={ch}, distance={hit.distance})");
         }
 
         return done;

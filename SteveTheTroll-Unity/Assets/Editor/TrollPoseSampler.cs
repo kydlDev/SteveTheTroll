@@ -48,12 +48,12 @@ namespace SteveTheTroll.EditorTools
                     {
                         clip.SampleAnimation(anim.gameObject, t);
                         var p = HandInChest(troll);
-                        sb.Append("  t ").Append(F(t)).Append(": x ").Append(F(p.x)).Append(" y" +
-                            " ").Append(F(p.y)).Append(" z ").Append(F(p.z)).Append('\n');
+                        sb.Append("  t ").Append(F(t)).Append(": x ").Append(F(p.x)).Append(" " +
+                            "y ").Append(F(p.y)).Append(" z ").Append(F(p.z)).Append('\n');
                         if (p.y > bestY) { bestY = p.y; bestT = t; }
                     }
-                    sb.Append("  highest left hand at t ").Append(F(bestT)).Append(" (y" +
-                        " ").Append(F(bestY)).Append(")\n");
+                    sb.Append("  highest left hand at t ").Append(F(bestT)).Append(" " +
+                        "(y ").Append(F(bestY)).Append(")\n");
                 }
             }
             finally { Object.DestroyImmediate(troll); }
@@ -94,8 +94,8 @@ namespace SteveTheTroll.EditorTools
                         "fit" : "not found").Append("); "); continue; }
                     var before = rig.boneEuler[i];
                     rig.boneEuler[i] = (Quaternion.Inverse(rig.rest[i]) * b.localRotation).eulerAngles;
-                    sb.Append(bone).Append(' ').Append(before.ToString("F1")).Append(" ->" +
-                        " ").Append(rig.boneEuler[i].ToString("F1")).Append("; ");
+                    sb.Append(bone).Append(' ').Append(before.ToString("F1")).Append(" " +
+                        "-> ").Append(rig.boneEuler[i].ToString("F1")).Append("; ");
                     copied++;
                 }
                 EditorUtility.SetDirty(rig);
@@ -110,7 +110,7 @@ namespace SteveTheTroll.EditorTools
         }
 
         /// Renders the left-foot troll from the front and from its left side into
-        /// Assets/RipReference/Shots/<name>_front|side.png (git-ignored). Expected outcome: the two file paths.
+        /// Assets/RipReference/Shots/(name)_front|side.png (git-ignored). Expected outcome: the two file paths.
         public static string Shot(string name)
         {
             var rig = Object.FindFirstObjectByType<TrollFitRig>();

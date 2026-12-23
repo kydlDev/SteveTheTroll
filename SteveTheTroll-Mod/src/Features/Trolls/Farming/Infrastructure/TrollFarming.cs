@@ -21,12 +21,11 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 ///     T-008d step 1 (D-038 / D-044, "Go farm"): a tamed troll gathers its focus item. It looks for the nearest source
 ///     within FarmRange of where it was sent (then of the owner's bed): standing trees / logs (TreeBase -> m_logPrefab
 ///     -> TreeLog -> m_subLogPrefab ... drops), rocks (MineRock5 / MineRock) and other destructibles (DropOnDestroyed)
-///     whose drop tables contain the item. No focus
-///     = the D-038
-///     priority (D-058: TrollFocus.DefaultOrder - Yggdrasil wood, ancient bark, iron scrap, birch, silver, copper,
-///     pine, oak, tin, wood). Steering: postfix on MonsterAI.UpdateAI (the last MoveTo of the frame wins -> since D-048
-///     a prefix that replaces the AI step while farming); a fight (target creature) or a follow order ends / pauses
-///     farming. Drops stay on the ground until the backpack (T-008c) exists.
+///     whose drop tables contain the item. No focus = the D-038 priority (D-058: TrollFocus.DefaultOrder - Yggdrasil
+///     wood, ancient bark, iron scrap, birch, silver, copper, pine, oak, tin, wood). Steering: postfix on
+///     MonsterAI.UpdateAI (the last MoveTo of the frame wins -> since D-048 a prefix that replaces the AI step while
+///     farming); a fight (target creature) or a follow order ends / pauses farming. Drops stay on the ground until the
+///     backpack (T-008c) exists.
 /// </summary>
 internal static partial class TrollFarming
 {
@@ -119,8 +118,7 @@ internal static partial class TrollFarming
         if (RuleLog.Due("TrollFarming.Yields:140", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.Yields:140", RuleLog.StatusSeconds,
-                $"TrollFarming.Yields: returns {yields} - inputs (source={source}, item={item}, " +
-                $"depth={depth})");
+                $"TrollFarming.Yields: returns {yields} - inputs (source={source}, item={item}, depth={depth})");
         }
 
         return yields;
@@ -158,7 +156,8 @@ internal static partial class TrollFarming
     internal static GameObject Find(Vector3 center, Vector3 from, TrollFocus.Goal goal, int tier, float range,
         out Collider hit, Func<GameObject, bool> skip = null)
     {
-        return FindIn(FarmGather.Gather(center, range, new List<Candidate>()), new SearchSphere(center, range), from, goal, tier,
+        return FindIn(FarmGather.Gather(center, range, new List<Candidate>()), new SearchSphere(center, range), from,
+            goal, tier,
             out hit, skip);
     }
 
@@ -188,8 +187,8 @@ internal static partial class TrollFarming
         if (RuleLog.Due("TrollFarming.FindIn:432", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.FindIn:432", RuleLog.StatusSeconds,
-                $"TrollFarming.FindIn: returns {best} - inputs (item={goal.Item}, tier={tier}, " +
-                $"from={from}) - {LastScan}");
+                $"TrollFarming.FindIn: returns {best} - inputs (item={goal.Item}, tier={tier}, from={from}) - " +
+                $"{LastScan}");
         }
 
         return best;

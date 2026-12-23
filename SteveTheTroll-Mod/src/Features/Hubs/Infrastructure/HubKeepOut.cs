@@ -101,8 +101,8 @@ internal static class HubKeepOut
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"HubKeepOut.Lift: returns false - {troll} is not under a hub platform (hit {hit}, " +
-                    $"surface {surface}, feet {feet.y})");
+                    $"HubKeepOut.Lift: returns false - {troll} is not under a hub platform (hit {hit}, surface " +
+                    $"{surface}, feet {feet.y})");
             }
 
             return false;
@@ -119,7 +119,8 @@ internal static class HubKeepOut
 
         view.GetZDO().SetPosition(to);
         Lifts++;
-        ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at " + feet.ToString("F1", CultureInfo.InvariantCulture) +
+        ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at "
+            + feet.ToString("F1", CultureInfo.InvariantCulture) +
                     " - put on its platform at " + to.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn())
         {

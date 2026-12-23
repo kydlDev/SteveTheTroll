@@ -139,8 +139,10 @@ internal static class TrollBedHeal
                 if (Time.time >= _nextLog && ModLog.DebugOn)
                 {
                     _nextLog = Time.time + LogPause;
-                    ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +" + add.ToString("F0", CultureInfo.InvariantCulture) +
-                                   " HP at the bed (" + c.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
+                    ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +"
+                        + add.ToString("F0", CultureInfo.InvariantCulture) +
+                                   " HP at the bed (" + c.GetHealth().ToString("F0", CultureInfo.InvariantCulture)
+                                       + " / " +
                                    c.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + ")");
                 }
             }

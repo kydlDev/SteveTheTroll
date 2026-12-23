@@ -27,8 +27,8 @@ internal sealed class ItemSpec
     {
         Resources.Add(new KyResource(item, amount) { AmountPerLevel = perLevel, Recover = recover });
         ModLog.Verbose(
-            $"ItemSpec.AddRequirement: {Name} needs {amount} x {item} (+{perLevel} per level, recover {recover}) " +
-            $"- {Resources.Count} line(s)");
+            $"ItemSpec.AddRequirement: {Name} needs {amount} x {item} (+{perLevel} per level, recover {recover}) - " +
+            $"{Resources.Count} line(s)");
         return Resources.Count > 0;
     }
 }
@@ -62,8 +62,8 @@ internal static class ItemKit
         if (drop == null)
         {
             ModLog.Warn(
-                $"ItemKit.Clone: '{basePrefab}' for {name} " +
-                $"- {(clone == null ? "not found" : "not an item (no ItemDrop)")}");
+                $"ItemKit.Clone: '{basePrefab}' for {name} - " +
+                $"{(clone == null ? "not found" : "not an item (no ItemDrop)")}");
             if (clone != null)
             {
                 Object.Destroy(clone);
@@ -93,8 +93,8 @@ internal static class ItemKit
         result.ItemPrefab = clone;
         result.ItemDrop = drop;
         ModLog.Verbose(
-            $"ItemKit.Clone: {name} cloned from {basePrefab} (name {shared.m_name}, " +
-            $"description {shared.m_description}, icons {(shared.m_icons != null ? shared.m_icons.Length : 0)})");
+            $"ItemKit.Clone: {name} cloned from {basePrefab} (name {shared.m_name}, description " +
+            $"{shared.m_description}, icons {(shared.m_icons != null ? shared.m_icons.Length : 0)})");
         return result;
     }
 

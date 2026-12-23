@@ -64,8 +64,8 @@ internal static class TrollChecks
 
     internal static string SpotText(int index, float metres, bool roof, bool apart)
     {
-        string text = $"#{index + 1} {metres:0.0} m{(roof ? " UNDER A ROOF" : "")}" +
-                      $"{(apart ? "" : " TOO CLOSE TO ANOTHER")}; ";
+        string text = $"#{index + 1} {metres:0.0} " +
+                      $"m{(roof ? " UNDER A ROOF" : "")}{(apart ? "" : " TOO CLOSE TO ANOTHER")}; ";
         return RuleLog.Decision("TrollChecks.SpotText", text);
     }
 
@@ -95,7 +95,8 @@ internal static class TrollChecks
             : new List<Character>();
         int own = mine.Count;
         int ownInside = mine.FindAll(c => TrollNoHit.InZone(c.transform.position)).Count;
-        string detail = "radius " + r.ToString("0", CultureInfo.InvariantCulture) + " m: inside " + inside + ", outside " + outside +
+        string detail = "radius " + r.ToString("0", CultureInfo.InvariantCulture) + " m: inside " + inside
+            + ", outside " + outside +
                         ", swing patch " + patched + "; own trolls loaded " + own + ", in the zone now " + ownInside;
         ModLog.Verbose("TrollChecks: World_NoHitZone " + detail);
         return (inside && outside && patched ? "PASS: " : "FAIL: ") + detail;

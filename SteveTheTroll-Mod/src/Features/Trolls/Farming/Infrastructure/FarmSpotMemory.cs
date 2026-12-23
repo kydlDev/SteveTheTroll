@@ -34,7 +34,8 @@ internal sealed class FarmSpotMemory
     {
         if (RuleLog.Due("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds, $"FarmSpotMemory.FarmSpotMemory(troll={troll})");
+            RuleLog.Every("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds,
+                $"FarmSpotMemory.FarmSpotMemory(troll={troll})");
         }
 
         _troll = troll;
@@ -45,7 +46,8 @@ internal sealed class FarmSpotMemory
     {
         if (RuleLog.Due("FarmSpotMemory.Spot", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmSpotMemory.Spot", RuleLog.StatusSeconds, $"FarmSpotMemory.Spot: entered (tick {Environment.TickCount})");
+            RuleLog.Every("FarmSpotMemory.Spot", RuleLog.StatusSeconds,
+                $"FarmSpotMemory.Spot: entered (tick {Environment.TickCount})");
         }
 
         spot = Vector3.zero;
@@ -84,16 +86,19 @@ internal sealed class FarmSpotMemory
             {
                 // 2026-11-09 (agent24-y2: an injected spot was replaced 0.1 s later by a swing at a new source and
                 // nothing in the log said so)
-                ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot " + previous.ToString("F0", CultureInfo.InvariantCulture) +
+                ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot "
+                    + previous.ToString("F0", CultureInfo.InvariantCulture) +
                                " replaced by " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" +
-                               HubGeometry.Flat(previous - at).ToString("F0", CultureInfo.InvariantCulture) + " m apart)");
+                               HubGeometry.Flat(previous - at).ToString("F0", CultureInfo.InvariantCulture)
+                                   + " m apart)");
             }
 
             view.GetZDO().Set(SpotKey, at);
         }
         else
         {
-            ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot " + at.ToString("F0", CultureInfo.InvariantCulture) +
+            ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot "
+                + at.ToString("F0", CultureInfo.InvariantCulture) +
                            " not written (not the owner)");
         }
 
@@ -173,8 +178,10 @@ internal sealed class FarmSpotMemory
     internal int GiveUp(Vector3 p)
     {
         _badFar.Add(new KeyValuePair<Vector3, float>(p, Time.time + FarBadSeconds));
-        ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips " + p.ToString("F0", CultureInfo.InvariantCulture) + " for " +
-                       FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s (" + _badFar.Count + " bad far place(s))");
+        ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips "
+            + p.ToString("F0", CultureInfo.InvariantCulture) + " for " +
+                       FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s (" + _badFar.Count
+                           + " bad far place(s))");
         int count = _badFar.Count;
         if (RuleLog.Due("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds))
         {

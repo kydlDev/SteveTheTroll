@@ -36,7 +36,8 @@ internal static class TrollCensus
     {
         if (RuleLog.Due("TrollCensus.Spawned", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollCensus.Spawned", RuleLog.StatusSeconds, $"TrollCensus.Spawned: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollCensus.Spawned", RuleLog.StatusSeconds,
+                $"TrollCensus.Spawned: entered (tick {Environment.TickCount})");
         }
 
         if (_count >= 0)
@@ -47,7 +48,8 @@ internal static class TrollCensus
         int spawnedResult = Count;
         if (RuleLog.Due("TrollCensus.Spawned:50", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollCensus.Spawned:50", RuleLog.StatusSeconds, $"TrollCensus.Spawned: returns {spawnedResult}");
+            RuleLog.Every("TrollCensus.Spawned:50", RuleLog.StatusSeconds,
+                $"TrollCensus.Spawned: returns {spawnedResult}");
         }
 
         return spawnedResult;
@@ -147,7 +149,8 @@ internal static class TrollCensus
         Scan.Clear();
         if (RuleLog.Due("TrollCensus.Tally:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollCensus.Tally:0", RuleLog.StatusSeconds, $"TrollCensus.Tally: done - {n} troll(s) - inputs (bed={bed})");
+            RuleLog.Every("TrollCensus.Tally:0", RuleLog.StatusSeconds,
+                $"TrollCensus.Tally: done - {n} troll(s) - inputs (bed={bed})");
         }
     }
 }

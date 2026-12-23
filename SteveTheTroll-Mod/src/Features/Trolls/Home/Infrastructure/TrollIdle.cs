@@ -155,7 +155,8 @@ internal static class TrollIdle
         int visitResult = sent;
         if (RuleLog.Due("TrollIdle.VisitAll:144", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollIdle.VisitAll:144", RuleLog.StatusSeconds, $"TrollIdle.VisitAll: returns {visitResult}");
+            RuleLog.Every("TrollIdle.VisitAll:144", RuleLog.StatusSeconds,
+                $"TrollIdle.VisitAll: returns {visitResult}");
         }
 
         return visitResult;
@@ -274,7 +275,8 @@ internal static class TrollIdle
 
         if (RuleLog.Due("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds, $"TrollIdle.SaySkipped: said {say}, why {why}, full {full}");
+            RuleLog.Every("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds,
+                $"TrollIdle.SaySkipped: said {say}, why {why}, full {full}");
         }
     }
 
@@ -288,13 +290,15 @@ internal static class TrollIdle
         if (why == IdleRules.FightReason && wt != null)
         {
             note = " (target " + wt.name + ", " +
-                   Vector3.Distance(wt.transform.position, c.transform.position).ToString("F0", CultureInfo.InvariantCulture) +
+                   Vector3.Distance(wt.transform.position, c.transform.position)
+                       .ToString("F0", CultureInfo.InvariantCulture) +
                    " m away, tamed " + wt.IsTamed() + ", dead " + wt.IsDead() + ")";
         }
 
         if (RuleLog.Due("TrollIdle.TargetNote:280", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollIdle.TargetNote:280", RuleLog.StatusSeconds, $"TrollIdle.TargetNote: returns \"{note}\"");
+            RuleLog.Every("TrollIdle.TargetNote:280", RuleLog.StatusSeconds,
+                $"TrollIdle.TargetNote: returns \"{note}\"");
         }
 
         return note;
@@ -373,7 +377,8 @@ internal static class TrollIdle
     // Why the troll starts farming, for the log.
     private static string IdleWhy(bool resume, bool wasFarming)
     {
-        string text = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0", CultureInfo.InvariantCulture) + " s";
+        string text = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0", CultureInfo.InvariantCulture)
+            + " s";
         if (resume)
         {
             text = " goes back to work (login / slippers on)";
@@ -484,8 +489,10 @@ internal static class TrollIdle
         {
             ZDO z = c.GetComponent<ZNetView>() != null ? c.GetComponent<ZNetView>().GetZDO() : null;
             bool hasPatrol = z != null && z.GetBool(ZDOVars.s_patrol);
-            ModLog.Warn("TrollIdle: " + Shown(c) + " wanders - moved " + d.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m in " +
-                        dt.ToString("F0", CultureInfo.InvariantCulture) + " s with no job (at " + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
+            ModLog.Warn("TrollIdle: " + Shown(c) + " wanders - moved "
+                + d.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m in " +
+                        dt.ToString("F0", CultureInfo.InvariantCulture) + " s with no job (at "
+                            + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
                         + ", patrol point " + (hasPatrol ? "set" : "none") + ", slippers " + TrollHome.OwnerWears(c) +
                         ")");
         }

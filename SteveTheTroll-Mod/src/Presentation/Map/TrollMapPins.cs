@@ -134,7 +134,8 @@ internal static class TrollMapPins
 
         if (RuleLog.Due("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds, $"TrollMapPins.SyncTroll: done - inputs (t={t})");
+            RuleLog.Every("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds,
+                $"TrollMapPins.SyncTroll: done - inputs (t={t})");
         }
     }
 
@@ -150,7 +151,8 @@ internal static class TrollMapPins
             }
 
             Pins[t.Id] = pin;
-            ModLog.Verbose("TrollMapPins: pin for " + label + " [" + t.Id + "] at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
+            ModLog.Verbose("TrollMapPins: pin for " + label + " [" + t.Id + "] at "
+                + pos.ToString("F0", CultureInfo.InvariantCulture) +
                            (t.Loaded ? " (live)" : " (last seen)") + ", icon " + (icon != null));
         }
 
@@ -165,7 +167,8 @@ internal static class TrollMapPins
     {
         if (RuleLog.Due("TrollMapPins.Clear", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollMapPins.Clear", RuleLog.StatusSeconds, $"TrollMapPins.Clear: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollMapPins.Clear", RuleLog.StatusSeconds,
+                $"TrollMapPins.Clear: entered (tick {Environment.TickCount})");
         }
 
         if (_map != null)
@@ -189,7 +192,8 @@ internal static class TrollMapPins
             Sprite iconResult = _icon;
             if (RuleLog.Due("TrollMapPins.Icon:186", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TrollMapPins.Icon:186", RuleLog.StatusSeconds, $"TrollMapPins.Icon: returns {iconResult}");
+                RuleLog.Every("TrollMapPins.Icon:186", RuleLog.StatusSeconds,
+                    $"TrollMapPins.Icon: returns {iconResult}");
             }
 
             return iconResult;

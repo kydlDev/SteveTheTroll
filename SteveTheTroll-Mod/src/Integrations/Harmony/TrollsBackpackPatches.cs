@@ -19,7 +19,8 @@ internal static class BackpackDeathHook
     {
         if (RuleLog.Due("BackpackDeathHook.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackDeathHook.Prefix", RuleLog.StatusSeconds, $"BackpackDeathHook.Prefix(__instance={__instance})");
+            RuleLog.Every("BackpackDeathHook.Prefix", RuleLog.StatusSeconds,
+                $"BackpackDeathHook.Prefix(__instance={__instance})");
         }
 
         BackpackDeath.Prefix(__instance);
@@ -121,8 +122,7 @@ internal static class TrollDepot_ChestFlags
 }
 
 // DepotGround.RegisterOwn (Features/Trolls/Backpack/Infrastructure/DepotGround.cs): ObjectDB is made anew for the world
-// (Awake) and copied for the main menu;
-// the mod's own level ops go into its terrain op list each time
+// (Awake) and copied for the main menu; the mod's own level ops go into its terrain op list each time
 [HarmonyPatch(typeof(ObjectDB), "Awake")]
 internal static class DepotGround_RegisterOwn_Awake
 {

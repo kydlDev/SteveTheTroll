@@ -57,7 +57,8 @@ internal static class PlayerPieceGuard
 
             if (RuleLog.Due("GuardDamage.SayOnce:0", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("GuardDamage.SayOnce:0", RuleLog.StatusSeconds, $"GuardDamage.SayOnce: said {Said.Count} piece(s)");
+                RuleLog.Every("GuardDamage.SayOnce:0", RuleLog.StatusSeconds,
+                    $"GuardDamage.SayOnce: said {Said.Count} piece(s)");
             }
         }
     }

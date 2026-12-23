@@ -160,8 +160,7 @@ internal static partial class TrollGuard
         if (RuleLog.Due("TrollGuard.TakeNearest:600", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.TakeNearest:600", RuleLog.StatusSeconds,
-                $"TrollGuard.TakeNearest: returns {taken} - inputs (troll={troll}, ai={ai}, " +
-                $"nearest={nearest})");
+                $"TrollGuard.TakeNearest: returns {taken} - inputs (troll={troll}, ai={ai}, nearest={nearest})");
         }
 
         return taken;
@@ -216,7 +215,8 @@ internal static partial class TrollGuard
 
         bool onTroll = Target(nearest.GetComponent<MonsterAI>()) == troll;
         string attacked = onTroll ? TrollOrders.Shown(troll) : owner.GetPlayerName();
-        ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " (" + best.ToString("F1", CultureInfo.InvariantCulture) +
+        ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " ("
+            + best.ToString("F1", CultureInfo.InvariantCulture) +
                     " m) - it targets " + (onTroll ? "the troll" : owner.GetPlayerName())
                     + ", " + Attackers.Count + " attacker(s)" + (farmer != null ? ", farming paused" : "") +
                     chaseText);

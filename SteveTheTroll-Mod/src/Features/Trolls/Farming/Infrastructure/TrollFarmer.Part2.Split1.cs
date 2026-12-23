@@ -1,4 +1,5 @@
-// TrollFarmer.Part2.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.Part2.cs that ...
+// TrollFarmer.Part2.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.Part2.cs that
+// ...
 
 using System;
 using KydlCore.Common;
@@ -72,7 +73,8 @@ internal sealed partial class TrollFarmer
     {
         if (RuleLog.Due("TrollFarmer.IsMine", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.IsMine", RuleLog.StatusSeconds, $"TrollFarmer.IsMine: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.IsMine", RuleLog.StatusSeconds,
+                $"TrollFarmer.IsMine: entered (tick {Environment.TickCount})");
         }
 
         return TrollTaming.Owner(GetComponent<Character>()) ==
@@ -84,7 +86,8 @@ internal sealed partial class TrollFarmer
     {
         if (RuleLog.Due("TrollFarmer.Shown", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.Shown", RuleLog.StatusSeconds, $"TrollFarmer.Shown: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.Shown", RuleLog.StatusSeconds,
+                $"TrollFarmer.Shown: entered (tick {Environment.TickCount})");
         }
 
         string shownName = TrollTaming.ShownName(this);
@@ -102,7 +105,8 @@ internal sealed partial class TrollFarmer
     {
         if (RuleLog.Due("TrollFarmer.Remove", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.Remove", RuleLog.StatusSeconds, $"TrollFarmer.Remove: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.Remove", RuleLog.StatusSeconds,
+                $"TrollFarmer.Remove: entered (tick {Environment.TickCount})");
         }
 
         Destroy(this);

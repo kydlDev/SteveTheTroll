@@ -170,7 +170,8 @@ internal static class HubRegistry
     {
         if (RuleLog.Due("HubRegistry.Find", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRegistry.Find", RuleLog.StatusSeconds, $"HubRegistry.Find(owner={owner}, number={number})");
+            RuleLog.Every("HubRegistry.Find", RuleLog.StatusSeconds,
+                $"HubRegistry.Find(owner={owner}, number={number})");
         }
 
         foreach (HubInfo h in All())
@@ -203,7 +204,8 @@ internal static class HubRegistry
     {
         if (RuleLog.Due("HubRegistry.Nearest", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRegistry.Nearest", RuleLog.StatusSeconds, $"HubRegistry.Nearest(owner={owner}, pos={pos})");
+            RuleLog.Every("HubRegistry.Nearest", RuleLog.StatusSeconds,
+                $"HubRegistry.Nearest(owner={owner}, pos={pos})");
         }
 
         IList<HubInfo> all = All();
@@ -219,7 +221,8 @@ internal static class HubRegistry
         HubInfo nearestResult = at >= 0 ? all[at] : null;
         if (RuleLog.Due("HubRegistry.Nearest:152", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRegistry.Nearest:152", RuleLog.StatusSeconds, $"HubRegistry.Nearest: returns {nearestResult}");
+            RuleLog.Every("HubRegistry.Nearest:152", RuleLog.StatusSeconds,
+                $"HubRegistry.Nearest: returns {nearestResult}");
         }
 
         return nearestResult;
@@ -232,7 +235,8 @@ internal static class HubRegistry
     {
         if (RuleLog.Due("HubRegistry.CanBuild", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRegistry.CanBuild", RuleLog.StatusSeconds, $"HubRegistry.CanBuild(owner={owner}, pos={pos})");
+            RuleLog.Every("HubRegistry.CanBuild", RuleLog.StatusSeconds,
+                $"HubRegistry.CanBuild(owner={owner}, pos={pos})");
         }
 
         nearest = -1f;
@@ -273,8 +277,7 @@ internal static class HubRegistry
             if (RuleLog.Due("HubRegistry.For:180", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubRegistry.For:180", RuleLog.StatusSeconds,
-                    $"HubRegistry.For: returns null - inputs (owner={owner}, trollPos={trollPos}, " +
-                    $"manual={manual})");
+                    $"HubRegistry.For: returns null - inputs (owner={owner}, trollPos={trollPos}, manual={manual})");
             }
 
             return null;
@@ -315,7 +318,8 @@ internal static class HubRegistry
     {
         if (RuleLog.Due("HubRegistry.DestinationName", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRegistry.DestinationName", RuleLog.StatusSeconds, $"HubRegistry.DestinationName(troll={troll})");
+            RuleLog.Every("HubRegistry.DestinationName", RuleLog.StatusSeconds,
+                $"HubRegistry.DestinationName(troll={troll})");
         }
 
         HubInfo h = For(troll);

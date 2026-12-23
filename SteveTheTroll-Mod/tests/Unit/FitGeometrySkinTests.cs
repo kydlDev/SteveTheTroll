@@ -207,7 +207,8 @@ public class FitGeometrySkinTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                Blend(new[] { W((1, 0.5f), (2, 0.5f)), W((1, 1f)) }, new[] { 0, 1 }, new[] { 0f, 0f }, 2, 4, out b, out w),
+                Blend(new[] { W((1, 0.5f), (2, 0.5f)), W((1, 1f)) }, new[] { 0, 1 }, new[] { 0f, 0f }, 2, 4, out b,
+                    out w),
                 Is.EqualTo(2));
             Assert.That(b.Take(2), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(w[0], Is.EqualTo(0.75f).Within(Eps));
@@ -243,7 +244,8 @@ public class FitGeometrySkinTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                Blend(new[] { W((1, 0.25f), (2, 0.25f), (3, 0.25f), (4, 0.25f)) }, new[] { 0 }, new[] { 0.01f }, 1, 4, out b,
+                Blend(new[] { W((1, 0.25f), (2, 0.25f), (3, 0.25f), (4, 0.25f)) }, new[] { 0 }, new[] { 0.01f }, 1, 4,
+                    out b,
                     out w), Is.EqualTo(4));
             Assert.That(b, Is.EqualTo(new[] { 1, 2, 3, 4 }), "equal weights: in the order met");
             Assert.That(w, Is.EqualTo(new[] { 0.25f, 0.25f, 0.25f, 0.25f }).Within(Eps));
@@ -275,7 +277,8 @@ public class FitGeometrySkinTests
         {
             Assert.That(Blend(new[] { W((1, 0f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(0));
             Assert.That(Blend(new[] { W((1, 1f)) }, new int[0], new float[0], 0, 4, out b, out w), Is.EqualTo(0));
-            Assert.That(Blend(new[] { W((1, 0.6f), (7, 0f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(1),
+            Assert.That(Blend(new[] { W((1, 0.6f), (7, 0f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w),
+                Is.EqualTo(1),
                 "a 0 weight is no bone");
         }
     }

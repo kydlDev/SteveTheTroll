@@ -237,9 +237,9 @@ internal sealed partial class HalterCentring
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("HalterCentring.waitStand", 1d,
-                        $"HalterVisual: the troll walks ({speed:F2} m/s), turns ({_turnDegPerSec:F0} deg/s) or its chair " +
-                        $"sways (calm {Calm}) - the rider is centred once it stands (measures " +
-                        $"anyway {ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
+                        $"HalterVisual: the troll walks ({speed:F2} m/s), turns ({_turnDegPerSec:F0} deg/s) or its " +
+                        $"chair sways (calm {Calm}) - the rider is centred once it stands (measures anyway " +
+                        $"{ChairFitRules.MeasureWaitMaxSeconds:F0} s after the mount, now {since:F1} s)");
                 }
             }
             else
@@ -250,7 +250,8 @@ internal sealed partial class HalterCentring
 
         if (RuleLog.Due("HalterCentring.Centre:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterCentring.Centre:0", RuleLog.StatusSeconds, $"HalterCentring.Centre: done {Done} - inputs (since={since})");
+            RuleLog.Every("HalterCentring.Centre:0", RuleLog.StatusSeconds,
+                $"HalterCentring.Centre: done {Done} - inputs (since={since})");
         }
     }
 
@@ -279,10 +280,10 @@ internal sealed partial class HalterCentring
             _nextWatch = since + ChairFitRules.WatchEverySeconds;
             string what = Recentres == 0 ? "centred on the chair" : $"centred again (re-run {Recentres})";
             ModLog.Info(
-                $"HalterVisual: rider {what} after {since - _runStart:F1} s - correction side {FixX * Centimetres:F1} cm, " +
-                $"back/forward {FixZ * Centimetres:F1} cm (left over {ex * Centimetres:F1} / {ez * Centimetres:F1} cm, " +
-                $"back {into * Centimetres:F1} cm inside the chair back, " +
-                $"aim {ChairFitRules.ForwardMarginM * Centimetres:F1} cm in front of it)");
+                $"HalterVisual: rider {what} after {since - _runStart:F1} s - correction side " +
+                $"{FixX * Centimetres:F1} cm, back/forward {FixZ * Centimetres:F1} cm (left over " +
+                $"{ex * Centimetres:F1} / {ez * Centimetres:F1} cm, back {into * Centimetres:F1} cm inside the chair " +
+                $"back, aim {ChairFitRules.ForwardMarginM * Centimetres:F1} cm in front of it)");
         }
 
         if (RuleLog.Due("HalterCentring.Run:0", RuleLog.StatusSeconds))
@@ -363,7 +364,8 @@ internal sealed partial class HalterCentring
 
         if (RuleLog.Due("HalterCentring.ClipName:end", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterCentring.ClipName:end", RuleLog.StatusSeconds, $"HalterCentring.ClipName: returns {name}");
+            RuleLog.Every("HalterCentring.ClipName:end", RuleLog.StatusSeconds,
+                $"HalterCentring.ClipName: returns {name}");
         }
 
         return name;
@@ -379,11 +381,11 @@ internal sealed partial class HalterCentring
         {
             float turn = Mathf.DeltaAngle(_lastYaw, yaw) / (since - _lastSampleAt);
             ModLog.Info(
-                $"HalterVisual: centring sample at {since:F2} s - hips {ex * Centimetres:F1} cm side / {ez * Centimetres:F1} cm " +
-                $"back-forward off, the troll turns {turn:F0} deg/s, flat speed {speed:F2} m/s, " +
-                $"correction {FixX * Centimetres:F1} / {FixZ * Centimetres:F1} cm; hips x {_dbgHipsX * Centimetres:F1}, seat part " +
-                $"x {_dbgSeatX * Centimetres:F1} ({_dbgSeatKind}), seat anchor x {_dbgAnchorX * Centimetres:F1} cm " +
-                $"(troll frame), troll animation: {ClipName()}");
+                $"HalterVisual: centring sample at {since:F2} s - hips {ex * Centimetres:F1} cm side / " +
+                $"{ez * Centimetres:F1} cm back-forward off, the troll turns {turn:F0} deg/s, flat speed {speed:F2} " +
+                $"m/s, correction {FixX * Centimetres:F1} / {FixZ * Centimetres:F1} cm; hips x " +
+                $"{_dbgHipsX * Centimetres:F1}, seat part x {_dbgSeatX * Centimetres:F1} ({_dbgSeatKind}), seat " +
+                $"anchor x {_dbgAnchorX * Centimetres:F1} cm (troll frame), troll animation: {ClipName()}");
         }
 
         if (_lastSampleAt < 0f || since - _lastSampleAt >= SampleSeconds)
@@ -405,7 +407,8 @@ internal sealed partial class HalterCentring
 
         if (RuleLog.Due("HalterCentring.Watch:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterCentring.Watch:0", RuleLog.StatusSeconds, $"HalterCentring.Watch: due {due} - inputs (since={since})");
+            RuleLog.Every("HalterCentring.Watch:0", RuleLog.StatusSeconds,
+                $"HalterCentring.Watch: due {due} - inputs (since={since})");
         }
     }
 
@@ -429,10 +432,10 @@ internal sealed partial class HalterCentring
             _sideRerun = true;
             Recentres++;
             ModLog.Info(
-                $"HalterVisual: the rider's hips are {ex * Centimetres:F1} cm off the chair's middle line " +
-                $"(limit {ChairFitRules.SideRecentreAtM * Centimetres:F0} cm, {ChairFitRules.RecentreAfterChecks} " +
-                $"checks in a row, the troll stands) - centring again, sideways too (re-run {Recentres} this " +
-                $"ride, tick {Environment.TickCount})");
+                $"HalterVisual: the rider's hips are {ex * Centimetres:F1} cm off the chair's middle line (limit " +
+                $"{ChairFitRules.SideRecentreAtM * Centimetres:F0} cm, {ChairFitRules.RecentreAfterChecks} checks in " +
+                $"a row, the troll stands) - centring again, sideways too (re-run {Recentres} this ride, tick " +
+                $"{Environment.TickCount})");
             Done = false;
             _settled = 0;
             _runStart = -1f;
@@ -463,10 +466,10 @@ internal sealed partial class HalterCentring
             _insideInARow = 0;
             Recentres++;
             ModLog.Info(
-                $"HalterVisual: the rider's back is {into * Centimetres:F1} cm inside the chair back " +
-                $"(limit {ChairFitRules.RecentreAtM * Centimetres:F0} cm from its inside " +
-                $"face, {ChairFitRules.RecentreAfterChecks} checks in a row) - centring again, forward / back " +
-                $"only (re-run {Recentres} this ride)");
+                $"HalterVisual: the rider's back is {into * Centimetres:F1} cm inside the chair back (limit " +
+                $"{ChairFitRules.RecentreAtM * Centimetres:F0} cm from its inside face, " +
+                $"{ChairFitRules.RecentreAfterChecks} checks in a row) - centring again, forward / back only (re-run " +
+                $"{Recentres} this ride)");
             Done = false;
             _settled = 0;
             _runStart = -1f;
@@ -474,8 +477,8 @@ internal sealed partial class HalterCentring
         else if (_insideInARow > 0)
         {
             ModLog.Verbose(
-                $"HalterVisual: the rider's back is {into * Centimetres:F1} cm inside the chair back - " +
-                $"check {_insideInARow} of {ChairFitRules.RecentreAfterChecks} in a row before a new centring");
+                $"HalterVisual: the rider's back is {into * Centimetres:F1} cm inside the chair back - check " +
+                $"{_insideInARow} of {ChairFitRules.RecentreAfterChecks} in a row before a new centring");
         }
         else
         {

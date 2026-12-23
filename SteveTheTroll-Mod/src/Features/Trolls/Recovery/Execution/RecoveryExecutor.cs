@@ -70,7 +70,8 @@ internal sealed class RecoveryExecutor
     {
         if (RuleLog.Due("RecoveryExecutor.Execute", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryExecutor.Execute", RuleLog.StatusSeconds, $"RecoveryExecutor.Execute(decision={decision})");
+            RuleLog.Every("RecoveryExecutor.Execute", RuleLog.StatusSeconds,
+                $"RecoveryExecutor.Execute(decision={decision})");
         }
 
         if (decision.IsNone)

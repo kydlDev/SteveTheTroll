@@ -32,7 +32,8 @@ internal sealed partial class TrollSaddle
     {
         if (RuleLog.Due("TrollSaddle.AnimState", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSaddle.AnimState", RuleLog.StatusSeconds, $"TrollSaddle.AnimState: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollSaddle.AnimState", RuleLog.StatusSeconds,
+                $"TrollSaddle.AnimState: entered (tick {Environment.TickCount})");
         }
 
         Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
@@ -46,8 +47,8 @@ internal sealed partial class TrollSaddle
         string animState =
             $"{clip} {an.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}" +
             $"{(an.IsInTransition(0) ? " (in transition)" : "")}" +
-            $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, " +
-            $"speed {_troll.GetVelocity().magnitude:F2} m/s";
+            $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, speed " +
+            $"{_troll.GetVelocity().magnitude:F2} m/s";
         return RuleLog.Decision("TrollSaddle.AnimState:525", animState);
     }
 
@@ -110,10 +111,12 @@ internal sealed partial class TrollSaddle
     {
         if (RuleLog.Due("CameraProbe.InputFree", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CameraProbe.InputFree", RuleLog.StatusSeconds, $"CameraProbe.InputFree: entered (tick {Environment.TickCount})");
+            RuleLog.Every("CameraProbe.InputFree", RuleLog.StatusSeconds,
+                $"CameraProbe.InputFree: entered (tick {Environment.TickCount})");
         }
 
-        bool writing = Console.IsVisible() || TextInput.IsVisible() || (Chat.instance != null && Chat.instance.HasFocus());
+        bool writing = Console.IsVisible() || TextInput.IsVisible()
+            || (Chat.instance != null && Chat.instance.HasFocus());
         bool inMenu = Menu.IsVisible() || (InventoryGui.instance != null && InventoryGui.IsVisible());
         bool free = !writing && !inMenu;
         if (RuleLog.Due("TrollSaddle.InputFree:end", RuleLog.StatusSeconds))

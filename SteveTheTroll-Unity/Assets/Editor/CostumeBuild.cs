@@ -9,19 +9,16 @@ namespace SteveTheTroll.EditorTools
     /// <summary>
     /// T-009c (Claude-Agent-2, 2026-10-28): turns the Blender export (Assets/SteveTheTroll_Costume/Costume.fbx +
     /// Club.fbx, made by SteveTheTroll-Blender/scripts/costume_export.py) into game-ready parts the mod grafts onto its
-    /// items (T-009d), the vanilla way (STATE "Research": VisEquipment.AttachArmor / AttachItem):
-    ///  - CostumeChestParts / CostumeLegsParts: child "attach_skin" = a copy of the player's armature (bone transforms
-    ///  only) + skinned
-    ///    meshes whose bone list / bindposes are the player body's, weights taken from the reference body (nearest body
-    ///    vertices, per piece only the bones that piece may follow). The game swaps the bones for the wearer's at equip
-    ///    time. CostumeLegsParts has a second skinned mesh "CostumeFeet" (plush feet) that the mod hides while the
-    ///    slippers are worn.
-    ///  - CostumeHelmetParts: child "attach" (rigid), placed in the player's Helmet_attach space.
-    ///  - ClubParts: child "attach" -> "model": the club, grip at the origin, trunk along +Z (as the vanilla sledges'
-    ///  attach space).
-    /// Materials: one per Blender slot name, on our ShellFur shader (shell 0 = plain plush colour), Blender's linear
-    /// colours. The reference body (Assets/RipReference, git-ignored) is only READ here; no rip mesh / texture goes
-    /// into the outputs (D-014).
+    /// items (T-009d), the vanilla way (STATE "Research": VisEquipment.AttachArmor / AttachItem): The chest and legs
+    /// prefabs (CostumeChestParts, CostumeLegsParts) have a child "attach_skin": a copy of the player's armature (bone
+    /// transforms only) and skinned meshes whose bone list and bindposes are the player body's. Their weights come from
+    /// the reference body (nearest body vertices, per piece only the bones that piece may follow), and the game swaps
+    /// the bones for the wearer's at equip time. CostumeLegsParts has a second skinned mesh "CostumeFeet" (plush feet)
+    /// that the mod hides while the slippers are worn. The helmet prefab (CostumeHelmetParts) has a rigid child
+    /// "attach", placed in the player's Helmet_attach space. The club prefab (ClubParts) has a child "attach" with the
+    /// child "model": the club, grip at the origin, trunk along +Z like the vanilla sledges. Materials: one per Blender
+    /// slot name, on our ShellFur shader (shell 0 = plain plush colour), Blender's linear colours. The reference body
+    /// (Assets/RipReference, git-ignored) is only READ here; no rip mesh or texture goes into the outputs (D-014).
     /// </summary>
     public static class CostumeBuild
     {
@@ -156,8 +153,8 @@ namespace SteveTheTroll.EditorTools
                     body.transform.localToWorldMatrix.MultiplyPoint3x4(Vector3.one * 0.005f);
                 if (p.magnitude > worst) { worst = p.magnitude; at = body.bones[i].name; }
             }
-            Log("rest vs bind pose: worst " + (worst * 100f).ToString("F2") + " cm at " + at + (worst < 0.01f ? " (OK" +
-                ")" : " (WARNING: the rest pose is not the bind pose)"));
+            Log("rest vs bind pose: worst " + (worst * 100f).ToString("F2") + " cm at " + at + (worst < 0.01f ? " " +
+                "(OK)" : " (WARNING: the rest pose is not the bind pose)"));
         }
 
         static Transform Find(Transform t, string name)
@@ -403,7 +400,7 @@ namespace SteveTheTroll.EditorTools
         }
 
         /// D-080: a static model of FBX parts (ground look or the F6 viewer's mascot): centred on the origin, laid on
-        /// its back (front up) or standing, scaled. Child "model_<part>" per part.
+        /// its back (front up) or standing, scaled. Child "model_(part)" per part.
         static void GroundPrefab(string prefabName, System.Func<string, GameObject> fbxOf, string[] parts, float scale,
             bool layDown)
         {
@@ -472,8 +469,8 @@ namespace SteveTheTroll.EditorTools
             Object.DestroyImmediate(root);
             Tag(saved);
             var b = mesh.bounds;
-            Log(prefabName + ": " + v.Length + " verts, local bounds " + b.min.ToString("F2") + " .." +
-                " " + b.max.ToString("F2") + ", model rot " + modelRot.eulerAngles.ToString("F0") + " -> " + path);
+            Log(prefabName + ": " + v.Length + " verts, local bounds " + b.min.ToString("F2") + " " +
+                ".. " + b.max.ToString("F2") + ", model rot " + modelRot.eulerAngles.ToString("F0") + " -> " + path);
         }
 
         static string Done(string s) { _log.AppendLine(s); var t = _log.ToString(); Debug.Log(t); return t; }

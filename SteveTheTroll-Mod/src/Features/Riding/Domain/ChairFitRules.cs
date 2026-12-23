@@ -64,7 +64,8 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.TargetGap", RuleLog.StatusSeconds, $"ChairFitRules.TargetGap(hipsDepth={hipsDepth})");
+            RuleLog.Every("ChairFitRules.TargetGap", RuleLog.StatusSeconds,
+                $"ChairFitRules.TargetGap(hipsDepth={hipsDepth})");
         }
 
         float targetGap = hipsDepth + ForwardMarginM;
@@ -83,7 +84,8 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.IntoBack", RuleLog.StatusSeconds, $"ChairFitRules.IntoBack(gap={gap}, hipsDepth={hipsDepth})");
+            RuleLog.Every("ChairFitRules.IntoBack", RuleLog.StatusSeconds,
+                $"ChairFitRules.IntoBack(gap={gap}, hipsDepth={hipsDepth})");
         }
 
         float max = Math.Max(0f, hipsDepth - gap);
@@ -122,7 +124,8 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.TooFarInside", RuleLog.StatusSeconds, $"ChairFitRules.TooFarInside(intoBackM={intoBackM})");
+            RuleLog.Every("ChairFitRules.TooFarInside", RuleLog.StatusSeconds,
+                $"ChairFitRules.TooFarInside(intoBackM={intoBackM})");
         }
 
         bool tooFarInside = intoBackM >= RecentreAtM - 0.0001f;
@@ -201,7 +204,8 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.Stands", RuleLog.StatusSeconds, $"ChairFitRules.Stands(flatSpeedMps={flatSpeedMps})");
+            RuleLog.Every("ChairFitRules.Stands", RuleLog.StatusSeconds,
+                $"ChairFitRules.Stands(flatSpeedMps={flatSpeedMps})");
         }
 
         bool standsResult = flatSpeedMps < MeasureBelowSpeedMps;
@@ -220,7 +224,8 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.SideTooFar", RuleLog.StatusSeconds, $"ChairFitRules.SideTooFar(sideM={sideM})");
+            RuleLog.Every("ChairFitRules.SideTooFar", RuleLog.StatusSeconds,
+                $"ChairFitRules.SideTooFar(sideM={sideM})");
         }
 
         bool sideTooFar = Math.Abs(sideM) >= SideRecentreAtM - 0.0001f;

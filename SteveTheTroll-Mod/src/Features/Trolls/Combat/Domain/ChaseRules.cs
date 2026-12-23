@@ -65,8 +65,8 @@ internal static class ChaseRules
             if (RuleLog.Due("ChaseRules.UseDownwardSwing:38", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ChaseRules.UseDownwardSwing:38", RuleLog.StatusSeconds,
-                    $"ChaseRules.UseDownwardSwing: returns true - inputs " +
-                    $"(heightDifference={heightDifference}, drySwings={drySwings})");
+                    $"ChaseRules.UseDownwardSwing: returns true - inputs (heightDifference={heightDifference}, " +
+                    $"drySwings={drySwings})");
             }
 
             return true;

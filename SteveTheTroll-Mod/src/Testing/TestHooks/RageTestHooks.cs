@@ -37,8 +37,8 @@ internal static class RageTestHooks
         Character c = troll != null ? troll.GetComponent<Character>() : null;
         Character target = TrollRage.TargetOf(c, out int swings, out int secondary);
         string name = target != null ? Utils.GetPrefabName(target.gameObject) : "";
-        ModLog.Info($"RageTestHooks: rage target of {RuleLog.Shown(c)} - '{name}', swings {swings}, " +
-                    $"secondary {secondary}");
+        ModLog.Info($"RageTestHooks: rage target of {RuleLog.Shown(c)} - '{name}', swings {swings}, secondary " +
+                    $"{secondary}");
         return name;
     }
 
@@ -53,8 +53,8 @@ internal static class RageTestHooks
             : $"no swing yet - target {RuleLog.Shown(target)}, swings {swings}, secondary {secondary}";
         if (RuleLog.Due("RageTestHooks.RageSwung", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RageTestHooks.RageSwung", RuleLog.StatusSeconds, $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - " +
-                                                        $"{swings} ({secondary} secondary) -> {verdict}");
+            RuleLog.Every("RageTestHooks.RageSwung", RuleLog.StatusSeconds,
+                $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - {swings} ({secondary} secondary) -> {verdict}");
         }
 
         return verdict;
@@ -76,8 +76,8 @@ internal static class RageTestHooks
         float shownIntensity = light != null ? light.intensity : 0f;
         string verdict = bodyOk
             ? "ok"
-            : $"no aura - object {RuleLog.Shown(aura)}, light {RuleLog.Shown(light)}, " +
-              $"intensity {shownIntensity:F2}, outline renderers {glowing}, outline width {width:F1}";
+            : $"no aura - object {RuleLog.Shown(aura)}, light {RuleLog.Shown(light)}, intensity {shownIntensity:F2}, " +
+              $"outline renderers {glowing}, outline width {width:F1}";
         ModLog.Info($"RageTestHooks: rage aura of {RuleLog.Shown(troll)} - {verdict}");
         return verdict;
     }
@@ -121,8 +121,8 @@ internal static class RageTestHooks
         int actual = Mathf.RoundToInt(c.m_runSpeed / prefab.m_runSpeed * 1000f);
         string verdict = Mathf.Abs(actual - expected) <= SpeedTolerancePermille
             ? "ok"
-            : $"bad: run speed {actual} per mille, expected {expected} (raging {raging}, calm factor {calm:F3}, " +
-              $"rage factor {ModSettings.RageSpeedFactor.Value:F2})";
+            : $"bad: run speed {actual} per mille, expected {expected} (raging {raging}, calm factor {calm:F3}, rage " +
+              $"factor {ModSettings.RageSpeedFactor.Value:F2})";
         ModLog.Info($"RageTestHooks: rage speed of {RuleLog.Shown(c)} - raging {raging}, run {c.m_runSpeed:F2} m/s " +
                     $"(prefab {prefab.m_runSpeed:F2}), {actual} per mille, expected {expected} -> {verdict}");
         return verdict;

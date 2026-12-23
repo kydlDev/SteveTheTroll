@@ -47,7 +47,8 @@ internal record struct OrderInput
     {
         if (RuleLog.Due("OrderInput.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("OrderInput.ToString", RuleLog.StatusSeconds, $"OrderInput.ToString: entered (tick {Environment.TickCount})");
+            RuleLog.Every("OrderInput.ToString", RuleLog.StatusSeconds,
+                $"OrderInput.ToString: entered (tick {Environment.TickCount})");
         }
 
         return "key " + KeyPressed + ", alive " + PlayerAlive + ", ui blocked " + UiBlocked + ", troll " + HasTroll +
@@ -83,7 +84,8 @@ internal static class OrderRules
             OrderKind decideResult = i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource;
             if (RuleLog.Due("OrderRules.Decide:62", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("OrderRules.Decide:62", RuleLog.StatusSeconds, $"OrderRules.Decide: returns {decideResult}");
+                RuleLog.Every("OrderRules.Decide:62", RuleLog.StatusSeconds,
+                    $"OrderRules.Decide: returns {decideResult}");
             }
 
             return decideResult;

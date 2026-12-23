@@ -23,7 +23,8 @@ internal sealed class RecoveryPipeline
     {
         if (RuleLog.Due("RecoveryPipeline.RecoveryPipeline", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryPipeline.RecoveryPipeline", RuleLog.StatusSeconds, $"RecoveryPipeline.RecoveryPipeline(trace={trace})");
+            RuleLog.Every("RecoveryPipeline.RecoveryPipeline", RuleLog.StatusSeconds,
+                $"RecoveryPipeline.RecoveryPipeline(trace={trace})");
         }
 
         _pipeline = new OperationPipeline<RecoveryInput, RecoveryDecision>("RecoveryPipeline", Decide)
@@ -44,7 +45,8 @@ internal sealed class RecoveryPipeline
     {
         if (RuleLog.Due("RecoveryPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryPipeline.Evaluate", RuleLog.StatusSeconds, $"RecoveryPipeline.Evaluate(input={input})");
+            RuleLog.Every("RecoveryPipeline.Evaluate", RuleLog.StatusSeconds,
+                $"RecoveryPipeline.Evaluate(input={input})");
         }
 
         OperationResponse<RecoveryDecision> run = _pipeline.Run(input);

@@ -74,7 +74,8 @@ internal static class ApproachRules
             : ApproachAction.AtTarget;
         if (RuleLog.Due("ApproachRules.Decide:48", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ApproachRules.Decide:48", RuleLog.StatusSeconds, $"ApproachRules.Decide: returns {decideResult}");
+            RuleLog.Every("ApproachRules.Decide:48", RuleLog.StatusSeconds,
+                $"ApproachRules.Decide: returns {decideResult}");
         }
 
         return decideResult;
@@ -95,7 +96,8 @@ internal sealed class ApproachMeter
     {
         if (RuleLog.Due("ApproachMeter.Update", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ApproachMeter.Update", RuleLog.StatusSeconds, $"ApproachMeter.Update(distance={distance}, dt={dt})");
+            RuleLog.Every("ApproachMeter.Update", RuleLog.StatusSeconds,
+                $"ApproachMeter.Update(distance={distance}, dt={dt})");
         }
 
         if (distance < LastDistance - ApproachRules.CloserBy)
@@ -122,7 +124,8 @@ internal sealed class ApproachMeter
     {
         if (RuleLog.Due("ApproachMeter.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ApproachMeter.Reset", RuleLog.StatusSeconds, $"ApproachMeter.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("ApproachMeter.Reset", RuleLog.StatusSeconds,
+                $"ApproachMeter.Reset: entered (tick {Environment.TickCount})");
         }
 
         StuckSeconds = 0f;

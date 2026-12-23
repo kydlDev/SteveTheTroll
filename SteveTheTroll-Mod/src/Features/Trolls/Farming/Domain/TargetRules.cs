@@ -42,10 +42,9 @@ internal static class TargetRules
     /// D-174 (spot-return, made to wait for the arrival): a troll walking back to its REMEMBERED farm spot (D-163,
     /// user: "remember the spot where they've farmed") does not take a source near the way - the near search took over
     /// 5 m from the depot and the spot was never reached. Within SpotSearchMetres of the spot (= TrollFarmer's arrival
-    /// distance: run 172537 showed a 30 m zone still stopping the troll short of the spot) it searches as usual;
-    /// a long-range search walk (no remembered spot) keeps taking the first source in range on the way. Expected
-    /// outcome: true
-    /// = run the near search now.
+    /// distance: run 172537 showed a 30 m zone still stopping the troll short of the spot) it searches as usual; a
+    /// long-range search walk (no remembered spot) keeps taking the first source in range on the way. Expected outcome:
+    /// true = run the near search now.
     internal const float SpotSearchMetres = 12f;
 
     /// How long (s) a detour leg of `metres` may run before the next leg starts. Expected outcome: at least
@@ -94,8 +93,8 @@ internal static class TargetRules
             if (RuleLog.Due("TargetRules.Blocked:55", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TargetRules.Blocked:55", RuleLog.StatusSeconds,
-                    $"TargetRules.Blocked: returns false - inputs (me={me}, goal={goal}, " +
-                    $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
+                    $"TargetRules.Blocked: returns false - inputs (me={me}, goal={goal}, other={other}, " +
+                    $"ahead={ahead}, halfWidth={halfWidth})");
             }
 
             return false;
@@ -111,8 +110,8 @@ internal static class TargetRules
             if (RuleLog.Due("TargetRules.Blocked:64", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TargetRules.Blocked:64", RuleLog.StatusSeconds,
-                    $"TargetRules.Blocked: returns false - inputs (me={me}, goal={goal}, " +
-                    $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
+                    $"TargetRules.Blocked: returns false - inputs (me={me}, goal={goal}, other={other}, " +
+                    $"ahead={ahead}, halfWidth={halfWidth})");
             }
 
             return false;

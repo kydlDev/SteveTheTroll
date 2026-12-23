@@ -30,7 +30,8 @@ internal static class FarSources
     {
         if (RuleLog.Due("FarSources.FarYieldsItem", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarSources.FarYieldsItem", RuleLog.StatusSeconds, $"FarSources.FarYieldsItem(hash={hash}, item={item})");
+            RuleLog.Every("FarSources.FarYieldsItem", RuleLog.StatusSeconds,
+                $"FarSources.FarYieldsItem(hash={hash}, item={item})");
         }
 
         long key = ((long)hash << 20) ^ item.GetStableHashCode();
@@ -87,14 +88,17 @@ internal static class FarSources
             {
                 int sources = ScanFar(from, band, tier, gl, skip, bestD, bestP);
                 double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
-                TrollFarming.LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0", CultureInfo.InvariantCulture) +
-                          " .. " + range.ToString("0", CultureInfo.InvariantCulture) + " m, " + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms";
+                TrollFarming.LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in "
+                    + nearRange.ToString("0", CultureInfo.InvariantCulture) +
+                          " .. " + range.ToString("0", CultureInfo.InvariantCulture) + " m, "
+                              + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms";
                 int win = FarWinner(bestD);
                 if (win >= 0)
                 {
                     pos = bestP[win];
                     item = gl[win].Item;
-                    TrollFarming.LastFar += ", best " + item + " " + Mathf.Sqrt(bestD[win]).ToString("F0", CultureInfo.InvariantCulture) + " m away";
+                    TrollFarming.LastFar += ", best " + item + " "
+                        + Mathf.Sqrt(bestD[win]).ToString("F0", CultureInfo.InvariantCulture) + " m away";
                     found = true;
                 }
             }
@@ -184,8 +188,7 @@ internal static class FarSources
         if (RuleLog.Due("FarSources.ScanFar:181", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarSources.ScanFar:181", RuleLog.StatusSeconds,
-                $"FarSources.ScanFar: returns {sources} - inputs (from={from}, range={range}, " +
-                $"tier={tier})");
+                $"FarSources.ScanFar: returns {sources} - inputs (from={from}, range={range}, tier={tier})");
         }
 
         return sources;

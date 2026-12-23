@@ -54,7 +54,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (architecture V" + Architecture.Version + " " +
                     Architecture.Marker + ", dll built " +
-                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location)
+                        .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
                     ")");
 
         RuleLogSink.Connect(); // PROJECT_RULES 8
@@ -74,7 +75,9 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         Bundle = BundleLoader.Load();
         ModContent content = ModContent.Install();
 
-        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly); // the patches are declared in src/Integrations/Harmony (MIGRATION_DECISIONS A5)
+        new Harmony(ModGuid)
+            // the patches are declared in src/Integrations/Harmony (MIGRATION_DECISIONS A5)
+            .PatchAll(typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(content); // the KY hub page (F6) + the five features
@@ -98,7 +101,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     {
         if (RuleLog.Due("Plugin.Update", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Plugin.Update", RuleLog.StatusSeconds, $"Plugin.Update: entered (tick {Environment.TickCount})");
+            RuleLog.Every("Plugin.Update", RuleLog.StatusSeconds,
+                $"Plugin.Update: entered (tick {Environment.TickCount})");
         }
 
         if (_cfgWatcher != null)

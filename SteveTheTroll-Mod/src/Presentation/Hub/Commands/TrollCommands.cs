@@ -106,7 +106,8 @@ internal static class TrollCommands
                 TrollFollowTimeout.Touch(troll);
                 Notify.Show(Loc.T("stevethetroll_follow_now", shown), Notify.Kind.Good);
                 ModLog.Info("TrollCommands: " + shown + " follows " + p.GetPlayerName() + " (near, " +
-                            Vector3.Distance(troll.transform.position, p.transform.position).ToString("F0", CultureInfo.InvariantCulture) + " m)");
+                            Vector3.Distance(troll.transform.position, p.transform.position)
+                                .ToString("F0", CultureInfo.InvariantCulture) + " m)");
                 ok = ai.GetFollowTarget() == p.gameObject;
             }
         }
@@ -184,7 +185,8 @@ internal static class TrollCommands
         hit.m_damage.m_damage = Mathf.Max(troll.GetMaxHealth(), before) * Overkill;
         troll.Damage(hit);
         Notify.Show(Loc.T("stevethetroll_kill_done", shown), Notify.Kind.Death);
-        ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health " + before.ToString("F0", CultureInfo.InvariantCulture) +
+        ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health "
+            + before.ToString("F0", CultureInfo.InvariantCulture) +
                     ", hit " + hit.m_damage.m_damage.ToString("F0", CultureInfo.InvariantCulture) + " true damage)");
         bool dieResult = hit.m_damage.m_damage > before;
         if (RuleLog.Due("TrollCommands.Die:190", RuleLog.StatusSeconds))

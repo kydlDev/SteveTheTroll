@@ -132,7 +132,8 @@ internal static class TrollCounter
             {
                 s.LastIgnoredLog = now;
                 ModLog.Verbose("TrollCounter: " + TrollOrders.Shown(troll) + " ignores the hit of " + attacker.name +
-                               " - keeps working (" + (s.IgnoreUntil - now).ToString("F0", CultureInfo.InvariantCulture) + " s left)");
+                               " - keeps working (" + (s.IgnoreUntil - now).ToString("F0", CultureInfo.InvariantCulture)
+                                   + " s left)");
             }
 
             result = "ignore";
@@ -145,8 +146,7 @@ internal static class TrollCounter
         if (RuleLog.Due("TrollCounter.RespondTo:148", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCounter.RespondTo:148", RuleLog.StatusSeconds,
-                $"TrollCounter.RespondTo: returns \"{result}\" - inputs (troll={troll}, " +
-                $"attacker={attacker})");
+                $"TrollCounter.RespondTo: returns \"{result}\" - inputs (troll={troll}, attacker={attacker})");
         }
 
         return result;
@@ -179,8 +179,7 @@ internal static class TrollCounter
         if (RuleLog.Due("TrollCounter.Retaliate:181", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCounter.Retaliate:181", RuleLog.StatusSeconds,
-                $"TrollCounter.Retaliate: returns \"{result}\" - inputs (troll={troll}, " +
-                $"attacker={attacker})");
+                $"TrollCounter.Retaliate: returns \"{result}\" - inputs (troll={troll}, attacker={attacker})");
         }
 
         return result;
@@ -381,7 +380,8 @@ internal sealed partial class TrollChase : MonoBehaviour
         {
             ModLog.Verbose("TrollChase: " + TrollOrders.Shown(troll) + " chase of " + c.Target.name + " (" +
                            (c.Target.IsDead() ? "dead" : "alive") + ", " + c.Swings + " swing(s), " +
-                           (Time.time - c._start).ToString("F1", CultureInfo.InvariantCulture) + " s) is replaced by a new one at " +
+                           (Time.time - c._start).ToString("F1", CultureInfo.InvariantCulture)
+                               + " s) is replaced by a new one at " +
                            (target != null ? target.name : "?") + " before it logged its end");
         }
 
@@ -403,8 +403,10 @@ internal sealed partial class TrollChase : MonoBehaviour
                     (guard ? "guard / order" : "answers a hit") + ") at " + (target != null ? target.name : "?") +
                     ", " +
                     (target != null
-                        ? Vector3.Distance(troll.transform.position, target.transform.position).ToString("F1", CultureInfo.InvariantCulture)
-                        : "?") + " m away, speed " + troll.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) +
+                        ? Vector3.Distance(troll.transform.position, target.transform.position)
+                            .ToString("F1", CultureInfo.InvariantCulture)
+                        : "?") + " m away, speed " + troll.GetVelocity().magnitude.ToString("F1",
+                            CultureInfo.InvariantCulture) +
                     " m/s, in no-hit zone " +
                     TrollNoHit.InZone(troll.transform.position));
         TrollChase begin = c;
@@ -420,7 +422,8 @@ internal sealed partial class TrollChase : MonoBehaviour
     {
         if (RuleLog.Due("TrollChase.Mv", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.Mv", RuleLog.StatusSeconds, $"TrollChase.Mv: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollChase.Mv", RuleLog.StatusSeconds,
+                $"TrollChase.Mv: entered (tick {Environment.TickCount})");
         }
 
         if (_ctx == null)
@@ -520,7 +523,8 @@ internal sealed partial class TrollChase : MonoBehaviour
         _nextPushSwing = 0f;
         _stuckFor = 0f;
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " makes no progress towards " + Target.name + " (" +
-                    trigger + ", " + flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m) - " + what + ": pushes through");
+                    trigger + ", " + flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m) - " + what
+                        + ": pushes through");
         if (RuleLog.Due("TrollChase.PushThrough:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollChase.PushThrough:0", RuleLog.StatusSeconds,
@@ -564,7 +568,8 @@ internal sealed partial class TrollChase : MonoBehaviour
                     TrollHold.Describe(body) + ", " + TrollMoveDiag.Describe(body, point) + " - blocker probe: " +
                     what + " - " + feelerLog + " - detour " + _detours +
                     detourWhere +
-                    " (free run right " + freeRight.ToString("F1", CultureInfo.InvariantCulture) + " m, left " + freeLeft.ToString("F1", CultureInfo.InvariantCulture) + " m" +
+                    " (free run right " + freeRight.ToString("F1", CultureInfo.InvariantCulture) + " m, left "
+                        + freeLeft.ToString("F1", CultureInfo.InvariantCulture) + " m" +
                     (_lastDetourFailed ? ", the side of the last failed detour is penalised" : "") + "), walking to " +
                     to.ToString("F0", CultureInfo.InvariantCulture));
         if (RuleLog.Due("TrollChase.SideStep:0", RuleLog.StatusSeconds))
@@ -583,8 +588,7 @@ internal sealed partial class TrollChase : MonoBehaviour
         if (RuleLog.Due("TrollChase.PickSide:586", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollChase.PickSide:586", RuleLog.StatusSeconds,
-                $"TrollChase.PickSide: returns {goRight} - inputs (freeRight={freeRight}, " +
-                $"freeLeft={freeLeft})");
+                $"TrollChase.PickSide: returns {goRight} - inputs (freeRight={freeRight}, freeLeft={freeLeft})");
         }
 
         return goRight;
@@ -603,7 +607,8 @@ internal sealed partial class TrollChase : MonoBehaviour
         else if (Physics.SphereCast(chest, BodyRadius, dir, out hit, SphereMetres))
         {
             blocker = "nothing within 4 m, a body-wide cast finds " + hit.collider.name + " of " +
-                      hit.collider.transform.root.name + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
+                      hit.collider.transform.root.name + " at "
+                          + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
         }
         else
         {
@@ -625,7 +630,8 @@ internal sealed partial class TrollChase : MonoBehaviour
     {
         if (RuleLog.Due("TrollChase.FreeRun", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollChase.FreeRun", RuleLog.StatusSeconds, $"TrollChase.FreeRun(from={from}, offset={offset})");
+            RuleLog.Every("TrollChase.FreeRun", RuleLog.StatusSeconds,
+                $"TrollChase.FreeRun(from={from}, offset={offset})");
         }
 
         float length = offset.magnitude;
@@ -655,7 +661,8 @@ internal sealed partial class TrollChase : MonoBehaviour
                 {
                     ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + _drySwings +
                                 " swing(s) did not hurt " + Target.name + " - steps closer (to " +
-                                (ChaseRules.CloseFactor * Percent).ToString("0", CultureInfo.InvariantCulture) + " % of its reach)");
+                                (ChaseRules.CloseFactor * Percent).ToString("0", CultureInfo.InvariantCulture)
+                                    + " % of its reach)");
                 }
             }
             else
@@ -677,8 +684,7 @@ internal sealed partial class TrollChase : MonoBehaviour
             if (RuleLog.Due("TrollChase.Note:679", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollChase.Note:679", RuleLog.StatusSeconds,
-                    $"TrollChase.Note: returns - inputs (me={me}, why={why}, distance={distance}, " +
-                    $"reach={reach})");
+                    $"TrollChase.Note: returns - inputs (me={me}, why={why}, distance={distance}, reach={reach})");
             }
 
             return;
@@ -686,10 +692,13 @@ internal sealed partial class TrollChase : MonoBehaviour
 
         _nextNote = Time.time + NoteSeconds;
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " does not swing at " +
-                    (Target != null ? Target.name : "?") + " - " + why + " (" + distance.ToString("F1", CultureInfo.InvariantCulture) +
+                    (Target != null ? Target.name : "?") + " - " + why + " ("
+                        + distance.ToString("F1", CultureInfo.InvariantCulture) +
                     " m, reach " + reach.ToString("F1", CultureInfo.InvariantCulture) + " m, height difference " +
-                    (Target != null ? (Target.transform.position.y - transform.position.y).ToString("F1", CultureInfo.InvariantCulture) : "?") +
-                    " m, speed " + me.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s, " + Swings + " swing(s), " +
+                    (Target != null ? (Target.transform.position.y - transform.position.y).ToString("F1",
+                        CultureInfo.InvariantCulture) : "?") +
+                    " m, speed " + me.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s, "
+                        + Swings + " swing(s), " +
                     _detours + " detour(s) so far)");
     }
 }

@@ -72,7 +72,8 @@ internal sealed partial class TrollRage : MonoBehaviour
     {
         if (RuleLog.Due("TrollRage.Update", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRage.Update", RuleLog.StatusSeconds, $"TrollRage.Update: aura light {_light}, swings {_swings}");
+            RuleLog.Every("TrollRage.Update", RuleLog.StatusSeconds,
+                $"TrollRage.Update: aura light {_light}, swings {_swings}");
         }
 
         UpdateAura();
@@ -181,7 +182,8 @@ internal sealed partial class TrollRage : MonoBehaviour
         rage.NoteBefore(troll);
         rage._engaged.UnionWith(seen);
         ModLog.Info("TrollRage: " + TrollOrders.Shown(troll) + " is ENRAGED - " + first.name + " is " +
-                    Vector3.Distance(troll.transform.position, first.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
+                    Vector3.Distance(troll.transform.position, first.transform.position)
+                        .ToString("F1", CultureInfo.InvariantCulture) +
                     " m from it, " + Vector3.Distance(owner.transform.position, first.transform.position)
                         .ToString("F1", CultureInfo.InvariantCulture) + " m from " + owner.GetPlayerName());
         return true;
@@ -194,7 +196,8 @@ internal sealed partial class TrollRage : MonoBehaviour
         {
             if (RuleLog.Due("TrollRage.Prune:small", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TrollRage.Prune:small", RuleLog.StatusSeconds, $"TrollRage.Prune: nothing to drop, {States.Count} kept");
+                RuleLog.Every("TrollRage.Prune:small", RuleLog.StatusSeconds,
+                    $"TrollRage.Prune: nothing to drop, {States.Count} kept");
             }
 
             return;
@@ -282,7 +285,8 @@ internal sealed partial class TrollRage : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.Threat", RuleLog.StatusSeconds, $"TrollRage.Threat: returns {result} - creature {c}");
+            ModLog.Every("TrollRage.Threat", RuleLog.StatusSeconds,
+                $"TrollRage.Threat: returns {result} - creature {c}");
         }
 
         return result;
@@ -360,10 +364,12 @@ internal sealed partial class TrollRage : MonoBehaviour
             if (me != null)
             {
                 ModLog.Info("TrollRage: " + TrollOrders.Shown(me) + " calms down after " +
-                            (Time.time - _startedAt).ToString("F0", CultureInfo.InvariantCulture) + " s, " + _swings + " swing(s), " +
+                            (Time.time - _startedAt).ToString("F0", CultureInfo.InvariantCulture) + " s, " + _swings
+                                + " swing(s), " +
                             _secondarySwings + " secondary" +
                             (Time.time < state.LockedUntil
-                                ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0", CultureInfo.InvariantCulture) + " s"
+                                ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0",
+                                    CultureInfo.InvariantCulture) + " s"
                                 : ""));
             }
 
@@ -374,8 +380,7 @@ internal sealed partial class TrollRage : MonoBehaviour
         if (RuleLog.Due("TrollRage.Run:360", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRage.Run:360", RuleLog.StatusSeconds,
-                $"TrollRage.Run: returns {result} - raging {state.Raging}, locked " +
-                $"until {state.LockedUntil}");
+                $"TrollRage.Run: returns {result} - raging {state.Raging}, locked until {state.LockedUntil}");
         }
 
         return result;

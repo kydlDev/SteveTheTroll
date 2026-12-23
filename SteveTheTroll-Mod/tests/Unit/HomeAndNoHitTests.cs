@@ -31,7 +31,8 @@ public class HomeAndNoHitTests
             {
                 Assert.That(new Vector2(c.x, c.z).magnitude, Is.EqualTo(15f).Within(1e-3), "spot " + n);
                 Assert.That(c.y, Is.EqualTo(0f));
-                Assert.That(seen.Add(c.x.ToString("F2", CultureInfo.InvariantCulture) + "/" + c.z.ToString("F2", CultureInfo.InvariantCulture)), Is.True, "two trolls on one spot");
+                Assert.That(seen.Add(c.x.ToString("F2", CultureInfo.InvariantCulture) + "/"
+                    + c.z.ToString("F2", CultureInfo.InvariantCulture)), Is.True, "two trolls on one spot");
             }
         }
     }

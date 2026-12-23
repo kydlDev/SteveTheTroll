@@ -31,7 +31,8 @@ internal static partial class TestHooks
         {
             throw new InvalidOperationException("troll offset (" + dx + ", " + dz +
                                                 ") is not in front of the player (facing " +
-                                                fwd.normalized.ToString("F2", CultureInfo.InvariantCulture) + ") - spawn trolls in front (D-172)");
+                                                fwd.normalized.ToString("F2", CultureInfo.InvariantCulture)
+                                                    + ") - spawn trolls in front (D-172)");
         }
 
         if (off.magnitude < minMetres)
@@ -41,8 +42,10 @@ internal static partial class TestHooks
 
         Vector3 at = p.transform.position + off;
         at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
-        ModLog.Info("TestHooks: troll spawned " + off.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the player at " +
-                    at.ToString("F0", CultureInfo.InvariantCulture) + (off.magnitude > new Vector2(dx, dz).magnitude + PushedMetres
+        ModLog.Info("TestHooks: troll spawned " + off.magnitude.ToString("F1", CultureInfo.InvariantCulture)
+            + " m from the player at " +
+                    at.ToString("F0", CultureInfo.InvariantCulture)
+                        + (off.magnitude > new Vector2(dx, dz).magnitude + PushedMetres
                         ? " (pushed out to " + minMetres + " m)"
                         : ""));
         ModLog.Info("TestHooks: ground under the spawn " + GroundProbe(at));
@@ -77,7 +80,8 @@ internal static partial class TestHooks
         // only SOLID colliders on layers a character collides with: physics pushes the troll out of those, not out of
         // triggers or canopy "viewblock" volumes (bodyspace-focus run: with every layer + triggers the canopy of
         // farm-chops-tree's planted tree 11 m away counted and the test lost its tree)
-        foreach (Collider c in Physics.OverlapCapsule(at + Vector3.up * BodyRadius, at + Vector3.up * BodyTopMetres, BodyRadius, CharacterMask(),
+        foreach (Collider c in Physics.OverlapCapsule(at + Vector3.up * BodyRadius, at + Vector3.up * BodyTopMetres,
+            BodyRadius, CharacterMask(),
                      QueryTriggerInteraction.Ignore))
         {
             ZNetView v = c.GetComponentInParent<ZNetView>();
@@ -116,9 +120,11 @@ internal static partial class TestHooks
         sb.Append("terrain ").Append(WorldGenerator.instance != null
                 ? WorldGenerator.instance.GetHeight(at.x, at.z).ToString("F1", CultureInfo.InvariantCulture)
                 : "?")
-            .Append(", GetGroundHeight ").Append(ZoneSystem.instance.GetGroundHeight(at).ToString("F1", CultureInfo.InvariantCulture))
+            .Append(", GetGroundHeight ").Append(ZoneSystem.instance.GetGroundHeight(at).ToString("F1",
+                CultureInfo.InvariantCulture))
             .Append(", liquid ").Append(Floating.GetLiquidLevel(at).ToString("F1", CultureInfo.InvariantCulture))
-            .Append(", sea ").Append(ZoneSystem.instance.m_waterLevel.ToString("F0", CultureInfo.InvariantCulture)).Append("; hits down from +30 m:");
+            .Append(", sea ").Append(ZoneSystem.instance.m_waterLevel.ToString("F0", CultureInfo.InvariantCulture))
+                .Append("; hits down from +30 m:");
         RaycastHit[] hits = Physics.RaycastAll(at + Vector3.up * 30f, Vector3.down, 120f, ~0,
             QueryTriggerInteraction.Collide);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -132,7 +138,8 @@ internal static partial class TestHooks
 
             sb.Append(' ').Append(h.collider.transform.root.name).Append('/').Append(h.collider.name).Append('[')
                 .Append(LayerMask.LayerToName(h.collider.gameObject.layer))
-                .Append(h.collider.isTrigger ? ",trigger" : "").Append("]@").Append(h.point.y.ToString("F1", CultureInfo.InvariantCulture));
+                .Append(h.collider.isTrigger ? ",trigger" : "").Append("]@")
+                    .Append(h.point.y.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         if (hits.Length == 0)

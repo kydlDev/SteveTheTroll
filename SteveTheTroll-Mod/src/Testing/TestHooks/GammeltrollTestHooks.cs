@@ -50,7 +50,8 @@ internal static class GammeltrollTestHooks
             var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             Vector3 from = new Vector3(centre.x, y, centre.z) + dir * RayStart;
             var ray = new Ray(from, -dir);
-            if (col.Raycast(ray, out RaycastHit hit, RayStart * ThereAndBack) && Vector3.Dot(dir, toPlayer.normalized) > bestDot)
+            if (col.Raycast(ray, out RaycastHit hit, RayStart * ThereAndBack)
+                && Vector3.Dot(dir, toPlayer.normalized) > bestDot)
             {
                 bestDot = Vector3.Dot(dir, toPlayer.normalized);
                 best = hit.point;
@@ -60,7 +61,8 @@ internal static class GammeltrollTestHooks
 
         if (bestDot < -1f)
         {
-            ModLog.Warn("GammeltrollTestHooks: no surface of " + target.name + " at " + height.ToString("F1", CultureInfo.InvariantCulture) + " m");
+            ModLog.Warn("GammeltrollTestHooks: no surface of " + target.name + " at "
+                + height.ToString("F1", CultureInfo.InvariantCulture) + " m");
             return "no surface";
         }
 
@@ -68,8 +70,10 @@ internal static class GammeltrollTestHooks
         Vector3 stand = best + bestDir * metres;
         stand.y = ZoneSystem.instance.GetGroundHeight(stand) + AboveGround;
         p.TeleportTo(stand, Quaternion.LookRotation(-bestDir), false);
-        ModLog.Info("GammeltrollTestHooks: player stands " + metres.ToString("F1", CultureInfo.InvariantCulture) + " m from the leg of " +
-                    target.name + " at " + best.ToString("F1", CultureInfo.InvariantCulture) + " (ground " + stand.ToString("F1", CultureInfo.InvariantCulture) + ")");
+        ModLog.Info("GammeltrollTestHooks: player stands " + metres.ToString("F1", CultureInfo.InvariantCulture)
+            + " m from the leg of " +
+                    target.name + " at " + best.ToString("F1", CultureInfo.InvariantCulture) + " (ground "
+                        + stand.ToString("F1", CultureInfo.InvariantCulture) + ")");
         return best.ToString("F1", CultureInfo.InvariantCulture);
     }
 
@@ -82,7 +86,8 @@ internal static class GammeltrollTestHooks
         Vector3 dir = (_leg - p.GetEyePoint()).normalized;
         p.SetLookDir(dir);
         float pitch = Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;
-        ModLog.Info("GammeltrollTestHooks: player looks at the leg point " + _leg.ToString("F1", CultureInfo.InvariantCulture) + ", pitch " +
+        ModLog.Info("GammeltrollTestHooks: player looks at the leg point "
+            + _leg.ToString("F1", CultureInfo.InvariantCulture) + ", pitch " +
                     pitch.ToString("F0", CultureInfo.InvariantCulture));
         return pitch;
     }
@@ -96,8 +101,10 @@ internal static class GammeltrollTestHooks
         Player p = Player.m_localPlayer;
         string text = cam == null
             ? "no camera"
-            : "camera " + cam.position.ToString("F1", CultureInfo.InvariantCulture) + " forward " + cam.forward.ToString("F2", CultureInfo.InvariantCulture) + ", eyes " +
-              p.GetEyePoint().ToString("F1", CultureInfo.InvariantCulture) + ", look " + p.GetLookDir().ToString("F2", CultureInfo.InvariantCulture) + ", player " +
+            : "camera " + cam.position.ToString("F1", CultureInfo.InvariantCulture) + " forward "
+                + cam.forward.ToString("F2", CultureInfo.InvariantCulture) + ", eyes " +
+              p.GetEyePoint().ToString("F1", CultureInfo.InvariantCulture) + ", look "
+                  + p.GetLookDir().ToString("F2", CultureInfo.InvariantCulture) + ", player " +
               p.transform.position.ToString("F1", CultureInfo.InvariantCulture);
         ModLog.Info("GammeltrollTestHooks: " + text);
         return text;

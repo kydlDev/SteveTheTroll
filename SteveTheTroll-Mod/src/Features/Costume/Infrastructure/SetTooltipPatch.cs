@@ -38,8 +38,7 @@ internal static class SetTooltipPatch
             if (RuleLog.Due("SetTooltipPatch.Postfix:28", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SetTooltipPatch.Postfix:28", RuleLog.StatusSeconds,
-                    $"SetTooltipPatch.Postfix: returns - inputs (__instance={__instance}, " +
-                    $"__result={__result})");
+                    $"SetTooltipPatch.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
             }
 
             return;
@@ -78,7 +77,8 @@ internal static class SetTooltipPatch
     {
         if (RuleLog.Due("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds, $"SetTooltipPatch.IsStaminaLine(line={line})");
+            RuleLog.Every("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds,
+                $"SetTooltipPatch.IsStaminaLine(line={line})");
         }
 
         return line != null && (line.IndexOf("stamina", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -202,8 +202,8 @@ internal static class SlipperSetSecretPatch
         if (Logged.Add("hidden"))
         {
             ModLog.Verbose(
-                $"SlipperSetSecretPatch: slippers tooltip without the set (costume not crafted yet) " +
-                $"(tick {Environment.TickCount})");
+                $"SlipperSetSecretPatch: slippers tooltip without the set (costume not crafted yet) (tick " +
+                $"{Environment.TickCount})");
         }
     }
 

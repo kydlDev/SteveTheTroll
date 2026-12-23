@@ -41,7 +41,8 @@ internal sealed class PickupExecutor
     {
         if (RuleLog.Due("PickupExecutor.Execute", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PickupExecutor.Execute", RuleLog.StatusSeconds, $"PickupExecutor.Execute(troll={troll}, action={action})");
+            RuleLog.Every("PickupExecutor.Execute", RuleLog.StatusSeconds,
+                $"PickupExecutor.Execute(troll={troll}, action={action})");
         }
 
         if (action == PickupAction.Skip)

@@ -32,7 +32,8 @@ internal static class TrollDistance
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollDistance.Text", RuleLog.StatusSeconds, $"TrollDistance.Text: returns {text} for {metres}");
+            ModLog.Every("TrollDistance.Text", RuleLog.StatusSeconds,
+                $"TrollDistance.Text: returns {text} for {metres}");
         }
 
         return text;

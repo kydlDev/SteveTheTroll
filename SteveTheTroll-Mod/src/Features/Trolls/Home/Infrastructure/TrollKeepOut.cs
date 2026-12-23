@@ -31,7 +31,8 @@ internal static class TrollKeepOut
     {
         if (RuleLog.Due("TrollKeepOut.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollKeepOut.Prefix", RuleLog.StatusSeconds, $"TrollKeepOut.Prefix(ai={ai}, body={body}, point={point})");
+            RuleLog.Every("TrollKeepOut.Prefix", RuleLog.StatusSeconds,
+                $"TrollKeepOut.Prefix(ai={ai}, body={body}, point={point})");
         }
 
         float radius = ModSettings.PlayerKeepOutRange.Value;
@@ -49,9 +50,12 @@ internal static class TrollKeepOut
                 if (Time.time >= _nextLog)
                 {
                     _nextLog = Time.time + LogPause;
-                    ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of " + radius.ToString("F1", CultureInfo.InvariantCulture) +
-                                   " m around " + player.GetPlayerName() + " - walks to (" + wx.ToString("F1", CultureInfo.InvariantCulture) + ", " +
-                                   wz.ToString("F1", CultureInfo.InvariantCulture) + ") instead of (" + point.x.ToString("F1", CultureInfo.InvariantCulture) + ", " +
+                    ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of "
+                        + radius.ToString("F1", CultureInfo.InvariantCulture) +
+                                   " m around " + player.GetPlayerName() + " - walks to ("
+                                       + wx.ToString("F1", CultureInfo.InvariantCulture) + ", " +
+                                   wz.ToString("F1", CultureInfo.InvariantCulture) + ") instead of ("
+                                       + point.x.ToString("F1", CultureInfo.InvariantCulture) + ", " +
                                    point.z.ToString("F1", CultureInfo.InvariantCulture) + ")");
                 }
 
@@ -75,7 +79,8 @@ internal static class TrollKeepOut
         float turn = (Math.Abs(body.GetInstanceID()) % 5 - 2) * 0.35f;
         if (RuleLog.Due("TrollKeepOut.Spread", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollKeepOut.Spread", RuleLog.StatusSeconds, $"TrollKeepOut.Spread: returns {turn} - body {body}");
+            RuleLog.Every("TrollKeepOut.Spread", RuleLog.StatusSeconds,
+                $"TrollKeepOut.Spread: returns {turn} - body {body}");
         }
 
         return turn;
@@ -88,7 +93,8 @@ internal static class TrollKeepOut
         bool fights = monster != null && monster.GetTargetCreature() != null;
         if (RuleLog.Due("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds, $"TrollKeepOut.FightsCreature: returns {fights} - ai {ai}");
+            RuleLog.Every("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds,
+                $"TrollKeepOut.FightsCreature: returns {fights} - ai {ai}");
         }
 
         return fights;

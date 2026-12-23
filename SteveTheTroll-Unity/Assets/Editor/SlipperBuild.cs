@@ -177,14 +177,12 @@ namespace SteveTheTroll.EditorTools
                     var holder = new GameObject("TrollHolder_" + side); temp.Add(holder);
                     var visualSrc = trollAsset.transform.Find("Visual");
                     var copy = (GameObject)Object.Instantiate(visualSrc.gameObject, holder.transform, false);
-                    copy.name = "TrollVisua" +
-                        "l"; copy.transform.localPosition = Vector3.zero;
+                    copy.name = "TrollVisual"; copy.transform.localPosition = Vector3.zero;
                         copy.transform.localRotation = Quaternion.identity;
                     Strip(copy);
                     var logAttach = logItem.transform.Find("attach");
                     var logGo = (GameObject)Object.Instantiate(logAttach.gameObject, holder.transform, false);
-                    logGo.name = "TrollLo" +
-                        "g"; logGo.transform.localPosition = Vector3.zero;
+                    logGo.name = "TrollLog"; logGo.transform.localPosition = Vector3.zero;
                         logGo.transform.localRotation = Quaternion.identity; Strip(logGo);
                     var tbody = TrollFitMath.FindBody(copy.transform);
                     int n2 = TrollFitMath.PosedBones.Length;
@@ -267,8 +265,7 @@ namespace SteveTheTroll.EditorTools
                             wn[i] = toBody.MultiplyVector(lw.MultiplyVector(n[i])).normalized;
                             ww[i] = rigid;
                         }
-                        geo.Add("TrollLo" +
-                            "g", wv, wn, lm.uv, Enumerable.Range(0,
+                        geo.Add("TrollLog", wv, wn, lm.uv, Enumerable.Range(0,
                                 lm.subMeshCount).Select(s => lm.GetTriangles(s)).ToArray(), ww);
                         trollVerts += v.Length;
                     }
@@ -320,8 +317,8 @@ namespace SteveTheTroll.EditorTools
             string to = TexDir + "/" + name;
             if (AssetDatabase.LoadAssetAtPath<Texture2D>(to) == null)
             {
-                if (!AssetDatabase.CopyAsset(from, to)) { Log("WARNING: could not copy " + from + " ->" +
-                    " " + to); return null; }
+                if (!AssetDatabase.CopyAsset(from, to)) { Log("WARNING: could not copy " + from + " " +
+                    "-> " + to); return null; }
                 AssetDatabase.ImportAsset(to);
             }
             var imp = AssetImporter.GetAtPath(to);

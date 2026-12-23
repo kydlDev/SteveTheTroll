@@ -62,7 +62,8 @@ internal static class TrollPath
         }
 
         BadSpots.Add(new KeyValuePair<Vector3, float>(at, Time.time));
-        ModLog.Info("TrollPath: bad spot at " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" + who + ") - " + BadSpots.Count +
+        ModLog.Info("TrollPath: bad spot at " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" + who + ") - "
+            + BadSpots.Count +
                     " remembered for " + PathRules.BadSpotSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
         return BadSpots.Count;
     }
@@ -73,7 +74,8 @@ internal static class TrollPath
     {
         if (RuleLog.Due("TrollPath.PassesBadSpot", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollPath.PassesBadSpot", RuleLog.StatusSeconds, $"TrollPath.PassesBadSpot(from={from}, to={to})");
+            RuleLog.Every("TrollPath.PassesBadSpot", RuleLog.StatusSeconds,
+                $"TrollPath.PassesBadSpot(from={from}, to={to})");
         }
 
         Prune();
@@ -141,8 +143,7 @@ internal static class TrollPath
         if (RuleLog.Due("TrollPath.SmallBlocker:145", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollPath.SmallBlocker:145", RuleLog.StatusSeconds,
-                $"TrollPath.SmallBlocker: returns {small} - inputs (troll={troll}, goal={goal}, " +
-                $"ignore={ignore})");
+                $"TrollPath.SmallBlocker: returns {small} - inputs (troll={troll}, goal={goal}, ignore={ignore})");
         }
 
         return small;
@@ -219,8 +220,8 @@ internal static class TrollPath
         if (RuleLog.Due("TrollPath.Feelers:231", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollPath.Feelers:231", RuleLog.StatusSeconds,
-                $"TrollPath.Feelers: returns {ok} - inputs (troll={troll}, goal={goal}, " +
-                $"ignore={ignore}, stepMetres={stepMetres})");
+                $"TrollPath.Feelers: returns {ok} - inputs (troll={troll}, goal={goal}, ignore={ignore}, " +
+                $"stepMetres={stepMetres})");
         }
 
         return ok;
@@ -249,7 +250,8 @@ internal static class TrollPath
             Vector3 end = pos + dir * Mathf.Min(free, stepMetres);
             bool bad = PassesBadSpot(pos, end);
             float score = PathRules.FeelerScore(free, a, bad);
-            sb.Append(a.ToString("+0;-0;0", CultureInfo.InvariantCulture)).Append(':').Append(free.ToString("F0", CultureInfo.InvariantCulture)).Append(bad ? "b" : "").Append(' ');
+            sb.Append(a.ToString("+0;-0;0", CultureInfo.InvariantCulture)).Append(':')
+                .Append(free.ToString("F0", CultureInfo.InvariantCulture)).Append(bad ? "b" : "").Append(' ');
             if (score > best)
             {
                 found = true;
@@ -264,7 +266,8 @@ internal static class TrollPath
             Vector3 go = Quaternion.Euler(0f, bestAngle, 0f) * line;
             point = pos + go * Mathf.Min(bestFree - 1f, stepMetres);
             point.y = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(point) : point.y;
-            log = "feelers (deg:free m, b = bad spot) " + sb + "- takes " + bestAngle.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " deg (" +
+            log = "feelers (deg:free m, b = bad spot) " + sb + "- takes "
+                + bestAngle.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " deg (" +
                   bestFree.ToString("F1", CultureInfo.InvariantCulture) + " m free)";
         }
         else
@@ -329,7 +332,8 @@ internal static class TrollPath
     {
         if (RuleLog.Due("TrollPath.Prune", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollPath.Prune", RuleLog.StatusSeconds, $"TrollPath.Prune: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollPath.Prune", RuleLog.StatusSeconds,
+                $"TrollPath.Prune: entered (tick {Environment.TickCount})");
         }
 
         BadSpots.RemoveAll(b => !PathRules.StillBad(b.Value, Time.time));
@@ -356,7 +360,8 @@ internal static class TrollPath
     {
         if (RuleLog.Due("TrollPath.DistanceToSegment", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollPath.DistanceToSegment", RuleLog.StatusSeconds, $"TrollPath.DistanceToSegment(p={p}, a={a}, b={b})");
+            RuleLog.Every("TrollPath.DistanceToSegment", RuleLog.StatusSeconds,
+                $"TrollPath.DistanceToSegment(p={p}, a={a}, b={b})");
         }
 
         p.y = a.y = b.y = 0f;

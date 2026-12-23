@@ -39,7 +39,8 @@ internal static class PlainRocks
 
         if (RuleLog.Due("PlainRocks.Is:43", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PlainRocks.Is:43", RuleLog.StatusSeconds, $"PlainRocks.Is: returns {plain} - inputs (c={c}) - {what}");
+            RuleLog.Every("PlainRocks.Is:43", RuleLog.StatusSeconds,
+                $"PlainRocks.Is: returns {plain} - inputs (c={c}) - {what}");
         }
 
         return plain;
@@ -79,7 +80,8 @@ internal static class PlainRocks
 
         if (RuleLog.Due("PlainRocks.DropsOf:82", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PlainRocks.DropsOf:82", RuleLog.StatusSeconds, $"PlainRocks.DropsOf: returns {drops.Count} drop(s)");
+            RuleLog.Every("PlainRocks.DropsOf:82", RuleLog.StatusSeconds,
+                $"PlainRocks.DropsOf: returns {drops.Count} drop(s)");
         }
 
         return drops;
@@ -136,7 +138,8 @@ internal static class PlainRocks
     {
         if (RuleLog.Due("PlainRocks.Collect", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PlainRocks.Collect", RuleLog.StatusSeconds, $"PlainRocks.Collect(table={table}, into={into})");
+            RuleLog.Every("PlainRocks.Collect", RuleLog.StatusSeconds,
+                $"PlainRocks.Collect(table={table}, into={into})");
         }
 
         if (table == null || table.m_drops == null)

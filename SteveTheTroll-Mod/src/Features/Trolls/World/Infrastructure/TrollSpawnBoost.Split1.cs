@@ -61,7 +61,8 @@ internal static partial class TrollSpawnBoost
         private static string StoredSet(ZDO zdo)
         {
             string want = zdo != null ? zdo.GetString(SetKey) : "";
-            if (want.Length == 0 && zdo != null && zdo.GetString(ZDOVars.s_tamedName).StartsWith("Steve", StringComparison.Ordinal))
+            if (want.Length == 0 && zdo != null && zdo.GetString(ZDOVars.s_tamedName).StartsWith("Steve",
+                StringComparison.Ordinal))
             {
                 want = LogSet;
             }
@@ -99,8 +100,7 @@ internal static partial class TrollSpawnBoost
             if (RuleLog.Due("LogForBoosted.TakePending:542", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LogForBoosted.TakePending:542", RuleLog.StatusSeconds,
-                    $"LogForBoosted.TakePending: returns '{want}' - boosted {boosted} - inputs " +
-                    $"(inst={inst})");
+                    $"LogForBoosted.TakePending: returns '{want}' - boosted {boosted} - inputs (inst={inst})");
             }
 
             return want;
@@ -151,7 +151,8 @@ internal static partial class TrollSpawnBoost
             }
 
             ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
-                        inst.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " gets the " + want + " set (" +
+                        inst.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " gets the " + want
+                            + " set (" +
                         (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
             if (RuleLog.Due("LogForBoosted.StoreSet:0", RuleLog.StatusSeconds))
             {

@@ -33,7 +33,8 @@ internal static class HubAssignment
         {
             if (RuleLog.Due("HubAssignment.ZdoOf:214", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("HubAssignment.ZdoOf:214", RuleLog.StatusSeconds, $"HubAssignment.ZdoOf: returns null - inputs (t={t})");
+                RuleLog.Every("HubAssignment.ZdoOf:214", RuleLog.StatusSeconds,
+                    $"HubAssignment.ZdoOf: returns null - inputs (t={t})");
             }
 
             return null;
@@ -59,7 +60,8 @@ internal static class HubAssignment
         int assigned = z != null ? z.GetInt(HubRegistry.AssignKey) : 0;
         if (RuleLog.Due("HubAssignment.Assigned:244", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubAssignment.Assigned:244", RuleLog.StatusSeconds, $"HubAssignment.Assigned: returns {assigned}");
+            RuleLog.Every("HubAssignment.Assigned:244", RuleLog.StatusSeconds,
+                $"HubAssignment.Assigned: returns {assigned}");
         }
 
         return assigned;
@@ -85,7 +87,8 @@ internal static class HubAssignment
         }
 
         z.Set(HubRegistry.AssignKey, number);
-        ModLog.Info("HubAssignment: " + t.Shown(null) + " now uses " + (number == 0 ? "the nearest hub" : "HUB " + number));
+        ModLog.Info("HubAssignment: " + t.Shown(null) + " now uses "
+            + (number == 0 ? "the nearest hub" : "HUB " + number));
         if (HubTab.Tab != null)
         {
             HubTab.Tab.Refresh();

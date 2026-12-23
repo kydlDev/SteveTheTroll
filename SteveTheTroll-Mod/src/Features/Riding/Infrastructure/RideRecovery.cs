@@ -16,9 +16,8 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 ///     never read): when the game closed while the player rode a troll, the troll kept "ridden by this player" in its
 ///     ZDO (another player could not mount it) and nobody sent it back. After a login this reads the mount file, waits
 ///     until that troll is loaded, frees it (RideSession.Release: marker cleared, follow order dropped, so TrollIdle
-///     sends it back to work from its hub) and empties the file. The DECISION is RideRules.OnLogin
-///     (game-free, unit-tested);
-///     this class only reads the game and acts.
+///     sends it back to work from its hub) and empties the file. The DECISION is RideRules.OnLogin (game-free,
+///     unit-tested); this class only reads the game and acts.
 /// </summary>
 internal static class RideRecovery
 {
@@ -69,13 +68,14 @@ internal static class RideRecovery
         if (Pending.Length > 0)
         {
             ModLog.Info(
-                $"RideRecovery: login of {p.GetPlayerName()} with a mount file for troll {Pending} (the game " +
-                $"closed during a ride) - it is freed once it is loaded");
+                $"RideRecovery: login of {p.GetPlayerName()} with a mount file for troll {Pending} (the game closed " +
+                $"during a ride) - it is freed once it is loaded");
         }
 
         if (RuleLog.Due("RideRecovery.Login:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRecovery.Login:0", RuleLog.StatusSeconds, $"RideRecovery.Login: pending '{Pending}' - inputs (p={p})");
+            RuleLog.Every("RideRecovery.Login:0", RuleLog.StatusSeconds,
+                $"RideRecovery.Login: pending '{Pending}' - inputs (p={p})");
         }
     }
 
@@ -112,7 +112,8 @@ internal static class RideRecovery
                 string apply = Last;
                 if (RuleLog.Due("RideRecovery.Apply:110", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("RideRecovery.Apply:110", RuleLog.StatusSeconds, $"RideRecovery.Apply: returns {apply}");
+                    RuleLog.Every("RideRecovery.Apply:110", RuleLog.StatusSeconds,
+                        $"RideRecovery.Apply: returns {apply}");
                 }
 
                 return apply;
@@ -133,7 +134,8 @@ internal static class RideRecovery
                 string applyResult = Done(freed ? "released" : "release failed", step);
                 if (RuleLog.Due("RideRecovery.Apply:131", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("RideRecovery.Apply:131", RuleLog.StatusSeconds, $"RideRecovery.Apply: returns {applyResult}");
+                    RuleLog.Every("RideRecovery.Apply:131", RuleLog.StatusSeconds,
+                        $"RideRecovery.Apply: returns {applyResult}");
                 }
 
                 return applyResult;
@@ -143,7 +145,8 @@ internal static class RideRecovery
                 string done = Done("", step);
                 if (RuleLog.Due("RideRecovery.Apply:141", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("RideRecovery.Apply:141", RuleLog.StatusSeconds, $"RideRecovery.Apply: returns {done}");
+                    RuleLog.Every("RideRecovery.Apply:141", RuleLog.StatusSeconds,
+                        $"RideRecovery.Apply: returns {done}");
                 }
 
                 return done;
@@ -171,7 +174,8 @@ internal static class RideRecovery
     {
         if (RuleLog.Due("RideRecovery.StoredTroll", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRecovery.StoredTroll", RuleLog.StatusSeconds, $"RideRecovery.StoredTroll(playerId={playerId})");
+            RuleLog.Every("RideRecovery.StoredTroll", RuleLog.StatusSeconds,
+                $"RideRecovery.StoredTroll(playerId={playerId})");
         }
 
         string troll;

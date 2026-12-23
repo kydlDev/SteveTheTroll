@@ -62,7 +62,8 @@ internal sealed class HubsFeature : IFeature
             bool startResult = _installed;
             if (RuleLog.Due("HubsFeature.Start:44", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("HubsFeature.Start:44", RuleLog.StatusSeconds, $"HubsFeature.Start: returns {startResult}");
+                RuleLog.Every("HubsFeature.Start:44", RuleLog.StatusSeconds,
+                    $"HubsFeature.Start: returns {startResult}");
             }
 
             return startResult;

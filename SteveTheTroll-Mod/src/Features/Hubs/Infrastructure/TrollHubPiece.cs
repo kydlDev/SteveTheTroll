@@ -31,7 +31,8 @@ internal class TrollHubPiece : MonoBehaviour
     {
         if (RuleLog.Due("TrollHubPiece.Awake", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHubPiece.Awake", RuleLog.StatusSeconds, $"TrollHubPiece.Awake: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollHubPiece.Awake", RuleLog.StatusSeconds,
+                $"TrollHubPiece.Awake: entered (tick {Environment.TickCount})");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -43,7 +44,8 @@ internal class TrollHubPiece : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.status", StatusPause))
         {
             ModLog.Every("TrollHubPiece.status", StatusPause,
-                "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1", CultureInfo.InvariantCulture) + " s");
+                "TrollHubPiece: " + name + " waiting for its creator, tried "
+                    + _tries.ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         bool mine = _nview != null && _nview.IsValid() && _nview.IsOwner();
@@ -105,7 +107,8 @@ internal class TrollHubPiece : MonoBehaviour
         zdo.Set(HubRegistry.NumberKey, no);
         zdo.Set(HubRegistry.NameKey, HubRules.DefaultName(no));
         bool levelled = DepotGround.FlattenHub(transform.position);
-        ModLog.Info("TrollHubPiece: " + HubRules.DefaultName(no) + " set up at " + transform.position.ToString("F1", CultureInfo.InvariantCulture) +
+        ModLog.Info("TrollHubPiece: " + HubRules.DefaultName(no) + " set up at "
+            + transform.position.ToString("F1", CultureInfo.InvariantCulture) +
                     " for player " + creator +
                     (levelled ? ", ground levelled" : ", ground NOT levelled (no level op)"));
         HubRegistry.All(true);

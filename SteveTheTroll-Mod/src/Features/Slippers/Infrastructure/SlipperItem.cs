@@ -244,8 +244,7 @@ internal static class SlipperVisualPatch
             if (RuleLog.Due("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds,
-                    $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, " +
-                    $"hash={hash})");
+                    $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, hash={hash})");
             }
 
             return;
@@ -260,8 +259,7 @@ internal static class SlipperVisualPatch
                 if (RuleLog.Due("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds,
-                        $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"hash={hash})");
+                        $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, hash={hash})");
                 }
 
                 return;

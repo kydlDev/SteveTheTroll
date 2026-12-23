@@ -1,4 +1,5 @@
-// TrollSaddle.Diagnostics.cs - The test sampling of the saddle (a part of TrollSaddle, split out of it, release gate G04)
+// TrollSaddle.Diagnostics.cs - The test sampling of the saddle (a part of TrollSaddle, split out of it, release gate
+// G04)
 
 using System;
 using System.Collections.Generic;
@@ -78,12 +79,11 @@ internal sealed partial class TrollSaddle
         string cam = CameraText(median, sd, counted);
         string report =
             $"rider off the seat by at most {GapCm:F1} cm, seat off the bone by at most {AnchorGapCm:F1} cm (while " +
-            $"attacking {AnchorGapAttackCm:F1} cm in {AttackFrames} frames), rider lean off the seat's lean by " +
-            $"at most {Tilt.GapDegAllMax:F1} deg in any frame and {Tilt.GapDegMax:F1} deg while attacking " +
-            $"(seat leaned up to {Tilt.AnchorTiltDegMax:F1} deg, rider up to {Tilt.RiderTiltDegMax:F1} " +
-            $"deg), root drift with no input {Still.DriftCm:F0} cm ({Still.Last}), biggest jump " +
-            $"between two frames {StepCm:F1} cm (in the troll frame), {_samples} frames; jumps " +
-            $"over 4 cm: {_bigCount}{_big}{cam}";
+            $"attacking {AnchorGapAttackCm:F1} cm in {AttackFrames} frames), rider lean off the seat's lean by at " +
+            $"most {Tilt.GapDegAllMax:F1} deg in any frame and {Tilt.GapDegMax:F1} deg while attacking (seat leaned " +
+            $"up to {Tilt.AnchorTiltDegMax:F1} deg, rider up to {Tilt.RiderTiltDegMax:F1} deg), root drift with no " +
+            $"input {Still.DriftCm:F0} cm ({Still.Last}), biggest jump between two frames {StepCm:F1} cm (in the " +
+            $"troll frame), {_samples} frames; jumps over 4 cm: {_bigCount}{_big}{cam}";
         if (ModLog.DebugOn)
         {
             ModLog.Every("TrollSaddle.SampleReport:160", RuleLog.StatusSeconds,
@@ -146,17 +146,16 @@ internal sealed partial class TrollSaddle
         Rigidbody rb = _troll != null ? _troll.GetComponent<Rigidbody>() : null;
         Rigidbody pb = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<Rigidbody>() : null;
         string cam =
-            $" | camera moved {median * 100f:F2} cm per frame (median; standard deviation {sd * 100f:F2} cm " +
-            $"over {counted} frames, biggest {_camMax * 100f:F2} cm), stutter frames (under a quarter or over " +
-            $"2.5x the median) {_camStutter} of {_camFrames}; troll body " +
-            $"interpolation {(rb != null ? rb.interpolation.ToString() : "none")}, player body " +
-            $"interpolation {(pb != null ? pb.interpolation.ToString() : "none")}, fixed " +
-            $"step {Time.fixedDeltaTime * 1000f:F0} ms, vsync {QualitySettings.vSyncCount}";
+            $" | camera moved {median * 100f:F2} cm per frame (median; standard deviation {sd * 100f:F2} cm over " +
+            $"{counted} frames, biggest {_camMax * 100f:F2} cm), stutter frames (under a quarter or over 2.5x the " +
+            $"median) {_camStutter} of {_camFrames}; troll body interpolation " +
+            $"{(rb != null ? rb.interpolation.ToString() : "none")}, player body interpolation " +
+            $"{(pb != null ? pb.interpolation.ToString() : "none")}, fixed step {Time.fixedDeltaTime * 1000f:F0} ms, " +
+            $"vsync {QualitySettings.vSyncCount}";
         if (RuleLog.Due("TrollSaddle.CameraText:148", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.CameraText:148", RuleLog.StatusSeconds,
-                $"TrollSaddle.CameraText: returns {cam} - inputs (median={median}, sd={sd}, " +
-                $"counted={counted})");
+                $"TrollSaddle.CameraText: returns {cam} - inputs (median={median}, sd={sd}, counted={counted})");
         }
 
         return cam;

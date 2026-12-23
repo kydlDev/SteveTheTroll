@@ -121,16 +121,19 @@ internal static class ReturnStart
             Character prey = ai.GetTargetCreature();
             bool follow = ai.GetFollowTarget() != null;
             ModLog.Decision("ReturnStart.start", "no walk back", "troll " + TrollTaming.Tag(c) + ", " +
-                                                                 d.ToString("F0", CultureInfo.InvariantCulture) + " m from hub, owner here " +
+                                                                 d.ToString("F0", CultureInfo.InvariantCulture)
+                                                                     + " m from hub, owner here " +
                                                                  facts[0] + ", follow order " + follow +
                                                                  ", pipeline ok " + facts[PipelineFact]);
             if (!facts[PipelineFact] && facts[0])
             {
                 FlightRecorder.Dump("ReturnStart: the start pipeline failed for " + TrollTaming.Tag(c) +
-                                    " although this client owns it (" + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub)");
+                                    " although this client owns it (" + d.ToString("F0", CultureInfo.InvariantCulture)
+                                        + " m from the hub)");
             }
 
-            ModLog.Verbose("ReturnStart: " + TrollTaming.Tag(c) + " is " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " +
+            ModLog.Verbose("ReturnStart: " + TrollTaming.Tag(c) + " is "
+                + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " +
                            hub.Name + " but does not walk back - owner here " + facts[0] + ", follow order " + follow +
                            ", arriving " + (c.GetComponent<TrollArrival>() != null) + ", owner wears slippers " +
                            TrollHome.OwnerWears(c) + ", AI target " + (prey != null ? prey.name : "none") +
@@ -156,14 +159,17 @@ internal static class ReturnStart
         r.Hub = hub;
         r.Started = Time.time;
         ai.SetPatrolPoint();
-        ModLog.Info("ReturnStart: " + TrollTaming.Tag(c) + " is " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " + hub.Name +
+        ModLog.Info("ReturnStart: " + TrollTaming.Tag(c) + " is " + d.ToString("F0", CultureInfo.InvariantCulture)
+            + " m from " + hub.Name +
                     " (more than " + HubRules.AutoReach.ToString("0", CultureInfo.InvariantCulture) +
-                    " m) and has no follow order - walks back to the " + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
+                    " m) and has no follow order - walks back to the "
+                        + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
                     " m farm zone");
         if (Player.m_localPlayer != null && TrollTaming.Owner(c) == Player.m_localPlayer.GetPlayerID())
         {
             Notify.Show(
-                Loc.T("stevethetroll_hub_return", TrollTaming.ShownName(r), d.ToString("0", CultureInfo.InvariantCulture), hub.Name,
+                Loc.T("stevethetroll_hub_return", TrollTaming.ShownName(r),
+                    d.ToString("0", CultureInfo.InvariantCulture), hub.Name,
                     HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Farm);
         }
 

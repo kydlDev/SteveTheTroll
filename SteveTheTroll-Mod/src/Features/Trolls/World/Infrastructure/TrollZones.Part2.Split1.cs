@@ -84,7 +84,8 @@ internal static partial class TrollZones
         {
             if (RuleLog.Due("Create.Postfix", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Create.Postfix", RuleLog.StatusSeconds, $"Create.Postfix: entered (tick {Environment.TickCount})");
+                RuleLog.Every("Create.Postfix", RuleLog.StatusSeconds,
+                    $"Create.Postfix: entered (tick {Environment.TickCount})");
             }
 
             if (_started == 0)

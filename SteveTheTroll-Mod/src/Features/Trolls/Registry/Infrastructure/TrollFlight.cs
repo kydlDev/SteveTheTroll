@@ -69,8 +69,8 @@ internal static class TrollFlight
         }
 
         string farm = TrollFarming.Farming(troll);
-        return TrollGuard.Describe(troll) + ", farming '" + farm + "'" +
-               ", walk-back " + (troll.GetComponent<TrollReturn>() != null) +
+        return TrollGuard.Describe(troll) + ", farming '" + farm + "', " +
+               "walk-back " + (troll.GetComponent<TrollReturn>() != null) +
                ", chase " + (troll.GetComponent<TrollChase>() != null) +
                ", rage " + (troll.GetComponent<TrollRage>() != null) +
                ", " + TrollHold.Describe(troll);

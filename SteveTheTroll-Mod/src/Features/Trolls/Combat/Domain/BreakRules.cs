@@ -111,8 +111,7 @@ internal static partial class BreakRules
             if (RuleLog.Due("BreakRules.StartsWithAny:64", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BreakRules.StartsWithAny:64", RuleLog.StatusSeconds,
-                    $"BreakRules.StartsWithAny: returns false - inputs (name={name}, " +
-                    $"prefixes={prefixes})");
+                    $"BreakRules.StartsWithAny: returns false - inputs (name={name}, prefixes={prefixes})");
             }
 
             return false;
@@ -125,8 +124,7 @@ internal static partial class BreakRules
                 if (RuleLog.Due("BreakRules.StartsWithAny:71", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("BreakRules.StartsWithAny:71", RuleLog.StatusSeconds,
-                        $"BreakRules.StartsWithAny: returns true - inputs (name={name}, " +
-                        $"prefixes={prefixes})");
+                        $"BreakRules.StartsWithAny: returns true - inputs (name={name}, prefixes={prefixes})");
                 }
 
                 return true;
@@ -211,7 +209,8 @@ internal static partial class BreakRules
     {
         if (RuleLog.Due("BreakRules.PetrifiedGammeltroll", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.PetrifiedGammeltroll", RuleLog.StatusSeconds, $"BreakRules.PetrifiedGammeltroll(name={name})");
+            RuleLog.Every("BreakRules.PetrifiedGammeltroll", RuleLog.StatusSeconds,
+                $"BreakRules.PetrifiedGammeltroll(name={name})");
         }
 
         bool startsWithAny = StartsWithAny(name, new[] { "DN_gammeltroll", "TrollFrost_Dead", "TrollFrost_Frac" });
@@ -248,7 +247,8 @@ internal static partial class BreakRules
     {
         if (RuleLog.Due("BreakRules.BreakDamage", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BreakDamage", RuleLog.StatusSeconds, $"BreakRules.BreakDamage(a={a}, b={b}, c={c})");
+            RuleLog.Every("BreakRules.BreakDamage", RuleLog.StatusSeconds,
+                $"BreakRules.BreakDamage(a={a}, b={b}, c={c})");
         }
 
         float m = a > b ? a : b;
@@ -270,7 +270,8 @@ internal static partial class BreakRules
     {
         if (RuleLog.Due("BreakRules.BoostedSet", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BoostedSet", RuleLog.StatusSeconds, $"BreakRules.BoostedSet(setActive={setActive}, roll={roll})");
+            RuleLog.Every("BreakRules.BoostedSet", RuleLog.StatusSeconds,
+                $"BreakRules.BoostedSet(setActive={setActive}, roll={roll})");
         }
 
         if (!setActive)
@@ -294,7 +295,8 @@ internal static partial class BreakRules
     {
         if (RuleLog.Due("BreakRules.MayTameMore", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.MayTameMore", RuleLog.StatusSeconds, $"BreakRules.MayTameMore(living={living}, cap={cap})");
+            RuleLog.Every("BreakRules.MayTameMore", RuleLog.StatusSeconds,
+                $"BreakRules.MayTameMore(living={living}, cap={cap})");
         }
 
         bool mayTameMore = living < (cap < 1 ? 1 : cap);
@@ -343,7 +345,8 @@ internal static partial class BreakRules
     {
         if (RuleLog.Due("BreakRules.InWater", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.InWater", RuleLog.StatusSeconds, $"BreakRules.InWater(depth={depth}, swimming={swimming})");
+            RuleLog.Every("BreakRules.InWater", RuleLog.StatusSeconds,
+                $"BreakRules.InWater(depth={depth}, swimming={swimming})");
         }
 
         bool inWater = swimming || depth > InWaterDepth;
@@ -356,14 +359,14 @@ internal static partial class BreakRules
     }
 
     /// D-131: the troll stands still on the ring when it is within WaterKeepBand of the keep distance (no
-    /// back-and-forth);
-    /// otherwise it moves to the ring point (away when closer, after the player when farther). Expected outcome: true =
-    /// hold.
+    /// back-and-forth); otherwise it moves to the ring point (away when closer, after the player when farther).
+    /// Expected outcome: true = hold.
     internal static bool HoldsRing(float distance, float keep)
     {
         if (RuleLog.Due("BreakRules.HoldsRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.HoldsRing", RuleLog.StatusSeconds, $"BreakRules.HoldsRing(distance={distance}, keep={keep})");
+            RuleLog.Every("BreakRules.HoldsRing", RuleLog.StatusSeconds,
+                $"BreakRules.HoldsRing(distance={distance}, keep={keep})");
         }
 
         bool holdsRing = distance >= keep - WaterKeepBand && distance <= keep + WaterKeepBand;
@@ -382,7 +385,8 @@ internal static partial class BreakRules
     {
         if (RuleLog.Due("BreakRules.BehindRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BehindRing", RuleLog.StatusSeconds, $"BreakRules.BehindRing(distance={distance}, keep={keep})");
+            RuleLog.Every("BreakRules.BehindRing", RuleLog.StatusSeconds,
+                $"BreakRules.BehindRing(distance={distance}, keep={keep})");
         }
 
         float d = distance - (keep > 0f ? keep : 0f);
@@ -412,8 +416,8 @@ internal static partial class BreakRules
             if (RuleLog.Due("BreakRules.Wading:198", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BreakRules.Wading:198", RuleLog.StatusSeconds,
-                    $"BreakRules.Wading: returns false - inputs (wasWading={wasWading}, " +
-                    $"depth={depth}, wadeDepth={wadeDepth}, swimming={swimming})");
+                    $"BreakRules.Wading: returns false - inputs (wasWading={wasWading}, depth={depth}, " +
+                    $"wadeDepth={wadeDepth}, swimming={swimming})");
             }
 
             return false;

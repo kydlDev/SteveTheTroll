@@ -77,7 +77,8 @@ internal static partial class LedgerRules
         known = null;
         if (RuleLog.Due("LedgerRules.KnownIds", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.KnownIds", RuleLog.StatusSeconds, $"LedgerRules.KnownIds(scanned={scanned}, loaded={loaded})");
+            RuleLog.Every("LedgerRules.KnownIds", RuleLog.StatusSeconds,
+                $"LedgerRules.KnownIds(scanned={scanned}, loaded={loaded})");
         }
 
         if (scanned == null)
@@ -146,7 +147,8 @@ internal static partial class LedgerRules
         string toUniversalTime = utc.ToUniversalTime().ToString(StampFormat, CultureInfo.InvariantCulture);
         if (RuleLog.Due("LedgerRules.Stamp:147", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Stamp:147", RuleLog.StatusSeconds, $"LedgerRules.Stamp: returns {toUniversalTime}");
+            RuleLog.Every("LedgerRules.Stamp:147", RuleLog.StatusSeconds,
+                $"LedgerRules.Stamp: returns {toUniversalTime}");
         }
 
         return toUniversalTime;
@@ -401,7 +403,8 @@ internal static partial class LedgerRules
     {
         if (RuleLog.Due("LedgerRules.NewlyMissing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.NewlyMissing", RuleLog.StatusSeconds, $"LedgerRules.NewlyMissing(missing={missing})");
+            RuleLog.Every("LedgerRules.NewlyMissing", RuleLog.StatusSeconds,
+                $"LedgerRules.NewlyMissing(missing={missing})");
         }
 
         var list = new List<LedgerEntry>();

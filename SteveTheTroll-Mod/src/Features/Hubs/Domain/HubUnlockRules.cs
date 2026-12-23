@@ -25,7 +25,8 @@ internal static class HubUnlockRules
         bool isHubResult = prefabName != null && prefabName.StartsWith(hubPrefab, StringComparison.Ordinal);
         if (RuleLog.Due("HubUnlockRules.IsHub:16", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubUnlockRules.IsHub:16", RuleLog.StatusSeconds, $"HubUnlockRules.IsHub: returns {isHubResult}");
+            RuleLog.Every("HubUnlockRules.IsHub:16", RuleLog.StatusSeconds,
+                $"HubUnlockRules.IsHub: returns {isHubResult}");
         }
 
         return isHubResult;

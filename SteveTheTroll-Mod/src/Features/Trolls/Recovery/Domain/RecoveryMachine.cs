@@ -86,7 +86,8 @@ internal sealed class RecoveryMachine
     {
         if (RuleLog.Due("RecoveryMachine.BeginCycle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.BeginCycle", RuleLog.StatusSeconds, $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
+            RuleLog.Every("RecoveryMachine.BeginCycle", RuleLog.StatusSeconds,
+                $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
         }
 
         Stage = RecoveryStage.Travel;
@@ -106,7 +107,8 @@ internal sealed class RecoveryMachine
     {
         if (RuleLog.Due("RecoveryMachine.Step", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.Step", RuleLog.StatusSeconds, $"RecoveryMachine.Step(frame={frame}, stage={Stage})");
+            RuleLog.Every("RecoveryMachine.Step", RuleLog.StatusSeconds,
+                $"RecoveryMachine.Step(frame={frame}, stage={Stage})");
         }
 
         bool running = Stage == RecoveryStage.Ledge || Stage == RecoveryStage.Rage || Stage == RecoveryStage.Leg;
@@ -124,7 +126,8 @@ internal sealed class RecoveryMachine
     {
         if (RuleLog.Due("RecoveryMachine.StepRunning", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.StepRunning", RuleLog.StatusSeconds, $"RecoveryMachine.StepRunning(stage={Stage})");
+            RuleLog.Every("RecoveryMachine.StepRunning", RuleLog.StatusSeconds,
+                $"RecoveryMachine.StepRunning(stage={Stage})");
         }
 
         RecoveryCmd cmd = RecoveryCmd.None;
@@ -184,7 +187,8 @@ internal sealed class RecoveryMachine
 
         if (RuleLog.Due("RecoveryMachine.EndOfLeg:180", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.EndOfLeg:180", RuleLog.StatusSeconds, $"RecoveryMachine.EndOfLeg: returns {cmd}");
+            RuleLog.Every("RecoveryMachine.EndOfLeg:180", RuleLog.StatusSeconds,
+                $"RecoveryMachine.EndOfLeg: returns {cmd}");
         }
 
         return cmd;
@@ -202,7 +206,8 @@ internal sealed class RecoveryMachine
     {
         if (RuleLog.Due("RecoveryMachine.StepTravel", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.StepTravel", RuleLog.StatusSeconds, $"RecoveryMachine.StepTravel(frame={frame})");
+            RuleLog.Every("RecoveryMachine.StepTravel", RuleLog.StatusSeconds,
+                $"RecoveryMachine.StepTravel(frame={frame})");
         }
 
         RecoveryCmd cmd;

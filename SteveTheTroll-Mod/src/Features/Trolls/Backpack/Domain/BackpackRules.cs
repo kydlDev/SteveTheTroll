@@ -9,9 +9,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 internal static class BackpackRules
 {
     /// The backpack is full when no chest has an empty slot (stacks of the same item may still grow - the game's own
-    /// "full"
-    /// for a container). `hasEmptySlot(i)` reads chest i;
-    /// it stops at the first chest with room. Expected outcome: false for a missing reader.
+    /// "full" for a container). `hasEmptySlot(i)` reads chest i; it stops at the first chest with room. Expected
+    /// outcome: false for a missing reader.
     internal static bool Full(int chests, Func<int, bool> hasEmptySlot)
     {
         if (RuleLog.Due("BackpackRules.Full", RuleLog.StatusSeconds))
@@ -25,7 +24,8 @@ internal static class BackpackRules
             bool fullResult = hasEmptySlot != null;
             if (RuleLog.Due("BackpackRules.Full:16", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("BackpackRules.Full:16", RuleLog.StatusSeconds, $"BackpackRules.Full: returns {fullResult}");
+                RuleLog.Every("BackpackRules.Full:16", RuleLog.StatusSeconds,
+                    $"BackpackRules.Full: returns {fullResult}");
             }
 
             return fullResult;

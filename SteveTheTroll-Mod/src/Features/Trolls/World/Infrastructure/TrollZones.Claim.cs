@@ -86,7 +86,8 @@ internal static partial class TrollZones
 
         if (RuleLog.Due("TrollZones.ZoneBand:350", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollZones.ZoneBand:350", RuleLog.StatusSeconds, $"TrollZones.ZoneBand: returns {band ?? "unused"}");
+            RuleLog.Every("TrollZones.ZoneBand:350", RuleLog.StatusSeconds,
+                $"TrollZones.ZoneBand: returns {band ?? "unused"}");
         }
 
         return band;
@@ -210,8 +211,8 @@ internal static partial class TrollZones
             if (ownTrollInNearBand)
             {
                 ModLog.Verbose("TrollZones: own troll " + z.m_uid +
-                               " claimed in a zone of the game's near band (the game had released it " +
-                               "outside the active area)");
+                               " claimed in a zone of the game's near band (the game had released it outside the " +
+                               "active area)");
             }
 
             if (LastClaimed.Contains(z.m_uid))

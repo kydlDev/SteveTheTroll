@@ -142,8 +142,7 @@ internal static class CostumeUnlock
                 if (RuleLog.Due("Equip.Postfix:91", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Equip.Postfix:91", RuleLog.StatusSeconds,
-                        $"Equip.Postfix: returns - inputs (__instance={__instance}, item={item}, " +
-                        $"__result={__result})");
+                        $"Equip.Postfix: returns - inputs (__instance={__instance}, item={item}, __result={__result})");
                 }
 
                 return;
@@ -157,8 +156,7 @@ internal static class CostumeUnlock
                 if (RuleLog.Due("Equip.Postfix:99", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Equip.Postfix:99", RuleLog.StatusSeconds,
-                        $"Equip.Postfix: returns - inputs (__instance={__instance}, item={item}, " +
-                        $"__result={__result})");
+                        $"Equip.Postfix: returns - inputs (__instance={__instance}, item={item}, __result={__result})");
                 }
 
                 return;

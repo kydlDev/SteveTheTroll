@@ -72,7 +72,8 @@ internal sealed class HubAssignmentPipeline
     {
         if (RuleLog.Due("HubAssignmentPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubAssignmentPipeline.Evaluate", RuleLog.StatusSeconds, $"HubAssignmentPipeline.Evaluate(input={input})");
+            RuleLog.Every("HubAssignmentPipeline.Evaluate", RuleLog.StatusSeconds,
+                $"HubAssignmentPipeline.Evaluate(input={input})");
         }
 
         OperationResponse<int> run = _pipeline.Run(input);

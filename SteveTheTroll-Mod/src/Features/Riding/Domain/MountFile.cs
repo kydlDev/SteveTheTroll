@@ -23,7 +23,8 @@ internal static class MountFile
     {
         if (RuleLog.Due("MountFile.Write", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.Write", RuleLog.StatusSeconds, $"MountFile.Write(playerId={playerId}, trollId={trollId})");
+            RuleLog.Every("MountFile.Write", RuleLog.StatusSeconds,
+                $"MountFile.Write(playerId={playerId}, trollId={trollId})");
         }
 
         return string.IsNullOrEmpty(trollId)
@@ -37,7 +38,8 @@ internal static class MountFile
     {
         if (RuleLog.Due("MountFile.TryRead", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.TryRead", RuleLog.StatusSeconds, $"MountFile.TryRead(text={text}, playerId={playerId})");
+            RuleLog.Every("MountFile.TryRead", RuleLog.StatusSeconds,
+                $"MountFile.TryRead(text={text}, playerId={playerId})");
         }
 
         bool ok = TryParseLine(text, playerId, out string troll);
@@ -57,7 +59,8 @@ internal static class MountFile
     {
         if (RuleLog.Due("MountFile.TryParseLine", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.TryParseLine", RuleLog.StatusSeconds, $"MountFile.TryParseLine(text={text}, playerId={playerId})");
+            RuleLog.Every("MountFile.TryParseLine", RuleLog.StatusSeconds,
+                $"MountFile.TryParseLine(text={text}, playerId={playerId})");
         }
 
         troll = "";

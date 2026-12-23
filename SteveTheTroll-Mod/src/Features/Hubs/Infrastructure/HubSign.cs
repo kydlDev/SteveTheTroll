@@ -60,7 +60,8 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.Due("HubSign.Awake", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSign.Awake", RuleLog.StatusSeconds, $"HubSign.Awake: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubSign.Awake", RuleLog.StatusSeconds,
+                $"HubSign.Awake: entered (tick {Environment.TickCount})");
         }
 
         _nview = GetComponentInParent<ZNetView>();
@@ -103,13 +104,15 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.Due("HubSign.GetHoverName", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSign.GetHoverName", RuleLog.StatusSeconds, $"HubSign.GetHoverName: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubSign.GetHoverName", RuleLog.StatusSeconds,
+                $"HubSign.GetHoverName: entered (tick {Environment.TickCount})");
         }
 
         string getHoverName = Loc.T("stevethetroll_hub_piece");
         if (RuleLog.Due("HubSign.GetHoverName:83", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSign.GetHoverName:83", RuleLog.StatusSeconds, $"HubSign.GetHoverName: returns {getHoverName}");
+            RuleLog.Every("HubSign.GetHoverName:83", RuleLog.StatusSeconds,
+                $"HubSign.GetHoverName: returns {getHoverName}");
         }
 
         return getHoverName;
@@ -143,7 +146,8 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         string getHoverText = Localization.instance != null ? Localization.instance.Localize(text) : text;
         if (RuleLog.Due("HubSign.GetHoverText:97", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSign.GetHoverText:97", RuleLog.StatusSeconds, $"HubSign.GetHoverText: returns {getHoverText}");
+            RuleLog.Every("HubSign.GetHoverText:97", RuleLog.StatusSeconds,
+                $"HubSign.GetHoverText: returns {getHoverText}");
         }
 
         return getHoverText;
@@ -153,7 +157,8 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.Due("HubSign.Interact", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSign.Interact", RuleLog.StatusSeconds, $"HubSign.Interact(user={user}, hold={hold}, alt={alt})");
+            RuleLog.Every("HubSign.Interact", RuleLog.StatusSeconds,
+                $"HubSign.Interact(user={user}, hold={hold}, alt={alt})");
         }
 
         if (hold || !ModSettings.On || !Mine)
@@ -264,9 +269,12 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         transform.localScale = _baseScale * k;
         _text.text = style.Render(name, SignFonts.EmojiFont);
         _text.ForceMeshUpdate();
-        ModLog.Verbose("HubSign: drawn '" + name + "' (" + how + "), reference line " + need.ToString("0.0", CultureInfo.InvariantCulture) + " of " +
-                       have.ToString("0.0", CultureInfo.InvariantCulture) + " -> sign x" + k.ToString("0.00", CultureInfo.InvariantCulture) +
-                       " (the same for every name), this name " + _text.preferredWidth.ToString("0.0", CultureInfo.InvariantCulture));
+        ModLog.Verbose("HubSign: drawn '" + name + "' (" + how + "), reference line "
+            + need.ToString("0.0", CultureInfo.InvariantCulture) + " of " +
+                       have.ToString("0.0", CultureInfo.InvariantCulture) + " -> sign x"
+                           + k.ToString("0.00", CultureInfo.InvariantCulture) +
+                       " (the same for every name), this name "
+                           + _text.preferredWidth.ToString("0.0", CultureInfo.InvariantCulture));
     }
 
     internal void Preview(string name, SignStyle style)
@@ -285,7 +293,8 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.Due("HubSign.EndPreview", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubSign.EndPreview", RuleLog.StatusSeconds, $"HubSign.EndPreview: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubSign.EndPreview", RuleLog.StatusSeconds,
+                $"HubSign.EndPreview: entered (tick {Environment.TickCount})");
         }
 
         if (_previewStyle == null)
@@ -322,7 +331,8 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         _previewStyle = null;
         _lastRev = uint.MaxValue;
         Refresh();
-        ModLog.Info("HubSign: saved '" + name + "' for hub " + Number + " at " + transform.position.ToString("0.0", CultureInfo.InvariantCulture));
+        ModLog.Info("HubSign: saved '" + name + "' for hub " + Number + " at "
+            + transform.position.ToString("0.0", CultureInfo.InvariantCulture));
         return SignName;
     }
 

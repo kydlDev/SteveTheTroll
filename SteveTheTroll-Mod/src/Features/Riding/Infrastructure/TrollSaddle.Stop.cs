@@ -47,7 +47,8 @@ internal sealed partial class TrollSaddle
     {
         if (RuleLog.Due("TrollSaddle.StopNow", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSaddle.StopNow", RuleLog.StatusSeconds, $"TrollSaddle.StopNow: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollSaddle.StopNow", RuleLog.StatusSeconds,
+                $"TrollSaddle.StopNow: entered (tick {Environment.TickCount})");
         }
 
         if (_troll == null)
@@ -77,11 +78,12 @@ internal sealed partial class TrollSaddle
         string animation = ZeroAnimation();
         ModLog.Info(
             $"TrollSaddle: {_troll.name} stopped at once for the ride - flat speed {flatBefore:F2} m/s -> 0 (the " +
-            $"game's walking speed zeroed {gameSpeed}, {turnZeroed} turn field(s) zeroed, " +
-            $"animation {animation}, {_suspended.Count} behaviour(s) paused)");
+            $"game's walking speed zeroed {gameSpeed}, {turnZeroed} turn field(s) zeroed, animation {animation}, " +
+            $"{_suspended.Count} behaviour(s) paused)");
         if (RuleLog.Due("TrollSaddle.StopNow:end", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSaddle.StopNow:end", RuleLog.StatusSeconds, $"TrollSaddle.StopNow: returns {flatBefore} (line end)");
+            RuleLog.Every("TrollSaddle.StopNow:end", RuleLog.StatusSeconds,
+                $"TrollSaddle.StopNow: returns {flatBefore} (line end)");
         }
 
         return flatBefore;
@@ -104,8 +106,7 @@ internal sealed partial class TrollSaddle
         if (RuleLog.Due("TrollSaddle.ZeroTurn", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.ZeroTurn", RuleLog.StatusSeconds,
-                $"TrollSaddle.ZeroTurn: returns {n} (turn fields zeroed " +
-                $"on {(_troll == null ? "none" : _troll.name)})");
+                $"TrollSaddle.ZeroTurn: returns {n} (turn fields zeroed on {(_troll == null ? "none" : _troll.name)})");
         }
 
         return n;
@@ -126,15 +127,15 @@ internal sealed partial class TrollSaddle
             List<string> done = ZeroSpeedParameters(an, all);
             result = done.Count == 0 ? "none" : string.Join("+", done);
             ModLog.Info(
-                $"TrollSaddle: {_troll.name} animation speed parameters zeroed: {result} (animator " +
-                $"parameters: {string.Join(", ", all)})");
+                $"TrollSaddle: {_troll.name} animation speed parameters zeroed: {result} (animator parameters: " +
+                $"{string.Join(", ", all)})");
         }
 
         if (RuleLog.Due("TrollSaddle.ZeroAnimation:end", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.ZeroAnimation:end", RuleLog.StatusSeconds,
-                $"TrollSaddle.ZeroAnimation: returns {result} (animator {an}, " +
-                $"troll {(_troll == null ? "none" : _troll.name)})");
+                $"TrollSaddle.ZeroAnimation: returns {result} (animator {an}, troll " +
+                $"{(_troll == null ? "none" : _troll.name)})");
         }
 
         return result;
@@ -193,7 +194,8 @@ internal sealed partial class TrollSaddle
 
         if (RuleLog.Due("TrollSaddle.CalmIdle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSaddle.CalmIdle", RuleLog.StatusSeconds, $"TrollSaddle.CalmIdle: returns {_hasIdleFloat}");
+            RuleLog.Every("TrollSaddle.CalmIdle", RuleLog.StatusSeconds,
+                $"TrollSaddle.CalmIdle: returns {_hasIdleFloat}");
         }
 
         return _hasIdleFloat;
@@ -219,10 +221,9 @@ internal sealed partial class TrollSaddle
         else
         {
             ModLog.Warn(
-                $"TrollSaddle: Character.m_currentVel was not found " +
-                $"(field {(CurrentVelField == null ? "null" : "set")}, " +
-                $"troll {(_troll == null ? "none" : _troll.name)}) - only the body's speed is zeroed on a " +
-                $"mount (the game changed?)");
+                $"TrollSaddle: Character.m_currentVel was not found (field " +
+                $"{(CurrentVelField == null ? "null" : "set")}, troll {(_troll == null ? "none" : _troll.name)}) - " +
+                $"only the body's speed is zeroed on a mount (the game changed?)");
         }
 
         if (_body != null)

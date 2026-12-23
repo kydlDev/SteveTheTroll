@@ -62,7 +62,8 @@ internal static class WorldReadyTestHooks
         string heights = "";
         for (int i = 0; i < Probes.Length; i++)
         {
-            heights += ZoneSystem.instance.GetGroundHeight(at + Probes[i] * radius).ToString("F2", CultureInfo.InvariantCulture) + " ";
+            heights += ZoneSystem.instance.GetGroundHeight(at + Probes[i] * radius)
+                .ToString("F2", CultureInfo.InvariantCulture) + " ";
         }
 
         if (heights != _lastHeights)
@@ -77,8 +78,10 @@ internal static class WorldReadyTestHooks
             return false;
         }
 
-        ModLog.Info("WorldReadyTestHooks: world ready at " + at.ToString("F0", CultureInfo.InvariantCulture) + " after " +
-                    (now - _askedSince).ToString("F1", CultureInfo.InvariantCulture) + " s (ground " + heights.Trim() + " m, " +
+        ModLog.Info("WorldReadyTestHooks: world ready at " + at.ToString("F0", CultureInfo.InvariantCulture)
+            + " after " +
+                    (now - _askedSince).ToString("F1", CultureInfo.InvariantCulture) + " s (ground " + heights.Trim()
+                        + " m, " +
                     radius.ToString("F0", CultureInfo.InvariantCulture) + " m around)");
         _askedSince = -1f;
         _lastHeights = "";
@@ -95,7 +98,8 @@ internal static class WorldReadyTestHooks
         Player p = Player.m_localPlayer;
         var at = new Vector3(LakeX, ZoneSystem.instance.m_waterLevel + 0.5f, LakeZ);
         p.TeleportTo(at, Quaternion.identity, true);
-        ModLog.Info("WorldReadyTestHooks: player sent to the baked lake at " + at.ToString("F0", CultureInfo.InvariantCulture));
+        ModLog.Info("WorldReadyTestHooks: player sent to the baked lake at "
+            + at.ToString("F0", CultureInfo.InvariantCulture));
         return "lake at " + at.ToString("F0", CultureInfo.InvariantCulture);
     }
 
@@ -108,7 +112,8 @@ internal static class WorldReadyTestHooks
         Player p = Player.m_localPlayer;
         float water = ZoneSystem.instance.m_waterLevel;
         float ground = ZoneSystem.instance.GetGroundHeight(p.transform.position);
-        ModLog.Info("WorldReadyTestHooks: real ground under the player " + ground.ToString("F1", CultureInfo.InvariantCulture) +
+        ModLog.Info("WorldReadyTestHooks: real ground under the player "
+            + ground.ToString("F1", CultureInfo.InvariantCulture) +
                     " m, water surface " + water.ToString("F1", CultureInfo.InvariantCulture) + " m, wanted depth " +
                     depth.ToString("F1", CultureInfo.InvariantCulture) + " m");
         return ground < water - depth;

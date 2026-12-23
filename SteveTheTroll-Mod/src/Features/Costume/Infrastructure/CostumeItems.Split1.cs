@@ -90,7 +90,8 @@ internal static partial class CostumeItems
         BoxCollider box = item.AddComponent<BoxCollider>();
         box.center = b.center;
         box.size = Vector3.Max(b.size, Vector3.one * ThinnestBox);
-        string text = "box collider " + box.size.ToString("F2", CultureInfo.InvariantCulture) + " m at " + box.center.ToString("F2", CultureInfo.InvariantCulture) +
+        string text = "box collider " + box.size.ToString("F2", CultureInfo.InvariantCulture) + " m at "
+            + box.center.ToString("F2", CultureInfo.InvariantCulture) +
                       " (vanilla colliders removed " + removed + ")";
         if (RuleLog.Due("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))
         {

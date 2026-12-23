@@ -82,7 +82,8 @@ internal static class FarmerTestHooks
             if (kv.Value > most)
             {
                 most = kv.Value;
-                _maxWhere = kv.Key.name + " at " + kv.Key.transform.position.ToString("F0", CultureInfo.InvariantCulture);
+                _maxWhere = kv.Key.name + " at " + kv.Key.transform.position.ToString("F0",
+                    CultureInfo.InvariantCulture);
             }
         }
 

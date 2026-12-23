@@ -37,8 +37,10 @@ internal sealed partial class TrollFarmer
             ModLog.Every(_statusKey, StatusPause, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
                                          ", last farming step " + (_lastStep < 0f
                                              ? "never"
-                                             : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s ago") +
-                                         ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture));
+                                             : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture)
+                                                 + " s ago") +
+                                         ", position " + transform.position.ToString("F0",
+                                             CultureInfo.InvariantCulture));
         }
 
         bool stalled = Stalled();
@@ -88,7 +90,8 @@ internal sealed partial class TrollFarmer
         _stallLogged = true;
         FlightRecorder.Dump("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                             " but its farming step has not run for " +
-                            (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s (limit " + StepStallSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                            (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s (limit "
+                                + StepStallSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                             " s)");
         MonsterAI ai = GetComponent<MonsterAI>();
         ZNetView view = GetComponent<ZNetView>();
@@ -104,7 +107,8 @@ internal sealed partial class TrollFarmer
         ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                        " but its farming step has not run for " +
                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s - AI " + aiState +
-                       ", owner here " + TrollIs.Ours(view) + BodyState() + ", chase " + (GetComponent<TrollChase>() != null) + ", rage " +
+                       ", owner here " + TrollIs.Ours(view) + BodyState() + ", chase "
+                           + (GetComponent<TrollChase>() != null) + ", rage " +
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
                        ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
@@ -122,14 +126,16 @@ internal sealed partial class TrollFarmer
             _stallLogged = false;
             ZNetView view = GetComponent<ZNetView>();
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farming step RESUMED after " +
-                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s without one - target " +
+                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture)
+                            + " s without one - target " +
                         (Target != null ? Target.name : "none") +
                         ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
         }
 
         if (RuleLog.Due("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds, $"TrollFarmer.LogResumed: done - stall logged {_stallLogged}");
+            RuleLog.Every("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds,
+                $"TrollFarmer.LogResumed: done - stall logged {_stallLogged}");
         }
     }
 }

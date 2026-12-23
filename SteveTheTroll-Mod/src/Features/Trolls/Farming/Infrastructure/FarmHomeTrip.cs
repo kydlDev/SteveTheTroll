@@ -50,7 +50,8 @@ internal sealed partial class FarmHomeTrip
     {
         if (RuleLog.Due("FarmHomeTrip.FarmHomeTrip", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmHomeTrip.FarmHomeTrip", RuleLog.StatusSeconds, $"FarmHomeTrip.FarmHomeTrip(farmer={farmer})");
+            RuleLog.Every("FarmHomeTrip.FarmHomeTrip", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.FarmHomeTrip(farmer={farmer})");
         }
 
         _f = farmer;
@@ -136,7 +137,8 @@ internal sealed partial class FarmHomeTrip
     {
         if (RuleLog.Due("FarmHomeTrip.Waypoint", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmHomeTrip.Waypoint", RuleLog.StatusSeconds, $"FarmHomeTrip.Waypoint(from={from}, to={to})");
+            RuleLog.Every("FarmHomeTrip.Waypoint", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.Waypoint(from={from}, to={to})");
         }
 
         Vector3 dir = to - from;
@@ -167,7 +169,8 @@ internal sealed partial class FarmHomeTrip
     {
         if (RuleLog.Due("FarmHomeTrip.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmHomeTrip.Reset", RuleLog.StatusSeconds, $"FarmHomeTrip.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("FarmHomeTrip.Reset", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.Reset: entered (tick {Environment.TickCount})");
         }
 
         _unloading = false;
@@ -212,8 +215,8 @@ internal sealed partial class FarmHomeTrip
         if (RuleLog.Due("FarmHomeTrip.GoHome:215", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.GoHome:215", RuleLog.StatusSeconds,
-                $"FarmHomeTrip.GoHome: returns {goHomeResult} - hasBed {hasBed}, atHub {atHub}, " +
-                $"unloading {_unloading}");
+                $"FarmHomeTrip.GoHome: returns {goHomeResult} - hasBed {hasBed}, atHub {atHub}, unloading " +
+                $"{_unloading}");
         }
 
         return goHomeResult;
@@ -303,11 +306,17 @@ internal sealed partial class FarmHomeTrip
             _nextArrivalLog = Time.time + ArrivalLogPause;
             // T-214: why a troll walks or does not (a full troll within 25 m never walks)
             ModLog.Decision("FarmHomeTrip.arrival", there ? "home" : "walk", TrollTaming.Tag(_f) + " is " +
-                                                                             d.ToString("F1", CultureInfo.InvariantCulture) + " m from the " +
+                                                                             d.ToString("F1",
+                                                                                 CultureInfo.InvariantCulture)
+                                                                                 + " m from the " +
                                                                              (atHub ? "hub" : "bed") + ", full " +
                                                                              _f.IsFull + ", counts as home within " +
-                                                                             (home + 1f).ToString("F0", CultureInfo.InvariantCulture) +
-                                                                             " m (full: " + ringMax.ToString("F0", CultureInfo.InvariantCulture) +
+                                                                             (home + 1f)
+                                                                                 .ToString("F0",
+                                                                                 CultureInfo.InvariantCulture) +
+                                                                             " m (full: "
+                                                                                 + ringMax.ToString("F0",
+                                                                                 CultureInfo.InvariantCulture) +
                                                                              " m), stuck-home " + stuck);
         }
     }
@@ -353,7 +362,8 @@ internal sealed partial class FarmHomeTrip
 
         if (IsStuck(d, DepotRing.MaxFrom(bed)) && d > ModSettings.HomeRadius.Value + 1f && !_f.IsFull)
         {
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " gets no closer to the bed than " + d.ToString("F1", CultureInfo.InvariantCulture) +
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " gets no closer to the bed than "
+                + d.ToString("F1", CultureInfo.InvariantCulture) +
                         " m - counts as home");
         }
 
@@ -394,14 +404,17 @@ internal sealed partial class FarmHomeTrip
             _unloadAt = at;
             _unloadStart = Time.time;
             Stage("WalkingToDepot",
-                "reached the " + (atHub ? "hub" : "bed") + " area (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m), depot spot " +
-                at.ToString("F1", CultureInfo.InvariantCulture) + " is " + HubGeometry.Flat(at - _f.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
+                "reached the " + (atHub ? "hub" : "bed") + " area (" + d.ToString("F1", CultureInfo.InvariantCulture)
+                    + " m), depot spot " +
+                at.ToString("F1", CultureInfo.InvariantCulture) + " is "
+                    + HubGeometry.Flat(at - _f.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
                 " m away");
         }
 
         if (RuleLog.Due("FarmHomeTrip.StartUnload:392", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmHomeTrip.StartUnload:392", RuleLog.StatusSeconds, $"FarmHomeTrip.StartUnload: returns {planned}");
+            RuleLog.Every("FarmHomeTrip.StartUnload:392", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.StartUnload: returns {planned}");
         }
 
         return planned;
@@ -425,7 +438,8 @@ internal sealed partial class FarmHomeTrip
         _f.Movement.Stop();
         ai.SetPatrolPoint();
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " is at its destination (" +
-                    HubRegistry.DestinationName(me) + ", " + d.ToString("F1", CultureInfo.InvariantCulture) + " m) - waits");
+                    HubRegistry.DestinationName(me) + ", " + d.ToString("F1", CultureInfo.InvariantCulture)
+                        + " m) - waits");
         if (!_f.Auto)
         {
             Notify.Show(Loc.T("stevethetroll_farm_home", _f.Shown(), HubRegistry.DestinationName(me)),
@@ -472,11 +486,15 @@ internal sealed partial class FarmHomeTrip
             // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit, whether
             // recovery is busy
             ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds,
-                TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1", CultureInfo.InvariantCulture) + ": " +
-                flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m to go (unloads within " + UnloadMetres.ToString("F0", CultureInfo.InvariantCulture) +
+                TrollTaming.Tag(_f) + " walks to the depot spot "
+                    + _unloadAt.ToString("F1", CultureInfo.InvariantCulture) + ": " +
+                flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m to go (unloads within "
+                    + UnloadMetres.ToString("F0", CultureInfo.InvariantCulture) +
                 " m), walked " +
-                (Time.time - _unloadStart).ToString("F0", CultureInfo.InvariantCulture) + " of " + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture) +
-                " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1", CultureInfo.InvariantCulture));
+                (Time.time - _unloadStart).ToString("F0", CultureInfo.InvariantCulture) + " of "
+                    + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at "
+                    + _f.transform.position.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         if (!TrollRecovery.Of(_f).Tick(dt, _unloadAt, ka, kb, false, true, null))

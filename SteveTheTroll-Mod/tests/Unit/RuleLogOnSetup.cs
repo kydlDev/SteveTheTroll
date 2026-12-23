@@ -12,10 +12,10 @@ namespace SteveTheTroll.Tests;
 ///     (PROJECT_RULES 8). With the log off in the unit tests, those blocks (three lines per method) never ran, so
 ///     coverage stood at 61% although the logic itself was tested. This switches the log on for the whole unit test
 ///     run: the log blocks run, every log text is built (a bad format or a null in a log line fails the test that calls
-///     the method), and the lines go to a counter instead of the game's log. It stands in the namespace all tests
-///     are in: NUnit applies it to every test of that namespace and of the ones inside it. It sets RuleLog twice: the copy the tests compile against and the copy ModAssembly loads from
-///     the built mod DLL (the tests that reach the mod by reflection use the second one, which can be another copy of
-///     the type).
+///     the method), and the lines go to a counter instead of the game's log. It stands in the namespace all tests are
+///     in: NUnit applies it to every test of that namespace and of the ones inside it. It sets RuleLog twice: the copy
+///     the tests compile against and the copy ModAssembly loads from the built mod DLL (the tests that reach the mod by
+///     reflection use the second one, which can be another copy of the type).
 /// </summary>
 [SetUpFixture]
 public class RuleLogOnSetup

@@ -47,7 +47,8 @@ public class FitGeometryTests
     private static void Near(Vector3 expected, Vector3 actual, float eps = Eps)
     {
         Assert.That((expected - actual).magnitude, Is.LessThan(eps),
-            "expected " + expected.ToString("F4", CultureInfo.InvariantCulture) + ", got " + actual.ToString("F4", CultureInfo.InvariantCulture));
+            "expected " + expected.ToString("F4", CultureInfo.InvariantCulture) + ", got "
+                + actual.ToString("F4", CultureInfo.InvariantCulture));
     }
 
     private static float Yaw(Vector3 v)

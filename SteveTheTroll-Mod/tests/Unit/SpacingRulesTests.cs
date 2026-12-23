@@ -65,7 +65,8 @@ public class SpacingRulesTests
     {
         Assert.That(Push(5f, 5f, new[] { 5f }, new[] { 5f }, 1, out float ax, out float az), Is.True);
         Assert.That(Push(5f, 5f, new[] { 5f }, new[] { 5f }, 2, out float bx, out float bz), Is.True);
-        Assert.That(Math.Abs(ax - bx) + Math.Abs(az - bz), Is.GreaterThan(0f), "different ids leave in different directions");
+        Assert.That(Math.Abs(ax - bx) + Math.Abs(az - bz), Is.GreaterThan(0f),
+            "different ids leave in different directions");
     }
 
     [Test]

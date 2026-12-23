@@ -52,7 +52,8 @@ internal static class TrollHold
         float seen;
         bool looked = LastLook.TryGetValue(c.GetInstanceID(), out seen);
         bool holds = HomeRules.Holds(range, false, false, dist, true, 0f, HoldGraceSeconds);
-        return "hold " + (holds ? "ON" : "off") + " (player " + dist.ToString("F1", CultureInfo.InvariantCulture) + " m away, range " +
+        return "hold " + (holds ? "ON" : "off") + " (player " + dist.ToString("F1", CultureInfo.InvariantCulture)
+            + " m away, range " +
                range.ToString("F1", CultureInfo.InvariantCulture) + " m, looked " +
                (looked ? (Time.time - seen).ToString("F1", CultureInfo.InvariantCulture) + " s ago" : "never") + ")";
     }
@@ -107,7 +108,8 @@ internal static class TrollHold
 
         if (RuleLog.Due("TrollHold.Holds:114", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHold.Holds:114", RuleLog.StatusSeconds, $"TrollHold.Holds: returns {holds} - inputs (ai={ai})");
+            RuleLog.Every("TrollHold.Holds:114", RuleLog.StatusSeconds,
+                $"TrollHold.Holds: returns {holds} - inputs (ai={ai})");
         }
 
         return holds;

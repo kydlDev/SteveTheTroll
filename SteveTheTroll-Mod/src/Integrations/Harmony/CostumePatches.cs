@@ -38,7 +38,8 @@ internal static class ClubBreaksHook
     {
         if (RuleLog.Due("ClubBreaksHook.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClubBreaksHook.Prefix", RuleLog.StatusSeconds, $"ClubBreaksHook.Prefix(__instance={__instance}, hit={hit})");
+            RuleLog.Every("ClubBreaksHook.Prefix", RuleLog.StatusSeconds,
+                $"ClubBreaksHook.Prefix(__instance={__instance}, hit={hit})");
         }
 
         ClubBreaks.Prefix(__instance, hit);
@@ -119,7 +120,8 @@ internal static class SlipperSetSecretPatchHook
     {
         if (RuleLog.Due("SlipperSetSecretPatchHook.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SlipperSetSecretPatchHook.Prefix", RuleLog.StatusSeconds, $"SlipperSetSecretPatchHook.Prefix(item={item})");
+            RuleLog.Every("SlipperSetSecretPatchHook.Prefix", RuleLog.StatusSeconds,
+                $"SlipperSetSecretPatchHook.Prefix(item={item})");
         }
 
         SlipperSetSecretPatch.Prefix(item, out __state);

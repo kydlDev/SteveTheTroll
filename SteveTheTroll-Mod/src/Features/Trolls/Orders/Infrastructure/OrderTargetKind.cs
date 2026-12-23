@@ -29,14 +29,17 @@ internal static class OrderTargetKind
                 ignoredWhy = "dead";
             }
 
-            TrollOrders._lastRay += "first hit " + ch.name + " at " + distance.ToString("F1", CultureInfo.InvariantCulture) + " m ignored (" +
+            TrollOrders._lastRay += "first hit " + ch.name + " at "
+                + distance.ToString("F1", CultureInfo.InvariantCulture) + " m ignored (" +
                                     ignoredWhy + ")";
         }
         else
         {
-            TrollOrders._lastRay += "hit creature " + ch.name + " (" + col.name + ") at " + distance.ToString("F1", CultureInfo.InvariantCulture) +
+            TrollOrders._lastRay += "hit creature " + ch.name + " (" + col.name + ") at "
+                + distance.ToString("F1", CultureInfo.InvariantCulture) +
                                     " m";
-            ModLog.Info(TrollOrders.KeyLog + ch.name + " at " + distance.ToString("F1", CultureInfo.InvariantCulture) + " m");
+            ModLog.Info(TrollOrders.KeyLog + ch.name + " at " + distance.ToString("F1", CultureInfo.InvariantCulture)
+                + " m");
             target = ch;
         }
 

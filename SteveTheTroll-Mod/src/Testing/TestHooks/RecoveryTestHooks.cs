@@ -91,8 +91,10 @@ internal static class RecoveryTestHooks
         }
 
         ModLog.Info("RecoveryTestHooks: walled tree created, " + TreeHealth(tree));
-        ModLog.Info("RecoveryTestHooks: tree at " + centre.ToString("F0", CultureInfo.InvariantCulture) + " inside a ring of " + n +
-                    " x 2 player-built walls, radius " + radius.ToString("F0", CultureInfo.InvariantCulture) + " m, creator " +
+        ModLog.Info("RecoveryTestHooks: tree at " + centre.ToString("F0", CultureInfo.InvariantCulture)
+            + " inside a ring of " + n +
+                    " x 2 player-built walls, radius " + radius.ToString("F0", CultureInfo.InvariantCulture)
+                        + " m, creator " +
                     (Me != 0L ? Me : SomebodysId));
         return tree;
     }
@@ -161,7 +163,8 @@ internal static class RecoveryTestHooks
         ZNetView view = wall.GetComponent<ZNetView>();
         Piece piece = wall.GetComponent<Piece>();
         string stored = view != null && view.IsValid() ? view.GetZDO().GetLong(ZDOVars.s_creator).ToString() : "no ZDO";
-        string built = piece != null ? $"creator {piece.GetCreator()}, by a player {piece.IsPlacedByPlayer()}" : "no piece";
+        string built = piece != null ? $"creator {piece.GetCreator()}, by a player {piece.IsPlacedByPlayer()}"
+            : "no piece";
         ModLog.Info($"RecoveryTestHooks: wall 0 creator in ZDO {stored}, {built}");
     }
 
@@ -283,8 +286,10 @@ internal static class RecoveryTestHooks
                 float cur = wv != null && wv.IsValid()
                     ? wv.GetZDO().GetFloat(ZDOVars.s_health, wnt.m_health)
                     : pct * wnt.m_health;
-                detail.Append(" #" + k + " (layer " + layer + ") " + ((1f - pct) * Percent).ToString("F0", CultureInfo.InvariantCulture) +
-                              "% damage, health " + cur.ToString("F0", CultureInfo.InvariantCulture) + " of " + wnt.m_health.ToString("F0", CultureInfo.InvariantCulture) + ";");
+                detail.Append(" #" + k + " (layer " + layer + ") "
+                    + ((1f - pct) * Percent).ToString("F0", CultureInfo.InvariantCulture) +
+                              "% damage, health " + cur.ToString("F0", CultureInfo.InvariantCulture) + " of "
+                                  + wnt.m_health.ToString("F0", CultureInfo.InvariantCulture) + ";");
             }
         }
 
@@ -310,7 +315,8 @@ internal static class RecoveryTestHooks
         }
 
         float h = v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health);
-        return "health " + h.ToString("F1", CultureInfo.InvariantCulture) + " of " + t.m_health.ToString("F1", CultureInfo.InvariantCulture) + (h < t.m_health - HealthTolerance
+        return "health " + h.ToString("F1", CultureInfo.InvariantCulture) + " of "
+            + t.m_health.ToString("F1", CultureInfo.InvariantCulture) + (h < t.m_health - HealthTolerance
             ? " (damaged " + (t.m_health - h).ToString("F1", CultureInfo.InvariantCulture) + ")"
             : " (untouched)");
     }
@@ -384,7 +390,8 @@ internal static class RecoveryTestHooks
             }
         }
 
-        ModLog.Info("RecoveryTestHooks: wall line of " + n + " x 2 player-built walls (" + length.ToString("F0", CultureInfo.InvariantCulture) +
+        ModLog.Info("RecoveryTestHooks: wall line of " + n + " x 2 player-built walls ("
+            + length.ToString("F0", CultureInfo.InvariantCulture) +
                     " m) " + ahead.ToString("F0", CultureInfo.InvariantCulture) + " m in front of " +
                     TrollTaming.Tag(troll.GetComponent<Character>()) + ", across its way to " + hub.Name);
         return made;

@@ -96,7 +96,8 @@ internal static partial class TrollZones
         int kept = Log(Kept.Count);
         if (RuleLog.Due("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds, $"TrollZones.KeepAndClaim: returns {kept}");
+            RuleLog.Every("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds,
+                $"TrollZones.KeepAndClaim: returns {kept}");
         }
 
         return kept;
@@ -236,7 +237,8 @@ internal static partial class TrollZones
 
         if (RuleLog.Due("TrollZones.KeepZone", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollZones.KeepZone", RuleLog.StatusSeconds, $"TrollZones.KeepZone: zone {zone.x}/{zone.y}, skipped {skip}");
+            RuleLog.Every("TrollZones.KeepZone", RuleLog.StatusSeconds,
+                $"TrollZones.KeepZone: zone {zone.x}/{zone.y}, skipped {skip}");
         }
     }
 

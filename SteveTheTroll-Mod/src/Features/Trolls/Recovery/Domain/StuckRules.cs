@@ -145,8 +145,8 @@ internal static partial class StuckRules
         if (RuleLog.Due("StuckRules.IsPlainRock:150", RuleLog.StatusSeconds))
         {
             RuleLog.Every("StuckRules.IsPlainRock:150", RuleLog.StatusSeconds,
-                $"StuckRules.IsPlainRock: returns {plain} - inputs (prefab={prefab}, " +
-                $"isMineRock={isMineRock}, dropNames={dropNames})");
+                $"StuckRules.IsPlainRock: returns {plain} - inputs (prefab={prefab}, isMineRock={isMineRock}, " +
+                $"dropNames={dropNames})");
         }
 
         return plain;
@@ -298,8 +298,7 @@ internal static partial class StuckRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"StuckRules.Rotate: returns - inputs (ix={ix}, iz={iz}, side={side}, " +
-                    $"angleDeg={angleDeg})");
+                    $"StuckRules.Rotate: returns - inputs (ix={ix}, iz={iz}, side={side}, angleDeg={angleDeg})");
             }
 
             return;

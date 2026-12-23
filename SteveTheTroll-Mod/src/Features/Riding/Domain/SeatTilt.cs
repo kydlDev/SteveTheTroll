@@ -31,9 +31,7 @@ internal static class SeatTilt
     internal const float GlueSettleSeconds = 0f;
 
     /// The lean weight after this frame. Expected outcomes: moves linearly towards 1 while `deliberate`, towards 0
-    /// otherwise,
-    /// by dt / BlendSeconds, never outside 0..1;
-    /// dt not positive (first frame, paused game) = unchanged.
+    /// otherwise, by dt / BlendSeconds, never outside 0..1; dt not positive (first frame, paused game) = unchanged.
     internal static float Weight(float current, bool deliberate, float dt)
     {
         if (RuleLog.Due("SeatTilt.Weight", RuleLog.StatusSeconds))
@@ -71,7 +69,8 @@ internal static class SeatTilt
     {
         if (RuleLog.Due("SeatTilt.RestShare", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatTilt.RestShare", RuleLog.StatusSeconds, $"SeatTilt.RestShare(deliberate={deliberate}, dt={dt})");
+            RuleLog.Every("SeatTilt.RestShare", RuleLog.StatusSeconds,
+                $"SeatTilt.RestShare(deliberate={deliberate}, dt={dt})");
         }
 
         if (deliberate || dt <= 0f)
@@ -122,7 +121,8 @@ internal static class SeatTilt
     {
         if (RuleLog.Due("SeatTilt.Applied", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatTilt.Applied", RuleLog.StatusSeconds, $"SeatTilt.Applied(weight={weight}, tuningShare={tuningShare})");
+            RuleLog.Every("SeatTilt.Applied", RuleLog.StatusSeconds,
+                $"SeatTilt.Applied(weight={weight}, tuningShare={tuningShare})");
         }
 
         float min = Math.Min(1f, Math.Max(0f, weight)) * Math.Min(1f, Math.Max(0f, tuningShare));

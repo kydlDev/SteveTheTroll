@@ -16,10 +16,8 @@ namespace SteveTheTroll.Testing.Commands;
 ///     console command stt_clear [radius m, default 500] [drops]. Every creature (anything with a Character that is not
 ///     a Player - wild, tamed, our own trolls too) within the radius of the local player, measured flat (x / z), is
 ///     removed: loaded ones through the game, unloaded ones by deleting their saved world objects (ZDOs), so the far
-///     parts of the circle are clean too. Default: removed without
-///     drops;
-///     "drops" = loaded creatures are killed (they drop their loot), unloaded ones are still removed. Needs devcommands
-///     like the game's own.
+///     parts of the circle are clean too. Default: removed without drops; "drops" = loaded creatures are killed (they
+///     drop their loot), unloaded ones are still removed. Needs devcommands like the game's own.
 /// </summary>
 internal sealed class ClearCommand : SttCommand
 {

@@ -129,10 +129,10 @@ internal static partial class CostumeItems
     private static string StatsText(ItemDrop.ItemData.SharedData item)
     {
         string slower = (item.m_movementModifier * Percent).ToString("0", CultureInfo.InvariantCulture);
-        string text = $"(blunt {item.m_damages.m_blunt}, chop {item.m_damages.m_chop}, " +
-                      $"pickaxe {item.m_damages.m_pickaxe}, knockback {item.m_attackForce}, " +
-                      $"durability {item.m_maxDurability}, movement {slower} %, tool tier {item.m_toolTier}, " +
-                      $"skill {item.m_skillType})";
+        string text = $"(blunt {item.m_damages.m_blunt}, chop {item.m_damages.m_chop}, pickaxe " +
+                      $"{item.m_damages.m_pickaxe}, knockback {item.m_attackForce}, durability " +
+                      $"{item.m_maxDurability}, movement {slower} %, tool tier {item.m_toolTier}, skill " +
+                      $"{item.m_skillType})";
         ModLog.Verbose($"CostumeItems.StatsText: {text}");
         return text;
     }
@@ -145,7 +145,8 @@ internal static partial class CostumeItems
         ModLog.Check("CostumeItems: club chop at quality 4",
             club.m_damages.m_chop + club.m_damagesPerLevel.m_chop * UpgradesToBest, BestChop, CheckTolerance, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
-            club.m_damages.m_pickaxe + club.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance, "");
+            club.m_damages.m_pickaxe + club.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance,
+                "");
     }
 
     /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no
@@ -178,11 +179,15 @@ internal static partial class CostumeItems
         }
 
         club.m_secondaryAttack = a;
-        string d = a.m_attackAnimation + " (" + a.m_attackType + ", range " + a.m_attackRange.ToString("F1", CultureInfo.InvariantCulture) +
-                   " m, angle " + a.m_attackAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg, damage x" + a.m_damageMultiplier
-                   + ", stamina " + a.m_attackStamina.ToString("F0", CultureInfo.InvariantCulture) + ", from " + ClubSecondaryFrom + "'s " +
+        string d = a.m_attackAnimation + " (" + a.m_attackType + ", range "
+            + a.m_attackRange.ToString("F1", CultureInfo.InvariantCulture) +
+                   " m, angle " + a.m_attackAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg, damage x"
+                       + a.m_damageMultiplier
+                   + ", stamina " + a.m_attackStamina.ToString("F0", CultureInfo.InvariantCulture) + ", from "
+                       + ClubSecondaryFrom + "'s " +
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
-        ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, CheckTolerance,
+        ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage,
+            CheckTolerance,
             "x");
         string clubSecondary = d;
         if (RuleLog.Due("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds))

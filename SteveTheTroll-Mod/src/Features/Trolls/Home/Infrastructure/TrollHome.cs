@@ -61,7 +61,8 @@ internal static class TrollHome
         bool ownerWears = TrollTaming.Wears(p);
         if (RuleLog.Due("TrollHome.OwnerWears:67", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHome.OwnerWears:67", RuleLog.StatusSeconds, $"TrollHome.OwnerWears: returns {ownerWears}");
+            RuleLog.Every("TrollHome.OwnerWears:67", RuleLog.StatusSeconds,
+                $"TrollHome.OwnerWears: returns {ownerWears}");
         }
 
         return ownerWears;
@@ -72,7 +73,8 @@ internal static class TrollHome
     {
         if (RuleLog.Due("TrollHome.Raid", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHome.Raid", RuleLog.StatusSeconds, $"TrollHome.Raid: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollHome.Raid", RuleLog.StatusSeconds,
+                $"TrollHome.Raid: entered (tick {Environment.TickCount})");
         }
 
         bool haveActiveEvent = RandEventSystem.HaveActiveEvent();
@@ -132,7 +134,8 @@ internal static class TrollHome
 
         if (RuleLog.Due("TrollHome.NoteWears:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHome.NoteWears:0", RuleLog.StatusSeconds, $"TrollHome.NoteWears: done - inputs (p={p}, wears={wears})");
+            RuleLog.Every("TrollHome.NoteWears:0", RuleLog.StatusSeconds,
+                $"TrollHome.NoteWears: done - inputs (p={p}, wears={wears})");
         }
     }
 
@@ -151,7 +154,8 @@ internal static class TrollHome
 
         if (RuleLog.Due("TrollHome.SendAll:160", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHome.SendAll:160", RuleLog.StatusSeconds, $"TrollHome.SendAll: returns {sent} - inputs (p={p})");
+            RuleLog.Every("TrollHome.SendAll:160", RuleLog.StatusSeconds,
+                $"TrollHome.SendAll: returns {sent} - inputs (p={p})");
         }
 
         return sent;
@@ -283,7 +287,8 @@ internal static class TrollHome
             }
 
             ModLog.Info("TrollHome: logout - " + TrollTaming.Tag(c) + " put near the bed at " +
-                        spot.ToString("F1", CultureInfo.InvariantCulture) + " (" + Vector3.Distance(spot, bed).ToString("F0", CultureInfo.InvariantCulture) + " m)");
+                        spot.ToString("F1", CultureInfo.InvariantCulture) + " ("
+                            + Vector3.Distance(spot, bed).ToString("F0", CultureInfo.InvariantCulture) + " m)");
             ZDO z = view.GetZDO();
             if (z != null)
             {
@@ -292,7 +297,8 @@ internal static class TrollHome
 
             if (RuleLog.Due("Logout.Teleport:0", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Logout.Teleport:0", RuleLog.StatusSeconds, $"Logout.Teleport: done - inputs (c={c}, spot={spot})");
+                RuleLog.Every("Logout.Teleport:0", RuleLog.StatusSeconds,
+                    $"Logout.Teleport: done - inputs (c={c}, spot={spot})");
             }
         }
     }

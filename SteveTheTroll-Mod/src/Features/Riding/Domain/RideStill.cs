@@ -23,16 +23,15 @@ public enum StillVerdict
 
 /// <summary>
 ///     T-217 R2 / R5 (manual test 20261110-015153: 6.5 m of root displacement in 2 s under a rider who asked for
-///     nothing;
-///     the saddle's speed sample said 0.00 m/s because the ledge walk wrote transform.position directly): "input
-///     stopped" is not "the troll stands". The saddle measures the troll's ROOT against the place where it settled
-///     after the last input and judges it here.
+///     nothing; the saddle's speed sample said 0.00 m/s because the ledge walk wrote transform.position directly):
+///     "input stopped" is not "the troll stands". The saddle measures the troll's ROOT against the place where it
+///     settled after the last input and judges it here.
 /// </summary>
 internal static class RideStill
 {
     /// Seconds after the last input / attack / stagger / air time before the standing place is taken (the game brakes a
-    /// character over a few physics steps;
-    /// log 01:57:58..01:58:03: 0.61 m/s right after driving, 0.01 m/s two seconds later).
+    /// character over a few physics steps; log 01:57:58..01:58:03: 0.61 m/s right after driving, 0.01 m/s two seconds
+    /// later).
     internal const float SettleSeconds = 2f;
 
     /// Flat distance (m) from the settled place that counts as "something moves the ridden troll" (well above idle
@@ -40,8 +39,7 @@ internal static class RideStill
     internal const float DriftLimitMetres = 0.5f;
 
     /// Expected outcomes: Driven whenever movement is asked for or expected; Settling for the first SettleSeconds after
-    /// that;
-    /// then Still up to DriftLimitMetres from the settled place and Drifting beyond it.
+    /// that; then Still up to DriftLimitMetres from the settled place and Drifting beyond it.
     internal static StillVerdict Judge(bool movementExpected, float secondsSinceExpected, float driftMetres)
     {
         if (RuleLog.Due("RideStill.Judge", RuleLog.StatusSeconds))

@@ -77,7 +77,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.Due("BackpackChest.Interact", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackChest.Interact", RuleLog.StatusSeconds, $"BackpackChest.Interact(user={user}, hold={hold}, alt={alt})");
+            RuleLog.Every("BackpackChest.Interact", RuleLog.StatusSeconds,
+                $"BackpackChest.Interact(user={user}, hold={hold}, alt={alt})");
         }
 
         if (hold)
@@ -85,8 +86,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             if (RuleLog.Due("BackpackChest.Interact:89", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BackpackChest.Interact:89", RuleLog.StatusSeconds,
-                    $"BackpackChest.Interact: returns false - inputs (user={user}, hold={hold}, " +
-                    $"alt={alt})");
+                    $"BackpackChest.Interact: returns false - inputs (user={user}, hold={hold}, alt={alt})");
             }
 
             return false;
@@ -106,7 +106,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
     {
         if (RuleLog.Due("BackpackChest.UseItem", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackChest.UseItem", RuleLog.StatusSeconds, $"BackpackChest.UseItem(user={user}, item={item})");
+            RuleLog.Every("BackpackChest.UseItem", RuleLog.StatusSeconds,
+                $"BackpackChest.UseItem(user={user}, item={item})");
         }
 
         if (RuleLog.Due("BackpackChest.UseItem:119", RuleLog.StatusSeconds))
@@ -139,7 +140,8 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         c.Index = index;
         c.Troll = troll;
         ModLog.Verbose("BackpackChest: " + TrollTaming.Tag(troll) + " chest " + (index + 1) + " collider " +
-                       b.size.ToString("F2", CultureInfo.InvariantCulture) + " m (local), layer " + layer + ", ignores " + ignored +
+                       b.size.ToString("F2", CultureInfo.InvariantCulture) + " m (local), layer " + layer + ", ignores "
+                           + ignored +
                        " troll collider(s)");
         if (RuleLog.Due("BackpackChest.Make:151", RuleLog.StatusSeconds))
         {

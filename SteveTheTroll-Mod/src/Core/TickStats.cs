@@ -181,13 +181,13 @@ internal sealed class TickStats
     }
 
     /// The tick time under which `percent` per cent of the held ticks ran (nearest rank). Expected outcome: 0 without
-    /// samples;
-    /// the largest sample at 100.
+    /// samples; the largest sample at 100.
     internal double Percentile(double percent)
     {
         if (RuleLog.Due("TickStats.Percentile", LogSeconds))
         {
-            RuleLog.Every("TickStats.Percentile", LogSeconds, $"TickStats.Percentile(percent={percent}) over {Count} tick(s)");
+            RuleLog.Every("TickStats.Percentile", LogSeconds,
+                $"TickStats.Percentile(percent={percent}) over {Count} tick(s)");
         }
 
         int n = Count;
@@ -256,9 +256,9 @@ internal sealed class TickStats
         }
 
         string toString =
-            $"{Count} tick(s): mean {Mean:F3} ms, p50 {Percentile(50d):F3}, p95 {Percentile(95d):F3}, " +
-            $"p99 {Percentile(99d):F3}, worst {Max:F3} ms; allocation per tick: mean {MeanBytes:F0} B, " +
-            $"worst {MaxBytes} B, {WithCollection} tick(s) with a GC";
+            $"{Count} tick(s): mean {Mean:F3} ms, p50 {Percentile(50d):F3}, p95 {Percentile(95d):F3}, p99 " +
+            $"{Percentile(99d):F3}, worst {Max:F3} ms; allocation per tick: mean {MeanBytes:F0} B, worst {MaxBytes} " +
+            $"B, {WithCollection} tick(s) with a GC";
         if (RuleLog.Due("TickStats.ToString:162", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TickStats.ToString:162", RuleLog.StatusSeconds, $"TickStats.ToString: returns {toString}");

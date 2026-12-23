@@ -65,7 +65,8 @@ internal static partial class TrollDepot
                     tookMs.ToString("F1", CultureInfo.InvariantCulture) + " ms");
         if (RuleLog.Due("TrollDepot.MoveAll:518", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDepot.MoveAll:518", RuleLog.StatusSeconds, $"TrollDepot.MoveAll: returns {moved} - left {left}");
+            RuleLog.Every("TrollDepot.MoveAll:518", RuleLog.StatusSeconds,
+                $"TrollDepot.MoveAll: returns {moved} - left {left}");
         }
 
         return moved;
@@ -145,8 +146,8 @@ internal static partial class TrollDepot
         if (RuleLog.Due("TrollDepot.Room:ret", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Room:ret", RuleLog.StatusSeconds,
-                $"TrollDepot.Room: returns {(taken != null ? taken.name : "null")} ({rooms.Count} " +
-                $"chests, {anchors.Count} structure(s))");
+                $"TrollDepot.Room: returns {(taken != null ? taken.name : "null")} ({rooms.Count} chests, " +
+                $"{anchors.Count} structure(s))");
         }
 
         return taken;

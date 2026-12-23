@@ -124,7 +124,8 @@ internal static class HubTabs
         bool hubGateOpen = p != null && p.m_customData != null && p.m_customData.ContainsKey(HubBuiltKey);
         if (RuleLog.Due("HubTabs.HubGateOpen:128", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTabs.HubGateOpen:128", RuleLog.StatusSeconds, $"HubTabs.HubGateOpen: returns {hubGateOpen}");
+            RuleLog.Every("HubTabs.HubGateOpen:128", RuleLog.StatusSeconds,
+                $"HubTabs.HubGateOpen: returns {hubGateOpen}");
         }
 
         return hubGateOpen;
@@ -233,7 +234,8 @@ internal static class HubTabs
     {
         if (RuleLog.Due("HubTabs.AddSlippers", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTabs.AddSlippers", RuleLog.StatusSeconds, $"HubTabs.AddSlippers: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubTabs.AddSlippers", RuleLog.StatusSeconds,
+                $"HubTabs.AddSlippers: entered (tick {Environment.TickCount})");
         }
 
         bool addPage = AddPage(SlippersId, "stevethetroll_tab_slippers", ModelKyPages.Slippers, 0, 3);
@@ -251,7 +253,8 @@ internal static class HubTabs
     {
         if (RuleLog.Due("HubTabs.AddCostume", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTabs.AddCostume", RuleLog.StatusSeconds, $"HubTabs.AddCostume: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubTabs.AddCostume", RuleLog.StatusSeconds,
+                $"HubTabs.AddCostume: entered (tick {Environment.TickCount})");
         }
 
         _wantCostume = true;
@@ -272,7 +275,8 @@ internal static class HubTabs
     {
         if (RuleLog.Due("HubTabs.AddTrolls", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTabs.AddTrolls", RuleLog.StatusSeconds, $"HubTabs.AddTrolls: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubTabs.AddTrolls", RuleLog.StatusSeconds,
+                $"HubTabs.AddTrolls: entered (tick {Environment.TickCount})");
         }
 
         _wantTrolls = true;
@@ -290,7 +294,8 @@ internal static class HubTabs
     {
         if (RuleLog.Due("HubTabs.AddTrollPages", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTabs.AddTrollPages", RuleLog.StatusSeconds, $"HubTabs.AddTrollPages: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubTabs.AddTrollPages", RuleLog.StatusSeconds,
+                $"HubTabs.AddTrollPages: entered (tick {Environment.TickCount})");
         }
 
         bool mine = AddPage(MyTrollsId, "stevethetroll_tab_mytrolls", TrollListKyPages.MyTrolls, 2, 2);
@@ -311,7 +316,8 @@ internal static class HubTabs
     {
         if (RuleLog.Due("HubTabs.AddHub", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTabs.AddHub", RuleLog.StatusSeconds, $"HubTabs.AddHub: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubTabs.AddHub", RuleLog.StatusSeconds,
+                $"HubTabs.AddHub: entered (tick {Environment.TickCount})");
         }
 
         _wantHub = true;

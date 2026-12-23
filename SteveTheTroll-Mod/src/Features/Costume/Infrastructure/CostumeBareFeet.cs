@@ -126,7 +126,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (RuleLog.Due("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds, $"CostumeBareFeet.Apply: done - inputs (show={show})");
+            RuleLog.Every("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds,
+                $"CostumeBareFeet.Apply: done - inputs (show={show})");
         }
     }
 
@@ -149,7 +150,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (RuleLog.Due("CostumeBareFeet.CopyLook", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeBareFeet.CopyLook", RuleLog.StatusSeconds, $"CostumeBareFeet.CopyLook: {mats.Length} material(s)");
+            RuleLog.Every("CostumeBareFeet.CopyLook", RuleLog.StatusSeconds,
+                $"CostumeBareFeet.CopyLook: {mats.Length} material(s)");
         }
     }
 
@@ -332,7 +334,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     {
         if (RuleLog.Due("CostumeBareFeet.IsFootBone", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeBareFeet.IsFootBone", RuleLog.StatusSeconds, $"CostumeBareFeet.IsFootBone(bone={bone})");
+            RuleLog.Every("CostumeBareFeet.IsFootBone", RuleLog.StatusSeconds,
+                $"CostumeBareFeet.IsFootBone(bone={bone})");
         }
 
         return !string.IsNullOrEmpty(bone) && (bone.IndexOf("Foot", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -345,7 +348,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     {
         if (RuleLog.Due("CostumeBareFeet.IsLowerLegBone", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeBareFeet.IsLowerLegBone", RuleLog.StatusSeconds, $"CostumeBareFeet.IsLowerLegBone(bone={bone})");
+            RuleLog.Every("CostumeBareFeet.IsLowerLegBone", RuleLog.StatusSeconds,
+                $"CostumeBareFeet.IsLowerLegBone(bone={bone})");
         }
 
         return IsFootBone(bone) || (!string.IsNullOrEmpty(bone) &&
@@ -357,7 +361,8 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     {
         if (RuleLog.Due("CostumeBareFeet.FootWeight", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CostumeBareFeet.FootWeight", RuleLog.StatusSeconds, $"CostumeBareFeet.FootWeight(w={w}, foot={foot})");
+            RuleLog.Every("CostumeBareFeet.FootWeight", RuleLog.StatusSeconds,
+                $"CostumeBareFeet.FootWeight(w={w}, foot={foot})");
         }
 
         float s = 0f;

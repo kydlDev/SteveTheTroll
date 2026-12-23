@@ -7,10 +7,8 @@ namespace SteveTheTroll.Core;
 /// <summary>
 ///     2026-11-27 (user: "move more decisions into pure classes"): the game-free decisions of the time-budgeted scans
 ///     (BackpackPickup's drop scan, the TrollRegistry / TrollLedger world scan, the slow-pass warnings). The game
-///     classes only read the clock and the
-///     game;
-///     WHEN to stop, WHERE to go on next tick and WHEN a pass counts as slow are answered here, so unit tests and
-///     BenchmarkDotNet can reach them.
+///     classes only read the clock and the game; WHEN to stop, WHERE to go on next tick and WHEN a pass counts as slow
+///     are answered here, so unit tests and BenchmarkDotNet can reach them.
 /// </summary>
 internal static class ScanBudget
 {
@@ -73,7 +71,8 @@ internal static class ScanBudget
         bool outOfTime = elapsedMs >= budgetMs;
         if (RuleLog.Due("ScanBudget.OutOfTime:38", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ScanBudget.OutOfTime:38", RuleLog.StatusSeconds, $"ScanBudget.OutOfTime: returns {outOfTime}");
+            RuleLog.Every("ScanBudget.OutOfTime:38", RuleLog.StatusSeconds,
+                $"ScanBudget.OutOfTime: returns {outOfTime}");
         }
 
         return outOfTime;
@@ -104,7 +103,8 @@ internal static class ScanBudget
     {
         if (RuleLog.Due("ScanBudget.StartIndex", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.StartIndex", LogSeconds, $"ScanBudget.StartIndex(cursor={cursor}, total={total})");
+            RuleLog.Every("ScanBudget.StartIndex", LogSeconds,
+                $"ScanBudget.StartIndex(cursor={cursor}, total={total})");
         }
 
         if (total <= 0 || cursor <= 0)
@@ -174,7 +174,8 @@ internal static class ScanBudget
         bool coveredResult = scanned >= total;
         if (RuleLog.Due("ScanBudget.Covered:78", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ScanBudget.Covered:78", RuleLog.StatusSeconds, $"ScanBudget.Covered: returns {coveredResult}");
+            RuleLog.Every("ScanBudget.Covered:78", RuleLog.StatusSeconds,
+                $"ScanBudget.Covered: returns {coveredResult}");
         }
 
         return coveredResult;

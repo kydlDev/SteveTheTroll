@@ -96,7 +96,8 @@ public class TargetRulesTests
                      })
             {
                 bool straight = BlockedAt(P(0f, 0f), P(0f, 10f), P(f[0], f[1]));
-                bool turned = BlockedAt(P(100f, -50f), P(100f + -s * 10f, -50f + c * 10f), P(100f + (c * f[0] - s * f[1]), -50f + (s * f[0] + c * f[1])));
+                bool turned = BlockedAt(P(100f, -50f), P(100f + -s * 10f, -50f + c * 10f), P(100f
+                    + (c * f[0] - s * f[1]), -50f + (s * f[0] + c * f[1])));
                 Assert.That(turned, Is.EqualTo(straight),
                     "friend at (" + f[0] + "," + f[1] + ") turned by " + deg + " degrees");
             }

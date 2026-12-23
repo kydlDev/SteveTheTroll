@@ -203,9 +203,7 @@ internal static class TrollFocus
     }
 
     /// One step of the default priority: the item and the source prefabs it is taken from (name starts with one of
-    /// them, any
-    /// case;
-    /// empty = any source that drops the item).
+    /// them, any case; empty = any source that drops the item).
     internal record struct Goal
     {
         internal readonly string Item;

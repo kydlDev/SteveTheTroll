@@ -56,7 +56,8 @@ internal static partial class TrollFrozenWatch
     {
         if (RuleLog.Due("TrollFrozenWatch.IsFrozenZdo", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFrozenWatch.IsFrozenZdo", RuleLog.StatusSeconds, $"TrollFrozenWatch.IsFrozenZdo(z={z})");
+            RuleLog.Every("TrollFrozenWatch.IsFrozenZdo", RuleLog.StatusSeconds,
+                $"TrollFrozenWatch.IsFrozenZdo(z={z})");
         }
 
         bool isFrozenZdo = z != null && IsFrozen(z.GetString(TrollRegistry.IdKey));
@@ -148,7 +149,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.Due("Watch.Sweep:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.Sweep:0", RuleLog.StatusSeconds, $"Watch.Sweep: done - {Ids.Count} troll(s) - inputs (me={me})");
+            RuleLog.Every("Watch.Sweep:0", RuleLog.StatusSeconds,
+                $"Watch.Sweep: done - {Ids.Count} troll(s) - inputs (me={me})");
         }
     }
 
@@ -176,7 +178,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.Due("Watch.CollectIds:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.CollectIds:0", RuleLog.StatusSeconds, $"Watch.CollectIds: done - {Ids.Count} troll(s)");
+            RuleLog.Every("Watch.CollectIds:0", RuleLog.StatusSeconds,
+                $"Watch.CollectIds: done - {Ids.Count} troll(s)");
         }
     }
 
@@ -194,7 +197,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.Due("Watch.Check:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.Check:0", RuleLog.StatusSeconds, $"Watch.Check: done - inputs (zm={zm}, id={id}, me={me})");
+            RuleLog.Every("Watch.Check:0", RuleLog.StatusSeconds,
+                $"Watch.Check: done - inputs (zm={zm}, id={id}, me={me})");
         }
     }
 
@@ -207,7 +211,8 @@ internal static partial class TrollFrozenWatch
             string leaveWhy = "it no longer belongs to this player";
             if (z == null)
             {
-                leaveWhy = "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0", CultureInfo.InvariantCulture) +
+                leaveWhy = "its ZDO no longer exists (last known at "
+                    + dropped.Pos.ToString("F0", CultureInfo.InvariantCulture) +
                            ", stage " + dropped.Stage + ")";
             }
             else if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
@@ -225,7 +230,8 @@ internal static partial class TrollFrozenWatch
         Watches.Remove(id);
         if (RuleLog.Due("Watch.DropWatch:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.DropWatch:0", RuleLog.StatusSeconds, $"Watch.DropWatch: done - inputs (id={id}, z={z})");
+            RuleLog.Every("Watch.DropWatch:0", RuleLog.StatusSeconds,
+                $"Watch.DropWatch: done - inputs (id={id}, z={z})");
         }
     }
 
@@ -248,7 +254,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.Due("Watch.Observe:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.Observe:0", RuleLog.StatusSeconds, $"Watch.Observe: done - owner {owner} - inputs (id={id}, c={c})");
+            RuleLog.Every("Watch.Observe:0", RuleLog.StatusSeconds,
+                $"Watch.Observe: done - owner {owner} - inputs (id={id}, c={c})");
         }
     }
 
@@ -273,7 +280,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.Due("Watch.Claim:279", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.Claim:279", RuleLog.StatusSeconds, $"Watch.Claim: returns {owner} - inputs (z={z}, c={c})");
+            RuleLog.Every("Watch.Claim:279", RuleLog.StatusSeconds,
+                $"Watch.Claim: returns {owner} - inputs (z={z}, c={c})");
         }
 
         return owner;
@@ -319,7 +327,8 @@ internal static partial class TrollFrozenWatch
             if (w.Stage != FrozenStage.None)
             {
                 ModLog.State("troll " + z.m_uid, "frozen (" + w.Stage + ")", "moving",
-                    "moved " + flat.ToString("F1", CultureInfo.InvariantCulture) + " m after " + (Time.time - w.StillSince).ToString("F0", CultureInfo.InvariantCulture) + " s");
+                    "moved " + flat.ToString("F1", CultureInfo.InvariantCulture) + " m after "
+                        + (Time.time - w.StillSince).ToString("F0", CultureInfo.InvariantCulture) + " s");
             }
 
             w.Pos = pos;
@@ -373,7 +382,8 @@ internal static partial class TrollFrozenWatch
 
         if (RuleLog.Due("Watch.Escalate:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.Escalate:0", RuleLog.StatusSeconds, $"Watch.Escalate: done - stage {stage} - inputs (c={c}, pos={pos})");
+            RuleLog.Every("Watch.Escalate:0", RuleLog.StatusSeconds,
+                $"Watch.Escalate: done - stage {stage} - inputs (c={c}, pos={pos})");
         }
     }
 

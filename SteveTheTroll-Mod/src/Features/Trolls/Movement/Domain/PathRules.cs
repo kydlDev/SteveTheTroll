@@ -105,7 +105,8 @@ internal static class PathRules
     {
         if (RuleLog.Due("PathRules.StillBad", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PathRules.StillBad", RuleLog.StatusSeconds, $"PathRules.StillBad(recordedAt={recordedAt}, now={now})");
+            RuleLog.Every("PathRules.StillBad", RuleLog.StatusSeconds,
+                $"PathRules.StillBad(recordedAt={recordedAt}, now={now})");
         }
 
         bool stillBad = now - recordedAt < BadSpotSeconds;

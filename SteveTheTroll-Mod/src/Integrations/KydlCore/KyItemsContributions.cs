@@ -13,10 +13,10 @@ namespace SteveTheTroll.Integrations.KydlCore;
 /// <summary>
 ///     SteveTheTroll's items and pieces in KydlCore's KY-Items registry (MIGRATION_DECISIONS B13, PLAN T-210 step 4):
 ///     the slippers, the costume parts, the Troll Club and the Troll Hub, each as "stevethetroll:&lt;item&gt;". The mod
-///     still adds the prefabs to the game itself (ItemKit, KydlCore RegisterInGame); this only
-///     tells the registry about them. A feature asks with <see cref="Want" /> in Start and <see cref="Drop" /> in Stop;
-///     the contribution is made as soon as the prefab exists (at once, or when KyPrefabs has registered the prefabs)
-///     and only once (KyItems rejects duplicates with a warning).
+///     still adds the prefabs to the game itself (ItemKit, KydlCore RegisterInGame); this only tells the registry about
+///     them. A feature asks with <see cref="Want" /> in Start and <see cref="Drop" /> in Stop; the contribution is made
+///     as soon as the prefab exists (at once, or when KyPrefabs has registered the prefabs) and only once (KyItems
+///     rejects duplicates with a warning).
 /// </summary>
 internal static class KyItemsContributions
 {
@@ -27,7 +27,8 @@ internal static class KyItemsContributions
     {
         if (RuleLog.Due("KyItemsContributions.IdOf", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("KyItemsContributions.IdOf", RuleLog.StatusSeconds, $"KyItemsContributions.IdOf(item={item})");
+            RuleLog.Every("KyItemsContributions.IdOf", RuleLog.StatusSeconds,
+                $"KyItemsContributions.IdOf(item={item})");
         }
 
         string idOf = "stevethetroll:" + item;
@@ -81,7 +82,8 @@ internal static class KyItemsContributions
     {
         if (RuleLog.Due("KyItemsContributions.Listed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("KyItemsContributions.Listed", RuleLog.StatusSeconds, $"KyItemsContributions.Listed(item={item})");
+            RuleLog.Every("KyItemsContributions.Listed", RuleLog.StatusSeconds,
+                $"KyItemsContributions.Listed(item={item})");
         }
 
         bool listedResult = KyItems.FindById(IdOf(item)) != null;

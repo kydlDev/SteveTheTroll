@@ -179,8 +179,8 @@ internal static partial class TamingRules
             if (RuleLog.Due("TamingRules.BedHeal:97", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TamingRules.BedHeal:97", RuleLog.StatusSeconds,
-                    $"TamingRules.BedHeal: returns 0f - inputs (health={health}, " +
-                    $"maxHealth={maxHealth}, rate={rate}, dt={dt})");
+                    $"TamingRules.BedHeal: returns 0f - inputs (health={health}, maxHealth={maxHealth}, rate={rate}, " +
+                    $"dt={dt})");
             }
 
             return 0f;
@@ -202,7 +202,8 @@ internal static partial class TamingRules
     {
         if (RuleLog.Due("TamingRules.CountDown", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.CountDown", RuleLog.StatusSeconds, $"TamingRules.CountDown(remaining={remaining}, dt={dt})");
+            RuleLog.Every("TamingRules.CountDown", RuleLog.StatusSeconds,
+                $"TamingRules.CountDown(remaining={remaining}, dt={dt})");
         }
 
         float left = remaining - (dt > 0f ? dt : 0f);
@@ -239,7 +240,8 @@ internal static partial class TamingRules
     {
         if (RuleLog.Due("TamingRules.AtLeastResistant", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.AtLeastResistant", RuleLog.StatusSeconds, $"TamingRules.AtLeastResistant(modifier={modifier})");
+            RuleLog.Every("TamingRules.AtLeastResistant", RuleLog.StatusSeconds,
+                $"TamingRules.AtLeastResistant(modifier={modifier})");
         }
 
         switch (modifier)
@@ -350,7 +352,8 @@ internal static partial class TamingRules
     {
         if (RuleLog.Due("TamingRules.FarmDamage", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.FarmDamage", RuleLog.StatusSeconds, $"TamingRules.FarmDamage(chop={chop}, pickaxe={pickaxe})");
+            RuleLog.Every("TamingRules.FarmDamage", RuleLog.StatusSeconds,
+                $"TamingRules.FarmDamage(chop={chop}, pickaxe={pickaxe})");
         }
 
         float farmDamage = chop > pickaxe ? chop : pickaxe;
@@ -394,8 +397,7 @@ internal static partial class TamingRules
     }
 
     /// D-065: a crowd (at least `crowd` attackers) gets the ground slams, at most every `cooldown` seconds (`sinceLast`
-    /// &lt; 0
-    /// = never slammed).
+    /// &lt; 0 = never slammed).
     internal static bool Slam(int attackers, int crowd, float sinceLast, float cooldown)
     {
         if (RuleLog.IsOn())
@@ -418,7 +420,8 @@ internal static partial class TamingRules
     {
         if (RuleLog.Due("TamingRules.DefendsOwner", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.DefendsOwner", RuleLog.StatusSeconds, $"TamingRules.DefendsOwner(wears={wears}, raid={raid})");
+            RuleLog.Every("TamingRules.DefendsOwner", RuleLog.StatusSeconds,
+                $"TamingRules.DefendsOwner(wears={wears}, raid={raid})");
         }
 
         bool defendsOwner = wears || raid;

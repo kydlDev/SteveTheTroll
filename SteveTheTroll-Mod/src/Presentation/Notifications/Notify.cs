@@ -57,7 +57,8 @@ internal static class Notify
 
         if (RuleLog.Due("Notify.Colour:58", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Notify.Colour:58", RuleLog.StatusSeconds, $"Notify.Colour: returns {colour} - inputs (k={k})");
+            RuleLog.Every("Notify.Colour:58", RuleLog.StatusSeconds,
+                $"Notify.Colour: returns {colour} - inputs (k={k})");
         }
 
         return colour;
@@ -156,14 +157,14 @@ internal static class Notify
     internal static bool Timed(string text, Kind kind, float seconds)
     {
         MessageHud hud = MessageHud.instance;
-        ModLog.Verbose("Notify: TIMED " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s [" + kind + "] " + text);
+        ModLog.Verbose("Notify: TIMED " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s [" + kind + "] "
+            + text);
         if (hud == null || hud.m_messageText == null || Player.m_localPlayer == null)
         {
             if (RuleLog.Due("Notify.Timed:175", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Notify.Timed:175", RuleLog.StatusSeconds,
-                    $"Notify.Timed: returns false - inputs (text={text}, kind={kind}, " +
-                    $"seconds={seconds})");
+                    $"Notify.Timed: returns false - inputs (text={text}, kind={kind}, seconds={seconds})");
             }
 
             return false;
@@ -205,7 +206,8 @@ internal static class Notify
     {
         if (RuleLog.Due("Notify.TickTimed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Notify.TickTimed", RuleLog.StatusSeconds, $"Notify.TickTimed: entered (tick {Environment.TickCount})");
+            RuleLog.Every("Notify.TickTimed", RuleLog.StatusSeconds,
+                $"Notify.TickTimed: entered (tick {Environment.TickCount})");
         }
 
         if (_timed != null && _timed.gameObject.activeSelf && Time.time >= _timedUntil)

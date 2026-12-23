@@ -74,7 +74,8 @@ internal static class GuardRules
         int nearestResult = best;
         if (RuleLog.Due("GuardRules.Nearest:52", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("GuardRules.Nearest:52", RuleLog.StatusSeconds, $"GuardRules.Nearest: returns {nearestResult}");
+            RuleLog.Every("GuardRules.Nearest:52", RuleLog.StatusSeconds,
+                $"GuardRules.Nearest: returns {nearestResult}");
         }
 
         return nearestResult;

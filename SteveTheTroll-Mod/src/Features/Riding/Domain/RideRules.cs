@@ -277,7 +277,8 @@ internal static class RideRules
             : LoginRecovery.ReleaseTroll;
         if (RuleLog.Due("RideRules.OnLogin:304", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRules.OnLogin:304", RuleLog.StatusSeconds, $"RideRules.OnLogin: returns {onLoginResult}");
+            RuleLog.Every("RideRules.OnLogin:304", RuleLog.StatusSeconds,
+                $"RideRules.OnLogin: returns {onLoginResult}");
         }
 
         return onLoginResult;
@@ -308,14 +309,14 @@ internal static class RideRules
     }
 
     /// Whether the step empties the mount file. Expected outcome: true once the stored ride is settled (freed, ridden
-    /// by
-    /// another player, nothing stored);
-    /// false while waiting, and false for a new ride - that file is the new ride's own.
+    /// by another player, nothing stored); false while waiting, and false for a new ride - that file is the new ride's
+    /// own.
     internal static bool EmptiesMountFile(LoginRecovery step)
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RideRules.EmptiesMountFile", RuleLog.StatusSeconds, $"RideRules.EmptiesMountFile(step={step})");
+            RuleLog.Every("RideRules.EmptiesMountFile", RuleLog.StatusSeconds,
+                $"RideRules.EmptiesMountFile(step={step})");
         }
 
         bool emptiesMountFile = step != LoginRecovery.WaitForTroll && step != LoginRecovery.YieldToNewRide;

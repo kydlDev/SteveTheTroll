@@ -137,7 +137,8 @@ internal static class BackpackStateHooks
             return "cache not dropped by the write";
         }
 
-        ModLog.Info("BackpackStateHooks: backpack cache cycle ok - " + added + " stack(s) added, " + used + " of " + slots +
+        ModLog.Info("BackpackStateHooks: backpack cache cycle ok - " + added + " stack(s) added, " + used + " of "
+            + slots +
                     " slots, " + moved + " taken out of chest 1, cache dropped");
         return "ok";
     }

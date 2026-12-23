@@ -42,7 +42,8 @@ internal static class DepotPrefab
     {
         if (RuleLog.Due("DepotPrefab.Install", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotPrefab.Install", RuleLog.StatusSeconds, $"DepotPrefab.Install: entered (tick {Environment.TickCount})");
+            RuleLog.Every("DepotPrefab.Install", RuleLog.StatusSeconds,
+                $"DepotPrefab.Install: entered (tick {Environment.TickCount})");
         }
 
         KyPrefabs.WhenVanillaAvailable(Build);
@@ -83,13 +84,16 @@ internal static class DepotPrefab
         float lift = DepotData.FloorLift(chestTop, floorY + floorTop, Clearance);
         if (lift > MaxLift)
         {
-            ModLog.Warn("DepotPrefab: floor lift " + lift.ToString("F3", CultureInfo.InvariantCulture) + " m is more than " + MaxLift +
+            ModLog.Warn("DepotPrefab: floor lift " + lift.ToString("F3", CultureInfo.InvariantCulture)
+                + " m is more than " + MaxLift +
                         " m - measuring went wrong, capped");
             lift = MaxLift;
         }
 
-        ModLog.Info("DepotPrefab: chest lid at " + chestTop.ToString("F3", CultureInfo.InvariantCulture) + " m, floor top at " +
-                    (floorY + floorTop).ToString("F3", CultureInfo.InvariantCulture) + " m (underside " + (floorY + floorBottom).ToString("F3", CultureInfo.InvariantCulture) +
+        ModLog.Info("DepotPrefab: chest lid at " + chestTop.ToString("F3", CultureInfo.InvariantCulture)
+            + " m, floor top at " +
+                    (floorY + floorTop).ToString("F3", CultureInfo.InvariantCulture) + " m (underside "
+                        + (floorY + floorBottom).ToString("F3", CultureInfo.InvariantCulture) +
                     ") -> floors lifted " + lift.ToString("F3", CultureInfo.InvariantCulture) + " m");
         float floorLift = lift;
         if (RuleLog.Due("DepotPrefab.FloorLift:89", RuleLog.StatusSeconds))

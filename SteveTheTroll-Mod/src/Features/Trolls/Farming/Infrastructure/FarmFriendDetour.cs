@@ -99,7 +99,8 @@ internal sealed class FarmFriendDetour
             _onFirstLeg = false; // sideways step done: now parallel past the friend
             SidewaysDone++;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: sideways leg done at " +
-                        self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", now past the friend (" + SidewaysDone +
+                        self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", now past the friend ("
+                            + SidewaysDone +
                         " sideways leg(s) done)");
             _detourTo = _secondLeg;
             _detourUntil = Time.time + LegTime(self.transform.position, _detourTo);
@@ -109,7 +110,8 @@ internal sealed class FarmFriendDetour
             _detourUntil = 0f; // past the friend: straight on to the goal
             Passed++;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: past the friend at " +
-                        self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", straight on to " + goal.ToString("F1", CultureInfo.InvariantCulture) + " (" +
+                        self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", straight on to "
+                            + goal.ToString("F1", CultureInfo.InvariantCulture) + " (" +
                         Passed + " passed)");
             going = false;
         }
@@ -191,9 +193,11 @@ internal sealed class FarmFriendDetour
         {
             _nextLog = Time.time + LogSeconds;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " steps around " + TrollTaming.Tag(c) +
-                        " standing " + new Vector2(o.x - p.x, o.z - p.z).magnitude.ToString("F1", CultureInfo.InvariantCulture) +
+                        " standing " + new Vector2(o.x - p.x, o.z - p.z).magnitude.ToString("F1",
+                            CultureInfo.InvariantCulture) +
                         " m ahead on the way to "
-                        + targetName + " - sideways " + TargetRules.Side.ToString("0", CultureInfo.InvariantCulture) + " m, then past it (" +
+                        + targetName + " - sideways " + TargetRules.Side.ToString("0", CultureInfo.InvariantCulture)
+                            + " m, then past it (" +
                         _detours + " detour(s) so far)");
         }
 
@@ -209,7 +213,8 @@ internal sealed class FarmFriendDetour
     {
         if (RuleLog.Due("FarmFriendDetour.LegTime", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmFriendDetour.LegTime", RuleLog.StatusSeconds, $"FarmFriendDetour.LegTime(from={from}, to={to})");
+            RuleLog.Every("FarmFriendDetour.LegTime", RuleLog.StatusSeconds,
+                $"FarmFriendDetour.LegTime(from={from}, to={to})");
         }
 
         Vector3 d = to - from;
@@ -236,8 +241,8 @@ internal sealed class FarmFriendDetour
             if (RuleLog.Due("FarmFriendDetour.Near:219", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("FarmFriendDetour.Near:219", RuleLog.StatusSeconds,
-                    $"FarmFriendDetour.Near: returns - inputs (self={self}, c={c}, p={p}, " +
-                    $"goal={goal}, o={o}, blocked={blocked})");
+                    $"FarmFriendDetour.Near: returns - inputs (self={self}, c={c}, p={p}, goal={goal}, o={o}, " +
+                    $"blocked={blocked})");
             }
 
             return;
@@ -251,10 +256,13 @@ internal sealed class FarmFriendDetour
         float along = Vector3.Dot(rel, dir);
         float beside = dir.x * rel.z - dir.z * rel.x;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " near " + TrollTaming.Tag(c) + " - " +
-                    along.ToString("F1", CultureInfo.InvariantCulture) + " m ahead, " + beside.ToString("F1", CultureInfo.InvariantCulture) +
-                    " m beside the line to the goal (" + len.ToString("F1", CultureInfo.InvariantCulture) + " m away; in the way when 0 .. " +
+                    along.ToString("F1", CultureInfo.InvariantCulture) + " m ahead, "
+                        + beside.ToString("F1", CultureInfo.InvariantCulture) +
+                    " m beside the line to the goal (" + len.ToString("F1", CultureInfo.InvariantCulture)
+                        + " m away; in the way when 0 .. " +
                     TargetRules.Ahead + " m ahead and within " + TargetRules.HalfWidth +
-                    " m beside): " + (blocked ? "IN THE WAY" : "not in the way") + " [me " + p.ToString("F1", CultureInfo.InvariantCulture) +
+                    " m beside): " + (blocked ? "IN THE WAY" : "not in the way") + " [me "
+                        + p.ToString("F1", CultureInfo.InvariantCulture) +
                     ", goal " + goal.ToString("F1", CultureInfo.InvariantCulture) +
                     ", friend " + o.ToString("F1", CultureInfo.InvariantCulture) + "]");
     }

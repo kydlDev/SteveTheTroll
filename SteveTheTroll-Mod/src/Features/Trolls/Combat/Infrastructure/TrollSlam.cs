@@ -84,7 +84,8 @@ internal sealed class TrollSlam : MonoBehaviour
 
         if (RuleLog.Due("TrollSlam.Step:84", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSlam.Step:84", RuleLog.StatusSeconds, $"TrollSlam.Step: returns {drives} - inputs (ai={ai})");
+            RuleLog.Every("TrollSlam.Step:84", RuleLog.StatusSeconds,
+                $"TrollSlam.Step: returns {drives} - inputs (ai={ai})");
         }
 
         return drives;
@@ -142,7 +143,8 @@ internal sealed class TrollSlam : MonoBehaviour
 
         if (RuleLog.Due("TrollSlam.Aim:141", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSlam.Aim:141", RuleLog.StatusSeconds, $"TrollSlam.Aim: returns {point} - inputs (ai={ai})");
+            RuleLog.Every("TrollSlam.Aim:141", RuleLog.StatusSeconds,
+                $"TrollSlam.Aim: returns {point} - inputs (ai={ai})");
         }
 
         return point;
@@ -177,7 +179,8 @@ internal sealed class TrollSlam : MonoBehaviour
 
         if (RuleLog.Due("TrollSlam.Strike:176", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSlam.Strike:176", RuleLog.StatusSeconds, $"TrollSlam.Strike: returns {ok} - inputs (me={me})");
+            RuleLog.Every("TrollSlam.Strike:176", RuleLog.StatusSeconds,
+                $"TrollSlam.Strike: returns {ok} - inputs (me={me})");
         }
 
         return ok;

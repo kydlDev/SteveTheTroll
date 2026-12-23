@@ -247,7 +247,8 @@ internal static partial class TrollRegistry
         ModLog.Check("TrollRegistry: bad profile lines", bad, 0, 0, "");
         if (RuleLog.Due("TrollRegistry.ReadProfile:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.ReadProfile:0", RuleLog.StatusSeconds, $"TrollRegistry.ReadProfile: bad {bad} - inputs (p={p})");
+            RuleLog.Every("TrollRegistry.ReadProfile:0", RuleLog.StatusSeconds,
+                $"TrollRegistry.ReadProfile: bad {bad} - inputs (p={p})");
         }
     }
 
@@ -265,7 +266,8 @@ internal static partial class TrollRegistry
 
         if (RuleLog.Due("TrollRegistry.DecodeLines:441", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.DecodeLines:441", RuleLog.StatusSeconds, $"TrollRegistry.DecodeLines: returns {bad}");
+            RuleLog.Every("TrollRegistry.DecodeLines:441", RuleLog.StatusSeconds,
+                $"TrollRegistry.DecodeLines: returns {bad}");
         }
 
         return bad;

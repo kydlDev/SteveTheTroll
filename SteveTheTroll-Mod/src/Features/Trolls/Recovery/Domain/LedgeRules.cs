@@ -10,9 +10,8 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 ///     / up cliffs that are in meadows after a tree, not just when pathfinding the way home"): the game-free rules of
 ///     the LEDGE WALK - the last rung of the recovery ladder. When the game's path search finds no way (the navmesh has
 ///     no link over a steep step) the troll walks the straight line to its goal itself, one short step at a time with
-///     its feet on the ground under it, so it can go down or up a
-///     cliff instead of giving its tree up. Flat metres / metres / seconds. TrollRecovery reads the ground and moves;
-///     nothing here knows Unity or Valheim.
+///     its feet on the ground under it, so it can go down or up a cliff instead of giving its tree up. Flat metres /
+///     metres / seconds. TrollRecovery reads the ground and moves; nothing here knows Unity or Valheim.
 /// </summary>
 internal static class LedgeRules
 {
@@ -151,9 +150,8 @@ internal static class LedgeRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"LedgeRules.Outcome: returns \"arrived\" - inputs " +
-                    $"(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
-                    $"stalledSeconds={stalledSeconds})");
+                    $"LedgeRules.Outcome: returns \"arrived\" - inputs (flatDistanceToGoal={flatDistanceToGoal}, " +
+                    $"elapsedSeconds={elapsedSeconds}, stalledSeconds={stalledSeconds})");
             }
 
             return "arrived";
@@ -164,9 +162,8 @@ internal static class LedgeRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"LedgeRules.Outcome: returns \"timeout\" - inputs " +
-                    $"(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
-                    $"stalledSeconds={stalledSeconds})");
+                    $"LedgeRules.Outcome: returns \"timeout\" - inputs (flatDistanceToGoal={flatDistanceToGoal}, " +
+                    $"elapsedSeconds={elapsedSeconds}, stalledSeconds={stalledSeconds})");
             }
 
             return "timeout";

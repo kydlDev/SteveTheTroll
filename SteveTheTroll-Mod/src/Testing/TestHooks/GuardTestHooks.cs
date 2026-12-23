@@ -64,7 +64,8 @@ internal static class GuardTestHooks
         {
             Vector3 d = m.transform.position - t.transform.position;
             d.y = 0f;
-            mob = "creature " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m away, health " + m.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
+            mob = "creature " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m away, health "
+                + m.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
                   m.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + ", creature in no-hit zone " +
                   TrollNoHit.InZone(m.transform.position);
         }
@@ -74,7 +75,8 @@ internal static class GuardTestHooks
         if (ch != null)
         {
             string heightDiff =
-                m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1", CultureInfo.InvariantCulture) + " m" : "-";
+                m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1",
+                    CultureInfo.InvariantCulture) + " m" : "-";
             chaseInfo = ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" +
                         ch.LastSwing + "', height difference to the creature " + heightDiff;
         }
@@ -103,9 +105,11 @@ internal static class GuardTestHooks
         if (Time.time >= CombatTestHooks.NextNearLog)
         {
             CombatTestHooks.NextNearLog = Time.time + 1f;
-            ModLog.Info("GuardTestHooks: the troll is " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the creature (wants " +
+            ModLog.Info("GuardTestHooks: the troll is " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture)
+                + " m from the creature (wants " +
                         metres.ToString("F1", CultureInfo.InvariantCulture) + " m), real speed " +
-                        troll.GetComponent<Character>().GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
+                        troll.GetComponent<Character>().GetVelocity()
+                            .magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
         }
 
         CombatTestHooks.MobTargetsPlayer(CombatTestHooks.LastMob);

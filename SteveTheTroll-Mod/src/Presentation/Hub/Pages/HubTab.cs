@@ -51,7 +51,8 @@ internal static class HubTab
 
         if (RuleLog.Due("HubTab.Build:54", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTab.Build:54", RuleLog.StatusSeconds, $"HubTab.Build: returns {page} - state {page.State}");
+            RuleLog.Every("HubTab.Build:54", RuleLog.StatusSeconds,
+                $"HubTab.Build: returns {page} - state {page.State}");
         }
 
         return page;
@@ -74,7 +75,8 @@ internal static class HubTab
 
         if (RuleLog.Due("HubTab.Fill:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTab.Fill:0", RuleLog.StatusSeconds, $"HubTab.Fill: done - {hubs.Count} hub(s) - inputs (p={p})");
+            RuleLog.Every("HubTab.Fill:0", RuleLog.StatusSeconds,
+                $"HubTab.Fill: done - {hubs.Count} hub(s) - inputs (p={p})");
         }
     }
 
@@ -87,7 +89,8 @@ internal static class HubTab
         KySection hubSection = page.Section("");
         foreach (HubInfo h in hubs)
         {
-                        List<string> names = byHub.TryGetValue(h.Number, out List<string> living) ? living : new List<string>();
+                        List<string> names = byHub.TryGetValue(h.Number, out List<string> living) ? living
+                            : new List<string>();
             AddHub(hubSection, h, p, names, state);
         }
 
@@ -118,7 +121,8 @@ internal static class HubTab
         ModLog.Verbose("HubTab: page built, " + hubs.Count + " hub(s), " + trolls.Count + " troll(s)");
         if (RuleLog.Due("HubTab.ListHubs:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubTab.ListHubs:0", RuleLog.StatusSeconds, $"HubTab.ListHubs: done - {hubs.Count} hub(s) - inputs (p={p})");
+            RuleLog.Every("HubTab.ListHubs:0", RuleLog.StatusSeconds,
+                $"HubTab.ListHubs: done - {hubs.Count} hub(s) - inputs (p={p})");
         }
     }
 
@@ -153,7 +157,8 @@ internal static class HubTab
     }
 
     // The table row of a hub and the note with its trolls; both go into the page state.
-    private static void AddHub(KySection hubSection, HubInfo hub, Player p, IReadOnlyList<string> names, StringBuilder state)
+    private static void AddHub(KySection hubSection, HubInfo hub, Player p, IReadOnlyList<string> names,
+        StringBuilder state)
     {
         string styled = Styled(hub);
         var rows = new List<IList<KyCell>>

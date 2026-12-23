@@ -93,8 +93,10 @@ internal static partial class TestHooks
 
         BackpackFillHooks.FillBackpack(troll);
         int stacks = BackpackFillHooks.BackpackStacks(troll);
-        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", player at " +
-                    Player.m_localPlayer.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + stacks + " stack(s) in the pack");
+        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture)
+            + ", player at " +
+                    Player.m_localPlayer.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + stacks
+                        + " stack(s) in the pack");
         return stacks;
     }
 
@@ -165,7 +167,8 @@ internal static partial class TestHooks
         float d = HubGeometry.Flat(SpotTarget - troll.transform.position);
         if (d <= metres)
         {
-            ModLog.Info("TestHooks: the troll reached its remembered spot (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
+            ModLog.Info("TestHooks: the troll reached its remembered spot ("
+                + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         }
 
         return d <= metres;
@@ -229,7 +232,8 @@ internal static partial class TestHooks
         float gained = hub != null
             ? HubGeometry.Flat(hub.Pos - was) - HubGeometry.Flat(hub.Pos - troll.transform.position)
             : float.NaN;
-        string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1", CultureInfo.InvariantCulture) + " m, " +
+        string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1",
+            CultureInfo.InvariantCulture) + " m, " +
                    gained.ToString("F1", CultureInfo.InvariantCulture) + " m closer to the hub, real speed " +
                    c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s";
         ModLog.Info("TestHooks: moveSample - " + s);

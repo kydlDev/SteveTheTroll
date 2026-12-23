@@ -59,7 +59,8 @@ internal sealed class FarmingExecutor
     {
         if (RuleLog.Due("FarmingExecutor.Execute", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingExecutor.Execute", RuleLog.StatusSeconds, $"FarmingExecutor.Execute(action={action})");
+            RuleLog.Every("FarmingExecutor.Execute", RuleLog.StatusSeconds,
+                $"FarmingExecutor.Execute(action={action})");
         }
 
         Func<bool> job;
@@ -94,7 +95,8 @@ internal sealed class FarmingExecutor
         OperationResponse<bool> run = Run(job, action);
         if (RuleLog.Due("FarmingExecutor.Execute:89", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingExecutor.Execute:89", RuleLog.StatusSeconds, $"FarmingExecutor.Execute: returns {run}");
+            RuleLog.Every("FarmingExecutor.Execute:89", RuleLog.StatusSeconds,
+                $"FarmingExecutor.Execute: returns {run}");
         }
 
         return run;
@@ -105,7 +107,8 @@ internal sealed class FarmingExecutor
     {
         if (RuleLog.Due("FarmingExecutor.Execute", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingExecutor.Execute", RuleLog.StatusSeconds, $"FarmingExecutor.Execute(action={action})");
+            RuleLog.Every("FarmingExecutor.Execute", RuleLog.StatusSeconds,
+                $"FarmingExecutor.Execute(action={action})");
         }
 
         switch (action)

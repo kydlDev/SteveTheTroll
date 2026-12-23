@@ -21,7 +21,8 @@ internal sealed class FarmingPipeline
     {
         if (RuleLog.Due("FarmingPipeline.FarmingPipeline", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingPipeline.FarmingPipeline", RuleLog.StatusSeconds, $"FarmingPipeline.FarmingPipeline(trace={trace})");
+            RuleLog.Every("FarmingPipeline.FarmingPipeline", RuleLog.StatusSeconds,
+                $"FarmingPipeline.FarmingPipeline(trace={trace})");
         }
 
         _pipeline = new OperationPipeline<FarmGateInput, FarmAction>("FarmingPipeline",
@@ -35,7 +36,8 @@ internal sealed class FarmingPipeline
     {
         if (RuleLog.Due("FarmingPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingPipeline.Evaluate", RuleLog.StatusSeconds, $"FarmingPipeline.Evaluate(input={input})");
+            RuleLog.Every("FarmingPipeline.Evaluate", RuleLog.StatusSeconds,
+                $"FarmingPipeline.Evaluate(input={input})");
         }
 
         OperationResponse<FarmAction> run = _pipeline.Run(input);

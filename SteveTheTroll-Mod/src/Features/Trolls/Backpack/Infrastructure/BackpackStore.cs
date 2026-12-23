@@ -154,7 +154,8 @@ internal static partial class BackpackStore
     {
         if (RuleLog.Due("BackpackStore.Write", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackStore.Write", RuleLog.StatusSeconds, $"BackpackStore.Write(zdo={zdo}, i={i}, inv={inv})");
+            RuleLog.Every("BackpackStore.Write", RuleLog.StatusSeconds,
+                $"BackpackStore.Write(zdo={zdo}, i={i}, inv={inv})");
         }
 
         var pkg = new ZPackage();
@@ -209,8 +210,7 @@ internal static partial class BackpackStore
             if (RuleLog.Due("BackpackStore.IsFullCached:221", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BackpackStore.IsFullCached:221", RuleLog.StatusSeconds,
-                    $"BackpackStore.IsFullCached: returns false - inputs (zdo={zdo}, " +
-                    $"cacheSeconds={cacheSeconds})");
+                    $"BackpackStore.IsFullCached: returns false - inputs (zdo={zdo}, cacheSeconds={cacheSeconds})");
             }
 
             return false;
@@ -287,7 +287,8 @@ internal static partial class BackpackStore
     {
         if (RuleLog.Due("BackpackStore.TryAdd", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackStore.TryAdd", RuleLog.StatusSeconds, $"BackpackStore.TryAdd(zdo={zdo}, item={item}, store={store})");
+            RuleLog.Every("BackpackStore.TryAdd", RuleLog.StatusSeconds,
+                $"BackpackStore.TryAdd(zdo={zdo}, item={item}, store={store})");
         }
 
         int added = -1;
@@ -395,7 +396,8 @@ internal static partial class BackpackStore
                     " x " + _h + ")");
         if (RuleLog.Due("BackpackStore.BuildStore:404", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackStore.BuildStore:404", RuleLog.StatusSeconds, $"BackpackStore.BuildStore: returns {c}");
+            RuleLog.Every("BackpackStore.BuildStore:404", RuleLog.StatusSeconds,
+                $"BackpackStore.BuildStore: returns {c}");
         }
 
         return c;

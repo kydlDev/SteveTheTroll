@@ -26,7 +26,8 @@ internal static class TrollOrderHandlers
     {
         if (RuleLog.Due("TrollOrderHandlers.Steerable", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollOrderHandlers.Steerable", RuleLog.StatusSeconds, $"TrollOrderHandlers.Steerable(troll={troll})");
+            RuleLog.Every("TrollOrderHandlers.Steerable", RuleLog.StatusSeconds,
+                $"TrollOrderHandlers.Steerable(troll={troll})");
         }
 
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
@@ -45,7 +46,8 @@ internal static class TrollOrderHandlers
     {
         if (RuleLog.Due("TrollOrderHandlers.Farmer", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollOrderHandlers.Farmer", RuleLog.StatusSeconds, $"TrollOrderHandlers.Farmer(troll={troll})");
+            RuleLog.Every("TrollOrderHandlers.Farmer", RuleLog.StatusSeconds,
+                $"TrollOrderHandlers.Farmer(troll={troll})");
         }
 
         TrollArrival arrival = troll.GetComponent<TrollArrival>();
@@ -78,7 +80,8 @@ internal static class TrollOrderHandlers
                 var rejected = OperationResponse<bool>.Rejected(NotSteerable);
                 if (RuleLog.Due("FarmFocus.Handle:53", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("FarmFocus.Handle:53", RuleLog.StatusSeconds, $"FarmFocus.Handle: returns {rejected}");
+                    RuleLog.Every("FarmFocus.Handle:53", RuleLog.StatusSeconds,
+                        $"FarmFocus.Handle: returns {rejected}");
                 }
 
                 return rejected;

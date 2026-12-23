@@ -66,7 +66,8 @@ internal static class BundleLoader
 
         if (RuleLog.Due("BundleLoader.FromResources:339", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BundleLoader.FromResources:339", RuleLog.StatusSeconds, $"BundleLoader.FromResources: returns {loaded}");
+            RuleLog.Every("BundleLoader.FromResources:339", RuleLog.StatusSeconds,
+                $"BundleLoader.FromResources: returns {loaded}");
         }
 
         return loaded;
@@ -97,7 +98,8 @@ internal static class BundleLoader
 
         if (RuleLog.Due("BundleLoader.FromFile:370", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BundleLoader.FromFile:370", RuleLog.StatusSeconds, $"BundleLoader.FromFile: returns {fromFile}");
+            RuleLog.Every("BundleLoader.FromFile:370", RuleLog.StatusSeconds,
+                $"BundleLoader.FromFile: returns {fromFile}");
         }
 
         return fromFile;

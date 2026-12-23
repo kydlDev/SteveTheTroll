@@ -198,7 +198,8 @@ internal sealed class TrollReturn : MonoBehaviour
 
         if (RuleLog.Due("TrollReturn.WalkBack:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollReturn.WalkBack:0", RuleLog.StatusSeconds, $"TrollReturn.WalkBack: done - inputs (c={c}, dt={dt}, d={d})");
+            RuleLog.Every("TrollReturn.WalkBack:0", RuleLog.StatusSeconds,
+                $"TrollReturn.WalkBack: done - inputs (c={c}, dt={dt}, d={d})");
         }
     }
 
@@ -212,7 +213,8 @@ internal sealed class TrollReturn : MonoBehaviour
             rr.Reached();
         }
         ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is back inside the farm zone of " + Hub.Name + " (" +
-                    d.ToString("F0", CultureInfo.InvariantCulture) + " m, " + (Time.time - Started).ToString("F0", CultureInfo.InvariantCulture) + " s) - farms again");
+                    d.ToString("F0", CultureInfo.InvariantCulture) + " m, "
+                        + (Time.time - Started).ToString("F0", CultureInfo.InvariantCulture) + " s) - farms again");
         ReturnEnd.FarmAgain(c, Hub.Name);
         Destroy(this);
     }

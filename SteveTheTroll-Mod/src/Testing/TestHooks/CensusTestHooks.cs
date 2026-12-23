@@ -100,7 +100,8 @@ internal static class CensusTestHooks
             n++;
         }
 
-        ModLog.Info("CensusTestHooks: " + n + " troll ZDO(s) within " + radius.ToString("F0", CultureInfo.InvariantCulture) + " m of the bed removed, " +
+        ModLog.Info("CensusTestHooks: " + n + " troll ZDO(s) within "
+            + radius.ToString("F0", CultureInfo.InvariantCulture) + " m of the bed removed, " +
                     kept + " tamed troll(s) of the player kept");
         return n;
     }
@@ -159,7 +160,8 @@ internal static class CensusTestHooks
         }
 
         bool restored = Mathf.Approximately(troll.m_spawnChance, chance) && troll.m_maxSpawned == max;
-        ModLog.Info("CensusTestHooks: spawn decision of the zone at " + best.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - " +
+        ModLog.Info("CensusTestHooks: spawn decision of the zone at "
+            + best.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - " +
                     result + ", living tamed trolls " + TrollRegistry.LivingCount() +
                     ", game values restored " + restored);
         return restored ? result : result + " - NOT RESTORED";

@@ -29,7 +29,8 @@ internal static class FarmAim
     {
         if (RuleLog.Due("FarmAim.Point", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmAim.Point", RuleLog.StatusSeconds, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
+            RuleLog.Every("FarmAim.Point", RuleLog.StatusSeconds,
+                $"FarmAim.Point(target={target}, hit={hit}, me={me})");
         }
 
         Collider area = TrollFarming.LiveArea(target, me); // D-082
@@ -148,7 +149,8 @@ internal static class FarmAim
 
         if (RuleLog.Due("FarmAim.Shape:143", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmAim.Shape:143", RuleLog.StatusSeconds, $"FarmAim.Shape: returns {known} - inputs (c={c})");
+            RuleLog.Every("FarmAim.Shape:143", RuleLog.StatusSeconds,
+                $"FarmAim.Shape: returns {known} - inputs (c={c})");
         }
 
         return known;

@@ -76,9 +76,11 @@ internal sealed partial class TrollRecovery
     {
         TrollPath.RecordBadSpot(transform.position, TrollTaming.Tag(this) + " recovery rage"); // D-179 (4)
         _rageEnd = Time.time + StuckRules.RageSeconds;
-        ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " is blocked " + _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) +
+        ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " is blocked "
+            + _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) +
                     " s by " + _obstacleName + " (" + _kind + ") " + _d.ToString("F1", CultureInfo.InvariantCulture) +
-                    " m from its goal - rage for " + StuckRules.RageSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
+                    " m from its goal - rage for " + StuckRules.RageSeconds.ToString("0", CultureInfo.InvariantCulture)
+                        + " s");
     }
 
 
@@ -96,7 +98,8 @@ internal sealed partial class TrollRecovery
     {
         if (RuleLog.Due("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds, $"TrollRecovery.OnStartLeg(decision={decision})");
+            RuleLog.Every("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds,
+                $"TrollRecovery.OnStartLeg(decision={decision})");
         }
 
         StartLeg(decision);
@@ -106,7 +109,9 @@ internal sealed partial class TrollRecovery
     private void OnEndLeg()
     {
         ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " detour " + M.DetoursDone + " done after " +
-                    Flat2(_legStart).ToString("F1", CultureInfo.InvariantCulture) + " m - recalculates the route to its goal (" + _d.ToString("F1", CultureInfo.InvariantCulture) +
+                    Flat2(_legStart).ToString("F1", CultureInfo.InvariantCulture)
+                        + " m - recalculates the route to its goal ("
+                        + _d.ToString("F1", CultureInfo.InvariantCulture) +
                     " m)");
         _meter.Reset(_d);
     }
@@ -126,7 +131,8 @@ internal sealed partial class TrollRecovery
     private void OnCycleReset()
     {
         ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " made progress for " +
-                    StuckRules.SustainedReset.ToString("0", CultureInfo.InvariantCulture) + " s - failure counter of this goal reset (was " +
+                    StuckRules.SustainedReset.ToString("0", CultureInfo.InvariantCulture)
+                        + " s - failure counter of this goal reset (was " +
                     Book.Failed(_troll, _ka, _kb) + ")");
         Book.Recovered(_troll, _ka, _kb);
         _pipeline.BeginCycle(0);
@@ -164,9 +170,12 @@ internal sealed partial class TrollRecovery
 
         Character body = GetComponent<Character>();
         Vector3 p = transform.position;
-        return "at " + p.ToString("F0", CultureInfo.InvariantCulture) + ", goal " + _goal.ToString("F0", CultureInfo.InvariantCulture) + ", " + d.ToString("F1", CultureInfo.InvariantCulture) +
+        return "at " + p.ToString("F0", CultureInfo.InvariantCulture) + ", goal "
+            + _goal.ToString("F0", CultureInfo.InvariantCulture) + ", "
+            + d.ToString("F1", CultureInfo.InvariantCulture) +
                " m to go, real speed " +
-               (body != null ? body.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) : "?") + " m/s, stage " + M.Stage +
+               (body != null ? body.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) : "?")
+                   + " m/s, stage " + M.Stage +
                ", detours " + M.DetoursDone + ", raged " + M.Raged +
                ", last obstruction " + _obstacleName + " (" + _kind + "), in attack " +
                (body is Humanoid h && h.InAttack()) + ", staggered " + (body != null && body.IsStaggering()) +
@@ -187,7 +196,8 @@ internal sealed partial class TrollRecovery
             _abandon = true;
             ModLog.Warn("TrollRecovery: " + tag + " could not reach its resource " + _ka + "/" + _kb + " in " +
                         StuckRules.MaxFailedCycles + " complete recovery cycles - abandons it for " +
-                        StuckRules.BlacklistSeconds.ToString("0", CultureInfo.InvariantCulture) + " s (other resources stay available)");
+                        StuckRules.BlacklistSeconds.ToString("0", CultureInfo.InvariantCulture)
+                            + " s (other resources stay available)");
         }
         else
         {

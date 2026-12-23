@@ -44,7 +44,8 @@ internal static class DepotRules
     {
         if (RuleLog.Due("DepotRules.InRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.InRing", RuleLog.StatusSeconds, $"DepotRules.InRing(toBed={toBed}, min={min}, max={max})");
+            RuleLog.Every("DepotRules.InRing", RuleLog.StatusSeconds,
+                $"DepotRules.InRing(toBed={toBed}, min={min}, max={max})");
         }
 
         bool inRing = toBed >= 0f && toBed >= min && toBed <= max;
@@ -62,7 +63,8 @@ internal static class DepotRules
     {
         if (RuleLog.Due("DepotRules.Crowded", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.Crowded", RuleLog.StatusSeconds, $"DepotRules.Crowded(distance={distance}, radius={radius})");
+            RuleLog.Every("DepotRules.Crowded", RuleLog.StatusSeconds,
+                $"DepotRules.Crowded(distance={distance}, radius={radius})");
         }
 
         bool crowded = distance >= 0f && distance <= radius;
@@ -107,7 +109,8 @@ internal static class DepotRules
         bool dismantle = Lifecycle(chests, emptyChests, inUse, reserved, frameAbove) == Verdict.Remove;
         if (RuleLog.Due("DepotRules.Dismantle:52", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.Dismantle:52", RuleLog.StatusSeconds, $"DepotRules.Dismantle: returns {dismantle}");
+            RuleLog.Every("DepotRules.Dismantle:52", RuleLog.StatusSeconds,
+                $"DepotRules.Dismantle: returns {dismantle}");
         }
 
         return dismantle;
@@ -151,13 +154,15 @@ internal static class DepotRules
     {
         if (RuleLog.Due("DepotRules.FarEnough", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.FarEnough", RuleLog.StatusSeconds, $"DepotRules.FarEnough(distance={distance}, spacing={spacing})");
+            RuleLog.Every("DepotRules.FarEnough", RuleLog.StatusSeconds,
+                $"DepotRules.FarEnough(distance={distance}, spacing={spacing})");
         }
 
         bool farEnough = distance >= spacing;
         if (RuleLog.Due("DepotRules.FarEnough:72", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.FarEnough:72", RuleLog.StatusSeconds, $"DepotRules.FarEnough: returns {farEnough}");
+            RuleLog.Every("DepotRules.FarEnough:72", RuleLog.StatusSeconds,
+                $"DepotRules.FarEnough: returns {farEnough}");
         }
 
         return farEnough;

@@ -64,8 +64,8 @@ internal static class LandingRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"LandingRules.PlatformY: returns {y} " +
-                $"- {(hit ? "surface found from above" : "the hub data platform height")}");
+                $"LandingRules.PlatformY: returns {y} - " +
+                $"{(hit ? "surface found from above" : "the hub data platform height")}");
         }
 
         return y;
@@ -73,11 +73,9 @@ internal static class LandingRules
 
     /// <summary>
     ///     The height to put a brought troll at. `hit` / `topY` = a ray from above the spot found a solid surface
-    ///     (terrain or
-    ///     a piece such as the hub platform) at topY;
-    ///     without one the terrain height `ground` or 2 m below the player's feet, whichever is higher (the old rule).
-    ///     The troll stands 0.2 m above it. Expected outcome: topY + 0.2 when a surface was hit, else max(ground,
-    ///     playerY - 2) + 0.2.
+    ///     (terrain or a piece such as the hub platform) at topY; without one the terrain height `ground` or 2 m below
+    ///     the player's feet, whichever is higher (the old rule). The troll stands 0.2 m above it. Expected outcome:
+    ///     topY + 0.2 when a surface was hit, else max(ground, playerY - 2) + 0.2.
     /// </summary>
     internal static float StandY(bool hit, float topY, float ground, float playerY)
     {
@@ -90,8 +88,8 @@ internal static class LandingRules
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"LandingRules.StandY: returns {y} " +
-                $"- {(hit ? "on the surface found from above" : "terrain / below the player")}");
+                $"LandingRules.StandY: returns {y} - " +
+                $"{(hit ? "on the surface found from above" : "terrain / below the player")}");
         }
 
         return y;

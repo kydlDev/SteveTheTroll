@@ -94,8 +94,8 @@ internal sealed class FarmExplorer
         }
 
         TrollZones.KeepAround(to);
-        ModLog.Info($"TrollFarmer: {TrollTaming.Tag(_f)} finds nothing to farm - explores on (step {_steps}, " +
-                    $"heading {used:F0} deg) to {to:F0}, {HubGeometry.Flat(to - hub.Pos):F0} m from the hub");
+        ModLog.Info($"TrollFarmer: {TrollTaming.Tag(_f)} finds nothing to farm - explores on (step {_steps}, heading " +
+                    $"{used:F0} deg) to {to:F0}, {HubGeometry.Flat(to - hub.Pos):F0} m from the hub");
         return RuleLog.Decision("FarmExplorer.Next", (Vector3?)to);
     }
 

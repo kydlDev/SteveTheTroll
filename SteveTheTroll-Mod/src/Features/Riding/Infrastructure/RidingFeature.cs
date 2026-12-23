@@ -68,8 +68,8 @@ internal sealed class RidingFeature : IFeature
         TrollRiding.Ridden = null;
         RideSession.End(Player.m_localPlayer, EndReason.PlayerDismounted);
         ModLog.Verbose(
-            $"RidingFeature: stopped (a ride in progress ended; the item stays in the game until restart) " +
-            $"(tick {Environment.TickCount})");
+            $"RidingFeature: stopped (a ride in progress ended; the item stays in the game until restart) (tick " +
+            $"{Environment.TickCount})");
         return true;
     }
 }

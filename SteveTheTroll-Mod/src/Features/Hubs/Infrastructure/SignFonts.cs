@@ -62,7 +62,8 @@ internal static class SignFonts
     {
         if (RuleLog.Due("SignFonts.All", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SignFonts.All", RuleLog.StatusSeconds, $"SignFonts.All: entered (tick {Environment.TickCount})");
+            RuleLog.Every("SignFonts.All", RuleLog.StatusSeconds,
+                $"SignFonts.All: entered (tick {Environment.TickCount})");
         }
 
         if (Names.Count == 0)
@@ -132,7 +133,8 @@ internal static class SignFonts
         }
 
         text.color = Color.white;
-        string apply = "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0", CultureInfo.InvariantCulture) +
+        string apply = "font " + (f != null ? f.name : "default") + ", size "
+            + size.ToString("0", CultureInfo.InvariantCulture) +
                        ", one line";
         return RuleLog.Decision("SignFonts.Apply:116", apply);
     }

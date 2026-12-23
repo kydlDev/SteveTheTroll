@@ -38,7 +38,8 @@ internal sealed partial class TrollRage
 
         if (RuleLog.Due("TrollRage.Swing:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRage.Swing:0", RuleLog.StatusSeconds, $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
+            RuleLog.Every("TrollRage.Swing:0", RuleLog.StatusSeconds,
+                $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
         }
     }
 

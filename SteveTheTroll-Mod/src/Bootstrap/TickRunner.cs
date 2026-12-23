@@ -79,7 +79,8 @@ internal static class TickRunner
             }
 
             TickErrorAt[name] = Time.time;
-            ModLog.Error("TickRunner: " + name + " failed: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
+            ModLog.Error("TickRunner: " + name + " failed: " + e.GetType().Name + ": " + e.Message + "\n"
+                + e.StackTrace);
         }
     }
 
@@ -97,7 +98,8 @@ internal static class TickRunner
 
         if (ms > SlowTickMs)
         {
-            ModLog.Warn("TickRunner: tick " + name + " took " + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms in one frame");
+            ModLog.Warn("TickRunner: tick " + name + " took " + ms.ToString("F1", CultureInfo.InvariantCulture)
+                + " ms in one frame");
         }
 
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
@@ -123,12 +125,14 @@ internal static class TickRunner
         {
             if (kv.Value >= all * WorthATenth || TickWorst[kv.Key] > WorthListingMs)
             {
-                sb.Append(' ').Append(kv.Key).Append(' ').Append(kv.Value.ToString("F1", CultureInfo.InvariantCulture)).Append(" ms (worst ")
+                sb.Append(' ').Append(kv.Key).Append(' ').Append(kv.Value.ToString("F1", CultureInfo.InvariantCulture))
+                    .Append(" ms (worst ")
                     .Append(TickWorst[kv.Key].ToString("F1", CultureInfo.InvariantCulture)).Append(')');
             }
         }
 
-        ModLog.Verbose("TickRunner: ticks of the last 5 s took " + all.ToString("F1", CultureInfo.InvariantCulture) + " ms in total;" + sb);
+        ModLog.Verbose("TickRunner: ticks of the last 5 s took " + all.ToString("F1", CultureInfo.InvariantCulture)
+            + " ms in total;" + sb);
         TickTotal.Clear();
         TickWorst.Clear();
     }
@@ -137,7 +141,8 @@ internal static class TickRunner
     {
         if (RuleLog.Due("TickRunner.MarkerFor", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TickRunner.MarkerFor", RuleLog.StatusSeconds, $"TickRunner.MarkerFor(name={name}, {Markers.Count} marker(s) made)");
+            RuleLog.Every("TickRunner.MarkerFor", RuleLog.StatusSeconds,
+                $"TickRunner.MarkerFor(name={name}, {Markers.Count} marker(s) made)");
         }
 
         ProfilerMarker m;
@@ -150,7 +155,8 @@ internal static class TickRunner
         ProfilerMarker returnedAtMarker = m;
         if (RuleLog.Due("TickRunner.MarkerFor:ret", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TickRunner.MarkerFor:ret", RuleLog.StatusSeconds, $"TickRunner.MarkerFor: returns {returnedAtMarker} (name={name})");
+            RuleLog.Every("TickRunner.MarkerFor:ret", RuleLog.StatusSeconds,
+                $"TickRunner.MarkerFor: returns {returnedAtMarker} (name={name})");
         }
 
         return returnedAtMarker;

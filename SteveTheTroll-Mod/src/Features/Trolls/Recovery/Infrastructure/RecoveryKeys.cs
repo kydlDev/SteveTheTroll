@@ -33,8 +33,7 @@ internal static class RecoveryKeys
             if (RuleLog.Due("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds,
-                    $"RecoveryKeys.IsBlacklisted: returns false - inputs (troll={troll}, " +
-                    $"resource={resource})");
+                    $"RecoveryKeys.IsBlacklisted: returns false - inputs (troll={troll}, resource={resource})");
             }
 
             return false;

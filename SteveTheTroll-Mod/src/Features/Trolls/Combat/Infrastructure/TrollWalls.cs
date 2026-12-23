@@ -20,8 +20,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 ///     walls ... or with mouse4"):
 ///     - a hit of a tamed troll with 2 stars (level 3+) on an Ashlands fortress wall piece (BreakRules.FortressWall)
 ///     counts as tool tier TamingRules.TamedToolTier with the highest of its blunt / chop / pickaxe as chop and pickaxe
-///     - its own swings at a wall in its
-///     way to an enemy break it;
+///     - its own swings at a wall in its way to an enemy break it;
 ///     - TrollOrders (mouse4) sends a 2-star troll at a fortress wall the player looks at (Order);
 ///     - the local player hitting a fortress wall sends the own 2-star trolls within DefendRange that are not fighting
 ///     at it (Assist). The player's own hits (Troll Club included) are not changed: the club still cannot damage these
@@ -81,8 +80,7 @@ internal static class TrollWalls
             if (RuleLog.Due("TrollWalls.Order:81", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollWalls.Order:81", RuleLog.StatusSeconds,
-                    $"TrollWalls.Order: returns false - inputs (troll={troll}, wall={wall}, " +
-                    $"focus={focus})");
+                    $"TrollWalls.Order: returns false - inputs (troll={troll}, wall={wall}, focus={focus})");
             }
 
             return false;
@@ -132,7 +130,8 @@ internal static class TrollWalls
                      Vector3.Distance(c.transform.position, p.transform.position) <= ModSettings.DefendRange.Value;
         if (RuleLog.Due("TrollWalls.Joins:132", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollWalls.Joins:132", RuleLog.StatusSeconds, $"TrollWalls.Joins: returns {joins} - inputs (c={c})");
+            RuleLog.Every("TrollWalls.Joins:132", RuleLog.StatusSeconds,
+                $"TrollWalls.Joins: returns {joins} - inputs (c={c})");
         }
 
         return joins;
@@ -207,7 +206,8 @@ internal static class TrollWalls
 
             if (RuleLog.Due("WallHit.Boost:0", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("WallHit.Boost:0", RuleLog.StatusSeconds, $"WallHit.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
+                RuleLog.Every("WallHit.Boost:0", RuleLog.StatusSeconds,
+                    $"WallHit.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
             }
         }
     }

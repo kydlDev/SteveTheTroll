@@ -61,7 +61,8 @@ internal static class TamedTrollStats
     {
         if (RuleLog.Due("TamedTrollStats.IsTamedTroll", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamedTrollStats.IsTamedTroll", RuleLog.StatusSeconds, $"TamedTrollStats.IsTamedTroll(c={c})");
+            RuleLog.Every("TamedTrollStats.IsTamedTroll", RuleLog.StatusSeconds,
+                $"TamedTrollStats.IsTamedTroll(c={c})");
         }
 
         bool isTamedTroll = c != null && ModSettings.On && c.IsTamed() && TrollTaming.IsTroll(c);
@@ -95,9 +96,11 @@ internal static class TamedTrollStats
         troll.SetHealth(max * pct);
         // at least prefab health x level x factor (world-level scaling in GetMaxHealthBase can only add to it)
         float least = troll.m_health * troll.GetLevel() * ModSettings.TamedHealthFactor.Value * 0.99f;
-        ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health " + max.ToString("F0", CultureInfo.InvariantCulture) +
+        ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health "
+            + max.ToString("F0", CultureInfo.InvariantCulture) +
                        " (prefab " + troll.m_health + ", level " + troll.GetLevel() + ", x"
-                       + ModSettings.TamedHealthFactor.Value + "), health kept at " + (pct * Percent).ToString("F0", CultureInfo.InvariantCulture) +
+                       + ModSettings.TamedHealthFactor.Value + "), health kept at "
+                           + (pct * Percent).ToString("F0", CultureInfo.InvariantCulture) +
                        " %");
         ModLog.CheckRange("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health", max, least, NoLimit, "hp");
         return max;
@@ -144,8 +147,7 @@ internal static class TamedTrollStats
                 if (RuleLog.Due("MaxHealthBase.Postfix:149", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("MaxHealthBase.Postfix:149", RuleLog.StatusSeconds,
-                        $"MaxHealthBase.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
+                        $"MaxHealthBase.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
                 }
 
                 return;
@@ -187,7 +189,8 @@ internal static class TamedTrollStats
             {
                 _nextLavaLog = Time.time + LavaLogPause;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " in lava at " +
-                               __instance.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - no heat damage (tamed, D-128)");
+                               __instance.transform.position.ToString("F0", CultureInfo.InvariantCulture)
+                                   + " - no heat damage (tamed, D-128)");
             }
 
             if (RuleLog.Due("NoLava.Prefix:199", RuleLog.StatusSeconds))
@@ -231,9 +234,11 @@ internal static class TamedTrollStats
         {
             float total = hit.GetTotalDamage();
             string line = "TamedTrollStats: " + troll.name + " hit (" + hit.m_hitType + ") " +
-                          total.ToString("F1", CultureInfo.InvariantCulture) + " damage by " + (a != null ? a.name : "nothing")
+                          total.ToString("F1", CultureInfo.InvariantCulture) + " damage by "
+                              + (a != null ? a.name : "nothing")
                           + ", health now " + troll.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
-                          troll.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + " at " + troll.transform.position.ToString("F1", CultureInfo.InvariantCulture);
+                          troll.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + " at "
+                              + troll.transform.position.ToString("F1", CultureInfo.InvariantCulture);
             if (a == null && total >= ServerDamage)
             {
                 ModLog.Info(line + " (killed by a console command)");
@@ -264,7 +269,8 @@ internal static class TamedTrollStats
 
             if (RuleLog.Due("HitLog.TellOwner:0", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("HitLog.TellOwner:0", RuleLog.StatusSeconds, $"HitLog.TellOwner: enemy {enemy} - inputs (troll={troll})");
+                RuleLog.Every("HitLog.TellOwner:0", RuleLog.StatusSeconds,
+                    $"HitLog.TellOwner: enemy {enemy} - inputs (troll={troll})");
             }
         }
     }
@@ -283,8 +289,7 @@ internal static class TamedTrollStats
                 if (RuleLog.Due("DamageFactor.Postfix:286", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("DamageFactor.Postfix:286", RuleLog.StatusSeconds,
-                        $"DamageFactor.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
+                        $"DamageFactor.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
                 }
 
                 return;
@@ -317,8 +322,7 @@ internal static class TamedTrollStats
                 if (RuleLog.Due("Resistances.Postfix:319", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Resistances.Postfix:319", RuleLog.StatusSeconds,
-                        $"Resistances.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
+                        $"Resistances.Postfix: returns - inputs (__instance={__instance}, __result={__result})");
                 }
 
                 return;
@@ -386,14 +390,16 @@ internal static class TamedTrollStats
             if (_staggerLogs < StaggerLogs)
             {
                 _staggerLogs++;
-                ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " ignored " + damage.ToString("F1", CultureInfo.InvariantCulture) +
+                ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " ignored "
+                    + damage.ToString("F1", CultureInfo.InvariantCulture) +
                                " stagger damage (immune)");
             }
 
             bool prefixResult = !tamed;
             if (RuleLog.Due("NoStagger.Prefix:398", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("NoStagger.Prefix:398", RuleLog.StatusSeconds, $"NoStagger.Prefix: returns {prefixResult}");
+                RuleLog.Every("NoStagger.Prefix:398", RuleLog.StatusSeconds,
+                    $"NoStagger.Prefix: returns {prefixResult}");
             }
 
             return prefixResult;

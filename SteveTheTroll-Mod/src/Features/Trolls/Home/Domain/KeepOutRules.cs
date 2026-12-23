@@ -41,8 +41,8 @@ internal static class KeepOutRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("KeepOutRules.Detour", RuleLog.StatusSeconds,
-                $"KeepOutRules.Detour: returns {changed} - troll {troll}, player {player}, goal {goal}, " +
-                $"radius {radius}, walk to {walk}");
+                $"KeepOutRules.Detour: returns {changed} - troll {troll}, player {player}, goal {goal}, radius " +
+                $"{radius}, walk to {walk}");
         }
 
         return changed;
@@ -95,9 +95,8 @@ internal static class KeepOutRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("KeepOutRules.Outside", RuleLog.StatusSeconds,
-                $"KeepOutRules.Outside: returns {changed} - troll {troll}, goal {goal}, dTroll {dTroll}, " +
-                $"dGoal {dGoal}, " +
-                $"walk to {walk}");
+                $"KeepOutRules.Outside: returns {changed} - troll {troll}, goal {goal}, dTroll {dTroll}, dGoal " +
+                $"{dGoal}, walk to {walk}");
         }
 
         return changed;
@@ -119,7 +118,8 @@ internal static class KeepOutRules
         var point = new Flat(player.X + (float)Math.Cos(at) * rad, player.Z + (float)Math.Sin(at) * rad);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Round", RuleLog.StatusSeconds, $"KeepOutRules.Round: returns {point} - step {step}, radius {rad}");
+            RuleLog.Every("KeepOutRules.Round", RuleLog.StatusSeconds,
+                $"KeepOutRules.Round: returns {point} - step {step}, radius {rad}");
         }
 
         return point;
@@ -143,7 +143,8 @@ internal static class KeepOutRules
         bool crosses = Dist(tx + dx * u, tz + dz * u, px, pz) < radius - 0.05f;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Crosses:ret", RuleLog.StatusSeconds, $"KeepOutRules.Crosses: returns {crosses} - u {u}");
+            RuleLog.Every("KeepOutRules.Crosses:ret", RuleLog.StatusSeconds,
+                $"KeepOutRules.Crosses: returns {crosses} - u {u}");
         }
 
         return crosses;
@@ -165,7 +166,8 @@ internal static class KeepOutRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Wrap", RuleLog.StatusSeconds, $"KeepOutRules.Wrap: returns {a} - input {input}");
+            RuleLog.Every("KeepOutRules.Wrap", RuleLog.StatusSeconds,
+                $"KeepOutRules.Wrap: returns {a} - input {input}");
         }
 
         return a;
@@ -176,7 +178,8 @@ internal static class KeepOutRules
         float d = Dist(a.X, a.Z, b.X, b.Z);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("KeepOutRules.Dist2", RuleLog.StatusSeconds, $"KeepOutRules.Dist: returns {d} - from {a} to {b}");
+            RuleLog.Every("KeepOutRules.Dist2", RuleLog.StatusSeconds,
+                $"KeepOutRules.Dist: returns {d} - from {a} to {b}");
         }
 
         return d;
@@ -218,7 +221,8 @@ internal static class KeepOutRules
             string text = $"({X}, {Z})";
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("KeepOutRules.ToString", RuleLog.StatusSeconds, $"KeepOutRules.ToString: returns {text} - x {X}, z {Z}");
+                RuleLog.Every("KeepOutRules.ToString", RuleLog.StatusSeconds,
+                    $"KeepOutRules.ToString: returns {text} - x {X}, z {Z}");
             }
 
             return text;

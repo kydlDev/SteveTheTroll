@@ -124,7 +124,8 @@ internal static class HubPlacement
     {
         if (RuleLog.Due("HubPlacement.HubPiece", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPlacement.HubPiece", RuleLog.StatusSeconds, $"HubPlacement.HubPiece: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubPlacement.HubPiece", RuleLog.StatusSeconds,
+                $"HubPlacement.HubPiece: entered (tick {Environment.TickCount})");
         }
 
         GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(HubData.PrefabName) : null;
@@ -148,7 +149,8 @@ internal static class HubPlacement
         bool isHubResult = piece != null && HubUnlockRules.IsHub(piece.gameObject.name, HubData.PrefabName);
         if (RuleLog.Due("HubPlacement.IsHub:152", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPlacement.IsHub:152", RuleLog.StatusSeconds, $"HubPlacement.IsHub: returns {isHubResult}");
+            RuleLog.Every("HubPlacement.IsHub:152", RuleLog.StatusSeconds,
+                $"HubPlacement.IsHub: returns {isHubResult}");
         }
 
         return isHubResult;
@@ -194,7 +196,8 @@ internal static class HubPlacement
         float unevenResult = hi >= lo ? hi - lo : 0f;
         if (RuleLog.Due("HubPlacement.Uneven:201", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPlacement.Uneven:201", RuleLog.StatusSeconds, $"HubPlacement.Uneven: returns {unevenResult}");
+            RuleLog.Every("HubPlacement.Uneven:201", RuleLog.StatusSeconds,
+                $"HubPlacement.Uneven: returns {unevenResult}");
         }
 
         return unevenResult;
@@ -229,8 +232,7 @@ internal static class HubPlacement
                 if (RuleLog.Due("Place.Prefix:239", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Place.Prefix:239", RuleLog.StatusSeconds,
-                        $"Place.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"piece={piece}, pos={pos})");
+                        $"Place.Prefix: returns true - inputs (__instance={__instance}, piece={piece}, pos={pos})");
                 }
 
                 return true;
@@ -266,8 +268,7 @@ internal static class HubPlacement
                 if (RuleLog.Due("Place.Prefix:274", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Place.Prefix:274", RuleLog.StatusSeconds,
-                        $"Place.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"piece={piece}, pos={pos})");
+                        $"Place.Prefix: returns true - inputs (__instance={__instance}, piece={piece}, pos={pos})");
                 }
 
                 return true;

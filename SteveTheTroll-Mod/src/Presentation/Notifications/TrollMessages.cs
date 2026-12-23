@@ -60,7 +60,8 @@ internal static class TrollMessages
         {
             if (RuleLog.Due("Command.Finalizer", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Command.Finalizer", RuleLog.StatusSeconds, $"Command.Finalizer(__instance={__instance})");
+                RuleLog.Every("Command.Finalizer", RuleLog.StatusSeconds,
+                    $"Command.Finalizer(__instance={__instance})");
             }
 
             Leave(__instance);
@@ -84,7 +85,8 @@ internal static class TrollMessages
         {
             if (RuleLog.Due("Interact.Finalizer", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Interact.Finalizer", RuleLog.StatusSeconds, $"Interact.Finalizer(__instance={__instance})");
+                RuleLog.Every("Interact.Finalizer", RuleLog.StatusSeconds,
+                    $"Interact.Finalizer(__instance={__instance})");
             }
 
             Leave(__instance);

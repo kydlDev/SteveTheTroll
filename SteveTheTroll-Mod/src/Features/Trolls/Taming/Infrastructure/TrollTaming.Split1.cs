@@ -52,7 +52,8 @@ internal static partial class TrollTaming
     {
         if (RuleLog.Due("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds, $"TrollTaming.OwnTrollCount(p={p}, range={range})");
+            RuleLog.Every("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds,
+                $"TrollTaming.OwnTrollCount(p={p}, range={range})");
         }
 
         if (p == null)
@@ -102,7 +103,8 @@ internal static partial class TrollTaming
         int limit = wears ? CostumeItems.SetTrollLimit : 1;
         if (RuleLog.Due("TrollTaming.TrollLimit:end", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTaming.TrollLimit:end", RuleLog.StatusSeconds, $"TrollTaming.TrollLimit: returns {limit}");
+            RuleLog.Every("TrollTaming.TrollLimit:end", RuleLog.StatusSeconds,
+                $"TrollTaming.TrollLimit: returns {limit}");
         }
 
         return limit;

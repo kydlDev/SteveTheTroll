@@ -149,7 +149,8 @@ internal static class FarmGateRules
     {
         if (RuleLog.Due("FarmGateRules.MayFallThrough", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateRules.MayFallThrough", RuleLog.StatusSeconds, $"FarmGateRules.MayFallThrough(a={a})");
+            RuleLog.Every("FarmGateRules.MayFallThrough", RuleLog.StatusSeconds,
+                $"FarmGateRules.MayFallThrough(a={a})");
         }
 
         bool mayFallThrough = a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull;

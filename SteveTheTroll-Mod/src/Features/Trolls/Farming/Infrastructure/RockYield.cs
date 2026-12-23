@@ -47,8 +47,7 @@ internal static class RockYield
         if (RuleLog.Due("RockYield.YieldsRock:171", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RockYield.YieldsRock:171", RuleLog.StatusSeconds,
-                $"RockYield.YieldsRock: returns {yields} - inputs (source={source}, item={item}, " +
-                $"depth={depth})");
+                $"RockYield.YieldsRock: returns {yields} - inputs (source={source}, item={item}, depth={depth})");
         }
 
         return yields;

@@ -25,7 +25,8 @@ internal static class NoHitRules
             bool insideResult = radius > 0f;
             if (RuleLog.Due("NoHitRules.Inside:18", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("NoHitRules.Inside:18", RuleLog.StatusSeconds, $"NoHitRules.Inside: returns {insideResult}");
+                RuleLog.Every("NoHitRules.Inside:18", RuleLog.StatusSeconds,
+                    $"NoHitRules.Inside: returns {insideResult}");
             }
 
             return insideResult;
@@ -71,7 +72,8 @@ internal static class NoHitRules
     {
         if (RuleLog.Due("NoHitRules.InsideAny", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("NoHitRules.InsideAny", RuleLog.StatusSeconds, $"NoHitRules.InsideAny(circles={circles}, x={x}, z={z})");
+            RuleLog.Every("NoHitRules.InsideAny", RuleLog.StatusSeconds,
+                $"NoHitRules.InsideAny(circles={circles}, x={x}, z={z})");
         }
 
         if (circles == null)
@@ -119,7 +121,8 @@ internal readonly record struct NoHitCircle
     {
         if (RuleLog.Due("NoHitCircle.NoHitCircle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("NoHitCircle.NoHitCircle", RuleLog.StatusSeconds, $"NoHitCircle.NoHitCircle(x={x}, z={z}, radius={radius})");
+            RuleLog.Every("NoHitCircle.NoHitCircle", RuleLog.StatusSeconds,
+                $"NoHitCircle.NoHitCircle(x={x}, z={z}, radius={radius})");
         }
 
         X = x;

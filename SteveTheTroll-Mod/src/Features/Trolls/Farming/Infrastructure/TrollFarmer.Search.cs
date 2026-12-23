@@ -93,14 +93,16 @@ internal sealed partial class TrollFarmer
             bool searchResult = Target != null;
             if (RuleLog.Due("TrollFarmer.PickNear:92", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TrollFarmer.PickNear:92", RuleLog.StatusSeconds, $"TrollFarmer.PickNear: returns {searchResult}");
+                RuleLog.Every("TrollFarmer.PickNear:92", RuleLog.StatusSeconds,
+                    $"TrollFarmer.PickNear: returns {searchResult}");
             }
 
             return searchResult;
         });
         if (RuleLog.Due("TrollFarmer.PickNear:99", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.PickNear:99", RuleLog.StatusSeconds, $"TrollFarmer.PickNear: returns {hit.IsSuccess}");
+            RuleLog.Every("TrollFarmer.PickNear:99", RuleLog.StatusSeconds,
+                $"TrollFarmer.PickNear: returns {hit.IsSuccess}");
         }
 
         return hit;
@@ -125,7 +127,8 @@ internal sealed partial class TrollFarmer
         TellAutoFarm(item);
         if (RuleLog.Due("TrollFarmer.Found", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.Found", RuleLog.StatusSeconds, $"TrollFarmer.Found: {item} within {range} m, was '{was}'");
+            RuleLog.Every("TrollFarmer.Found", RuleLog.StatusSeconds,
+                $"TrollFarmer.Found: {item} within {range} m, was '{was}'");
         }
     }
 
@@ -137,7 +140,8 @@ internal sealed partial class TrollFarmer
                     KindOfTarget + ") within " + range + " m" + before);
         if (RuleLog.Due("TrollFarmer.SayFarms", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.SayFarms", RuleLog.StatusSeconds, $"TrollFarmer.SayFarms: {item} from {Target.name}");
+            RuleLog.Every("TrollFarmer.SayFarms", RuleLog.StatusSeconds,
+                $"TrollFarmer.SayFarms: {item} from {Target.name}");
         }
     }
 
@@ -229,7 +233,8 @@ internal sealed partial class TrollFarmer
         Vector3 away = farPos - transform.position;
         away.y = 0f;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing within " +
-                    ModSettings.FarmMaxRange.Value + " m - walks " + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m to a " +
+                    ModSettings.FarmMaxRange.Value + " m - walks "
+                        + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m to a " +
                     farItem + " source at " + farPos.ToString("F0", CultureInfo.InvariantCulture));
         TellAutoFarm(farItem);
         StartTravel(farPos);

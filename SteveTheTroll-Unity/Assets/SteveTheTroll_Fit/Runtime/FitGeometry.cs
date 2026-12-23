@@ -8,10 +8,9 @@ namespace SteveTheTroll.Fit;
 ///     The pure maths of the fit (troll placement, foot direction, log size, slipper skin weights, flip detector,
 ///     dropped-pair layout). Only MANAGED Unity value types here (Vector3, Bounds, Mathf - no Quaternion / Transform /
 ///     Mesh, which call into the engine), so the plain .NET unit tests run it and Stryker can mutate it
-///     (_agent/testrules/quality.json). Shared by the mod and the
-///     Unity fit scene;
-///     TrollFitMath / SlipperFit feed it engine data. That the engine-side wrappers give the same answers is checked by
-///     the Unity EditMode tests (Assets/SteveTheTroll_Fit/Tests).
+///     (_agent/testrules/quality.json). Shared by the mod and the Unity fit scene; TrollFitMath / SlipperFit feed it
+///     engine data. That the engine-side wrappers give the same answers is checked by the Unity EditMode tests
+///     (Assets/SteveTheTroll_Fit/Tests).
 /// </summary>
 internal static class FitGeometry
 {
@@ -78,8 +77,8 @@ internal static class FitGeometry
     internal static Vector3 FootForward(Vector3 toeDir, Vector3 shin, Vector3 playerForward)
     {
         Vector3 pf = Flat(playerForward, Vector3.forward);
-        // Stryker disable once Equality :
-        // < vs <= differ only at exactly 1e-10, both answers are fine for a zero-length toe
+        // Stryker disable once Equality : < vs <= differ only at exactly 1e-10, both answers are fine for a zero-length
+        // toe
         if (toeDir.sqrMagnitude < TinyToe)
         {
             return pf;
@@ -335,7 +334,8 @@ internal static class FitGeometry
     /// The glue frame to use (bug 2026-10-30: the frame of three skin points 4 cm apart can go wrong and hang the troll
     /// under the slipper): the skin frame while it stays within maxDegrees of the frame the foot bone predicts,
     /// otherwise the foot's.
-    internal static Quaternion SafeFrame(Quaternion skinFrame, Quaternion footFrame, float maxDegrees, out bool usedFoot)
+    internal static Quaternion SafeFrame(Quaternion skinFrame, Quaternion footFrame, float maxDegrees,
+        out bool usedFoot)
     {
         usedFoot = Quaternion.Angle(skinFrame, footFrame) > maxDegrees;
         return usedFoot ? footFrame : skinFrame;
@@ -362,9 +362,9 @@ internal static class FitGeometry
     }
 
     /// D-147: the troll's facing for a socket: the socket's forward flattened onto the plane perpendicular to the
-    /// player's up (so the troll stands upright whatever the foot does);
-    /// `fallback` (also flattened) when the socket points straight along up. Returns a unit horizontal forward (the
-    /// caller builds the rotation: LookRotation is an engine call).
+    /// player's up (so the troll stands upright whatever the foot does); `fallback` (also flattened) when the socket
+    /// points straight along up. Returns a unit horizontal forward (the caller builds the rotation: LookRotation is an
+    /// engine call).
     internal static Vector3 UprightForward(Vector3 socketForward, Vector3 up, Vector3 fallback)
     {
         up.Normalize();

@@ -17,13 +17,12 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// <summary>
 ///     D-095 / D-103 / D-105 (user: "flatten the ground a bit where the structure is to go"): levels the ground under a
 ///     new depot stack. 1.0.21 has no level-ground terrain op (the hoe's mud_road_v2 only smooths / paints), so the mod
-///     brings its own copies of mud_road_v2
-///     with level on, registered in ObjectDB's terrain op list on every ObjectDB load (all players have the mod;
-///     TerrainComp's RPC finds an op's settings by its name). TEST-044 (user: "it leveled at same time very high and
-///     very low"): 24 small ops placed in one frame overlapped; the game levels each vertex by "target - height" where
-///     height is the heightmap NOT yet rebuilt in that frame, so a vertex under 4 ops got the change 4 times (clamped
-///     at +-8 m) - spikes and pits. Now ONE square op per depot covers the whole footprint: no vertex is levelled
-///     twice.
+///     brings its own copies of mud_road_v2 with level on, registered in ObjectDB's terrain op list on every ObjectDB
+///     load (all players have the mod; TerrainComp's RPC finds an op's settings by its name). TEST-044 (user: "it
+///     leveled at same time very high and very low"): 24 small ops placed in one frame overlapped; the game levels each
+///     vertex by "target - height" where height is the heightmap NOT yet rebuilt in that frame, so a vertex under 4 ops
+///     got the change 4 times (clamped at +-8 m) - spikes and pits. Now ONE square op per depot covers the whole
+///     footprint: no vertex is levelled twice.
 /// </summary>
 internal static class DepotGround
 {
@@ -70,7 +69,8 @@ internal static class DepotGround
     {
         if (RuleLog.Due("DepotGround.LevelRadius", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotGround.LevelRadius", RuleLog.StatusSeconds, $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
+            RuleLog.Every("DepotGround.LevelRadius", RuleLog.StatusSeconds,
+                $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
         }
 
         float levelRadius = LevelRules.Radius(halfX, halfZ);
@@ -87,7 +87,8 @@ internal static class DepotGround
     {
         if (RuleLog.Due("DepotGround.Install", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotGround.Install", RuleLog.StatusSeconds, $"DepotGround.Install: entered (tick {Environment.TickCount})");
+            RuleLog.Every("DepotGround.Install", RuleLog.StatusSeconds,
+                $"DepotGround.Install: entered (tick {Environment.TickCount})");
         }
 
         KyPrefabs.WhenVanillaAvailable(
@@ -211,8 +212,7 @@ internal static class DepotGround
     }
 
     /// Prepares every terrain tile within `radius` of `centre` for writing. Expected outcome: the number of tiles
-    /// prepared (0
-    /// = none found / the game's members were not found).
+    /// prepared (0 = none found / the game's members were not found).
     internal static int Prepare(Vector3 centre, float radius, List<ZNetView> views = null)
     {
         Maps.Clear();
@@ -292,7 +292,8 @@ internal static class DepotGround
 
         if (RuleLog.Due("DepotGround.Claim:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotGround.Claim:0", RuleLog.StatusSeconds, $"DepotGround.Claim: done - inputs (comp={comp}, nv={nv})");
+            RuleLog.Every("DepotGround.Claim:0", RuleLog.StatusSeconds,
+                $"DepotGround.Claim: done - inputs (comp={comp}, nv={nv})");
         }
     }
 
@@ -359,7 +360,8 @@ internal static class DepotGround
 
         Apply(_depot, ground);
         ModLog.Info("DepotGround: levelled a " +
-                    (Doubled * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
+                    (Doubled * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius)
+                        .ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
                     ground.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.Due("DepotGround.Flatten:372", RuleLog.StatusSeconds))
         {
@@ -386,7 +388,8 @@ internal static class DepotGround
         }
 
         Apply(_hub, ground);
-        ModLog.Info("DepotGround: levelled the Troll Hub square at " + ground.ToString("F1", CultureInfo.InvariantCulture));
+        ModLog.Info("DepotGround: levelled the Troll Hub square at "
+            + ground.ToString("F1", CultureInfo.InvariantCulture));
         return true;
     }
 
@@ -406,8 +409,10 @@ internal static class DepotGround
         }
 
         Apply(_repair, new Vector3(centre.x, height, centre.z));
-        ModLog.Info("DepotGround: repaired a " + (Doubled * RepairRadius).ToString("0", CultureInfo.InvariantCulture) + " m square at " +
-                    centre.ToString("F1", CultureInfo.InvariantCulture) + " to height " + height.ToString("F2", CultureInfo.InvariantCulture));
+        ModLog.Info("DepotGround: repaired a " + (Doubled * RepairRadius).ToString("0", CultureInfo.InvariantCulture)
+            + " m square at " +
+                    centre.ToString("F1", CultureInfo.InvariantCulture) + " to height "
+                        + height.ToString("F2", CultureInfo.InvariantCulture));
         if (RuleLog.Due("DepotGround.Repair:425", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Repair:425", RuleLog.StatusSeconds,

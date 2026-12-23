@@ -142,14 +142,12 @@ internal sealed partial class HalterVisual : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.status", StatusPause))
         {
             ModLog.Every("HalterVisual.status", StatusPause,
-                $"HalterVisual: halter on {_troll.name}, seat " +
-                $"offset" +
-                $" {ModSettings.RideSeatX.Value:F2}/{ModSettings.RideSeatY.Value:F2}/" +
-                $"{ModSettings.RideSeatZ.Value:F2} m, " +
-                $"seat off the bone {AnchorGap * CentimetresPerMetre:F1} cm, follows exactly {FollowsExactly}, " +
-                $"glued to the chair {ModSettings.RideSeatGlue.Value}, rider lean {LeanDeg:F1} deg " +
-                $"(weight {_tiltWeight:F2}, share {ModSettings.RideSeatTilt.Value:F2}), " +
-                $"leash sag {ModSettings.RideLeashSag.Value:F2} of its length");
+                $"HalterVisual: halter on {_troll.name}, seat offset " +
+                $"{ModSettings.RideSeatX.Value:F2}/{ModSettings.RideSeatY.Value:F2}/{ModSettings.RideSeatZ.Value:F2} " +
+                $"m, seat off the bone {AnchorGap * CentimetresPerMetre:F1} cm, follows exactly {FollowsExactly}, " +
+                $"glued to the chair {ModSettings.RideSeatGlue.Value}, rider lean {LeanDeg:F1} deg (weight " +
+                $"{_tiltWeight:F2}, share {ModSettings.RideSeatTilt.Value:F2}), leash sag " +
+                $"{ModSettings.RideLeashSag.Value:F2} of its length");
         }
     }
 
@@ -227,8 +225,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
         {
             v.SeatAnchor = body;
             ModLog.Warn(
-                $"HalterVisual: STT_RideSeat missing in BodyParts - the seat is at the bone " +
-                $"(tick {Environment.TickCount})");
+                $"HalterVisual: STT_RideSeat missing in BodyParts - the seat is at the bone (tick " +
+                $"{Environment.TickCount})");
         }
 
         v._centring = new HalterCentring(troll.transform, v._rider, body, v.SeatAnchor);
@@ -245,8 +243,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
         v.Apply();
         LogRiderAnimator(rider);
         ModLog.Info(
-            $"HalterVisual: halter on {troll.name} (parts {body.childCount} + {headParts.childCount}, leash " +
-            $"hands {v._leashTo[0] != null && v._leashTo[1] != null})");
+            $"HalterVisual: halter on {troll.name} (parts {body.childCount} + {headParts.childCount}, leash hands " +
+            $"{v._leashTo[0] != null && v._leashTo[1] != null})");
         if (RuleLog.Due("HalterVisual.Assemble:242", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.Assemble:242", RuleLog.StatusSeconds,
@@ -273,8 +271,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
         if (v._lines[i] == null || v._leashTo[i] == null)
         {
             ModLog.Warn(
-                $"HalterVisual: leash {i} not complete (anchor {v._leashFrom[i] != null}, " +
-                $"line {v._lines[i] != null}, hand {v._leashTo[i] != null})");
+                $"HalterVisual: leash {i} not complete (anchor {v._leashFrom[i] != null}, line " +
+                $"{v._lines[i] != null}, hand {v._leashTo[i] != null})");
         }
         else
         {
@@ -284,7 +282,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
         if (RuleLog.Due("HalterVisual.SetLeash:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterVisual.SetLeash:0", RuleLog.StatusSeconds, $"HalterVisual.SetLeash: done - inputs (i={i}, rider={rider})");
+            RuleLog.Every("HalterVisual.SetLeash:0", RuleLog.StatusSeconds,
+                $"HalterVisual.SetLeash: done - inputs (i={i}, rider={rider})");
         }
     }
 
@@ -308,8 +307,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
             }
 
             ModLog.Info(
-                $"HalterVisual: rider animator parameters about attaching: {names}; IK pass on " +
-                $"layers: {an.layerCount}");
+                $"HalterVisual: rider animator parameters about attaching: {names}; IK pass on layers: " +
+                $"{an.layerCount}");
         }
 
         if (RuleLog.Due("HalterVisual.LogRiderAnimator:0", RuleLog.StatusSeconds))

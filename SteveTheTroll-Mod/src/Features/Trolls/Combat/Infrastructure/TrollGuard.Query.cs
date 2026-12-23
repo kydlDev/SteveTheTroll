@@ -119,7 +119,8 @@ internal static partial class TrollGuard
                          !t.IsDead();
         if (RuleLog.Due("TrollGuard.HasForced:61", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollGuard.HasForced:61", RuleLog.StatusSeconds, $"TrollGuard.HasForced: returns {hasForced}");
+            RuleLog.Every("TrollGuard.HasForced:61", RuleLog.StatusSeconds,
+                $"TrollGuard.HasForced: returns {hasForced}");
         }
 
         return hasForced;

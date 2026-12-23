@@ -94,7 +94,8 @@ internal static class RageRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RageRules.Begin", RuleLog.StatusSeconds, $"RageRules.Begin(state={state}, now={now}, seconds={seconds})");
+            RuleLog.Every("RageRules.Begin", RuleLog.StatusSeconds,
+                $"RageRules.Begin(state={state}, now={now}, seconds={seconds})");
         }
 
         state.Raging = true;
@@ -175,7 +176,8 @@ internal static class RageRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RageRules.Reach", RuleLog.StatusSeconds, $"RageRules.Reach(myRadius={myRadius}, otherRadius={otherRadius})");
+            RuleLog.Every("RageRules.Reach", RuleLog.StatusSeconds,
+                $"RageRules.Reach(myRadius={myRadius}, otherRadius={otherRadius})");
         }
 
         float reachResult = myRadius + otherRadius + WeaponReach;

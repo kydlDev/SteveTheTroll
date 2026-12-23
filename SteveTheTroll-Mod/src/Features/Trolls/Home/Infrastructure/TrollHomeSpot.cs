@@ -30,14 +30,14 @@ internal static class TrollHomeSpot
     private static int _roofMask;
 
     /// Pure: the n-th candidate around the bed (0 = first), flat offset from the bed. Ring k = n / PerRing at radius +
-    /// k *
-    /// RingStep;
-    /// rings are turned by half a step against each other. Expected outcome: length radius + k * RingStep.
+    /// k * RingStep; rings are turned by half a step against each other. Expected outcome: length radius + k *
+    /// RingStep.
     internal static Vector3 Candidate(int n, float radius)
     {
         if (RuleLog.Due("TrollHomeSpot.Candidate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollHomeSpot.Candidate", RuleLog.StatusSeconds, $"TrollHomeSpot.Candidate(n={n}, radius={radius})");
+            RuleLog.Every("TrollHomeSpot.Candidate", RuleLog.StatusSeconds,
+                $"TrollHomeSpot.Candidate(n={n}, radius={radius})");
         }
 
         if (n < 0)

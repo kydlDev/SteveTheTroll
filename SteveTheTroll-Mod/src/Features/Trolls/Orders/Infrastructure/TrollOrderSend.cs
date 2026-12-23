@@ -69,7 +69,8 @@ internal static class TrollOrderSend
         bool accepted = rec.Sent;
         if (RuleLog.Due("TrollOrderSend.Attack:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollOrderSend.Attack:0", RuleLog.StatusSeconds, $"TrollOrderSend.Attack: returns {accepted}");
+            RuleLog.Every("TrollOrderSend.Attack:0", RuleLog.StatusSeconds,
+                $"TrollOrderSend.Attack: returns {accepted}");
         }
 
         return accepted;
@@ -94,7 +95,8 @@ internal static class TrollOrderSend
 
         if (RuleLog.Due("TrollOrderSend.Break:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollOrderSend.Break:0", RuleLog.StatusSeconds, $"TrollOrderSend.Break: returns {ok} - order {kind}");
+            RuleLog.Every("TrollOrderSend.Break:0", RuleLog.StatusSeconds,
+                $"TrollOrderSend.Break: returns {ok} - order {kind}");
         }
 
         return ok;

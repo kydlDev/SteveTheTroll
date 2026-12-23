@@ -34,7 +34,8 @@ internal static class TamedTrollSpeed_Free
     {
         if (RuleLog.Due("TamedTrollSpeed_Free.Postfix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamedTrollSpeed_Free.Postfix", RuleLog.StatusSeconds, $"TamedTrollSpeed_Free.Postfix(__instance={__instance})");
+            RuleLog.Every("TamedTrollSpeed_Free.Postfix", RuleLog.StatusSeconds,
+                $"TamedTrollSpeed_Free.Postfix(__instance={__instance})");
         }
 
         TamedTrollSpeed.Free.Postfix(__instance);

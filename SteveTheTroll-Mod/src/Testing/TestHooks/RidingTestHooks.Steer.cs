@@ -24,8 +24,8 @@ internal static partial class RidingTestHooks
         HalterVisual v = troll.GetComponent<HalterVisual>();
         bool settled = v != null && v.Centred && v.Calm;
         ModLog.Info(
-            $"RidingTestHooks: rideSettled {troll.name} -> {settled} (centred {v != null && v.Centred}, " +
-            $"calm {v != null && v.Calm})");
+            $"RidingTestHooks: rideSettled {troll.name} -> {settled} (centred {v != null && v.Centred}, calm " +
+            $"{v != null && v.Calm})");
         return settled;
     }
 

@@ -42,7 +42,8 @@ internal sealed class ModInstaller
         int added = 0;
         foreach (IFeature f in new IFeature[]
                  {
-                     new SlippersFeature(made.Slippers), new CostumeFeature(made.Costume), new TrollsFeature(made.Trolls),
+                     new SlippersFeature(made.Slippers), new CostumeFeature(made.Costume),
+                         new TrollsFeature(made.Trolls),
                      new HubsFeature(made.Hubs), new RidingFeature(made.Riding)
                  })
         {
@@ -77,7 +78,8 @@ internal sealed class ModInstaller
         bool isSuccess = r.IsSuccess;
         if (RuleLog.Due("ModInstaller.Refresh:73", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ModInstaller.Refresh:73", RuleLog.StatusSeconds, $"ModInstaller.Refresh: returns {isSuccess}");
+            RuleLog.Every("ModInstaller.Refresh:73", RuleLog.StatusSeconds,
+                $"ModInstaller.Refresh: returns {isSuccess}");
         }
 
         return isSuccess;

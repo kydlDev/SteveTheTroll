@@ -32,7 +32,8 @@ internal static class ClosestPointRules
     {
         if (RuleLog.Due("ClosestPointRules.ExactSupported", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClosestPointRules.ExactSupported", RuleLog.StatusSeconds, $"ClosestPointRules.ExactSupported(shape={shape})");
+            RuleLog.Every("ClosestPointRules.ExactSupported", RuleLog.StatusSeconds,
+                $"ClosestPointRules.ExactSupported(shape={shape})");
         }
 
         bool exactSupported = shape == ColliderShape.Box || shape == ColliderShape.Sphere ||

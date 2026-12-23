@@ -25,7 +25,8 @@ internal static class DepotReservations
     {
         if (RuleLog.Due("DepotReservations.ReservedByOther", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotReservations.ReservedByOther", RuleLog.StatusSeconds, $"DepotReservations.ReservedByOther(c={c}, me={me})");
+            RuleLog.Every("DepotReservations.ReservedByOther", RuleLog.StatusSeconds,
+                $"DepotReservations.ReservedByOther(c={c}, me={me})");
         }
 
         KeyValuePair<int, float> r;
@@ -37,7 +38,8 @@ internal static class DepotReservations
     {
         if (RuleLog.Due("DepotReservations.Reserve", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotReservations.Reserve", RuleLog.StatusSeconds, $"DepotReservations.Reserve(c={c}, me={me})");
+            RuleLog.Every("DepotReservations.Reserve", RuleLog.StatusSeconds,
+                $"DepotReservations.Reserve(c={c}, me={me})");
         }
 
         if (TrollDepot.Reserved.Count > MostReserved)
@@ -53,7 +55,8 @@ internal static class DepotReservations
     {
         if (RuleLog.Due("DepotReservations.ReserveForTest", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotReservations.ReserveForTest", RuleLog.StatusSeconds, $"DepotReservations.ReserveForTest(c={c})");
+            RuleLog.Every("DepotReservations.ReserveForTest", RuleLog.StatusSeconds,
+                $"DepotReservations.ReserveForTest(c={c})");
         }
 
         TrollDepot.Reserved[c.GetInstanceID()] = new KeyValuePair<int, float>(-NobodysId, Time.time);

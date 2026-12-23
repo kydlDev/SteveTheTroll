@@ -39,7 +39,8 @@ internal sealed class RecoveryBook
     {
         if (RuleLog.Due("RecoveryBook.Get", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryBook.Get", RuleLog.StatusSeconds, $"RecoveryBook.Get(troll={troll}, a={a}, b={b}, create={create})");
+            RuleLog.Every("RecoveryBook.Get", RuleLog.StatusSeconds,
+                $"RecoveryBook.Get(troll={troll}, a={a}, b={b}, create={create})");
         }
 
         Entry e;
@@ -59,8 +60,7 @@ internal sealed class RecoveryBook
             if (RuleLog.Due("RecoveryBook.Get:39", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RecoveryBook.Get:39", RuleLog.StatusSeconds,
-                    $"RecoveryBook.Get: returns null - inputs (troll={troll}, a={a}, b={b}, " +
-                    $"create={create})");
+                    $"RecoveryBook.Get: returns null - inputs (troll={troll}, a={a}, b={b}, create={create})");
             }
 
             return null;
@@ -86,14 +86,16 @@ internal sealed class RecoveryBook
     {
         if (RuleLog.Due("RecoveryBook.Failed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryBook.Failed", RuleLog.StatusSeconds, $"RecoveryBook.Failed(troll={troll}, a={a}, b={b})");
+            RuleLog.Every("RecoveryBook.Failed", RuleLog.StatusSeconds,
+                $"RecoveryBook.Failed(troll={troll}, a={a}, b={b})");
         }
 
         Entry e = Get(troll, a, b, false);
         int failedResult = e != null ? e.Failed : 0;
         if (RuleLog.Due("RecoveryBook.Failed:56", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryBook.Failed:56", RuleLog.StatusSeconds, $"RecoveryBook.Failed: returns {failedResult}");
+            RuleLog.Every("RecoveryBook.Failed:56", RuleLog.StatusSeconds,
+                $"RecoveryBook.Failed: returns {failedResult}");
         }
 
         return failedResult;
@@ -151,7 +153,8 @@ internal sealed class RecoveryBook
     {
         if (RuleLog.Due("RecoveryBook.Recovered", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryBook.Recovered", RuleLog.StatusSeconds, $"RecoveryBook.Recovered(troll={troll}, a={a}, b={b})");
+            RuleLog.Every("RecoveryBook.Recovered", RuleLog.StatusSeconds,
+                $"RecoveryBook.Recovered(troll={troll}, a={a}, b={b})");
         }
 
         Entry e = Get(troll, a, b, false);

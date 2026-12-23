@@ -27,7 +27,8 @@ internal static partial class TrollFrozenWatch
     {
         if (RuleLog.Due("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds, $"Watch.DropInstanceKeepZdo(view={view})");
+            RuleLog.Every("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds,
+                $"Watch.DropInstanceKeepZdo(view={view})");
         }
 
         ZDO zdo = view.GetZDO();
@@ -98,8 +99,10 @@ internal static partial class TrollFrozenWatch
 
         w.Pos = to; // our own move does not end the freeze: the ladder goes on until the troll moves by itself
         ModLog.Decision("TrollFrozenWatch.catchUp",
-            "moved " + FrozenRules.CatchUpStep(d).ToString("F0", CultureInfo.InvariantCulture) + " m toward " + hub.Name, "from " +
-            pos.ToString("F0", CultureInfo.InvariantCulture) + " to " + to.ToString("F0", CultureInfo.InvariantCulture) +
+            "moved " + FrozenRules.CatchUpStep(d).ToString("F0", CultureInfo.InvariantCulture) + " m toward "
+                + hub.Name, "from " +
+            pos.ToString("F0", CultureInfo.InvariantCulture) + " to "
+                + to.ToString("F0", CultureInfo.InvariantCulture) +
             ", " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub");
     }
 

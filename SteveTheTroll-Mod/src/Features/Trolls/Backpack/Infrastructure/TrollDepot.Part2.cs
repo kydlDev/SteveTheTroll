@@ -76,8 +76,7 @@ internal static partial class TrollDepot
         if (RuleLog.Due("TrollDepot.OnStack:86", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.OnStack:86", RuleLog.StatusSeconds,
-                $"TrollDepot.OnStack: returns {placed} - inputs (bed={bed}, owner={owner}, " +
-                $"avoidFor={avoidFor})");
+                $"TrollDepot.OnStack: returns {placed} - inputs (bed={bed}, owner={owner}, avoidFor={avoidFor})");
         }
 
         return placed;
@@ -113,8 +112,7 @@ internal static partial class TrollDepot
         if (RuleLog.Due("TrollDepot.OwnedFrames:106", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.OwnedFrames:106", RuleLog.StatusSeconds,
-                $"TrollDepot.OwnedFrames: returns {frames.Count} frame(s) - inputs (bed={bed}, " +
-                $"owner={owner})");
+                $"TrollDepot.OwnedFrames: returns {frames.Count} frame(s) - inputs (bed={bed}, owner={owner})");
         }
 
         return frames;
@@ -389,14 +387,16 @@ internal static partial class TrollDepot
             }
         }
 
-        ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture) + " kept (chests " +
+        ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture)
+            + " kept (chests " +
                        chests + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
                        ", frameAbove " + above + ")");
     }
 
     private static void Dismantle(ZNetView f, List<Container> mine)
     {
-        ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture) + " is empty - removed (" +
+        ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture)
+            + " is empty - removed (" +
                     mine.Count + " chests + frame)");
         foreach (Container c in mine)
         {
@@ -446,11 +446,12 @@ internal static partial class TrollDepot
     /// checked again every 5 s until it can go.
     internal static void Tick()
     {
-        if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.status", RetryLogSeconds))
+        if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.status", RetryLogSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("TrollDepot.status", RetryLogSeconds, "TrollDepot: " + Retry.Count +
                                                   " empty structure(s) waiting to be removed, next check in " +
-                                                  Math.Max(0f, _nextRetry - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
+                                                  Math.Max(0f, _nextRetry - Time.time)
+                                                      .ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         if (Retry.Count == 0 || Time.time < _nextRetry)

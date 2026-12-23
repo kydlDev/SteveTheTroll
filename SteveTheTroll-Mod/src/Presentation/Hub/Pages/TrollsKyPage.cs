@@ -28,7 +28,8 @@ internal static class TrollsKyPage
     {
         if (RuleLog.Due("TrollsKyPage.Build", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollsKyPage.Build", RuleLog.StatusSeconds, $"TrollsKyPage.Build: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollsKyPage.Build", RuleLog.StatusSeconds,
+                $"TrollsKyPage.Build: entered (tick {Environment.TickCount})");
         }
 
         var page = new KyPage();
@@ -85,7 +86,8 @@ internal static class TrollsKyPage
     {
         if (RuleLog.Due("TrollsKyPage.Fill", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollsKyPage.Fill", RuleLog.StatusSeconds, $"TrollsKyPage.Fill(page={page}, trolls={trolls})");
+            RuleLog.Every("TrollsKyPage.Fill", RuleLog.StatusSeconds,
+                $"TrollsKyPage.Fill(page={page}, trolls={trolls})");
         }
 
         Func<string, string> text = k => Loc.T(k);

@@ -23,7 +23,8 @@ internal static class CameraSteady
     {
         if (RuleLog.Due("CameraSteady.Share", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CameraSteady.Share", RuleLog.StatusSeconds, $"CameraSteady.Share(dt={dt}, seconds={seconds})");
+            RuleLog.Every("CameraSteady.Share", RuleLog.StatusSeconds,
+                $"CameraSteady.Share(dt={dt}, seconds={seconds})");
         }
 
         if (dt <= 0f || seconds <= 0f)

@@ -55,9 +55,9 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> FarmLongRange = new("TrollTamed", "FarmLongRange", 500f, 150f, 1000f,
         "Metres: long-range search around the troll, used only when nothing was found within FarmMaxRange. The troll " +
-        "walks towards the nearest source it knows of and then works as usual (user 2026-10-31: 500 m). Only " +
-        "objects this game session knows about are found (all of them in single player / on the host, the " +
-        "loaded area for a client on a dedicated server).");
+        "walks towards the nearest source it knows of and then works as usual (user 2026-10-31: 500 m). Only objects " +
+        "this game session knows about are found (all of them in single player / on the host, the loaded area for a " +
+        "client on a dedicated server).");
 
     internal static readonly Tunable<float> FarmReach = new("TrollTamed", "FarmReach", 2f, 1f, 6f,
         "Metres (flat) from a tree trunk / log / rock at which a farming troll stops walking and swings (user: 2 m, " +
@@ -82,7 +82,8 @@ internal static partial class ModSettings
     internal static readonly Tunable<bool> TrollMapPins = new("TrollTamed", "MapPins", true,
         "Shows each own tamed troll on the map (costume head icon) at its live / last known place (D-081).");
 
-    internal static readonly Tunable<int> GlobalTameCap = new("TrollTaming", "GlobalTameCap", BreakRules.GlobalTameCap, 1,
+    internal static readonly Tunable<int> GlobalTameCap = new("TrollTaming", "GlobalTameCap", BreakRules.GlobalTameCap,
+        1,
         50, "D-123: most living tamed trolls one player may have in total, near or far (user: 15).");
 
     internal static readonly Tunable<float> WadeDepth = new("TrollTamed", "WadeDepth", BreakRules.WadeDepth, 0.3f, 5f,
@@ -101,7 +102,8 @@ internal static partial class ModSettings
         "D-122: tamed trolls swim up to this many times their vanilla run speed; following the player they match the " +
         "player's speed (user: up to 300 %).");
 
-    internal static readonly Tunable<float> SwimFollowAdvantage = new("TrollTamed", "SwimFollowAdvantage", 1.5f, 0f, 10f,
+    internal static readonly Tunable<float> SwimFollowAdvantage =
+        new("TrollTamed", "SwimFollowAdvantage", 1.5f, 0f, 10f,
         "D-130: m/s a swimming tamed troll stays faster than the player it follows (so it catches up instead of only " +
         "matching).");
 
@@ -142,7 +144,8 @@ internal static partial class ModSettings
         "Seconds a troll ignores hits on itself and keeps farming after it answered a hit (D-084: 3 slams / going " +
         "for the enemy).");
 
-    internal static readonly Tunable<float> CounterChaseSeconds = new("TrollTamed", "CounterChaseSeconds", 30f, 5f, 120f,
+    internal static readonly Tunable<float> CounterChaseSeconds =
+        new("TrollTamed", "CounterChaseSeconds", 30f, 5f, 120f,
         "Longest a troll goes after a creature that hit it again after the quiet time (D-084), in seconds.");
 
     internal static readonly Tunable<float> TrollZoneRadius = new("TrollTamed", "ZoneRadius", 35f, 0f, 120f,
@@ -187,8 +190,7 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> SpawnBedMinRadius = new("TrollTamed", "SpawnBedMinRadius", 200f, 0f, 1000f,
         "D-094: boosted trolls spawn in any biome, but never closer than this to the bed (they must not wreck the " +
-        "house before they are tamed). Black Forest trolls closer than this do not spawn either while the boost " +
-        "runs.");
+        "house before they are tamed). Black Forest trolls closer than this do not spawn either while the boost runs.");
 
     private static KyViewerSettings Usual => new();
     private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
@@ -234,14 +236,13 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<bool> ZoneClaimNearBand = new("TrollZones", "ClaimNearBand", false,
         "D-142: claim unowned objects also in kept zones the game already lists as near. OFF since the user tests of " +
-        "2026-10-31 (the furthest troll still farmed, also with a 35 m radius); switch ON if a troll near the " +
-        "player stops harvesting.");
+        "2026-10-31 (the furthest troll still farmed, also with a 35 m radius); switch ON if a troll near the player " +
+        "stops harvesting.");
 
     internal static readonly Tunable<float> HubNoSpawnRadius = new("TrollHub", "NoSpawnRadius", 50f, 0f, 150f,
         "User 2026-11-06: no wild creature spawns within this many metres of a Troll Hub - the same base area a " +
-        "workbench has (the game's PlayerBase effect area), so raids behave as at a workbench. 0 = off. Read " +
-        "when the game starts (restart after a change); pieces already built get the new value after a " +
-        "restart too.");
+        "workbench has (the game's PlayerBase effect area), so raids behave as at a workbench. 0 = off. Read when " +
+        "the game starts (restart after a change); pieces already built get the new value after a restart too.");
 
     internal static readonly Tunable<float> HubSignFontSize = new("TrollHub", "SignFontSize", 20f, 5f, 100f,
         "D-135: font size of the Troll Hub sign (user: 20 after the second test; F7 changes it live); the letters " +
@@ -436,19 +437,19 @@ internal static partial class ModSettings
         TrollsEnable = c.Bind("General", "Enable Trolls",
             LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trolls", "Trolls", "Enable"),
             "Taming and farming of real trolls with the slippers, their backpack and depots, map pins and extra " +
-            "trolls near your bed. Off: the troll menu tabs and the background troll work (pick-up, depots, " +
-            "orders, map pins) stop at once; everything else follows after a game restart, and switching " +
-            "this on also needs a restart.");
+            "trolls near your bed. Off: the troll menu tabs and the background troll work (pick-up, depots, orders, " +
+            "map pins) stop at once; everything else follows after a game restart, and switching this on also needs " +
+            "a restart.");
         HubEnable = c.Bind("General", "Enable Troll Hub",
             LegacyConfigRules.OldBool(savedLines, true, "General", "Enable trollHub", "TrollHub", "Enable"),
             "The Troll Hub building: where your trolls go when you log out and unload, with a sign you can name. " +
-            "Off: trolls use the bed and the Troll Hub tab goes away at once; the building is added when the " +
-            "game starts, so switching this on needs a game restart.");
+            "Off: trolls use the bed and the Troll Hub tab goes away at once; the building is added when the game " +
+            "starts, so switching this on needs a game restart.");
         RidingEnable = c.Bind("General", "Enable Riding",
             LegacyConfigRules.OldBool(savedLines, true, "General", "Enable riding", "Riding", "Enable"),
             "The Troll Halter and Seat: craft it (workbench level 3), keep it in your inventory and use the " +
-            "alternative interact key on a tamed troll to ride it. Off: riding stops at once; the item is added " +
-            "when the game starts, so switching this on needs a game restart.");
+            "alternative interact key on a tamed troll to ride it. Off: riding stops at once; the item is added when " +
+            "the game starts, so switching this on needs a game restart.");
         AttackKey = c.Bind("Trolls", "AttackKey", new KeyboardShortcut(KeyCode.Mouse3),
             "Look at a creature, tree, log or rock and press this: your nearest tamed troll attacks / breaks it " +
             "(Mouse3 = the mouse's back button, Mouse 4). Looking at nothing: it goes farming. None = off.");

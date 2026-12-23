@@ -9,7 +9,7 @@ namespace SteveTheTroll.Tests.Unit;
 /// <summary>
 ///     2026-12-12 (test quality G14: StuckRules.Split1.cs mutation score 76.9 %): exact boundaries of the three rules
 ///     in StuckRules.Split1.cs - which side a detour leg goes, when a leg is over, when two trolls are head on. A
-///     mutant that moves a boundary (>= to >, - 0.5 to + 0.5, <= to <) must fail one of these.
+///     mutant that moves a boundary (>= to >, - 0.5 to + 0.5, &lt;= to &lt;) must fail one of these.
 /// </summary>
 public class StuckSplitBoundaryTests
 {

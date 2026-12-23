@@ -102,13 +102,15 @@ internal static class TestReset
         FarmingTestHooks.ClearPlanted(); // D-170: the trees of farm-chops-tree
         ExploreTestHooks.Reset(); // D-189: default farm ranges, no exploration steps
         int gone = RemoveDepots();
-        return "bed at " + p.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + gone + " depot piece(s) removed, " + trolls +
+        return "bed at " + p.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + gone
+            + " depot piece(s) removed, " + trolls +
                " troll(s) removed";
     }
 
     internal static int RemoveDepots()
     {
-        List<ZNetView> depots = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(TestHooks.IsDepot).ToList();
+        List<ZNetView> depots = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(TestHooks.IsDepot)
+            .ToList();
         foreach (ZNetView v in depots)
         {
             v.ClaimOwnership();

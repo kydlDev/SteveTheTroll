@@ -22,9 +22,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// <summary>
 ///     D-042: when a player is hit by a creature, that player's own tamed trolls within DefendRange drop follow / farm
 ///     and attack the attacker (MonsterAI: a target creature wins over the follow target in UpdateAI). Runs where the
-///     player is damaged (the
-///     player's own client);
-///     a troll is steered only by the client that owns its ZDO (logged when it is another one).
+///     player is damaged (the player's own client); a troll is steered only by the client that owns its ZDO (logged
+///     when it is another one).
 /// </summary>
 internal static class TrollDefend
 {
@@ -182,7 +181,8 @@ internal static class TrollDefend
 
         if (RuleLog.Due("TrollDefend.CollectNear", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDefend.CollectNear", RuleLog.StatusSeconds, $"TrollDefend.CollectNear: {Near.Count} own troll(s)");
+            RuleLog.Every("TrollDefend.CollectNear", RuleLog.StatusSeconds,
+                $"TrollDefend.CollectNear: {Near.Count} own troll(s)");
         }
     }
 
@@ -212,12 +212,14 @@ internal static class TrollDefend
             if (sent)
             {
                 ModLog.Info("TrollDefend: " + owner.GetPlayerName() + " hit by " + attacker.name + " - " +
-                            TrollTaming.Tag(troll) + " (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m) attacks it (" + done.Value + ")");
+                            TrollTaming.Tag(troll) + " (" + d.ToString("F1", CultureInfo.InvariantCulture)
+                                + " m) attacks it (" + done.Value + ")");
             }
         }
         else
         {
-            ModLog.Verbose("TrollDefend: " + TrollTaming.Tag(troll) + " (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m from " +
+            ModLog.Verbose("TrollDefend: " + TrollTaming.Tag(troll) + " ("
+                + d.ToString("F1", CultureInfo.InvariantCulture) + " m from " +
                            owner.GetPlayerName() + ") does not defend - " + decision.Reason);
         }
 
@@ -237,7 +239,8 @@ internal static class TrollDefend
         {
             if (RuleLog.Due("PlayerHit.Postfix", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("PlayerHit.Postfix", RuleLog.StatusSeconds, $"PlayerHit.Postfix(__instance={__instance}, hit={hit})");
+                RuleLog.Every("PlayerHit.Postfix", RuleLog.StatusSeconds,
+                    $"PlayerHit.Postfix(__instance={__instance}, hit={hit})");
             }
 
             var player = __instance as Player;

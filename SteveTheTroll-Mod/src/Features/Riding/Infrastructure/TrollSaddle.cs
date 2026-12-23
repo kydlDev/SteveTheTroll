@@ -140,7 +140,8 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
         if (RuleLog.Due("CameraProbe.Update:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CameraProbe.Update:0", RuleLog.StatusSeconds, $"CameraProbe.Update: live {live} (tick {Environment.TickCount})");
+            RuleLog.Every("CameraProbe.Update:0", RuleLog.StatusSeconds,
+                $"CameraProbe.Update: live {live} (tick {Environment.TickCount})");
         }
     }
 
@@ -187,7 +188,8 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
         if (RuleLog.Due("TrollSaddle.SampleHalter", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSaddle.SampleHalter", RuleLog.StatusSeconds, $"TrollSaddle.SampleHalter: gap {_anchorGapMax} m, speed {_speedMax} m/s");
+            RuleLog.Every("TrollSaddle.SampleHalter", RuleLog.StatusSeconds,
+                $"TrollSaddle.SampleHalter: gap {_anchorGapMax} m, speed {_speedMax} m/s");
         }
     }
 
@@ -204,14 +206,16 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             if (step > BigStepMetres && _bigCount++ < BigStepLogs)
             {
                 _big.Append(
-                    $" [t {Time.time - _sampleStart:F2} step {step * CentimetresPerMetre:F1} cm, dt {Time.deltaTime * MillisecondsPerSecond:F0} ms, " +
-                    $"delta {local - _lastLocal:F2}, body turned {turn:F2} deg, anim {AnimState()}]");
+                    $" [t {Time.time - _sampleStart:F2} step {step * CentimetresPerMetre:F1} cm, dt " +
+                    $"{Time.deltaTime * MillisecondsPerSecond:F0} ms, delta {local - _lastLocal:F2}, body turned " +
+                    $"{turn:F2} deg, anim {AnimState()}]");
             }
         }
 
         if (RuleLog.Due("TrollSaddle.SampleStep", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSaddle.SampleStep", RuleLog.StatusSeconds, $"TrollSaddle.SampleStep: {_samples} sample(s), biggest step {_stepMax} m");
+            RuleLog.Every("TrollSaddle.SampleStep", RuleLog.StatusSeconds,
+                $"TrollSaddle.SampleStep: {_samples} sample(s), biggest step {_stepMax} m");
         }
     }
 
@@ -269,9 +273,8 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             ? Vector3.Distance(player.transform.position, Seat.position).ToString("F1", CultureInfo.InvariantCulture)
             : "?";
         ModLog.Info(
-            $"TrollSaddle: the game released the rider's control (Use key or too far from the " +
-            $"seat:" +
-            $" {seatDistance} m) - the ride ends");
+            $"TrollSaddle: the game released the rider's control (Use key or too far from the seat: {seatDistance} " +
+            $"m) - the ride ends");
         RideSession.End(player, EndReason.PlayerDismounted);
     }
 
@@ -328,7 +331,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         bool movementExpected = driven || thrown;
         StillVerdict still = Still.Tick(_troll, movementExpected, Time.time);
         LogDetail(still);
-        if (ModLog.IsDue("TrollSaddle.status", StatusPause))
+        if (ModLog.IsDue("TrollSaddle.status", StatusPause) && RuleLog.IsOn())
         {
             ModLog.Every("TrollSaddle.status", StatusPause,
                 $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
@@ -346,15 +349,14 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (RuleLog.Due("TrollSaddle.detail", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.detail", RuleLog.StatusSeconds,
-                $"TrollSaddle: detail - owner {TrollIs.Ours(_troll.GetComponent<ZNetView>())}, move dir in " +
-                $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
-                $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
-                $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
-                $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
-                $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
-                $"(flat {Still.SpeedXZCm / CentimetresPerMetre:F2} m/s), standing verdict {still} (biggest " +
-                $"drift with no input {Still.DriftCm:F0} cm), foreign move sets {ForeignMoveSets}, " +
-                $"swimming {_troll.IsSwimming()}, tamed {_troll.IsTamed()}");
+                $"TrollSaddle: detail - owner {TrollIs.Ours(_troll.GetComponent<ZNetView>())}, move dir in effect " +
+                $"{_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, autorun {AutoRunOn}, " +
+                $"running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} jog {_troll.m_speed:F1} m/s, " +
+                $"can move {_troll.CanMove()}, staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
+                $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s (flat " +
+                $"{Still.SpeedXZCm / CentimetresPerMetre:F2} m/s), standing verdict {still} (biggest drift with no " +
+                $"input {Still.DriftCm:F0} cm), foreign move sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
+                $"tamed {_troll.IsTamed()}");
         }
     }
 

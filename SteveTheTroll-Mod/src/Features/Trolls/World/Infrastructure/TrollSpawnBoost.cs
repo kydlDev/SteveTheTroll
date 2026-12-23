@@ -80,7 +80,8 @@ internal static partial class TrollSpawnBoost
     {
         if (RuleLog.Due("TrollSpawnBoost.BoostingWearer", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSpawnBoost.BoostingWearer", RuleLog.StatusSeconds, $"TrollSpawnBoost.BoostingWearer(zone={zone})");
+            RuleLog.Every("TrollSpawnBoost.BoostingWearer", RuleLog.StatusSeconds,
+                $"TrollSpawnBoost.BoostingWearer(zone={zone})");
         }
 
         cap = 0;
@@ -125,7 +126,8 @@ internal static partial class TrollSpawnBoost
             bool set = TrollTaming.TrollLimit(p) > 1;
             int tamed = TrollRegistry.LivingCount();
             cap = TamingRules.SpawnCap(true, set, tamed, flat.magnitude, ModSettings.SpawnBedRadius.Value);
-            why = "bed " + flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m (radius " + ModSettings.SpawnBedRadius.Value + "), set " +
+            why = "bed " + flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m (radius "
+                + ModSettings.SpawnBedRadius.Value + "), set " +
                   set + ", tamed " + tamed;
             result = cap > 0 ? p : null;
         }
@@ -145,7 +147,8 @@ internal static partial class TrollSpawnBoost
     {
         if (RuleLog.Due("TrollSpawnBoost.Remember", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSpawnBoost.Remember", RuleLog.StatusSeconds, $"TrollSpawnBoost.Remember(troll={troll})");
+            RuleLog.Every("TrollSpawnBoost.Remember", RuleLog.StatusSeconds,
+                $"TrollSpawnBoost.Remember(troll={troll})");
         }
 
         var h = troll as Humanoid;
@@ -205,8 +208,8 @@ internal static partial class TrollSpawnBoost
             if (RuleLog.Due("SpawnList.Prefix:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.Prefix:0", RuleLog.StatusSeconds,
-                    $"SpawnList.Prefix: done - inputs (__instance={__instance}, " +
-                    $"spawners={spawners}, eventSpawners={eventSpawners}, eligible={eligible})");
+                    $"SpawnList.Prefix: done - inputs (__instance={__instance}, spawners={spawners}, " +
+                    $"eventSpawners={eventSpawners}, eligible={eligible})");
             }
         }
 
@@ -329,7 +332,8 @@ internal static partial class TrollSpawnBoost
             if (Time.time >= _nextLog && Changed.Count > 0)
             {
                 _nextLog = Time.time + LogPause;
-                ModLog.Verbose("TrollSpawnBoost: zone at " + zone.transform.position.ToString("F0", CultureInfo.InvariantCulture) +
+                ModLog.Verbose("TrollSpawnBoost: zone at " + zone.transform.position.ToString("F0",
+                    CultureInfo.InvariantCulture) +
                                ", wearer " + wearer.GetPlayerName() + " (" + why + ", cap " + cap +
                                ", trolls around the bed " + count + (full ? " - FULL, no troll spawns" : "") + "): "
                                + Changed.Count + " troll entr(y/ies) boosted (first: interval " + Changed[0].Interval +
@@ -385,8 +389,8 @@ internal static partial class TrollSpawnBoost
                 if (RuleLog.Due("SpawnRing.Postfix:396", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SpawnRing.Postfix:396", RuleLog.StatusSeconds,
-                        $"SpawnRing.Postfix: returns - inputs (spawn={spawn}, " +
-                        $"spawnPoint={spawnPoint}, __result={__result})");
+                        $"SpawnRing.Postfix: returns - inputs (spawn={spawn}, spawnPoint={spawnPoint}, " +
+                        $"__result={__result})");
                 }
 
                 return;
@@ -401,8 +405,8 @@ internal static partial class TrollSpawnBoost
                 if (RuleLog.Due("SpawnRing.Postfix:414", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SpawnRing.Postfix:414", RuleLog.StatusSeconds,
-                        $"SpawnRing.Postfix: returns - inputs (spawn={spawn}, " +
-                        $"spawnPoint={spawnPoint}, __result={__result})");
+                        $"SpawnRing.Postfix: returns - inputs (spawn={spawn}, spawnPoint={spawnPoint}, " +
+                        $"__result={__result})");
                 }
 
                 return;
@@ -412,10 +416,13 @@ internal static partial class TrollSpawnBoost
             _ringRejects++;
             if ((_ringRejects - 1) % LogEveryRejects == 0)
             {
-                ModLog.Verbose("TrollSpawnBoost: spawn point " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " is " +
+                ModLog.Verbose("TrollSpawnBoost: spawn point " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture)
+                    + " is " +
                                flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m from the bed - outside "
-                               + ModSettings.SpawnBedMinRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " .. " +
-                               ModSettings.SpawnBedRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m (" + _ringRejects + " rejected, " +
+                               + ModSettings.SpawnBedMinRadius.Value.ToString("0", CultureInfo.InvariantCulture)
+                                   + " .. " +
+                               ModSettings.SpawnBedRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m ("
+                                   + _ringRejects + " rejected, " +
                                _ringOk + " good so far)");
             }
         }
@@ -433,8 +440,7 @@ internal static partial class TrollSpawnBoost
                 if (RuleLog.Due("SpawnOne.Prefix:447", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SpawnOne.Prefix:447", RuleLog.StatusSeconds,
-                        $"SpawnOne.Prefix: returns - inputs (critter={critter}, " +
-                        $"spawnPoint={spawnPoint})");
+                        $"SpawnOne.Prefix: returns - inputs (critter={critter}, spawnPoint={spawnPoint})");
                 }
 
                 return;
@@ -442,7 +448,8 @@ internal static partial class TrollSpawnBoost
 
             Pending.Add(new KeyValuePair<Vector3, float>(spawnPoint, Time.time));
             TrollCensus.Spawned(); // D-085: counted at once (bursts)
-            ModLog.Info("TrollSpawnBoost: boosted troll spawn at " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " in " +
+            ModLog.Info("TrollSpawnBoost: boosted troll spawn at "
+                + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " in " +
                         (WorldGenerator.instance != null
                             ? WorldGenerator.instance.GetBiome(spawnPoint).ToString()
                             : "?") + " (item set picked when it gets its items)");

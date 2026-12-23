@@ -58,8 +58,10 @@ internal sealed class LevelGroundCommand : SttCommand
 
         bool ok = DepotGround.Repair(centre, height);
         string msg = ok
-            ? $"stt_levelground: levelled {(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} " +
-              $"x {(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} m {where} at height {height:F1}"
+            ? $"stt_levelground: levelled " +
+              $"{(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} x " +
+              $"{(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} m {where} at height " +
+              $"{height:F1}"
             : "stt_levelground: the level op is not available";
         Say(msg);
         ModLog.Info($"LevelGroundCommand: {msg}");

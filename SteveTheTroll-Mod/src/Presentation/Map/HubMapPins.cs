@@ -130,7 +130,8 @@ internal static class HubMapPins
     // The pin of one hub: made when it is not on the map (any more), else moved and renamed. Returns the pin's key.
     private static string SyncHub(Minimap map, HubInfo h, Sprite icon)
     {
-        string key = h.Zdo != null ? h.Zdo.m_uid.ToString() : h.Number + "@" + h.Pos.ToString("F0", CultureInfo.InvariantCulture);
+        string key = h.Zdo != null ? h.Zdo.m_uid.ToString() : h.Number + "@"
+            + h.Pos.ToString("F0", CultureInfo.InvariantCulture);
         string label = h.Name;
         Minimap.PinData pin;
         bool known = Pins.TryGetValue(key, out pin) && pin != null;
@@ -172,13 +173,15 @@ internal static class HubMapPins
             }
 
             Pins[key] = pin;
-            ModLog.Info("HubMapPins: pin '" + h.Name + "' at " + h.Pos.ToString("F0", CultureInfo.InvariantCulture) + " (icon " + (icon != null) +
+            ModLog.Info("HubMapPins: pin '" + h.Name + "' at " + h.Pos.ToString("F0", CultureInfo.InvariantCulture)
+                + " (icon " + (icon != null) +
                         ")");
         }
 
         if (RuleLog.Due("HubMapPins.NewPin:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubMapPins.NewPin:0", RuleLog.StatusSeconds, $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
+            RuleLog.Every("HubMapPins.NewPin:0", RuleLog.StatusSeconds,
+                $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
         }
     }
 
@@ -200,8 +203,8 @@ internal static class HubMapPins
         if (_icon == null)
         {
             ModLog.Warn(
-                $"HubMapPins: the hub icon is not embedded - the game's pin icon is used " +
-                $"(tick {Environment.TickCount})");
+                $"HubMapPins: the hub icon is not embedded - the game's pin icon is used (tick " +
+                $"{Environment.TickCount})");
         }
 
         Sprite _iconResult = _icon;

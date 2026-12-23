@@ -15,8 +15,7 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 ///     recipes) is being collected"): the game shows a recipe only once the player knows EVERY material in it
 ///     (Player.HaveRequirementItems with discover = true, 1.0.20). For our items (Fluffy Slippers, the three costume
 ///     pieces, the Troll Club) knowing ANY one of their materials is enough. The crafting station rule stays the game's
-///     (a workbench must be known). Paying for the item is unchanged (discover
-///     = false).
+///     (a workbench must be known). Paying for the item is unchanged (discover = false).
 /// </summary>
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, RecipeUnlockPatchHook (MIGRATION_DECISIONS A5)
 internal static class RecipeUnlockPatch
@@ -71,7 +70,8 @@ internal static class RecipeUnlockPatch
     {
         if (RuleLog.Due("RecipeUnlockPatch.AllKnown", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecipeUnlockPatch.AllKnown", RuleLog.StatusSeconds, $"RecipeUnlockPatch.AllKnown(items={items}, known={known})");
+            RuleLog.Every("RecipeUnlockPatch.AllKnown", RuleLog.StatusSeconds,
+                $"RecipeUnlockPatch.AllKnown(items={items}, known={known})");
         }
 
         bool all = items != null && known != null && items.Count > 0;
@@ -178,8 +178,7 @@ internal static class RecipeUnlockPatch
         if (RuleLog.Due("RecipeUnlockPatch.AnyKnown:181", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.AnyKnown:181", RuleLog.StatusSeconds,
-                $"RecipeUnlockPatch.AnyKnown: returns {any} - inputs (materials={materials}, " +
-                $"known={known})");
+                $"RecipeUnlockPatch.AnyKnown: returns {any} - inputs (materials={materials}, known={known})");
         }
 
         return any;
@@ -201,8 +200,8 @@ internal static class RecipeUnlockPatch
         if (RuleLog.Due("RecipeUnlockPatch.Postfix:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.Postfix:0", RuleLog.StatusSeconds,
-                $"RecipeUnlockPatch.Postfix: relevant {relevant} - inputs (__instance={__instance}, " +
-                $"piece={piece}, discover={discover}, __result={__result})");
+                $"RecipeUnlockPatch.Postfix: relevant {relevant} - inputs (__instance={__instance}, piece={piece}, " +
+                $"discover={discover}, __result={__result})");
         }
     }
 

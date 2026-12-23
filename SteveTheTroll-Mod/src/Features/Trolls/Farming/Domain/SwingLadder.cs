@@ -114,7 +114,8 @@ internal sealed class SwingLadder
     {
         if (RuleLog.Due("SwingLadder.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SwingLadder.Reset", RuleLog.StatusSeconds, $"SwingLadder.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("SwingLadder.Reset", RuleLog.StatusSeconds,
+                $"SwingLadder.Reset: entered (tick {Environment.TickCount})");
         }
 
         Try = 1;
@@ -134,13 +135,15 @@ internal sealed class SwingLadder
     {
         if (RuleLog.Due("SwingLadder.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SwingLadder.ToString", RuleLog.StatusSeconds, $"SwingLadder.ToString: entered (tick {Environment.TickCount})");
+            RuleLog.Every("SwingLadder.ToString", RuleLog.StatusSeconds,
+                $"SwingLadder.ToString: entered (tick {Environment.TickCount})");
         }
 
         string toString = "try " + Try + "/" + Tries + " (" + SwingsThisTry + " swing(s), " + Dry + " dry)";
         if (RuleLog.Due("SwingLadder.ToString:89", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SwingLadder.ToString:89", RuleLog.StatusSeconds, $"SwingLadder.ToString: returns {toString}");
+            RuleLog.Every("SwingLadder.ToString:89", RuleLog.StatusSeconds,
+                $"SwingLadder.ToString: returns {toString}");
         }
 
         return toString;

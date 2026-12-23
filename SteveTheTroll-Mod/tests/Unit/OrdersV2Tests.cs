@@ -22,7 +22,8 @@ public class OrdersV2Tests
     [Test]
     public void Rules_CreatureBeatsSource()
     {
-        Assert.That(OrderRules.Decide(Pressed with { HasCreature = true, HasSource = true }), Is.EqualTo(OrderKind.Attack));
+        Assert.That(OrderRules.Decide(Pressed with { HasCreature = true, HasSource = true }),
+            Is.EqualTo(OrderKind.Attack));
     }
 
     [Test]
@@ -30,7 +31,8 @@ public class OrdersV2Tests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(OrderRules.Decide(Pressed with { HasSource = true, SourceIsWall = true }), Is.EqualTo(OrderKind.BreakWall));
+            Assert.That(OrderRules.Decide(Pressed with { HasSource = true, SourceIsWall = true }),
+                Is.EqualTo(OrderKind.BreakWall));
             Assert.That(OrderRules.Decide(Pressed with { HasSource = true }), Is.EqualTo(OrderKind.BreakSource));
             Assert.That(OrderRules.Decide(Pressed), Is.EqualTo(OrderKind.FarmFocus));
         }
@@ -39,7 +41,8 @@ public class OrdersV2Tests
     [Test]
     public void Pipeline_NoKey_Ignored_Silently()
     {
-        OperationResponse<OrderKind> r = new OrderPipeline().Evaluate(Pressed with { KeyPressed = false, HasTroll = false });
+        OperationResponse<OrderKind> r = new OrderPipeline().Evaluate(Pressed with { KeyPressed = false, HasTroll =
+            false });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Ignored));
@@ -52,21 +55,26 @@ public class OrdersV2Tests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(new OrderPipeline().Evaluate(Pressed with { PlayerAlive = false }).Reason, Is.EqualTo(OrderPipeline.Dead));
-            Assert.That(new OrderPipeline().Evaluate(Pressed with { UiBlocked = true }).Reason, Is.EqualTo(OrderPipeline.Blocked));
-            Assert.That(new OrderPipeline().Evaluate(Pressed with { UiBlocked = true }).Status, Is.EqualTo(ResponseStatus.Ignored));
+            Assert.That(new OrderPipeline().Evaluate(Pressed with { PlayerAlive = false }).Reason,
+                Is.EqualTo(OrderPipeline.Dead));
+            Assert.That(new OrderPipeline().Evaluate(Pressed with { UiBlocked = true }).Reason,
+                Is.EqualTo(OrderPipeline.Blocked));
+            Assert.That(new OrderPipeline().Evaluate(Pressed with { UiBlocked = true }).Status,
+                Is.EqualTo(ResponseStatus.Ignored));
         }
     }
 
     [Test]
     public void Pipeline_NoTroll_Rejected_BeforeSteer()
     {
-        OperationResponse<OrderKind> r = new OrderPipeline().Evaluate(Pressed with { HasTroll = false, CanSteer = false });
+        OperationResponse<OrderKind> r = new OrderPipeline().Evaluate(Pressed with { HasTroll = false, CanSteer =
+            false });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Rejected));
             Assert.That(r.Reason, Is.EqualTo(OrderPipeline.NoTroll));
-            Assert.That(new OrderPipeline().Evaluate(Pressed with { CanSteer = false }).Reason, Is.EqualTo(OrderPipeline.NoSteer));
+            Assert.That(new OrderPipeline().Evaluate(Pressed with { CanSteer = false }).Reason,
+                Is.EqualTo(OrderPipeline.NoSteer));
         }
     }
 

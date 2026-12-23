@@ -133,8 +133,8 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + LogPause;
-            ModLog.Info($"TrollSkyAttack: {TrollTaming.Tag(me)} vs flying {target.name} {flat:F1} m away, " +
-                        $"{up:F1} m up - {weapon}, plan {plan}, " +
+            ModLog.Info($"TrollSkyAttack: {TrollTaming.Tag(me)} vs flying {target.name} {flat:F1} m away, {up:F1} m " +
+                        $"up - {weapon}, plan {plan}, " +
                         $"{(_releaseAt > 0f ? "attack on its way" : "ready " + (Time.time >= _nextAt))}");
         }
     }
@@ -222,7 +222,8 @@ internal sealed class TrollSkyAttack : MonoBehaviour
 
         if (RuleLog.Due("TrollSkyAttack.FindBone", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollSkyAttack.FindBone", RuleLog.StatusSeconds, $"TrollSkyAttack.FindBone: returns {found} - bone {bone}");
+            RuleLog.Every("TrollSkyAttack.FindBone", RuleLog.StatusSeconds,
+                $"TrollSkyAttack.FindBone: returns {found} - bone {bone}");
         }
 
         return found;

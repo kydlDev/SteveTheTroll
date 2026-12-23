@@ -189,7 +189,8 @@ internal sealed class BackpackVisual : MonoBehaviour
     {
         if (RuleLog.Due("BackpackVisual.VisualCopy", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackVisual.VisualCopy", RuleLog.StatusSeconds, $"BackpackVisual.VisualCopy(prefab={prefab})");
+            RuleLog.Every("BackpackVisual.VisualCopy", RuleLog.StatusSeconds,
+                $"BackpackVisual.VisualCopy(prefab={prefab})");
         }
 
         Transform src = prefab.transform;
@@ -323,16 +324,20 @@ internal sealed class BackpackVisual : MonoBehaviour
             -ModSettings.BackpackBack.Value);
         _root.position = anchor + rot * offset;
         // local -Z of the data (the struts) points at the troll: the backpack's +Z = the troll's backward
-        _root.rotation = rot * Quaternion.Euler(ModSettings.BackpackPitch.Value, HalfTurnDegrees + ModSettings.BackpackYaw.Value,
+        _root.rotation = rot * Quaternion.Euler(ModSettings.BackpackPitch.Value, HalfTurnDegrees
+            + ModSettings.BackpackYaw.Value,
             ModSettings.BackpackRoll.Value);
         float parent = transform.lossyScale.x > 1e-4f ? transform.lossyScale.x : 1f;
         _root.localScale = Vector3.one * (ModSettings.BackpackScale.Value / parent);
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + LogPause;
-            ModLog.Verbose("BackpackVisual: " + name + " backpack at " + _root.position.ToString("F2", CultureInfo.InvariantCulture) + ", " +
-                           (anchor - transform.position).y.ToString("F2", CultureInfo.InvariantCulture) + " m above the troll's feet (spine), scale "
-                           + ModSettings.BackpackScale.Value + " (parent " + parent.ToString("F3", CultureInfo.InvariantCulture) +
+            ModLog.Verbose("BackpackVisual: " + name + " backpack at "
+                + _root.position.ToString("F2", CultureInfo.InvariantCulture) + ", " +
+                           (anchor - transform.position).y.ToString("F2", CultureInfo.InvariantCulture)
+                               + " m above the troll's feet (spine), scale "
+                           + ModSettings.BackpackScale.Value + " (parent "
+                               + parent.ToString("F3", CultureInfo.InvariantCulture) +
                            "), offset side / up / back " + offset.ToString("F2", CultureInfo.InvariantCulture));
         }
     }

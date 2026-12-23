@@ -30,7 +30,8 @@ internal sealed partial class HalterVisual
     {
         if (RuleLog.Due("HalterVisual.Apply", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterVisual.Apply", RuleLog.StatusSeconds, $"HalterVisual.Apply: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HalterVisual.Apply", RuleLog.StatusSeconds,
+                $"HalterVisual.Apply: entered (tick {Environment.TickCount})");
         }
 
         _body.localPosition = _bodyBase + _body.parent.InverseTransformVector(World(ModSettings.RideBodyX.Value,
@@ -152,7 +153,8 @@ internal sealed partial class HalterVisual
 
         if (RuleLog.Due("HalterVisual.Rein:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterVisual.Rein:0", RuleLog.StatusSeconds, $"HalterVisual.Rein: done - inputs (i={i}, line={lr})");
+            RuleLog.Every("HalterVisual.Rein:0", RuleLog.StatusSeconds,
+                $"HalterVisual.Rein: done - inputs (i={i}, line={lr})");
         }
     }
 
@@ -162,7 +164,8 @@ internal sealed partial class HalterVisual
     {
         if (RuleLog.Due("HalterVisual.Remove", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterVisual.Remove", RuleLog.StatusSeconds, $"HalterVisual.Remove: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HalterVisual.Remove", RuleLog.StatusSeconds,
+                $"HalterVisual.Remove: entered (tick {Environment.TickCount})");
         }
 
         if (_body != null)
@@ -198,8 +201,8 @@ internal sealed partial class HalterVisual
         }
 
         ModLog.Info(
-            $"HalterVisual: {(bad == 0 ? "all materials ok" : $"{bad} material slot(s) will show pink")} " +
-            $"on {root.name}");
+            $"HalterVisual: {(bad == 0 ? "all materials ok" : $"{bad} material slot(s) will show pink")} on " +
+            $"{root.name}");
     }
 
 
@@ -221,7 +224,8 @@ internal sealed partial class HalterVisual
         found = null;
         if (RuleLog.Due("HalterVisual.TryFindDeep", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HalterVisual.TryFindDeep", RuleLog.StatusSeconds, $"HalterVisual.TryFindDeep(root={root}, name={name})");
+            RuleLog.Every("HalterVisual.TryFindDeep", RuleLog.StatusSeconds,
+                $"HalterVisual.TryFindDeep(root={root}, name={name})");
         }
 
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))

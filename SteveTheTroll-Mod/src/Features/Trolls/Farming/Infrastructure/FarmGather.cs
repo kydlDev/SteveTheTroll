@@ -62,7 +62,8 @@ internal static class FarmGather
     // objects are thrown out by their ZDO position - a plain field, no call into the engine - before the object itself
     // is touched; only what lies within the range (plus the slack for an object that moved since its last sync, e.g. a
     // rolling log) pays for the Unity null check and transform.position.
-    internal static int Collect(Dictionary<ZDO, ZNetView> all, Vector3 center, float range, List<TrollFarming.Candidate> into)
+    internal static int Collect(Dictionary<ZDO, ZNetView> all, Vector3 center, float range,
+        List<TrollFarming.Candidate> into)
     {
         const float GatherSlackMetres = 4f;
         float r2 = range * range;
@@ -91,8 +92,8 @@ internal static class FarmGather
         if (RuleLog.Due("FarmGather.Collect:362", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmGather.Collect:362", RuleLog.StatusSeconds,
-                $"FarmGather.Collect: returns {near} - {into.Count} candidate(s) - inputs " +
-                $"(center={center}, range={range})");
+                $"FarmGather.Collect: returns {near} - {into.Count} candidate(s) - inputs (center={center}, " +
+                $"range={range})");
         }
 
         return near;
@@ -118,7 +119,8 @@ internal static class FarmGather
             double perMs = 1000.0 / Stopwatch.Frequency;
             ModLog.Verbose("FarmGather: last 5 s - Gather " + _gatherCalls + "x, total " +
                            (_gatherTicks * perMs).ToString("F2", CultureInfo.InvariantCulture) + " ms, avg " +
-                           (_gatherTicks * perMs / _gatherCalls).ToString("F3", CultureInfo.InvariantCulture) + " ms, worst " +
+                           (_gatherTicks * perMs / _gatherCalls).ToString("F3", CultureInfo.InvariantCulture)
+                               + " ms, worst " +
                            (_gatherWorst * perMs).ToString("F2", CultureInfo.InvariantCulture)
                            + " ms; scene " + _gatherScene / _gatherCalls + " object(s), " + _gatherNear / _gatherCalls +
                            " within range by their ZDO position, " +
@@ -135,7 +137,8 @@ internal static class FarmGather
     }
 
     // One candidate in range: 0 = not wanted, 1 = too small, 2 = counted (and the best one so far when it scores best).
-    internal static int Consider(TrollFarming.Candidate c, Vector3 from, TrollFocus.Goal goal, int tier, Func<GameObject, bool> skip,
+    internal static int Consider(TrollFarming.Candidate c, Vector3 from, TrollFocus.Goal goal, int tier,
+        Func<GameObject, bool> skip,
         ref TrollFarming.ScanBest scan)
     {
         int verdict = 0;
@@ -161,8 +164,7 @@ internal static class FarmGather
         if (RuleLog.Due("FarmGather.Consider:463", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmGather.Consider:463", RuleLog.StatusSeconds,
-                $"FarmGather.Consider: returns {verdict} - inputs (c={c.G}, tier={tier}, " +
-                $"best={scan.Best})");
+                $"FarmGather.Consider: returns {verdict} - inputs (c={c.G}, tier={tier}, best={scan.Best})");
         }
 
         return verdict;

@@ -76,8 +76,8 @@ internal static class RideInteract
         if (RuleLog.Due("RideInteract.Prefix:71", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Prefix:71", RuleLog.StatusSeconds,
-                $"RideInteract.Prefix: returns {runOriginal} - inputs (__instance={__instance}, " +
-                $"user={user}, hold={hold}, alt={alt}, __result={__result})");
+                $"RideInteract.Prefix: returns {runOriginal} - inputs (__instance={__instance}, user={user}, " +
+                $"hold={hold}, alt={alt}, __result={__result})");
         }
 
         return runOriginal;
@@ -110,8 +110,7 @@ internal static class RideInteract
         if (RuleLog.Due("RideInteract.Ride:104", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Ride:104", RuleLog.StatusSeconds,
-                $"RideInteract.Ride: returns {pass} - verdict {v} - inputs (__instance={__instance}, " +
-                $"p={p})");
+                $"RideInteract.Ride: returns {pass} - verdict {v} - inputs (__instance={__instance}, p={p})");
         }
 
         return pass;
@@ -122,7 +121,8 @@ internal static class RideInteract
     {
         if (RuleLog.Due("RideInteract.Hover", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideInteract.Hover", RuleLog.StatusSeconds, $"RideInteract.Hover(__instance={__instance}, __result={__result})");
+            RuleLog.Every("RideInteract.Hover", RuleLog.StatusSeconds,
+                $"RideInteract.Hover(__instance={__instance}, __result={__result})");
         }
 
         Player p = Player.m_localPlayer;
@@ -138,8 +138,7 @@ internal static class RideInteract
         if (RuleLog.Due("RideInteract.Hover:156", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Hover:156", RuleLog.StatusSeconds,
-                $"RideInteract.Hover: shown {shown} - inputs (__instance={__instance}, " +
-                $"__result={__result})");
+                $"RideInteract.Hover: shown {shown} - inputs (__instance={__instance}, __result={__result})");
         }
     }
 

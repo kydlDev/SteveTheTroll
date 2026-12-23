@@ -114,7 +114,8 @@ internal static partial class TrollFarming
 
             if (RuleLog.Due("Steer.Holding:515", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Steer.Holding:515", RuleLog.StatusSeconds, $"Steer.Holding: returns {holds} - inputs (ai={ai})");
+                RuleLog.Every("Steer.Holding:515", RuleLog.StatusSeconds,
+                    $"Steer.Holding: returns {holds} - inputs (ai={ai})");
             }
 
             return holds;

@@ -112,13 +112,15 @@ internal sealed class FarmTool
             if (!keep)
             {
                 ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " still has no tool after " +
-                            GiveUpNoWeaponSeconds.ToString("0", CultureInfo.InvariantCulture) + " s - stops farming (tries again later)");
+                            GiveUpNoWeaponSeconds.ToString("0", CultureInfo.InvariantCulture)
+                                + " s - stops farming (tries again later)");
             }
         }
 
         if (RuleLog.Due("FarmTool.Wait:125", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmTool.Wait:125", RuleLog.StatusSeconds, $"FarmTool.Wait: returns {keep} - inputs (me={me})");
+            RuleLog.Every("FarmTool.Wait:125", RuleLog.StatusSeconds,
+                $"FarmTool.Wait: returns {keep} - inputs (me={me})");
         }
 
         return keep;
@@ -130,8 +132,10 @@ internal sealed class FarmTool
         var items = new StringBuilder();
         foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
         {
-            items.Append(it.m_shared.m_name).Append(" (chop ").Append(it.m_shared.m_damages.m_chop.ToString("F0", CultureInfo.InvariantCulture))
-                .Append(", pickaxe ").Append(it.m_shared.m_damages.m_pickaxe.ToString("F0", CultureInfo.InvariantCulture))
+            items.Append(it.m_shared.m_name).Append(" (chop ")
+                .Append(it.m_shared.m_damages.m_chop.ToString("F0", CultureInfo.InvariantCulture))
+                .Append(", pickaxe ").Append(it.m_shared.m_damages.m_pickaxe.ToString("F0",
+                    CultureInfo.InvariantCulture))
                 .Append(", attack ")
                 .Append(it.m_shared.m_attack != null ? it.m_shared.m_attack.m_attackType.ToString() : "none")
                 .Append("); ");
@@ -168,7 +172,8 @@ internal sealed class FarmTool
 
         if (RuleLog.Due("FarmTool.TryDefaults:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmTool.TryDefaults:0", RuleLog.StatusSeconds, $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
+            RuleLog.Every("FarmTool.TryDefaults:0", RuleLog.StatusSeconds,
+                $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
         }
     }
 }

@@ -83,7 +83,8 @@ internal static class IdleRules
     {
         if (RuleLog.Due("IdleRules.Reachable", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("IdleRules.Reachable", RuleLog.StatusSeconds, $"IdleRules.Reachable(heightDiff={heightDiff})");
+            RuleLog.Every("IdleRules.Reachable", RuleLog.StatusSeconds,
+                $"IdleRules.Reachable(heightDiff={heightDiff})");
         }
 
         bool reachableResult = Math.Abs(heightDiff) <= MaxHeightDiff;

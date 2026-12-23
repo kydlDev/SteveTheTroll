@@ -172,7 +172,8 @@ internal static partial class TrollDepot
 
         if (RuleLog.Due("TrollDepot.GatherFacts:300", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDepot.GatherFacts:300", RuleLog.StatusSeconds, $"TrollDepot.GatherFacts: returns {unreachable}");
+            RuleLog.Every("TrollDepot.GatherFacts:300", RuleLog.StatusSeconds,
+                $"TrollDepot.GatherFacts: returns {unreachable}");
         }
 
         return unreachable;
@@ -192,8 +193,7 @@ internal static partial class TrollDepot
         ModLog.Info($"TrollDepot: {TrollTaming.Tag(troll)} unloads at the depot chest {best:F1} m away" +
                     (busy > 0 ? $" ({busy} chest(s) skipped: another troll there)" : "") +
                     (unreachable > 0
-                        ? $" ({unreachable} chest(s) with room have no path for the " +
-                          $"troll{noPathText})"
+                        ? $" ({unreachable} chest(s) with room have no path for the troll{noPathText})"
                         : ""));
         if (RuleLog.Due("TrollDepot.Take:325", RuleLog.StatusSeconds))
         {
@@ -264,7 +264,8 @@ internal static partial class TrollDepot
 
         if (RuleLog.Due("TrollDepot.Unload:457", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDepot.Unload:457", RuleLog.StatusSeconds, $"TrollDepot.Unload: returns {moved} - left {left}");
+            RuleLog.Every("TrollDepot.Unload:457", RuleLog.StatusSeconds,
+                $"TrollDepot.Unload: returns {moved} - left {left}");
         }
 
         return moved;

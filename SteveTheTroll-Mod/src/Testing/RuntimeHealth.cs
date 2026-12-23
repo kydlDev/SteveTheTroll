@@ -125,7 +125,8 @@ internal static class RuntimeHealth
         if (HealthRules.FullNotUnloading(full, farmer != null && farmer.Unloading, fighting, Time.time - since))
         {
             problems += Report(c, "full-not-unloading",
-                "backpack full for " + (Time.time - since).ToString("F0", CultureInfo.InvariantCulture) + " s but not unloading (" +
+                "backpack full for " + (Time.time - since).ToString("F0", CultureInfo.InvariantCulture)
+                    + " s but not unloading (" +
                 (farmer != null ? "farming" : "no job") + ", follow " + following + ", hub " +
                 (hub != null ? hub.Name : "none") + ")", text);
         }
@@ -149,7 +150,8 @@ internal static class RuntimeHealth
                 HubGeometry.FromEdge(hub.Pos, c.transform.position), HubRules.FarmLeash))
         {
             problems += Report(c, "farm-leash",
-                "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0", CultureInfo.InvariantCulture) +
+                "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0",
+                    CultureInfo.InvariantCulture) +
                 " m from the outer edge of " +
                 hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0", CultureInfo.InvariantCulture) + " m)", text);
         }
@@ -166,9 +168,11 @@ internal static class RuntimeHealth
         {
             _depotSaid = Time.time;
             problems = 1;
-            ModLog.Warn("RuntimeHealth: an empty troll depot has waited " + wait.ToString("F0", CultureInfo.InvariantCulture) +
+            ModLog.Warn("RuntimeHealth: an empty troll depot has waited "
+                + wait.ToString("F0", CultureInfo.InvariantCulture) +
                         " s to be removed (window open / reservation / frame above?)");
-            text.Append("empty depot waiting ").Append(wait.ToString("F0", CultureInfo.InvariantCulture)).Append(" s; ");
+            text.Append("empty depot waiting ").Append(wait.ToString("F0", CultureInfo.InvariantCulture))
+                .Append(" s; ");
         }
 
         return problems;

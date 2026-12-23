@@ -68,7 +68,8 @@ internal static class TrollCombatFacts
         {
             if (v[i] > 0f)
             {
-                dmg.Add(TrollRegistry.DamageNames[i] + "=" + (v[i] * factor).ToString("0", CultureInfo.InvariantCulture));
+                dmg.Add(TrollRegistry.DamageNames[i] + "=" + (v[i] * factor).ToString("0",
+                    CultureInfo.InvariantCulture));
             }
         }
 
@@ -84,7 +85,8 @@ internal static class TrollCombatFacts
 
         if (RuleLog.Due("TrollCombatFacts.AttackPart:357", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollCombatFacts.AttackPart:357", RuleLog.StatusSeconds, $"TrollCombatFacts.AttackPart: returns {part}");
+            RuleLog.Every("TrollCombatFacts.AttackPart:357", RuleLog.StatusSeconds,
+                $"TrollCombatFacts.AttackPart: returns {part}");
         }
 
         return part;

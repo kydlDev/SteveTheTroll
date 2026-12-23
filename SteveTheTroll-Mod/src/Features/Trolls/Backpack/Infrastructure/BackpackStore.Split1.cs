@@ -16,7 +16,8 @@ internal static partial class BackpackStore
     {
         if (RuleLog.Due("BackpackStore.Combine", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackStore.Combine", RuleLog.StatusSeconds, $"BackpackStore.Combine(zdo={zdo}, window={window})");
+            RuleLog.Every("BackpackStore.Combine", RuleLog.StatusSeconds,
+                $"BackpackStore.Combine(zdo={zdo}, window={window})");
         }
 
         Size();
@@ -50,7 +51,8 @@ internal static partial class BackpackStore
     {
         if (RuleLog.Due("BackpackStore.Split", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackStore.Split", RuleLog.StatusSeconds, $"BackpackStore.Split(zdo={zdo}, window={window})");
+            RuleLog.Every("BackpackStore.Split", RuleLog.StatusSeconds,
+                $"BackpackStore.Split(zdo={zdo}, window={window})");
         }
 
         Size();
@@ -109,7 +111,8 @@ internal static partial class BackpackStore
         {
             if (RuleLog.Due("LoadPatch.Prefix", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("LoadPatch.Prefix", RuleLog.StatusSeconds, $"LoadPatch.Prefix(__instance={__instance}, __result={__result})");
+                RuleLog.Every("LoadPatch.Prefix", RuleLog.StatusSeconds,
+                    $"LoadPatch.Prefix(__instance={__instance}, __result={__result})");
             }
 
             int i;
@@ -118,8 +121,7 @@ internal static partial class BackpackStore
                 if (RuleLog.Due("LoadPatch.Prefix:574", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("LoadPatch.Prefix:574", RuleLog.StatusSeconds,
-                        $"LoadPatch.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
+                        $"LoadPatch.Prefix: returns true - inputs (__instance={__instance}, __result={__result})");
                 }
 
                 return true;
@@ -132,8 +134,7 @@ internal static partial class BackpackStore
                 if (RuleLog.Due("LoadPatch.Prefix:590", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("LoadPatch.Prefix:590", RuleLog.StatusSeconds,
-                        $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
+                        $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, __result={__result})");
                 }
 
                 return false;
@@ -155,8 +156,7 @@ internal static partial class BackpackStore
             if (RuleLog.Due("LoadPatch.Prefix:615", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LoadPatch.Prefix:615", RuleLog.StatusSeconds,
-                    $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, " +
-                    $"__result={__result})");
+                    $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, __result={__result})");
             }
 
             return false;

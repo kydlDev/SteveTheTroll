@@ -28,14 +28,16 @@ internal static partial class TrollFarming
         string bestText = best != null ? best.name : "none";
         if (ModLog.DebugOn)
         {
-            LastScan = "sources " + n[0] + ", logs/rocks " + n[LogKind] + ", trees " + n[TreeKind] + ", other " + n[OtherKind] +
+            LastScan = "sources " + n[0] + ", logs/rocks " + n[LogKind] + ", trees " + n[TreeKind] + ", other "
+                + n[OtherKind] +
                        ", too small " + n[1] + ", best " +
                        (best != null ? bestText + " (" + FarmTiers.KindOf(best) + ")" : bestText);
             if (best != null)
             {
                 ModLog.Verbose("TrollFarming: search '" + goal.Item + "'" +
                                (goal.Sources.Length > 0 ? " from " + string.Join(" / ", goal.Sources) : "") +
-                               " within " + area.Range + " m of " + area.Center.ToString("F0", CultureInfo.InvariantCulture) + ": " + LastScan +
+                               " within " + area.Range + " m of "
+                                   + area.Center.ToString("F0", CultureInfo.InvariantCulture) + ": " + LastScan +
                                " score " + bestD.ToString("F1", CultureInfo.InvariantCulture));
             }
         }

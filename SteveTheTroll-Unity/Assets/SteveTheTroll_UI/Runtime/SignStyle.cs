@@ -352,9 +352,9 @@ internal sealed class SignStyle
         return cp >= FirstPictograph || symbol || (cp > 0 && letter.IndexOf('\uFE0F') >= 0);
     }
 
-    /// The name with this style as TextMeshPro rich text. ' < ' and ' > ' typed by a player are shown as letters, never
-    /// read as tags. `emojiFont` (a TextMeshPro font name the text can reach) is put around every emoji, so emoji keep
-    /// the emoji font whatever Font is.
+    /// The name with this style as TextMeshPro rich text. '&lt; ' and ' > ' typed by a player are shown as letters,
+    /// never read as tags. `emojiFont` (a TextMeshPro font name the text can reach) is put around every emoji, so emoji
+    /// keep the emoji font whatever Font is.
     internal string Render(string name)
     {
         return Render(name, null);
@@ -389,9 +389,8 @@ internal sealed class SignStyle
     }
 
     /// The name for a UI Toolkit label (the pool menu): the same colours, bold, italic, underline, strike and upper
-    /// case;
-    /// alignment, letter spacing and fonts are left out (UI Toolkit's rich text does not have them). ' < ' / ' > '
-    /// typed by a player become look-alike brackets.
+    /// case; alignment, letter spacing and fonts are left out (UI Toolkit's rich text does not have them). '&lt; ' / '
+    /// > ' typed by a player become look-alike brackets.
     internal string RenderForUi(string name)
     {
         var sb = new StringBuilder();

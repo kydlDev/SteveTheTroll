@@ -128,7 +128,8 @@ internal static partial class BackpackPickup
         int tickResult = result;
         if (RuleLog.Due("BackpackPickup.Tick:134", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackPickup.Tick:134", RuleLog.StatusSeconds, $"BackpackPickup.Tick: returns {tickResult}");
+            RuleLog.Every("BackpackPickup.Tick:134", RuleLog.StatusSeconds,
+                $"BackpackPickup.Tick: returns {tickResult}");
         }
 
         return tickResult;
@@ -144,8 +145,8 @@ internal static partial class BackpackPickup
         if (RuleLog.Due("BackpackPickup.ResumePass:150", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackPickup.ResumePass:150", RuleLog.StatusSeconds,
-                $"BackpackPickup.ResumePass: resumed the collect phase, returns {more} " +
-                $"(jobs {Jobs.Count}, resume at {_resumeAt})");
+                $"BackpackPickup.ResumePass: resumed the collect phase, returns {more} (jobs {Jobs.Count}, resume at " +
+                $"{_resumeAt})");
         }
 
         return more;
@@ -171,8 +172,8 @@ internal static partial class BackpackPickup
         if (RuleLog.Due("BackpackPickup.NewPass:175", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackPickup.NewPass:175", RuleLog.StatusSeconds,
-                $"BackpackPickup.NewPass: returns {passResult} (jobs {Jobs.Count}, " +
-                $"drops {(all != null ? all.Count : -1)})");
+                $"BackpackPickup.NewPass: returns {passResult} (jobs {Jobs.Count}, drops " +
+                $"{(all != null ? all.Count : -1)})");
         }
 
         return passResult;
@@ -301,11 +302,11 @@ internal static partial class BackpackPickup
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BackpackPickup.slow", SlowLogSeconds,
-                    $"BackpackPickup: slow pass {total:F1} ms - trolls {sinceTrolls:F1} ms, drop " +
-                    $"scan {afterScan - sinceTrolls:F1} ms ({scanned} of {dropCount} " +
-                    $"drops{(ScanBudget.Covered(scanned, dropCount) ? "" : ", pass goes on next tick")}," +
-                    $" {AllowedDrop.Count} names cached), collect {total - afterScan:F1} ms ({picked} picked " +
-                    $"up, {Jobs.Count} troll(s))");
+                    $"BackpackPickup: slow pass {total:F1} ms - trolls {sinceTrolls:F1} ms, drop scan " +
+                    $"{afterScan - sinceTrolls:F1} ms ({scanned} of {dropCount} " +
+                    $"drops{(ScanBudget.Covered(scanned, dropCount) ? "" : ", pass goes on next tick")}, " +
+                    $"{AllowedDrop.Count} names cached), collect {total - afterScan:F1} ms ({picked} picked up, " +
+                    $"{Jobs.Count} troll(s))");
             }
         }
 
@@ -317,9 +318,8 @@ internal static partial class BackpackPickup
     }
 
     /// The collect phase of a pass from job `from` on. Stops starting new trolls once CollectBudgetMs of the frame is
-    /// used;
-    /// the rest is left for the next frame. Expected outcome: how many items went into backpacks; _resumeAt is 0 when
-    /// every troll was done, else the job the next frame starts at.
+    /// used; the rest is left for the next frame. Expected outcome: how many items went into backpacks; _resumeAt is 0
+    /// when every troll was done, else the job the next frame starts at.
     private static int CollectPhase(int from)
     {
         if (RuleLog.Due("BackpackPickup.CollectPhase", RuleLog.StatusSeconds))
@@ -356,8 +356,7 @@ internal static partial class BackpackPickup
         if (RuleLog.Due("BackpackPickup.CollectPhase:ret", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackPickup.CollectPhase:ret", RuleLog.StatusSeconds,
-                $"BackpackPickup.CollectPhase: returns {returnedAtPhase} (resume at {_resumeAt} of {count} " +
-                $"job(s))");
+                $"BackpackPickup.CollectPhase: returns {returnedAtPhase} (resume at {_resumeAt} of {count} job(s))");
         }
 
         return returnedAtPhase;

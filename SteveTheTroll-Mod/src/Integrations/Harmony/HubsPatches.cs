@@ -61,7 +61,8 @@ internal static class HubsPatch_KeepHubPins
     {
         if (RuleLog.Due("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds, $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
+            RuleLog.Every("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds,
+                $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
         }
 
         bool prefix = HubMapPins.Removing || !HubMapPins.IsHubPin(pin);

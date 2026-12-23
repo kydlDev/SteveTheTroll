@@ -9,8 +9,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// <summary>
 ///     Unpacking a saved chest builds every item in it again (about 6 ms for a pickup into a nearly full backpack,
 ///     measured in game 2026-12-22). The unpacked chests are kept, and read again only when the troll's ZDO holds
-///     another byte array than the one they came from: a write of ours, the store window or another player's game always
-///     sets a new array.
+///     another byte array than the one they came from: a write of ours, the store window or another player's game
+///     always sets a new array.
 /// </summary>
 internal static partial class BackpackStore
 {
@@ -25,7 +25,8 @@ internal static partial class BackpackStore
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BackpackStore.Peek:none", RuleLog.StatusSeconds, $"BackpackStore.Peek(i={i}): no ZDO, an empty chest");
+                ModLog.Every("BackpackStore.Peek:none", RuleLog.StatusSeconds,
+                    $"BackpackStore.Peek(i={i}): no ZDO, an empty chest");
             }
 
             return Read(zdo, i);
@@ -65,7 +66,8 @@ internal static partial class BackpackStore
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.ChestsOf", RuleLog.StatusSeconds, $"BackpackStore.ChestsOf(zdo={zdo}): {Kept.Count} troll(s) kept");
+            ModLog.Every("BackpackStore.ChestsOf", RuleLog.StatusSeconds,
+                $"BackpackStore.ChestsOf(zdo={zdo}): {Kept.Count} troll(s) kept");
         }
 
         return kept;
@@ -79,7 +81,8 @@ internal static partial class BackpackStore
         kept.Data[i] = zdo.GetByteArray(Keys[i]);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.KeepWritten", RuleLog.StatusSeconds, $"BackpackStore.KeepWritten(zdo={zdo}, i={i})");
+            ModLog.Every("BackpackStore.KeepWritten", RuleLog.StatusSeconds,
+                $"BackpackStore.KeepWritten(zdo={zdo}, i={i})");
         }
     }
 
@@ -88,7 +91,8 @@ internal static partial class BackpackStore
         bool had = Kept.Remove(zdo.m_uid);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.ForgetChests", RuleLog.StatusSeconds, $"BackpackStore.ForgetChests(zdo={zdo}): had={had}");
+            ModLog.Every("BackpackStore.ForgetChests", RuleLog.StatusSeconds,
+                $"BackpackStore.ForgetChests(zdo={zdo}): had={had}");
         }
     }
 

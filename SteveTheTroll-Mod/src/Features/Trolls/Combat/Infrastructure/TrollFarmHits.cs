@@ -63,8 +63,8 @@ internal static class TrollFarmHits
         if (RuleLog.Due("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds,
-                $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), " +
-                $"boosted {tamedTroll && !petrifiedOff}");
+                $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), boosted " +
+                $"{tamedTroll && !petrifiedOff}");
         }
     }
 
@@ -80,7 +80,8 @@ internal static class TrollFarmHits
         {
             _nextLog = Time.time + LogPause;
             ModLog.Verbose("TrollFarmHits: " + attacker.name + " hits " + (c != null ? TrollTaming.Tag(c) : "?") +
-                           ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
+                           ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe "
+                               + dmg.ToString("0", CultureInfo.InvariantCulture));
         }
 
         if (RuleLog.Due("TrollFarmHits.Boost:0", RuleLog.StatusSeconds))

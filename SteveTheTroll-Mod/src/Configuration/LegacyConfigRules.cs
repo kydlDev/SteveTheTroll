@@ -26,7 +26,8 @@ internal static class LegacyConfigRules
 
         bool found = false;
         bool value = fallback;
-        for (int i = 0; lines != null && sectionAndKey != null && !found && i + 1 < sectionAndKey.Length; i += PairLength)
+        for (int i = 0; lines != null && sectionAndKey != null && !found && i
+            + 1 < sectionAndKey.Length; i += PairLength)
         {
             found = TryValue(lines, sectionAndKey[i], sectionAndKey[i + 1], out value);
         }

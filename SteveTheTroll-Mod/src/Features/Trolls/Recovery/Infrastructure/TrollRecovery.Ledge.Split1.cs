@@ -1,4 +1,5 @@
-// TrollRecovery.Ledge.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs ...
+// TrollRecovery.Ledge.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs
+// ...
 
 using System.Globalization;
 using KydlCore.Common;
@@ -30,7 +31,8 @@ internal sealed partial class TrollRecovery
             string key = "TrollRecovery.ledgestep." + TrollTaming.Tag(this);
             if (RuleLog.Due(key, 1d))
             {
-                RuleLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1", CultureInfo.InvariantCulture) +
+                RuleLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at "
+                    + pos.ToString("F1", CultureInfo.InvariantCulture) +
                                       " towards " + next.ToString("F1", CultureInfo.InvariantCulture) + ": " +
                                       (zoneLoaded
                                           ? "something solid at chest height is in the way (" + _lastBlocker + ")"
@@ -63,7 +65,8 @@ internal sealed partial class TrollRecovery
     {
         if (RuleLog.Due("TrollRecovery.Blocked", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRecovery.Blocked", RuleLog.StatusSeconds, $"TrollRecovery.Blocked(from={from}, to={to})");
+            RuleLog.Every("TrollRecovery.Blocked", RuleLog.StatusSeconds,
+                $"TrollRecovery.Blocked(from={from}, to={to})");
         }
 
         if (_blockMask == 0)

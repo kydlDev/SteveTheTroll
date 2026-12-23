@@ -1,4 +1,5 @@
-// PreviewAndSettingsQualityTests.cs - The sample data of the costume shows the real numbers and texts of the game, and the ...
+// PreviewAndSettingsQualityTests.cs - The sample data of the costume shows the real numbers and texts of the game, and
+// the ...
 
 using System;
 using System.Collections;

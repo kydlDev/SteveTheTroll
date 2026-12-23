@@ -69,7 +69,8 @@ internal sealed class ValheimTrollMovement : ITrollMovement
     {
         if (RuleLog.Due("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds, $"ValheimTrollMovement.LookAt(point={point})");
+            RuleLog.Every("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds,
+                $"ValheimTrollMovement.LookAt(point={point})");
         }
 
         LookAtFn(_ai, point);

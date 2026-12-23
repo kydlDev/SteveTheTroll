@@ -190,7 +190,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     {
         if (RuleLog.Due("TrollRecovery.Reached", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRecovery.Reached", RuleLog.StatusSeconds, $"TrollRecovery.Reached: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRecovery.Reached", RuleLog.StatusSeconds,
+                $"TrollRecovery.Reached: entered (tick {Environment.TickCount})");
         }
 
         EndLedgeReached();
@@ -223,7 +224,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     {
         if (RuleLog.Due("TrollRecovery.Forget", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRecovery.Forget", RuleLog.StatusSeconds, $"TrollRecovery.Forget: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRecovery.Forget", RuleLog.StatusSeconds,
+                $"TrollRecovery.Forget: entered (tick {Environment.TickCount})");
         }
 
         _hasCtx = false;
@@ -263,8 +265,7 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         if (RuleLog.Due("TrollRecovery.Tick:253", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.Tick:253", RuleLog.StatusSeconds,
-                $"TrollRecovery.Tick: returns {result} - inputs (dt={dt}, goal={goal}, " +
-                $"canAbandon={canAbandon})");
+                $"TrollRecovery.Tick: returns {result} - inputs (dt={dt}, goal={goal}, canAbandon={canAbandon})");
         }
 
         return result;
@@ -276,7 +277,8 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         if (M.Stage != RecoveryStage.Travel && now - _lastTick > StaleSeconds)
         {
             ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " manoeuvre cut short (" +
-                        (now - _lastTick).ToString("F1", CultureInfo.InvariantCulture) + " s without a step) - walks on");
+                        (now - _lastTick).ToString("F1", CultureInfo.InvariantCulture)
+                            + " s without a step) - walks on");
             _pipeline.Abort();
             _meter.Reset(Flat(goal));
         }
@@ -454,8 +456,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         if (now >= _nextLog && (M.Stage != RecoveryStage.Travel || _meter.StuckSeconds > 1f))
         {
             _nextLog = now + LogSeconds;
-            ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " " + M.Stage + " goal " + d.ToString("F1", CultureInfo.InvariantCulture) +
-                           " m, stuck " + _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+            ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " " + M.Stage + " goal "
+                + d.ToString("F1", CultureInfo.InvariantCulture) +
+                           " m, stuck " + _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture)
+                               + " s, progress " +
                            _meter.SustainedSeconds.ToString("F1", CultureInfo.InvariantCulture)
                            + " s, cycle failures " + Book.Failed(_troll, _ka, _kb) + ", raged " + M.Raged +
                            ", detours " + M.DetoursDone);

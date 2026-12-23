@@ -24,8 +24,7 @@ internal static partial class TamedTrollSpeed
                 if (RuleLog.Due("AttackClip.Postfix:491", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("AttackClip.Postfix:491", RuleLog.StatusSeconds,
-                        $"AttackClip.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"speedScale={speedScale})");
+                        $"AttackClip.Postfix: returns - inputs (__instance={__instance}, speedScale={speedScale})");
                 }
 
                 return;
@@ -37,8 +36,7 @@ internal static partial class TamedTrollSpeed
                 if (RuleLog.Due("AttackClip.Postfix:506", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("AttackClip.Postfix:506", RuleLog.StatusSeconds,
-                        $"AttackClip.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"speedScale={speedScale})");
+                        $"AttackClip.Postfix: returns - inputs (__instance={__instance}, speedScale={speedScale})");
                 }
 
                 return;
@@ -46,7 +44,8 @@ internal static partial class TamedTrollSpeed
 
             anim.speed = TamingRules.AttackAnimSpeed(speedScale, FactorOf(c));
             ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " attack clip speed " +
-                           speedScale.ToString("F2", CultureInfo.InvariantCulture) + " -> " + anim.speed.ToString("F2", CultureInfo.InvariantCulture));
+                           speedScale.ToString("F2", CultureInfo.InvariantCulture) + " -> "
+                               + anim.speed.ToString("F2", CultureInfo.InvariantCulture));
         }
     }
 }

@@ -55,7 +55,8 @@ internal sealed class SpawnHold : MonoBehaviour
 
         ModLog.Info("SpawnHold: " + name +
                     (ready
-                        ? " set down on the terrain collider at " + transform.position.ToString("F0", CultureInfo.InvariantCulture)
+                        ? " set down on the terrain collider at "
+                            + transform.position.ToString("F0", CultureInfo.InvariantCulture)
                         : " released WITHOUT a terrain collider under it") +
                     " after " + (Time.time - _since).ToString("F1", CultureInfo.InvariantCulture) + " s");
         Destroy(this);

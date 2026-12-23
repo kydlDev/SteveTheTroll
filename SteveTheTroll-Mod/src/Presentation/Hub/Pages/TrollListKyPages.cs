@@ -63,7 +63,8 @@ internal static class TrollListKyPages
         KyPage page = AnyLiving(trolls) ? Listed(trolls, text) : None(text);
         if (RuleLog.Due("TrollListKyPages.MyTrolls:100", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollListKyPages.MyTrolls:100", RuleLog.StatusSeconds, $"TrollListKyPages.MyTrolls: returns {page}");
+            RuleLog.Every("TrollListKyPages.MyTrolls:100", RuleLog.StatusSeconds,
+                $"TrollListKyPages.MyTrolls: returns {page}");
         }
 
         return page;
@@ -74,7 +75,8 @@ internal static class TrollListKyPages
     {
         if (RuleLog.Due("TrollListKyPages.Listed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollListKyPages.Listed", RuleLog.StatusSeconds, $"TrollListKyPages.Listed(trolls={trolls}, text={text})");
+            RuleLog.Every("TrollListKyPages.Listed", RuleLog.StatusSeconds,
+                $"TrollListKyPages.Listed(trolls={trolls}, text={text})");
         }
 
         TrollActions actions = TrollCommands.Actions();
@@ -94,7 +96,8 @@ internal static class TrollListKyPages
         page.State = state.ToString();
         if (RuleLog.Due("TrollListKyPages.Listed:130", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollListKyPages.Listed:130", RuleLog.StatusSeconds, $"TrollListKyPages.Listed: returns {page}");
+            RuleLog.Every("TrollListKyPages.Listed:130", RuleLog.StatusSeconds,
+                $"TrollListKyPages.Listed: returns {page}");
         }
 
         return page;

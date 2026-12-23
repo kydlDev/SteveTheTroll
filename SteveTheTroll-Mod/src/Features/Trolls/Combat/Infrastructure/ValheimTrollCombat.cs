@@ -87,7 +87,8 @@ internal sealed class ValheimTrollCombat : ITrollCombat
                        target.name + " - started " + started);
         if (RuleLog.Due("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds, $"ValheimTrollCombat.Swing: returns {started}");
+            RuleLog.Every("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds,
+                $"ValheimTrollCombat.Swing: returns {started}");
         }
 
         return started;

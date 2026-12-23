@@ -25,7 +25,8 @@ internal static partial class TrollLedger
         bool ok = LedgerRules.TryKnownIds(_scanIds, loaded, out known);
         if (RuleLog.Due("TrollLedger.KnownOrNull", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollLedger.KnownOrNull", RuleLog.StatusSeconds, $"TrollLedger.KnownOrNull: scan known {ok}, set {known}");
+            RuleLog.Every("TrollLedger.KnownOrNull", RuleLog.StatusSeconds,
+                $"TrollLedger.KnownOrNull: scan known {ok}, set {known}");
         }
 
         return known;
@@ -106,8 +107,7 @@ internal static partial class TrollLedger
         if (RuleLog.Due("TrollLedger.Compare:573", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Compare:573", RuleLog.StatusSeconds,
-                $"TrollLedger.Compare: returns {missing.Count} - {fresh.Count} new - inputs " +
-                $"(ids={ids.Count})");
+                $"TrollLedger.Compare: returns {missing.Count} - {fresh.Count} new - inputs (ids={ids.Count})");
         }
 
         return missing.Count;
@@ -128,13 +128,15 @@ internal static partial class TrollLedger
             {
                 LedgerEntry e = fresh[i];
                 text.Append(i == 0 ? "" : "; ").Append(e.Name).Append(" [").Append(e.Id).Append("] last seen at ")
-                    .Append(e.X.ToString("0", CultureInfo.InvariantCulture)).Append(" / ").Append(e.Z.ToString("0", CultureInfo.InvariantCulture));
+                    .Append(e.X.ToString("0", CultureInfo.InvariantCulture)).Append(" / ")
+                        .Append(e.Z.ToString("0", CultureInfo.InvariantCulture));
             }
 
             ModLog.Info(text.ToString());
             LedgerEntry first = fresh[0];
             Notify.Show(
-                Loc.T("stevethetroll_ledger_missing", fresh.Count.ToString(), first.Name, first.X.ToString("0", CultureInfo.InvariantCulture),
+                Loc.T("stevethetroll_ledger_missing", fresh.Count.ToString(), first.Name,
+                    first.X.ToString("0", CultureInfo.InvariantCulture),
                     first.Z.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Farm);
         }
 

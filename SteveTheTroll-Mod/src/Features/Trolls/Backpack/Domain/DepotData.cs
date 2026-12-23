@@ -76,7 +76,8 @@ internal static class DepotData
         {
             if (RuleLog.Due("Part.Part", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Part.Part", RuleLog.StatusSeconds, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
+                RuleLog.Every("Part.Part", RuleLog.StatusSeconds,
+                    $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
             }
 
             Prefab = prefab;

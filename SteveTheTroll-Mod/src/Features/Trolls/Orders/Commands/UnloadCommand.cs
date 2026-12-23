@@ -13,7 +13,8 @@ internal sealed class UnloadCommand : Command<bool>
     {
         if (RuleLog.Due("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds, $"UnloadCommand.UnloadCommand(troll={troll})");
+            RuleLog.Every("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds,
+                $"UnloadCommand.UnloadCommand(troll={troll})");
         }
 
         Troll = troll;

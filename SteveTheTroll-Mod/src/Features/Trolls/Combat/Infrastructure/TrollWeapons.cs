@@ -17,7 +17,8 @@ internal static class TrollWeapons
     {
         if (RuleLog.Due("TrollWeapons.Pick", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollWeapons.Pick", RuleLog.StatusSeconds, $"TrollWeapons.Pick(me={me}, want={want}, tool={tool})");
+            RuleLog.Every("TrollWeapons.Pick", RuleLog.StatusSeconds,
+                $"TrollWeapons.Pick(me={me}, want={want}, tool={tool})");
         }
 
         ItemDrop.ItemData best = null;

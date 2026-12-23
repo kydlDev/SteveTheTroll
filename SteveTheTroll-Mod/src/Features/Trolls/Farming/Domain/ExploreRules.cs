@@ -157,7 +157,8 @@ internal static class ExploreRules
         float turn = i == 0 ? 0f : (i + 1) / 2 * TurnDegrees * side;
         if (RuleLog.Due("ExploreRules.TurnFor:155", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ExploreRules.TurnFor:155", RuleLog.StatusSeconds, $"ExploreRules.TurnFor(i={i}): returns {turn}");
+            RuleLog.Every("ExploreRules.TurnFor:155", RuleLog.StatusSeconds,
+                $"ExploreRules.TurnFor(i={i}): returns {turn}");
         }
 
         return turn;

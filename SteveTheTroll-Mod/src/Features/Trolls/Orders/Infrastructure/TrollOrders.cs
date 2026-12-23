@@ -22,9 +22,9 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 ///     T-008d / D-065: the attack key ([Controls] AttackKey, Mouse 4 = the mouse's back button): the player looks at
 ///     something and presses it - his nearest own tamed troll (within OrderRange) attacks that creature, or breaks that
 ///     tree / log / rock / vein (then goes on farming), or, looking at nothing of that kind, farms its focus / the
-///     default priority. Not while a menu, chat or the console is open.
-///     D-170 (Architecture V2, orders slice): the Infrastructure adapter - key, raycast and ownership take-over here;
-///     OrderPipeline / OrderRules decide; the order is a command handled by TrollOrderService.
+///     default priority. Not while a menu, chat or the console is open. D-170 (Architecture V2, orders slice): the
+///     Infrastructure adapter - key, raycast and ownership take-over here; OrderPipeline / OrderRules decide; the order
+///     is a command handled by TrollOrderService.
 /// </summary>
 internal static class TrollOrders
 {
@@ -137,7 +137,8 @@ internal static class TrollOrders
         string now = TrollGuard.Describe(_watch);
         if (now != _watchLast)
         {
-            ModLog.Info("TrollOrders: watch (" + (_watchUntil - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s left) - " +
+            ModLog.Info("TrollOrders: watch (" + (_watchUntil - Time.time).ToString("F1", CultureInfo.InvariantCulture)
+                + " s left) - " +
                         TrollTaming.Tag(_watch) + " holds: " + now);
             _watchLast = now;
         }
@@ -196,11 +197,13 @@ internal static class TrollOrders
     // A menu, the chat or the console is open: the key does not give orders.
     private static bool IsUiBlocked()
     {
-        bool writing = Console.IsVisible() || TextInput.IsVisible() || (Chat.instance != null && Chat.instance.HasFocus());
+        bool writing = Console.IsVisible() || TextInput.IsVisible()
+            || (Chat.instance != null && Chat.instance.HasFocus());
         bool blocked = writing || KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible();
         if (RuleLog.Due("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds, $"KeyRecord.IsUiBlocked: returns {blocked}");
+            RuleLog.Every("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds,
+                $"KeyRecord.IsUiBlocked: returns {blocked}");
         }
 
         return blocked;
@@ -266,7 +269,8 @@ internal static class TrollOrders
         bool pressedResult = down;
         if (RuleLog.Due("KeyRecord.Pressed:264", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("KeyRecord.Pressed:264", RuleLog.StatusSeconds, $"KeyRecord.Pressed: returns {pressedResult}");
+            RuleLog.Every("KeyRecord.Pressed:264", RuleLog.StatusSeconds,
+                $"KeyRecord.Pressed: returns {pressedResult}");
         }
 
         return pressedResult;
@@ -316,7 +320,8 @@ internal static class TrollOrders
         {
             if (RuleLog.Due("KeyRecord.Reset", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("KeyRecord.Reset", RuleLog.StatusSeconds, $"KeyRecord.Reset: entered (tick {Environment.TickCount})");
+                RuleLog.Every("KeyRecord.Reset", RuleLog.StatusSeconds,
+                    $"KeyRecord.Reset: entered (tick {Environment.TickCount})");
             }
 
             KeyPressed = Fake = Pad = Alive = Blocked = Camera = Steer = Sent = SentKnown = false;

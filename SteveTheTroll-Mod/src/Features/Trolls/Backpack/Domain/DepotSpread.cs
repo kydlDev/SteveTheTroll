@@ -53,8 +53,7 @@ internal static class DepotSpread
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"DepotSpread.Pick: returns {pick} (group {group}, " +
-                $"chests {(chests != null ? chests.Count : 0)})");
+                $"DepotSpread.Pick: returns {pick} (group {group}, chests {(chests != null ? chests.Count : 0)})");
         }
 
         return pick;

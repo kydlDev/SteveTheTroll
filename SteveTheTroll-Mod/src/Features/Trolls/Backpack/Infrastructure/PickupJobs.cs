@@ -35,7 +35,8 @@ internal static class PickupJobs
 
         if (RuleLog.Due("PickupJobs.FindTrolls:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PickupJobs.FindTrolls:0", RuleLog.StatusSeconds, $"PickupJobs.FindTrolls: {BackpackPickup.Trolls.Count} troll(s)");
+            RuleLog.Every("PickupJobs.FindTrolls:0", RuleLog.StatusSeconds,
+                $"PickupJobs.FindTrolls: {BackpackPickup.Trolls.Count} troll(s)");
         }
     }
 

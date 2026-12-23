@@ -25,7 +25,8 @@ internal static class RidingPatch_SkipAi
     {
         if (RuleLog.Due("RidingPatch_SkipAi.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RidingPatch_SkipAi.Prefix", RuleLog.StatusSeconds, $"RidingPatch_SkipAi.Prefix(__instance={__instance})");
+            RuleLog.Every("RidingPatch_SkipAi.Prefix", RuleLog.StatusSeconds,
+                $"RidingPatch_SkipAi.Prefix(__instance={__instance})");
         }
 
         // performance: this runs for every creature's AI step - nobody rides (the usual case) = no component lookup at
@@ -161,7 +162,8 @@ internal static class RidingPatch_Teleport
     {
         if (RuleLog.Due("RidingPatch_Teleport.Prefix", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RidingPatch_Teleport.Prefix", RuleLog.StatusSeconds, $"RidingPatch_Teleport.Prefix(__instance={__instance})");
+            RuleLog.Every("RidingPatch_Teleport.Prefix", RuleLog.StatusSeconds,
+                $"RidingPatch_Teleport.Prefix(__instance={__instance})");
         }
 
         RideSession.End(__instance, EndReason.Teleported);
@@ -182,8 +184,7 @@ internal static class RidingPatch_MoveDirTrace
             if (RuleLog.Due("RidingPatch_MoveDirTrace.Prefix:114", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_MoveDirTrace.Prefix:114", RuleLog.StatusSeconds,
-                    $"RidingPatch_MoveDirTrace.Prefix: returns - inputs (__instance={__instance}, " +
-                    $"dir={dir})");
+                    $"RidingPatch_MoveDirTrace.Prefix: returns - inputs (__instance={__instance}, dir={dir})");
             }
 
             return;
@@ -197,8 +198,7 @@ internal static class RidingPatch_MoveDirTrace
             if (RuleLog.Due("RidingPatch_MoveDirTrace.Prefix:121", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_MoveDirTrace.Prefix:121", RuleLog.StatusSeconds,
-                    $"RidingPatch_MoveDirTrace.Prefix: returns - inputs (__instance={__instance}, " +
-                    $"dir={dir})");
+                    $"RidingPatch_MoveDirTrace.Prefix: returns - inputs (__instance={__instance}, dir={dir})");
             }
 
             return;
@@ -322,7 +322,8 @@ internal static class RidingPatch_BlockStop
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RidingPatch_BlockStop.Prefix", RuleLog.StatusSeconds, $"RidingPatch_BlockStop.Prefix(__instance={__instance})");
+            ModLog.Every("RidingPatch_BlockStop.Prefix", RuleLog.StatusSeconds,
+                $"RidingPatch_BlockStop.Prefix(__instance={__instance})");
         }
 
         bool prefix2 = !RidingBlock.Ridden(__instance);

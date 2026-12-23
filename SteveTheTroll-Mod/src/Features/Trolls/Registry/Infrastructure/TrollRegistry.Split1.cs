@@ -95,7 +95,8 @@ internal static partial class TrollRegistry
         bool due = _forceRead || ((!lastAt.TryGetValue(id, out float last) || now - last >= period) && HasBudget());
         if (RuleLog.Due("TrollRegistry.ScanDue:565", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.ScanDue:565", RuleLog.StatusSeconds, $"TrollRegistry.ScanDue: returns {due} - id {id}");
+            RuleLog.Every("TrollRegistry.ScanDue:565", RuleLog.StatusSeconds,
+                $"TrollRegistry.ScanDue: returns {due} - id {id}");
         }
 
         return due;
@@ -124,7 +125,8 @@ internal static partial class TrollRegistry
         bool has = !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs);
         if (RuleLog.Due("TrollRegistry.HasBudget:591", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRegistry.HasBudget:591", RuleLog.StatusSeconds, $"TrollRegistry.HasBudget: returns {has}");
+            RuleLog.Every("TrollRegistry.HasBudget:591", RuleLog.StatusSeconds,
+                $"TrollRegistry.HasBudget: returns {has}");
         }
 
         return has;

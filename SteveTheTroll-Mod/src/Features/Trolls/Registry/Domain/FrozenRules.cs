@@ -140,7 +140,8 @@ internal static class FrozenRules
     {
         if (RuleLog.Due("FrozenRules.ShouldClaim", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.ShouldClaim", RuleLog.StatusSeconds, $"FrozenRules.ShouldClaim(ownerId={ownerId})");
+            RuleLog.Every("FrozenRules.ShouldClaim", RuleLog.StatusSeconds,
+                $"FrozenRules.ShouldClaim(ownerId={ownerId})");
         }
 
         bool shouldClaim = ownerId == 0L;

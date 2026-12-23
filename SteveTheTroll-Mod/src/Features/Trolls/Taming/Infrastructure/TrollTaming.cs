@@ -97,7 +97,8 @@ internal static partial class TrollTaming
 
         if (RuleLog.Due("TrollTaming.Tag:98", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTaming.Tag:98", RuleLog.StatusSeconds, $"TrollTaming.Tag: returns {result} - inputs (any={any})");
+            RuleLog.Every("TrollTaming.Tag:98", RuleLog.StatusSeconds,
+                $"TrollTaming.Tag: returns {result} - inputs (any={any})");
         }
 
         return result;
@@ -178,9 +179,8 @@ internal static partial class TrollTaming
         {
             // D-043: troll sounds only - the wolf's visual effects stay, its sounds (sfx_*) go, the troll's own idle
             // growl is added D-044: nothing of the wolf at all (its "fx_" prefabs carried the sounds too): the tamed
-            // moment = the
-            // troll's idle growl only;
-            // follow / stay / pet / taming progress = no effect, the game's text message is enough (user)
+            // moment = the troll's idle growl only; follow / stay / pet / taming progress = no effect, the game's text
+            // message is enough (user)
             EffectList growl = troll.GetComponent<BaseAI>() != null ? troll.GetComponent<BaseAI>().m_idleSound : null;
             t.m_tamedEffect = TrollSounds(null, growl, "tamed");
             t.m_sootheEffect = new EffectList();
@@ -203,7 +203,8 @@ internal static partial class TrollTaming
         ModLog.Info("TrollTaming: " + TrollPrefab + " tameable (component " + (existed ? "existed" : "added") +
                     ", taming " + t.m_tamingTime + " s, commandable " + t.m_commandable +
                     ", effects: troll growl when tamed, nothing on follow / stay / pet)");
-        ModLog.Check("TrollTaming: troll taming time", t.m_tamingTime, ModSettings.TameSeconds.Value, CheckTolerance, "s");
+        ModLog.Check("TrollTaming: troll taming time", t.m_tamingTime, ModSettings.TameSeconds.Value, CheckTolerance,
+            "s");
     }
 
     /// The donor's effects without its sounds (prefab names starting with "sfx"), plus the troll's growl. Expected
@@ -236,7 +237,8 @@ internal static partial class TrollTaming
         int dropped = 0;
         if (donor != null && donor.m_effectPrefabs != null)
         {
-            List<EffectList.EffectData> real = donor.m_effectPrefabs.Where(e => e != null && e.m_prefab != null).ToList();
+            List<EffectList.EffectData> real = donor.m_effectPrefabs.Where(e => e != null && e.m_prefab != null)
+                .ToList();
             List<EffectList.EffectData> kept = real.FindAll(e =>
                 !e.m_prefab.name.StartsWith("sfx", StringComparison.OrdinalIgnoreCase));
             list.AddRange(kept);
@@ -315,7 +317,8 @@ internal static partial class TrollTaming
         bool isTrollResult = troll;
         if (RuleLog.Due("TrollTaming.IsTroll:326", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollTaming.IsTroll:326", RuleLog.StatusSeconds, $"TrollTaming.IsTroll: returns {isTrollResult}");
+            RuleLog.Every("TrollTaming.IsTroll:326", RuleLog.StatusSeconds,
+                $"TrollTaming.IsTroll: returns {isTrollResult}");
         }
 
         return isTrollResult;
@@ -432,7 +435,8 @@ internal static partial class TrollTaming
             bool wearsResult = ready;
             if (RuleLog.Due("TrollTaming.Wears:455", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("TrollTaming.Wears:455", RuleLog.StatusSeconds, $"TrollTaming.Wears: returns {wearsResult}");
+                RuleLog.Every("TrollTaming.Wears:455", RuleLog.StatusSeconds,
+                    $"TrollTaming.Wears: returns {wearsResult}");
             }
 
             return wearsResult;

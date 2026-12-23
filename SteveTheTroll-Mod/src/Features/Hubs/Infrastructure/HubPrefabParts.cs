@@ -61,7 +61,8 @@ internal static class HubPrefabParts
     {
         if (radius <= 0f)
         {
-            ModLog.Info($"HubPrefabParts: NoSpawnRadius 0 - no no-spawn area around the hub (tick {Environment.TickCount})");
+            ModLog.Info($"HubPrefabParts: NoSpawnRadius 0 - no no-spawn area around the hub (tick " +
+                $"{Environment.TickCount})");
             return false;
         }
 
@@ -105,7 +106,8 @@ internal static class HubPrefabParts
         SphereCollider sphere = copy.AddComponent<SphereCollider>();
         sphere.isTrigger = true;
         sphere.radius = radius;
-        ModLog.Info("HubPrefabParts: no-spawn area " + radius.ToString("F1", CultureInfo.InvariantCulture) + " m from the middle = " +
+        ModLog.Info("HubPrefabParts: no-spawn area " + radius.ToString("F1", CultureInfo.InvariantCulture)
+            + " m from the middle = " +
                     (radius - HubData.OuterRadius).ToString("F0", CultureInfo.InvariantCulture) +
                     " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type +
                     ", its own collider: " +
@@ -123,7 +125,8 @@ internal static class HubPrefabParts
     {
         if (RuleLog.Due("HubPrefabParts.IconOf", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPrefabParts.IconOf", RuleLog.StatusSeconds, $"HubPrefabParts.IconOf(pieceName={pieceName})");
+            RuleLog.Every("HubPrefabParts.IconOf", RuleLog.StatusSeconds,
+                $"HubPrefabParts.IconOf(pieceName={pieceName})");
         }
 
         GameObject p = KyPrefabs.Get(pieceName);
@@ -131,7 +134,8 @@ internal static class HubPrefabParts
         Sprite iconOf = piece != null ? piece.m_icon : null;
         if (RuleLog.Due("HubPrefabParts.IconOf:210", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPrefabParts.IconOf:210", RuleLog.StatusSeconds, $"HubPrefabParts.IconOf: returns {iconOf}");
+            RuleLog.Every("HubPrefabParts.IconOf:210", RuleLog.StatusSeconds,
+                $"HubPrefabParts.IconOf: returns {iconOf}");
         }
 
         return iconOf;
@@ -145,8 +149,8 @@ internal static class HubPrefabParts
         if (src == null)
         {
             ModLog.Warn(
-                $"HubPrefabParts: the game's 'sign' prefab was not found - no sign on the hub " +
-                $"(tick {Environment.TickCount})");
+                $"HubPrefabParts: the game's 'sign' prefab was not found - no sign on the hub (tick " +
+                $"{Environment.TickCount})");
             return false;
         }
 
@@ -166,7 +170,8 @@ internal static class HubPrefabParts
         bool addSign = copy.GetComponentInChildren<TMP_Text>(true) != null;
         if (RuleLog.Due("HubPrefabParts.AddSign:236", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPrefabParts.AddSign:236", RuleLog.StatusSeconds, $"HubPrefabParts.AddSign: returns {addSign}");
+            RuleLog.Every("HubPrefabParts.AddSign:236", RuleLog.StatusSeconds,
+                $"HubPrefabParts.AddSign: returns {addSign}");
         }
 
         return addSign;

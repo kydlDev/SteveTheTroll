@@ -96,7 +96,8 @@ internal static partial class TrollFarming
     {
         if (RuleLog.Due("TrollFarming.LiveArea", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarming.LiveArea", RuleLog.StatusSeconds, $"TrollFarming.LiveArea(source={source}, from={from})");
+            RuleLog.Every("TrollFarming.LiveArea", RuleLog.StatusSeconds,
+                $"TrollFarming.LiveArea(source={source}, from={from})");
         }
 
         MineRock5 mr = source != null ? source.GetComponentInParent<MineRock5>() : null;

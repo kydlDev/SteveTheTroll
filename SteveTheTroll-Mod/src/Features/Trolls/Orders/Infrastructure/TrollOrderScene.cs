@@ -44,8 +44,8 @@ internal static class TrollOrderScene
         if (RuleLog.Due("TrollOrderScene.Find:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderScene.Find:0", RuleLog.StatusSeconds,
-                $"TrollOrderScene.Find: troll {rec.Troll}, owner {rec.Owner}, steer {steer}, " +
-                $"candidate {rec.Candidate}");
+                $"TrollOrderScene.Find: troll {rec.Troll}, owner {rec.Owner}, steer {steer}, candidate " +
+                $"{rec.Candidate}");
         }
     }
 
@@ -72,7 +72,8 @@ internal static class TrollOrderScene
         scene.Source = source;
         if (RuleLog.Due("TrollOrderScene.Look:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollOrderScene.Look:0", RuleLog.StatusSeconds, $"TrollOrderScene.Look: candidate {rec.Candidate}");
+            RuleLog.Every("TrollOrderScene.Look:0", RuleLog.StatusSeconds,
+                $"TrollOrderScene.Look: candidate {rec.Candidate}");
         }
     }
 
@@ -93,8 +94,8 @@ internal static class TrollOrderScene
         if (RuleLog.Due("TrollOrderScene.Input:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderScene.Input:0", RuleLog.StatusSeconds,
-                $"TrollOrderScene.Input: returns key {input.KeyPressed}, alive {input.PlayerAlive}, " +
-                $"troll {input.HasTroll}");
+                $"TrollOrderScene.Input: returns key {input.KeyPressed}, alive {input.PlayerAlive}, troll " +
+                $"{input.HasTroll}");
         }
 
         return input;

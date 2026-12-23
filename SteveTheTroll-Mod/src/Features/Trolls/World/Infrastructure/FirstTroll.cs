@@ -34,7 +34,8 @@ internal static class FirstTroll
     {
         if (RuleLog.Due("FirstTroll.Tick", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FirstTroll.Tick", RuleLog.StatusSeconds, $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
+            RuleLog.Every("FirstTroll.Tick", RuleLog.StatusSeconds,
+                $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
         }
 
         // Called every frame from Plugin.Update: the not-due path logs only through the 2 s throttle (rule 38).

@@ -32,7 +32,8 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.BuildAura", RuleLog.StatusSeconds, $"TrollRage.BuildAura: aura for {gameObject.name}");
+            ModLog.Every("TrollRage.BuildAura", RuleLog.StatusSeconds,
+                $"TrollRage.BuildAura: aura for {gameObject.name}");
         }
 
         _aura = new GameObject("StT_RageAura");
@@ -76,7 +77,8 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.AuraColor", RuleLog.StatusSeconds, $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
+            ModLog.Every("TrollRage.AuraColor", RuleLog.StatusSeconds,
+                $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
         }
 
         return new Color(ModSettings.RageAuraRed.Value / ColorChannel, ModSettings.RageAuraGreen.Value / ColorChannel,
@@ -88,7 +90,8 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.UpdateAura", RuleLog.StatusSeconds, $"TrollRage.UpdateAura: aura of {gameObject.name}");
+            ModLog.Every("TrollRage.UpdateAura", RuleLog.StatusSeconds,
+                $"TrollRage.UpdateAura: aura of {gameObject.name}");
         }
 
         float depth = ModSettings.RageAuraPulse.Value;
@@ -157,8 +160,8 @@ internal sealed partial class TrollRage
         Character target = rage != null ? rage._target : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"TrollRage.TargetOf: {troll} -> {RuleLog.Shown(target)}, swings {swings}, " +
-                           $"secondary {secondary}");
+            ModLog.Verbose($"TrollRage.TargetOf: {troll} -> {RuleLog.Shown(target)}, swings {swings}, secondary " +
+                           $"{secondary}");
         }
 
         Character targetOf = target;

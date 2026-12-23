@@ -32,7 +32,8 @@ internal static class HubPrefab
     {
         if (RuleLog.Due("HubPrefab.Install", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubPrefab.Install", RuleLog.StatusSeconds, $"HubPrefab.Install: entered (tick {Environment.TickCount})");
+            RuleLog.Every("HubPrefab.Install", RuleLog.StatusSeconds,
+                $"HubPrefab.Install: entered (tick {Environment.TickCount})");
         }
 
         KyPrefabs.WhenVanillaAvailable(Build);
@@ -59,8 +60,8 @@ internal static class HubPrefab
         catch (Exception e)
         {
             ModLog.Error(
-                $"HubPrefab: building the Troll Hub failed " +
-                $"with {e.GetType().FullName}: {e.Message}{Environment.NewLine}{e.StackTrace}");
+                $"HubPrefab: building the Troll Hub failed with {e.GetType().FullName}: " +
+                $"{e.Message}{Environment.NewLine}{e.StackTrace}");
         }
     }
 
@@ -114,7 +115,8 @@ internal static class HubPrefab
 
         int lanterns = HubPrefabParts.AddLanterns(go);
         bool sign = HubPrefabParts.AddSign(go);
-        bool noSpawn = HubPrefabParts.AddNoSpawnArea(go, HubRules.NoSpawnSphereRadius(ModSettings.HubNoSpawnRadius.Value));
+        bool noSpawn =
+            HubPrefabParts.AddNoSpawnArea(go, HubRules.NoSpawnSphereRadius(ModSettings.HubNoSpawnRadius.Value));
         go.AddComponent<TrollHubPiece>();
         Piece piece = go.AddComponent<Piece>();
         piece.m_canBeRemoved = true;

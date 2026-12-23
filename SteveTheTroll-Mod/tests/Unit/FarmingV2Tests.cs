@@ -25,7 +25,8 @@ public class FarmingV2Tests
     [Test]
     public void Gate_Dead_Stops_BeforeEverything()
     {
-        Assert.That(FarmGateRules.Decide(Free with { Alive = false, FollowOrder = true, Fighting = true, RecoveryBusy = true }),
+        Assert.That(FarmGateRules.Decide(Free with { Alive = false, FollowOrder = true, Fighting = true,
+            RecoveryBusy = true }),
             Is.EqualTo(FarmAction.Stop));
     }
 
@@ -34,7 +35,8 @@ public class FarmingV2Tests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(FarmGateRules.Decide(Free with { FollowOrder = true, Fighting = true }), Is.EqualTo(FarmAction.StopFollow));
+            Assert.That(FarmGateRules.Decide(Free with { FollowOrder = true, Fighting = true }),
+                Is.EqualTo(FarmAction.StopFollow));
             Assert.That(FarmGateRules.Decide(Free with { FollowOrder = true, Unloading = true, Home = true }),
                 Is.EqualTo(FarmAction.GoHome), "D-149: a full troll on its way to the depot ignores the follow order");
         }
@@ -43,19 +45,22 @@ public class FarmingV2Tests
     [Test]
     public void Gate_Fight_BeforeRecovery()
     {
-        Assert.That(FarmGateRules.Decide(Free with { Fighting = true, RecoveryBusy = true }), Is.EqualTo(FarmAction.YieldToFight));
+        Assert.That(FarmGateRules.Decide(Free with { Fighting = true, RecoveryBusy = true }),
+            Is.EqualTo(FarmAction.YieldToFight));
     }
 
     [Test]
     public void Gate_Recovery_BeforeFullCheck()
     {
-        Assert.That(FarmGateRules.Decide(Free with { RecoveryBusy = true, FullCheckDue = true }), Is.EqualTo(FarmAction.RecoveryDrives));
+        Assert.That(FarmGateRules.Decide(Free with { RecoveryBusy = true, FullCheckDue = true }),
+            Is.EqualTo(FarmAction.RecoveryDrives));
     }
 
     [Test]
     public void Gate_FullCheck_BeforeHome_D159()
     {
-        Assert.That(FarmGateRules.Decide(Free with { FullCheckDue = true, Home = true }), Is.EqualTo(FarmAction.CheckFull));
+        Assert.That(FarmGateRules.Decide(Free with { FullCheckDue = true, Home = true }),
+            Is.EqualTo(FarmAction.CheckFull));
     }
 
     [Test]

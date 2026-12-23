@@ -38,7 +38,8 @@ internal static partial class TestHooks
         float d = HubGeometry.Flat(SpotTarget - z.GetPosition());
         if (d <= metres)
         {
-            ModLog.Info("TestHooks: the followed troll reached its remembered spot (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
+            ModLog.Info("TestHooks: the followed troll reached its remembered spot ("
+                + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         }
 
         return d <= metres;
@@ -240,8 +241,10 @@ internal static partial class TestHooks
         int drift = Mathf.RoundToInt(HubGeometry.Flat(s - SpotTarget));
         if (drift != 0)
         {
-            ModLog.Info("TestHooks: stt.followedSpotDrift " + drift + " m - remembered " + s.ToString("F0", CultureInfo.InvariantCulture) +
-                        ", injected " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", journal: " + TrollJournal.Text(FollowedKey()));
+            ModLog.Info("TestHooks: stt.followedSpotDrift " + drift + " m - remembered "
+                + s.ToString("F0", CultureInfo.InvariantCulture) +
+                        ", injected " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", journal: "
+                            + TrollJournal.Text(FollowedKey()));
         }
 
         return drift;

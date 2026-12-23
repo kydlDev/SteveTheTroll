@@ -81,7 +81,8 @@ internal static partial class TestHooks
         // its ground height read 0, the player arrived inside the ground and the game put it back at the spawn point.
         // distantTeleport = true: the game finds the floor itself once the area is loaded.
         p.TeleportTo(at, p.transform.rotation, true);
-        ModLog.Info("TestHooks: teleport " + dx.ToString("F0", CultureInfo.InvariantCulture) + ", " + dz.ToString("F0", CultureInfo.InvariantCulture) + " m to " +
+        ModLog.Info("TestHooks: teleport " + dx.ToString("F0", CultureInfo.InvariantCulture) + ", "
+            + dz.ToString("F0", CultureInfo.InvariantCulture) + " m to " +
                     at.ToString("F0", CultureInfo.InvariantCulture) + " (the game finds the floor there)");
         return at.ToString("F0", CultureInfo.InvariantCulture);
     }

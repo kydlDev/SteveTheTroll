@@ -12,9 +12,8 @@ namespace SteveTheTroll.Features.Slippers.Infrastructure;
 ///     D-035: constant upgrade cost for the slippers and (D-070 / D-071) the costume pieces and the club (UpgradeCost).
 ///     Postfix on Piece.Requirement.GetAmount, which the crafting GUI, Player.HaveRequirementItems and
 ///     Player.ConsumeResources all use (1.0.20), so the shown cost and the paid cost stay the same. The slippers'
-///     Requirement objects are found by reference in ObjectDB's recipe (re-read when ObjectDB or its recipe
-///     count changes);
-///     every other recipe keeps the vanilla amounts.
+///     Requirement objects are found by reference in ObjectDB's recipe (re-read when ObjectDB or its recipe count
+///     changes); every other recipe keeps the vanilla amounts.
 /// </summary>
 internal static class SlipperUpgradeCostPatch
 {
@@ -161,8 +160,8 @@ internal static class SlipperUpgradeCostPatch
                 if (RuleLog.Due("GetAmount.Postfix:164", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GetAmount.Postfix:164", RuleLog.StatusSeconds,
-                        $"GetAmount.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"qualityLevel={qualityLevel}, __result={__result})");
+                        $"GetAmount.Postfix: returns - inputs (__instance={__instance}, qualityLevel={qualityLevel}, " +
+                        $"__result={__result})");
                 }
 
                 return;
@@ -173,8 +172,8 @@ internal static class SlipperUpgradeCostPatch
                 if (RuleLog.Due("GetAmount.Postfix:178", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GetAmount.Postfix:178", RuleLog.StatusSeconds,
-                        $"GetAmount.Postfix: returns - inputs (__instance={__instance}, " +
-                        $"qualityLevel={qualityLevel}, __result={__result})");
+                        $"GetAmount.Postfix: returns - inputs (__instance={__instance}, qualityLevel={qualityLevel}, " +
+                        $"__result={__result})");
                 }
 
                 return;

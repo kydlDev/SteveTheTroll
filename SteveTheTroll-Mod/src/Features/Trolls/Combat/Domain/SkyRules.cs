@@ -21,8 +21,8 @@ internal static class SkyRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("SkyRules.IsAirborne", RuleLog.StatusSeconds,
-                $"SkyRules.IsAirborne: returns {airborne} - flies {flies}, height {heightAboveGround}, " +
-                $"min {minHeight}");
+                $"SkyRules.IsAirborne: returns {airborne} - flies {flies}, height {heightAboveGround}, min " +
+                $"{minHeight}");
         }
 
         return airborne;
@@ -40,8 +40,8 @@ internal static class SkyRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("SkyRules.Decide", RuleLog.StatusSeconds,
-                $"SkyRules.Decide: returns {plan} - club {club}, flat {flat}, throw {throwRange}, club " +
-                $"reach {clubReach}");
+                $"SkyRules.Decide: returns {plan} - club {club}, flat {flat}, throw {throwRange}, club reach " +
+                $"{clubReach}");
         }
 
         return plan;

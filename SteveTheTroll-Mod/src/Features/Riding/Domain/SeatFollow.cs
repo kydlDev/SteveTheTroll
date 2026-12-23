@@ -22,10 +22,8 @@ internal static class SeatFollow
 
     /// D-208: the fastest the seat of a standing troll may travel relative to the troll (m/s). The low-pass above
     /// scales with the gap to the bone, and the Candy idle opens a gap of well over a metre, so in the 40x repeat on
-    /// the D-207 build one first run showed 13 cm in a frame (steady 31 ms
-    /// frames;
-    /// limit 10 cm). A speed cap makes the frame step independent of the gap: cap * dt (3.7 cm at 31 ms, still under 10
-    /// cm up to an 80 ms hitch).
+    /// the D-207 build one first run showed 13 cm in a frame (steady 31 ms frames; limit 10 cm). A speed cap makes the
+    /// frame step independent of the gap: cap * dt (3.7 cm at 31 ms, still under 10 cm up to an 80 ms hitch).
     internal const float MaxStillSpeed = 1.2f;
 
     /// D-214 (user 2026-11-10, photos of the ridden troll attacking): how long (s) after the last frame of an attack or
@@ -77,7 +75,8 @@ internal static class SeatFollow
     {
         if (RuleLog.Due("SeatFollow.Share", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatFollow.Share", RuleLog.StatusSeconds, $"SeatFollow.Share(speed={speed}, dt={dt}, deliberate={deliberate})");
+            RuleLog.Every("SeatFollow.Share", RuleLog.StatusSeconds,
+                $"SeatFollow.Share(speed={speed}, dt={dt}, deliberate={deliberate})");
         }
 
         float shareResult = deliberate ? 1f : Share(speed, dt);
@@ -90,9 +89,8 @@ internal static class SeatFollow
     }
 
     /// Longest distance (m) the seat may move towards the bone this frame. Expected outcomes: no limit (infinity) for a
-    /// walking troll or a first frame (dt not positive);
-    /// MaxStillSpeed * dt for a standing one, widening smoothly as the speed approaches ExactFromSpeed so it ends in
-    /// exact following without a jump.
+    /// walking troll or a first frame (dt not positive); MaxStillSpeed * dt for a standing one, widening smoothly as
+    /// the speed approaches ExactFromSpeed so it ends in exact following without a jump.
     internal static float MaxStep(float speed, float dt)
     {
         if (RuleLog.Due("SeatFollow.MaxStep", RuleLog.StatusSeconds))

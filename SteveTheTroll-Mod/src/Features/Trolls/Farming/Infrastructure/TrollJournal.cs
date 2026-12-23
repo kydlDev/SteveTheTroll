@@ -31,7 +31,8 @@ internal static class TrollJournal
     {
         if (RuleLog.Due("Item.Add", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Item.Add", RuleLog.StatusSeconds, $"Item.Add(key={key}, time={time}, name={name}, detail={detail})");
+            RuleLog.Every("Item.Add", RuleLog.StatusSeconds,
+                $"Item.Add(key={key}, time={time}, name={name}, detail={detail})");
         }
 
         if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(name))
@@ -39,8 +40,7 @@ internal static class TrollJournal
             if (RuleLog.Due("Item.Add:34", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Item.Add:34", RuleLog.StatusSeconds,
-                    $"Item.Add: returns 0 - inputs (key={key}, time={time}, name={name}, " +
-                    $"detail={detail})");
+                    $"Item.Add: returns 0 - inputs (key={key}, time={time}, name={name}, detail={detail})");
             }
 
             return 0;

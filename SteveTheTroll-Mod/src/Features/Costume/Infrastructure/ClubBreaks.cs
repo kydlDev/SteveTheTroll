@@ -73,7 +73,8 @@ internal static class ClubBreaks
         bool holdsClub = w != null && w.m_dropPrefab != null && w.m_dropPrefab.name == CostumeItems.ClubName;
         if (RuleLog.Due("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds, $"ClubBreaks.HoldsClub: returns {holdsClub}");
+            RuleLog.Every("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds,
+                $"ClubBreaks.HoldsClub: returns {holdsClub}");
         }
 
         return holdsClub;
@@ -181,7 +182,8 @@ internal static class ClubBreaks
 
         if (RuleLog.Due("ClubBreaks.Has:186", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClubBreaks.Has:186", RuleLog.StatusSeconds, $"ClubBreaks.Has: returns {found} - inputs (t={t})");
+            RuleLog.Every("ClubBreaks.Has:186", RuleLog.StatusSeconds,
+                $"ClubBreaks.Has: returns {found} - inputs (t={t})");
         }
 
         return found;
@@ -226,7 +228,8 @@ internal static class ClubBreaks
 
         if (RuleLog.Due("ClubBreaks.Boost:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClubBreaks.Boost:0", RuleLog.StatusSeconds, $"ClubBreaks.Boost: done - inputs (c={c}, timber={timber})");
+            RuleLog.Every("ClubBreaks.Boost:0", RuleLog.StatusSeconds,
+                $"ClubBreaks.Boost: done - inputs (c={c}, timber={timber})");
         }
     }
 }

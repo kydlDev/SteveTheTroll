@@ -53,7 +53,8 @@ internal static class HomeRules
     {
         if (RuleLog.Due("HomeRules.InHealRange", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HomeRules.InHealRange", RuleLog.StatusSeconds, $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
+            RuleLog.Every("HomeRules.InHealRange", RuleLog.StatusSeconds,
+                $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
         }
 
         bool inHealRange = dx * dx + dz * dz <= range2;

@@ -111,8 +111,9 @@ internal static class TrollFollowTimeout
             TrollTaming.StopFollow(ai);
             ended = true;
             ModLog.Info("TrollFollowTimeout: " + TrollTaming.Tag(c) + " followed for " +
-                        (Time.time - start).ToString("F0", CultureInfo.InvariantCulture) + " s without another command - follow ended, back to " +
-                        "its routine (timeout " + timeout.ToString("F0", CultureInfo.InvariantCulture) + " s)");
+                        (Time.time - start).ToString("F0", CultureInfo.InvariantCulture)
+                            + " s without another command - follow ended, back to its routine " +
+                        "(timeout " + timeout.ToString("F0", CultureInfo.InvariantCulture) + " s)");
         }
         else
         {

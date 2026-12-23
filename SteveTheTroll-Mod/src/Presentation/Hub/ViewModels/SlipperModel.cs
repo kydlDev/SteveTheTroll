@@ -73,13 +73,14 @@ internal static class SlipperModel
         else
         {
             ModLog.Warn(
-                $"SlipperModel: the baked slipper skin is missing - the viewer shows the slippers only " +
-                $"(tick {Environment.TickCount})");
+                $"SlipperModel: the baked slipper skin is missing - the viewer shows the slippers only (tick " +
+                $"{Environment.TickCount})");
         }
 
         if (RuleLog.Due("SlipperModel.BakedSkin:134", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SlipperModel.BakedSkin:134", RuleLog.StatusSeconds, $"SlipperModel.BakedSkin: returns {worn}");
+            RuleLog.Every("SlipperModel.BakedSkin:134", RuleLog.StatusSeconds,
+                $"SlipperModel.BakedSkin: returns {worn}");
         }
 
         return worn;

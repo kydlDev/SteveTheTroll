@@ -36,7 +36,8 @@ internal sealed class DefencePipeline
     {
         if (RuleLog.Due("DefencePipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DefencePipeline.Evaluate", RuleLog.StatusSeconds, $"DefencePipeline.Evaluate(input={input})");
+            RuleLog.Every("DefencePipeline.Evaluate", RuleLog.StatusSeconds,
+                $"DefencePipeline.Evaluate(input={input})");
         }
 
         OperationResponse<bool> run = _pipeline.Run(input);

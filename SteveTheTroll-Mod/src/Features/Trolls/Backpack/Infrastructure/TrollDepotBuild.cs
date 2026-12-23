@@ -28,7 +28,8 @@ internal static class TrollDepotBuild
         if (!TrollDepot.OnStack(bed, owner, out at, out rot, avoidBusy ? troll : null) &&
             !DepotSpots.FindSpot(troll, bed, out at, out rot, out level))
         {
-            ModLog.Warn("TrollDepot: no spot for a troll depot near the bed at " + bed.ToString("F0", CultureInfo.InvariantCulture));
+            ModLog.Warn("TrollDepot: no spot for a troll depot near the bed at "
+                + bed.ToString("F0", CultureInfo.InvariantCulture));
         }
         else
         {
@@ -41,7 +42,8 @@ internal static class TrollDepotBuild
             built = Place(at, rot, owner) != null;
             if (built)
             {
-                ModLog.Info("TrollDepot: depot built at " + at.ToString("F1", CultureInfo.InvariantCulture) + " (" + DepotData.Chests.Length +
+                ModLog.Info("TrollDepot: depot built at " + at.ToString("F1", CultureInfo.InvariantCulture) + " ("
+                    + DepotData.Chests.Length +
                             " chests) for " + TrollTaming.Tag(troll));
             }
         }
@@ -49,8 +51,7 @@ internal static class TrollDepotBuild
         if (RuleLog.Due("TrollDepotBuild.Build:50", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepotBuild.Build:50", RuleLog.StatusSeconds,
-                $"TrollDepotBuild.Build: returns {built} - inputs (troll={troll}, bed={bed}, " +
-                $"owner={owner}, " +
+                $"TrollDepotBuild.Build: returns {built} - inputs (troll={troll}, bed={bed}, owner={owner}, " +
                 $"avoidBusy={avoidBusy})");
         }
 
@@ -85,7 +86,8 @@ internal static class TrollDepotBuild
 
         if (unseen > 0)
         {
-            ModLog.Warn("TrollDepot: " + TrollTaming.Tag(troll) + " builds a depot at " + at.ToString("F1", CultureInfo.InvariantCulture) +
+            ModLog.Warn("TrollDepot: " + TrollTaming.Tag(troll) + " builds a depot at "
+                + at.ToString("F1", CultureInfo.InvariantCulture) +
                         " although " + unseen +
                         " depot chest(s) of this owner already exist there as saved objects that are not loaded (the " +
                         "player is too far) - a DUPLICATE, the old chests keep their items");
@@ -142,7 +144,8 @@ internal static class TrollDepotBuild
     {
         if (RuleLog.Due("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf(frame={frame})");
+            RuleLog.Every("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds,
+                $"TrollDepotBuild.ChestsOf(frame={frame})");
         }
 
         var list = new List<Container>();
@@ -161,7 +164,8 @@ internal static class TrollDepotBuild
 
         if (RuleLog.Due("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf: returns {list}");
+            RuleLog.Every("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds,
+                $"TrollDepotBuild.ChestsOf: returns {list}");
         }
 
         return list;
@@ -185,7 +189,8 @@ internal static class TrollDepotBuild
 
         if (RuleLog.Due("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds, $"TrollDepotBuild.FirstNew: returns {found}");
+            RuleLog.Every("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds,
+                $"TrollDepotBuild.FirstNew: returns {found}");
         }
 
         return found;

@@ -24,7 +24,8 @@ internal static class FarmReservations
     {
         if (RuleLog.Due("FarmReservations.HeldByOther", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmReservations.HeldByOther", RuleLog.StatusSeconds, $"FarmReservations.HeldByOther(g={g}, me={me})");
+            RuleLog.Every("FarmReservations.HeldByOther", RuleLog.StatusSeconds,
+                $"FarmReservations.HeldByOther(g={g}, me={me})");
         }
 
         KeyValuePair<int, float> h;
@@ -70,7 +71,8 @@ internal static class FarmReservations
     {
         if (RuleLog.Due("FarmReservations.Release", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmReservations.Release", RuleLog.StatusSeconds, $"FarmReservations.Release(g={g}, me={me})");
+            RuleLog.Every("FarmReservations.Release", RuleLog.StatusSeconds,
+                $"FarmReservations.Release(g={g}, me={me})");
         }
 
         if (g == null)

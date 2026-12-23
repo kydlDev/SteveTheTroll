@@ -32,8 +32,8 @@ internal static partial class TamingRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"TamingRules.SegmentT: returns 0f - inputs (ax={ax}, az={az}, bx={bx}, bz={bz}, " +
-                    $"px={px}, pz={pz})");
+                    $"TamingRules.SegmentT: returns 0f - inputs (ax={ax}, az={az}, bx={bx}, bz={bz}, px={px}, " +
+                    $"pz={pz})");
             }
 
             return 0f;
@@ -56,7 +56,8 @@ internal static partial class TamingRules
     {
         if (RuleLog.Due("TamingRules.NextName", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.NextName", RuleLog.StatusSeconds, $"TamingRules.NextName(baseName={baseName}, taken={taken})");
+            RuleLog.Every("TamingRules.NextName", RuleLog.StatusSeconds,
+                $"TamingRules.NextName(baseName={baseName}, taken={taken})");
         }
 
         var used = new HashSet<string>();
@@ -215,7 +216,8 @@ internal static partial class TamingRules
     {
         if (RuleLog.Due("TamingRules.Percent", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.Percent", RuleLog.StatusSeconds, $"TamingRules.Percent(remaining={remaining}, total={total})");
+            RuleLog.Every("TamingRules.Percent", RuleLog.StatusSeconds,
+                $"TamingRules.Percent(remaining={remaining}, total={total})");
         }
 
         if (total <= 0f)
@@ -266,8 +268,7 @@ internal static partial class TamingRules
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"TamingRules.AddDistinct: returns 0 - inputs (into={into}, found={found}, " +
-                    $"seen={seen})");
+                    $"TamingRules.AddDistinct: returns 0 - inputs (into={into}, found={found}, seen={seen})");
             }
 
             return 0;

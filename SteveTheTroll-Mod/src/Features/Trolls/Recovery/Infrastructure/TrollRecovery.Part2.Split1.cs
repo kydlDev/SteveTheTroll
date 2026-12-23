@@ -1,4 +1,5 @@
-// TrollRecovery.Part2.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Part2.cs ...
+// TrollRecovery.Part2.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Part2.cs
+// ...
 
 using System.Globalization;
 using System;
@@ -65,8 +66,8 @@ internal sealed partial class TrollRecovery
         if (RuleLog.Due("TrollRecovery.Probe:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.Probe:0", RuleLog.StatusSeconds,
-                $"TrollRecovery.Probe: done - rageable {rageable}, head on {headOn} - inputs (kind={_kind}, " +
-                $"tick {Environment.TickCount})");
+                $"TrollRecovery.Probe: done - rageable {rageable}, head on {headOn} - inputs (kind={_kind}, tick " +
+                $"{Environment.TickCount})");
         }
     }
 
@@ -134,7 +135,8 @@ internal sealed partial class TrollRecovery
         // logs, stumps and small natural things are
         string plainRock;
         bool plain = breakable && ch == null && piece == null && PlainRocks.Is(c, out plainRock);
-        Obstruction kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(), playerBuilt,
+        Obstruction kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(),
+            playerBuilt,
             breakable && !plain);
         return RuleLog.Decision("TrollRecovery.KindOf", kind);
     }

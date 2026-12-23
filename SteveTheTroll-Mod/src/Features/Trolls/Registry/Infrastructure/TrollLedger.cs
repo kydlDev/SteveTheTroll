@@ -65,7 +65,8 @@ internal static partial class TrollLedger
     {
         if (RuleLog.Due("TrollLedger.Tick", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollLedger.Tick", RuleLog.StatusSeconds, $"TrollLedger.Tick: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollLedger.Tick", RuleLog.StatusSeconds,
+                $"TrollLedger.Tick: entered (tick {Environment.TickCount})");
         }
 
         bool wrote = false;
@@ -162,7 +163,11 @@ internal static partial class TrollLedger
         }
         catch (Exception e)
         {
-            ModLog.Every("TrollLedger.failed", FailedLogSeconds, "troll ledger not written: " + e.GetType().Name + ": " + e.Message);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("TrollLedger.failed", FailedLogSeconds, "troll ledger not written: " + e.GetType().Name
+                    + ": " + e.Message);
+            }
             return -1;
         }
     }
@@ -195,7 +200,8 @@ internal static partial class TrollLedger
     {
         if (RuleLog.Due("TrollLedger.FilePath", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollLedger.FilePath", RuleLog.StatusSeconds, $"TrollLedger.FilePath: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollLedger.FilePath", RuleLog.StatusSeconds,
+                $"TrollLedger.FilePath: entered (tick {Environment.TickCount})");
         }
 
         string moveOld = MoveOld(Paths.ConfigPath, WorldFolder());
@@ -208,15 +214,16 @@ internal static partial class TrollLedger
         return moveOld;
     }
 
-    /// The ledger path of a world in the trolls-history folder; a file the older version wrote to config/SteveTheTroll/
-    /// <world>
-    ///     /trolls.json is moved there once (the folder it leaves is removed when empty). Expected outcome: the new
-    ///     path; the move is logged, a failed move leaves the old file where it is (never throws).
+    /// The ledger path of a world in the trolls-history folder; a file the older version wrote to
+    /// config/SteveTheTroll/&lt;world&gt;/trolls.json is moved there once (the folder it leaves is removed when empty).
+    /// Expected outcome: the new path; the move is logged, a failed move leaves the old file where it is (never
+    /// throws).
     internal static string MoveOld(string config, string world)
     {
         if (RuleLog.Due("TrollLedger.MoveOld", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollLedger.MoveOld", RuleLog.StatusSeconds, $"TrollLedger.MoveOld(config={config}, world={world})");
+            RuleLog.Every("TrollLedger.MoveOld", RuleLog.StatusSeconds,
+                $"TrollLedger.MoveOld(config={config}, world={world})");
         }
 
         string root = Path.Combine(config, "SteveTheTroll");
@@ -317,7 +324,8 @@ internal static partial class TrollLedger
         bool isServer = ZNet.instance != null && ZNet.instance.IsServer();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollLedger.IsServer:322", RuleLog.StatusSeconds, $"TrollLedger.IsServer: returns {isServer}");
+            ModLog.Every("TrollLedger.IsServer:322", RuleLog.StatusSeconds,
+                $"TrollLedger.IsServer: returns {isServer}");
         }
 
         return isServer;
@@ -377,8 +385,10 @@ internal static partial class TrollLedger
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TrollLedger.scan", ScanLogSeconds,
-                    "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
-                    " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " ms)");
+                    "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame "
+                        + slices +
+                    " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture)
+                        + " ms)");
             }
 
             _scan = null;

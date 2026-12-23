@@ -216,18 +216,26 @@ internal sealed partial class TrollRecovery
             {
                 ModLog.Every(factsKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
                                            (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
-                                           .ToString("F0", CultureInfo.InvariantCulture) + " deg over " + (int)LedgeRules.CliffProbeMetres +
-                                           " m, steepest metre " + steepestMetre.ToString("F1", CultureInfo.InvariantCulture) + " m (" +
-                                           (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0", CultureInfo.InvariantCulture) +
-                                           " deg), verdict: " + why + "; " +
-                                           "the ground changes " + worst.ToString("F1", CultureInfo.InvariantCulture) + " m within " +
+                                           .ToString("F0", CultureInfo.InvariantCulture) + " deg over "
+                                               + (int)LedgeRules.CliffProbeMetres +
+                                           " m, steepest metre "
+                                               + steepestMetre.ToString("F1", CultureInfo.InvariantCulture) + " m (" +
+                                           (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg)
+                                               .ToString("F0", CultureInfo.InvariantCulture) +
+                                           " deg), verdict: " + why + "; the ground " +
+                                           "changes " + worst.ToString("F1", CultureInfo.InvariantCulture)
+                                               + " m within " +
                                            (int)LedgeRules.CliffProbeMetres + " m ahead (cliff from " +
-                                           LedgeRules.CliffRise.ToString("F1", CultureInfo.InvariantCulture) + " m) = cliff " + cliff + ", goal " +
-                                           flat.ToString("F1", CultureInfo.InvariantCulture) + " m flat and " + toGoalHeight.ToString("F1", CultureInfo.InvariantCulture) +
+                                           LedgeRules.CliffRise.ToString("F1", CultureInfo.InvariantCulture)
+                                               + " m) = cliff " + cliff + ", goal " +
+                                           flat.ToString("F1", CultureInfo.InvariantCulture) + " m flat and "
+                                               + toGoalHeight.ToString("F1", CultureInfo.InvariantCulture) +
                                            " m higher (goal height from " +
                                            (goalLoaded ? "the loaded ground" : "its known position, zone not loaded") +
-                                           ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) +
-                                           " m / " + LedgeRules.MaxHeightDifference.ToString("F0", CultureInfo.InvariantCulture) + " m) = " + ok);
+                                           ", ledge walk possible within "
+                                               + LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) +
+                                           " m / " + LedgeRules.MaxHeightDifference.ToString("F0",
+                                               CultureInfo.InvariantCulture) + " m) = " + ok);
             }
         }
 
@@ -279,19 +287,22 @@ internal sealed partial class TrollRecovery
     // Which rule allowed or refused the walk, in words.
     private static string Verdict(bool cliff, bool ok, float flat, float toGoalHeight)
     {
-        string why = "cliff but the goal is out of reach (" + flat.ToString("F0", CultureInfo.InvariantCulture) + " m flat, " +
+        string why = "cliff but the goal is out of reach (" + flat.ToString("F0", CultureInfo.InvariantCulture)
+            + " m flat, " +
                      toGoalHeight.ToString("F0", CultureInfo.InvariantCulture) + " m height difference, limits " +
                      LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) + " m / " +
                      LedgeRules.MaxHeightDifference.ToString("F0", CultureInfo.InvariantCulture) + " m)";
         if (!cliff)
         {
-            why = "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1", CultureInfo.InvariantCulture) +
+            why = "NOT a cliff: the ground changes less than "
+                + LedgeRules.CliffRise.ToString("F1", CultureInfo.InvariantCulture) +
                   " m within " + (int)LedgeRules.CliffProbeMetres + " m";
         }
         else if (ok)
         {
             why = LedgeRules.IsFar(flat)
-                ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) + " m so the walk goes " +
+                ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture)
+                    + " m so the walk goes " +
                   LedgeRules.FarWalkMetres.ToString("F0", CultureInfo.InvariantCulture) + " m ahead only"
                 : "cliff, goal within reach";
         }
@@ -343,10 +354,12 @@ internal sealed partial class TrollRecovery
         _ledgeGoal = _ledgeFar ? _ledgeStart + toGoal.normalized * LedgeRules.FarWalkMetres : _goal;
         LedgeStarted++;
         ModLog.Decision("TrollRecovery.ledge", "start",
-            TrollTaming.Tag(this) + " at " + _ledgeStart.ToString("F0", CultureInfo.InvariantCulture) + ", goal " + _goal.ToString("F0", CultureInfo.InvariantCulture) + ", " +
+            TrollTaming.Tag(this) + " at " + _ledgeStart.ToString("F0", CultureInfo.InvariantCulture) + ", goal "
+                + _goal.ToString("F0", CultureInfo.InvariantCulture) + ", " +
             _d.ToString("F1", CultureInfo.InvariantCulture) + " m to go, stuck " +
             _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, detours done " + M.DetoursDone);
-        ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " cannot reach its goal " + _d.ToString("F1", CultureInfo.InvariantCulture) +
+        ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " cannot reach its goal "
+            + _d.ToString("F1", CultureInfo.InvariantCulture) +
                     " m away on the game's path - walks it over the ground itself (ledge walk, down / up a cliff)");
     }
 
@@ -372,9 +385,12 @@ internal sealed partial class TrollRecovery
         float elapsed = Time.time - _ledgeBegan;
         LedgeArrived++;
         ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " ledge walk over after " +
-                    Flat2(_ledgeStart).ToString("F1", CultureInfo.InvariantCulture) + " m and " + elapsed.ToString("F1", CultureInfo.InvariantCulture) +
-                    " s - the walk reached its destination (" + Flat(_goal).ToString("F1", CultureInfo.InvariantCulture) +
-                    " m from the goal point), height change " + (transform.position.y - _ledgeStart.y).ToString("F1", CultureInfo.InvariantCulture) +
+                    Flat2(_ledgeStart).ToString("F1", CultureInfo.InvariantCulture) + " m and "
+                        + elapsed.ToString("F1", CultureInfo.InvariantCulture) +
+                    " s - the walk reached its destination ("
+                        + Flat(_goal).ToString("F1", CultureInfo.InvariantCulture) +
+                    " m from the goal point), height change "
+                        + (transform.position.y - _ledgeStart.y).ToString("F1", CultureInfo.InvariantCulture) +
                     " m - RESULT arrived (" + LedgeStats() + ")");
         if (RuleLog.Due("TrollRecovery.EndLedgeReached:374", RuleLog.StatusSeconds))
         {
@@ -405,9 +421,11 @@ internal sealed partial class TrollRecovery
         }
 
         ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " ledge walk over after " +
-                    Flat2(_ledgeStart).ToString("F1", CultureInfo.InvariantCulture) + " m and " + elapsed.ToString("F1", CultureInfo.InvariantCulture) +
+                    Flat2(_ledgeStart).ToString("F1", CultureInfo.InvariantCulture) + " m and "
+                        + elapsed.ToString("F1", CultureInfo.InvariantCulture) +
                     " s - " + left.ToString("F1", CultureInfo.InvariantCulture) + " m from its goal, height change " +
-                    (transform.position.y - _ledgeStart.y).ToString("F1", CultureInfo.InvariantCulture) + " m - RESULT " + outcome + " (" +
+                    (transform.position.y - _ledgeStart.y).ToString("F1", CultureInfo.InvariantCulture) + " m - RESULT "
+                        + outcome + " (" +
                     LedgeStats() + ")");
         _meter.Reset(_d);
     }
@@ -449,11 +467,14 @@ internal sealed partial class TrollRecovery
         {
             // Diagnosis of the forced ledge walks that sometimes move the troll 0 m: is dt zero, is the step zero, or
             // does something else move the troll back?
-            ModLog.Every(moveKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
-                                      step.ToString("F3", CultureInfo.InvariantCulture) + " m, " + d.ToString("F1", CultureInfo.InvariantCulture) + " m to " +
+            ModLog.Every(moveKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge walk: dt "
+                + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
+                                      step.ToString("F3", CultureInfo.InvariantCulture) + " m, "
+                                          + d.ToString("F1", CultureInfo.InvariantCulture) + " m to " +
                                       LedgeGoal.ToString("F1", CultureInfo.InvariantCulture) +
                                       ", at " + pos.ToString("F1", CultureInfo.InvariantCulture) + ", game move dir " +
-                                      GetComponent<Character>().GetMoveDir().ToString("F1", CultureInfo.InvariantCulture) + ", time scale " +
+                                      GetComponent<Character>().GetMoveDir()
+                                          .ToString("F1", CultureInfo.InvariantCulture) + ", time scale " +
                                       Time.timeScale.ToString("F2", CultureInfo.InvariantCulture));
         }
 

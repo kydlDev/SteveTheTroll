@@ -75,8 +75,7 @@ internal static class RideSession
         {
             RuleLog.Every("RideNameTag", NameTagLogSeconds,
                 $"RideNameTag: the game's anchor is {top.y - c.transform.position.y:F2} m above the troll's root " +
-                $"(sideways" +
-                $" {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
+                $"(sideways {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
         }
 
         top = glued;
@@ -131,8 +130,8 @@ internal static class RideSession
         if (p == null || troll == null || Troll != null)
         {
             ModLog.Warn(
-                $"RideSession.Mount refused: player {p != null}, troll {troll != null}, already " +
-                $"riding {Troll != null}");
+                $"RideSession.Mount refused: player {p != null}, troll {troll != null}, already riding " +
+                $"{Troll != null}");
             return false;
         }
 
@@ -170,7 +169,8 @@ internal static class RideSession
         _troll = troll;
         _visual = visual;
         p.AttachStart(visual.SeatPoint, troll.gameObject, true, false, false,
-            ModSettings.RideAnimations[Mathf.Clamp(ModSettings.RideAnimation.Value, 0, LastAnimation)], new Vector3(0f, 0.5f, 0f));
+            ModSettings.RideAnimations[Mathf.Clamp(ModSettings.RideAnimation.Value, 0, LastAnimation)],
+                new Vector3(0f, 0.5f, 0f));
         p.StartDoodadControl(_saddle);
         string id = TrollRegistry.IdOf(troll);
         bool fileWritten = WriteMountFile(MountFile.Write(p.GetPlayerID(), id));
@@ -264,14 +264,14 @@ internal static class RideSession
         catch (IOException ex)
         {
             ModLog.Warn(
-                $"RideSession.ReadMountFile: {ex.GetType().FullName}: {ex.Message} while " +
-                $"reading {MountFile.FileName} - no relog recovery this time");
+                $"RideSession.ReadMountFile: {ex.GetType().FullName}: {ex.Message} while reading " +
+                $"{MountFile.FileName} - no relog recovery this time");
         }
         catch (UnauthorizedAccessException ex)
         {
             ModLog.Warn(
-                $"RideSession.ReadMountFile: {ex.GetType().FullName}: {ex.Message} while " +
-                $"reading {MountFile.FileName} - no read access to the config folder, no relog recovery");
+                $"RideSession.ReadMountFile: {ex.GetType().FullName}: {ex.Message} while reading " +
+                $"{MountFile.FileName} - no read access to the config folder, no relog recovery");
         }
 
         if (RuleLog.Due("RideSession.ReadMountFile:306", RuleLog.StatusSeconds))
@@ -320,8 +320,8 @@ internal static class RideSession
         TrollTaming.StopFollow(troll.GetComponent<MonsterAI>());
         bool freed = view.GetZDO().GetLong(RiderKey) != me;
         ModLog.Info(
-            $"RideSession: {troll.name} released after a relog - rider marker of this " +
-            $"player {(freed ? "cleared" : "STILL THERE")}, follow order dropped");
+            $"RideSession: {troll.name} released after a relog - rider marker of this player " +
+            $"{(freed ? "cleared" : "STILL THERE")}, follow order dropped");
         return freed;
     }
 
@@ -344,9 +344,9 @@ internal static class RideSession
         catch (UnauthorizedAccessException ex)
         {
             ModLog.Warn(
-                $"RideSession.WriteMountFile: {ex.GetType().FullName}: {ex.Message} while " +
-                $"writing {MountFile.FileName} - no write access to the config folder; the ride continues " +
-                $"without relog recovery");
+                $"RideSession.WriteMountFile: {ex.GetType().FullName}: {ex.Message} while writing " +
+                $"{MountFile.FileName} - no write access to the config folder; the ride continues without relog " +
+                $"recovery");
         }
 
         bool writeMountFile = File.Exists(path) && new FileInfo(path).Length == line.Length;

@@ -20,8 +20,7 @@ namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 ///     - ZoneSystem.PokeLocalZone keeps the terrain of those zones (the game drops a zone that is not poked within its
 ///     TTL);
 ///     - the ZDOs of those sectors are added to the list ZNetScene.CreateObjects / RemoveObjects work on (so the troll
-///     and its trees / rocks
-///     exist and are not removed);
+///     and its trees / rocks exist and are not removed);
 ///     - unowned ZDOs there are claimed by this client (the game only claims inside a peer's own area), so the troll's
 ///     AI runs and the trees / veins it hits take damage. The own trolls are tracked by ZDOID (seen loaded, or found
 ///     once per world in the ZDO list), so a far troll is kept even when it was never near the player. Only zones
@@ -114,7 +113,8 @@ internal static partial class TrollZones
     {
         if (RuleLog.Due("TrollZones.ReadSim", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollZones.ReadSim", RuleLog.StatusSeconds, $"TrollZones.ReadSim: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollZones.ReadSim", RuleLog.StatusSeconds,
+                $"TrollZones.ReadSim: entered (tick {Environment.TickCount})");
         }
 
         if (TestNear >= 0)
@@ -132,7 +132,8 @@ internal static partial class TrollZones
         var readSimResult = new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic);
         if (RuleLog.Due("TrollZones.ReadSim:103", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollZones.ReadSim:103", RuleLog.StatusSeconds, $"TrollZones.ReadSim: returns {readSimResult}");
+            RuleLog.Every("TrollZones.ReadSim:103", RuleLog.StatusSeconds,
+                $"TrollZones.ReadSim: returns {readSimResult}");
         }
 
         return readSimResult;
@@ -150,7 +151,8 @@ internal static partial class TrollZones
         {
             if (RuleLog.Due("Sim.Tick:129", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Sim.Tick:129", RuleLog.StatusSeconds, $"Sim.Tick: returns -1 (tick {Environment.TickCount})");
+                RuleLog.Every("Sim.Tick:129", RuleLog.StatusSeconds,
+                    $"Sim.Tick: returns -1 (tick {Environment.TickCount})");
             }
 
             return -1;
@@ -171,7 +173,8 @@ internal static partial class TrollZones
             Break("Tick", e);
             if (RuleLog.Due("Sim.Tick:139", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Sim.Tick:139", RuleLog.StatusSeconds, $"Sim.Tick: returns -1 (tick {Environment.TickCount})");
+                RuleLog.Every("Sim.Tick:139", RuleLog.StatusSeconds,
+                    $"Sim.Tick: returns -1 (tick {Environment.TickCount})");
             }
 
             return -1;
@@ -200,7 +203,8 @@ internal static partial class TrollZones
         {
             if (RuleLog.Due("Sim.Sim", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Sim.Sim", RuleLog.StatusSeconds, $"Sim.Sim(near={near}, total={total}, classic={classic})");
+                RuleLog.Every("Sim.Sim", RuleLog.StatusSeconds,
+                    $"Sim.Sim(near={near}, total={total}, classic={classic})");
             }
 
             Near = near;

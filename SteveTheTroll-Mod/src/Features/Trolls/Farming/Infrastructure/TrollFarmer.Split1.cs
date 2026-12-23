@@ -95,7 +95,8 @@ internal sealed partial class TrollFarmer
 
         if (RuleLog.Due("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds, $"TrollFarmer.LogRefused: done - status {decision.Status}");
+            RuleLog.Every("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds,
+                $"TrollFarmer.LogRefused: done - status {decision.Status}");
         }
     }
 

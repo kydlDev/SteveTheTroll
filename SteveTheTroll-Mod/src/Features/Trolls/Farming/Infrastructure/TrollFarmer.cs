@@ -213,7 +213,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     {
         if (RuleLog.Due("TrollFarmer.Retarget", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollFarmer.Retarget", RuleLog.StatusSeconds, $"TrollFarmer.Retarget: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.Retarget", RuleLog.StatusSeconds,
+                $"TrollFarmer.Retarget: entered (tick {Environment.TickCount})");
         }
 
         GameObject ordered = _ordered;
@@ -302,8 +303,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         return forceResult;
     }
 
-    /// The facts the farming gate decides on (D-170), read in one place for Step and for FarmGatePeek. Expected outcome:
-    /// the input as Step has always built it.
+    /// The facts the farming gate decides on (D-170), read in one place for Step and for FarmGatePeek. Expected
+    /// outcome: the input as Step has always built it.
     internal FarmGateInput GateInput(bool alive, bool follow, bool fighting, TrollRecovery rec, bool hasWeapon)
     {
         if (RuleLog.Due("TrollFarmer.GateInput", RuleLog.StatusSeconds))
@@ -328,9 +329,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     }
 
     /// One AI step. Expected outcome: returns whether farming drove the troll this frame (true = the game's AI is
-    /// skipped: no
-    /// idling, no feeding animation, D-048);
-    /// false = fighting / done -> the game's AI runs.
+    /// skipped: no idling, no feeding animation, D-048); false = fighting / done -> the game's AI runs.
     internal bool Step(MonsterAI ai, float dt)
     {
         bool result = false;
