@@ -13,7 +13,7 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal interface ISignMenuHost
 {
-    IList<string> Fonts { get; } // every font that can be chosen ("" = default is added by the view)
+    IList<string> Fonts(); // every font that can be chosen ("" = default is added by the view)
     int MaxLetters { get; }
     string T(string key, params string[] args); // localized text
     void Preview(string name, SignStyle style); // show the not-yet-saved look on the sign
@@ -68,7 +68,7 @@ internal sealed class SignMenuView
             () => _host.Close("X"));
         _content = body.Content;
         Build();
-        UiLog.Verbose("SignMenuView: built for '" + Name + "' (" + _host.Fonts.Count + " font(s), style " + Style +
+        UiLog.Verbose("SignMenuView: built for '" + Name + "' (" + _host.Fonts().Count + " font(s), style " + Style +
                       ")");
     }
 
@@ -138,7 +138,7 @@ internal sealed class SignMenuView
     {
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_text")));
         var fonts = new List<string> { "" };
-        fonts.AddRange(_host.Fonts);
+        fonts.AddRange(_host.Fonts());
         _content.Add(UiControls.Row(_host.T("stevethetroll_sign_font"), UiControls.Dropdown(fonts, Style.Font,
             f => f.Length == 0 ? _host.T("stevethetroll_sign_font_default") : f, f =>
             {
