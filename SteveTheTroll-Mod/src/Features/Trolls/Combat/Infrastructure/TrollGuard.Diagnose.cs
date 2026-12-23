@@ -1,3 +1,5 @@
+// TrollGuard.Diagnose.cs - The diagnosis half of TrollGuard (D-180): why the creatures after the owner are not ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -23,34 +25,30 @@ internal static partial class TrollGuard
     {
         if (Hunters.Count == 0)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.NotTaken:317", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.NotTaken:317", 2d))
-                {
-                    ModLog.Every("TrollGuard.NotTaken:317", 2d,
-                        $"TrollGuard.NotTaken: returns (line 317) - inputs (troll={troll}, owner={owner}, " +
-                        $"ownerNear={ownerNear}, defends={defends}, range={range}, trollPos={trollPos}, " +
-                        $"ownerPos={ownerPos})");
-                }
-
-                return;
+                ModLog.Every("TrollGuard.NotTaken:317", RuleLog.StatusSeconds,
+                    $"TrollGuard.NotTaken: returns - inputs (troll={troll}, owner={owner}, " +
+                    $"ownerNear={ownerNear}, defends={defends}, range={range}, trollPos={trollPos}, " +
+                    $"ownerPos={ownerPos})");
             }
+
+            return;
         }
 
         int id = troll.GetInstanceID();
         float next;
         if (NotTakenLog.TryGetValue(id, out next) && Time.time < next)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.NotTaken:324", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.NotTaken:324", 2d))
-                {
-                    ModLog.Every("TrollGuard.NotTaken:324", 2d,
-                        $"TrollGuard.NotTaken: returns (line 324) - inputs (troll={troll}, owner={owner}, " +
-                        $"ownerNear={ownerNear}, defends={defends}, range={range}, trollPos={trollPos}, " +
-                        $"ownerPos={ownerPos})");
-                }
-
-                return;
+                ModLog.Every("TrollGuard.NotTaken:324", RuleLog.StatusSeconds,
+                    $"TrollGuard.NotTaken: returns - inputs (troll={troll}, owner={owner}, " +
+                    $"ownerNear={ownerNear}, defends={defends}, range={range}, trollPos={trollPos}, " +
+                    $"ownerPos={ownerPos})");
             }
+
+            return;
         }
 
         NotTakenLog[id] = Time.time + 5f;

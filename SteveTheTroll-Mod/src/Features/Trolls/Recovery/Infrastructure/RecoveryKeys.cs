@@ -1,3 +1,5 @@
+// RecoveryKeys.cs - Keys of the places a troll gave up on (split out of TrollRecovery, release gate G04)
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
@@ -12,47 +14,43 @@ internal static class RecoveryKeys
     /// troll never failed on.
     internal static bool IsBlacklisted(Character troll, GameObject resource)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.IsBlacklisted", 2d,
+            ModLog.Every("RecoveryKeys.IsBlacklisted", RuleLog.StatusSeconds,
                 $"RecoveryKeys.IsBlacklisted(troll={troll}, resource={resource})");
         }
 
         if (troll == null || resource == null || TrollRecovery.Book.Count == 0)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:140", 2d))
-                {
-                    ModLog.Every("RecoveryKeys.IsBlacklisted:140", 2d,
-                        $"RecoveryKeys.IsBlacklisted: returns false (line 140) - inputs (troll={troll}, " +
-                        $"resource={resource})");
-                }
-
-                return false;
+                ModLog.Every("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds,
+                    $"RecoveryKeys.IsBlacklisted: returns false - inputs (troll={troll}, " +
+                    $"resource={resource})");
             }
+
+            return false;
         }
 
         long a, b;
         KeyOf(resource, out a, out b);
+        bool isBlacklisted = TrollRecovery.Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time);
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds))
         {
-            bool isBlacklisted = TrollRecovery.Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time);
-            if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:145", 2d))
-            {
-                ModLog.Every("RecoveryKeys.IsBlacklisted:145", 2d,
-                    $"RecoveryKeys.IsBlacklisted: returns {isBlacklisted} (line 145)");
-            }
-
-            return isBlacklisted;
+            ModLog.Every("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds,
+                $"RecoveryKeys.IsBlacklisted: returns {isBlacklisted}");
         }
+
+        return isBlacklisted;
     }
 
     /// The network identity of a resource (its ZDO id), never its prefab: failing on one beech tree must not block the
     /// next one. Objects without a ZDO use their instance id.
     internal static void KeyOf(GameObject g, out long a, out long b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.KeyOf", 2d, $"RecoveryKeys.KeyOf(g={g})");
+            ModLog.Every("RecoveryKeys.KeyOf", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOf(g={g})");
         }
 
         ZNetView v = g != null ? g.GetComponentInParent<ZNetView>() : null;
@@ -61,15 +59,13 @@ internal static class RecoveryKeys
         {
             a = z.m_uid.UserID;
             b = z.m_uid.ID;
+            if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOf:158", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOf:158", 2d))
-                {
-                    ModLog.Every("RecoveryKeys.KeyOf:158", 2d,
-                        $"RecoveryKeys.KeyOf: returns (line 158) - inputs (g={g})");
-                }
-
-                return;
+                ModLog.Every("RecoveryKeys.KeyOf:158", RuleLog.StatusSeconds,
+                    $"RecoveryKeys.KeyOf: returns - inputs (g={g})");
             }
+
+            return;
         }
 
         a = -1L;
@@ -79,9 +75,9 @@ internal static class RecoveryKeys
     /// A far place (no object yet): kind -3, 10 m cell.
     internal static void KeyOfPlace(Vector3 p, out long a, out long b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOfPlace", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.KeyOfPlace", 2d, $"RecoveryKeys.KeyOfPlace(p={p})");
+            ModLog.Every("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfPlace(p={p})");
         }
 
         a = -3L;
@@ -91,9 +87,9 @@ internal static class RecoveryKeys
     /// The hub: kind -2, 10 m cell. A hub is never abandoned.
     internal static void KeyOfHub(Vector3 p, out long a, out long b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOfHub", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.KeyOfHub", 2d, $"RecoveryKeys.KeyOfHub(p={p})");
+            ModLog.Every("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfHub(p={p})");
         }
 
         a = -2L;

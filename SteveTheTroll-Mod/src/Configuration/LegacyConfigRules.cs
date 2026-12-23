@@ -1,3 +1,5 @@
+// LegacyConfigRules.cs - Game-free reader of the player's .cfg text (the lines captured before the first Bind): ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
@@ -13,9 +15,9 @@ internal static class LegacyConfigRules
     /// gives false; an unknown entry or a non-bool value gives the fallback.
     internal static bool OldBool(string[] lines, bool fallback, params string[] sectionAndKey)
     {
-        if (RuleLog.Due("LegacyConfigRules.OldBool", 2d))
+        if (RuleLog.Due("LegacyConfigRules.OldBool", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LegacyConfigRules.OldBool", 2d,
+            RuleLog.Every("LegacyConfigRules.OldBool", RuleLog.StatusSeconds,
                 $"LegacyConfigRules.OldBool(lines={lines?.Length}, fallback={fallback}, " +
                 $"pairs={sectionAndKey?.Length})");
         }
@@ -28,10 +30,10 @@ internal static class LegacyConfigRules
         }
 
         bool result = found ? value : fallback;
-        if (RuleLog.Due("LegacyConfigRules.OldBool:36", 2d))
+        if (RuleLog.Due("LegacyConfigRules.OldBool:36", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LegacyConfigRules.OldBool:36", 2d,
-                $"LegacyConfigRules.OldBool: returns {result} (line 36) - found {found}");
+            RuleLog.Every("LegacyConfigRules.OldBool:36", RuleLog.StatusSeconds,
+                $"LegacyConfigRules.OldBool: returns {result} - found {found}");
         }
 
         return result;
@@ -57,10 +59,10 @@ internal static class LegacyConfigRules
             }
         }
 
-        if (RuleLog.Due("LegacyConfigRules.TryValue:65", 2d))
+        if (RuleLog.Due("LegacyConfigRules.TryValue:65", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LegacyConfigRules.TryValue:65", 2d,
-                $"LegacyConfigRules.TryValue(section={section}, key={key}): returns {found} (line 65) - value {value}");
+            RuleLog.Every("LegacyConfigRules.TryValue:65", RuleLog.StatusSeconds,
+                $"LegacyConfigRules.TryValue(section={section}, key={key}): returns {found} - value {value}");
         }
 
         return found;
@@ -72,10 +74,10 @@ internal static class LegacyConfigRules
         int eq = line.IndexOf('=');
         bool isEntry = eq > 0 && line[0] != '#' && line.Substring(0, eq).Trim() == key;
         bool parsed = isEntry && bool.TryParse(line.Substring(eq + 1).Trim(), out value);
-        if (RuleLog.Due("LegacyConfigRules.TryEntry:80", 2d))
+        if (RuleLog.Due("LegacyConfigRules.TryEntry:80", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LegacyConfigRules.TryEntry:80", 2d,
-                $"LegacyConfigRules.TryEntry(key={key}): returns {parsed} (line 80) - entry {isEntry}");
+            RuleLog.Every("LegacyConfigRules.TryEntry:80", RuleLog.StatusSeconds,
+                $"LegacyConfigRules.TryEntry(key={key}): returns {parsed} - entry {isEntry}");
         }
 
         return parsed;

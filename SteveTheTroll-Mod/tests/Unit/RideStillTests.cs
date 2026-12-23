@@ -1,3 +1,5 @@
+// RideStillTests.cs - T-217 R2 / R5: "input stopped" is not "the troll stands". Manual test 20261110-015153: ...
+
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

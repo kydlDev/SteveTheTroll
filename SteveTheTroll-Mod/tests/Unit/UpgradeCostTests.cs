@@ -1,3 +1,5 @@
+// UpgradeCostTests.cs - UpgradeCost (D-035): every upgrade of the slippers costs the same per resource (2), ...
+
 using System;
 
 namespace SteveTheTroll.Tests.Unit;

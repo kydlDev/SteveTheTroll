@@ -1,3 +1,5 @@
+// StuckRulesTests.cs - D-167: what blocks a troll, which way a detour turns, which ground is valid, when a ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;

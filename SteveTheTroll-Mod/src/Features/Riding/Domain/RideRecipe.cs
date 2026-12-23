@@ -1,3 +1,5 @@
+// RideRecipe.cs - T-213 (user 2026-11-06): the recipe of the halter + seat. A powerful item that is not ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 

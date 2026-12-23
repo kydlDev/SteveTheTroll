@@ -1,3 +1,5 @@
+// HubPlacement.cs - D-135: the hammer side of the Troll Hub. Unlock: the hub shows in the build menu once ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -23,41 +25,37 @@ internal static class HubPlacement
 
     internal static bool Unlocked(Player p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlocked", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlocked", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.Unlocked", 2d, $"HubPlacement.Unlocked(p={p})");
+            ModLog.Every("HubPlacement.Unlocked", RuleLog.StatusSeconds, $"HubPlacement.Unlocked(p={p})");
         }
 
+        bool unlockedResult = p != null && p.m_customData != null && p.m_customData.ContainsKey(UnlockKey);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlocked:39", RuleLog.StatusSeconds))
         {
-            bool unlockedResult = p != null && p.m_customData != null && p.m_customData.ContainsKey(UnlockKey);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlocked:39", 2d))
-            {
-                ModLog.Every("HubPlacement.Unlocked:28", 2d,
-                    $"HubPlacement.Unlocked: returns {unlockedResult} (line 39)");
-            }
-
-            return unlockedResult;
+            ModLog.Every("HubPlacement.Unlocked:28", RuleLog.StatusSeconds,
+                $"HubPlacement.Unlocked: returns {unlockedResult}");
         }
+
+        return unlockedResult;
     }
 
     private static bool SetActive(Player p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.SetActive", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.SetActive", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.SetActive", 2d, $"HubPlacement.SetActive(p={p})");
+            ModLog.Every("HubPlacement.SetActive", RuleLog.StatusSeconds, $"HubPlacement.SetActive(p={p})");
         }
 
         int h = CostumeItems.SetEffectHash;
+        bool setActive = p != null && h != 0 && p.GetSEMan() != null && p.GetSEMan().HaveStatusEffect(h);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.SetActive:59", RuleLog.StatusSeconds))
         {
-            bool setActive = p != null && h != 0 && p.GetSEMan() != null && p.GetSEMan().HaveStatusEffect(h);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.SetActive:59", 2d))
-            {
-                ModLog.Every("HubPlacement.SetActive:35", 2d,
-                    $"HubPlacement.SetActive: returns {setActive} (line 59)");
-            }
-
-            return setActive;
+            ModLog.Every("HubPlacement.SetActive:35", RuleLog.StatusSeconds,
+                $"HubPlacement.SetActive: returns {setActive}");
         }
+
+        return setActive;
     }
 
     /// Plugin.Update, every 2 s: the first time the set bonus is active the hub is unlocked. Expected outcome: true
@@ -75,10 +73,10 @@ internal static class HubPlacement
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Tick:83", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Tick:83", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.Tick:83", 2d,
-                $"HubPlacement.Tick: returns {now} (line 83) (tick {Environment.TickCount})");
+            ModLog.Every("HubPlacement.Tick:83", RuleLog.StatusSeconds,
+                $"HubPlacement.Tick: returns {now} (tick {Environment.TickCount})");
         }
 
         return now;
@@ -108,10 +106,10 @@ internal static class HubPlacement
             Notify.Show(Loc.T("stevethetroll_hub_msg_unlocked"), Notify.Kind.Good);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlock:115", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Unlock:115", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.Unlock:115", 2d,
-                $"HubPlacement.Unlock: returns {now} (line 115) - inputs (p={p})");
+            ModLog.Every("HubPlacement.Unlock:115", RuleLog.StatusSeconds,
+                $"HubPlacement.Unlock: returns {now} - inputs (p={p})");
         }
 
         return now;
@@ -119,62 +117,56 @@ internal static class HubPlacement
 
     private static Piece HubPiece()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.HubPiece", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.HubPiece", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.HubPiece", 2d, $"HubPlacement.HubPiece: entered (tick {Environment.TickCount})");
+            ModLog.Every("HubPlacement.HubPiece", RuleLog.StatusSeconds, $"HubPlacement.HubPiece: entered (tick {Environment.TickCount})");
         }
 
         GameObject go = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(HubData.PrefabName) : null;
+        Piece hubPiece = go != null ? go.GetComponent<Piece>() : null;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.HubPiece:134", RuleLog.StatusSeconds))
         {
-            Piece hubPiece = go != null ? go.GetComponent<Piece>() : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.HubPiece:134", 2d))
-            {
-                ModLog.Every("HubPlacement.HubPiece:80", 2d,
-                    $"HubPlacement.HubPiece: returns {hubPiece} (line 134)");
-            }
-
-            return hubPiece;
+            ModLog.Every("HubPlacement.HubPiece:80", RuleLog.StatusSeconds,
+                $"HubPlacement.HubPiece: returns {hubPiece}");
         }
+
+        return hubPiece;
     }
 
     private static bool IsHub(Piece piece)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.IsHub", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.IsHub", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.IsHub", 2d, $"HubPlacement.IsHub(piece={piece})");
+            ModLog.Every("HubPlacement.IsHub", RuleLog.StatusSeconds, $"HubPlacement.IsHub(piece={piece})");
         }
 
+        bool isHubResult = piece != null && HubUnlockRules.IsHub(piece.gameObject.name, HubData.PrefabName);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.IsHub:152", RuleLog.StatusSeconds))
         {
-            bool isHubResult = piece != null && HubUnlockRules.IsHub(piece.gameObject.name, HubData.PrefabName);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.IsHub:152", 2d))
-            {
-                ModLog.Every("HubPlacement.IsHub:152", 2d, $"HubPlacement.IsHub: returns {isHubResult} (line 152)");
-            }
-
-            return isHubResult;
+            ModLog.Every("HubPlacement.IsHub:152", RuleLog.StatusSeconds, $"HubPlacement.IsHub: returns {isHubResult}");
         }
+
+        return isHubResult;
     }
 
     /// Height difference of the ground under the hub's footprint (9 x 9 samples). Expected outcome: metres.
     internal static float Uneven(Vector3 at)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Uneven", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Uneven", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement.Uneven", 2d, $"HubPlacement.Uneven(at={at})");
+            ModLog.Every("HubPlacement.Uneven", RuleLog.StatusSeconds, $"HubPlacement.Uneven(at={at})");
         }
 
         ZoneSystem zs = ZoneSystem.instance;
         if (zs == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Uneven:174", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Uneven:174", 2d))
-                {
-                    ModLog.Every("HubPlacement.Uneven:96", 2d,
-                        $"HubPlacement.Uneven: returns 0f (line 174) - inputs (at={at})");
-                }
-
-                return 0f;
+                ModLog.Every("HubPlacement.Uneven:96", RuleLog.StatusSeconds,
+                    $"HubPlacement.Uneven: returns 0f - inputs (at={at})");
             }
+
+            return 0f;
         }
 
         float lo = float.MaxValue, hi = float.MinValue;
@@ -193,15 +185,13 @@ internal static class HubPlacement
             }
         }
 
+        float unevenResult = hi >= lo ? hi - lo : 0f;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Uneven:201", RuleLog.StatusSeconds))
         {
-            float unevenResult = hi >= lo ? hi - lo : 0f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement.Uneven:201", 2d))
-            {
-                ModLog.Every("HubPlacement.Uneven:201", 2d, $"HubPlacement.Uneven: returns {unevenResult} (line 201)");
-            }
-
-            return unevenResult;
+            ModLog.Every("HubPlacement.Uneven:201", RuleLog.StatusSeconds, $"HubPlacement.Uneven: returns {unevenResult}");
         }
+
+        return unevenResult;
     }
 
     // Harmony hook: src/Integrations/Harmony/HubsPatches.cs, HubPlacement_Visible (MIGRATION_DECISIONS A5)
@@ -209,9 +199,9 @@ internal static class HubPlacement
     {
         internal static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Visible.Postfix", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Visible.Postfix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Visible.Postfix", 2d,
+                ModLog.Every("Visible.Postfix", RuleLog.StatusSeconds,
                     $"Visible.Postfix(__instance={__instance}, piece={piece}, mode={mode}, __result={__result})");
             }
 
@@ -230,16 +220,14 @@ internal static class HubPlacement
         {
             if (!IsHub(piece))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("Place.Prefix:239", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Place.Prefix:239", 2d))
-                    {
-                        ModLog.Every("Place.Prefix:137", 2d,
-                            $"Place.Prefix: returns true (line 239) - inputs (__instance={__instance}, " +
-                            $"piece={piece}, pos={pos})");
-                    }
-
-                    return true;
+                    ModLog.Every("Place.Prefix:137", RuleLog.StatusSeconds,
+                        $"Place.Prefix: returns true - inputs (__instance={__instance}, " +
+                        $"piece={piece}, pos={pos})");
                 }
+
+                return true;
             }
 
             string refuse = null;
@@ -265,16 +253,14 @@ internal static class HubPlacement
 
             if (refuse == null)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("Place.Prefix:274", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("Place.Prefix:274", 2d))
-                    {
-                        ModLog.Every("Place.Prefix:163", 2d,
-                            $"Place.Prefix: returns true (line 274) - inputs (__instance={__instance}, " +
-                            $"piece={piece}, pos={pos})");
-                    }
-
-                    return true;
+                    ModLog.Every("Place.Prefix:163", RuleLog.StatusSeconds,
+                        $"Place.Prefix: returns true - inputs (__instance={__instance}, " +
+                        $"piece={piece}, pos={pos})");
                 }
+
+                return true;
             }
 
             __instance.Message(MessageHud.MessageType.Center, refuse);

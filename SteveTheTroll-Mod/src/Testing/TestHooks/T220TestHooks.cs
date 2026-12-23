@@ -1,3 +1,5 @@
+// T220TestHooks.cs - Hooks of the T-220 tests (2026-12-11): the first wild troll, the 3 m follow spacing ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;

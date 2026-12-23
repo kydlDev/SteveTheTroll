@@ -1,3 +1,5 @@
+// ComingPreviewCommand.cs - Console command stt_coming [name] (user 2026-10-27: "can I trigger this to see how it ...
+
 using KydlCore.Common;
 using SteveTheTroll.Presentation.Notifications;
 

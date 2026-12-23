@@ -1,3 +1,5 @@
+// AttackTargetCommand.cs - D-170 (D-065): attack this creature
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -9,9 +11,9 @@ internal sealed class AttackTargetCommand : Command<bool>
 {
     internal AttackTargetCommand(Character troll, Character target)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("AttackTargetCommand.AttackTargetCommand", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("AttackTargetCommand.AttackTargetCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("AttackTargetCommand.AttackTargetCommand", 2d,
+            ModLog.Every("AttackTargetCommand.AttackTargetCommand", RuleLog.StatusSeconds,
                 $"AttackTargetCommand.AttackTargetCommand(troll={troll}, target={target})");
         }
 

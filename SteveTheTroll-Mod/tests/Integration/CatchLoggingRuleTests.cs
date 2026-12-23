@@ -1,3 +1,5 @@
+// CatchLoggingRuleTests.cs - User rule (2026-11-07, PROJECT_RULES 8): a catch block is never empty and never ...
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

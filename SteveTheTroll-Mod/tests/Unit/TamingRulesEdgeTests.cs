@@ -1,3 +1,5 @@
+// TamingRulesEdgeTests.cs - D-086: boundary cases of TamingRules found by Stryker.NET (mutants that survived ...
+
 using System.Collections.Generic;
 using System.Reflection;
 

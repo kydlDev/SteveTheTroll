@@ -1,3 +1,5 @@
+// TrollFarmer.Part2.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.Part2.cs that ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -21,15 +23,13 @@ internal sealed partial class TrollFarmer
         ZNetView view = GetComponent<ZNetView>();
         if (view == null || !view.IsValid() || !BackpackStore.IsFull(view.GetZDO()))
         {
+            bool isFull = IsFull;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:444", RuleLog.StatusSeconds))
             {
-                bool isFull = IsFull;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:444", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Full:444", 2d, $"TrollFarmer.Full: returns {isFull} (line 444)");
-                }
-
-                return isFull;
+                ModLog.Every("TrollFarmer.Full:444", RuleLog.StatusSeconds, $"TrollFarmer.Full: returns {isFull}");
             }
+
+            return isFull;
         }
 
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " backpack is full - goes to " +
@@ -58,23 +58,21 @@ internal sealed partial class TrollFarmer
                 Notify.Kind.Farm);
         }
 
+        bool fullResult = IsFull;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:481", RuleLog.StatusSeconds))
         {
-            bool fullResult = IsFull;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:481", 2d))
-            {
-                ModLog.Every("TrollFarmer.Full:481", 2d, $"TrollFarmer.Full: returns {fullResult} (line 481)");
-            }
-
-            return fullResult;
+            ModLog.Every("TrollFarmer.Full:481", RuleLog.StatusSeconds, $"TrollFarmer.Full: returns {fullResult}");
         }
+
+        return fullResult;
     }
 
 
     internal bool IsMine()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsMine", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsMine", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.IsMine", 2d, $"TrollFarmer.IsMine: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollFarmer.IsMine", RuleLog.StatusSeconds, $"TrollFarmer.IsMine: entered (tick {Environment.TickCount})");
         }
 
         return TrollTaming.Owner(GetComponent<Character>()) ==
@@ -84,29 +82,27 @@ internal sealed partial class TrollFarmer
 
     internal string Shown()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Shown", 2d, $"TrollFarmer.Shown: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollFarmer.Shown", RuleLog.StatusSeconds, $"TrollFarmer.Shown: entered (tick {Environment.TickCount})");
         }
 
+        string shownName = TrollTaming.ShownName(this);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:510", RuleLog.StatusSeconds))
         {
-            string shownName = TrollTaming.ShownName(this);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:510", 2d))
-            {
-                ModLog.Every("TrollFarmer.Shown:510", 2d, $"TrollFarmer.Shown: returns {shownName} (line 510)");
-            }
-
-            return shownName;
+            ModLog.Every("TrollFarmer.Shown:510", RuleLog.StatusSeconds, $"TrollFarmer.Shown: returns {shownName}");
         }
+
+        return shownName;
     }
 
 
     /// The farmer removes itself (the game's AI runs again).
     internal void Remove()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Remove", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Remove", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Remove", 2d, $"TrollFarmer.Remove: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollFarmer.Remove", RuleLog.StatusSeconds, $"TrollFarmer.Remove: entered (tick {Environment.TickCount})");
         }
 
         Destroy(this);

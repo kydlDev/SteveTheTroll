@@ -1,3 +1,5 @@
+// RiddenGate.cs - T-217 R1 (manual test 20261110-015153: a ridden troll was walked 6.5 m by ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -30,16 +32,14 @@ internal static class RiddenGate
         }
 
         Refusals = 0;
+        int refusals = Refusals;
+        if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.ResetRefusals:25", RuleLog.StatusSeconds))
         {
-            int refusals = Refusals;
-            if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.ResetRefusals:25", 2d))
-            {
-                ModLog.Every("RiddenGate.ResetRefusals:25", 2d,
-                    $"RiddenGate.ResetRefusals: returns {refusals} (line 25)");
-            }
-
-            return refusals;
+            ModLog.Every("RiddenGate.ResetRefusals:25", RuleLog.StatusSeconds,
+                $"RiddenGate.ResetRefusals: returns {refusals}");
         }
+
+        return refusals;
     }
 
     /// Expected outcome: true = the troll is ridden, so `driver` must return at once without moving, turning or
@@ -64,14 +64,12 @@ internal static class RiddenGate
             }
         }
 
+        bool refuses = ridden;
+        if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.Refuses:42", RuleLog.StatusSeconds))
         {
-            bool refuses = ridden;
-            if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.Refuses:42", 2d))
-            {
-                ModLog.Every("RiddenGate.Refuses:42", 2d, $"RiddenGate.Refuses: returns {refuses} (line 42)");
-            }
-
-            return refuses;
+            ModLog.Every("RiddenGate.Refuses:42", RuleLog.StatusSeconds, $"RiddenGate.Refuses: returns {refuses}");
         }
+
+        return refuses;
     }
 }

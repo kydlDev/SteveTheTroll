@@ -1,3 +1,5 @@
+// CostumeUnlockRulesTests.cs - T-201: the costume recipes appear only after the slippers were equipped once (forced ...
+
 using SteveTheTroll.Features.Costume.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

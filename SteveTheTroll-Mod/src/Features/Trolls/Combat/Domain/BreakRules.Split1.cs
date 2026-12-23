@@ -1,3 +1,5 @@
+// BreakRules.Split1.cs - Size split of BreakRules (PROJECT_RULES 7): the members of BreakRules.cs that did not ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -11,22 +13,20 @@ public static partial class BreakRules
     /// speed"), else the tamed factor (D-111). Expected outcome: wadeFactor or tamedFactor.
     public static float MoveFactor(bool wading, float tamedFactor, float wadeFactor)
     {
-        if (RuleLog.Due("BreakRules.MoveFactor", 2d))
+        if (RuleLog.Due("BreakRules.MoveFactor", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.MoveFactor", 2d,
+            RuleLog.Every("BreakRules.MoveFactor", RuleLog.StatusSeconds,
                 $"BreakRules.MoveFactor(wading={wading}, tamedFactor={tamedFactor}, wadeFactor={wadeFactor})");
         }
 
+        float moveFactor = wading ? wadeFactor : tamedFactor;
+        if (RuleLog.Due("BreakRules.MoveFactor:209", RuleLog.StatusSeconds))
         {
-            float moveFactor = wading ? wadeFactor : tamedFactor;
-            if (RuleLog.Due("BreakRules.MoveFactor:209", 2d))
-            {
-                RuleLog.Every("BreakRules.MoveFactor:209", 2d,
-                    $"BreakRules.MoveFactor: returns {moveFactor} (line 209)");
-            }
-
-            return moveFactor;
+            RuleLog.Every("BreakRules.MoveFactor:209", RuleLog.StatusSeconds,
+                $"BreakRules.MoveFactor: returns {moveFactor}");
         }
+
+        return moveFactor;
     }
 
 

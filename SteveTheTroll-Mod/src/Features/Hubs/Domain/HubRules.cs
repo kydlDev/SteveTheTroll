@@ -1,3 +1,5 @@
+// HubRules.cs - D-135 (user 2026-10-30): the pure rules of the Troll Hubs, unit-tested ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
@@ -32,23 +34,21 @@ internal static partial class HubRules
 
     internal static float NoSpawnRadius(float configured)
     {
-        if (RuleLog.Due("HubRules.NoSpawnRadius", 2d))
+        if (RuleLog.Due("HubRules.NoSpawnRadius", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.NoSpawnRadius", 2d, $"HubRules.NoSpawnRadius(configured={configured})");
+            RuleLog.Every("HubRules.NoSpawnRadius", RuleLog.StatusSeconds, $"HubRules.NoSpawnRadius(configured={configured})");
         }
 
+        float noSpawnRadius = configured <= 0f || float.IsNaN(configured)
+            ? 0f
+            : Math.Min(configured, MaxNoSpawn);
+        if (RuleLog.Due("HubRules.NoSpawnRadius:23", RuleLog.StatusSeconds))
         {
-            float noSpawnRadius = configured <= 0f || float.IsNaN(configured)
-                ? 0f
-                : Math.Min(configured, MaxNoSpawn);
-            if (RuleLog.Due("HubRules.NoSpawnRadius:23", 2d))
-            {
-                RuleLog.Every("HubRules.NoSpawnRadius:23", 2d,
-                    $"HubRules.NoSpawnRadius: returns {noSpawnRadius} (line 23)");
-            }
-
-            return noSpawnRadius;
+            RuleLog.Every("HubRules.NoSpawnRadius:23", RuleLog.StatusSeconds,
+                $"HubRules.NoSpawnRadius: returns {noSpawnRadius}");
         }
+
+        return noSpawnRadius;
     }
 
     /// D-214 (user 2026-11-10): the no-spawn area is measured from the hub's OUTER edge, so the sphere around its
@@ -56,22 +56,20 @@ internal static partial class HubRules
     /// the setting is 0 (off), else NoSpawnRadius(configured) + OuterRadius.
     internal static float NoSpawnSphereRadius(float configured)
     {
-        if (RuleLog.Due("HubRules.NoSpawnSphereRadius", 2d))
+        if (RuleLog.Due("HubRules.NoSpawnSphereRadius", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.NoSpawnSphereRadius", 2d, $"HubRules.NoSpawnSphereRadius(configured={configured})");
+            RuleLog.Every("HubRules.NoSpawnSphereRadius", RuleLog.StatusSeconds, $"HubRules.NoSpawnSphereRadius(configured={configured})");
         }
 
         float r = NoSpawnRadius(configured);
+        float noSpawnSphereRadius = r <= 0f ? 0f : r + HubData.OuterRadius;
+        if (RuleLog.Due("HubRules.NoSpawnSphereRadius:32", RuleLog.StatusSeconds))
         {
-            float noSpawnSphereRadius = r <= 0f ? 0f : r + HubData.OuterRadius;
-            if (RuleLog.Due("HubRules.NoSpawnSphereRadius:32", 2d))
-            {
-                RuleLog.Every("HubRules.NoSpawnSphereRadius:32", 2d,
-                    $"HubRules.NoSpawnSphereRadius: returns {noSpawnSphereRadius} (line 32)");
-            }
-
-            return noSpawnSphereRadius;
+            RuleLog.Every("HubRules.NoSpawnSphereRadius:32", RuleLog.StatusSeconds,
+                $"HubRules.NoSpawnSphereRadius: returns {noSpawnSphereRadius}");
         }
+
+        return noSpawnSphereRadius;
     }
 
     /// D-217 (user 2026-11-10: "yes, everything should be from the outer limit"): EVERY hub distance the rules below
@@ -82,34 +80,30 @@ internal static partial class HubRules
     /// 0 anywhere inside the building; else the middle distance minus OuterRadius.
     internal static float EdgeDistance(float fromMiddle)
     {
-        if (RuleLog.Due("HubRules.EdgeDistance", 2d))
+        if (RuleLog.Due("HubRules.EdgeDistance", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.EdgeDistance", 2d, $"HubRules.EdgeDistance(fromMiddle={fromMiddle})");
+            RuleLog.Every("HubRules.EdgeDistance", RuleLog.StatusSeconds, $"HubRules.EdgeDistance(fromMiddle={fromMiddle})");
         }
 
         if (fromMiddle < 0f)
         {
+            if (RuleLog.Due("HubRules.EdgeDistance:54", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("HubRules.EdgeDistance:54", 2d))
-                {
-                    RuleLog.Every("HubRules.EdgeDistance:54", 2d,
-                        $"HubRules.EdgeDistance: returns -1f (line 54) - inputs (fromMiddle={fromMiddle})");
-                }
-
-                return -1f;
+                RuleLog.Every("HubRules.EdgeDistance:54", RuleLog.StatusSeconds,
+                    $"HubRules.EdgeDistance: returns -1f - inputs (fromMiddle={fromMiddle})");
             }
+
+            return -1f;
         }
 
+        float edgeDistance = fromMiddle <= HubData.OuterRadius ? 0f : fromMiddle - HubData.OuterRadius;
+        if (RuleLog.Due("HubRules.EdgeDistance:57", RuleLog.StatusSeconds))
         {
-            float edgeDistance = fromMiddle <= HubData.OuterRadius ? 0f : fromMiddle - HubData.OuterRadius;
-            if (RuleLog.Due("HubRules.EdgeDistance:57", 2d))
-            {
-                RuleLog.Every("HubRules.EdgeDistance:57", 2d,
-                    $"HubRules.EdgeDistance: returns {edgeDistance} (line 57)");
-            }
-
-            return edgeDistance;
+            RuleLog.Every("HubRules.EdgeDistance:57", RuleLog.StatusSeconds,
+                $"HubRules.EdgeDistance: returns {edgeDistance}");
         }
+
+        return edgeDistance;
     }
 
     /// D-217: the gap between two hubs' outer edges for MinSpacing (edge to edge, so the middles are at least
@@ -117,34 +111,30 @@ internal static partial class HubRules
     /// the middle distance minus 2 x OuterRadius.
     internal static float EdgeToEdge(float middleToMiddle)
     {
-        if (RuleLog.Due("HubRules.EdgeToEdge", 2d))
+        if (RuleLog.Due("HubRules.EdgeToEdge", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.EdgeToEdge", 2d, $"HubRules.EdgeToEdge(middleToMiddle={middleToMiddle})");
+            RuleLog.Every("HubRules.EdgeToEdge", RuleLog.StatusSeconds, $"HubRules.EdgeToEdge(middleToMiddle={middleToMiddle})");
         }
 
         if (middleToMiddle < 0f)
         {
+            if (RuleLog.Due("HubRules.EdgeToEdge:67", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("HubRules.EdgeToEdge:67", 2d))
-                {
-                    RuleLog.Every("HubRules.EdgeToEdge:67", 2d,
-                        $"HubRules.EdgeToEdge: returns -1f (line 67) - inputs (middleToMiddle={middleToMiddle})");
-                }
-
-                return -1f;
+                RuleLog.Every("HubRules.EdgeToEdge:67", RuleLog.StatusSeconds,
+                    $"HubRules.EdgeToEdge: returns -1f - inputs (middleToMiddle={middleToMiddle})");
             }
+
+            return -1f;
         }
 
         float both = 2f * HubData.OuterRadius;
+        float edgeToEdge = middleToMiddle <= both ? 0f : middleToMiddle - both;
+        if (RuleLog.Due("HubRules.EdgeToEdge:71", RuleLog.StatusSeconds))
         {
-            float edgeToEdge = middleToMiddle <= both ? 0f : middleToMiddle - both;
-            if (RuleLog.Due("HubRules.EdgeToEdge:71", 2d))
-            {
-                RuleLog.Every("HubRules.EdgeToEdge:71", 2d, $"HubRules.EdgeToEdge: returns {edgeToEdge} (line 71)");
-            }
-
-            return edgeToEdge;
+            RuleLog.Every("HubRules.EdgeToEdge:71", RuleLog.StatusSeconds, $"HubRules.EdgeToEdge: returns {edgeToEdge}");
         }
+
+        return edgeToEdge;
     }
 
     /// D-217: the radius around a hub's MIDDLE that equals `fromEdge` metres beyond its outer edge (for code that works
@@ -156,15 +146,13 @@ internal static partial class HubRules
             RuleLog.Verbose($"HubRules.RadiusFromMiddle(fromEdge={fromEdge})");
         }
 
+        float radiusFromMiddle = fromEdge + HubData.OuterRadius;
+        if (RuleLog.IsOn())
         {
-            float radiusFromMiddle = fromEdge + HubData.OuterRadius;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HubRules.RadiusFromMiddle: returns {radiusFromMiddle} (line 78)");
-            }
-
-            return radiusFromMiddle;
+            RuleLog.Verbose($"HubRules.RadiusFromMiddle: returns {radiusFromMiddle}");
         }
+
+        return radiusFromMiddle;
     }
 
     /// May the player build another hub? `own` = hubs the player has, `nearest` = flat distance between the new hub's
@@ -172,54 +160,48 @@ internal static partial class HubRules
     /// TooMany at 10, TooClose below 2000 m (exactly 2000 m is fine), else Ok.
     internal static Verdict Check(int own, float nearest)
     {
-        if (RuleLog.Due("HubRules.Check", 2d))
+        if (RuleLog.Due("HubRules.Check", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.Check", 2d, $"HubRules.Check(own={own}, nearest={nearest})");
+            RuleLog.Every("HubRules.Check", RuleLog.StatusSeconds, $"HubRules.Check(own={own}, nearest={nearest})");
         }
 
         if (own >= MaxHubs)
         {
+            Verdict tooMany = Verdict.TooMany;
+            if (RuleLog.Due("HubRules.Check:88", RuleLog.StatusSeconds))
             {
-                Verdict tooMany = Verdict.TooMany;
-                if (RuleLog.Due("HubRules.Check:88", 2d))
-                {
-                    RuleLog.Every("HubRules.Check:88", 2d, $"HubRules.Check: returns {tooMany} (line 88)");
-                }
-
-                return tooMany;
+                RuleLog.Every("HubRules.Check:88", RuleLog.StatusSeconds, $"HubRules.Check: returns {tooMany}");
             }
+
+            return tooMany;
         }
 
         if (nearest >= 0f && nearest < MinSpacing)
         {
+            Verdict tooClose = Verdict.TooClose;
+            if (RuleLog.Due("HubRules.Check:93", RuleLog.StatusSeconds))
             {
-                Verdict tooClose = Verdict.TooClose;
-                if (RuleLog.Due("HubRules.Check:93", 2d))
-                {
-                    RuleLog.Every("HubRules.Check:93", 2d, $"HubRules.Check: returns {tooClose} (line 93)");
-                }
-
-                return tooClose;
+                RuleLog.Every("HubRules.Check:93", RuleLog.StatusSeconds, $"HubRules.Check: returns {tooClose}");
             }
+
+            return tooClose;
         }
 
+        Verdict check = Verdict.Ok;
+        if (RuleLog.Due("HubRules.Check:96", RuleLog.StatusSeconds))
         {
-            Verdict check = Verdict.Ok;
-            if (RuleLog.Due("HubRules.Check:96", 2d))
-            {
-                RuleLog.Every("HubRules.Check:96", 2d, $"HubRules.Check: returns {check} (line 96)");
-            }
-
-            return check;
+            RuleLog.Every("HubRules.Check:96", RuleLog.StatusSeconds, $"HubRules.Check: returns {check}");
         }
+
+        return check;
     }
 
     /// The smallest number from 1 that is not used yet. Expected outcome: 1 for none, 3 for {1, 2}, 2 for {1, 3}.
     internal static int NextNumber(ICollection<int> used)
     {
-        if (RuleLog.Due("HubRules.NextNumber", 2d))
+        if (RuleLog.Due("HubRules.NextNumber", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.NextNumber", 2d, $"HubRules.NextNumber(used={used})");
+            RuleLog.Every("HubRules.NextNumber", RuleLog.StatusSeconds, $"HubRules.NextNumber(used={used})");
         }
 
         int n = 1;
@@ -228,54 +210,48 @@ internal static partial class HubRules
             n++;
         }
 
+        int nextNumber = n;
+        if (RuleLog.Due("HubRules.NextNumber:109", RuleLog.StatusSeconds))
         {
-            int nextNumber = n;
-            if (RuleLog.Due("HubRules.NextNumber:109", 2d))
-            {
-                RuleLog.Every("HubRules.NextNumber:109", 2d,
-                    $"HubRules.NextNumber: returns {nextNumber} (line 109)");
-            }
-
-            return nextNumber;
+            RuleLog.Every("HubRules.NextNumber:109", RuleLog.StatusSeconds,
+                $"HubRules.NextNumber: returns {nextNumber}");
         }
+
+        return nextNumber;
     }
 
     internal static string DefaultName(int number)
     {
-        if (RuleLog.Due("HubRules.DefaultName", 2d))
+        if (RuleLog.Due("HubRules.DefaultName", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.DefaultName", 2d, $"HubRules.DefaultName(number={number})");
+            RuleLog.Every("HubRules.DefaultName", RuleLog.StatusSeconds, $"HubRules.DefaultName(number={number})");
         }
 
+        string defaultName = "HUB " + number;
+        if (RuleLog.Due("HubRules.DefaultName:115", RuleLog.StatusSeconds))
         {
-            string defaultName = "HUB " + number;
-            if (RuleLog.Due("HubRules.DefaultName:115", 2d))
-            {
-                RuleLog.Every("HubRules.DefaultName:115", 2d,
-                    $"HubRules.DefaultName: returns {defaultName} (line 115)");
-            }
-
-            return defaultName;
+            RuleLog.Every("HubRules.DefaultName:115", RuleLog.StatusSeconds,
+                $"HubRules.DefaultName: returns {defaultName}");
         }
+
+        return defaultName;
     }
 
     /// Is a troll at `distance` inside the circle a hub serves? Expected outcome: true at exactly the radius.
     internal static bool Serves(float distance, float radius)
     {
-        if (RuleLog.Due("HubRules.Serves", 2d))
+        if (RuleLog.Due("HubRules.Serves", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.Serves", 2d, $"HubRules.Serves(distance={distance}, radius={radius})");
+            RuleLog.Every("HubRules.Serves", RuleLog.StatusSeconds, $"HubRules.Serves(distance={distance}, radius={radius})");
         }
 
+        bool servesResult = distance >= 0f && distance <= radius;
+        if (RuleLog.Due("HubRules.Serves:123", RuleLog.StatusSeconds))
         {
-            bool servesResult = distance >= 0f && distance <= radius;
-            if (RuleLog.Due("HubRules.Serves:123", 2d))
-            {
-                RuleLog.Every("HubRules.Serves:123", 2d, $"HubRules.Serves: returns {servesResult} (line 123)");
-            }
-
-            return servesResult;
+            RuleLog.Every("HubRules.Serves:123", RuleLog.StatusSeconds, $"HubRules.Serves: returns {servesResult}");
         }
+
+        return servesResult;
     }
 
     /// The movement factor of a tamed troll. `tamed` = the usual tamed factor (1.25). Hubs off or no set bonus ->
@@ -284,64 +260,56 @@ internal static partial class HubRules
     /// FarSpeedShare; in between -> `tamed`.
     internal static float SpeedFactor(float tamed, bool hubsOn, bool setActive, float nearest)
     {
-        if (RuleLog.Due("HubRules.SpeedFactor", 2d))
+        if (RuleLog.Due("HubRules.SpeedFactor", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.SpeedFactor", 2d,
+            RuleLog.Every("HubRules.SpeedFactor", RuleLog.StatusSeconds,
                 $"HubRules.SpeedFactor(tamed={tamed}, hubsOn={hubsOn}, setActive={setActive}, nearest={nearest})");
         }
 
         if (!hubsOn || !setActive)
         {
+            float speedFactor = tamed;
+            if (RuleLog.Due("HubRules.SpeedFactor:133", RuleLog.StatusSeconds))
             {
-                float speedFactor = tamed;
-                if (RuleLog.Due("HubRules.SpeedFactor:133", 2d))
-                {
-                    RuleLog.Every("HubRules.SpeedFactor:133", 2d,
-                        $"HubRules.SpeedFactor: returns {speedFactor} (line 133)");
-                }
-
-                return speedFactor;
+                RuleLog.Every("HubRules.SpeedFactor:133", RuleLog.StatusSeconds,
+                    $"HubRules.SpeedFactor: returns {speedFactor}");
             }
+
+            return speedFactor;
         }
 
         if (nearest >= 0f && Serves(nearest, ServeRadius))
         {
+            float hubSpeedFactor = HubSpeedFactor;
+            if (RuleLog.Due("HubRules.SpeedFactor:138", RuleLog.StatusSeconds))
             {
-                float hubSpeedFactor = HubSpeedFactor;
-                if (RuleLog.Due("HubRules.SpeedFactor:138", 2d))
-                {
-                    RuleLog.Every("HubRules.SpeedFactor:138", 2d,
-                        $"HubRules.SpeedFactor: returns {hubSpeedFactor} (line 138)");
-                }
-
-                return hubSpeedFactor;
+                RuleLog.Every("HubRules.SpeedFactor:138", RuleLog.StatusSeconds,
+                    $"HubRules.SpeedFactor: returns {hubSpeedFactor}");
             }
+
+            return hubSpeedFactor;
         }
 
         if (nearest >= 0f && nearest <= FarRadius)
         {
+            float speedFactorResult = tamed;
+            if (RuleLog.Due("HubRules.SpeedFactor:143", RuleLog.StatusSeconds))
             {
-                float speedFactorResult = tamed;
-                if (RuleLog.Due("HubRules.SpeedFactor:143", 2d))
-                {
-                    RuleLog.Every("HubRules.SpeedFactor:143", 2d,
-                        $"HubRules.SpeedFactor: returns {speedFactorResult} (line 143)");
-                }
-
-                return speedFactorResult;
+                RuleLog.Every("HubRules.SpeedFactor:143", RuleLog.StatusSeconds,
+                    $"HubRules.SpeedFactor: returns {speedFactorResult}");
             }
+
+            return speedFactorResult;
         }
 
+        float speedFactorValue = tamed * FarSpeedShare;
+        if (RuleLog.Due("HubRules.SpeedFactor:146", RuleLog.StatusSeconds))
         {
-            float speedFactorValue = tamed * FarSpeedShare;
-            if (RuleLog.Due("HubRules.SpeedFactor:146", 2d))
-            {
-                RuleLog.Every("HubRules.SpeedFactor:146", 2d,
-                    $"HubRules.SpeedFactor: returns {speedFactorValue} (line 146)");
-            }
-
-            return speedFactorValue;
+            RuleLog.Every("HubRules.SpeedFactor:146", RuleLog.StatusSeconds,
+                $"HubRules.SpeedFactor: returns {speedFactorValue}");
         }
+
+        return speedFactorValue;
     }
 
     /// Which hub a troll uses. `manual` = the hub number it was sent to (0 = none), `manualDistance` = flat distance to
@@ -350,50 +318,44 @@ internal static partial class HubRules
     /// AutoReach (and `auto` is on, or a hub was chosen by hand), else 0 (the bed is used).
     internal static int Pick(int manual, float manualDistance, int nearestNumber, float nearestDistance, bool auto)
     {
-        if (RuleLog.Due("HubRules.Pick", 2d))
+        if (RuleLog.Due("HubRules.Pick", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.Pick", 2d,
+            RuleLog.Every("HubRules.Pick", RuleLog.StatusSeconds,
                 $"HubRules.Pick(manual={manual}, manualDistance={manualDistance}, nearestNumber={nearestNumber}, " +
                 $"nearestDistance={nearestDistance}, auto={auto})");
         }
 
         if (manual > 0 && manualDistance >= 0f && manualDistance <= ManualReach)
         {
+            int pick = manual;
+            if (RuleLog.Due("HubRules.Pick:157", RuleLog.StatusSeconds))
             {
-                int pick = manual;
-                if (RuleLog.Due("HubRules.Pick:157", 2d))
-                {
-                    RuleLog.Every("HubRules.Pick:157", 2d, $"HubRules.Pick: returns {pick} (line 157)");
-                }
-
-                return pick;
+                RuleLog.Every("HubRules.Pick:157", RuleLog.StatusSeconds, $"HubRules.Pick: returns {pick}");
             }
+
+            return pick;
         }
 
         if (!(auto || manual > 0) || nearestNumber <= 0)
         {
+            if (RuleLog.Due("HubRules.Pick:162", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("HubRules.Pick:162", 2d))
-                {
-                    RuleLog.Every("HubRules.Pick:162", 2d,
-                        $"HubRules.Pick: returns 0 (line 162) - inputs (manual={manual}, " +
-                        $"manualDistance={manualDistance}, nearestNumber={nearestNumber}, " +
-                        $"nearestDistance={nearestDistance}, auto={auto})");
-                }
-
-                return 0;
+                RuleLog.Every("HubRules.Pick:162", RuleLog.StatusSeconds,
+                    $"HubRules.Pick: returns 0 - inputs (manual={manual}, " +
+                    $"manualDistance={manualDistance}, nearestNumber={nearestNumber}, " +
+                    $"nearestDistance={nearestDistance}, auto={auto})");
             }
+
+            return 0;
         }
 
+        int pickResult = nearestDistance >= 0f && nearestDistance <= AutoReach ? nearestNumber : 0;
+        if (RuleLog.Due("HubRules.Pick:165", RuleLog.StatusSeconds))
         {
-            int pickResult = nearestDistance >= 0f && nearestDistance <= AutoReach ? nearestNumber : 0;
-            if (RuleLog.Due("HubRules.Pick:165", 2d))
-            {
-                RuleLog.Every("HubRules.Pick:165", 2d, $"HubRules.Pick: returns {pickResult} (line 165)");
-            }
-
-            return pickResult;
+            RuleLog.Every("HubRules.Pick:165", RuleLog.StatusSeconds, $"HubRules.Pick: returns {pickResult}");
         }
+
+        return pickResult;
     }
 
     /// May a troll whose hub is `hubDistance` (flat metres from the hub, -1 = it has no hub) farm at a spot `spotToHub`
@@ -402,9 +364,9 @@ internal static partial class HubRules
     /// other owners and negative distances are ignored; ties: the first); -1 = none. `distance` = its distance (-1).
     internal static int NearestOwned(long owner, long[] owners, float[] distances, out float distance)
     {
-        if (RuleLog.Due("HubRules.NearestOwned", 2d))
+        if (RuleLog.Due("HubRules.NearestOwned", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.NearestOwned", 2d,
+            RuleLog.Every("HubRules.NearestOwned", RuleLog.StatusSeconds,
                 $"HubRules.NearestOwned(owner={owner}, owners={owners}, distances={distances})");
         }
 
@@ -424,16 +386,14 @@ internal static partial class HubRules
             }
         }
 
+        int nearestOwned = best;
+        if (RuleLog.Due("HubRules.NearestOwned:190", RuleLog.StatusSeconds))
         {
-            int nearestOwned = best;
-            if (RuleLog.Due("HubRules.NearestOwned:190", 2d))
-            {
-                RuleLog.Every("HubRules.NearestOwned:190", 2d,
-                    $"HubRules.NearestOwned: returns {nearestOwned} (line 190)");
-            }
-
-            return nearestOwned;
+            RuleLog.Every("HubRules.NearestOwned:190", RuleLog.StatusSeconds,
+                $"HubRules.NearestOwned: returns {nearestOwned}");
         }
+
+        return nearestOwned;
     }
 
     /// D-162 (user 2026-10-31): should a troll without a follow order walk back to its hub? It starts when it is
@@ -441,35 +401,31 @@ internal static partial class HubRules
     /// - the gap stops it from turning round at the line. Expected outcome: false without a hub (`distance` -1).
     internal static bool ShouldReturn(bool hasHub, float distance, bool returning)
     {
-        if (RuleLog.Due("HubRules.ShouldReturn", 2d))
+        if (RuleLog.Due("HubRules.ShouldReturn", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubRules.ShouldReturn", 2d,
+            RuleLog.Every("HubRules.ShouldReturn", RuleLog.StatusSeconds,
                 $"HubRules.ShouldReturn(hasHub={hasHub}, distance={distance}, returning={returning})");
         }
 
         if (!hasHub || distance < 0f)
         {
+            if (RuleLog.Due("HubRules.ShouldReturn:200", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("HubRules.ShouldReturn:200", 2d))
-                {
-                    RuleLog.Every("HubRules.ShouldReturn:200", 2d,
-                        $"HubRules.ShouldReturn: returns false (line 200) - inputs (hasHub={hasHub}, " +
-                        $"distance={distance}, returning={returning})");
-                }
-
-                return false;
+                RuleLog.Every("HubRules.ShouldReturn:200", RuleLog.StatusSeconds,
+                    $"HubRules.ShouldReturn: returns false - inputs (hasHub={hasHub}, " +
+                    $"distance={distance}, returning={returning})");
             }
+
+            return false;
         }
 
+        bool shouldReturn = returning ? distance > FarmLeash : distance > AutoReach;
+        if (RuleLog.Due("HubRules.ShouldReturn:203", RuleLog.StatusSeconds))
         {
-            bool shouldReturn = returning ? distance > FarmLeash : distance > AutoReach;
-            if (RuleLog.Due("HubRules.ShouldReturn:203", 2d))
-            {
-                RuleLog.Every("HubRules.ShouldReturn:203", 2d,
-                    $"HubRules.ShouldReturn: returns {shouldReturn} (line 203)");
-            }
-
-            return shouldReturn;
+            RuleLog.Every("HubRules.ShouldReturn:203", RuleLog.StatusSeconds,
+                $"HubRules.ShouldReturn: returns {shouldReturn}");
         }
+
+        return shouldReturn;
     }
 }

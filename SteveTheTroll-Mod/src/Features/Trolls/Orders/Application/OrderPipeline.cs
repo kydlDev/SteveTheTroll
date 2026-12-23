@@ -1,3 +1,5 @@
+// OrderPipeline.cs - D-170, orders slice: OrderInput -> validation (key pressed, player alive, no menu ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -41,20 +43,18 @@ internal sealed class OrderPipeline
     /// without a steerable own troll.
     internal OperationResponse<OrderKind> Evaluate(OrderInput input)
     {
-        if (RuleLog.Due("OrderPipeline.Evaluate", 2d))
+        if (RuleLog.Due("OrderPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("OrderPipeline.Evaluate", 2d, $"OrderPipeline.Evaluate(input={input})");
+            RuleLog.Every("OrderPipeline.Evaluate", RuleLog.StatusSeconds, $"OrderPipeline.Evaluate(input={input})");
         }
 
+        OperationResponse<OrderKind> run = _pipeline.Run(input);
+        if (RuleLog.Due("OrderPipeline.Evaluate:41", RuleLog.StatusSeconds))
         {
-            OperationResponse<OrderKind> run = _pipeline.Run(input);
-            if (RuleLog.Due("OrderPipeline.Evaluate:41", 2d))
-            {
-                RuleLog.Every("OrderPipeline.Evaluate:41", 2d,
-                    $"OrderPipeline.Evaluate: returns {run} (line 41)");
-            }
-
-            return run;
+            RuleLog.Every("OrderPipeline.Evaluate:41", RuleLog.StatusSeconds,
+                $"OrderPipeline.Evaluate: returns {run}");
         }
+
+        return run;
     }
 }

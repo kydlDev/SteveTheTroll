@@ -1,3 +1,5 @@
+// CliffTestHooks.Baked.cs - 2026-11-14 (user: "keep 100 m of flat area and do cliffs beyond that"): the KydlFlat ...
+
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;

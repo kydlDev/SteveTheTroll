@@ -1,3 +1,5 @@
+// TrollRecovery.Part2.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Part2.cs ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -26,9 +28,9 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SwingIfReady:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SwingIfReady:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.SwingIfReady:0", 2d,
+            ModLog.Every("TrollRecovery.SwingIfReady:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.SwingIfReady: done - busy {busy} - inputs (point={point})");
         }
     }
@@ -59,9 +61,9 @@ internal sealed partial class TrollRecovery
             Classify(best, bestD, out rageable, out headOn);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Probe:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Probe:0", 2d,
+            ModLog.Every("TrollRecovery.Probe:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.Probe: done - rageable {rageable}, head on {headOn} - inputs (kind={_kind}, " +
                 $"tick {Environment.TickCount})");
         }
@@ -87,10 +89,10 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.NearestHit:547", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.NearestHit:547", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.NearestHit:547", 2d,
-                $"TrollRecovery.NearestHit: returns {best.collider} (line 547) - inputs (dir={dir}) - {bestD}");
+            ModLog.Every("TrollRecovery.NearestHit:547", RuleLog.StatusSeconds,
+                $"TrollRecovery.NearestHit: returns {best.collider} - inputs (dir={dir}) - {bestD}");
         }
 
         return best;
@@ -122,9 +124,9 @@ internal sealed partial class TrollRecovery
         }
 
         headOn = HeadOnWith(ch);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Classify:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Classify:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Classify:0", 2d,
+            ModLog.Every("TrollRecovery.Classify:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.Classify: done - kind {_kind}, rageable {rageable}, head on {headOn} - inputs " +
                 $"(c={c}, bestD={bestD})");
         }
@@ -143,10 +145,10 @@ internal sealed partial class TrollRecovery
             root = piece.gameObject;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RootObject:598", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RootObject:598", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.RootObject:598", 2d,
-                $"TrollRecovery.RootObject: returns {root} (line 598) - inputs (c={c})");
+            ModLog.Every("TrollRecovery.RootObject:598", RuleLog.StatusSeconds,
+                $"TrollRecovery.RootObject: returns {root} - inputs (c={c})");
         }
 
         return root;
@@ -169,9 +171,9 @@ internal sealed partial class TrollRecovery
                         LayerMask.LayerToName(c.gameObject.layer));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LogPiece:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LogPiece:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.LogPiece:0", 2d,
+            ModLog.Every("TrollRecovery.LogPiece:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.LogPiece: done - inputs (piece={piece}, c={c})");
         }
     }
@@ -194,10 +196,10 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.HeadOnWith:643", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.HeadOnWith:643", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.HeadOnWith:643", 2d,
-                $"TrollRecovery.HeadOnWith: returns {headOn} (line 643) - inputs (ch={ch})");
+            ModLog.Every("TrollRecovery.HeadOnWith:643", RuleLog.StatusSeconds,
+                $"TrollRecovery.HeadOnWith: returns {headOn} - inputs (ch={ch})");
         }
 
         return headOn;

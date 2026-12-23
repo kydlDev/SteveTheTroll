@@ -1,3 +1,5 @@
+// PieceCopy.cs - D-064: copies of a building piece's solid colliders (no networking, no WearNTear) for ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using UnityEngine;
@@ -13,9 +15,9 @@ internal static class PieceCopy
     /// outcome: how many.
     internal static int Colliders(GameObject prefab, Transform to)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Colliders", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Colliders", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PieceCopy.Colliders", 2d, $"PieceCopy.Colliders(prefab={prefab}, to={to})");
+            ModLog.Every("PieceCopy.Colliders", RuleLog.StatusSeconds, $"PieceCopy.Colliders(prefab={prefab}, to={to})");
         }
 
         Transform src = prefab.transform;
@@ -75,49 +77,43 @@ internal static class PieceCopy
             n++;
         }
 
+        int collidersResult = n;
+        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Colliders:71", RuleLog.StatusSeconds))
         {
-            int collidersResult = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Colliders:71", 2d))
-            {
-                ModLog.Every("PieceCopy.Colliders:71", 2d, $"PieceCopy.Colliders: returns {collidersResult} (line 71)");
-            }
-
-            return collidersResult;
+            ModLog.Every("PieceCopy.Colliders:71", RuleLog.StatusSeconds, $"PieceCopy.Colliders: returns {collidersResult}");
         }
+
+        return collidersResult;
     }
 
     // Colliders of the worn / broken look (when those are separate from the new look) are left out.
     private static bool Skip(WearNTear wnt, Transform t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PieceCopy.Skip", 2d, $"PieceCopy.Skip(wnt={wnt}, t={t})");
+            ModLog.Every("PieceCopy.Skip", RuleLog.StatusSeconds, $"PieceCopy.Skip(wnt={wnt}, t={t})");
         }
 
         if (wnt == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip:80", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip:80", 2d))
-                {
-                    ModLog.Every("PieceCopy.Skip:80", 2d,
-                        $"PieceCopy.Skip: returns false (line 80) - inputs (wnt={wnt}, t={t})");
-                }
-
-                return false;
+                ModLog.Every("PieceCopy.Skip:80", RuleLog.StatusSeconds,
+                    $"PieceCopy.Skip: returns false - inputs (wnt={wnt}, t={t})");
             }
+
+            return false;
         }
 
         if (wnt.m_new != null && t.IsChildOf(wnt.m_new.transform))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip:85", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PieceCopy.Skip:85", 2d))
-                {
-                    ModLog.Every("PieceCopy.Skip:85", 2d,
-                        $"PieceCopy.Skip: returns false (line 85) - inputs (wnt={wnt}, t={t})");
-                }
-
-                return false;
+                ModLog.Every("PieceCopy.Skip:85", RuleLog.StatusSeconds,
+                    $"PieceCopy.Skip: returns false - inputs (wnt={wnt}, t={t})");
             }
+
+            return false;
         }
 
         return (wnt.m_worn != null && t.IsChildOf(wnt.m_worn.transform)) ||

@@ -1,3 +1,5 @@
+// SignMenuView.cs - What the sign menu needs from the outside: the game (HubSignMenu in the mod) or the ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;

@@ -1,3 +1,5 @@
+// LedgeRulesTests.cs - Item 5 (user 2026-11-06): the ledge walk - a troll goes down / up a cliff on its way ...
+
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

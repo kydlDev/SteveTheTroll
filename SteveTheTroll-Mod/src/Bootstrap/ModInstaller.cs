@@ -1,3 +1,5 @@
+// ModInstaller.cs - Composition root (MIGRATION_DECISIONS A4): the mod's KY hub page (title + Settings ...
+
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -70,15 +72,13 @@ internal sealed class ModInstaller
             ModLog.Verbose("ModInstaller: refresh - " + r);
         }
 
+        bool isSuccess = r.IsSuccess;
+        if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Refresh:73", RuleLog.StatusSeconds))
         {
-            bool isSuccess = r.IsSuccess;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Refresh:73", 2d))
-            {
-                ModLog.Every("ModInstaller.Refresh:73", 2d, $"ModInstaller.Refresh: returns {isSuccess} (line 73)");
-            }
-
-            return isSuccess;
+            ModLog.Every("ModInstaller.Refresh:73", RuleLog.StatusSeconds, $"ModInstaller.Refresh: returns {isSuccess}");
         }
+
+        return isSuccess;
     }
 
     /// Mod unload. Expected outcome: every feature stopped and the mod page removed.
@@ -96,15 +96,13 @@ internal sealed class ModInstaller
             Current = null;
         }
 
+        bool uninstall = r.IsSuccess && gone;
+        if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Uninstall:87", RuleLog.StatusSeconds))
         {
-            bool uninstall = r.IsSuccess && gone;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModInstaller.Uninstall:87", 2d))
-            {
-                ModLog.Every("ModInstaller.Uninstall:87", 2d,
-                    $"ModInstaller.Uninstall: returns {uninstall} (line 87)");
-            }
-
-            return uninstall;
+            ModLog.Every("ModInstaller.Uninstall:87", RuleLog.StatusSeconds,
+                $"ModInstaller.Uninstall: returns {uninstall}");
         }
+
+        return uninstall;
     }
 }

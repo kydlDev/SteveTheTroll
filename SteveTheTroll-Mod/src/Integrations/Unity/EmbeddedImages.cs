@@ -1,3 +1,5 @@
+// EmbeddedImages.cs - Small images embedded in the DLL as resources (csproj EmbeddedResource with a ...
+
 using System;
 using System.IO;
 using System.Reflection;
@@ -32,28 +34,24 @@ internal static class EmbeddedImages
             ModLog.Warn(
                 $"EmbeddedImages: ImageConversion.LoadImage(Texture2D, byte[], bool) not found in this game version " +
                 $"(tick {Environment.TickCount})");
+            if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:32", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:32", 2d))
-                {
-                    ModLog.Every("EmbeddedImages.Load:32", 2d,
-                        $"EmbeddedImages.Load: returns false (line 32) - inputs (tex={tex}, data={data}, " +
-                        $"markNonReadable={markNonReadable})");
-                }
-
-                return false;
+                ModLog.Every("EmbeddedImages.Load:32", RuleLog.StatusSeconds,
+                    $"EmbeddedImages.Load: returns false - inputs (tex={tex}, data={data}, " +
+                    $"markNonReadable={markNonReadable})");
             }
+
+            return false;
         }
 
         bool loaded = (bool)_loadImage.Invoke(null, new object[] { tex, data, markNonReadable });
+        bool load = loaded;
+        if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:36", RuleLog.StatusSeconds))
         {
-            bool load = loaded;
-            if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:36", 2d))
-            {
-                ModLog.Every("EmbeddedImages.Load:36", 2d, $"EmbeddedImages.Load: returns {load} (line 36)");
-            }
-
-            return load;
+            ModLog.Every("EmbeddedImages.Load:36", RuleLog.StatusSeconds, $"EmbeddedImages.Load: returns {load}");
         }
+
+        return load;
     }
 
     /// The sprite of the PNG resource `logicalName`, or null (logged) when it is missing or not a PNG. Expected
@@ -76,15 +74,13 @@ internal static class EmbeddedImages
             {
                 ModLog.Warn("EmbeddedImages: '" + logicalName + "' could not be read as an image (" + read + " of " +
                             bytes.Length + " bytes)");
+                if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Sprite:58", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Sprite:58", 2d))
-                    {
-                        ModLog.Every("EmbeddedImages.Sprite:58", 2d,
-                            $"EmbeddedImages.Sprite: returns null (line 58) - inputs (logicalName={logicalName})");
-                    }
-
-                    return null;
+                    ModLog.Every("EmbeddedImages.Sprite:58", RuleLog.StatusSeconds,
+                        $"EmbeddedImages.Sprite: returns null - inputs (logicalName={logicalName})");
                 }
+
+                return null;
             }
 
             var sprite = UnityEngine.Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height),

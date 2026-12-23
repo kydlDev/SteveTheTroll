@@ -1,3 +1,5 @@
+// RecoveryCandidateTests.cs - D-174 (review of far-troll-goes-home): the first detour leg searches several angles ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 

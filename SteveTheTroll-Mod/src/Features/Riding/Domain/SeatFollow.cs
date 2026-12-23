@@ -1,3 +1,5 @@
+// SeatFollow.cs - D-202 (lab ride-shake-still): how fast the rider's seat follows the animated bone it ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -42,55 +44,49 @@ internal static class SeatFollow
     /// for a standing one, so the result does not depend on the frame rate.
     internal static float Share(float speed, float dt)
     {
-        if (RuleLog.Due("SeatFollow.Share", 2d))
+        if (RuleLog.Due("SeatFollow.Share", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatFollow.Share", 2d, $"SeatFollow.Share(speed={speed}, dt={dt})");
+            RuleLog.Every("SeatFollow.Share", RuleLog.StatusSeconds, $"SeatFollow.Share(speed={speed}, dt={dt})");
         }
 
         if (dt <= 0f)
         {
+            if (RuleLog.Due("SeatFollow.Share:38", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("SeatFollow.Share:38", 2d))
-                {
-                    RuleLog.Every("SeatFollow.Share:38", 2d,
-                        $"SeatFollow.Share: returns 1f (line 38) - inputs (speed={speed}, dt={dt})");
-                }
-
-                return 1f;
+                RuleLog.Every("SeatFollow.Share:38", RuleLog.StatusSeconds,
+                    $"SeatFollow.Share: returns 1f - inputs (speed={speed}, dt={dt})");
             }
+
+            return 1f;
         }
 
         float walking = Math.Min(1f, Math.Max(0f, speed / ExactFromSpeed));
         float eased = 1f - (float)Math.Exp(-dt / StillSeconds);
+        float shareResult = eased + (1f - eased) * walking;
+        if (RuleLog.Due("SeatFollow.Share:43", RuleLog.StatusSeconds))
         {
-            float shareResult = eased + (1f - eased) * walking;
-            if (RuleLog.Due("SeatFollow.Share:43", 2d))
-            {
-                RuleLog.Every("SeatFollow.Share:43", 2d, $"SeatFollow.Share: returns {shareResult} (line 43)");
-            }
-
-            return shareResult;
+            RuleLog.Every("SeatFollow.Share:43", RuleLog.StatusSeconds, $"SeatFollow.Share: returns {shareResult}");
         }
+
+        return shareResult;
     }
 
     /// D-214: the share while the troll plays a deliberate animation (an attack or a stagger): 1 = exact, whatever the
     /// speed. Expected outcome: 1 when deliberate, else Share(speed, dt).
     internal static float Share(float speed, float dt, bool deliberate)
     {
-        if (RuleLog.Due("SeatFollow.Share", 2d))
+        if (RuleLog.Due("SeatFollow.Share", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatFollow.Share", 2d, $"SeatFollow.Share(speed={speed}, dt={dt}, deliberate={deliberate})");
+            RuleLog.Every("SeatFollow.Share", RuleLog.StatusSeconds, $"SeatFollow.Share(speed={speed}, dt={dt}, deliberate={deliberate})");
         }
 
+        float shareResult = deliberate ? 1f : Share(speed, dt);
+        if (RuleLog.Due("SeatFollow.Share:50", RuleLog.StatusSeconds))
         {
-            float shareResult = deliberate ? 1f : Share(speed, dt);
-            if (RuleLog.Due("SeatFollow.Share:50", 2d))
-            {
-                RuleLog.Every("SeatFollow.Share:50", 2d, $"SeatFollow.Share: returns {shareResult} (line 50)");
-            }
-
-            return shareResult;
+            RuleLog.Every("SeatFollow.Share:50", RuleLog.StatusSeconds, $"SeatFollow.Share: returns {shareResult}");
         }
+
+        return shareResult;
     }
 
     /// Longest distance (m) the seat may move towards the bone this frame. Expected outcomes: no limit (infinity) for a
@@ -99,55 +95,49 @@ internal static class SeatFollow
     /// exact following without a jump.
     internal static float MaxStep(float speed, float dt)
     {
-        if (RuleLog.Due("SeatFollow.MaxStep", 2d))
+        if (RuleLog.Due("SeatFollow.MaxStep", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatFollow.MaxStep", 2d, $"SeatFollow.MaxStep(speed={speed}, dt={dt})");
+            RuleLog.Every("SeatFollow.MaxStep", RuleLog.StatusSeconds, $"SeatFollow.MaxStep(speed={speed}, dt={dt})");
         }
 
         if (dt <= 0f)
         {
+            float positiveInfinity = float.PositiveInfinity;
+            if (RuleLog.Due("SeatFollow.MaxStep:60", RuleLog.StatusSeconds))
             {
-                float positiveInfinity = float.PositiveInfinity;
-                if (RuleLog.Due("SeatFollow.MaxStep:60", 2d))
-                {
-                    RuleLog.Every("SeatFollow.MaxStep:60", 2d,
-                        $"SeatFollow.MaxStep: returns {positiveInfinity} (line 60)");
-                }
-
-                return positiveInfinity;
+                RuleLog.Every("SeatFollow.MaxStep:60", RuleLog.StatusSeconds,
+                    $"SeatFollow.MaxStep: returns {positiveInfinity}");
             }
+
+            return positiveInfinity;
         }
 
         float walking = Math.Min(1f, Math.Max(0f, speed / ExactFromSpeed));
+        float maxStep = walking >= 1f ? float.PositiveInfinity : MaxStillSpeed * dt / (1f - walking);
+        if (RuleLog.Due("SeatFollow.MaxStep:64", RuleLog.StatusSeconds))
         {
-            float maxStep = walking >= 1f ? float.PositiveInfinity : MaxStillSpeed * dt / (1f - walking);
-            if (RuleLog.Due("SeatFollow.MaxStep:64", 2d))
-            {
-                RuleLog.Every("SeatFollow.MaxStep:64", 2d, $"SeatFollow.MaxStep: returns {maxStep} (line 64)");
-            }
-
-            return maxStep;
+            RuleLog.Every("SeatFollow.MaxStep:64", RuleLog.StatusSeconds, $"SeatFollow.MaxStep: returns {maxStep}");
         }
+
+        return maxStep;
     }
 
     /// D-214: the step limit while the troll plays a deliberate animation: none. Expected outcome: infinity when
     /// deliberate, else MaxStep(speed, dt).
     internal static float MaxStep(float speed, float dt, bool deliberate)
     {
-        if (RuleLog.Due("SeatFollow.MaxStep", 2d))
+        if (RuleLog.Due("SeatFollow.MaxStep", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatFollow.MaxStep", 2d,
+            RuleLog.Every("SeatFollow.MaxStep", RuleLog.StatusSeconds,
                 $"SeatFollow.MaxStep(speed={speed}, dt={dt}, deliberate={deliberate})");
         }
 
+        float maxStep = deliberate ? float.PositiveInfinity : MaxStep(speed, dt);
+        if (RuleLog.Due("SeatFollow.MaxStep:71", RuleLog.StatusSeconds))
         {
-            float maxStep = deliberate ? float.PositiveInfinity : MaxStep(speed, dt);
-            if (RuleLog.Due("SeatFollow.MaxStep:71", 2d))
-            {
-                RuleLog.Every("SeatFollow.MaxStep:71", 2d, $"SeatFollow.MaxStep: returns {maxStep} (line 71)");
-            }
-
-            return maxStep;
+            RuleLog.Every("SeatFollow.MaxStep:71", RuleLog.StatusSeconds, $"SeatFollow.MaxStep: returns {maxStep}");
         }
+
+        return maxStep;
     }
 }

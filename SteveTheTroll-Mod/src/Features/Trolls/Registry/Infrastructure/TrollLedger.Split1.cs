@@ -1,3 +1,5 @@
+// TrollLedger.Split1.cs - Troll Ledger
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,9 +22,9 @@ internal static partial class TrollLedger
     {
         HashSet<string> known;
         bool ok = LedgerRules.TryKnownIds(_scanIds, loaded, out known);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.KnownOrNull", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.KnownOrNull", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.KnownOrNull", 2d, $"TrollLedger.KnownOrNull: scan known {ok}, set {known}");
+            ModLog.Every("TrollLedger.KnownOrNull", RuleLog.StatusSeconds, $"TrollLedger.KnownOrNull: scan known {ok}, set {known}");
         }
 
         return known;
@@ -37,10 +39,10 @@ internal static partial class TrollLedger
             count = ReconcileNow(force);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:514", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Reconcile:514", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Reconcile:514", 2d,
-                $"TrollLedger.Reconcile: returns {count} (line 514) - inputs (force={force})");
+            ModLog.Every("TrollLedger.Reconcile:514", RuleLog.StatusSeconds,
+                $"TrollLedger.Reconcile: returns {count} - inputs (force={force})");
         }
 
         return count;
@@ -77,10 +79,10 @@ internal static partial class TrollLedger
             count = Compare(file, ids, why);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReconcileNow:552", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReconcileNow:552", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.ReconcileNow:552", 2d,
-                $"TrollLedger.ReconcileNow: returns {count} (line 552) - inputs (force={force})");
+            ModLog.Every("TrollLedger.ReconcileNow:552", RuleLog.StatusSeconds,
+                $"TrollLedger.ReconcileNow: returns {count} - inputs (force={force})");
         }
 
         return count;
@@ -100,10 +102,10 @@ internal static partial class TrollLedger
                     (missing.Count - fresh.Count) + " already reported at an earlier visit" +
                     (why.Length > 0 ? " (" + why + ")" : ""));
         Announce(fresh, missing);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Compare:573", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Compare:573", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Compare:573", 2d,
-                $"TrollLedger.Compare: returns {missing.Count} (line 573) - {fresh.Count} new - inputs " +
+            ModLog.Every("TrollLedger.Compare:573", RuleLog.StatusSeconds,
+                $"TrollLedger.Compare: returns {missing.Count} - {fresh.Count} new - inputs " +
                 $"(ids={ids.Count})");
         }
 
@@ -140,9 +142,9 @@ internal static partial class TrollLedger
             LogStillMissing(missing);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Announce:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Announce:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Announce:0", 2d,
+            ModLog.Every("TrollLedger.Announce:0", RuleLog.StatusSeconds,
                 $"TrollLedger.Announce: done - {fresh.Count} new, {missing.Count} missing");
         }
     }
@@ -166,9 +168,9 @@ internal static partial class TrollLedger
             ModLog.Verbose("TrollLedger: still missing (reported before, kept as evidence): " + still);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.LogStillMissing:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.LogStillMissing:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.LogStillMissing:0", 2d,
+            ModLog.Every("TrollLedger.LogStillMissing:0", RuleLog.StatusSeconds,
                 $"TrollLedger.LogStillMissing: done - {missing.Count} missing");
         }
     }
@@ -178,9 +180,9 @@ internal static partial class TrollLedger
     /// loaded, frozen, dead, missing); trolls of the last session that are gone stay in it.
     internal static string Build(IList<TrollInfo> trolls)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Build", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Build", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Build", 2d, $"TrollLedger.Build(trolls={trolls})");
+            ModLog.Every("TrollLedger.Build", RuleLog.StatusSeconds, $"TrollLedger.Build(trolls={trolls})");
         }
 
         if (!_read)
@@ -229,9 +231,9 @@ internal static partial class TrollLedger
 
     private static string Safe(string world)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Safe", 2d, $"TrollLedger.Safe(world={world})");
+            ModLog.Every("TrollLedger.Safe", RuleLog.StatusSeconds, $"TrollLedger.Safe(world={world})");
         }
 
         foreach (char c in Path.GetInvalidFileNameChars())
@@ -239,14 +241,12 @@ internal static partial class TrollLedger
             world = (world ?? "world").Replace(c, '_');
         }
 
+        string safe = string.IsNullOrEmpty(world) ? "world" : world;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe:706", RuleLog.StatusSeconds))
         {
-            string safe = string.IsNullOrEmpty(world) ? "world" : world;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Safe:706", 2d))
-            {
-                ModLog.Every("TrollLedger.Safe:706", 2d, $"TrollLedger.Safe: returns {safe} (line 706)");
-            }
-
-            return safe;
+            ModLog.Every("TrollLedger.Safe:706", RuleLog.StatusSeconds, $"TrollLedger.Safe: returns {safe}");
         }
+
+        return safe;
     }
 }

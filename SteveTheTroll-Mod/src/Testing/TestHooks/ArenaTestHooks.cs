@@ -1,3 +1,5 @@
+// ArenaTestHooks.cs - The arena hooks of the suite (D-171 / D-172). Where the player stands comes from the ...
+
 using System;
 using System.Collections.Generic;
 using HarmonyLib;

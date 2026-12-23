@@ -1,3 +1,5 @@
+// TestingPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the Testing feature, declared here; ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -15,9 +17,9 @@ internal static class TreeDamageLog_Patch
 {
     internal static void Prefix(TreeBase __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TreeDamageLog_Patch.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TreeDamageLog_Patch.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TreeDamageLog_Patch.Prefix", 2d,
+            ModLog.Every("TreeDamageLog_Patch.Prefix", RuleLog.StatusSeconds,
                 $"TreeDamageLog_Patch.Prefix(__instance={__instance}, hit={hit})");
         }
 
@@ -33,9 +35,9 @@ internal static class CombatTestHooks_HoldStill
     [HarmonyPriority(Priority.Last)]
     private static void Postfix(MonsterAI __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CombatTestHooks_HoldStill.Postfix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CombatTestHooks_HoldStill.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CombatTestHooks_HoldStill.Postfix", 2d,
+            ModLog.Every("CombatTestHooks_HoldStill.Postfix", RuleLog.StatusSeconds,
                 $"CombatTestHooks_HoldStill.Postfix(__instance={__instance})");
         }
 
@@ -50,22 +52,20 @@ internal static class MobSpawnBlock_Patch
 {
     internal static bool Prefix(SpawnSystem.SpawnData critter, Vector3 spawnPoint)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("MobSpawnBlock_Patch.Prefix", 2d,
+            ModLog.Every("MobSpawnBlock_Patch.Prefix", RuleLog.StatusSeconds,
                 $"MobSpawnBlock_Patch.Prefix(critter={critter}, spawnPoint={spawnPoint})");
         }
 
+        bool allows = MobSpawnBlock.Allows(critter, spawnPoint);
+        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix:41", RuleLog.StatusSeconds))
         {
-            bool allows = MobSpawnBlock.Allows(critter, spawnPoint);
-            if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Patch.Prefix:41", 2d))
-            {
-                ModLog.Every("MobSpawnBlock_Patch.Prefix:41", 2d,
-                    $"MobSpawnBlock_Patch.Prefix: returns {allows} (line 41)");
-            }
-
-            return allows;
+            ModLog.Every("MobSpawnBlock_Patch.Prefix:41", RuleLog.StatusSeconds,
+                $"MobSpawnBlock_Patch.Prefix: returns {allows}");
         }
+
+        return allows;
     }
 }
 
@@ -76,9 +76,9 @@ internal static class MobSpawnBlock_Appeared
 {
     internal static void Postfix(Character __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Appeared.Postfix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("MobSpawnBlock_Appeared.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("MobSpawnBlock_Appeared.Postfix", 2d,
+            ModLog.Every("MobSpawnBlock_Appeared.Postfix", RuleLog.StatusSeconds,
                 $"MobSpawnBlock_Appeared.Postfix(__instance={__instance})");
         }
 
@@ -92,9 +92,9 @@ internal static class RecoveryTestHooks_CountWallHits
 {
     internal static void Prefix(WearNTear __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryTestHooks_CountWallHits.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryTestHooks_CountWallHits.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryTestHooks_CountWallHits.Prefix", 2d,
+            ModLog.Every("RecoveryTestHooks_CountWallHits.Prefix", RuleLog.StatusSeconds,
                 $"RecoveryTestHooks_CountWallHits.Prefix(__instance={__instance}, hit={hit})");
         }
 

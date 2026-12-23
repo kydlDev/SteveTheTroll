@@ -1,3 +1,5 @@
+// CostumeItems.cs - T-009d (D-069 .. D-072, D-075): the troll mascot costume (helmet, chest, legs) and the ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -97,30 +99,26 @@ internal static partial class CostumeItems
         ModLog.Verbose(
             $"CostumeItems: waiting for vanilla prefabs (HelmetTrollLeather, ArmorTrollLeatherChest, " +
             $"ArmorTrollLeatherLegs, SledgeIron) (tick {Environment.TickCount})");
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Install:107", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Install:107", 2d))
-            {
-                ModLog.Every("CostumeItems.Install:107", 2d,
-                    $"CostumeItems.Install: returns true (line 107) (tick {Environment.TickCount})");
-            }
-
-            return true;
+            ModLog.Every("CostumeItems.Install:107", RuleLog.StatusSeconds,
+                $"CostumeItems.Install: returns true (tick {Environment.TickCount})");
         }
+
+        return true;
     }
 
     private static void Add()
     {
         if (_added)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:122", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Add:122", 2d))
-                {
-                    ModLog.Every("CostumeItems.Add:114", 2d,
-                        $"CostumeItems.Add: returns (line 122) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("CostumeItems.Add:114", RuleLog.StatusSeconds,
+                    $"CostumeItems.Add: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _added = true;
@@ -175,18 +173,18 @@ internal static partial class CostumeItems
 
     private static string IconOf(ItemDrop.ItemData.ItemType type)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.IconOf", 2d, $"CostumeItems.IconOf(type={type})");
+            ModLog.Every("CostumeItems.IconOf", RuleLog.StatusSeconds, $"CostumeItems.IconOf(type={type})");
         }
 
         string lowerIcon = type == ItemDrop.ItemData.ItemType.Chest
             ? BundleAssets.CostumeChestIcon
             : BundleAssets.CostumeLegsIcon;
         string icon = type == ItemDrop.ItemData.ItemType.Helmet ? BundleAssets.CostumeHelmetIcon : lowerIcon;
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf:191", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.IconOf:191", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.IconOf:191", 2d, $"CostumeItems.IconOf: returns {icon} (line 191)");
+            ModLog.Every("CostumeItems.IconOf:191", RuleLog.StatusSeconds, $"CostumeItems.IconOf: returns {icon}");
         }
 
         return icon;
@@ -251,15 +249,13 @@ internal static partial class CostumeItems
                          (p != null) + ")");
         }
 
+        GameObject partResult = c != null ? c.gameObject : null;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:260", RuleLog.StatusSeconds))
         {
-            GameObject partResult = c != null ? c.gameObject : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Part:260", 2d))
-            {
-                ModLog.Every("CostumeItems.Part:260", 2d, $"CostumeItems.Part: returns {partResult} (line 260)");
-            }
-
-            return partResult;
+            ModLog.Every("CostumeItems.Part:260", RuleLog.StatusSeconds, $"CostumeItems.Part: returns {partResult}");
         }
+
+        return partResult;
     }
 
     private static bool AddArmor(string name, string basePrefab, string token, string partsPrefab, string partChild,
@@ -267,10 +263,10 @@ internal static partial class CostumeItems
     {
         GameObject part = Part(partsPrefab, partChild);
         bool added = part != null && CloneArmor(name, basePrefab, token, part, partChild, type);
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddArmor:276", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddArmor:276", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.AddArmor:0", 2d,
-                $"CostumeItems.AddArmor: returns {added} (line 276) - inputs (name={name}, basePrefab={basePrefab}, " +
+            ModLog.Every("CostumeItems.AddArmor:0", RuleLog.StatusSeconds,
+                $"CostumeItems.AddArmor: returns {added} - inputs (name={name}, basePrefab={basePrefab}, " +
                 $"token={token}, partsPrefab={partsPrefab}, partChild={partChild}, type={type})");
         }
 
@@ -290,10 +286,10 @@ internal static partial class CostumeItems
         cfg.AddRequirement("TrollHide", SlipperItem.TrollHideCost, SlipperItem.UpgradeCostPerItem);
         cfg.AddRequirement("DeerHide", 4);
         cfg.AddRequirement("Blueberries", 6, SlipperItem.UpgradeCostPerItem, false);
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.SpecOf:297", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.SpecOf:297", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.SpecOf:297", 2d,
-                $"CostumeItems.SpecOf: returns {cfg} (line 297) - inputs (token={token})");
+            ModLog.Every("CostumeItems.SpecOf:297", RuleLog.StatusSeconds,
+                $"CostumeItems.SpecOf: returns {cfg} - inputs (token={token})");
         }
 
         return cfg;
@@ -345,10 +341,10 @@ internal static partial class CostumeItems
                 "");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.CloneArmor:352", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.CloneArmor:352", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.CloneArmor:0", 2d,
-                $"CostumeItems.CloneArmor: returns {added} (line 352) - inputs (name={name}, " +
+            ModLog.Every("CostumeItems.CloneArmor:0", RuleLog.StatusSeconds,
+                $"CostumeItems.CloneArmor: returns {added} - inputs (name={name}, " +
                 $"basePrefab={basePrefab}, " +
                 $"token={token}, partChild={partChild}, type={type})");
         }
@@ -364,10 +360,10 @@ internal static partial class CostumeItems
         GameObject mine = Object.Instantiate(part, item.ItemPrefab.transform, false);
         mine.name = partChild;
         mine.SetActive(partChild != "attach_skin");
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.MountPart:369", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.MountPart:369", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.MountPart:0", 2d,
-                $"CostumeItems.MountPart: returns {mine} (line 369) - removed {removed} - inputs " +
+            ModLog.Every("CostumeItems.MountPart:0", RuleLog.StatusSeconds,
+                $"CostumeItems.MountPart: returns {mine} - removed {removed} - inputs " +
                 $"(partChild={partChild})");
         }
 
@@ -413,10 +409,10 @@ internal static partial class CostumeItems
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.GroundLook:418", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.GroundLook:418", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.GroundLook:0", 2d,
-                $"CostumeItems.GroundLook: returns {ground} (line 418) - removed {groundRemoved} - inputs " +
+            ModLog.Every("CostumeItems.GroundLook:0", RuleLog.StatusSeconds,
+                $"CostumeItems.GroundLook: returns {ground} - removed {groundRemoved} - inputs " +
                 $"(name={name}, " +
                 $"type={type})");
         }
@@ -444,10 +440,10 @@ internal static partial class CostumeItems
             s.m_helmetHideBeard = ItemDrop.ItemData.HelmetHairType.Hidden;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ArmorStats:447", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ArmorStats:447", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.ArmorStats:0", 2d,
-                $"CostumeItems.ArmorStats: returns {s} (line 447) - inputs (type={type})");
+            ModLog.Every("CostumeItems.ArmorStats:0", RuleLog.StatusSeconds,
+                $"CostumeItems.ArmorStats: returns {s} - inputs (type={type})");
         }
 
         return s;
@@ -469,10 +465,10 @@ internal static partial class CostumeItems
             result = points.Count == 0 ? "no collider (no mesh)" : ReplaceColliders(item, BoxAround(points));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:471", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.FitCollider:471", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.FitCollider:471", 2d,
-                $"CostumeItems.FitCollider: returns {result} (line 471) - inputs (item={item}, look={look})");
+            ModLog.Every("CostumeItems.FitCollider:471", RuleLog.StatusSeconds,
+                $"CostumeItems.FitCollider: returns {result} - inputs (item={item}, look={look})");
         }
 
         return result;
@@ -499,9 +495,9 @@ internal sealed class ClubPose : MonoBehaviour
 
     private void Awake()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.Awake", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.Awake", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubPose.Awake", 2d, $"ClubPose.Awake: entered (tick {Environment.TickCount})");
+            ModLog.Every("ClubPose.Awake", RuleLog.StatusSeconds, $"ClubPose.Awake: entered (tick {Environment.TickCount})");
         }
 
         _rest = transform.localRotation;
@@ -527,15 +523,13 @@ internal sealed class ClubPose : MonoBehaviour
         if (Mathf.Approximately(o, _o) && Mathf.Approximately(u, _u) && Mathf.Approximately(t, _t) &&
             Mathf.Approximately(sl, _s))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:634", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.LateUpdate:634", 2d))
-                {
-                    ModLog.Every("ClubPose.LateUpdate:467", 2d,
-                        $"ClubPose.LateUpdate: returns (line 634) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("ClubPose.LateUpdate:467", RuleLog.StatusSeconds,
+                    $"ClubPose.LateUpdate: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _o = o;

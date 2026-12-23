@@ -1,3 +1,5 @@
+// TrollsFarmingPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsFarming feature, declared ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -14,21 +16,19 @@ internal static class TrollFarming_Steer
 {
     internal static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarming_Steer.Prefix", 2d,
+            ModLog.Every("TrollFarming_Steer.Prefix", RuleLog.StatusSeconds,
                 $"TrollFarming_Steer.Prefix(__instance={__instance}, dt={dt}, __result={__result})");
         }
 
+        bool prefix = TrollFarming.Steer.Prefix(__instance, dt, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix:17", RuleLog.StatusSeconds))
         {
-            bool prefix = TrollFarming.Steer.Prefix(__instance, dt, ref __result);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming_Steer.Prefix:17", 2d))
-            {
-                ModLog.Every("TrollFarming_Steer.Prefix:17", 2d,
-                    $"TrollFarming_Steer.Prefix: returns {prefix} (line 17)");
-            }
-
-            return prefix;
+            ModLog.Every("TrollFarming_Steer.Prefix:17", RuleLog.StatusSeconds,
+                $"TrollFarming_Steer.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }

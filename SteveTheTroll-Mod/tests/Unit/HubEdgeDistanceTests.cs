@@ -1,3 +1,5 @@
+// HubEdgeDistanceTests.cs - D-217 (user 2026-11-10: "yes, everything should be from the outer limit"): every hub ...
+
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 

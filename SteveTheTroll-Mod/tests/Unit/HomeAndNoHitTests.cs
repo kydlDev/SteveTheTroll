@@ -1,3 +1,5 @@
+// HomeAndNoHitTests.cs - D-097: home spots on a ring 15 m around the bed (never on top of it); no-hit circle ...
+
 using System.Collections.Generic;
 using UnityEngine;
 

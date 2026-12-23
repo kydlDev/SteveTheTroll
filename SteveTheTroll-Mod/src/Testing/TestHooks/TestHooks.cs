@@ -1,3 +1,5 @@
+// TestHooks.cs - D-160: hooks for DrakesTestLab suites (Tests/suites/SteveTheTroll). Actions call the ...
+
 using System;
 using System.Collections.Generic;
 using HarmonyLib;

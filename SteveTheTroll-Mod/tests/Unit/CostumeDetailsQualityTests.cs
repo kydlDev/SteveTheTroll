@@ -1,3 +1,5 @@
+// CostumeDetailsQualityTests.cs - Every row of the F6 Costume tab (CostumeDetailsBuilder): the sample, items of quality ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Ui;
 

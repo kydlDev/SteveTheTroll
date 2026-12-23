@@ -1,3 +1,5 @@
+// SttCommand.cs - Base of every stt_ console command. The commands exist only while KydlTools is loaded ...
+
 using KydlCore.Common;
 
 namespace SteveTheTroll.Testing.Commands;

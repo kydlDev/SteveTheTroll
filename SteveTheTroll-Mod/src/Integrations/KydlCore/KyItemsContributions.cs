@@ -1,3 +1,5 @@
+// KyItemsContributions.cs - SteveTheTroll's items and pieces in KydlCore's KY-Items registry (MIGRATION_DECISIONS ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -23,21 +25,19 @@ internal static class KyItemsContributions
 
     internal static string IdOf(string item)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.IdOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.IdOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KyItemsContributions.IdOf", 2d, $"KyItemsContributions.IdOf(item={item})");
+            ModLog.Every("KyItemsContributions.IdOf", RuleLog.StatusSeconds, $"KyItemsContributions.IdOf(item={item})");
         }
 
+        string idOf = "stevethetroll:" + item;
+        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.IdOf:28", RuleLog.StatusSeconds))
         {
-            string idOf = "stevethetroll:" + item;
-            if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.IdOf:28", 2d))
-            {
-                ModLog.Every("KyItemsContributions.IdOf:28", 2d,
-                    $"KyItemsContributions.IdOf: returns {idOf} (line 28)");
-            }
-
-            return idOf;
+            ModLog.Every("KyItemsContributions.IdOf:28", RuleLog.StatusSeconds,
+                $"KyItemsContributions.IdOf: returns {idOf}");
         }
+
+        return idOf;
     }
 
     /// Wants the prefab listed under "stevethetroll:&lt;item&gt;". Expected outcome: true when it is listed now or will
@@ -55,16 +55,14 @@ internal static class KyItemsContributions
         bool now = TryContribute(Wanted[id]);
         ModLog.Verbose("KyItemsContributions: want " + id + " (" + kind + " '" + prefabName + "') - " +
                        (now ? "listed" : "waiting for the prefab"));
+        bool containsKey = Wanted.ContainsKey(id);
+        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.Want:45", RuleLog.StatusSeconds))
         {
-            bool containsKey = Wanted.ContainsKey(id);
-            if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.Want:45", 2d))
-            {
-                ModLog.Every("KyItemsContributions.Want:45", 2d,
-                    $"KyItemsContributions.Want: returns {containsKey} (line 45)");
-            }
-
-            return containsKey;
+            ModLog.Every("KyItemsContributions.Want:45", RuleLog.StatusSeconds,
+                $"KyItemsContributions.Want: returns {containsKey}");
         }
+
+        return containsKey;
     }
 
     /// No longer lists "stevethetroll:&lt;item&gt;" (its feature stopped). Expected outcome: the id is not listed any
@@ -81,21 +79,19 @@ internal static class KyItemsContributions
     /// Is "stevethetroll:&lt;item&gt;" listed in KY-Items now? (test hooks)
     internal static bool Listed(string item)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.Listed", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.Listed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KyItemsContributions.Listed", 2d, $"KyItemsContributions.Listed(item={item})");
+            ModLog.Every("KyItemsContributions.Listed", RuleLog.StatusSeconds, $"KyItemsContributions.Listed(item={item})");
         }
 
+        bool listedResult = KyItems.FindById(IdOf(item)) != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.Listed:62", RuleLog.StatusSeconds))
         {
-            bool listedResult = KyItems.FindById(IdOf(item)) != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.Listed:62", 2d))
-            {
-                ModLog.Every("KyItemsContributions.Listed:62", 2d,
-                    $"KyItemsContributions.Listed: returns {listedResult} (line 62)");
-            }
-
-            return listedResult;
+            ModLog.Every("KyItemsContributions.Listed:62", RuleLog.StatusSeconds,
+                $"KyItemsContributions.Listed: returns {listedResult}");
         }
+
+        return listedResult;
     }
 
     private static void ContributePending(object sender, EventArgs e)
@@ -117,29 +113,25 @@ internal static class KyItemsContributions
     {
         if (KyItems.FindById(w.Id) != null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.TryContribute:84", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.TryContribute:84", 2d))
-                {
-                    ModLog.Every("KyItemsContributions.TryContribute:84", 2d,
-                        $"KyItemsContributions.TryContribute: returns true (line 84) - inputs (w={w})");
-                }
-
-                return true;
+                ModLog.Every("KyItemsContributions.TryContribute:84", RuleLog.StatusSeconds,
+                    $"KyItemsContributions.TryContribute: returns true - inputs (w={w})");
             }
+
+            return true;
         }
 
         GameObject prefab = KyPrefabs.Get(w.Prefab);
         if (prefab == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.TryContribute:90", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.TryContribute:90", 2d))
-                {
-                    ModLog.Every("KyItemsContributions.TryContribute:90", 2d,
-                        $"KyItemsContributions.TryContribute: returns false (line 90) - inputs (w={w})");
-                }
-
-                return false;
+                ModLog.Every("KyItemsContributions.TryContribute:90", RuleLog.StatusSeconds,
+                    $"KyItemsContributions.TryContribute: returns false - inputs (w={w})");
             }
+
+            return false;
         }
 
         KyResult r = KyItems.Contribute(new KyContribution
@@ -156,16 +148,14 @@ internal static class KyItemsContributions
             ModLog.Warn("KyItemsContributions: KY-Items refused " + w.Id + ": " + r.Reason);
         }
 
+        bool tryContribute = r.Accepted && KyItems.FindById(w.Id) != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.TryContribute:107", RuleLog.StatusSeconds))
         {
-            bool tryContribute = r.Accepted && KyItems.FindById(w.Id) != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("KyItemsContributions.TryContribute:107", 2d))
-            {
-                ModLog.Every("KyItemsContributions.TryContribute:107", 2d,
-                    $"KyItemsContributions.TryContribute: returns {tryContribute} (line 107)");
-            }
-
-            return tryContribute;
+            ModLog.Every("KyItemsContributions.TryContribute:107", RuleLog.StatusSeconds,
+                $"KyItemsContributions.TryContribute: returns {tryContribute}");
         }
+
+        return tryContribute;
     }
 
     private sealed class Wish

@@ -1,3 +1,5 @@
+// BackpackTestHooks.cs - D-171 (P6): TestLab hooks for the backpack pickup and the death crates (suite tests ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

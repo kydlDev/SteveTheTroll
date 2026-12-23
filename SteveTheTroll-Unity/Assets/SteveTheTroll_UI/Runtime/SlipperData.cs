@@ -1,3 +1,5 @@
+// SlipperData.cs - What the Slippers tab shows about the item (D-039). Plain data, no Unity / Valheim ...
+
 using System.Collections.Generic;
 
 namespace SteveTheTroll.Ui;

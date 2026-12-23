@@ -1,3 +1,5 @@
+// FeatureTestHooks.cs - TestLab hooks of the KydlDev spec port (MIGRATION_DECISIONS A4, B11, B13): which ...
+
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;

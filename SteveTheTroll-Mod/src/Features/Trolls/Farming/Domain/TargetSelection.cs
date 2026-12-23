@@ -1,3 +1,5 @@
+// TargetSelection.cs - D-170: which range and which goal the search found something for
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Core;
@@ -24,22 +26,20 @@ internal readonly struct SelectionHit
 
     public override string ToString()
     {
-        if (RuleLog.Due("SelectionHit.ToString", 2d))
+        if (RuleLog.Due("SelectionHit.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SelectionHit.ToString", 2d,
+            RuleLog.Every("SelectionHit.ToString", RuleLog.StatusSeconds,
                 $"SelectionHit.ToString: entered (tick {Environment.TickCount})");
         }
 
+        string toString = "range #" + RangeIndex + ", goal #" + GoalIndex;
+        if (RuleLog.Due("SelectionHit.ToString:24", RuleLog.StatusSeconds))
         {
-            string toString = "range #" + RangeIndex + ", goal #" + GoalIndex;
-            if (RuleLog.Due("SelectionHit.ToString:24", 2d))
-            {
-                RuleLog.Every("SelectionHit.ToString:24", 2d,
-                    $"SelectionHit.ToString: returns {toString} (line 24)");
-            }
-
-            return toString;
+            RuleLog.Every("SelectionHit.ToString:24", RuleLog.StatusSeconds,
+                $"SelectionHit.ToString: returns {toString}");
         }
+
+        return toString;
     }
 }
 

@@ -1,3 +1,5 @@
+// HubRules.Split1.cs - Size split of HubRules (PROJECT_RULES 7): the members of HubRules.cs that did not fit ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Domain;
@@ -33,52 +35,44 @@ internal static partial class HubRules
 
         if (followOrder)
         {
+            ReturnStep cancel = ReturnStep.Cancel;
+            if (RuleLog.IsOn())
             {
-                ReturnStep cancel = ReturnStep.Cancel;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"HubRules.ReturnNext: returns {cancel} (line 226)");
-                }
-
-                return cancel;
+                RuleLog.Verbose($"HubRules.ReturnNext: returns {cancel}");
             }
+
+            return cancel;
         }
 
         if (underAttack)
         {
+            ReturnStep yield = ReturnStep.Yield;
+            if (RuleLog.IsOn())
             {
-                ReturnStep yield = ReturnStep.Yield;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"HubRules.ReturnNext: returns {yield} (line 231)");
-                }
-
-                return yield;
+                RuleLog.Verbose($"HubRules.ReturnNext: returns {yield}");
             }
+
+            return yield;
         }
 
         if (distance >= 0f && distance <= FarmLeash)
         {
-            {
-                ReturnStep done = ReturnStep.Done;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"HubRules.ReturnNext: returns {done} (line 236)");
-                }
-
-                return done;
-            }
-        }
-
-        {
-            ReturnStep returnNext = ReturnStep.Walk;
+            ReturnStep done = ReturnStep.Done;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"HubRules.ReturnNext: returns {returnNext} (line 239)");
+                RuleLog.Verbose($"HubRules.ReturnNext: returns {done}");
             }
 
-            return returnNext;
+            return done;
         }
+
+        ReturnStep returnNext = ReturnStep.Walk;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"HubRules.ReturnNext: returns {returnNext}");
+        }
+
+        return returnNext;
     }
 
 
@@ -89,15 +83,13 @@ internal static partial class HubRules
             RuleLog.Verbose($"HubRules.FarmAllowed(hasHub={hasHub}, spotToHub={spotToHub})");
         }
 
+        bool farmAllowed = !hasHub || (spotToHub >= 0f && spotToHub <= FarmLeash);
+        if (RuleLog.IsOn())
         {
-            bool farmAllowed = !hasHub || (spotToHub >= 0f && spotToHub <= FarmLeash);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HubRules.FarmAllowed: returns {farmAllowed} (line 245)");
-            }
-
-            return farmAllowed;
+            RuleLog.Verbose($"HubRules.FarmAllowed: returns {farmAllowed}");
         }
+
+        return farmAllowed;
     }
 
 

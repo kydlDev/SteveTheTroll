@@ -1,3 +1,5 @@
+// DepotDataTests.cs - D-064: the troll depot from the user's dump (23:07): 6 poles + 2 floors, 4 reinforced ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;

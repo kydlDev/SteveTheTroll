@@ -1,3 +1,5 @@
+// Architecture.cs - D-169: which architecture this DLL is built on. The marker lets the lab wrapper ...
+
 namespace SteveTheTroll.Core;
 
 /// <summary>

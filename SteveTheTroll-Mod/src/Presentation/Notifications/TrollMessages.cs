@@ -1,3 +1,5 @@
+// TrollMessages.cs - D-047: the game's own messages about OUR trolls (follow / stay / pet in ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -17,9 +19,9 @@ internal static class TrollMessages
 
     private static void Enter(Tameable t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages.Enter", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages.Enter", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMessages.Enter", 2d, $"TrollMessages.Enter(t={t})");
+            ModLog.Every("TrollMessages.Enter", RuleLog.StatusSeconds, $"TrollMessages.Enter(t={t})");
         }
 
         if (TrollTaming.IsTroll(t))
@@ -30,9 +32,9 @@ internal static class TrollMessages
 
     private static void Leave(Tameable t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages.Leave", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollMessages.Leave", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMessages.Leave", 2d, $"TrollMessages.Leave(t={t})");
+            ModLog.Every("TrollMessages.Leave", RuleLog.StatusSeconds, $"TrollMessages.Leave(t={t})");
         }
 
         if (TrollTaming.IsTroll(t) && _scope > 0)
@@ -46,9 +48,9 @@ internal static class TrollMessages
     {
         internal static void Prefix(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Command.Prefix", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Command.Prefix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Command.Prefix", 2d, $"Command.Prefix(__instance={__instance})");
+                ModLog.Every("Command.Prefix", RuleLog.StatusSeconds, $"Command.Prefix(__instance={__instance})");
             }
 
             Enter(__instance);
@@ -56,9 +58,9 @@ internal static class TrollMessages
 
         internal static void Finalizer(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Command.Finalizer", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Command.Finalizer", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Command.Finalizer", 2d, $"Command.Finalizer(__instance={__instance})");
+                ModLog.Every("Command.Finalizer", RuleLog.StatusSeconds, $"Command.Finalizer(__instance={__instance})");
             }
 
             Leave(__instance);
@@ -70,9 +72,9 @@ internal static class TrollMessages
     {
         internal static void Prefix(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Interact.Prefix", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Interact.Prefix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Interact.Prefix", 2d, $"Interact.Prefix(__instance={__instance})");
+                ModLog.Every("Interact.Prefix", RuleLog.StatusSeconds, $"Interact.Prefix(__instance={__instance})");
             }
 
             Enter(__instance);
@@ -80,9 +82,9 @@ internal static class TrollMessages
 
         internal static void Finalizer(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Interact.Finalizer", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Interact.Finalizer", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Interact.Finalizer", 2d, $"Interact.Finalizer(__instance={__instance})");
+                ModLog.Every("Interact.Finalizer", RuleLog.StatusSeconds, $"Interact.Finalizer(__instance={__instance})");
             }
 
             Leave(__instance);
@@ -94,9 +96,9 @@ internal static class TrollMessages
     {
         internal static void Prefix(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Tame.Prefix", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Tame.Prefix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Tame.Prefix", 2d, $"Tame.Prefix(__instance={__instance})");
+                ModLog.Every("Tame.Prefix", RuleLog.StatusSeconds, $"Tame.Prefix(__instance={__instance})");
             }
 
             Enter(__instance);
@@ -104,9 +106,9 @@ internal static class TrollMessages
 
         internal static void Finalizer(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Tame.Finalizer", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Tame.Finalizer", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Tame.Finalizer", 2d, $"Tame.Finalizer(__instance={__instance})");
+                ModLog.Every("Tame.Finalizer", RuleLog.StatusSeconds, $"Tame.Finalizer(__instance={__instance})");
             }
 
             Leave(__instance);
@@ -120,15 +122,13 @@ internal static class TrollMessages
         {
             if (Passing || _scope <= 0)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("ToLeft.Prefix:93", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("ToLeft.Prefix:93", 2d))
-                    {
-                        ModLog.Every("ToLeft.Prefix:93", 2d,
-                            $"ToLeft.Prefix: returns true (line 93) - inputs (type={type}, msg={msg})");
-                    }
-
-                    return true;
+                    ModLog.Every("ToLeft.Prefix:93", RuleLog.StatusSeconds,
+                        $"ToLeft.Prefix: returns true - inputs (type={type}, msg={msg})");
                 }
+
+                return true;
             }
 
             string before = msg;

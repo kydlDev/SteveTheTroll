@@ -1,3 +1,5 @@
+// OrderScene.cs - What the attack key sees in one frame: the key facts, the nearest own troll, whether ...
+
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;

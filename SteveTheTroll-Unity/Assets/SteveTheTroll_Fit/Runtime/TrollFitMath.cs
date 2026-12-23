@@ -1,3 +1,5 @@
+// TrollFitMath.cs - The foot the figure stands on: its world position, its forward (FootForward) and which ...
+
 using System;
 using UnityEngine;
 

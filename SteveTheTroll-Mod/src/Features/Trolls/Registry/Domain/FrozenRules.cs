@@ -1,3 +1,5 @@
+// FrozenRules.cs - How far the frozen-troll ladder has gone (NEXT_STEPS item 4): mildest first
+
 using System;
 using SteveTheTroll.Core;
 
@@ -38,20 +40,18 @@ internal static class FrozenRules
     /// Did the troll move? Expected outcome: true when `flatMetres` reaches MoveEpsilon.
     internal static bool Moved(float flatMetres)
     {
-        if (RuleLog.Due("FrozenRules.Moved", 2d))
+        if (RuleLog.Due("FrozenRules.Moved", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.Moved", 2d, $"FrozenRules.Moved(flatMetres={flatMetres})");
+            RuleLog.Every("FrozenRules.Moved", RuleLog.StatusSeconds, $"FrozenRules.Moved(flatMetres={flatMetres})");
         }
 
+        bool movedResult = flatMetres >= MoveEpsilon;
+        if (RuleLog.Due("FrozenRules.Moved:36", RuleLog.StatusSeconds))
         {
-            bool movedResult = flatMetres >= MoveEpsilon;
-            if (RuleLog.Due("FrozenRules.Moved:36", 2d))
-            {
-                RuleLog.Every("FrozenRules.Moved:36", 2d, $"FrozenRules.Moved: returns {movedResult} (line 36)");
-            }
-
-            return movedResult;
+            RuleLog.Every("FrozenRules.Moved:36", RuleLog.StatusSeconds, $"FrozenRules.Moved: returns {movedResult}");
         }
+
+        return movedResult;
     }
 
     /// 2026-11-06 (T-214 B1, cliff-walk-high-down): a troll that is HELD (TrollHold: the player looks at it), in an
@@ -59,47 +59,43 @@ internal static class FrozenRules
     /// true only for a travelling troll that is none of those.
     internal static bool ExpectsMovement(bool travelling, bool held, bool inAttack, bool staggering)
     {
-        if (RuleLog.Due("FrozenRules.ExpectsMovement", 2d))
+        if (RuleLog.Due("FrozenRules.ExpectsMovement", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.ExpectsMovement", 2d,
+            RuleLog.Every("FrozenRules.ExpectsMovement", RuleLog.StatusSeconds,
                 $"FrozenRules.ExpectsMovement(travelling={travelling}, held={held}, inAttack={inAttack}, " +
                 $"staggering={staggering})");
         }
 
+        bool expectsMovement = travelling && !held && !inAttack && !staggering;
+        if (RuleLog.Due("FrozenRules.ExpectsMovement:44", RuleLog.StatusSeconds))
         {
-            bool expectsMovement = travelling && !held && !inAttack && !staggering;
-            if (RuleLog.Due("FrozenRules.ExpectsMovement:44", 2d))
-            {
-                RuleLog.Every("FrozenRules.ExpectsMovement:44", 2d,
-                    $"FrozenRules.ExpectsMovement: returns {expectsMovement} (line 44)");
-            }
-
-            return expectsMovement;
+            RuleLog.Every("FrozenRules.ExpectsMovement:44", RuleLog.StatusSeconds,
+                $"FrozenRules.ExpectsMovement: returns {expectsMovement}");
         }
+
+        return expectsMovement;
     }
 
     /// The rung for a troll that has not moved for `stillSeconds`. A troll that is not meant to travel is never frozen.
     /// Expected outcome: None below 10 s.
     internal static FrozenStage StageFor(bool travelling, float stillSeconds)
     {
-        if (RuleLog.Due("FrozenRules.StageFor", 2d))
+        if (RuleLog.Due("FrozenRules.StageFor", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.StageFor", 2d,
+            RuleLog.Every("FrozenRules.StageFor", RuleLog.StatusSeconds,
                 $"FrozenRules.StageFor(travelling={travelling}, stillSeconds={stillSeconds})");
         }
 
         if (!travelling || stillSeconds < ReclaimSeconds)
         {
+            FrozenStage stageFor = FrozenStage.None;
+            if (RuleLog.Due("FrozenRules.StageFor:53", RuleLog.StatusSeconds))
             {
-                FrozenStage stageFor = FrozenStage.None;
-                if (RuleLog.Due("FrozenRules.StageFor:53", 2d))
-                {
-                    RuleLog.Every("FrozenRules.StageFor:53", 2d,
-                        $"FrozenRules.StageFor: returns {stageFor} (line 53)");
-                }
-
-                return stageFor;
+                RuleLog.Every("FrozenRules.StageFor:53", RuleLog.StatusSeconds,
+                    $"FrozenRules.StageFor: returns {stageFor}");
             }
+
+            return stageFor;
         }
 
         FrozenStage lateStage = stillSeconds >= RebuildSeconds ? FrozenStage.Rebuild : FrozenStage.Reclaim;
@@ -108,10 +104,10 @@ internal static class FrozenRules
             lateStage = FrozenStage.CatchUp;
         }
 
-        if (RuleLog.Due("FrozenRules.StageFor:117", 2d))
+        if (RuleLog.Due("FrozenRules.StageFor:117", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.StageFor:117", 2d,
-                $"FrozenRules.StageFor: returns {lateStage} (line 117) - still {stillSeconds} s");
+            RuleLog.Every("FrozenRules.StageFor:117", RuleLog.StatusSeconds,
+                $"FrozenRules.StageFor: returns {lateStage} - still {stillSeconds} s");
         }
 
         return lateStage;
@@ -121,22 +117,20 @@ internal static class FrozenRules
     /// outcome: 0 .. CatchUpMetres.
     internal static float CatchUpStep(float distanceToDestination)
     {
-        if (RuleLog.Due("FrozenRules.CatchUpStep", 2d))
+        if (RuleLog.Due("FrozenRules.CatchUpStep", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.CatchUpStep", 2d,
+            RuleLog.Every("FrozenRules.CatchUpStep", RuleLog.StatusSeconds,
                 $"FrozenRules.CatchUpStep(distanceToDestination={distanceToDestination})");
         }
 
+        float max = Math.Max(0f, Math.Min(CatchUpMetres, distanceToDestination));
+        if (RuleLog.Due("FrozenRules.CatchUpStep:64", RuleLog.StatusSeconds))
         {
-            float max = Math.Max(0f, Math.Min(CatchUpMetres, distanceToDestination));
-            if (RuleLog.Due("FrozenRules.CatchUpStep:64", 2d))
-            {
-                RuleLog.Every("FrozenRules.CatchUpStep:64", 2d,
-                    $"FrozenRules.CatchUpStep: returns {max} (line 64)");
-            }
-
-            return max;
+            RuleLog.Every("FrozenRules.CatchUpStep:64", RuleLog.StatusSeconds,
+                $"FrozenRules.CatchUpStep: returns {max}");
         }
+
+        return max;
     }
 
     /// 2026-11-06 (farm-friend-detour): a loaded own troll that NOBODY owns (owner id 0) is claimed by this client -
@@ -144,20 +138,18 @@ internal static class FrozenRules
     /// outcome: true only for owner id 0 (another peer's troll is left alone).
     internal static bool ShouldClaim(long ownerId)
     {
-        if (RuleLog.Due("FrozenRules.ShouldClaim", 2d))
+        if (RuleLog.Due("FrozenRules.ShouldClaim", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FrozenRules.ShouldClaim", 2d, $"FrozenRules.ShouldClaim(ownerId={ownerId})");
+            RuleLog.Every("FrozenRules.ShouldClaim", RuleLog.StatusSeconds, $"FrozenRules.ShouldClaim(ownerId={ownerId})");
         }
 
+        bool shouldClaim = ownerId == 0L;
+        if (RuleLog.Due("FrozenRules.ShouldClaim:72", RuleLog.StatusSeconds))
         {
-            bool shouldClaim = ownerId == 0L;
-            if (RuleLog.Due("FrozenRules.ShouldClaim:72", 2d))
-            {
-                RuleLog.Every("FrozenRules.ShouldClaim:72", 2d,
-                    $"FrozenRules.ShouldClaim: returns {shouldClaim} (line 72)");
-            }
-
-            return shouldClaim;
+            RuleLog.Every("FrozenRules.ShouldClaim:72", RuleLog.StatusSeconds,
+                $"FrozenRules.ShouldClaim: returns {shouldClaim}");
         }
+
+        return shouldClaim;
     }
 }

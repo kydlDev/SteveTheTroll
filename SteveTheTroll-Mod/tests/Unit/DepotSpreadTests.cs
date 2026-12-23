@@ -1,3 +1,5 @@
+// DepotSpreadTests.cs - / User 2026-12-11: a troll unloads across the 4 chests of a depot, not into one chest ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 

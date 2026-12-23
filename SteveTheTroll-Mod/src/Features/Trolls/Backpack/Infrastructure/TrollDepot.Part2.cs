@@ -1,3 +1,5 @@
+// TrollDepot.Part2.cs - Part 2 of TrollDepot (split out so the class stays under the size limit)
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -13,9 +15,9 @@ internal static partial class TrollDepot
 {
     internal static void Mark(GameObject chest, long owner)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Mark", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Mark", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Mark", 2d, $"TrollDepot.Mark(chest={chest}, owner={owner})");
+            ModLog.Every("TrollDepot.Mark", RuleLog.StatusSeconds, $"TrollDepot.Mark(chest={chest}, owner={owner})");
         }
 
         ZDO z = chest.GetComponent<ZNetView>().GetZDO();
@@ -28,9 +30,9 @@ internal static partial class TrollDepot
     /// A depot chest needs no support and cannot be removed for its materials.
     internal static void Apply(GameObject chest)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Apply", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Apply", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Apply", 2d, $"TrollDepot.Apply(chest={chest})");
+            ModLog.Every("TrollDepot.Apply", RuleLog.StatusSeconds, $"TrollDepot.Apply(chest={chest})");
         }
 
         WearNTear w = chest.GetComponent<WearNTear>();
@@ -76,10 +78,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:86", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OnStack:86", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.OnStack:0", 2d,
-                $"TrollDepot.OnStack: returns {placed} (line 86) - inputs (bed={bed}, owner={owner}, " +
+            ModLog.Every("TrollDepot.OnStack:0", RuleLog.StatusSeconds,
+                $"TrollDepot.OnStack: returns {placed} - inputs (bed={bed}, owner={owner}, " +
                 $"avoidFor={avoidFor})");
         }
 
@@ -98,10 +100,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OwnedFrames:106", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.OwnedFrames:106", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.OwnedFrames:106", 2d,
-                $"TrollDepot.OwnedFrames: returns {frames.Count} frame(s) (line 106) - inputs (bed={bed}, " +
+            ModLog.Every("TrollDepot.OwnedFrames:106", RuleLog.StatusSeconds,
+                $"TrollDepot.OwnedFrames: returns {frames.Count} frame(s) - inputs (bed={bed}, " +
                 $"owner={owner})");
         }
 
@@ -115,10 +117,10 @@ internal static partial class TrollDepot
     {
         bool ok = DepotRules.InRing(Flat(bottom.transform.position - bed), ringMin, ringMax) &&
                   !(avoidFor != null && Busy(bottom.transform.position, avoidFor));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.StackCandidate:121", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.StackCandidate:121", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.StackCandidate:121", 2d,
-                $"TrollDepot.StackCandidate: returns {ok} (line 121) - inputs (bottom={bottom})");
+            ModLog.Every("TrollDepot.StackCandidate:121", RuleLog.StatusSeconds,
+                $"TrollDepot.StackCandidate: returns {ok} - inputs (bottom={bottom})");
         }
 
         return ok;
@@ -141,10 +143,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ColumnTop:146", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ColumnTop:146", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.ColumnTop:146", 2d,
-                $"TrollDepot.ColumnTop: returns {top} (line 146) - {levels} level(s) - inputs (bottom={bottom})");
+            ModLog.Every("TrollDepot.ColumnTop:146", RuleLog.StatusSeconds,
+                $"TrollDepot.ColumnTop: returns {top} - {levels} level(s) - inputs (bottom={bottom})");
         }
 
         return top;
@@ -152,21 +154,19 @@ internal static partial class TrollDepot
 
     internal static float Flat(Vector3 v)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Flat", 2d, $"TrollDepot.Flat(v={v})");
+            ModLog.Every("TrollDepot.Flat", RuleLog.StatusSeconds, $"TrollDepot.Flat(v={v})");
         }
 
         v.y = 0f;
+        float flat = v.magnitude;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat:164", RuleLog.StatusSeconds))
         {
-            float flat = v.magnitude;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Flat:164", 2d))
-            {
-                ModLog.Every("TrollDepot.Flat:164", 2d, $"TrollDepot.Flat: returns {flat} (line 164)");
-            }
-
-            return flat;
+            ModLog.Every("TrollDepot.Flat:164", RuleLog.StatusSeconds, $"TrollDepot.Flat: returns {flat}");
         }
+
+        return flat;
     }
 
     // D-155: a troll-built structure (frame + its 4 flagged chests) is removed as soon as the last item leaves it.
@@ -181,9 +181,9 @@ internal static partial class TrollDepot
             CheckFrames(saved, sv.GetZDO().GetLong(OwnerKey));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RemoveIfEmpty", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.RemoveIfEmpty", 2d,
+            ModLog.Every("TrollDepot.RemoveIfEmpty", RuleLog.StatusSeconds,
                 $"TrollDepot.RemoveIfEmpty: checked {check} - inputs (saved={saved})");
         }
     }
@@ -202,9 +202,9 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.CheckFrames", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.CheckFrames", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.CheckFrames", 2d,
+            ModLog.Every("TrollDepot.CheckFrames", RuleLog.StatusSeconds,
                 $"TrollDepot.CheckFrames: {frames.Count} frame(s), {chestViews.Count} chest(s), owner {owner}");
         }
     }
@@ -230,10 +230,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Judge:230", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Judge:230", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Judge:230", 2d,
-                $"TrollDepot.Judge: returns {hasSaved} (line 230) - {mine.Count} chest(s)");
+            ModLog.Every("TrollDepot.Judge:230", RuleLog.StatusSeconds,
+                $"TrollDepot.Judge: returns {hasSaved} - {mine.Count} chest(s)");
         }
 
         return hasSaved;
@@ -254,10 +254,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ChestsOf:253", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ChestsOf:253", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.ChestsOf:253", 2d,
-                $"TrollDepot.ChestsOf: returns {mine.Count} chest(s) (line 253) - holds the saved one {hasSaved}");
+            ModLog.Every("TrollDepot.ChestsOf:253", RuleLog.StatusSeconds,
+                $"TrollDepot.ChestsOf: returns {mine.Count} chest(s) - holds the saved one {hasSaved}");
         }
 
         return mine;
@@ -277,10 +277,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ChestAt:275", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.ChestAt:275", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.ChestAt:275", 2d,
-                $"TrollDepot.ChestAt: returns {found} (line 275) - at {expected}");
+            ModLog.Every("TrollDepot.ChestAt:275", RuleLog.StatusSeconds,
+                $"TrollDepot.ChestAt: returns {found} - at {expected}");
         }
 
         return found;
@@ -297,10 +297,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.CountEmpty:294", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.CountEmpty:294", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.CountEmpty:294", 2d,
-                $"TrollDepot.CountEmpty: returns {empty} (line 294) - of {mine.Count}");
+            ModLog.Every("TrollDepot.CountEmpty:294", RuleLog.StatusSeconds,
+                $"TrollDepot.CountEmpty: returns {empty} - of {mine.Count}");
         }
 
         return empty;
@@ -314,10 +314,10 @@ internal static partial class TrollDepot
             inUse |= c.IsInUse();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnyInUse:310", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnyInUse:310", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.AnyInUse:310", 2d,
-                $"TrollDepot.AnyInUse: returns {inUse} (line 310) - of {mine.Count}");
+            ModLog.Every("TrollDepot.AnyInUse:310", RuleLog.StatusSeconds,
+                $"TrollDepot.AnyInUse: returns {inUse} - of {mine.Count}");
         }
 
         return inUse;
@@ -335,10 +335,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnyReserved:330", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnyReserved:330", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.AnyReserved:330", 2d,
-                $"TrollDepot.AnyReserved: returns {reserved} (line 330) - of {mine.Count}");
+            ModLog.Every("TrollDepot.AnyReserved:330", RuleLog.StatusSeconds,
+                $"TrollDepot.AnyReserved: returns {reserved} - of {mine.Count}");
         }
 
         return reserved;
@@ -356,10 +356,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.FrameAbove:350", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.FrameAbove:350", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.FrameAbove:350", 2d,
-                $"TrollDepot.FrameAbove: returns {above} (line 350) - {frames.Count} frame(s)");
+            ModLog.Every("TrollDepot.FrameAbove:350", RuleLog.StatusSeconds,
+                $"TrollDepot.FrameAbove: returns {above} - {frames.Count} frame(s)");
         }
 
         return above;
@@ -421,16 +421,14 @@ internal static partial class TrollDepot
             WaitingSince.Remove(k);
         }
 
+        float longestWait = worst;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:416", RuleLog.StatusSeconds))
         {
-            float longestWait = worst;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.LongestWait:416", 2d))
-            {
-                ModLog.Every("TrollDepot.LongestWait:260", 2d,
-                    $"TrollDepot.LongestWait: returns {longestWait} (line 416)");
-            }
-
-            return longestWait;
+            ModLog.Every("TrollDepot.LongestWait:260", RuleLog.StatusSeconds,
+                $"TrollDepot.LongestWait: returns {longestWait}");
         }
+
+        return longestWait;
     }
 
     /// D-159: an empty structure that could not be removed yet (window open, troll reservation, another frame above) is
@@ -449,15 +447,13 @@ internal static partial class TrollDepot
 
         if (Retry.Count == 0 || Time.time < _nextRetry)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:440", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Tick:440", 2d))
-                {
-                    ModLog.Every("TrollDepot.Tick:274", 2d,
-                        $"TrollDepot.Tick: returns (line 440) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("TrollDepot.Tick:274", RuleLog.StatusSeconds,
+                    $"TrollDepot.Tick: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _nextRetry = Time.time + 5f;

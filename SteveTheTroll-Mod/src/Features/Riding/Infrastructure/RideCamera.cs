@@ -1,3 +1,5 @@
+// RideCamera.cs - User 2026-12-11: a steady camera while riding (see CameraSteady). Called every frame ...
+
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -24,16 +26,14 @@ internal static class RideCamera
         if (troll == null || me == null || !me.IsAttached() || !ModSettings.RideCameraSteady.Value)
         {
             _has = false;
+            if (RuleLog.IsOn() && ModLog.IsDue("RideCamera.Steady:20", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideCamera.Steady:20", 2d))
-                {
-                    ModLog.Every("RideCamera.Steady:20", 2d,
-                        $"RideCamera.Steady: returns false - not steadied (troll={troll}, player={me}, " +
-                        $"setting={ModSettings.RideCameraSteady.Value})");
-                }
-
-                return false;
+                ModLog.Every("RideCamera.Steady:20", RuleLog.StatusSeconds,
+                    $"RideCamera.Steady: returns false - not steadied (troll={troll}, player={me}, " +
+                    $"setting={ModSettings.RideCameraSteady.Value})");
             }
+
+            return false;
         }
 
         Vector3 head = me.GetHeadPoint();
@@ -44,15 +44,13 @@ internal static class RideCamera
         Vector3 eased = troll.transform.TransformPoint(_headLocal);
         pos += eased - head;
         rot = Quaternion.LookRotation(rot * Vector3.forward, Vector3.up);
+        if (RuleLog.IsOn() && ModLog.IsDue("RideCamera.Steady:36", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RideCamera.Steady:36", 2d))
-            {
-                ModLog.Every("RideCamera.Steady:36", 2d,
-                    $"RideCamera.Steady: returns true - head moved {(eased - head).magnitude:F3} m back towards the " +
-                    $"eased anchor (share {share:F3}), rolled level");
-            }
-
-            return true;
+            ModLog.Every("RideCamera.Steady:36", RuleLog.StatusSeconds,
+                $"RideCamera.Steady: returns true - head moved {(eased - head).magnitude:F3} m back towards the " +
+                $"eased anchor (share {share:F3}), rolled level");
         }
+
+        return true;
     }
 }

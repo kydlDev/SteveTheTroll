@@ -1,3 +1,5 @@
+// SlipperDetailsBuilder.cs - Slippers tab (D-039): the detail blocks General (slot, armor at quality 1 and max, ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

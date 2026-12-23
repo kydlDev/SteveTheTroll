@@ -1,3 +1,5 @@
+// TickStats.cs - 2026-11-27 (user: "Stopwatch around each hot path ... assert limits on the p95 and p99 ...
+
 using System;
 using System.Collections.Generic;
 
@@ -40,15 +42,13 @@ internal sealed class TickStats
                 }
             }
 
+            double max = m;
+            if (RuleLog.Due("TickStats.Max:94", RuleLog.StatusSeconds))
             {
-                double max = m;
-                if (RuleLog.Due("TickStats.Max:94", 2d))
-                {
-                    RuleLog.Every("TickStats.Max:94", 2d, $"TickStats.Max: returns {max} (line 94)");
-                }
-
-                return max;
+                RuleLog.Every("TickStats.Max:94", RuleLog.StatusSeconds, $"TickStats.Max: returns {max}");
             }
+
+            return max;
         }
     }
 
@@ -60,15 +60,13 @@ internal sealed class TickStats
             int n = Count;
             if (n == 0)
             {
+                double meanResult = 0d;
+                if (RuleLog.Due("TickStats.Mean:106", RuleLog.StatusSeconds))
                 {
-                    double meanResult = 0d;
-                    if (RuleLog.Due("TickStats.Mean:106", 2d))
-                    {
-                        RuleLog.Every("TickStats.Mean:106", 2d, $"TickStats.Mean: returns {meanResult} (line 106)");
-                    }
-
-                    return meanResult;
+                    RuleLog.Every("TickStats.Mean:106", RuleLog.StatusSeconds, $"TickStats.Mean: returns {meanResult}");
                 }
+
+                return meanResult;
             }
 
             double sum = 0d;
@@ -77,15 +75,13 @@ internal sealed class TickStats
                 sum += _ms[i];
             }
 
+            double meanValue = sum / n;
+            if (RuleLog.Due("TickStats.Mean:115", RuleLog.StatusSeconds))
             {
-                double meanValue = sum / n;
-                if (RuleLog.Due("TickStats.Mean:115", 2d))
-                {
-                    RuleLog.Every("TickStats.Mean:115", 2d, $"TickStats.Mean: returns {meanValue} (line 115)");
-                }
-
-                return meanValue;
+                RuleLog.Every("TickStats.Mean:115", RuleLog.StatusSeconds, $"TickStats.Mean: returns {meanValue}");
             }
+
+            return meanValue;
         }
     }
 
@@ -98,16 +94,14 @@ internal sealed class TickStats
             int n = Count;
             if (n == 0)
             {
+                double meanBytes = 0d;
+                if (RuleLog.Due("TickStats.MeanBytes:127", RuleLog.StatusSeconds))
                 {
-                    double meanBytes = 0d;
-                    if (RuleLog.Due("TickStats.MeanBytes:127", 2d))
-                    {
-                        RuleLog.Every("TickStats.MeanBytes:127", 2d,
-                            $"TickStats.MeanBytes: returns {meanBytes} (line 127)");
-                    }
-
-                    return meanBytes;
+                    RuleLog.Every("TickStats.MeanBytes:127", RuleLog.StatusSeconds,
+                        $"TickStats.MeanBytes: returns {meanBytes}");
                 }
+
+                return meanBytes;
             }
 
             long sum = 0;
@@ -116,16 +110,14 @@ internal sealed class TickStats
                 sum += _bytes[i];
             }
 
+            double meanBytesResult = (double)sum / n;
+            if (RuleLog.Due("TickStats.MeanBytes:136", RuleLog.StatusSeconds))
             {
-                double meanBytesResult = (double)sum / n;
-                if (RuleLog.Due("TickStats.MeanBytes:136", 2d))
-                {
-                    RuleLog.Every("TickStats.MeanBytes:136", 2d,
-                        $"TickStats.MeanBytes: returns {meanBytesResult} (line 136)");
-                }
-
-                return meanBytesResult;
+                RuleLog.Every("TickStats.MeanBytes:136", RuleLog.StatusSeconds,
+                    $"TickStats.MeanBytes: returns {meanBytesResult}");
             }
+
+            return meanBytesResult;
         }
     }
 
@@ -143,16 +135,14 @@ internal sealed class TickStats
                 }
             }
 
+            long maxBytes = m;
+            if (RuleLog.Due("TickStats.MaxBytes:154", RuleLog.StatusSeconds))
             {
-                long maxBytes = m;
-                if (RuleLog.Due("TickStats.MaxBytes:154", 2d))
-                {
-                    RuleLog.Every("TickStats.MaxBytes:154", 2d,
-                        $"TickStats.MaxBytes: returns {maxBytes} (line 154)");
-                }
-
-                return maxBytes;
+                RuleLog.Every("TickStats.MaxBytes:154", RuleLog.StatusSeconds,
+                    $"TickStats.MaxBytes: returns {maxBytes}");
             }
+
+            return maxBytes;
         }
     }
 
@@ -201,31 +191,27 @@ internal sealed class TickStats
         int n = Count;
         if (n == 0)
         {
+            double percentileResult = 0d;
+            if (RuleLog.Due("TickStats.Percentile:58", RuleLog.StatusSeconds))
             {
-                double percentileResult = 0d;
-                if (RuleLog.Due("TickStats.Percentile:58", 2d))
-                {
-                    RuleLog.Every("TickStats.Percentile:58", 2d,
-                        $"TickStats.Percentile: returns {percentileResult} (line 58)");
-                }
-
-                return percentileResult;
+                RuleLog.Every("TickStats.Percentile:58", RuleLog.StatusSeconds,
+                    $"TickStats.Percentile: returns {percentileResult}");
             }
+
+            return percentileResult;
         }
 
         double[] copy = new double[n];
         Array.Copy(_ms, copy, n);
         Array.Sort(copy);
+        double percentileValue = copy[RankIndex(n, percent)];
+        if (RuleLog.Due("TickStats.Percentile:64", RuleLog.StatusSeconds))
         {
-            double percentileValue = copy[RankIndex(n, percent)];
-            if (RuleLog.Due("TickStats.Percentile:64", 2d))
-            {
-                RuleLog.Every("TickStats.Percentile:64", 2d,
-                    $"TickStats.Percentile: returns {percentileValue} (line 64)");
-            }
-
-            return percentileValue;
+            RuleLog.Every("TickStats.Percentile:64", RuleLog.StatusSeconds,
+                $"TickStats.Percentile: returns {percentileValue}");
         }
+
+        return percentileValue;
     }
 
     /// Nearest-rank index of a percentile in a sorted list of n values: ceil(percent / 100 * n) - 1, kept inside the
@@ -239,28 +225,24 @@ internal sealed class TickStats
 
         if (n <= 0)
         {
+            int rankIndex = 0;
+            if (RuleLog.Due("TickStats.RankIndex:73", RuleLog.StatusSeconds))
             {
-                int rankIndex = 0;
-                if (RuleLog.Due("TickStats.RankIndex:73", 2d))
-                {
-                    RuleLog.Every("TickStats.RankIndex:73", 2d,
-                        $"TickStats.RankIndex: returns {rankIndex} (line 73)");
-                }
-
-                return rankIndex;
+                RuleLog.Every("TickStats.RankIndex:73", RuleLog.StatusSeconds,
+                    $"TickStats.RankIndex: returns {rankIndex}");
             }
+
+            return rankIndex;
         }
 
         int rank = (int)Math.Ceiling(percent / 100d * n) - 1;
+        int max = Math.Max(0, Math.Min(n - 1, rank));
+        if (RuleLog.Due("TickStats.RankIndex:77", RuleLog.StatusSeconds))
         {
-            int max = Math.Max(0, Math.Min(n - 1, rank));
-            if (RuleLog.Due("TickStats.RankIndex:77", 2d))
-            {
-                RuleLog.Every("TickStats.RankIndex:77", 2d, $"TickStats.RankIndex: returns {max} (line 77)");
-            }
-
-            return max;
+            RuleLog.Every("TickStats.RankIndex:77", RuleLog.StatusSeconds, $"TickStats.RankIndex: returns {max}");
         }
+
+        return max;
     }
 
     /// One line for the log. Expected outcome: names count, mean, p50 / p95 / p99, worst and the allocation per tick.
@@ -271,18 +253,16 @@ internal sealed class TickStats
             RuleLog.Every("TickStats.ToString", 5d, $"TickStats.ToString: {Count} tick(s) held");
         }
 
+        string toString =
+            $"{Count} tick(s): mean {Mean:F3} ms, p50 {Percentile(50d):F3}, p95 {Percentile(95d):F3}, " +
+            $"p99 {Percentile(99d):F3}, worst {Max:F3} ms; allocation per tick: mean {MeanBytes:F0} B, " +
+            $"worst {MaxBytes} B, {WithCollection} tick(s) with a GC";
+        if (RuleLog.Due("TickStats.ToString:162", RuleLog.StatusSeconds))
         {
-            string toString =
-                $"{Count} tick(s): mean {Mean:F3} ms, p50 {Percentile(50d):F3}, p95 {Percentile(95d):F3}, " +
-                $"p99 {Percentile(99d):F3}, worst {Max:F3} ms; allocation per tick: mean {MeanBytes:F0} B, " +
-                $"worst {MaxBytes} B, {WithCollection} tick(s) with a GC";
-            if (RuleLog.Due("TickStats.ToString:162", 2d))
-            {
-                RuleLog.Every("TickStats.ToString:162", 2d, $"TickStats.ToString: returns {toString} (line 162)");
-            }
-
-            return toString;
+            RuleLog.Every("TickStats.ToString:162", RuleLog.StatusSeconds, $"TickStats.ToString: returns {toString}");
         }
+
+        return toString;
     }
 }
 
@@ -326,15 +306,13 @@ internal static class TickStatsBook
         }
 
         TickStats s;
+        TickStats getResult = Books.TryGetValue(name ?? "", out s) ? s : null;
+        if (RuleLog.Due("TickStatsBook.Get:196", RuleLog.StatusSeconds))
         {
-            TickStats getResult = Books.TryGetValue(name ?? "", out s) ? s : null;
-            if (RuleLog.Due("TickStatsBook.Get:196", 2d))
-            {
-                RuleLog.Every("TickStatsBook.Get:196", 2d, $"TickStatsBook.Get: returns {getResult} (line 196)");
-            }
-
-            return getResult;
+            RuleLog.Every("TickStatsBook.Get:196", RuleLog.StatusSeconds, $"TickStatsBook.Get: returns {getResult}");
         }
+
+        return getResult;
     }
 
     /// The names recorded so far, sorted. Expected outcome: empty after Reset.
@@ -347,16 +325,14 @@ internal static class TickStatsBook
 
         var names = new List<string>(Books.Keys);
         names.Sort(StringComparer.Ordinal);
+        List<string> namesResult = names;
+        if (RuleLog.Due("TickStatsBook.Names:205", RuleLog.StatusSeconds))
         {
-            List<string> namesResult = names;
-            if (RuleLog.Due("TickStatsBook.Names:205", 2d))
-            {
-                RuleLog.Every("TickStatsBook.Names:205", 2d,
-                    $"TickStatsBook.Names: returns {namesResult} (line 205)");
-            }
-
-            return namesResult;
+            RuleLog.Every("TickStatsBook.Names:205", RuleLog.StatusSeconds,
+                $"TickStatsBook.Names: returns {namesResult}");
         }
+
+        return namesResult;
     }
 
     /// Forgets every recorded tick (the names too). Expected outcome: no names left.

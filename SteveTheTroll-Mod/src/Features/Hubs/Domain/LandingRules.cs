@@ -1,3 +1,5 @@
+// LandingRules.cs - User 2026-12-11: a troll brought to the player (My trolls tab) while the player stands ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -37,14 +39,12 @@ internal static class LandingRules
 
         float over = surfaceY - feetY;
         bool lift = hit && over >= MinUnder && over <= MaxUnder;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"LandingRules.NeedsLift: returns {lift} - surface {over} m over the feet (hit {hit})");
-            }
-
-            return lift;
+            RuleLog.Verbose($"LandingRules.NeedsLift: returns {lift} - surface {over} m over the feet (hit {hit})");
         }
+
+        return lift;
     }
 
     /// <summary>
@@ -60,16 +60,14 @@ internal static class LandingRules
         }
 
         float y = (hit ? topY : hubY + PlatformTopFallback) + 0.3f;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose(
-                    $"LandingRules.PlatformY: returns {y} " +
-                    $"- {(hit ? "surface found from above" : "the hub data platform height")}");
-            }
-
-            return y;
+            RuleLog.Verbose(
+                $"LandingRules.PlatformY: returns {y} " +
+                $"- {(hit ? "surface found from above" : "the hub data platform height")}");
         }
+
+        return y;
     }
 
     /// <summary>
@@ -88,15 +86,13 @@ internal static class LandingRules
         }
 
         float y = (hit ? topY : Math.Max(ground, playerY - 2f)) + 0.2f;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose(
-                    $"LandingRules.StandY: returns {y} " +
-                    $"- {(hit ? "on the surface found from above" : "terrain / below the player")}");
-            }
-
-            return y;
+            RuleLog.Verbose(
+                $"LandingRules.StandY: returns {y} " +
+                $"- {(hit ? "on the surface found from above" : "terrain / below the player")}");
         }
+
+        return y;
     }
 }

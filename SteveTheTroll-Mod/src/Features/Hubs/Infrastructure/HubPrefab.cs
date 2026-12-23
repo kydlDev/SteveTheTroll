@@ -1,3 +1,5 @@
+// HubPrefab.cs - D-135: the Troll Hub as our own networked prefab "STT_TrollHub" and as a hammer piece ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -31,9 +33,9 @@ internal static class HubPrefab
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Install", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Install", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPrefab.Install", 2d, $"HubPrefab.Install: entered (tick {Environment.TickCount})");
+            ModLog.Every("HubPrefab.Install", RuleLog.StatusSeconds, $"HubPrefab.Install: entered (tick {Environment.TickCount})");
         }
 
         KyPrefabs.WhenVanillaAvailable(Build);
@@ -43,15 +45,13 @@ internal static class HubPrefab
     {
         if (_built)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Build:43", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.Build:43", 2d))
-                {
-                    ModLog.Every("HubPrefab.Build:43", 2d,
-                        $"HubPrefab.Build: returns (line 43) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("HubPrefab.Build:43", RuleLog.StatusSeconds,
+                    $"HubPrefab.Build: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _built = true;
@@ -160,16 +160,14 @@ internal static class HubPrefab
             n++;
         }
 
+        int addLanterns = n;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddLanterns:150", RuleLog.StatusSeconds))
         {
-            int addLanterns = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddLanterns:150", 2d))
-            {
-                ModLog.Every("HubPrefab.AddLanterns:150", 2d,
-                    $"HubPrefab.AddLanterns: returns {addLanterns} (line 150)");
-            }
-
-            return addLanterns;
+            ModLog.Every("HubPrefab.AddLanterns:150", RuleLog.StatusSeconds,
+                $"HubPrefab.AddLanterns: returns {addLanterns}");
         }
+
+        return addLanterns;
     }
 
     /// User 2026-11-06 ("similar to workbench, can literally copy the workbench method, just set this range"): the
@@ -229,35 +227,31 @@ internal static class HubPrefab
                     " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type +
                     ", its own collider: " +
                     (had.Length > 0 ? had.Trim() : "none") + ", layer " + LayerMask.LayerToName(copy.layer) + ")");
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddNoSpawnArea:202", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddNoSpawnArea:202", 2d))
-            {
-                ModLog.Every("HubPrefab.AddNoSpawnArea:202", 2d,
-                    $"HubPrefab.AddNoSpawnArea: returns true (line 202) - inputs (hub={hub}, radius={radius})");
-            }
-
-            return true;
+            ModLog.Every("HubPrefab.AddNoSpawnArea:202", RuleLog.StatusSeconds,
+                $"HubPrefab.AddNoSpawnArea: returns true - inputs (hub={hub}, radius={radius})");
         }
+
+        return true;
     }
 
     private static Sprite IconOf(string pieceName)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPrefab.IconOf", 2d, $"HubPrefab.IconOf(pieceName={pieceName})");
+            ModLog.Every("HubPrefab.IconOf", RuleLog.StatusSeconds, $"HubPrefab.IconOf(pieceName={pieceName})");
         }
 
         GameObject p = KyPrefabs.Get(pieceName);
         Piece piece = p != null ? p.GetComponent<Piece>() : null;
+        Sprite iconOf = piece != null ? piece.m_icon : null;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf:210", RuleLog.StatusSeconds))
         {
-            Sprite iconOf = piece != null ? piece.m_icon : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.IconOf:210", 2d))
-            {
-                ModLog.Every("HubPrefab.IconOf:210", 2d, $"HubPrefab.IconOf: returns {iconOf} (line 210)");
-            }
-
-            return iconOf;
+            ModLog.Every("HubPrefab.IconOf:210", RuleLog.StatusSeconds, $"HubPrefab.IconOf: returns {iconOf}");
         }
+
+        return iconOf;
     }
 
     // The game's sign, copied under the hub: networking / piece / wear parts out, HubSign in. Its post is not needed:
@@ -286,14 +280,12 @@ internal static class HubPrefab
         copy.transform.localPosition = new Vector3(HubData.SignX, HubData.SignY, HubData.SignZ);
         copy.transform.localRotation = Quaternion.Euler(0f, HubData.SignYaw, 0f);
         copy.AddComponent<HubSign>();
+        bool addSign = copy.GetComponentInChildren<TMP_Text>(true) != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddSign:236", RuleLog.StatusSeconds))
         {
-            bool addSign = copy.GetComponentInChildren<TMP_Text>(true) != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPrefab.AddSign:236", 2d))
-            {
-                ModLog.Every("HubPrefab.AddSign:236", 2d, $"HubPrefab.AddSign: returns {addSign} (line 236)");
-            }
-
-            return addSign;
+            ModLog.Every("HubPrefab.AddSign:236", RuleLog.StatusSeconds, $"HubPrefab.AddSign: returns {addSign}");
         }
+
+        return addSign;
     }
 }

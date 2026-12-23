@@ -1,3 +1,5 @@
+// TrollFollowTimeout.cs - D-239 (user 2026-12-11): a troll that follows the player for FollowSeconds without ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -22,7 +24,7 @@ internal static class TrollFollowTimeout
     /// <summary>A command to this troll: the follow clock starts again.</summary>
     internal static void Touch(Character c)
     {
-        if (RuleLog.Due("TrollFollowTimeout.Touch", 2d))
+        if (RuleLog.Due("TrollFollowTimeout.Touch", RuleLog.StatusSeconds))
         {
             RuleLog.Verbose($"TrollFollowTimeout.Touch(c={c})");
         }
@@ -51,10 +53,10 @@ internal static class TrollFollowTimeout
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Tick:60", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Tick:60", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFollowTimeout.Tick:0", 2d,
-                $"TrollFollowTimeout.Tick: returns {ended} (line 60) - due {due} (now {Time.time}, next {_next})");
+            ModLog.Every("TrollFollowTimeout.Tick:0", RuleLog.StatusSeconds,
+                $"TrollFollowTimeout.Tick: returns {ended} - due {due} (now {Time.time}, next {_next})");
         }
 
         return ended;
@@ -75,10 +77,10 @@ internal static class TrollFollowTimeout
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Expire:84", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Expire:84", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFollowTimeout.Expire:0", 2d,
-                $"TrollFollowTimeout.Expire: returns {ended} (line 84) - inputs (c={c}, timeout={timeout})");
+            ModLog.Every("TrollFollowTimeout.Expire:0", RuleLog.StatusSeconds,
+                $"TrollFollowTimeout.Expire: returns {ended} - inputs (c={c}, timeout={timeout})");
         }
 
         return ended;
@@ -112,10 +114,10 @@ internal static class TrollFollowTimeout
                         "its routine (timeout " + timeout.ToString("F0") + " s)");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Judge:121", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Judge:121", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFollowTimeout.Judge:0", 2d,
-                $"TrollFollowTimeout.Judge: returns {ended} (line 121) - inputs (c={c}, timeout={timeout})");
+            ModLog.Every("TrollFollowTimeout.Judge:0", RuleLog.StatusSeconds,
+                $"TrollFollowTimeout.Judge: returns {ended} - inputs (c={c}, timeout={timeout})");
         }
 
         return ended;

@@ -1,3 +1,5 @@
+// TestHooks.Part3.cs - Part 3 of TestHooks (split out so the class stays under the size limit)
+
 using System;
 using System.Collections.Generic;
 using HarmonyLib;

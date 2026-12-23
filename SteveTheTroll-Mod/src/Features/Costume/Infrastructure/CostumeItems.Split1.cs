@@ -1,3 +1,5 @@
+// CostumeItems.Split1.cs - Size split of CostumeItems (PROJECT_RULES 7): the members of CostumeItems.cs that did ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -27,10 +29,10 @@ internal static partial class CostumeItems
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.LookPoints:496", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.LookPoints:496", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.LookPoints:496", 2d,
-                $"CostumeItems.LookPoints: returns {points.Count} point(s) (line 496) - inputs (look={look})");
+            ModLog.Every("CostumeItems.LookPoints:496", RuleLog.StatusSeconds,
+                $"CostumeItems.LookPoints: returns {points.Count} point(s) - inputs (look={look})");
         }
 
         return points;
@@ -42,10 +44,10 @@ internal static partial class CostumeItems
     {
         Vector3 corner = mb.center + Vector3.Scale(mb.extents,
             new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Corner:509", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.Corner:509", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.Corner:509", 2d,
-                $"CostumeItems.Corner: returns {corner} (line 509) - inputs (mb={mb}, i={i})");
+            ModLog.Every("CostumeItems.Corner:509", RuleLog.StatusSeconds,
+                $"CostumeItems.Corner: returns {corner} - inputs (mb={mb}, i={i})");
         }
 
         return corner;
@@ -60,10 +62,10 @@ internal static partial class CostumeItems
             b.Encapsulate(points[i]);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.BoxAround:525", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.BoxAround:525", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.BoxAround:525", 2d,
-                $"CostumeItems.BoxAround: returns {b} (line 525) - {points.Count} point(s)");
+            ModLog.Every("CostumeItems.BoxAround:525", RuleLog.StatusSeconds,
+                $"CostumeItems.BoxAround: returns {b} - {points.Count} point(s)");
         }
 
         return b;
@@ -85,10 +87,10 @@ internal static partial class CostumeItems
         box.size = Vector3.Max(b.size, Vector3.one * 0.1f);
         string text = "box collider " + box.size.ToString("F2") + " m at " + box.center.ToString("F2") +
                       " (vanilla colliders removed " + removed + ")";
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:548", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeItems.ReplaceColliders:548", 2d,
-                $"CostumeItems.ReplaceColliders: returns {text} (line 548) - inputs (item={item})");
+            ModLog.Every("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds,
+                $"CostumeItems.ReplaceColliders: returns {text} - inputs (item={item})");
         }
 
         return text;
@@ -113,15 +115,13 @@ internal static partial class CostumeItems
             Object.DestroyImmediate(go, true);
         }
 
+        int count = doomed.Count;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:577", RuleLog.StatusSeconds))
         {
-            int count = doomed.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.StripWorn:577", 2d))
-            {
-                ModLog.Every("CostumeItems.StripWorn:423", 2d,
-                    $"CostumeItems.StripWorn: returns {count} (line 577)");
-            }
-
-            return count;
+            ModLog.Every("CostumeItems.StripWorn:423", RuleLog.StatusSeconds,
+                $"CostumeItems.StripWorn: returns {count}");
         }
+
+        return count;
     }
 }

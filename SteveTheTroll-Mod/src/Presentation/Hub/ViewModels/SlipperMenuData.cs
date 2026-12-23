@@ -1,3 +1,5 @@
+// SlipperMenuData.cs - Game side of the F6 menu tabs (D-039 / D-043): the slippers' data from the item + ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -31,15 +33,13 @@ internal static class SlipperMenuData
         {
             ModLog.Verbose("SlipperMenuData: no ObjectDB / item yet (db " + (db != null) + ", prefab " +
                            (prefab != null) + ") - no details");
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Read:40", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Read:40", 2d))
-                {
-                    ModLog.Every("SlipperMenuData.Read:32", 2d,
-                        $"SlipperMenuData.Read: returns null (line 40) (tick {Environment.TickCount})");
-                }
-
-                return null;
+                ModLog.Every("SlipperMenuData.Read:32", RuleLog.StatusSeconds,
+                    $"SlipperMenuData.Read: returns null (tick {Environment.TickCount})");
             }
+
+            return null;
         }
 
         ItemDrop.ItemData.SharedData s = drop.m_itemData.m_shared;
@@ -96,10 +96,10 @@ internal static class SlipperMenuData
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:105", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:105", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.MakeModel:0", 2d,
-                $"SlipperMenuData.MakeModel: returns {model} (line 105) - inputs (id={id})");
+            ModLog.Every("SlipperMenuData.MakeModel:0", RuleLog.StatusSeconds,
+                $"SlipperMenuData.MakeModel: returns {model} - inputs (id={id})");
         }
 
         return model;
@@ -126,9 +126,9 @@ internal static class SlipperMenuData
                 $"(tick {Environment.TickCount})");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.BakedSkin:134", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.BakedSkin:134", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.BakedSkin:134", 2d, $"SlipperMenuData.BakedSkin: returns {worn} (line 134)");
+            ModLog.Every("SlipperMenuData.BakedSkin:134", RuleLog.StatusSeconds, $"SlipperMenuData.BakedSkin: returns {worn}");
         }
 
         return worn;
@@ -150,9 +150,9 @@ internal static class SlipperMenuData
         ModLog.Verbose("SlipperMenuData: viewer model from '" + attach.name + "', " +
                        copy.GetComponentsInChildren<Renderer>(true).Length + " renderer(s), " + behaviours +
                        " behaviour(s) off");
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.CopyOf:158", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.CopyOf:158", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.CopyOf:158", 2d, $"SlipperMenuData.CopyOf: returns {copy} (line 158)");
+            ModLog.Every("SlipperMenuData.CopyOf:158", RuleLog.StatusSeconds, $"SlipperMenuData.CopyOf: returns {copy}");
         }
 
         return copy;
@@ -169,27 +169,23 @@ internal static class SlipperMenuData
         Player p = Player.m_localPlayer;
         if (p != null && p.m_customData.ContainsKey(TrollTamingPatch.FirstTameKey))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:179", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:179", 2d))
-                {
-                    ModLog.Every("SlipperMenuData.TamedOnce:130", 2d,
-                        $"SlipperMenuData.TamedOnce: returns true (line 179) (tick {Environment.TickCount})");
-                }
-
-                return true;
+                ModLog.Every("SlipperMenuData.TamedOnce:130", RuleLog.StatusSeconds,
+                    $"SlipperMenuData.TamedOnce: returns true (tick {Environment.TickCount})");
             }
+
+            return true;
         }
 
+        bool tamedOnce = TrollRegistry.Trolls().Count > 0;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:191", RuleLog.StatusSeconds))
         {
-            bool tamedOnce = TrollRegistry.Trolls().Count > 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:191", 2d))
-            {
-                ModLog.Every("SlipperMenuData.TamedOnce:133", 2d,
-                    $"SlipperMenuData.TamedOnce: returns {tamedOnce} (line 191)");
-            }
-
-            return tamedOnce;
+            ModLog.Every("SlipperMenuData.TamedOnce:133", RuleLog.StatusSeconds,
+                $"SlipperMenuData.TamedOnce: returns {tamedOnce}");
         }
+
+        return tamedOnce;
     }
 
     /// D-044 "Go farm": the troll leaves follow / stay and farms its focus (or the D-038 priority). Only a troll that
@@ -221,9 +217,9 @@ internal static class SlipperMenuData
 
     private static void Tell(string msg, Notify.Kind kind = Notify.Kind.Info)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Tell", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Tell", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.Tell", 2d, $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
+            ModLog.Every("SlipperMenuData.Tell", RuleLog.StatusSeconds, $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
         }
 
         Notify.Show(msg, kind);
@@ -243,15 +239,13 @@ internal static class SlipperMenuData
                        (troll != null ? "loaded, following " + following : "not loaded") + ", focus '" + v + "'");
         if (!following || v.Length == 0)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:253", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:253", 2d))
-                {
-                    ModLog.Every("SlipperMenuData.FocusChosen:181", 2d,
-                        $"SlipperMenuData.FocusChosen: returns false (line 253) - inputs (id={id}, value={value})");
-                }
-
-                return false;
+                ModLog.Every("SlipperMenuData.FocusChosen:181", RuleLog.StatusSeconds,
+                    $"SlipperMenuData.FocusChosen: returns false - inputs (id={id}, value={value})");
             }
+
+            return false;
         }
 
         string msg = Loc.T("stevethetroll_focus_following", Loc.T(TrollFocus.KeyOf(v)));

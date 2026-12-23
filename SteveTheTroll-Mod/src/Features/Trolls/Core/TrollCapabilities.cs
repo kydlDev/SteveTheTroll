@@ -1,3 +1,5 @@
+// TrollCapabilities.cs - Architecture V2 (D-169): the capabilities one troll offers, each behind an interface ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
@@ -12,9 +14,9 @@ internal sealed class TrollCapabilities
 {
     internal TrollCapabilities(ITrollMovement movement, ITrollCombat combat, ITrollInventory inventory)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCapabilities.TrollCapabilities", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCapabilities.TrollCapabilities", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCapabilities.TrollCapabilities", 2d,
+            ModLog.Every("TrollCapabilities.TrollCapabilities", RuleLog.StatusSeconds,
                 $"TrollCapabilities.TrollCapabilities(movement={movement}, combat={combat}, inventory={inventory})");
         }
 

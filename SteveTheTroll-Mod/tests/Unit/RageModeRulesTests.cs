@@ -1,3 +1,5 @@
+// RageModeRulesTests.cs - D-238 (user 2026-12-11): the rage clock of a tamed troll. 10 s at first, +5 s while an ...
+
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

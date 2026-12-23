@@ -1,3 +1,5 @@
+// InGameTestsChecks.cs - D-100 (user: "we have to make sure it all works as it should"): in-game checks of the ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;

@@ -1,3 +1,5 @@
+// RideItem.cs - T-213: the craftable item "Troll Halter and Seat" (RideRecipe: workbench level 3, no ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -36,15 +38,13 @@ internal static class RideItem
     {
         if (_added)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("RideItem.Add:37", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideItem.Add:37", 2d))
-                {
-                    ModLog.Every("RideItem.Add:37", 2d,
-                        $"RideItem.Add: returns (line 43) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("RideItem.Add:37", RuleLog.StatusSeconds,
+                    $"RideItem.Add: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _added = true;
@@ -123,7 +123,7 @@ internal static class RideItem
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RideItem.InInventory", 2d, $"RideItem.InInventory(p={p})");
+            ModLog.Every("RideItem.InInventory", RuleLog.StatusSeconds, $"RideItem.InInventory(p={p})");
         }
 
         return p != null && SharedName.Length > 0 && p.GetInventory() != null &&

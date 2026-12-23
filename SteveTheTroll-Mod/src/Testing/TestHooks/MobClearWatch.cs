@@ -1,3 +1,5 @@
+// MobClearWatch.cs - 2026-11-09 (g16a-3, instruction-latency): TEST ONLY. stt.clearMobs removes the wild ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;

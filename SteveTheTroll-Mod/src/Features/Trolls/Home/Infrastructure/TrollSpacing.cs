@@ -1,3 +1,5 @@
+// TrollSpacing.cs - D-237 (user 2026-12-11): a troll that follows the player keeps about 3 m from the ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -112,7 +114,7 @@ internal static class TrollSpacing
         bool left = dx * dx + dz * dz > 0.01f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollSpacing.KeepOutward", 2d, $"TrollSpacing.KeepOutward: returns {left} - step {dx}, {dz}");
+            ModLog.Every("TrollSpacing.KeepOutward", RuleLog.StatusSeconds, $"TrollSpacing.KeepOutward: returns {left} - step {dx}, {dz}");
         }
 
         return left;

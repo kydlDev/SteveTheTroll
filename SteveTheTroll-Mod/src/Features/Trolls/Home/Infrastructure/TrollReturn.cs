@@ -1,3 +1,5 @@
+// TrollReturn.cs - D-162 (user 2026-10-31): a tamed troll that ends up further than 2000 m from its hub ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -54,18 +56,18 @@ internal sealed class TrollReturn : MonoBehaviour
     /// distance). `distance` = flat metres (-1 = none).
     internal static HubInfo Target(Character c, out float distance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Target", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Target", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Target", 2d, $"TrollReturn.Target(c={c})");
+            ModLog.Every("TrollReturn.Target", RuleLog.StatusSeconds, $"TrollReturn.Target(c={c})");
         }
 
         distance = -1f;
         ZDO z = TrollTaming.Zdo(c);
         long owner = z != null && ModSettings.HubsOn ? TrollTaming.Owner(c) : 0L;
         HubInfo h = owner != 0L ? Assigned(z, c, owner, out distance) : null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Target:71", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Target:71", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Target:71", 2d, $"TrollReturn.Target: returns {h} (line 71)");
+            ModLog.Every("TrollReturn.Target:71", RuleLog.StatusSeconds, $"TrollReturn.Target: returns {h}");
         }
 
         return h;
@@ -89,10 +91,10 @@ internal sealed class TrollReturn : MonoBehaviour
             distance = HubGeometry.FromEdge(h.Pos, c.transform.position);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Assigned:98", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Assigned:98", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Assigned:0", 2d,
-                $"TrollReturn.Assigned: returns {h} (line 98) - distance {distance}, inputs (owner={owner})");
+            ModLog.Every("TrollReturn.Assigned:0", RuleLog.StatusSeconds,
+                $"TrollReturn.Assigned: returns {h} - distance {distance}, inputs (owner={owner})");
         }
 
         return h;
@@ -101,10 +103,10 @@ internal sealed class TrollReturn : MonoBehaviour
     internal static bool Check(Character c, MonsterAI ai)
     {
         bool result = c != null && ai != null && CheckHub(c, ai);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Check:108", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Check:108", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Check:108", 2d,
-                $"TrollReturn.Check: returns {result} (line 108) - inputs (c={c}, ai={ai})");
+            ModLog.Every("TrollReturn.Check:108", RuleLog.StatusSeconds,
+                $"TrollReturn.Check: returns {result} - inputs (c={c}, ai={ai})");
         }
 
         return result;
@@ -128,10 +130,10 @@ internal sealed class TrollReturn : MonoBehaviour
             result = HubRules.ShouldReturn(hub != null, d, false) && TryStart(c, ai, hub, d);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.CheckHub:134", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.CheckHub:134", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.CheckHub:134", 2d,
-                $"TrollReturn.CheckHub: returns {result} (line 134) - inputs (c={c}, hub={hub}, d={d})");
+            ModLog.Every("TrollReturn.CheckHub:134", RuleLog.StatusSeconds,
+                $"TrollReturn.CheckHub: returns {result} - inputs (c={c}, hub={hub}, d={d})");
         }
 
         return result;
@@ -164,10 +166,10 @@ internal sealed class TrollReturn : MonoBehaviour
             LogNoWalk(c, ai, hub, d, new[] { ownerHere, farmer != null && farmer.Unloading, start.IsSuccess });
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.TryStart:169", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.TryStart:169", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.TryStart:169", 2d,
-                $"TrollReturn.TryStart: returns {started} (line 169) - inputs (c={c}, hub={hub}, d={d})");
+            ModLog.Every("TrollReturn.TryStart:169", RuleLog.StatusSeconds,
+                $"TrollReturn.TryStart: returns {started} - inputs (c={c}, hub={hub}, d={d})");
         }
 
         return started;
@@ -202,9 +204,9 @@ internal sealed class TrollReturn : MonoBehaviour
                            (facts[2] ? "" : ", pipeline error"));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.LogNoWalk:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.LogNoWalk:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.LogNoWalk:0", 2d,
+            ModLog.Every("TrollReturn.LogNoWalk:0", RuleLog.StatusSeconds,
                 $"TrollReturn.LogNoWalk: done - inputs (c={c}, hub={hub}, d={d})");
         }
     }
@@ -231,9 +233,9 @@ internal sealed class TrollReturn : MonoBehaviour
                     HubRules.FarmLeash.ToString("0")), Notify.Kind.Farm);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.BeginReturn:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.BeginReturn:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.BeginReturn:0", 2d,
+            ModLog.Every("TrollReturn.BeginReturn:0", RuleLog.StatusSeconds,
                 $"TrollReturn.BeginReturn: done - inputs (c={c}, hub={hub}, d={d})");
         }
     }
@@ -256,10 +258,10 @@ internal sealed class TrollReturn : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Step:258", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Step:258", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Step:258", 2d,
-                $"TrollReturn.Step: returns {result} (line 258) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollReturn.Step:258", RuleLog.StatusSeconds,
+                $"TrollReturn.Step: returns {result} - inputs (ai={ai}, dt={dt})");
         }
 
         return result;
@@ -298,10 +300,10 @@ internal sealed class TrollReturn : MonoBehaviour
             result = Act(step.Value, c, ai, dt, d, rec);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Decide:299", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Decide:299", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Decide:299", 2d,
-                $"TrollReturn.Decide: returns {result} (line 299) - inputs (ai={ai}, dt={dt}, d={d})");
+            ModLog.Every("TrollReturn.Decide:299", RuleLog.StatusSeconds,
+                $"TrollReturn.Decide: returns {result} - inputs (ai={ai}, dt={dt}, d={d})");
         }
 
         return result;
@@ -326,10 +328,10 @@ internal sealed class TrollReturn : MonoBehaviour
             result = true;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Act:326", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Act:326", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.Act:326", 2d,
-                $"TrollReturn.Act: returns {result} (line 326) - inputs (next={next}, dt={dt}, d={d})");
+            ModLog.Every("TrollReturn.Act:326", RuleLog.StatusSeconds,
+                $"TrollReturn.Act: returns {result} - inputs (next={next}, dt={dt}, d={d})");
         }
 
         return result;
@@ -372,9 +374,9 @@ internal sealed class TrollReturn : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.WalkBack:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.WalkBack:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollReturn.WalkBack:0", 2d, $"TrollReturn.WalkBack: done - inputs (c={c}, dt={dt}, d={d})");
+            ModLog.Every("TrollReturn.WalkBack:0", RuleLog.StatusSeconds, $"TrollReturn.WalkBack: done - inputs (c={c}, dt={dt}, d={d})");
         }
     }
 
@@ -382,12 +384,10 @@ internal sealed class TrollReturn : MonoBehaviour
     {
         ai.StopMoving();
         ai.SetPatrolPoint();
+        TrollRecovery rr = GetComponent<TrollRecovery>();
+        if (rr != null)
         {
-            TrollRecovery rr = GetComponent<TrollRecovery>();
-            if (rr != null)
-            {
-                rr.Reached();
-            }
+            rr.Reached();
         }
         ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is back inside the farm zone of " + _hub.Name + " (" +
                     d.ToString("F0") + " m, " + (Time.time - _start).ToString("F0") + " s) - farms again");

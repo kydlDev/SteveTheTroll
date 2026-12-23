@@ -1,3 +1,5 @@
+// DepotGround.cs - D-095 / D-103 / D-105 (user: "flatten the ground a bit where the structure is to go"): ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -59,28 +61,26 @@ internal static class DepotGround
     /// its half diagonal).
     internal static float LevelRadius(float halfX, float halfZ)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.LevelRadius", 2d, $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
+            ModLog.Every("DepotGround.LevelRadius", RuleLog.StatusSeconds, $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
         }
 
+        float levelRadius = LevelRules.Radius(halfX, halfZ);
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius:75", RuleLog.StatusSeconds))
         {
-            float levelRadius = LevelRules.Radius(halfX, halfZ);
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.LevelRadius:75", 2d))
-            {
-                ModLog.Every("DepotGround.LevelRadius:63", 2d,
-                    $"DepotGround.LevelRadius: returns {levelRadius} (line 75)");
-            }
-
-            return levelRadius;
+            ModLog.Every("DepotGround.LevelRadius:63", RuleLog.StatusSeconds,
+                $"DepotGround.LevelRadius: returns {levelRadius}");
         }
+
+        return levelRadius;
     }
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Install", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Install", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.Install", 2d, $"DepotGround.Install: entered (tick {Environment.TickCount})");
+            ModLog.Every("DepotGround.Install", RuleLog.StatusSeconds, $"DepotGround.Install: entered (tick {Environment.TickCount})");
         }
 
         KyPrefabs.WhenVanillaAvailable(
@@ -118,15 +118,13 @@ internal static class DepotGround
         {
             ModLog.Warn("DepotGround: could not copy '" + OwnBase + "' (" +
                         (clone != null ? "no TerrainOp" : "not found") + ") - depots only on flat ground");
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:128", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:128", 2d))
-                {
-                    ModLog.Every("DepotGround.Make:99", 2d,
-                        $"DepotGround.Make: returns null (line 128) - inputs (name={name}, radius={radius})");
-                }
-
-                return null;
+                ModLog.Every("DepotGround.Make:99", RuleLog.StatusSeconds,
+                    $"DepotGround.Make: returns null - inputs (name={name}, radius={radius})");
             }
+
+            return null;
         }
 
         foreach (ZNetView v in clone.GetComponents<ZNetView>())
@@ -150,15 +148,13 @@ internal static class DepotGround
         op.m_spawnOnPlaced = null;
         ModLog.Info("DepotGround: own level op '" + name + "' made from " + OwnBase + " (level, square, half side " +
                     radius.ToString("F2") + " m, paint " + s.m_paintCleared + ")");
+        GameObject make = clone;
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:160", RuleLog.StatusSeconds))
         {
-            GameObject make = clone;
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:160", 2d))
-            {
-                ModLog.Every("DepotGround.Make:160", 2d, $"DepotGround.Make: returns {make} (line 160)");
-            }
-
-            return make;
+            ModLog.Every("DepotGround.Make:160", RuleLog.StatusSeconds, $"DepotGround.Make: returns {make}");
         }
+
+        return make;
     }
 
     // ObjectDB is made anew for the main menu and for every world: our ops go into its terrain op list each time.
@@ -167,15 +163,13 @@ internal static class DepotGround
         ObjectDB db = ObjectDB.instance;
         if (db == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.RegisterOwn:177", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.RegisterOwn:177", 2d))
-                {
-                    ModLog.Every("DepotGround.RegisterOwn:132", 2d,
-                        $"DepotGround.RegisterOwn: returns (line 177) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("DepotGround.RegisterOwn:132", RuleLog.StatusSeconds,
+                    $"DepotGround.RegisterOwn: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         foreach (GameObject go in new[] { _depot, _repair, _hub })
@@ -199,9 +193,9 @@ internal static class DepotGround
 
     private static bool Registered(GameObject go)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Registered", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Registered", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.Registered", 2d, $"DepotGround.Registered(go={go})");
+            ModLog.Every("DepotGround.Registered", RuleLog.StatusSeconds, $"DepotGround.Registered(go={go})");
         }
 
         TerrainOp found;
@@ -225,10 +219,10 @@ internal static class DepotGround
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:233", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Prepare:233", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.Prepare:233", 2d,
-                $"DepotGround.Prepare: returns {n} (line 233) - inputs (centre={centre}, radius={radius})");
+            ModLog.Every("DepotGround.Prepare:233", RuleLog.StatusSeconds,
+                $"DepotGround.Prepare: returns {n} - inputs (centre={centre}, radius={radius})");
         }
 
         return n;
@@ -262,10 +256,10 @@ internal static class DepotGround
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.PrepareTile:269", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.PrepareTile:269", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.PrepareTile:269", 2d,
-                $"DepotGround.PrepareTile: returns {done} (line 269) - inputs (hm={hm})");
+            ModLog.Every("DepotGround.PrepareTile:269", RuleLog.StatusSeconds,
+                $"DepotGround.PrepareTile: returns {done} - inputs (hm={hm})");
         }
 
         return done;
@@ -289,9 +283,9 @@ internal static class DepotGround
             views.Add(nv);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Claim:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Claim:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.Claim:0", 2d, $"DepotGround.Claim: done - inputs (comp={comp}, nv={nv})");
+            ModLog.Every("DepotGround.Claim:0", RuleLog.StatusSeconds, $"DepotGround.Claim: done - inputs (comp={comp}, nv={nv})");
         }
     }
 
@@ -299,22 +293,20 @@ internal static class DepotGround
     /// until the next sync).
     private static void Flush(List<ZNetView> views)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotGround.Flush", 2d, $"DepotGround.Flush(views={views})");
+            ModLog.Every("DepotGround.Flush", RuleLog.StatusSeconds, $"DepotGround.Flush(views={views})");
         }
 
         if (ZDOMan.instance == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush:314", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flush:314", 2d))
-                {
-                    ModLog.Every("DepotGround.Flush:219", 2d,
-                        $"DepotGround.Flush: returns (line 314) - inputs (views={views})");
-                }
-
-                return;
+                ModLog.Every("DepotGround.Flush:219", RuleLog.StatusSeconds,
+                    $"DepotGround.Flush: returns - inputs (views={views})");
             }
+
+            return;
         }
 
         foreach (ZNetView nv in views)
@@ -349,30 +341,26 @@ internal static class DepotGround
     {
         if (!CanLevel)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:357", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:357", 2d))
-                {
-                    ModLog.Every("DepotGround.Flatten:253", 2d,
-                        $"DepotGround.Flatten: returns false (line 357) - inputs (ground={ground}, rot={rot})");
-                }
-
-                return false;
+                ModLog.Every("DepotGround.Flatten:253", RuleLog.StatusSeconds,
+                    $"DepotGround.Flatten: returns false - inputs (ground={ground}, rot={rot})");
             }
+
+            return false;
         }
 
         Apply(_depot, ground);
         ModLog.Info("DepotGround: levelled a " +
                     (2f * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1") + " m square at " +
                     ground.ToString("F1"));
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:372", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:372", 2d))
-            {
-                ModLog.Every("DepotGround.Flatten:260", 2d,
-                    $"DepotGround.Flatten: returns true (line 372) - inputs (ground={ground}, rot={rot})");
-            }
-
-            return true;
+            ModLog.Every("DepotGround.Flatten:260", RuleLog.StatusSeconds,
+                $"DepotGround.Flatten: returns true - inputs (ground={ground}, rot={rot})");
         }
+
+        return true;
     }
 
     /// D-135: levels the Troll Hub's square (half side Radius + 1.5 m) to ground.y with ONE op. Expected outcome: true
@@ -381,15 +369,13 @@ internal static class DepotGround
     {
         if (!Registered(_hub))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.FlattenHub:389", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.FlattenHub:389", 2d))
-                {
-                    ModLog.Every("DepotGround.FlattenHub:268", 2d,
-                        $"DepotGround.FlattenHub: returns false (line 389) - inputs (ground={ground})");
-                }
-
-                return false;
+                ModLog.Every("DepotGround.FlattenHub:268", RuleLog.StatusSeconds,
+                    $"DepotGround.FlattenHub: returns false - inputs (ground={ground})");
             }
+
+            return false;
         }
 
         Apply(_hub, ground);
@@ -403,28 +389,24 @@ internal static class DepotGround
     {
         if (!Registered(_repair))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:411", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:411", 2d))
-                {
-                    ModLog.Every("DepotGround.Repair:281", 2d,
-                        $"DepotGround.Repair: returns false (line 411) - inputs (centre={centre}, height={height})");
-                }
-
-                return false;
+                ModLog.Every("DepotGround.Repair:281", RuleLog.StatusSeconds,
+                    $"DepotGround.Repair: returns false - inputs (centre={centre}, height={height})");
             }
+
+            return false;
         }
 
         Apply(_repair, new Vector3(centre.x, height, centre.z));
         ModLog.Info("DepotGround: repaired a " + (2f * RepairRadius).ToString("0") + " m square at " +
                     centre.ToString("F1") + " to height " + height.ToString("F2"));
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:425", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:425", 2d))
-            {
-                ModLog.Every("DepotGround.Repair:287", 2d,
-                    $"DepotGround.Repair: returns true (line 425) - inputs (centre={centre}, height={height})");
-            }
-
-            return true;
+            ModLog.Every("DepotGround.Repair:287", RuleLog.StatusSeconds,
+                $"DepotGround.Repair: returns true - inputs (centre={centre}, height={height})");
         }
+
+        return true;
     }
 }

@@ -1,3 +1,5 @@
+// HubKeepOut.cs - User 2026-12-11: trolls cannot walk into the hub's stone, they take the stairs. A ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -27,9 +29,9 @@ internal static class HubKeepOut
         // Called every frame from Plugin.Update: the not-due path logs only through the 2 s throttle (rule 38).
         if (Time.time < _next)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("HubKeepOut.Tick:wait", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("HubKeepOut.Tick:wait", RuleLog.StatusSeconds))
             {
-                ModLog.Every("HubKeepOut.Tick:wait", 2d,
+                ModLog.Every("HubKeepOut.Tick:wait", RuleLog.StatusSeconds,
                     $"HubKeepOut.Tick: returns 0 - next check in {_next - Time.time} s (time {Time.time})");
             }
 
@@ -117,13 +119,11 @@ internal static class HubKeepOut
         Lifts++;
         ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at " + feet.ToString("F1") +
                     " - put on its platform at " + to.ToString("F1"));
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"HubKeepOut.Lift: returns true - {troll} moved to {to}");
-            }
-
-            return true;
+            ModLog.Verbose($"HubKeepOut.Lift: returns true - {troll} moved to {to}");
         }
+
+        return true;
     }
 }

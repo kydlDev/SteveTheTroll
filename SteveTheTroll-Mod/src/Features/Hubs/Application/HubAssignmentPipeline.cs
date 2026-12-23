@@ -1,3 +1,5 @@
+// HubAssignmentPipeline.cs - D-173 (P7): the facts for "which hub does this troll belong to" (read by ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -67,20 +69,18 @@ internal sealed class HubAssignmentPipeline
     /// no owner.
     internal OperationResponse<int> Evaluate(HubAssignmentInput input)
     {
-        if (RuleLog.Due("HubAssignmentPipeline.Evaluate", 2d))
+        if (RuleLog.Due("HubAssignmentPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HubAssignmentPipeline.Evaluate", 2d, $"HubAssignmentPipeline.Evaluate(input={input})");
+            RuleLog.Every("HubAssignmentPipeline.Evaluate", RuleLog.StatusSeconds, $"HubAssignmentPipeline.Evaluate(input={input})");
         }
 
+        OperationResponse<int> run = _pipeline.Run(input);
+        if (RuleLog.Due("HubAssignmentPipeline.Evaluate:67", RuleLog.StatusSeconds))
         {
-            OperationResponse<int> run = _pipeline.Run(input);
-            if (RuleLog.Due("HubAssignmentPipeline.Evaluate:67", 2d))
-            {
-                RuleLog.Every("HubAssignmentPipeline.Evaluate:67", 2d,
-                    $"HubAssignmentPipeline.Evaluate: returns {run} (line 67)");
-            }
-
-            return run;
+            RuleLog.Every("HubAssignmentPipeline.Evaluate:67", RuleLog.StatusSeconds,
+                $"HubAssignmentPipeline.Evaluate: returns {run}");
         }
+
+        return run;
     }
 }

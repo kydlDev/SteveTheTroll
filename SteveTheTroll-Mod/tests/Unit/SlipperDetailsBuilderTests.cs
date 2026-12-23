@@ -1,3 +1,5 @@
+// SlipperDetailsBuilderTests.cs - Slippers tab details (D-039): armor at quality 1 and max, frost, recipe and the ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Ui;
 

@@ -1,3 +1,5 @@
+// TrollFocus.cs - Troll work tab (D-039, D-058): what the player's tamed troll focus-farms. "" = no ...
+
 using System;
 using System.Collections.Generic;
 

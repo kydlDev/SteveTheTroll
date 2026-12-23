@@ -1,3 +1,5 @@
+// LabSuiteGeometryTests.cs - D-172 (user 2026-11-02: "spawn trolls further from me (not behind me) so that they ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

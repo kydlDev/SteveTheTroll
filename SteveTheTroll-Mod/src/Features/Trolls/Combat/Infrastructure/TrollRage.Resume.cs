@@ -1,3 +1,5 @@
+// TrollRage.Resume.cs - D-240 (user 2026-12-11): what the troll did before the rage, and putting it back ...
+
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;

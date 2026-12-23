@@ -1,3 +1,5 @@
+// TripPropertyTests.cs - 2026-11-09 (agent24, spot-return history: the same race again and again): the ...
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

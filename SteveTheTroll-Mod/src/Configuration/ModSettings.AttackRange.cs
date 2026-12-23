@@ -1,3 +1,5 @@
+// ModSettings.AttackRange.cs - How far the attack key (Mouse 4) reaches, user 2026-12-12: 30 m, or 20 / 15 m if the ...
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -44,7 +46,7 @@ internal static partial class ModSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ModSettings.BindAttackRange", 2d, $"ModSettings.BindAttackRange(c={c})");
+            ModLog.Every("ModSettings.BindAttackRange", RuleLog.StatusSeconds, $"ModSettings.BindAttackRange(c={c})");
         }
 
         AttackRange = c.Bind("Trolls", "AttackRange", AttackRangeLimit.Metres30,

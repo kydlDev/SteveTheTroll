@@ -1,3 +1,5 @@
+// TamingRules.Split1.cs - Size split of TamingRules (PROJECT_RULES 7): the members of TamingRules.cs that did ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
@@ -19,28 +21,24 @@ internal static partial class TamingRules
         float dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
         if (len2 < 1e-6f)
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TamingRules.SegmentT: returns 0f (line 205) - inputs (ax={ax}, az={az}, bx={bx}, bz={bz}, " +
-                        $"px={px}, pz={pz})");
-                }
-
-                return 0f;
+                RuleLog.Verbose(
+                    $"TamingRules.SegmentT: returns 0f - inputs (ax={ax}, az={az}, bx={bx}, bz={bz}, " +
+                    $"px={px}, pz={pz})");
             }
+
+            return 0f;
         }
 
         float t = ((px - ax) * dx + (pz - az) * dz) / len2;
+        float segmentT = Math.Max(0f, Math.Min(1f, t));
+        if (RuleLog.IsOn())
         {
-            float segmentT = Math.Max(0f, Math.Min(1f, t));
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TamingRules.SegmentT: returns {segmentT} (line 209)");
-            }
-
-            return segmentT;
+            RuleLog.Verbose($"TamingRules.SegmentT: returns {segmentT}");
         }
+
+        return segmentT;
     }
 
 
@@ -48,9 +46,9 @@ internal static partial class TamingRules
     /// `taken`.
     public static string NextName(string baseName, IEnumerable<string> taken)
     {
-        if (RuleLog.Due("TamingRules.NextName", 2d))
+        if (RuleLog.Due("TamingRules.NextName", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.NextName", 2d, $"TamingRules.NextName(baseName={baseName}, taken={taken})");
+            RuleLog.Every("TamingRules.NextName", RuleLog.StatusSeconds, $"TamingRules.NextName(baseName={baseName}, taken={taken})");
         }
 
         var used = new HashSet<string>();
@@ -70,29 +68,25 @@ internal static partial class TamingRules
             string n = baseName + " " + i;
             if (!used.Contains(n))
             {
+                string nextName = n;
+                if (RuleLog.Due("TamingRules.NextName:233", RuleLog.StatusSeconds))
                 {
-                    string nextName = n;
-                    if (RuleLog.Due("TamingRules.NextName:233", 2d))
-                    {
-                        RuleLog.Every("TamingRules.NextName:233", 2d,
-                            $"TamingRules.NextName: returns {nextName} (line 233)");
-                    }
-
-                    return nextName;
+                    RuleLog.Every("TamingRules.NextName:233", RuleLog.StatusSeconds,
+                        $"TamingRules.NextName: returns {nextName}");
                 }
+
+                return nextName;
             }
         }
 
+        string nextNameResult = baseName;
+        if (RuleLog.Due("TamingRules.NextName:237", RuleLog.StatusSeconds))
         {
-            string nextNameResult = baseName;
-            if (RuleLog.Due("TamingRules.NextName:237", 2d))
-            {
-                RuleLog.Every("TamingRules.NextName:237", 2d,
-                    $"TamingRules.NextName: returns {nextNameResult} (line 237)");
-            }
-
-            return nextNameResult;
+            RuleLog.Every("TamingRules.NextName:237", RuleLog.StatusSeconds,
+                $"TamingRules.NextName: returns {nextNameResult}");
         }
+
+        return nextNameResult;
     }
 
 
@@ -107,26 +101,22 @@ internal static partial class TamingRules
 
         if (tier < 0)
         {
-            {
-                float maxValue = float.MaxValue;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TamingRules.SourceScore: returns {maxValue} (line 247)");
-                }
-
-                return maxValue;
-            }
-        }
-
-        {
-            float sourceScore = tier * TierStep + (distance < 0f ? 0f : distance);
+            float maxValue = float.MaxValue;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TamingRules.SourceScore: returns {sourceScore} (line 250)");
+                RuleLog.Verbose($"TamingRules.SourceScore: returns {maxValue}");
             }
 
-            return sourceScore;
+            return maxValue;
         }
+
+        float sourceScore = tier * TierStep + (distance < 0f ? 0f : distance);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"TamingRules.SourceScore: returns {sourceScore}");
+        }
+
+        return sourceScore;
     }
 
 
@@ -142,39 +132,33 @@ internal static partial class TamingRules
 
         if (log || rock)
         {
+            int tierLog = TierLog;
+            if (RuleLog.IsOn())
             {
-                int tierLog = TierLog;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TamingRules.Tier: returns {tierLog} (line 260)");
-                }
-
-                return tierLog;
+                RuleLog.Verbose($"TamingRules.Tier: returns {tierLog}");
             }
+
+            return tierLog;
         }
 
         if (tree)
         {
-            {
-                int tierTree = TierTree;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TamingRules.Tier: returns {tierTree} (line 265)");
-                }
-
-                return tierTree;
-            }
-        }
-
-        {
-            int tierResult = height >= minHeight ? TierOther : TierNone;
+            int tierTree = TierTree;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TamingRules.Tier: returns {tierResult} (line 268)");
+                RuleLog.Verbose($"TamingRules.Tier: returns {tierTree}");
             }
 
-            return tierResult;
+            return tierTree;
         }
+
+        int tierResult = height >= minHeight ? TierOther : TierNone;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"TamingRules.Tier: returns {tierResult}");
+        }
+
+        return tierResult;
     }
 
 
@@ -191,28 +175,24 @@ internal static partial class TamingRules
 
         if (string.IsNullOrEmpty(prefabName))
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TamingRules.IsYoungGrowth: returns false (line 278) - inputs (prefabName={prefabName})");
-                }
-
-                return false;
+                RuleLog.Verbose(
+                    $"TamingRules.IsYoungGrowth: returns false - inputs (prefabName={prefabName})");
             }
+
+            return false;
         }
 
         if (prefabName.StartsWith("YggaShoot", StringComparison.OrdinalIgnoreCase))
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TamingRules.IsYoungGrowth: returns false (line 283) - inputs (prefabName={prefabName})");
-                }
-
-                return false;
+                RuleLog.Verbose(
+                    $"TamingRules.IsYoungGrowth: returns false - inputs (prefabName={prefabName})");
             }
+
+            return false;
         }
 
         return prefabName.StartsWith("Bush", StringComparison.OrdinalIgnoreCase)
@@ -225,22 +205,20 @@ internal static partial class TamingRules
     /// Progress 0..100 % for logs (total &lt;= 0 counts as done).
     public static int Percent(float remaining, float total)
     {
-        if (RuleLog.Due("TamingRules.Percent", 2d))
+        if (RuleLog.Due("TamingRules.Percent", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.Percent", 2d, $"TamingRules.Percent(remaining={remaining}, total={total})");
+            RuleLog.Every("TamingRules.Percent", RuleLog.StatusSeconds, $"TamingRules.Percent(remaining={remaining}, total={total})");
         }
 
         if (total <= 0f)
         {
+            if (RuleLog.Due("TamingRules.Percent:298", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TamingRules.Percent:298", 2d))
-                {
-                    RuleLog.Every("TamingRules.Percent:298", 2d,
-                        $"TamingRules.Percent: returns 100 (line 298) - inputs (remaining={remaining}, total={total})");
-                }
-
-                return 100;
+                RuleLog.Every("TamingRules.Percent:298", RuleLog.StatusSeconds,
+                    $"TamingRules.Percent: returns 100 - inputs (remaining={remaining}, total={total})");
             }
+
+            return 100;
         }
 
         float p = (1f - remaining / total) * 100f;
@@ -254,16 +232,14 @@ internal static partial class TamingRules
             p = 100f;
         }
 
+        int percent = (int)p;
+        if (RuleLog.Due("TamingRules.Percent:312", RuleLog.StatusSeconds))
         {
-            int percent = (int)p;
-            if (RuleLog.Due("TamingRules.Percent:312", 2d))
-            {
-                RuleLog.Every("TamingRules.Percent:312", 2d,
-                    $"TamingRules.Percent: returns {percent} (line 312)");
-            }
-
-            return percent;
+            RuleLog.Every("TamingRules.Percent:312", RuleLog.StatusSeconds,
+                $"TamingRules.Percent: returns {percent}");
         }
+
+        return percent;
     }
 
 
@@ -279,16 +255,14 @@ internal static partial class TamingRules
 
         if (into == null || found == null || seen == null)
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TamingRules.AddDistinct: returns 0 (line 323) - inputs (into={into}, found={found}, " +
-                        $"seen={seen})");
-                }
-
-                return 0;
+                RuleLog.Verbose(
+                    $"TamingRules.AddDistinct: returns 0 - inputs (into={into}, found={found}, " +
+                    $"seen={seen})");
             }
+
+            return 0;
         }
 
         seen.Clear();
@@ -301,15 +275,13 @@ internal static partial class TamingRules
             }
         }
 
+        int addDistinct = into.Count - before;
+        if (RuleLog.IsOn())
         {
-            int addDistinct = into.Count - before;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TamingRules.AddDistinct: returns {addDistinct} (line 336)");
-            }
-
-            return addDistinct;
+            RuleLog.Verbose($"TamingRules.AddDistinct: returns {addDistinct}");
         }
+
+        return addDistinct;
     }
 
 
@@ -318,36 +290,32 @@ internal static partial class TamingRules
     /// outcome: the speed to use.
     internal static float FreeAnimSpeed(float gameSpeed, float factor)
     {
-        if (RuleLog.Due("TamingRules.FreeAnimSpeed", 2d))
+        if (RuleLog.Due("TamingRules.FreeAnimSpeed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.FreeAnimSpeed", 2d,
+            RuleLog.Every("TamingRules.FreeAnimSpeed", RuleLog.StatusSeconds,
                 $"TamingRules.FreeAnimSpeed(gameSpeed={gameSpeed}, factor={factor})");
         }
 
         if (gameSpeed < 0.01f || factor <= 0f)
         {
+            float freeAnimSpeed = gameSpeed;
+            if (RuleLog.Due("TamingRules.FreeAnimSpeed:346", RuleLog.StatusSeconds))
             {
-                float freeAnimSpeed = gameSpeed;
-                if (RuleLog.Due("TamingRules.FreeAnimSpeed:346", 2d))
-                {
-                    RuleLog.Every("TamingRules.FreeAnimSpeed:346", 2d,
-                        $"TamingRules.FreeAnimSpeed: returns {freeAnimSpeed} (line 346)");
-                }
-
-                return freeAnimSpeed;
+                RuleLog.Every("TamingRules.FreeAnimSpeed:346", RuleLog.StatusSeconds,
+                    $"TamingRules.FreeAnimSpeed: returns {freeAnimSpeed}");
             }
+
+            return freeAnimSpeed;
         }
 
+        float freeAnimSpeedResult = Math.Abs(gameSpeed - 1f) < 0.0001f ? factor : gameSpeed;
+        if (RuleLog.Due("TamingRules.FreeAnimSpeed:349", RuleLog.StatusSeconds))
         {
-            float freeAnimSpeedResult = Math.Abs(gameSpeed - 1f) < 0.0001f ? factor : gameSpeed;
-            if (RuleLog.Due("TamingRules.FreeAnimSpeed:349", 2d))
-            {
-                RuleLog.Every("TamingRules.FreeAnimSpeed:349", 2d,
-                    $"TamingRules.FreeAnimSpeed: returns {freeAnimSpeedResult} (line 349)");
-            }
-
-            return freeAnimSpeedResult;
+            RuleLog.Every("TamingRules.FreeAnimSpeed:349", RuleLog.StatusSeconds,
+                $"TamingRules.FreeAnimSpeed: returns {freeAnimSpeedResult}");
         }
+
+        return freeAnimSpeedResult;
     }
 
 
@@ -355,22 +323,20 @@ internal static partial class TamingRules
     /// less = the clip's own scale).
     internal static float AttackAnimSpeed(float scale, float factor)
     {
-        if (RuleLog.Due("TamingRules.AttackAnimSpeed", 2d))
+        if (RuleLog.Due("TamingRules.AttackAnimSpeed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.AttackAnimSpeed", 2d,
+            RuleLog.Every("TamingRules.AttackAnimSpeed", RuleLog.StatusSeconds,
                 $"TamingRules.AttackAnimSpeed(scale={scale}, factor={factor})");
         }
 
+        float attackAnimSpeed = factor > 0f ? scale * factor : scale;
+        if (RuleLog.Due("TamingRules.AttackAnimSpeed:356", RuleLog.StatusSeconds))
         {
-            float attackAnimSpeed = factor > 0f ? scale * factor : scale;
-            if (RuleLog.Due("TamingRules.AttackAnimSpeed:356", 2d))
-            {
-                RuleLog.Every("TamingRules.AttackAnimSpeed:356", 2d,
-                    $"TamingRules.AttackAnimSpeed: returns {attackAnimSpeed} (line 356)");
-            }
-
-            return attackAnimSpeed;
+            RuleLog.Every("TamingRules.AttackAnimSpeed:356", RuleLog.StatusSeconds,
+                $"TamingRules.AttackAnimSpeed: returns {attackAnimSpeed}");
         }
+
+        return attackAnimSpeed;
     }
 
 

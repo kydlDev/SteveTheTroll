@@ -1,3 +1,5 @@
+// HalterVisual.cs - T-213: what a ridden troll wears. The bundle prefab HalterParts has BodyParts (the ...
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -101,15 +103,13 @@ internal sealed partial class HalterVisual : MonoBehaviour
     {
         if (_troll == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LateUpdate:112", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LateUpdate:112", 2d))
-                {
-                    ModLog.Every("HalterVisual.LateUpdate:165", 2d,
-                        $"HalterVisual.LateUpdate: returns (line 112) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("HalterVisual.LateUpdate:165", RuleLog.StatusSeconds,
+                    $"HalterVisual.LateUpdate: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         Apply();
@@ -151,10 +151,10 @@ internal sealed partial class HalterVisual : MonoBehaviour
     {
         GameObject prefab = BundleAssets.Load<GameObject>(BundleAssets.HalterParts);
         HalterVisual v = prefab != null ? AttachParts(prefab, troll, rider) : null;
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:157", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Attach:157", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.Attach:157", 2d,
-                $"HalterVisual.Attach: returns {v} (line 157) - inputs (troll={troll}, rider={rider})");
+            ModLog.Every("HalterVisual.Attach:157", RuleLog.StatusSeconds,
+                $"HalterVisual.Attach: returns {v} - inputs (troll={troll}, rider={rider})");
         }
 
         return v;
@@ -193,10 +193,10 @@ internal sealed partial class HalterVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.AttachParts:198", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.AttachParts:198", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.AttachParts:198", 2d,
-                $"HalterVisual.AttachParts: returns {v} (line 198) - inputs (troll={troll}, rider={rider})");
+            ModLog.Every("HalterVisual.AttachParts:198", RuleLog.StatusSeconds,
+                $"HalterVisual.AttachParts: returns {v} - inputs (troll={troll}, rider={rider})");
         }
 
         return v;
@@ -238,10 +238,10 @@ internal sealed partial class HalterVisual : MonoBehaviour
         ModLog.Info(
             $"HalterVisual: halter on {troll.name} (parts {body.childCount} + {headParts.childCount}, leash " +
             $"hands {v._leashTo[0] != null && v._leashTo[1] != null})");
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Assemble:242", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Assemble:242", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.Assemble:242", 2d,
-                $"HalterVisual.Assemble: returns {v} (line 242) - inputs (troll={troll}, rider={rider})");
+            ModLog.Every("HalterVisual.Assemble:242", RuleLog.StatusSeconds,
+                $"HalterVisual.Assemble: returns {v} - inputs (troll={troll}, rider={rider})");
         }
 
         return v;
@@ -273,9 +273,9 @@ internal sealed partial class HalterVisual : MonoBehaviour
             v._lines[i].positionCount = 28;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SetLeash:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SetLeash:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.SetLeash:0", 2d, $"HalterVisual.SetLeash: done - inputs (i={i}, rider={rider})");
+            ModLog.Every("HalterVisual.SetLeash:0", RuleLog.StatusSeconds, $"HalterVisual.SetLeash: done - inputs (i={i}, rider={rider})");
         }
     }
 
@@ -303,9 +303,9 @@ internal sealed partial class HalterVisual : MonoBehaviour
                 $"layers: {an.layerCount}");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LogRiderAnimator:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.LogRiderAnimator:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.LogRiderAnimator:0", 2d,
+            ModLog.Every("HalterVisual.LogRiderAnimator:0", RuleLog.StatusSeconds,
                 $"HalterVisual.LogRiderAnimator: done - inputs (rider={rider})");
         }
     }
@@ -314,36 +314,32 @@ internal sealed partial class HalterVisual : MonoBehaviour
     /// bone yet.
     internal float HipsSideCm()
     {
+        float sideCm = _centring.SideCm();
+        if (RuleLog.IsOn())
         {
-            float sideCm = _centring.SideCm();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"HalterVisual.HipsSideCm: returns {sideCm} (line 318)");
-            }
-
-            return sideCm;
+            ModLog.Verbose($"HalterVisual.HipsSideCm: returns {sideCm}");
         }
+
+        return sideCm;
     }
 
     /// Lab: how far (cm) the rider's hips still have to move forward to clear the chair back; 0 when clear.
     internal float HipsIntoBackCm()
     {
+        float intoBackCm = _centring.IntoBackCm();
+        if (RuleLog.IsOn())
         {
-            float intoBackCm = _centring.IntoBackCm();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"HalterVisual.HipsIntoBackCm: returns {intoBackCm} (line 332)");
-            }
-
-            return intoBackCm;
+            ModLog.Verbose($"HalterVisual.HipsIntoBackCm: returns {intoBackCm}");
         }
+
+        return intoBackCm;
     }
 
     private void SeatWidth()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SeatWidth", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SeatWidth", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.SeatWidth", 2d,
+            ModLog.Every("HalterVisual.SeatWidth", RuleLog.StatusSeconds,
                 $"HalterVisual.SeatWidth: entered (tick {Environment.TickCount})");
         }
 
@@ -380,9 +376,9 @@ internal sealed partial class HalterVisual : MonoBehaviour
     // reaches the rein position in front of the seat, elbows out and down.
     private void HandsOnReins()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.HandsOnReins", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.HandsOnReins", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.HandsOnReins", 2d,
+            ModLog.Every("HalterVisual.HandsOnReins", RuleLog.StatusSeconds,
                 $"HalterVisual.HandsOnReins: entered (tick {Environment.TickCount})");
         }
 
@@ -422,42 +418,38 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
     private Vector3 World(float x, float y, float z)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.World", 2d, $"HalterVisual.World(x={x}, y={y}, z={z})");
+            ModLog.Every("HalterVisual.World", RuleLog.StatusSeconds, $"HalterVisual.World(x={x}, y={y}, z={z})");
         }
 
         Transform t = _troll.transform;
+        Vector3 world = t.right * x + t.up * y + t.forward * z;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:432", RuleLog.StatusSeconds))
         {
-            Vector3 world = t.right * x + t.up * y + t.forward * z;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.World:432", 2d))
-            {
-                ModLog.Every("HalterVisual.World:432", 2d, $"HalterVisual.World: returns {world} (line 432)");
-            }
-
-            return world;
+            ModLog.Every("HalterVisual.World:432", RuleLog.StatusSeconds, $"HalterVisual.World: returns {world}");
         }
+
+        return world;
     }
 
     private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.CatmullRom", 2d,
+            ModLog.Every("HalterVisual.CatmullRom", RuleLog.StatusSeconds,
                 $"HalterVisual.CatmullRom(p0={p0}, p1={p1}, p2={p2}, p3={p3}, t={t})");
         }
 
         float t2 = t * t, t3 = t2 * t;
+        Vector3 catmullRom = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
+                                     (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:454", RuleLog.StatusSeconds))
         {
-            Vector3 catmullRom = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
-                                         (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:454", 2d))
-            {
-                ModLog.Every("HalterVisual.CatmullRom:274", 2d,
-                    $"HalterVisual.CatmullRom: returns {catmullRom} (line 454)");
-            }
-
-            return catmullRom;
+            ModLog.Every("HalterVisual.CatmullRom:274", RuleLog.StatusSeconds,
+                $"HalterVisual.CatmullRom: returns {catmullRom}");
         }
+
+        return catmullRom;
     }
 }

@@ -1,3 +1,5 @@
+// InGameTestsWorld.cs - D-160: more automatic checks (same InGameTests class, found by GameProbe by name): ...
+
 using System;
 using System.Reflection;
 using System.Text;

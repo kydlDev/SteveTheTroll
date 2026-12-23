@@ -1,3 +1,5 @@
+// TrollSlam.cs - D-065 (user: "if a lot of mobs are targeting the player / troll ... do 4 hits in fast ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -76,9 +78,9 @@ internal sealed class TrollSlam : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:84", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:84", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Step:84", 2d, $"TrollSlam.Step: returns {drives} (line 84) - inputs (ai={ai})");
+            ModLog.Every("TrollSlam.Step:84", RuleLog.StatusSeconds, $"TrollSlam.Step: returns {drives} - inputs (ai={ai})");
         }
 
         return drives;
@@ -109,10 +111,10 @@ internal sealed class TrollSlam : MonoBehaviour
                      Strike(me);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Slam:117", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Slam:117", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Slam:117", 2d,
-                $"TrollSlam.Slam: returns {drives} (line 117) - inputs (ai={ai}, me={me})");
+            ModLog.Every("TrollSlam.Slam:117", RuleLog.StatusSeconds,
+                $"TrollSlam.Slam: returns {drives} - inputs (ai={ai}, me={me})");
         }
 
         return drives;
@@ -134,9 +136,9 @@ internal sealed class TrollSlam : MonoBehaviour
             mv.LookAt(point);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Aim:141", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Aim:141", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Aim:141", 2d, $"TrollSlam.Aim: returns {point} (line 141) - inputs (ai={ai})");
+            ModLog.Every("TrollSlam.Aim:141", RuleLog.StatusSeconds, $"TrollSlam.Aim: returns {point} - inputs (ai={ai})");
         }
 
         return point;
@@ -169,9 +171,9 @@ internal sealed class TrollSlam : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Strike:176", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Strike:176", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Strike:176", 2d, $"TrollSlam.Strike: returns {ok} (line 176) - inputs (me={me})");
+            ModLog.Every("TrollSlam.Strike:176", RuleLog.StatusSeconds, $"TrollSlam.Strike: returns {ok} - inputs (me={me})");
         }
 
         return ok;

@@ -1,3 +1,5 @@
+// FriendDetourTests.cs - / 2026-11-05: the friend-detour geometry (Blocked, Waypoint had no unit tests; ...
+
 using System;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 

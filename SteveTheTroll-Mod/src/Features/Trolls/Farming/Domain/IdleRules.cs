@@ -1,3 +1,5 @@
+// IdleRules.cs - D-144: the game-free decisions of the idle check (unit-tested; TrollIdle only reads ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -78,30 +80,28 @@ internal static class IdleRules
     /// Whether a farming target at this height difference (metres, either way) is considered reachable.
     internal static bool Reachable(float heightDiff)
     {
-        if (RuleLog.Due("IdleRules.Reachable", 2d))
+        if (RuleLog.Due("IdleRules.Reachable", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("IdleRules.Reachable", 2d, $"IdleRules.Reachable(heightDiff={heightDiff})");
+            RuleLog.Every("IdleRules.Reachable", RuleLog.StatusSeconds, $"IdleRules.Reachable(heightDiff={heightDiff})");
         }
 
+        bool reachableResult = Math.Abs(heightDiff) <= MaxHeightDiff;
+        if (RuleLog.Due("IdleRules.Reachable:78", RuleLog.StatusSeconds))
         {
-            bool reachableResult = Math.Abs(heightDiff) <= MaxHeightDiff;
-            if (RuleLog.Due("IdleRules.Reachable:78", 2d))
-            {
-                RuleLog.Every("IdleRules.Reachable:78", 2d,
-                    $"IdleRules.Reachable: returns {reachableResult} (line 78)");
-            }
-
-            return reachableResult;
+            RuleLog.Every("IdleRules.Reachable:78", RuleLog.StatusSeconds,
+                $"IdleRules.Reachable: returns {reachableResult}");
         }
+
+        return reachableResult;
     }
 
     /// A troll with a job (busyReason != null) is left alone. A full backpack is a job of its own: to the depot, unless
     /// it was sent within the retry time (a full depot must not loop). Everything else goes on to the farm decision.
     internal static IdleGate Gate(string busyReason, bool full, bool triedRecently)
     {
-        if (RuleLog.Due("IdleRules.Gate", 2d))
+        if (RuleLog.Due("IdleRules.Gate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("IdleRules.Gate", 2d,
+            RuleLog.Every("IdleRules.Gate", RuleLog.StatusSeconds,
                 $"IdleRules.Gate(busyReason={busyReason}, full={full}, triedRecently={triedRecently})");
         }
 
@@ -109,59 +109,51 @@ internal static class IdleRules
         // farming / arriving / no slippers keep a full troll away
         if (busyReason != null && !(full && (busyReason == FollowReason || busyReason == FarmReason)))
         {
+            IdleGate skip = IdleGate.Skip;
+            if (RuleLog.Due("IdleRules.Gate:89", RuleLog.StatusSeconds))
             {
-                IdleGate skip = IdleGate.Skip;
-                if (RuleLog.Due("IdleRules.Gate:89", 2d))
-                {
-                    RuleLog.Every("IdleRules.Gate:89", 2d, $"IdleRules.Gate: returns {skip} (line 89)");
-                }
-
-                return skip;
+                RuleLog.Every("IdleRules.Gate:89", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {skip}");
             }
+
+            return skip;
         }
 
         if (!full)
         {
+            IdleGate result = IdleGate.Continue;
+            if (RuleLog.Due("IdleRules.Gate:94", RuleLog.StatusSeconds))
             {
-                IdleGate result = IdleGate.Continue;
-                if (RuleLog.Due("IdleRules.Gate:94", 2d))
-                {
-                    RuleLog.Every("IdleRules.Gate:94", 2d, $"IdleRules.Gate: returns {result} (line 94)");
-                }
-
-                return result;
+                RuleLog.Every("IdleRules.Gate:94", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {result}");
             }
+
+            return result;
         }
 
+        IdleGate gate = triedRecently ? IdleGate.Skip : IdleGate.Unload;
+        if (RuleLog.Due("IdleRules.Gate:97", RuleLog.StatusSeconds))
         {
-            IdleGate gate = triedRecently ? IdleGate.Skip : IdleGate.Unload;
-            if (RuleLog.Due("IdleRules.Gate:97", 2d))
-            {
-                RuleLog.Every("IdleRules.Gate:97", 2d, $"IdleRules.Gate: returns {gate} (line 97)");
-            }
-
-            return gate;
+            RuleLog.Every("IdleRules.Gate:97", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {gate}");
         }
+
+        return gate;
     }
 
     /// A troll that has no job and still travelled far in the watch window is wandering (the 9 minutes of Steve 1 after
     /// the logout).
     internal static bool Wanders(bool hasJob, float movedMetres, float seconds)
     {
-        if (RuleLog.Due("IdleRules.Wanders", 2d))
+        if (RuleLog.Due("IdleRules.Wanders", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("IdleRules.Wanders", 2d,
+            RuleLog.Every("IdleRules.Wanders", RuleLog.StatusSeconds,
                 $"IdleRules.Wanders(hasJob={hasJob}, movedMetres={movedMetres}, seconds={seconds})");
         }
 
+        bool wanders = !hasJob && seconds >= WanderSeconds && movedMetres > WanderMetres;
+        if (RuleLog.Due("IdleRules.Wanders:104", RuleLog.StatusSeconds))
         {
-            bool wanders = !hasJob && seconds >= WanderSeconds && movedMetres > WanderMetres;
-            if (RuleLog.Due("IdleRules.Wanders:104", 2d))
-            {
-                RuleLog.Every("IdleRules.Wanders:104", 2d, $"IdleRules.Wanders: returns {wanders} (line 104)");
-            }
-
-            return wanders;
+            RuleLog.Every("IdleRules.Wanders:104", RuleLog.StatusSeconds, $"IdleRules.Wanders: returns {wanders}");
         }
+
+        return wanders;
     }
 }

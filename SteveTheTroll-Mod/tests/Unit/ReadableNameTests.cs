@@ -1,3 +1,5 @@
+// ReadableNameTests.cs - D-214 (user 2026-11-10): the English name of a manual-attack target when the game has ...
+
 using SteveTheTroll.Features.Trolls.Orders.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

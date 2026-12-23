@@ -1,3 +1,5 @@
+// ValheimTrollMovement.cs - Architecture V2 (D-169): ITrollMovement on the game's MonsterAI - the same private ...
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;
@@ -30,9 +32,9 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     internal ValheimTrollMovement(Character body, MonsterAI ai)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.ValheimTrollMovement", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.ValheimTrollMovement", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollMovement.ValheimTrollMovement", 2d,
+            ModLog.Every("ValheimTrollMovement.ValheimTrollMovement", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.ValheimTrollMovement(body={body}, ai={ai})");
         }
 
@@ -46,30 +48,28 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public bool MoveTo(float dt, Vector3 destination, float arriveMetres, bool run)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.MoveTo", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.MoveTo", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollMovement.MoveTo", 2d,
+            ModLog.Every("ValheimTrollMovement.MoveTo", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.MoveTo(dt={dt}, destination={destination}, arriveMetres={arriveMetres}, " +
                 $"run={run})");
         }
 
+        bool moveToFn = MoveToFn(_ai, dt, destination, arriveMetres, run);
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.MoveTo:44", RuleLog.StatusSeconds))
         {
-            bool moveToFn = MoveToFn(_ai, dt, destination, arriveMetres, run);
-            if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.MoveTo:44", 2d))
-            {
-                ModLog.Every("ValheimTrollMovement.MoveTo:44", 2d,
-                    $"ValheimTrollMovement.MoveTo: returns {moveToFn} (line 44)");
-            }
-
-            return moveToFn;
+            ModLog.Every("ValheimTrollMovement.MoveTo:44", RuleLog.StatusSeconds,
+                $"ValheimTrollMovement.MoveTo: returns {moveToFn}");
         }
+
+        return moveToFn;
     }
 
     public void LookAt(Vector3 point)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.LookAt", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollMovement.LookAt", 2d, $"ValheimTrollMovement.LookAt(point={point})");
+            ModLog.Every("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds, $"ValheimTrollMovement.LookAt(point={point})");
         }
 
         LookAtFn(_ai, point);
@@ -77,29 +77,27 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public bool IsLookingAt(Vector3 point, float maxDegrees)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.IsLookingAt", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.IsLookingAt", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollMovement.IsLookingAt", 2d,
+            ModLog.Every("ValheimTrollMovement.IsLookingAt", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.IsLookingAt(point={point}, maxDegrees={maxDegrees})");
         }
 
+        bool isLookingAt = _ai.IsLookingAt(point, maxDegrees);
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.IsLookingAt:56", RuleLog.StatusSeconds))
         {
-            bool isLookingAt = _ai.IsLookingAt(point, maxDegrees);
-            if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.IsLookingAt:56", 2d))
-            {
-                ModLog.Every("ValheimTrollMovement.IsLookingAt:56", 2d,
-                    $"ValheimTrollMovement.IsLookingAt: returns {isLookingAt} (line 56)");
-            }
-
-            return isLookingAt;
+            ModLog.Every("ValheimTrollMovement.IsLookingAt:56", RuleLog.StatusSeconds,
+                $"ValheimTrollMovement.IsLookingAt: returns {isLookingAt}");
         }
+
+        return isLookingAt;
     }
 
     public void Stop()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.Stop", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.Stop", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollMovement.Stop", 2d,
+            ModLog.Every("ValheimTrollMovement.Stop", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.Stop: entered (tick {Environment.TickCount})");
         }
 
@@ -107,15 +105,13 @@ internal sealed class ValheimTrollMovement : ITrollMovement
         // direction or its run flag (the rider's Shift)
         if (TrollRiding.Is(_body))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.Stop:65", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.Stop:65", 2d))
-                {
-                    ModLog.Every("ValheimTrollMovement.Stop:65", 2d,
-                        $"ValheimTrollMovement.Stop: returns (line 65) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("ValheimTrollMovement.Stop:65", RuleLog.StatusSeconds,
+                    $"ValheimTrollMovement.Stop: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _ai.StopMoving();
@@ -137,15 +133,13 @@ internal sealed class ValheimTrollMovement : ITrollMovement
             ModLog.Verbose($"ValheimTrollMovement.SelfCheck: entered (tick {Environment.TickCount})");
         }
 
+        bool selfCheck = MoveToFn != null && LookAtFn != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.SelfCheck:81", RuleLog.StatusSeconds))
         {
-            bool selfCheck = MoveToFn != null && LookAtFn != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollMovement.SelfCheck:81", 2d))
-            {
-                ModLog.Every("ValheimTrollMovement.SelfCheck:81", 2d,
-                    $"ValheimTrollMovement.SelfCheck: returns {selfCheck} (line 81)");
-            }
-
-            return selfCheck;
+            ModLog.Every("ValheimTrollMovement.SelfCheck:81", RuleLog.StatusSeconds,
+                $"ValheimTrollMovement.SelfCheck: returns {selfCheck}");
         }
+
+        return selfCheck;
     }
 }

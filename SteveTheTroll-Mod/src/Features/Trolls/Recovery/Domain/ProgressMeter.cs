@@ -1,3 +1,5 @@
+// ProgressMeter.cs - Measures whether a troll really gets closer to its goal (spec 1a / 5): the timer only ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
@@ -28,9 +30,9 @@ internal sealed class ProgressMeter
     /// New position after a manoeuvre: the stuck timer measures from here; the attempt's closest distance is kept.
     internal void Reset(float distance)
     {
-        if (RuleLog.Due("ProgressMeter.Reset", 2d))
+        if (RuleLog.Due("ProgressMeter.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ProgressMeter.Reset", 2d, $"ProgressMeter.Reset(distance={distance})");
+            RuleLog.Every("ProgressMeter.Reset", RuleLog.StatusSeconds, $"ProgressMeter.Reset(distance={distance})");
         }
 
         Best = distance;
@@ -59,24 +61,22 @@ internal sealed class ProgressMeter
     /// One frame. `expectMovement` false = an intentional pause: nothing runs, nothing is reset.
     internal void Update(float distance, float dt, bool expectMovement)
     {
-        if (RuleLog.Due("ProgressMeter.Update", 2d))
+        if (RuleLog.Due("ProgressMeter.Update", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ProgressMeter.Update", 2d,
+            RuleLog.Every("ProgressMeter.Update", RuleLog.StatusSeconds,
                 $"ProgressMeter.Update(distance={distance}, dt={dt}, expectMovement={expectMovement})");
         }
 
         if (!expectMovement || dt <= 0f)
         {
+            if (RuleLog.Due("ProgressMeter.Update:55", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("ProgressMeter.Update:55", 2d))
-                {
-                    RuleLog.Every("ProgressMeter.Update:55", 2d,
-                        $"ProgressMeter.Update: returns (line 55) - inputs (distance={distance}, dt={dt}, " +
-                        $"expectMovement={expectMovement})");
-                }
-
-                return;
+                RuleLog.Every("ProgressMeter.Update:55", RuleLog.StatusSeconds,
+                    $"ProgressMeter.Update: returns - inputs (distance={distance}, dt={dt}, " +
+                    $"expectMovement={expectMovement})");
             }
+
+            return;
         }
 
         if (distance < Best - StuckRules.MinGain)

@@ -1,3 +1,5 @@
+// BackpackChest.cs - T-008c (D-062): one chest of the backpack on the troll - hover "Steve 1's backpack - ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -20,24 +22,22 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
     public string GetHoverName()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.GetHoverName", 2d,
+            ModLog.Every("BackpackChest.GetHoverName", RuleLog.StatusSeconds,
                 $"BackpackChest.GetHoverName: entered (tick {Environment.TickCount})");
         }
 
         Tameable t = Troll != null ? Troll.GetComponent<Tameable>() : null;
         string n = t != null ? t.GetHoverName() : "Troll";
+        string getHoverName = Loc.T("stevethetroll_backpack_hover", n);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName:38", RuleLog.StatusSeconds))
         {
-            string getHoverName = Loc.T("stevethetroll_backpack_hover", n);
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverName:38", 2d))
-            {
-                ModLog.Every("BackpackChest.GetHoverName:25", 2d,
-                    $"BackpackChest.GetHoverName: returns {getHoverName} (line 38)");
-            }
-
-            return getHoverName;
+            ModLog.Every("BackpackChest.GetHoverName:25", RuleLog.StatusSeconds,
+                $"BackpackChest.GetHoverName: returns {getHoverName}");
         }
+
+        return getHoverName;
     }
 
     public string GetHoverText()
@@ -59,66 +59,58 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             ModLog.Verbose($"BackpackChest.GetHoverOffset: entered (tick {Environment.TickCount})");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverOffset:68", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.GetHoverOffset:68", 2d))
-            {
-                ModLog.Every("BackpackChest.GetHoverOffset:39", 2d,
-                    $"BackpackChest.GetHoverOffset: returns 3f (line 68) (tick {Environment.TickCount})");
-            }
-
-            return 3f;
+            ModLog.Every("BackpackChest.GetHoverOffset:39", RuleLog.StatusSeconds,
+                $"BackpackChest.GetHoverOffset: returns 3f (tick {Environment.TickCount})");
         }
+
+        return 3f;
     }
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.Interact", 2d, $"BackpackChest.Interact(user={user}, hold={hold}, alt={alt})");
+            ModLog.Every("BackpackChest.Interact", RuleLog.StatusSeconds, $"BackpackChest.Interact(user={user}, hold={hold}, alt={alt})");
         }
 
         if (hold)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:89", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:89", 2d))
-                {
-                    ModLog.Every("BackpackChest.Interact:47", 2d,
-                        $"BackpackChest.Interact: returns false (line 89) - inputs (user={user}, hold={hold}, " +
-                        $"alt={alt})");
-                }
-
-                return false;
-            }
-        }
-
-        {
-            bool open = BackpackStore.Open(Troll, user);
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:101", 2d))
-            {
-                ModLog.Every("BackpackChest.Interact:50", 2d,
-                    $"BackpackChest.Interact: returns {open} (line 101)");
-            }
-
-            return open;
-        }
-    }
-
-    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
-    {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.UseItem", 2d))
-        {
-            ModLog.Every("BackpackChest.UseItem", 2d, $"BackpackChest.UseItem(user={user}, item={item})");
-        }
-
-        {
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.UseItem:119", 2d))
-            {
-                ModLog.Every("BackpackChest.UseItem:56", 2d,
-                    $"BackpackChest.UseItem: returns false (line 119) - inputs (user={user}, item={item})");
+                ModLog.Every("BackpackChest.Interact:47", RuleLog.StatusSeconds,
+                    $"BackpackChest.Interact: returns false - inputs (user={user}, hold={hold}, " +
+                    $"alt={alt})");
             }
 
             return false;
         }
+
+        bool open = BackpackStore.Open(Troll, user);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Interact:101", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BackpackChest.Interact:50", RuleLog.StatusSeconds,
+                $"BackpackChest.Interact: returns {open}");
+        }
+
+        return open;
+    }
+
+    public bool UseItem(Humanoid user, ItemDrop.ItemData item)
+    {
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.UseItem", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BackpackChest.UseItem", RuleLog.StatusSeconds, $"BackpackChest.UseItem(user={user}, item={item})");
+        }
+
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.UseItem:119", RuleLog.StatusSeconds))
+        {
+            ModLog.Every("BackpackChest.UseItem:56", RuleLog.StatusSeconds,
+                $"BackpackChest.UseItem: returns false - inputs (user={user}, item={item})");
+        }
+
+        return false;
     }
 
     /// Adds the collider + chest component to a chest's visual copy. Expected outcome: the BackpackChest.
@@ -144,10 +136,10 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         ModLog.Verbose("BackpackChest: " + TrollTaming.Tag(troll) + " chest " + (index + 1) + " collider " +
                        b.size.ToString("F2") + " m (local), layer " + layer + ", ignores " + ignored +
                        " troll collider(s)");
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Make:151", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Make:151", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.Make:151", 2d,
-                $"BackpackChest.Make: returns {c} (line 151) - inputs (copy={copy}, troll={troll}, index={index})");
+            ModLog.Every("BackpackChest.Make:151", RuleLog.StatusSeconds,
+                $"BackpackChest.Make: returns {c} - inputs (copy={copy}, troll={troll}, index={index})");
         }
 
         return c;
@@ -168,10 +160,10 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         Bounds b = points.Count > 0
             ? Around(points)
             : new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 0.9f));
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.MeshBounds:174", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.MeshBounds:174", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.MeshBounds:174", 2d,
-                $"BackpackChest.MeshBounds: returns {b} (line 174) - inputs (copy={copy})");
+            ModLog.Every("BackpackChest.MeshBounds:174", RuleLog.StatusSeconds,
+                $"BackpackChest.MeshBounds: returns {b} - inputs (copy={copy})");
         }
 
         return b;
@@ -188,9 +180,9 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             points.Add(copy.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.AddCorners:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.AddCorners:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.AddCorners:0", 2d,
+            ModLog.Every("BackpackChest.AddCorners:0", RuleLog.StatusSeconds,
                 $"BackpackChest.AddCorners: done - {points.Count} point(s) - inputs (mf={mf})");
         }
     }
@@ -204,10 +196,10 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             b.Encapsulate(points[i]);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Around:208", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Around:208", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.Around:208", 2d,
-                $"BackpackChest.Around: returns {b} (line 208) - {points.Count} point(s)");
+            ModLog.Every("BackpackChest.Around:208", RuleLog.StatusSeconds,
+                $"BackpackChest.Around: returns {b} - {points.Count} point(s)");
         }
 
         return b;
@@ -226,10 +218,10 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.IgnoreTroll:229", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.IgnoreTroll:229", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackChest.IgnoreTroll:229", 2d,
-                $"BackpackChest.IgnoreTroll: returns {ignored} (line 229) - inputs (troll={troll})");
+            ModLog.Every("BackpackChest.IgnoreTroll:229", RuleLog.StatusSeconds,
+                $"BackpackChest.IgnoreTroll: returns {ignored} - inputs (troll={troll})");
         }
 
         return ignored;

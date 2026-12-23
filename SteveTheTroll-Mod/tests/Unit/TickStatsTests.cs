@@ -1,3 +1,5 @@
+// TickStatsTests.cs - 2026-11-27: TickStats / TickStatsBook, the per-tick time and allocation statistics the ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Tests.Unit;

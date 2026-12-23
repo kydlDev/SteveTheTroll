@@ -1,3 +1,5 @@
+// HubMapPins.cs - 2026-11-06 (user: "add a map marker for the hub, the word HUB, even the hub's icon; ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -35,20 +37,18 @@ internal static class HubMapPins
     /// Is this pin a hub pin (the patch refuses the player's removal)? Expected outcome: true for a pin made here.
     internal static bool IsHubPin(Minimap.PinData pin)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.IsHubPin", 2d, $"HubMapPins.IsHubPin(pin={pin})");
+            ModLog.Every("HubMapPins.IsHubPin", RuleLog.StatusSeconds, $"HubMapPins.IsHubPin(pin={pin})");
         }
 
+        bool isHubPin = pin != null && Pins.ContainsValue(pin);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin:50", RuleLog.StatusSeconds))
         {
-            bool isHubPin = pin != null && Pins.ContainsValue(pin);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin:50", 2d))
-            {
-                ModLog.Every("HubMapPins.IsHubPin:50", 2d, $"HubMapPins.IsHubPin: returns {isHubPin} (line 50)");
-            }
-
-            return isHubPin;
+            ModLog.Every("HubMapPins.IsHubPin:50", RuleLog.StatusSeconds, $"HubMapPins.IsHubPin: returns {isHubPin}");
         }
+
+        return isHubPin;
     }
 
     /// Plugin.Update. Expected outcome: how many hub pins exist after this refresh (-1 = nothing done this frame).
@@ -68,10 +68,10 @@ internal static class HubMapPins
             result = map == null || Player.m_localPlayer == null || !ModSettings.On ? 0 : Refresh(map);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:76", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:76", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.Tick:76", 2d,
-                $"HubMapPins.Tick: returns {result} (line 76) (tick {Environment.TickCount})");
+            ModLog.Every("HubMapPins.Tick:76", RuleLog.StatusSeconds,
+                $"HubMapPins.Tick: returns {result} (tick {Environment.TickCount})");
         }
 
         return result;
@@ -113,10 +113,10 @@ internal static class HubMapPins
         }
 
         int count = Pins.Count;
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Refresh:120", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Refresh:120", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.Refresh:120", 2d,
-                $"HubMapPins.Refresh: returns {count} (line 120) - inputs (map={map})");
+            ModLog.Every("HubMapPins.Refresh:120", RuleLog.StatusSeconds,
+                $"HubMapPins.Refresh: returns {count} - inputs (map={map})");
         }
 
         return count;
@@ -146,10 +146,10 @@ internal static class HubMapPins
             NewPin(map, h, key, icon);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:152", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:152", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.SyncHub:152", 2d,
-                $"HubMapPins.SyncHub: returns {key} (line 152) - inputs (h={h})");
+            ModLog.Every("HubMapPins.SyncHub:152", RuleLog.StatusSeconds,
+                $"HubMapPins.SyncHub: returns {key} - inputs (h={h})");
         }
 
         return key;
@@ -171,9 +171,9 @@ internal static class HubMapPins
                         ")");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.NewPin:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.NewPin:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.NewPin:0", 2d, $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
+            ModLog.Every("HubMapPins.NewPin:0", RuleLog.StatusSeconds, $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
         }
     }
 
@@ -181,15 +181,13 @@ internal static class HubMapPins
     {
         if (_iconLooked)
         {
+            Sprite iconResult = _icon;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:188", RuleLog.StatusSeconds))
             {
-                Sprite iconResult = _icon;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:188", 2d))
-                {
-                    ModLog.Every("HubMapPins.Icon:188", 2d, $"HubMapPins.Icon: returns {iconResult} (line 188)");
-                }
-
-                return iconResult;
+                ModLog.Every("HubMapPins.Icon:188", RuleLog.StatusSeconds, $"HubMapPins.Icon: returns {iconResult}");
             }
+
+            return iconResult;
         }
 
         _iconLooked = true;
@@ -201,15 +199,13 @@ internal static class HubMapPins
                 $"(tick {Environment.TickCount})");
         }
 
+        Sprite _iconResult = _icon;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:208", RuleLog.StatusSeconds))
         {
-            Sprite _iconResult = _icon;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:208", 2d))
-            {
-                ModLog.Every("HubMapPins.Icon:208", 2d, $"HubMapPins.Icon: returns {_iconResult} (line 208)");
-            }
-
-            return _iconResult;
+            ModLog.Every("HubMapPins.Icon:208", RuleLog.StatusSeconds, $"HubMapPins.Icon: returns {_iconResult}");
         }
+
+        return _iconResult;
     }
 
     private static Minimap.PinData Add(Minimap map, Vector3 pos, string name)
@@ -242,14 +238,12 @@ internal static class HubMapPins
             args[i] = defaultArg;
         }
 
+        var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:249", RuleLog.StatusSeconds))
         {
-            var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:249", 2d))
-            {
-                ModLog.Every("HubMapPins.Add:249", 2d, $"HubMapPins.Add: returns {addResult} (line 249)");
-            }
-
-            return addResult;
+            ModLog.Every("HubMapPins.Add:249", RuleLog.StatusSeconds, $"HubMapPins.Add: returns {addResult}");
         }
+
+        return addResult;
     }
 }

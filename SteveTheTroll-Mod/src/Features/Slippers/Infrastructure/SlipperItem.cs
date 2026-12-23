@@ -1,3 +1,5 @@
+// SlipperItem.cs - T-007 (D-030): the craftable item "Fluffy Slippers" (D-034; was "Steve the Troll ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -61,15 +63,13 @@ internal static class SlipperItem
     {
         if (_added)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Add:63", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Add:63", 2d))
-                {
-                    ModLog.Every("SlipperItem.Add:63", 2d,
-                        $"SlipperItem.Add: returns (line 63) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("SlipperItem.Add:63", RuleLog.StatusSeconds,
+                    $"SlipperItem.Add: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _added = true;
@@ -165,15 +165,13 @@ internal static class SlipperItem
         {
             ModLog.Error("SlipperItem: bundle part " + BundleAssets.SlipperSkinParts + "/attach_skin missing (prefab " +
                          (parts != null) + ") - the slippers have no worn look");
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:154", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:154", 2d))
-                {
-                    ModLog.Every("SlipperItem.AddSkin:154", 2d,
-                        $"SlipperItem.AddSkin: returns false (line 154) - inputs (prefab={prefab})");
-                }
-
-                return false;
+                ModLog.Every("SlipperItem.AddSkin:154", RuleLog.StatusSeconds,
+                    $"SlipperItem.AddSkin: returns false - inputs (prefab={prefab})");
             }
+
+            return false;
         }
 
         GameObject mine = Object.Instantiate(skin.gameObject, prefab.transform, false);
@@ -184,15 +182,13 @@ internal static class SlipperItem
             ? smr.sharedMesh.vertexCount + " verts, " + smr.sharedMaterials.Length + " materials, " + smr.bones.Length +
               " bones"
             : "NO skinned mesh"));
+        bool addSkin = smr != null && smr.sharedMesh != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:165", RuleLog.StatusSeconds))
         {
-            bool addSkin = smr != null && smr.sharedMesh != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:165", 2d))
-            {
-                ModLog.Every("SlipperItem.AddSkin:165", 2d, $"SlipperItem.AddSkin: returns {addSkin} (line 165)");
-            }
-
-            return addSkin;
+            ModLog.Every("SlipperItem.AddSkin:165", RuleLog.StatusSeconds, $"SlipperItem.AddSkin: returns {addSkin}");
         }
+
+        return addSkin;
     }
 
     /// Removes the belt's worn visual (children named attach_*, e.g. attach_skin); the ground model "attach" stays and
@@ -214,15 +210,13 @@ internal static class SlipperItem
             Object.DestroyImmediate(go, true);
         }
 
+        int count = doomed.Count;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Strip:187", RuleLog.StatusSeconds))
         {
-            int count = doomed.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Strip:187", 2d))
-            {
-                ModLog.Every("SlipperItem.Strip:187", 2d, $"SlipperItem.Strip: returns {count} (line 187)");
-            }
-
-            return count;
+            ModLog.Every("SlipperItem.Strip:187", RuleLog.StatusSeconds, $"SlipperItem.Strip: returns {count}");
         }
+
+        return count;
     }
 }
 
@@ -234,24 +228,22 @@ internal static class SlipperVisualPatch
 {
     internal static void Postfix(VisEquipment __instance, int hash)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperVisualPatch.Postfix", 2d,
+            ModLog.Every("SlipperVisualPatch.Postfix", RuleLog.StatusSeconds,
                 $"SlipperVisualPatch.Postfix(__instance={__instance}, hash={hash})");
         }
 
         if (__instance == null || SlipperItem.Hash == 0)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:201", 2d))
-                {
-                    ModLog.Every("SlipperVisualPatch.Postfix:201", 2d,
-                        $"SlipperVisualPatch.Postfix: returns (line 201) - inputs (__instance={__instance}, " +
-                        $"hash={hash})");
-                }
-
-                return;
+                ModLog.Every("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds,
+                    $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, " +
+                    $"hash={hash})");
             }
+
+            return;
         }
 
         bool wear = hash == SlipperItem.Hash && ModSettings.On;
@@ -260,16 +252,14 @@ internal static class SlipperVisualPatch
         {
             if (!wear)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:210", 2d))
-                    {
-                        ModLog.Every("SlipperVisualPatch.Postfix:210", 2d,
-                            $"SlipperVisualPatch.Postfix: returns (line 210) - inputs (__instance={__instance}, " +
-                            $"hash={hash})");
-                    }
-
-                    return;
+                    ModLog.Every("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds,
+                        $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, " +
+                        $"hash={hash})");
                 }
+
+                return;
             }
 
             w = __instance.gameObject.AddComponent<SlipperWearer>();

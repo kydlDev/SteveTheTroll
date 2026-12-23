@@ -1,3 +1,5 @@
+// LedgerTestHooks.cs - NEXT_STEPS item 4 step 4: hooks for the troll ledger and its read-back. Every hook ...
+
 using System.IO;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Registry.Domain;

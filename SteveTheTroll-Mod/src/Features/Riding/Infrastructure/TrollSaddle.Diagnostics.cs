@@ -1,3 +1,5 @@
+// TrollSaddle.Diagnostics.cs - The test sampling of the saddle (a part of TrollSaddle, split out of it, release gate G04)
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -12,9 +14,9 @@ internal sealed partial class TrollSaddle
     /// Lab only: start / stop collecting (LateUpdate, after the rider was pinned to the seat).
     internal void Sample(bool on)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Sample", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Sample", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.Sample", 2d, $"TrollSaddle.Sample(on={on})");
+            ModLog.Every("TrollSaddle.Sample", RuleLog.StatusSeconds, $"TrollSaddle.Sample(on={on})");
         }
 
         _sampling = on;
@@ -75,7 +77,7 @@ internal sealed partial class TrollSaddle
             $"over 4 cm: {_bigCount}{_big}{cam}";
         if (ModLog.DebugOn)
         {
-            ModLog.Every("TrollSaddle.SampleReport:160", 2d,
+            ModLog.Every("TrollSaddle.SampleReport:160", RuleLog.StatusSeconds,
                 $"TrollSaddle.SampleReport: returns report of {report.Length} characters over {_samples} frame(s)");
         }
 
@@ -97,10 +99,10 @@ internal sealed partial class TrollSaddle
 
         float average = counted > 0 ? sum / counted : 0f;
         float sd = counted > 1 ? Mathf.Sqrt(Mathf.Max(0f, sumSq / counted - average * average)) : 0f;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Deviation:105", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Deviation:105", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.Deviation:105", 2d,
-                $"TrollSaddle.Deviation: returns {sd} (line 105) - counted {counted}");
+            ModLog.Every("TrollSaddle.Deviation:105", RuleLog.StatusSeconds,
+                $"TrollSaddle.Deviation: returns {sd} - counted {counted}");
         }
 
         return sd;
@@ -119,10 +121,10 @@ internal sealed partial class TrollSaddle
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CountStutter:127", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CountStutter:127", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.CountStutter:0", 2d,
-                $"TrollSaddle.CountStutter: returns {stutter} (line 127) - inputs (median={median})");
+            ModLog.Every("TrollSaddle.CountStutter:0", RuleLog.StatusSeconds,
+                $"TrollSaddle.CountStutter: returns {stutter} - inputs (median={median})");
         }
 
         return stutter;
@@ -140,10 +142,10 @@ internal sealed partial class TrollSaddle
             $"interpolation {(rb != null ? rb.interpolation.ToString() : "none")}, player body " +
             $"interpolation {(pb != null ? pb.interpolation.ToString() : "none")}, fixed " +
             $"step {Time.fixedDeltaTime * 1000f:F0} ms, vsync {QualitySettings.vSyncCount}";
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraText:148", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraText:148", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.CameraText:0", 2d,
-                $"TrollSaddle.CameraText: returns {cam} (line 148) - inputs (median={median}, sd={sd}, " +
+            ModLog.Every("TrollSaddle.CameraText:0", RuleLog.StatusSeconds,
+                $"TrollSaddle.CameraText: returns {cam} - inputs (median={median}, sd={sd}, " +
                 $"counted={counted})");
         }
 

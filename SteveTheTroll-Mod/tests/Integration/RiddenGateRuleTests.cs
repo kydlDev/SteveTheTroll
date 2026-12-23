@@ -1,3 +1,5 @@
+// RiddenGateRuleTests.cs - T-217 R1 (manual test 20261110-015153: the mod's own farming / recovery brain walked a ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

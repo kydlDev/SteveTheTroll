@@ -1,3 +1,5 @@
+// FollowTimeoutRulesTests.cs - / D-239: a follow order times out after FollowSeconds without another command
+
 using SteveTheTroll.Features.Trolls.Home.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

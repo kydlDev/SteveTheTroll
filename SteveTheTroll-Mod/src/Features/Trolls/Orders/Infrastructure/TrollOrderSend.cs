@@ -1,3 +1,5 @@
+// TrollOrderSend.cs - The attack key, step 3 (D-170, split out of TrollOrders for S3776): the pipeline said ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -37,10 +39,10 @@ internal static class TrollOrderSend
                 break;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Execute:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Execute:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Execute:0", 2d,
-                $"TrollOrderSend.Execute: returns {sent} (line 0) - order {kind}");
+            ModLog.Every("TrollOrderSend.Execute:0", RuleLog.StatusSeconds,
+                $"TrollOrderSend.Execute: returns {sent} - order {kind}");
         }
 
         return sent;
@@ -65,9 +67,9 @@ internal static class TrollOrderSend
         }
 
         bool accepted = rec.Sent;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Attack:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Attack:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Attack:0", 2d, $"TrollOrderSend.Attack: returns {accepted} (line 0)");
+            ModLog.Every("TrollOrderSend.Attack:0", RuleLog.StatusSeconds, $"TrollOrderSend.Attack: returns {accepted}");
         }
 
         return accepted;
@@ -90,9 +92,9 @@ internal static class TrollOrderSend
                 Notify.Kind.Farm);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Break:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Break:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Break:0", 2d, $"TrollOrderSend.Break: returns {ok} (line 0) - order {kind}");
+            ModLog.Every("TrollOrderSend.Break:0", RuleLog.StatusSeconds, $"TrollOrderSend.Break: returns {ok} - order {kind}");
         }
 
         return ok;
@@ -112,9 +114,9 @@ internal static class TrollOrderSend
 
         ModLog.Info("TrollOrders: attack key on nothing - " + TrollTaming.Tag(scene.Troll) + " farms (focus '" +
                     focus + "') " + started);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Farm:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Farm:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Farm:0", 2d, $"TrollOrderSend.Farm: returns {started} (line 0)");
+            ModLog.Every("TrollOrderSend.Farm:0", RuleLog.StatusSeconds, $"TrollOrderSend.Farm: returns {started}");
         }
 
         return started;

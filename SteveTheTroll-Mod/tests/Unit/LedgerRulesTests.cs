@@ -1,3 +1,5 @@
+// LedgerRulesTests.cs - NEXT_STEPS item 4 step 4: the troll ledger read-back - the file of one world, entries ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Registry.Domain;

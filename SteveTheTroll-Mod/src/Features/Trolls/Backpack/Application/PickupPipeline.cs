@@ -1,3 +1,5 @@
+// PickupPipeline.cs - D-173 (Architecture V2, P6 pickup slice): PickupInput -> validation (another client ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -39,20 +41,18 @@ internal sealed class PickupPipeline
     /// not collect now.
     internal OperationResponse<PickupAction> Evaluate(PickupInput input)
     {
-        if (RuleLog.Due("PickupPipeline.Evaluate", 2d))
+        if (RuleLog.Due("PickupPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PickupPipeline.Evaluate", 2d, $"PickupPipeline.Evaluate(input={input})");
+            RuleLog.Every("PickupPipeline.Evaluate", RuleLog.StatusSeconds, $"PickupPipeline.Evaluate(input={input})");
         }
 
+        OperationResponse<PickupAction> evaluate = _pipeline.Run(input);
+        if (RuleLog.Due("PickupPipeline.Evaluate:39", RuleLog.StatusSeconds))
         {
-            OperationResponse<PickupAction> evaluate = _pipeline.Run(input);
-            if (RuleLog.Due("PickupPipeline.Evaluate:39", 2d))
-            {
-                RuleLog.Every("PickupPipeline.Evaluate:39", 2d,
-                    $"PickupPipeline.Evaluate: returns {evaluate} (line 39)");
-            }
-
-            return evaluate;
+            RuleLog.Every("PickupPipeline.Evaluate:39", RuleLog.StatusSeconds,
+                $"PickupPipeline.Evaluate: returns {evaluate}");
         }
+
+        return evaluate;
     }
 }

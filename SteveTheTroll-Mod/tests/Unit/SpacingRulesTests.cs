@@ -1,3 +1,5 @@
+// SpacingRulesTests.cs - / D-237: following trolls keep ~3 m from the player and from each other
+
 using System;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 

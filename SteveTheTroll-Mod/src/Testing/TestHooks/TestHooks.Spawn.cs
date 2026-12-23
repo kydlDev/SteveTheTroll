@@ -1,3 +1,5 @@
+// TestHooks.Spawn.cs - Spawn helpers of the test hooks (split from TestHooks.cs: class-size gate G04)
+
 using System;
 using System.Collections.Generic;
 using System.Text;

@@ -1,3 +1,5 @@
+// HubsPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the Hubs feature, declared here; each ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -16,9 +18,9 @@ internal static class HubPlacement_Visible
 {
     internal static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Visible.Postfix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Visible.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement_Visible.Postfix", 2d,
+            ModLog.Every("HubPlacement_Visible.Postfix", RuleLog.StatusSeconds,
                 $"HubPlacement_Visible.Postfix(__instance={__instance}, piece={piece}, mode={mode}, " +
                 $"__result={__result})");
         }
@@ -33,22 +35,20 @@ internal static class HubPlacement_Place
 {
     internal static bool Prefix(Player __instance, Piece piece, Vector3 pos)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement_Place.Prefix", 2d,
+            ModLog.Every("HubPlacement_Place.Prefix", RuleLog.StatusSeconds,
                 $"HubPlacement_Place.Prefix(__instance={__instance}, piece={piece}, pos={pos})");
         }
 
+        bool prefix = HubPlacement.Place.Prefix(__instance, piece, pos);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix:30", RuleLog.StatusSeconds))
         {
-            bool prefix = HubPlacement.Place.Prefix(__instance, piece, pos);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix:30", 2d))
-            {
-                ModLog.Every("HubPlacement_Place.Prefix:30", 2d,
-                    $"HubPlacement_Place.Prefix: returns {prefix} (line 30)");
-            }
-
-            return prefix;
+            ModLog.Every("HubPlacement_Place.Prefix:30", RuleLog.StatusSeconds,
+                $"HubPlacement_Place.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }
 
@@ -59,20 +59,18 @@ internal static class HubsPatch_KeepHubPins
 {
     internal static bool Prefix(Minimap.PinData pin)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubsPatch_KeepHubPins.Prefix", 2d, $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
+            ModLog.Every("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds, $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
         }
 
+        bool prefix = HubMapPins.Removing || !HubMapPins.IsHubPin(pin);
+        if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix:41", RuleLog.StatusSeconds))
         {
-            bool prefix = HubMapPins.Removing || !HubMapPins.IsHubPin(pin);
-            if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix:41", 2d))
-            {
-                ModLog.Every("HubsPatch_KeepHubPins.Prefix:41", 2d,
-                    $"HubsPatch_KeepHubPins.Prefix: returns {prefix} (line 41)");
-            }
-
-            return prefix;
+            ModLog.Every("HubsPatch_KeepHubPins.Prefix:41", RuleLog.StatusSeconds,
+                $"HubsPatch_KeepHubPins.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }

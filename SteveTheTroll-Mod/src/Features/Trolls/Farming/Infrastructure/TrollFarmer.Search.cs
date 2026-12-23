@@ -1,3 +1,5 @@
+// TrollFarmer.Search.cs - The search for the next job of the farming troll (a part of TrollFarmer, split out of ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -39,9 +41,9 @@ internal sealed partial class TrollFarmer
             SearchNow();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Search", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Search", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Search", 2d,
+            ModLog.Every("TrollFarmer.Search", RuleLog.StatusSeconds,
                 $"TrollFarmer.Search: skipped {skipped}, travelling {Travelling} (tick {Environment.TickCount})");
         }
     }
@@ -68,9 +70,9 @@ internal sealed partial class TrollFarmer
             LongSearch(tier, goals, hub);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchNow", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchNow", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.SearchNow", 2d,
+            ModLog.Every("TrollFarmer.SearchNow", RuleLog.StatusSeconds,
                 $"TrollFarmer.SearchNow: found {hit.IsSuccess}, {goals.Count} goal(s), tier {tier}");
         }
     }
@@ -87,16 +89,16 @@ internal sealed partial class TrollFarmer
                 transform.position, goal, tier, out _hit,
                 skip);
             bool searchResult = Target != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.PickNear:92", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.PickNear:92", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollFarmer.PickNear:92", 2d, $"TrollFarmer.PickNear: returns {searchResult} (line 92)");
+                ModLog.Every("TrollFarmer.PickNear:92", RuleLog.StatusSeconds, $"TrollFarmer.PickNear: returns {searchResult}");
             }
 
             return searchResult;
         });
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.PickNear:99", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.PickNear:99", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.PickNear:99", 2d, $"TrollFarmer.PickNear: returns {hit.IsSuccess} (line 99)");
+            ModLog.Every("TrollFarmer.PickNear:99", RuleLog.StatusSeconds, $"TrollFarmer.PickNear: returns {hit.IsSuccess}");
         }
 
         return hit;
@@ -124,9 +126,9 @@ internal sealed partial class TrollFarmer
         }
 
         _announce = false;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Found", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Found", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Found", 2d, $"TrollFarmer.Found: {item} within {range} m, was '{was}'");
+            ModLog.Every("TrollFarmer.Found", RuleLog.StatusSeconds, $"TrollFarmer.Found: {item} within {range} m, was '{was}'");
         }
     }
 
@@ -141,9 +143,9 @@ internal sealed partial class TrollFarmer
         _exploreHeading = float.NaN;
         _exploreSteps = 0;
         _saidNothing = false;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.EndExploring", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.EndExploring", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.EndExploring", 2d,
+            ModLog.Every("TrollFarmer.EndExploring", RuleLog.StatusSeconds,
                 $"TrollFarmer.EndExploring: {ExploreStepsTotal} step(s) explored in total");
         }
     }
@@ -154,9 +156,9 @@ internal sealed partial class TrollFarmer
         string before = was != item && was.Length > 0 ? ", was " + was : "";
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farms " + item + other + " from " + Target.name + " (" +
                     TrollFarming.KindOf(Target) + ") within " + range + " m" + before);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SayFarms", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SayFarms", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.SayFarms", 2d, $"TrollFarmer.SayFarms: {item} from {Target.name}");
+            ModLog.Every("TrollFarmer.SayFarms", RuleLog.StatusSeconds, $"TrollFarmer.SayFarms: {item} from {Target.name}");
         }
     }
 
@@ -175,9 +177,9 @@ internal sealed partial class TrollFarmer
             NothingFound(hub);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LongSearch", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LongSearch", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.LongSearch", 2d,
+            ModLog.Every("TrollFarmer.LongSearch", RuleLog.StatusSeconds,
                 $"TrollFarmer.LongSearch: travelling {Travelling}, item '{CurrentItem}'");
         }
     }
@@ -208,9 +210,9 @@ internal sealed partial class TrollFarmer
             Notify.Show(Loc.T("stevethetroll_farm_nothing", Shown(), reach.ToString("0")), Notify.Kind.Farm);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.NothingFound", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.NothingFound", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.NothingFound", 2d,
+            ModLog.Every("TrollFarmer.NothingFound", RuleLog.StatusSeconds,
                 $"TrollFarmer.NothingFound: said nothing {_saidNothing}, next search in {NothingWaitSeconds} s");
         }
     }
@@ -223,15 +225,14 @@ internal sealed partial class TrollFarmer
     {
         if (hub == null || !IsMine() || !TrollHome.OwnerWears(GetComponent<Character>()))
         {
+            // no hub, not this client's troll, or slippers off (the trolls walk back to the bed then)
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ExploreStep:227", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ExploreStep:227", 2d))
-                {
-                    ModLog.Every("TrollFarmer.ExploreStep:372", 2d,
-                        $"TrollFarmer.ExploreStep: returns false (line 227) - inputs (hub={hub})");
-                }
+                ModLog.Every("TrollFarmer.ExploreStep:372", RuleLog.StatusSeconds,
+                    $"TrollFarmer.ExploreStep: returns false - inputs (hub={hub})");
+            }
 
-                return false;
-            } // no hub, not this client's troll, or slippers off (the trolls walk back to the bed then)
+            return false;
         }
 
         Vector3 p = transform.position;
@@ -256,15 +257,13 @@ internal sealed partial class TrollFarmer
                             " m from the hub is spent");
             }
 
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ExploreStep:259", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ExploreStep:259", 2d))
-                {
-                    ModLog.Every("TrollFarmer.ExploreStep:391", 2d,
-                        $"TrollFarmer.ExploreStep: returns false (line 259) - inputs (hub={hub})");
-                }
-
-                return false;
+                ModLog.Every("TrollFarmer.ExploreStep:391", RuleLog.StatusSeconds,
+                    $"TrollFarmer.ExploreStep: returns false - inputs (hub={hub})");
             }
+
+            return false;
         }
 
         _exploreHeading = used;
@@ -282,16 +281,14 @@ internal sealed partial class TrollFarmer
                     HubGeometry.Flat(to - hub.Pos).ToString("F0") + " m from the hub");
         CurrentItem = "";
         StartTravel(to);
+        bool travelling = Travelling;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ExploreStep:286", RuleLog.StatusSeconds))
         {
-            bool travelling = Travelling;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ExploreStep:286", 2d))
-            {
-                ModLog.Every("TrollFarmer.ExploreStep:407", 2d,
-                    $"TrollFarmer.ExploreStep: returns {travelling} (line 286)");
-            }
-
-            return travelling;
+            ModLog.Every("TrollFarmer.ExploreStep:407", RuleLog.StatusSeconds,
+                $"TrollFarmer.ExploreStep: returns {travelling}");
         }
+
+        return travelling;
     }
 
     // D-163: the long-range search. Expected outcome: true = the troll now walks to a far source.
@@ -300,16 +297,14 @@ internal sealed partial class TrollFarmer
         float longRange = ModSettings.FarmLongRange.Value;
         if (longRange <= ModSettings.FarmMaxRange.Value)
         {
+            bool searchFar = longRange > ModSettings.FarmMaxRange.Value;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchFar:304", RuleLog.StatusSeconds))
             {
-                bool searchFar = longRange > ModSettings.FarmMaxRange.Value;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchFar:304", 2d))
-                {
-                    ModLog.Every("TrollFarmer.SearchFar:416", 2d,
-                        $"TrollFarmer.SearchFar: returns {searchFar} (line 304)");
-                }
-
-                return searchFar;
+                ModLog.Every("TrollFarmer.SearchFar:416", RuleLog.StatusSeconds,
+                    $"TrollFarmer.SearchFar: returns {searchFar}");
             }
+
+            return searchFar;
         }
 
         Vector3 farPos;
@@ -317,16 +312,14 @@ internal sealed partial class TrollFarmer
         bool found = Spots.FindFar(transform.position, tier, goals, hub, out farPos, out farItem);
         if (!found)
         {
+            bool searchFarResult = found;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchFar:321", RuleLog.StatusSeconds))
             {
-                bool searchFarResult = found;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchFar:321", 2d))
-                {
-                    ModLog.Every("TrollFarmer.SearchFar:424", 2d,
-                        $"TrollFarmer.SearchFar: returns {searchFarResult} (line 321)");
-                }
-
-                return searchFarResult;
+                ModLog.Every("TrollFarmer.SearchFar:424", RuleLog.StatusSeconds,
+                    $"TrollFarmer.SearchFar: returns {searchFarResult}");
             }
+
+            return searchFarResult;
         }
 
         CurrentItem = farItem;
@@ -342,15 +335,13 @@ internal sealed partial class TrollFarmer
 
         _announce = false;
         StartTravel(farPos);
+        bool travelling = Travelling;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchFar:346", RuleLog.StatusSeconds))
         {
-            bool travelling = Travelling;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SearchFar:346", 2d))
-            {
-                ModLog.Every("TrollFarmer.SearchFar:440", 2d,
-                    $"TrollFarmer.SearchFar: returns {travelling} (line 346)");
-            }
-
-            return travelling;
+            ModLog.Every("TrollFarmer.SearchFar:440", RuleLog.StatusSeconds,
+                $"TrollFarmer.SearchFar: returns {travelling}");
         }
+
+        return travelling;
     }
 }

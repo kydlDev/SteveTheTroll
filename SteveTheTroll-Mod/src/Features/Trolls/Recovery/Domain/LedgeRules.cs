@@ -1,3 +1,5 @@
+// LedgeRules.cs - Item 5 (user 2026-11-06: "very very important: also in their farming paths (anywhere), ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -43,15 +45,13 @@ internal static class LedgeRules
             RuleLog.Verbose($"LedgeRules.IsFar(flatDistance={flatDistance})");
         }
 
+        bool isFar = flatDistance > MaxFlatMetres;
+        if (RuleLog.IsOn())
         {
-            bool isFar = flatDistance > MaxFlatMetres;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"LedgeRules.IsFar: returns {isFar} (line 25)");
-            }
-
-            return isFar;
+            RuleLog.Verbose($"LedgeRules.IsFar: returns {isFar}");
         }
+
+        return isFar;
     }
 
     /// Is this height change over the probe distance a cliff? Expected outcome: true for a rise or fall of CliffRise or
@@ -63,15 +63,13 @@ internal static class LedgeRules
             RuleLog.Verbose($"LedgeRules.IsCliff(heightChange={heightChange})");
         }
 
+        bool isCliff = Math.Abs(heightChange) >= CliffRise;
+        if (RuleLog.IsOn())
         {
-            bool isCliff = Math.Abs(heightChange) >= CliffRise;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"LedgeRules.IsCliff: returns {isCliff} (line 41)");
-            }
-
-            return isCliff;
+            RuleLog.Verbose($"LedgeRules.IsCliff: returns {isCliff}");
         }
+
+        return isCliff;
     }
 
     /// May a ledge walk to this goal start? Expected outcome: true for a goal within MaxFlatMetres and
@@ -83,16 +81,14 @@ internal static class LedgeRules
             RuleLog.Verbose($"LedgeRules.Possible(flatDistance={flatDistance}, heightDifference={heightDifference})");
         }
 
+        bool possible = flatDistance > 0f && flatDistance <= MaxFlatMetres &&
+                        Math.Abs(heightDifference) <= MaxHeightDifference;
+        if (RuleLog.IsOn())
         {
-            bool possible = flatDistance > 0f && flatDistance <= MaxFlatMetres &&
-                            Math.Abs(heightDifference) <= MaxHeightDifference;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"LedgeRules.Possible: returns {possible} (line 48)");
-            }
-
-            return possible;
+            RuleLog.Verbose($"LedgeRules.Possible: returns {possible}");
         }
+
+        return possible;
     }
 
     /// The length of the next assisted step: the speed times dt, never past the goal. Expected outcome: 0 .. Speed *
@@ -104,38 +100,34 @@ internal static class LedgeRules
             RuleLog.Verbose($"LedgeRules.StepMetres(dt={dt}, flatDistanceToGoal={flatDistanceToGoal})");
         }
 
+        float max = Math.Max(0f, Math.Min(Speed * Math.Max(dt, 0f), flatDistanceToGoal));
+        if (RuleLog.IsOn())
         {
-            float max = Math.Max(0f, Math.Min(Speed * Math.Max(dt, 0f), flatDistanceToGoal));
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"LedgeRules.StepMetres: returns {max} (line 55)");
-            }
-
-            return max;
+            RuleLog.Verbose($"LedgeRules.StepMetres: returns {max}");
         }
+
+        return max;
     }
 
     /// The ledge walk ends: the troll arrived, it ran out of time, or it stalled. Expected outcome: true when any of
     /// the three holds.
     internal static bool Done(float flatDistanceToGoal, float elapsedSeconds, float stalledSeconds)
     {
-        if (RuleLog.Due("LedgeRules.Done", 2d))
+        if (RuleLog.Due("LedgeRules.Done", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgeRules.Done", 2d,
+            RuleLog.Every("LedgeRules.Done", RuleLog.StatusSeconds,
                 $"LedgeRules.Done(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
                 $"stalledSeconds={stalledSeconds})");
         }
 
+        bool done = flatDistanceToGoal <= ArriveMetres || elapsedSeconds >= MaxSeconds ||
+                    stalledSeconds >= StallSeconds;
+        if (RuleLog.Due("LedgeRules.Done:62", RuleLog.StatusSeconds))
         {
-            bool done = flatDistanceToGoal <= ArriveMetres || elapsedSeconds >= MaxSeconds ||
-                        stalledSeconds >= StallSeconds;
-            if (RuleLog.Due("LedgeRules.Done:62", 2d))
-            {
-                RuleLog.Every("LedgeRules.Done:62", 2d, $"LedgeRules.Done: returns {done} (line 62)");
-            }
-
-            return done;
+            RuleLog.Every("LedgeRules.Done:62", RuleLog.StatusSeconds, $"LedgeRules.Done: returns {done}");
         }
+
+        return done;
     }
 
     /// How a ledge walk ended, for the log and the test counters. Expected outcome: "arrived" within ArriveMetres of
@@ -151,42 +143,36 @@ internal static class LedgeRules
 
         if (flatDistanceToGoal <= ArriveMetres)
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"LedgeRules.Outcome: returns \"arrived\" (line 71) - inputs " +
-                        $"(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
-                        $"stalledSeconds={stalledSeconds})");
-                }
-
-                return "arrived";
+                RuleLog.Verbose(
+                    $"LedgeRules.Outcome: returns \"arrived\" - inputs " +
+                    $"(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
+                    $"stalledSeconds={stalledSeconds})");
             }
+
+            return "arrived";
         }
 
         if (elapsedSeconds >= MaxSeconds)
         {
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"LedgeRules.Outcome: returns \"timeout\" (line 76) - inputs " +
-                        $"(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
-                        $"stalledSeconds={stalledSeconds})");
-                }
-
-                return "timeout";
-            }
-        }
-
-        {
-            string outcomeResult = stalledSeconds >= StallSeconds ? "stalled" : "running";
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"LedgeRules.Outcome: returns {outcomeResult} (line 79)");
+                RuleLog.Verbose(
+                    $"LedgeRules.Outcome: returns \"timeout\" - inputs " +
+                    $"(flatDistanceToGoal={flatDistanceToGoal}, elapsedSeconds={elapsedSeconds}, " +
+                    $"stalledSeconds={stalledSeconds})");
             }
 
-            return outcomeResult;
+            return "timeout";
         }
+
+        string outcomeResult = stalledSeconds >= StallSeconds ? "stalled" : "running";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"LedgeRules.Outcome: returns {outcomeResult}");
+        }
+
+        return outcomeResult;
     }
 }

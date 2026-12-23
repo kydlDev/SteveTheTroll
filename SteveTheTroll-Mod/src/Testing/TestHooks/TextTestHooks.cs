@@ -1,3 +1,5 @@
+// TextTestHooks.cs - Hooks for the language test (user 2026-12-11: game in French, every text of the mod ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Ui;

@@ -1,3 +1,5 @@
+// HubsV2Tests.cs - D-173 (Architecture V2, P7): HubAssignmentPipeline answers what HubRegistry.For ...
+
 using KydlCore.Core;
 using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Hubs.Domain;

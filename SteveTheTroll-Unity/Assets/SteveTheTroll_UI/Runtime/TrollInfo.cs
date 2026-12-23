@@ -1,3 +1,5 @@
+// TrollInfo.cs - One of the player's tamed trolls as the F6 tabs show it (D-043). Plain data, no Unity ...
+
 using System;
 using System.Globalization;
 using System.Text;

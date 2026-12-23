@@ -1,3 +1,5 @@
+// FarmAim.cs - Where a farming troll aims (D-059 / D-082), moved out of TrollFarmer unchanged (D-170, ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
@@ -18,9 +20,9 @@ internal static class FarmAim
     /// rock).
     internal static Vector3 Point(GameObject target, ref Collider hit, Vector3 me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.Point", 2d, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
+            ModLog.Every("FarmAim.Point", RuleLog.StatusSeconds, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
         }
 
         Collider area = TrollFarming.LiveArea(target, me); // D-082
@@ -50,24 +52,22 @@ internal static class FarmAim
         }
 
         p.y = Mathf.Clamp(me.y + 1.5f, b.min.y, b.max.y);
+        Vector3 pointResult = p;
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:60", RuleLog.StatusSeconds))
         {
-            Vector3 pointResult = p;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:60", 2d))
-            {
-                ModLog.Every("FarmAim.Point:60", 2d, $"FarmAim.Point: returns {pointResult} (line 60)");
-            }
-
-            return pointResult;
+            ModLog.Every("FarmAim.Point:60", RuleLog.StatusSeconds, $"FarmAim.Point: returns {pointResult}");
         }
+
+        return pointResult;
     }
 
     // The long axis of an elongated collider (box / capsule / mesh), as two world points. Expected outcome: false when
     // it is not clearly longer in one direction (then the bounds are used).
     private static bool LongAxis(Collider c, out Vector3 a, out Vector3 b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.LongAxis", 2d, $"FarmAim.LongAxis(c={c})");
+            ModLog.Every("FarmAim.LongAxis", RuleLog.StatusSeconds, $"FarmAim.LongAxis(c={c})");
         }
 
         a = b = Vector3.zero;
@@ -98,9 +98,9 @@ internal static class FarmAim
             longAxis = c == null;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:106", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:106", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.LongAxis:106", 2d, $"FarmAim.LongAxis: returns {longAxis} (line 106)");
+            ModLog.Every("FarmAim.LongAxis:106", RuleLog.StatusSeconds, $"FarmAim.LongAxis: returns {longAxis}");
         }
 
         return longAxis;
@@ -135,9 +135,9 @@ internal static class FarmAim
             known = false;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Shape:143", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Shape:143", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.Shape:143", 2d, $"FarmAim.Shape: returns {known} (line 143) - inputs (c={c})");
+            ModLog.Every("FarmAim.Shape:143", RuleLog.StatusSeconds, $"FarmAim.Shape: returns {known} - inputs (c={c})");
         }
 
         return known;

@@ -1,3 +1,5 @@
+// TrollOrderScene.cs - The attack key, step 2 (D-170, split out of TrollOrders for S3776): finds the nearest ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -39,9 +41,9 @@ internal static class TrollOrderScene
             Look(rec, ref scene);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Find:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Find:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderScene.Find:0", 2d,
+            ModLog.Every("TrollOrderScene.Find:0", RuleLog.StatusSeconds,
                 $"TrollOrderScene.Find: troll {rec.Troll}, owner {rec.Owner}, steer {steer}, " +
                 $"candidate {rec.Candidate}");
         }
@@ -68,9 +70,9 @@ internal static class TrollOrderScene
 
         scene.Creature = creature;
         scene.Source = source;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Look:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Look:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderScene.Look:0", 2d, $"TrollOrderScene.Look: candidate {rec.Candidate}");
+            ModLog.Every("TrollOrderScene.Look:0", RuleLog.StatusSeconds, $"TrollOrderScene.Look: candidate {rec.Candidate}");
         }
     }
 
@@ -88,11 +90,11 @@ internal static class TrollOrderScene
             HasSource = scene.Source != null,
             SourceIsWall = scene.Source != null && TrollWalls.IsWall(scene.Source)
         };
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Input:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Input:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderScene.Input:0", 2d,
+            ModLog.Every("TrollOrderScene.Input:0", RuleLog.StatusSeconds,
                 $"TrollOrderScene.Input: returns key {input.KeyPressed}, alive {input.PlayerAlive}, " +
-                $"troll {input.HasTroll} (line 0)");
+                $"troll {input.HasTroll}");
         }
 
         return input;
@@ -113,10 +115,10 @@ internal static class TrollOrderScene
         }
 
         bool isSuccess = decision.IsSuccess;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Explain:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Explain:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderScene.Explain:0", 2d,
-                $"TrollOrderScene.Explain: returns {isSuccess} (line 0) - reason {decision.Reason}");
+            ModLog.Every("TrollOrderScene.Explain:0", RuleLog.StatusSeconds,
+                $"TrollOrderScene.Explain: returns {isSuccess} - reason {decision.Reason}");
         }
 
         return isSuccess;

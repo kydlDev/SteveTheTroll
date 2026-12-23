@@ -1,3 +1,5 @@
+// TrollOrderTarget.cs - Which troll the player is looking at (split out of TrollOrders, release gate G04)
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -16,9 +18,9 @@ internal static class TrollOrderTarget
 {
     internal static Character Nearest(Player p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Nearest", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Nearest", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Nearest", 2d, $"KeyRecord.Nearest(p={p})");
+            ModLog.Every("KeyRecord.Nearest", RuleLog.StatusSeconds, $"KeyRecord.Nearest(p={p})");
         }
 
         Character best = null;
@@ -39,24 +41,22 @@ internal static class TrollOrderTarget
             }
         }
 
+        Character nearest = best;
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Nearest:49", RuleLog.StatusSeconds))
         {
-            Character nearest = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Nearest:49", 2d))
-            {
-                ModLog.Every("KeyRecord.Nearest:49", 2d, $"KeyRecord.Nearest: returns {nearest} (line 49)");
-            }
-
-            return nearest;
+            ModLog.Every("KeyRecord.Nearest:49", RuleLog.StatusSeconds, $"KeyRecord.Nearest: returns {nearest}");
         }
+
+        return nearest;
     }
 
     /// Test seam: what the attack key would act on right now (real camera position and forward, same mask and rules).
     /// Expected outcome: the name of the creature or source under the crosshair, "" for nothing.
     internal static string Aimed(Player p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Aimed", 2d, $"KeyRecord.Aimed(p={p})");
+            ModLog.Every("KeyRecord.Aimed", RuleLog.StatusSeconds, $"KeyRecord.Aimed(p={p})");
         }
 
         TrollOrders._probing = true;
@@ -64,20 +64,18 @@ internal static class TrollOrderTarget
         {
             GameObject source;
             Character ch = Look(p, out source);
+            string aimedResult = source != null ? source.name : "";
+            if (ch != null)
             {
-                string aimedResult = source != null ? source.name : "";
-                if (ch != null)
-                {
-                    aimedResult = ch.name;
-                }
-
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed:79", 2d))
-                {
-                    ModLog.Every("KeyRecord.Aimed:79", 2d, $"KeyRecord.Aimed: returns {aimedResult} (line 79)");
-                }
-
-                return aimedResult;
+                aimedResult = ch.name;
             }
+
+            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Aimed:79", RuleLog.StatusSeconds))
+            {
+                ModLog.Every("KeyRecord.Aimed:79", RuleLog.StatusSeconds, $"KeyRecord.Aimed: returns {aimedResult}");
+            }
+
+            return aimedResult;
         }
         finally
         {
@@ -106,10 +104,10 @@ internal static class TrollOrderTarget
             found = RayLook(cam, AimDir(cam), p, ref source);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Look:114", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Look:114", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.Look:114", 2d,
-                $"TrollOrderTarget.Look: returns {found} (line 114) - inputs (p={p}, source={source})");
+            ModLog.Every("TrollOrderTarget.Look:114", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.Look: returns {found} - inputs (p={p}, source={source})");
         }
 
         return found;
@@ -132,10 +130,10 @@ internal static class TrollOrderTarget
             TrollOrders.AimOverride = null;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.AimDir:139", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.AimDir:139", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.AimDir:139", 2d,
-                $"TrollOrderTarget.AimDir: returns {dir} (line 139) - inputs (cam={cam})");
+            ModLog.Every("TrollOrderTarget.AimDir:139", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.AimDir: returns {dir} - inputs (cam={cam})");
         }
 
         return dir;
@@ -160,10 +158,10 @@ internal static class TrollOrderTarget
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.NearestPart:166", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.NearestPart:166", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.NearestPart:166", 2d,
-                $"TrollOrderTarget.NearestPart: returns {at} (line 166) - inputs (target={target}, chest={chest})");
+            ModLog.Every("TrollOrderTarget.NearestPart:166", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.NearestPart: returns {at} - inputs (target={target}, chest={chest})");
         }
 
         return at;
@@ -187,10 +185,10 @@ internal static class TrollOrderTarget
             TrollOrders._lastRay += "nothing hit within " + TrollOrders.RayMetres.ToString("F0") + " m";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.RayLook:192", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.RayLook:192", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.RayLook:192", 2d,
-                $"TrollOrderTarget.RayLook: returns {found} (line 192) - inputs (dir={dir}, hits={n})");
+            ModLog.Every("TrollOrderTarget.RayLook:192", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.RayLook: returns {found} - inputs (dir={dir}, hits={n})");
         }
 
         return found;
@@ -227,10 +225,10 @@ internal static class TrollOrderTarget
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Judge:231", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Judge:231", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.Judge:231", 2d,
-                $"TrollOrderTarget.Judge: returns {done} (line 231) - inputs (col={col}, ch={ch}, " +
+            ModLog.Every("TrollOrderTarget.Judge:231", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.Judge: returns {done} - inputs (col={col}, ch={ch}, " +
                 $"distance={hit.distance})");
         }
 
@@ -260,10 +258,10 @@ internal static class TrollOrderTarget
             target = ch;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Creature:257", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Creature:257", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.Creature:257", 2d,
-                $"TrollOrderTarget.Creature: returns {target} (line 257) - inputs (ch={ch}, distance={distance})");
+            ModLog.Every("TrollOrderTarget.Creature:257", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.Creature: returns {target} - inputs (ch={ch}, distance={distance})");
         }
 
         return target;
@@ -275,10 +273,10 @@ internal static class TrollOrderTarget
         bool source = g != null && (g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null ||
                                     g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null ||
                                     g.GetComponent<Destructible>() != null || TrollWalls.IsWall(g));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.IsSource:271", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.IsSource:271", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderTarget.IsSource:271", 2d,
-                $"TrollOrderTarget.IsSource: returns {source} (line 271) - inputs (g={g})");
+            ModLog.Every("TrollOrderTarget.IsSource:271", RuleLog.StatusSeconds,
+                $"TrollOrderTarget.IsSource: returns {source} - inputs (g={g})");
         }
 
         return source;
@@ -286,17 +284,17 @@ internal static class TrollOrderTarget
 
     internal static string Name(GameObject g)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Name", 2d, $"KeyRecord.Name(g={g})");
+            ModLog.Every("KeyRecord.Name", RuleLog.StatusSeconds, $"KeyRecord.Name(g={g})");
         }
 
         // D-214 (user 2026-11-10): the game's own names first (ore deposits, pieces), else the prefab turned into
         // English words - never the raw prefab
         string name = HoverName(g) ?? GameName(g) ?? ReadableName.FromPrefab(Utils.GetPrefabName(g));
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:289", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Name:289", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Name:289", 2d, $"KeyRecord.Name: returns {name} (line 289)");
+            ModLog.Every("KeyRecord.Name:289", RuleLog.StatusSeconds, $"KeyRecord.Name: returns {name}");
         }
 
         return name;
@@ -307,10 +305,10 @@ internal static class TrollOrderTarget
     {
         HoverText h = g.GetComponent<HoverText>();
         string name = h != null && !string.IsNullOrEmpty(h.m_text) ? h.m_text : null;
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.HoverName:302", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.HoverName:302", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.HoverName:302", 2d,
-                $"KeyRecord.HoverName: returns {name} (line 302) - inputs (g={g})");
+            ModLog.Every("KeyRecord.HoverName:302", RuleLog.StatusSeconds,
+                $"KeyRecord.HoverName: returns {name} - inputs (g={g})");
         }
 
         return name;
@@ -336,10 +334,10 @@ internal static class TrollOrderTarget
             name = piece.m_name;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.GameName:330", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.GameName:330", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.GameName:330", 2d,
-                $"KeyRecord.GameName: returns {name} (line 330) - inputs (g={g})");
+            ModLog.Every("KeyRecord.GameName:330", RuleLog.StatusSeconds,
+                $"KeyRecord.GameName: returns {name} - inputs (g={g})");
         }
 
         return name;

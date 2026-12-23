@@ -1,3 +1,5 @@
+// UnloadV2Tests.cs - D-173 (Architecture V2, P6 unload slice): DepotPlanner picks what TrollDepot.Plan ...
+
 using System.Collections.Generic;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Application;

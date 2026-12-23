@@ -1,3 +1,5 @@
+// TamedTrollSpeed.Split1.cs - Size split of TamedTrollSpeed (PROJECT_RULES 7): the members of TamedTrollSpeed.cs ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
@@ -18,31 +20,27 @@ internal static partial class TamedTrollSpeed
             Character c = EventCharacter(__instance);
             if (!TamedTrollStats.IsTamedTroll(c))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:491", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:491", 2d))
-                    {
-                        ModLog.Every("AttackClip.Postfix:337", 2d,
-                            $"AttackClip.Postfix: returns (line 491) - inputs (__instance={__instance}, " +
-                            $"speedScale={speedScale})");
-                    }
-
-                    return;
+                    ModLog.Every("AttackClip.Postfix:337", RuleLog.StatusSeconds,
+                        $"AttackClip.Postfix: returns - inputs (__instance={__instance}, " +
+                        $"speedScale={speedScale})");
                 }
+
+                return;
             }
 
             Animator anim = EventAnimator(__instance);
             if (anim == null)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:506", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:506", 2d))
-                    {
-                        ModLog.Every("AttackClip.Postfix:343", 2d,
-                            $"AttackClip.Postfix: returns (line 506) - inputs (__instance={__instance}, " +
-                            $"speedScale={speedScale})");
-                    }
-
-                    return;
+                    ModLog.Every("AttackClip.Postfix:343", RuleLog.StatusSeconds,
+                        $"AttackClip.Postfix: returns - inputs (__instance={__instance}, " +
+                        $"speedScale={speedScale})");
                 }
+
+                return;
             }
 
             anim.speed = TamingRules.AttackAnimSpeed(speedScale, FactorOf(c));

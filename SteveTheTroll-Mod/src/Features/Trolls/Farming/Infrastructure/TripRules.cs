@@ -1,3 +1,5 @@
+// TripRules.cs - What an emptied troll does about the place where it farmed (FarmHomeTrip.ResumeAtSpot)
+
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -36,15 +38,13 @@ internal static class TripRules
             RuleLog.Verbose($"TripRules.InUnloadRange(flatMetres={flatMetres})");
         }
 
+        bool inUnloadRange = flatMetres <= UnloadMetres;
+        if (RuleLog.IsOn())
         {
-            bool inUnloadRange = flatMetres <= UnloadMetres;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TripRules.InUnloadRange: returns {inUnloadRange} (line 48)");
-            }
-
-            return inUnloadRange;
+            RuleLog.Verbose($"TripRules.InUnloadRange: returns {inUnloadRange}");
         }
+
+        return inUnloadRange;
     }
 
     /// What to do with the remembered spot after an unload. `awayMetres` = flat distance troll -> spot, `farmAllowed` =
@@ -60,39 +60,33 @@ internal static class TripRules
 
         if (!spotKnown)
         {
+            ResumeDecision noSpot = ResumeDecision.NoSpot;
+            if (RuleLog.IsOn())
             {
-                ResumeDecision noSpot = ResumeDecision.NoSpot;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripRules.Resume: returns {noSpot} (line 72)");
-                }
-
-                return noSpot;
+                RuleLog.Verbose($"TripRules.Resume: returns {noSpot}");
             }
+
+            return noSpot;
         }
 
         if (awayMetres < SpotMinMetres)
         {
-            {
-                ResumeDecision tooClose = ResumeDecision.TooClose;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripRules.Resume: returns {tooClose} (line 85)");
-                }
-
-                return tooClose;
-            }
-        }
-
-        {
-            ResumeDecision resume = farmAllowed ? ResumeDecision.Walk : ResumeDecision.OutsideLeash;
+            ResumeDecision tooClose = ResumeDecision.TooClose;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"TripRules.Resume: returns {resume} (line 96)");
+                RuleLog.Verbose($"TripRules.Resume: returns {tooClose}");
             }
 
-            return resume;
+            return tooClose;
         }
+
+        ResumeDecision resume = farmAllowed ? ResumeDecision.Walk : ResumeDecision.OutsideLeash;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"TripRules.Resume: returns {resume}");
+        }
+
+        return resume;
     }
 
     /// The journal event name of a decision.
@@ -103,15 +97,13 @@ internal static class TripRules
             RuleLog.Verbose($"TripRules.EventOf(d={d})");
         }
 
+        string eventOf = d == ResumeDecision.Walk ? TripGrammar.SpotWalk : TripGrammar.SpotSkipped;
+        if (RuleLog.IsOn())
         {
-            string eventOf = d == ResumeDecision.Walk ? TripGrammar.SpotWalk : TripGrammar.SpotSkipped;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TripRules.EventOf: returns {eventOf} (line 115)");
-            }
-
-            return eventOf;
+            RuleLog.Verbose($"TripRules.EventOf: returns {eventOf}");
         }
+
+        return eventOf;
     }
 }
 
@@ -154,28 +146,24 @@ internal static class TripGrammar
             if (next < 0)
             {
                 why = "event " + (i + 1) + " '" + e + "' after phase " + PhaseName(phase) + " is not allowed";
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"TripGrammar.Valid: returns false (line 165) - inputs (events={events})");
-                    }
-
-                    return false;
+                    RuleLog.Verbose($"TripGrammar.Valid: returns false - inputs (events={events})");
                 }
+
+                return false;
             }
 
             phase = e == SpotRemembered ? phase : next;
         }
 
         why = "";
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TripGrammar.Valid: returns true (line 179) - inputs (events={events})");
-            }
-
-            return true;
+            RuleLog.Verbose($"TripGrammar.Valid: returns true - inputs (events={events})");
         }
+
+        return true;
     }
 
     /// The phase after `e` from `phase`, -1 when not allowed.
@@ -216,7 +204,7 @@ internal static class TripGrammar
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"TripGrammar.Next: returns {next} (line 224) - inputs (phase={phase}, e={e})");
+            RuleLog.Verbose($"TripGrammar.Next: returns {next} - inputs (phase={phase}, e={e})");
         }
 
         return next;
@@ -235,7 +223,7 @@ internal static class TripGrammar
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"idle\" (line 243) - inputs (phase={phase})");
+                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"idle\" - inputs (phase={phase})");
                 }
 
                 return "idle";
@@ -244,7 +232,7 @@ internal static class TripGrammar
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"full\" (line 252) - inputs (phase={phase})");
+                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"full\" - inputs (phase={phase})");
                 }
 
                 return "full";
@@ -254,7 +242,7 @@ internal static class TripGrammar
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"walking to the depot\" (line 262) - inputs (phase={phase})");
+                        $"TripGrammar.PhaseName: returns \"walking to the depot\" - inputs (phase={phase})");
                 }
 
                 return "walking to the depot";
@@ -264,7 +252,7 @@ internal static class TripGrammar
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"unloaded (decision due)\" (line 273) - inputs " +
+                        $"TripGrammar.PhaseName: returns \"unloaded (decision due)\" - inputs " +
                         $"(phase={phase})");
                 }
 
@@ -275,7 +263,7 @@ internal static class TripGrammar
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"walking to the spot\" (line 283) - inputs (phase={phase})");
+                        $"TripGrammar.PhaseName: returns \"walking to the spot\" - inputs (phase={phase})");
                 }
 
                 return "walking to the spot";
@@ -295,26 +283,22 @@ internal static class TripGrammar
         {
             if (events[i] == SpotWalk || events[i] == SpotSkipped || events[i] == TripDone)
             {
+                string lastDecision = events[i];
+                if (RuleLog.IsOn())
                 {
-                    string lastDecision = events[i];
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"TripGrammar.LastDecision: returns {lastDecision} (line 307)");
-                    }
-
-                    return lastDecision;
+                    RuleLog.Verbose($"TripGrammar.LastDecision: returns {lastDecision}");
                 }
+
+                return lastDecision;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TripGrammar.LastDecision: returns \"\" (line 318) - inputs (events={events})");
-            }
-
-            return "";
+            RuleLog.Verbose($"TripGrammar.LastDecision: returns \"\" - inputs (events={events})");
         }
+
+        return "";
     }
 
     /// How the newest spot walk ended: "SpotArrived", "SpotGaveUp", "SpotCancelled", "SpotSource" ("" = not ended, or
@@ -331,37 +315,31 @@ internal static class TripGrammar
             string e = events[i];
             if (e == SpotArrived || e == SpotGaveUp || e == SpotCancelled || e == SpotSource)
             {
+                string lastSpotEnd = e;
+                if (RuleLog.IsOn())
                 {
-                    string lastSpotEnd = e;
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns {lastSpotEnd} (line 343)");
-                    }
-
-                    return lastSpotEnd;
+                    RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns {lastSpotEnd}");
                 }
+
+                return lastSpotEnd;
             }
 
             if (e == SpotWalk)
             {
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" (line 355) - inputs (events={events})");
-                    }
-
-                    return "";
+                    RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" - inputs (events={events})");
                 }
+
+                return "";
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" (line 366) - inputs (events={events})");
-            }
-
-            return "";
+            RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" - inputs (events={events})");
         }
+
+        return "";
     }
 }

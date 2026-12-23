@@ -1,3 +1,5 @@
+// PerfTestHooks.cs - User 2026-11-10 ("I want this mod to reach at least 140 fps on all high ... vsync on, ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;

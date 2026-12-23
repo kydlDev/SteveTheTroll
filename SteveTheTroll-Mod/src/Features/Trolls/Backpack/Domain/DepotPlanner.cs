@@ -1,3 +1,5 @@
+// DepotPlanner.cs - D-173 (Architecture V2, P6): one depot chest as the planner sees it (read by ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -90,28 +92,24 @@ internal static class DepotPlanner
 
         if (chests == null)
         {
+            var choose = new DepotPlan(-1, 0);
+            if (RuleLog.IsOn())
             {
-                var choose = new DepotPlan(-1, 0);
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"DepotPlanner.Choose: returns {choose} (line 100)");
-                }
-
-                return choose;
+                RuleLog.Verbose($"DepotPlanner.Choose: returns {choose}");
             }
+
+            return choose;
         }
 
         int nearestReachable = Nearest(chests, true, out int skipped);
         int nearest = nearestReachable >= 0 ? nearestReachable : Nearest(chests, false, out _);
+        var chooseResult = new DepotPlan(nearest, skipped);
+        if (RuleLog.IsOn())
         {
-            var chooseResult = new DepotPlan(nearest, skipped);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DepotPlanner.Choose: returns {chooseResult} (line 113)");
-            }
-
-            return chooseResult;
+            RuleLog.Verbose($"DepotPlanner.Choose: returns {chooseResult}");
         }
+
+        return chooseResult;
     }
 
     /// The index of the nearest chest with room that no other troll is at or walks to (the first of equal distances),
@@ -150,7 +148,7 @@ internal static class DepotPlanner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"DepotPlanner.Nearest: returns {nearest} (line 156) - skipped {skipped}");
+            RuleLog.Verbose($"DepotPlanner.Nearest: returns {nearest} - skipped {skipped}");
         }
 
         return nearest;
@@ -185,25 +183,21 @@ internal static class UnloadRules
 
         if (chestWithRoom)
         {
-            {
-                UnloadStep put = UnloadStep.Put;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"UnloadRules.ForStack: returns {put} (line 194)");
-                }
-
-                return put;
-            }
-        }
-
-        {
-            UnloadStep forStack = built < maxNew ? UnloadStep.BuildDepot : UnloadStep.Leave;
+            UnloadStep put = UnloadStep.Put;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"UnloadRules.ForStack: returns {forStack} (line 205)");
+                RuleLog.Verbose($"UnloadRules.ForStack: returns {put}");
             }
 
-            return forStack;
+            return put;
         }
+
+        UnloadStep forStack = built < maxNew ? UnloadStep.BuildDepot : UnloadStep.Leave;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"UnloadRules.ForStack: returns {forStack}");
+        }
+
+        return forStack;
     }
 }

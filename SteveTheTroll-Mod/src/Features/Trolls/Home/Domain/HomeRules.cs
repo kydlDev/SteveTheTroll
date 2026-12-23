@@ -1,3 +1,5 @@
+// HomeRules.cs - D-171 (P7): the game-free home rules - bed / hub heal range (D-085 / D-135) and "stand ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
@@ -32,40 +34,36 @@ internal static class HomeRules
             RuleLog.Verbose($"HomeRules.AfterUnloading(left={left}, ownerWears={ownerWears})");
         }
 
+        AfterUnload afterUnloading = ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome;
+        if (left > 0)
         {
-            AfterUnload afterUnloading = ownerWears ? AfterUnload.ResumeSpot : AfterUnload.StayHome;
-            if (left > 0)
-            {
-                afterUnloading = AfterUnload.Stop;
-            }
-
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HomeRules.AfterUnloading: returns {afterUnloading} (line 28)");
-            }
-
-            return afterUnloading;
+            afterUnloading = AfterUnload.Stop;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"HomeRules.AfterUnloading: returns {afterUnloading}");
+        }
+
+        return afterUnloading;
     }
 
     /// A point (flat offset dx, dz from the bed or a hub) is inside the heal range (squared, m^2).
     internal static bool InHealRange(float dx, float dz, float range2)
     {
-        if (RuleLog.Due("HomeRules.InHealRange", 2d))
+        if (RuleLog.Due("HomeRules.InHealRange", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("HomeRules.InHealRange", 2d, $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
+            RuleLog.Every("HomeRules.InHealRange", RuleLog.StatusSeconds, $"HomeRules.InHealRange(dx={dx}, dz={dz}, range2={range2})");
         }
 
+        bool inHealRange = dx * dx + dz * dz <= range2;
+        if (RuleLog.Due("HomeRules.InHealRange:35", RuleLog.StatusSeconds))
         {
-            bool inHealRange = dx * dx + dz * dz <= range2;
-            if (RuleLog.Due("HomeRules.InHealRange:35", 2d))
-            {
-                RuleLog.Every("HomeRules.InHealRange:35", 2d,
-                    $"HomeRules.InHealRange: returns {inHealRange} (line 35)");
-            }
-
-            return inHealRange;
+            RuleLog.Every("HomeRules.InHealRange:35", RuleLog.StatusSeconds,
+                $"HomeRules.InHealRange: returns {inHealRange}");
         }
+
+        return inHealRange;
     }
 
     /// D-077: a tamed troll without a follow order and without a fight stands still while the local player within

@@ -1,3 +1,5 @@
+// CombatRulesTests.cs - D-171 P5: the game-free combat rules (guard, rage, slam, counter, no-hit), each case = ...
+
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

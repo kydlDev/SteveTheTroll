@@ -1,3 +1,5 @@
+// FrozenRulesTests.cs - NEXT_STEPS item 4: the frozen-troll detector and the self-heal ladder (game-free rules)
+
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

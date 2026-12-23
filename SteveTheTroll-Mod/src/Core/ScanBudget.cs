@@ -1,3 +1,5 @@
+// ScanBudget.cs - 2026-11-27 (user: "move more decisions into pure classes"): the game-free decisions of ...
+
 using System;
 
 namespace SteveTheTroll.Core;
@@ -36,28 +38,24 @@ internal static class ScanBudget
 
         if ((scanned & (CheckEvery - 1)) != 0)
         {
+            bool shouldStop = false;
+            if (RuleLog.Due("ScanBudget.ShouldStop:28", RuleLog.StatusSeconds))
             {
-                bool shouldStop = false;
-                if (RuleLog.Due("ScanBudget.ShouldStop:28", 2d))
-                {
-                    RuleLog.Every("ScanBudget.ShouldStop:28", 2d,
-                        $"ScanBudget.ShouldStop: returns {shouldStop} (line 28)");
-                }
-
-                return shouldStop;
+                RuleLog.Every("ScanBudget.ShouldStop:28", RuleLog.StatusSeconds,
+                    $"ScanBudget.ShouldStop: returns {shouldStop}");
             }
+
+            return shouldStop;
         }
 
+        bool shouldStopResult = elapsedMs >= budgetMs;
+        if (RuleLog.Due("ScanBudget.ShouldStop:31", RuleLog.StatusSeconds))
         {
-            bool shouldStopResult = elapsedMs >= budgetMs;
-            if (RuleLog.Due("ScanBudget.ShouldStop:31", 2d))
-            {
-                RuleLog.Every("ScanBudget.ShouldStop:31", 2d,
-                    $"ScanBudget.ShouldStop: returns {shouldStopResult} (line 31)");
-            }
-
-            return shouldStopResult;
+            RuleLog.Every("ScanBudget.ShouldStop:31", RuleLog.StatusSeconds,
+                $"ScanBudget.ShouldStop: returns {shouldStopResult}");
         }
+
+        return shouldStopResult;
     }
 
     /// Whether the budget is used up (checked between the units of work that are not counted, e.g. one troll's
@@ -70,15 +68,13 @@ internal static class ScanBudget
                 $"ScanBudget.OutOfTime(elapsedMs={elapsedMs:F2}, budgetMs={budgetMs:F2})");
         }
 
+        bool outOfTime = elapsedMs >= budgetMs;
+        if (RuleLog.Due("ScanBudget.OutOfTime:38", RuleLog.StatusSeconds))
         {
-            bool outOfTime = elapsedMs >= budgetMs;
-            if (RuleLog.Due("ScanBudget.OutOfTime:38", 2d))
-            {
-                RuleLog.Every("ScanBudget.OutOfTime:38", 2d, $"ScanBudget.OutOfTime: returns {outOfTime} (line 38)");
-            }
-
-            return outOfTime;
+            RuleLog.Every("ScanBudget.OutOfTime:38", RuleLog.StatusSeconds, $"ScanBudget.OutOfTime: returns {outOfTime}");
         }
+
+        return outOfTime;
     }
 
     /// Whether a pass of `totalMs` is worth a warning. Expected outcome: true at and above the threshold.
@@ -90,15 +86,13 @@ internal static class ScanBudget
                 $"ScanBudget.IsSlow(totalMs={totalMs:F2}, thresholdMs={thresholdMs:F2})");
         }
 
+        bool isSlow = totalMs >= thresholdMs;
+        if (RuleLog.Due("ScanBudget.IsSlow:45", RuleLog.StatusSeconds))
         {
-            bool isSlow = totalMs >= thresholdMs;
-            if (RuleLog.Due("ScanBudget.IsSlow:45", 2d))
-            {
-                RuleLog.Every("ScanBudget.IsSlow:45", 2d, $"ScanBudget.IsSlow: returns {isSlow} (line 45)");
-            }
-
-            return isSlow;
+            RuleLog.Every("ScanBudget.IsSlow:45", RuleLog.StatusSeconds, $"ScanBudget.IsSlow: returns {isSlow}");
         }
+
+        return isSlow;
     }
 
     /// The index a scan over `total` items starts at this tick, given where the last one stopped. A list that shrank or
@@ -113,28 +107,24 @@ internal static class ScanBudget
 
         if (total <= 0 || cursor <= 0)
         {
+            int startIndex = 0;
+            if (RuleLog.Due("ScanBudget.StartIndex:55", RuleLog.StatusSeconds))
             {
-                int startIndex = 0;
-                if (RuleLog.Due("ScanBudget.StartIndex:55", 2d))
-                {
-                    RuleLog.Every("ScanBudget.StartIndex:55", 2d,
-                        $"ScanBudget.StartIndex: returns {startIndex} (line 55)");
-                }
-
-                return startIndex;
+                RuleLog.Every("ScanBudget.StartIndex:55", RuleLog.StatusSeconds,
+                    $"ScanBudget.StartIndex: returns {startIndex}");
             }
+
+            return startIndex;
         }
 
+        int startIndexResult = cursor % total;
+        if (RuleLog.Due("ScanBudget.StartIndex:58", RuleLog.StatusSeconds))
         {
-            int startIndexResult = cursor % total;
-            if (RuleLog.Due("ScanBudget.StartIndex:58", 2d))
-            {
-                RuleLog.Every("ScanBudget.StartIndex:58", 2d,
-                    $"ScanBudget.StartIndex: returns {startIndexResult} (line 58)");
-            }
-
-            return startIndexResult;
+            RuleLog.Every("ScanBudget.StartIndex:58", RuleLog.StatusSeconds,
+                $"ScanBudget.StartIndex: returns {startIndexResult}");
         }
+
+        return startIndexResult;
     }
 
     /// The cursor for the next tick after `scanned` items were looked at from `start` in a list of `total`. A pass that
@@ -150,28 +140,24 @@ internal static class ScanBudget
 
         if (total <= 0 || scanned >= total)
         {
+            int nextCursor = 0;
+            if (RuleLog.Due("ScanBudget.NextCursor:68", RuleLog.StatusSeconds))
             {
-                int nextCursor = 0;
-                if (RuleLog.Due("ScanBudget.NextCursor:68", 2d))
-                {
-                    RuleLog.Every("ScanBudget.NextCursor:68", 2d,
-                        $"ScanBudget.NextCursor: returns {nextCursor} (line 68)");
-                }
-
-                return nextCursor;
+                RuleLog.Every("ScanBudget.NextCursor:68", RuleLog.StatusSeconds,
+                    $"ScanBudget.NextCursor: returns {nextCursor}");
             }
+
+            return nextCursor;
         }
 
+        int nextCursorResult = (start + scanned) % total;
+        if (RuleLog.Due("ScanBudget.NextCursor:71", RuleLog.StatusSeconds))
         {
-            int nextCursorResult = (start + scanned) % total;
-            if (RuleLog.Due("ScanBudget.NextCursor:71", 2d))
-            {
-                RuleLog.Every("ScanBudget.NextCursor:71", 2d,
-                    $"ScanBudget.NextCursor: returns {nextCursorResult} (line 71)");
-            }
-
-            return nextCursorResult;
+            RuleLog.Every("ScanBudget.NextCursor:71", RuleLog.StatusSeconds,
+                $"ScanBudget.NextCursor: returns {nextCursorResult}");
         }
+
+        return nextCursorResult;
     }
 
     /// Whether the scan covered every item of the list this tick (then the per-tick results are complete). Expected
@@ -183,15 +169,13 @@ internal static class ScanBudget
             RuleLog.Every("ScanBudget.Covered", 5d, $"ScanBudget.Covered(scanned={scanned}, total={total})");
         }
 
+        bool coveredResult = scanned >= total;
+        if (RuleLog.Due("ScanBudget.Covered:78", RuleLog.StatusSeconds))
         {
-            bool coveredResult = scanned >= total;
-            if (RuleLog.Due("ScanBudget.Covered:78", 2d))
-            {
-                RuleLog.Every("ScanBudget.Covered:78", 2d, $"ScanBudget.Covered: returns {coveredResult} (line 78)");
-            }
-
-            return coveredResult;
+            RuleLog.Every("ScanBudget.Covered:78", RuleLog.StatusSeconds, $"ScanBudget.Covered: returns {coveredResult}");
         }
+
+        return coveredResult;
     }
 
     /// How many items the scan may look at this tick when it is spread over `ticksPerPass` ticks (event-driven / sliced
@@ -207,28 +191,24 @@ internal static class ScanBudget
 
         if (total <= 0)
         {
+            int sliceSize = 0;
+            if (RuleLog.Due("ScanBudget.SliceSize:88", RuleLog.StatusSeconds))
             {
-                int sliceSize = 0;
-                if (RuleLog.Due("ScanBudget.SliceSize:88", 2d))
-                {
-                    RuleLog.Every("ScanBudget.SliceSize:88", 2d,
-                        $"ScanBudget.SliceSize: returns {sliceSize} (line 88)");
-                }
-
-                return sliceSize;
+                RuleLog.Every("ScanBudget.SliceSize:88", RuleLog.StatusSeconds,
+                    $"ScanBudget.SliceSize: returns {sliceSize}");
             }
+
+            return sliceSize;
         }
 
         int ticks = Math.Max(1, ticksPerPass);
         int slice = (total + ticks - 1) / ticks;
+        int min = Math.Min(total, Math.Max(slice, minSlice));
+        if (RuleLog.Due("ScanBudget.SliceSize:93", RuleLog.StatusSeconds))
         {
-            int min = Math.Min(total, Math.Max(slice, minSlice));
-            if (RuleLog.Due("ScanBudget.SliceSize:93", 2d))
-            {
-                RuleLog.Every("ScanBudget.SliceSize:93", 2d, $"ScanBudget.SliceSize: returns {min} (line 93)");
-            }
-
-            return min;
+            RuleLog.Every("ScanBudget.SliceSize:93", RuleLog.StatusSeconds, $"ScanBudget.SliceSize: returns {min}");
         }
+
+        return min;
     }
 }

@@ -1,3 +1,5 @@
+// SpawnHold.cs - / 2026-11-05 (gate run 1 + ecosystem run, instruction-latency): a troll spawned 70 m ...
+
 using KydlCore.Common;
 using UnityEngine;
 

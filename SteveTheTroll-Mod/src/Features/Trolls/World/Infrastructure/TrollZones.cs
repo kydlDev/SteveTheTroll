@@ -1,3 +1,5 @@
+// TrollZones.cs - D-084 (user: "small area around the trolls that are active so they farm all the time ...
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -98,79 +100,69 @@ internal static partial class TrollZones
     /// total in zones.
     private static Sim ReadSim()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.ReadSim", 2d, $"TrollZones.ReadSim: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollZones.ReadSim", RuleLog.StatusSeconds, $"TrollZones.ReadSim: entered (tick {Environment.TickCount})");
         }
 
         if (TestNear >= 0)
         {
+            var readSim = new Sim(TestNear, TestTotal >= TestNear ? TestTotal : TestNear + 2, true);
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:99", RuleLog.StatusSeconds))
             {
-                var readSim = new Sim(TestNear, TestTotal >= TestNear ? TestTotal : TestNear + 2, true);
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:99", 2d))
-                {
-                    ModLog.Every("TrollZones.ReadSim:99", 2d, $"TrollZones.ReadSim: returns {readSim} (line 99)");
-                }
-
-                return readSim;
+                ModLog.Every("TrollZones.ReadSim:99", RuleLog.StatusSeconds, $"TrollZones.ReadSim: returns {readSim}");
             }
+
+            return readSim;
         }
 
         SimulationDistance g = ZNet.instance.GetSyncedSimulationDistance();
+        var readSimResult = new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:103", RuleLog.StatusSeconds))
         {
-            var readSimResult = new Sim(g.NearSimulationDistance, g.TotalSimulationDistance, g.IsClassic);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ReadSim:103", 2d))
-            {
-                ModLog.Every("TrollZones.ReadSim:103", 2d, $"TrollZones.ReadSim: returns {readSimResult} (line 103)");
-            }
-
-            return readSimResult;
+            ModLog.Every("TrollZones.ReadSim:103", RuleLog.StatusSeconds, $"TrollZones.ReadSim: returns {readSimResult}");
         }
+
+        return readSimResult;
     }
 
     /// Plugin.Update. Expected outcome: how many zones are kept alive this second (-1 = nothing done this frame).
     internal static int Tick()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Sim.Tick", 2d, $"Sim.Tick: entered (tick {Environment.TickCount})");
+            ModLog.Every("Sim.Tick", RuleLog.StatusSeconds, $"Sim.Tick: entered (tick {Environment.TickCount})");
         }
 
         if (_broken || Time.time < _next)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:129", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:129", 2d))
-                {
-                    ModLog.Every("Sim.Tick:129", 2d, $"Sim.Tick: returns -1 (line 129) (tick {Environment.TickCount})");
-                }
-
-                return -1;
+                ModLog.Every("Sim.Tick:129", RuleLog.StatusSeconds, $"Sim.Tick: returns -1 (tick {Environment.TickCount})");
             }
+
+            return -1;
         }
 
         try
         {
+            int tickInner = TickInner();
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:134", RuleLog.StatusSeconds))
             {
-                int tickInner = TickInner();
-                if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:134", 2d))
-                {
-                    ModLog.Every("Sim.Tick:134", 2d, $"Sim.Tick: returns {tickInner} (line 134)");
-                }
-
-                return tickInner;
+                ModLog.Every("Sim.Tick:134", RuleLog.StatusSeconds, $"Sim.Tick: returns {tickInner}");
             }
+
+            return tickInner;
         }
         catch (Exception e)
         {
             Break("Tick", e);
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:139", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Sim.Tick:139", 2d))
-                {
-                    ModLog.Every("Sim.Tick:139", 2d, $"Sim.Tick: returns -1 (line 139) (tick {Environment.TickCount})");
-                }
-
-                return -1;
+                ModLog.Every("Sim.Tick:139", RuleLog.StatusSeconds, $"Sim.Tick: returns -1 (tick {Environment.TickCount})");
             }
+
+            return -1;
         }
     }
 
@@ -193,9 +185,9 @@ internal static partial class TrollZones
 
         internal Sim(int near, int total, bool classic)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Sim", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Sim.Sim", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Sim.Sim", 2d, $"Sim.Sim(near={near}, total={total}, classic={classic})");
+                ModLog.Every("Sim.Sim", RuleLog.StatusSeconds, $"Sim.Sim(near={near}, total={total}, classic={classic})");
             }
 
             Near = near;

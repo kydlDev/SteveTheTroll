@@ -1,3 +1,5 @@
+// KeepOutTestHooks.cs - 2026-12-12: samples how close a troll comes to the local player, every frame, from the ...
+
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using UnityEngine;

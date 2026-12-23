@@ -1,3 +1,5 @@
+// DetailGroup.cs - A titled block of DetailRows (General, Crafting, ...) shown by DetailsView. Plain ...
+
 using System.Collections.Generic;
 
 namespace SteveTheTroll.Ui;

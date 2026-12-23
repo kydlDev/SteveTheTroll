@@ -1,3 +1,5 @@
+// TrollWaterKeep.cs - D-131 (user 2026-10-29: "when they enter water, they are to keep 15m away from the ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -36,59 +38,53 @@ internal static class TrollWaterKeep
             ModLog.Verbose($"TrollWaterKeep.SelfCheck: entered (tick {Environment.TickCount})");
         }
 
+        bool selfCheck = MoveTo != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.SelfCheck:47", RuleLog.StatusSeconds))
         {
-            bool selfCheck = MoveTo != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.SelfCheck:47", 2d))
-            {
-                ModLog.Every("TrollWaterKeep.SelfCheck:38", 2d,
-                    $"TrollWaterKeep.SelfCheck: returns {selfCheck} (line 47)");
-            }
-
-            return selfCheck;
+            ModLog.Every("TrollWaterKeep.SelfCheck:38", RuleLog.StatusSeconds,
+                $"TrollWaterKeep.SelfCheck: returns {selfCheck}");
         }
+
+        return selfCheck;
     }
 
     /// The troll keeps its distance now: tamed troll, the rule on (distance &gt; 0), in water. Expected outcome: true
     /// while in water.
     internal static bool Keeps(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWaterKeep.Keeps", 2d, $"TrollWaterKeep.Keeps(c={c})");
+            ModLog.Every("TrollWaterKeep.Keeps", RuleLog.StatusSeconds, $"TrollWaterKeep.Keeps(c={c})");
         }
 
         if (c == null || !ModSettings.On || ModSettings.WaterKeepDistance.Value <= 0f ||
             !TamedTrollStats.IsTamedTroll(c))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps:70", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps:70", 2d))
-                {
-                    ModLog.Every("TrollWaterKeep.Keeps:48", 2d,
-                        $"TrollWaterKeep.Keeps: returns false (line 70) - inputs (c={c})");
-                }
-
-                return false;
+                ModLog.Every("TrollWaterKeep.Keeps:48", RuleLog.StatusSeconds,
+                    $"TrollWaterKeep.Keeps: returns false - inputs (c={c})");
             }
+
+            return false;
         }
 
+        bool inWater = BreakRules.InWater(c.GetLiquidLevel() - c.transform.position.y, c.IsSwimming());
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps:81", RuleLog.StatusSeconds))
         {
-            bool inWater = BreakRules.InWater(c.GetLiquidLevel() - c.transform.position.y, c.IsSwimming());
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.Keeps:81", 2d))
-            {
-                ModLog.Every("TrollWaterKeep.Keeps:81", 2d, $"TrollWaterKeep.Keeps: returns {inWater} (line 81)");
-            }
-
-            return inWater;
+            ModLog.Every("TrollWaterKeep.Keeps:81", RuleLog.StatusSeconds, $"TrollWaterKeep.Keeps: returns {inWater}");
         }
+
+        return inWater;
     }
 
     /// The ring point: `keep` metres from the player towards the troll (flat), at the troll's height. Expected outcome:
     /// a world point.
     internal static Vector3 RingPoint(Vector3 troll, Vector3 player, float keep)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.RingPoint", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.RingPoint", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWaterKeep.RingPoint", 2d,
+            ModLog.Every("TrollWaterKeep.RingPoint", RuleLog.StatusSeconds,
                 $"TrollWaterKeep.RingPoint(troll={troll}, player={player}, keep={keep})");
         }
 
@@ -101,16 +97,14 @@ internal static class TrollWaterKeep
 
         Vector3 p = player + dir.normalized * keep;
         p.y = troll.y;
+        Vector3 ringPoint = p;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.RingPoint:112", RuleLog.StatusSeconds))
         {
-            Vector3 ringPoint = p;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep.RingPoint:112", 2d))
-            {
-                ModLog.Every("TrollWaterKeep.RingPoint:67", 2d,
-                    $"TrollWaterKeep.RingPoint: returns {ringPoint} (line 112)");
-            }
-
-            return ringPoint;
+            ModLog.Every("TrollWaterKeep.RingPoint:67", RuleLog.StatusSeconds,
+                $"TrollWaterKeep.RingPoint: returns {ringPoint}");
         }
+
+        return ringPoint;
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsWaterPatches.cs, TrollWaterKeep_KeepAway (MIGRATION_DECISIONS A5)
@@ -126,10 +120,10 @@ internal static class TrollWaterKeep
                 Keep(__instance, c, go, dt);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Prefix:135", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Prefix:135", RuleLog.StatusSeconds))
             {
-                ModLog.Every("KeepAway.Prefix:0", 2d,
-                    $"KeepAway.Prefix: returns {!applies} (line 135) - inputs (__instance={__instance}, go={go}, " +
+                ModLog.Every("KeepAway.Prefix:0", RuleLog.StatusSeconds,
+                    $"KeepAway.Prefix: returns {!applies} - inputs (__instance={__instance}, go={go}, " +
                     $"dt={dt})");
             }
 
@@ -165,9 +159,9 @@ internal static class TrollWaterKeep
                                + go.GetComponent<Player>().GetPlayerName() + " (now " + d.ToString("F1") + " m)");
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Keep:0", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Keep:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("KeepAway.Keep:0", 2d, $"KeepAway.Keep: {state} - distance {d:F1} m");
+                ModLog.Every("KeepAway.Keep:0", RuleLog.StatusSeconds, $"KeepAway.Keep: {state} - distance {d:F1} m");
             }
         }
     }
@@ -180,31 +174,27 @@ internal static class TrollWaterKeep
         {
             if (hit == null || __instance == null || !ModSettings.On)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:189", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:189", 2d))
-                    {
-                        ModLog.Every("NoShipDamage.Prefix:122", 2d,
-                            $"NoShipDamage.Prefix: returns true (line 189) - inputs (__instance={__instance}, " +
-                            $"hit={hit})");
-                    }
-
-                    return true;
+                    ModLog.Every("NoShipDamage.Prefix:122", RuleLog.StatusSeconds,
+                        $"NoShipDamage.Prefix: returns true - inputs (__instance={__instance}, " +
+                        $"hit={hit})");
                 }
+
+                return true;
             }
 
             Character a = hit.GetAttacker();
             if (a == null || !TamedTrollStats.IsTamedTroll(a) || __instance.GetComponentInParent<Ship>() == null)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:204", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:204", 2d))
-                    {
-                        ModLog.Every("NoShipDamage.Prefix:128", 2d,
-                            $"NoShipDamage.Prefix: returns true (line 204) - inputs (__instance={__instance}, " +
-                            $"hit={hit})");
-                    }
-
-                    return true;
+                    ModLog.Every("NoShipDamage.Prefix:128", RuleLog.StatusSeconds,
+                        $"NoShipDamage.Prefix: returns true - inputs (__instance={__instance}, " +
+                        $"hit={hit})");
                 }
+
+                return true;
             }
 
             if (Time.time >= _nextShipLog)
@@ -215,15 +205,13 @@ internal static class TrollWaterKeep
                             ") - no damage (D-131)");
             }
 
+            if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:223", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("NoShipDamage.Prefix:223", 2d))
-                {
-                    ModLog.Every("NoShipDamage.Prefix:139", 2d,
-                        $"NoShipDamage.Prefix: returns false (line 223) - inputs (__instance={__instance}, hit={hit})");
-                }
-
-                return false;
+                ModLog.Every("NoShipDamage.Prefix:139", RuleLog.StatusSeconds,
+                    $"NoShipDamage.Prefix: returns false - inputs (__instance={__instance}, hit={hit})");
             }
+
+            return false;
         }
     }
 }

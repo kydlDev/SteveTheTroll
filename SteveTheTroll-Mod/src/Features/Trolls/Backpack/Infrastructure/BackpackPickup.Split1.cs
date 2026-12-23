@@ -1,3 +1,5 @@
+// BackpackPickup.Split1.cs - Size split of BackpackPickup (PROJECT_RULES 7): the members of BackpackPickup.cs that ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -46,10 +48,10 @@ internal static partial class BackpackPickup
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.PickOne:518", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.PickOne:518", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.PickOne:0", 2d,
-                $"BackpackPickup.PickOne: returns {result} (line 518) - inputs (d={d}, troll={troll})");
+            ModLog.Every("BackpackPickup.PickOne:0", RuleLog.StatusSeconds,
+                $"BackpackPickup.PickOne: returns {result} - inputs (d={d}, troll={troll})");
         }
 
         return result;

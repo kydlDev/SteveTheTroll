@@ -1,3 +1,5 @@
+// TestHooks.Followed.cs - Part of TestHooks: the hooks that read the FOLLOWED troll (split out so the class ...
+
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

@@ -1,3 +1,5 @@
+// FarmTool.cs - The farming troll's tool (D-061 / D-149), moved out of TrollFarmer unchanged (D-170, ...
+
 using System;
 using System.Text;
 using KydlCore.Common;
@@ -25,9 +27,9 @@ internal sealed class FarmTool
 
     internal FarmTool(Component troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.FarmTool", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.FarmTool", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.FarmTool", 2d, $"FarmTool.FarmTool(troll={troll})");
+            ModLog.Every("FarmTool.FarmTool", RuleLog.StatusSeconds, $"FarmTool.FarmTool(troll={troll})");
         }
 
         _troll = troll;
@@ -37,22 +39,20 @@ internal sealed class FarmTool
     /// troll carries no fitting melee item.
     internal ItemDrop.ItemData For(Humanoid me, GameObject target)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.For", 2d, $"FarmTool.For(me={me}, target={target})");
+            ModLog.Every("FarmTool.For", RuleLog.StatusSeconds, $"FarmTool.For(me={me}, target={target})");
         }
 
+        ItemDrop.ItemData result = target != null
+            ? Pick(me, target.GetComponent<TreeBase>() == null)
+            : _last ?? Pick(me, false);
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:54", RuleLog.StatusSeconds))
         {
-            ItemDrop.ItemData result = target != null
-                ? Pick(me, target.GetComponent<TreeBase>() == null)
-                : _last ?? Pick(me, false);
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:54", 2d))
-            {
-                ModLog.Every("FarmTool.For:54", 2d, $"FarmTool.For: returns {result} (line 54)");
-            }
-
-            return result;
+            ModLog.Every("FarmTool.For:54", RuleLog.StatusSeconds, $"FarmTool.For: returns {result}");
         }
+
+        return result;
     }
 
     /// The troll has a tool again: the no-weapon timer stops.
@@ -78,15 +78,13 @@ internal sealed class FarmTool
                            + (low ? "low target" : "standing tree") + ")");
         }
 
+        ItemDrop.ItemData pick = best;
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:88", RuleLog.StatusSeconds))
         {
-            ItemDrop.ItemData pick = best;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:88", 2d))
-            {
-                ModLog.Every("FarmTool.Pick:88", 2d, $"FarmTool.Pick: returns {pick} (line 88)");
-            }
-
-            return pick;
+            ModLog.Every("FarmTool.Pick:88", RuleLog.StatusSeconds, $"FarmTool.Pick: returns {pick}");
         }
+
+        return pick;
     }
 
     /// D-149 (test run 011447: Steve 1 had no club, the farmer stayed attached for 10 minutes and the idle check saw "a
@@ -117,9 +115,9 @@ internal sealed class FarmTool
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:125", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:125", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.Wait:125", 2d, $"FarmTool.Wait: returns {keep} (line 125) - inputs (me={me})");
+            ModLog.Every("FarmTool.Wait:125", RuleLog.StatusSeconds, $"FarmTool.Wait: returns {keep} - inputs (me={me})");
         }
 
         return keep;
@@ -167,9 +165,9 @@ internal sealed class FarmTool
                         GiveUpNoWeaponSeconds.ToString("0") + " s");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.TryDefaults:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.TryDefaults:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.TryDefaults:0", 2d, $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
+            ModLog.Every("FarmTool.TryDefaults:0", RuleLog.StatusSeconds, $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
         }
     }
 }

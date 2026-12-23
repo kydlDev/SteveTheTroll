@@ -1,3 +1,5 @@
+// FarmGate.cs - D-170: what a farming troll does first in one AI frame (the priority order of ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -58,9 +60,9 @@ internal struct FarmGateInput
     /// outcome: a copy with that flag false.
     internal FarmGateInput Without(FarmAction done)
     {
-        if (RuleLog.Due("FarmGateInput.Without", 2d))
+        if (RuleLog.Due("FarmGateInput.Without", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateInput.Without", 2d, $"FarmGateInput.Without(done={done})");
+            RuleLog.Every("FarmGateInput.Without", RuleLog.StatusSeconds, $"FarmGateInput.Without(done={done})");
         }
 
         FarmGateInput copy = this;
@@ -74,23 +76,21 @@ internal struct FarmGateInput
             copy.FullCheckDue = false;
         }
 
+        FarmGateInput withoutResult = copy;
+        if (RuleLog.Due("FarmGateInput.Without:85", RuleLog.StatusSeconds))
         {
-            FarmGateInput withoutResult = copy;
-            if (RuleLog.Due("FarmGateInput.Without:85", 2d))
-            {
-                RuleLog.Every("FarmGateInput.Without:62", 2d,
-                    $"FarmGateInput.Without: returns {withoutResult} (line 85)");
-            }
-
-            return withoutResult;
+            RuleLog.Every("FarmGateInput.Without:62", RuleLog.StatusSeconds,
+                $"FarmGateInput.Without: returns {withoutResult}");
         }
+
+        return withoutResult;
     }
 
     public override string ToString()
     {
-        if (RuleLog.Due("FarmGateInput.ToString", 2d))
+        if (RuleLog.Due("FarmGateInput.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateInput.ToString", 2d,
+            RuleLog.Every("FarmGateInput.ToString", RuleLog.StatusSeconds,
                 $"FarmGateInput.ToString: entered (tick {Environment.TickCount})");
         }
 
@@ -106,9 +106,9 @@ internal static class FarmGateRules
     /// Expected outcome: the first action in priority order whose condition holds; Work when none does.
     internal static FarmAction Decide(FarmGateInput i)
     {
-        if (RuleLog.Due("FarmGateRules.Decide", 2d))
+        if (RuleLog.Due("FarmGateRules.Decide", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateRules.Decide", 2d, $"FarmGateRules.Decide(i={i})");
+            RuleLog.Every("FarmGateRules.Decide", RuleLog.StatusSeconds, $"FarmGateRules.Decide(i={i})");
         }
 
         FarmAction decide;
@@ -141,9 +141,9 @@ internal static class FarmGateRules
             decide = i.HasWeapon ? FarmAction.Work : FarmAction.NoWeapon;
         }
 
-        if (RuleLog.Due("FarmGateRules.Decide:149", 2d))
+        if (RuleLog.Due("FarmGateRules.Decide:149", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateRules.Decide:149", 2d, $"FarmGateRules.Decide: returns {decide} (line 149)");
+            RuleLog.Every("FarmGateRules.Decide:149", RuleLog.StatusSeconds, $"FarmGateRules.Decide: returns {decide}");
         }
 
         return decide;
@@ -152,20 +152,18 @@ internal static class FarmGateRules
     /// RecoveryDrives and CheckFull may not drive (no manoeuvre ran / not full): the gate is asked again without them.
     internal static bool MayFallThrough(FarmAction a)
     {
-        if (RuleLog.Due("FarmGateRules.MayFallThrough", 2d))
+        if (RuleLog.Due("FarmGateRules.MayFallThrough", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateRules.MayFallThrough", 2d, $"FarmGateRules.MayFallThrough(a={a})");
+            RuleLog.Every("FarmGateRules.MayFallThrough", RuleLog.StatusSeconds, $"FarmGateRules.MayFallThrough(a={a})");
         }
 
+        bool mayFallThrough = a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull;
+        if (RuleLog.Due("FarmGateRules.MayFallThrough:168", RuleLog.StatusSeconds))
         {
-            bool mayFallThrough = a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull;
-            if (RuleLog.Due("FarmGateRules.MayFallThrough:168", 2d))
-            {
-                RuleLog.Every("FarmGateRules.MayFallThrough:118", 2d,
-                    $"FarmGateRules.MayFallThrough: returns {mayFallThrough} (line 168)");
-            }
-
-            return mayFallThrough;
+            RuleLog.Every("FarmGateRules.MayFallThrough:118", RuleLog.StatusSeconds,
+                $"FarmGateRules.MayFallThrough: returns {mayFallThrough}");
         }
+
+        return mayFallThrough;
     }
 }

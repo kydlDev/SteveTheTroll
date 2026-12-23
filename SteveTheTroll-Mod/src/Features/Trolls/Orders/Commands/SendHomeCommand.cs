@@ -1,3 +1,5 @@
+// SendHomeCommand.cs - D-170 (T-008e): walk to the owner's bed / hub and wait there (silent)
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -9,9 +11,9 @@ internal sealed class SendHomeCommand : Command<bool>
 {
     internal SendHomeCommand(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SendHomeCommand.SendHomeCommand", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SendHomeCommand.SendHomeCommand", 2d, $"SendHomeCommand.SendHomeCommand(troll={troll})");
+            ModLog.Every("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds, $"SendHomeCommand.SendHomeCommand(troll={troll})");
         }
 
         Troll = troll;

@@ -1,3 +1,5 @@
+// NoHitHubRingTests.cs - D-214 (user 2026-11-10: Steve 3 farmed logs 14 - 16 m from the middle of HUB 1 - the ...
+
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

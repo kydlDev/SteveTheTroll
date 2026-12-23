@@ -1,3 +1,5 @@
+// HubText.cs - D-135: player-facing text of the Troll Hub and its sign menu (English only, user ...
+
 using System.Collections.Generic;
 
 namespace SteveTheTroll.Ui;

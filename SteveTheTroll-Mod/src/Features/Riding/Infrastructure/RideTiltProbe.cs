@@ -1,3 +1,5 @@
+// RideTiltProbe.cs - T-217 R3, lab only: does the rider LEAN with the seat during an attack? Measured on ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -37,9 +39,9 @@ internal sealed class RideTiltProbe
 
     internal float Reset()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideTiltProbe.Reset", 2d, $"RideTiltProbe.Reset: entered (tick {Environment.TickCount})");
+            ModLog.Every("RideTiltProbe.Reset", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: entered (tick {Environment.TickCount})");
         }
 
         GapDegMax = 0f;
@@ -49,24 +51,22 @@ internal sealed class RideTiltProbe
         _hasRef = false;
         _wasAttacking = false;
         _frames = 0;
+        float gapDegMax = GapDegMax;
+        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset:41", RuleLog.StatusSeconds))
         {
-            float gapDegMax = GapDegMax;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset:41", 2d))
-            {
-                ModLog.Every("RideTiltProbe.Reset:41", 2d, $"RideTiltProbe.Reset: returns {gapDegMax} (line 41)");
-            }
-
-            return gapDegMax;
+            ModLog.Every("RideTiltProbe.Reset:41", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: returns {gapDegMax}");
         }
+
+        return gapDegMax;
     }
 
     /// One sampled frame (after the rider was pinned for the frame). Expected outcome: the maxima grow only while
     /// `attacking`.
     internal void Frame(Transform troll, Transform rider, Transform anchor, bool attacking, float now)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideTiltProbe.Frame", 2d,
+            ModLog.Every("RideTiltProbe.Frame", RuleLog.StatusSeconds,
                 $"RideTiltProbe.Frame(troll={troll}, rider={rider}, anchor={anchor}, attacking={attacking}, " +
                 $"now={now})");
         }
@@ -112,16 +112,14 @@ internal sealed class RideTiltProbe
 
         if (!attacking)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame:71", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame:71", 2d))
-                {
-                    ModLog.Every("RideTiltProbe.Frame:71", 2d,
-                        $"RideTiltProbe.Frame: returns (line 71) - inputs (troll={troll}, rider={rider}, " +
-                        $"anchor={anchor}, attacking={attacking}, now={now})");
-                }
-
-                return;
+                ModLog.Every("RideTiltProbe.Frame:71", RuleLog.StatusSeconds,
+                    $"RideTiltProbe.Frame: returns - inputs (troll={troll}, rider={rider}, " +
+                    $"anchor={anchor}, attacking={attacking}, now={now})");
             }
+
+            return;
         }
 
         AnchorTiltDegMax = Mathf.Max(AnchorTiltDegMax, Quaternion.Angle(Quaternion.identity, anchorLean));

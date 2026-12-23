@@ -1,3 +1,5 @@
+// RecoveryStage.cs - D-167: where one recovery cycle stands (travel = no manoeuvre runs)
+
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>D-167: where one recovery cycle stands (travel = no manoeuvre runs).</summary>

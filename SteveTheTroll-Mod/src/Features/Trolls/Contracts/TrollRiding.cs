@@ -1,3 +1,5 @@
+// TrollRiding.cs - T-213: the trolls feature does not know the riding feature; riding sets this hook so ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -14,19 +16,17 @@ internal static class TrollRiding
     /// Expected outcome: true while a player rides this troll.
     internal static bool Is(Character c)
     {
-        if (RuleLog.Due("TrollRiding.Is", 2d))
+        if (RuleLog.Due("TrollRiding.Is", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TrollRiding.Is", 2d, $"TrollRiding.Is(c={c})");
+            RuleLog.Every("TrollRiding.Is", RuleLog.StatusSeconds, $"TrollRiding.Is(c={c})");
         }
 
+        bool result = c != null && Ridden != null && Ridden(c);
+        if (RuleLog.Due("TrollRiding.Is:15", RuleLog.StatusSeconds))
         {
-            bool result = c != null && Ridden != null && Ridden(c);
-            if (RuleLog.Due("TrollRiding.Is:15", 2d))
-            {
-                RuleLog.Every("TrollRiding.Is:15", 2d, $"TrollRiding.Is: returns {result} (line 15)");
-            }
-
-            return result;
+            RuleLog.Every("TrollRiding.Is:15", RuleLog.StatusSeconds, $"TrollRiding.Is: returns {result}");
         }
+
+        return result;
     }
 }

@@ -1,3 +1,5 @@
+// RideRules.cs - What pressing the alternative interact key on a troll does (T-213, user decisions ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
@@ -68,9 +70,9 @@ internal static class RideRules
         bool mine = troll.Mine;
         bool dead = troll.Dead;
         bool hasOtherRider = troll.HasOtherRider;
-        if (RuleLog.Due("RideRules.Decide", 2d))
+        if (RuleLog.Due("RideRules.Decide", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRules.Decide", 2d,
+            RuleLog.Every("RideRules.Decide", RuleLog.StatusSeconds,
                 $"RideRules.Decide(unlocked={unlocked}, hasHalter={hasHalter}, tamed={tamed}, mine={mine}, " +
                 $"dead={dead}, hasOtherRider={hasOtherRider}, ridingTroll={ridingTroll}, thisTroll={thisTroll})");
         }
@@ -97,9 +99,9 @@ internal static class RideRules
             result = hasHalter ? MountVerdict.Mount : MountVerdict.NoHalter;
         }
 
-        if (RuleLog.Due("RideRules.Decide:105", 2d))
+        if (RuleLog.Due("RideRules.Decide:105", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRules.Decide:105", 2d, $"RideRules.Decide: returns {result} (line 105)");
+            RuleLog.Every("RideRules.Decide:105", RuleLog.StatusSeconds, $"RideRules.Decide: returns {result}");
         }
 
         return result;
@@ -110,19 +112,17 @@ internal static class RideRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RideRules.PromptVisible", 2d, $"RideRules.PromptVisible(v={v})");
+            RuleLog.Every("RideRules.PromptVisible", RuleLog.StatusSeconds, $"RideRules.PromptVisible(v={v})");
         }
 
+        bool promptVisible = v == MountVerdict.Mount || v == MountVerdict.Dismount;
+        if (RuleLog.IsOn())
         {
-            bool promptVisible = v == MountVerdict.Mount || v == MountVerdict.Dismount;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RideRules.PromptVisible:149", 2d,
-                    $"RideRules.PromptVisible: returns {promptVisible} (line 123)");
-            }
-
-            return promptVisible;
+            RuleLog.Every("RideRules.PromptVisible:149", RuleLog.StatusSeconds,
+                $"RideRules.PromptVisible: returns {promptVisible}");
         }
+
+        return promptVisible;
     }
 
     /// Full backpack while ridden = the collecting list pauses until the backpack is empty again (no unload trip is
@@ -134,15 +134,13 @@ internal static class RideRules
             RuleLog.Verbose($"RideRules.CollectingPaused(ridden={ridden}, backpackFull={backpackFull})");
         }
 
+        bool collectingPaused = ridden && backpackFull;
+        if (RuleLog.IsOn())
         {
-            bool collectingPaused = ridden && backpackFull;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"RideRules.CollectingPaused: returns {collectingPaused} (line 143)");
-            }
-
-            return collectingPaused;
+            RuleLog.Verbose($"RideRules.CollectingPaused: returns {collectingPaused}");
         }
+
+        return collectingPaused;
     }
 
     /// Farm, guard and hub work are stopped on a ridden troll; the owner's other trolls still guard the rider. Expected
@@ -154,15 +152,13 @@ internal static class RideRules
             RuleLog.Verbose($"RideRules.OrdersSuspended(ridden={ridden})");
         }
 
+        bool ordersSuspended = ridden;
+        if (RuleLog.IsOn())
         {
-            bool ordersSuspended = ridden;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"RideRules.OrdersSuspended: returns {ordersSuspended} (line 163)");
-            }
-
-            return ordersSuspended;
+            RuleLog.Verbose($"RideRules.OrdersSuspended: returns {ordersSuspended}");
         }
+
+        return ordersSuspended;
     }
 
     /// The Mouse-4 troll order: a ridden troll ignores it, every other troll near the player follows it. Expected
@@ -174,15 +170,13 @@ internal static class RideRules
             RuleLog.Verbose($"RideRules.FollowsOrderKey(ridden={ridden})");
         }
 
+        bool followsOrderKey = !ridden;
+        if (RuleLog.IsOn())
         {
-            bool followsOrderKey = !ridden;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"RideRules.FollowsOrderKey: returns {followsOrderKey} (line 183)");
-            }
-
-            return followsOrderKey;
+            RuleLog.Verbose($"RideRules.FollowsOrderKey: returns {followsOrderKey}");
         }
+
+        return followsOrderKey;
     }
 
     /// A second tamed troll guards the rider (and the ridden troll) when either is attacked. Expected outcome: true =
@@ -198,15 +192,13 @@ internal static class RideRules
                 $"guardRange={guardRange})");
         }
 
+        bool result = !thisTrollRidden && riderOrMountAttacked && distanceToRider <= guardRange;
+        if (RuleLog.IsOn())
         {
-            bool result = !thisTrollRidden && riderOrMountAttacked && distanceToRider <= guardRange;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"RideRules.GuardsTheRider: returns {result} (line 207)");
-            }
-
-            return result;
+            RuleLog.Verbose($"RideRules.GuardsTheRider: returns {result}");
         }
+
+        return result;
     }
 
     /// Damage while ridden: a hit that reaches the player hurts the player (normally), a hit that only reaches the
@@ -219,15 +211,13 @@ internal static class RideRules
             RuleLog.Verbose($"RideRules.DamageHitsPlayer(hitReachedPlayer={hitReachedPlayer})");
         }
 
+        bool damageHitsPlayer = hitReachedPlayer;
+        if (RuleLog.IsOn())
         {
-            bool damageHitsPlayer = hitReachedPlayer;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"RideRules.DamageHitsPlayer: returns {damageHitsPlayer} (line 228)");
-            }
-
-            return damageHitsPlayer;
+            RuleLog.Verbose($"RideRules.DamageHitsPlayer: returns {damageHitsPlayer}");
         }
+
+        return damageHitsPlayer;
     }
 
     /// Why a ride ended. Expected outcome: the halter + seat return to the inventory, except after death (tombstone)
@@ -236,18 +226,16 @@ internal static class RideRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RideRules.End", 2d, $"RideRules.End(reason={reason})");
+            RuleLog.Every("RideRules.End", RuleLog.StatusSeconds, $"RideRules.End(reason={reason})");
         }
 
+        EndOutcome end = reason == EndReason.PlayerDied ? EndOutcome.ItemToTombstone : EndOutcome.ItemToInventory;
+        if (RuleLog.IsOn())
         {
-            EndOutcome end = reason == EndReason.PlayerDied ? EndOutcome.ItemToTombstone : EndOutcome.ItemToInventory;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RideRules.End:248", 2d, $"RideRules.End: returns {end} (line 248)");
-            }
-
-            return end;
+            RuleLog.Every("RideRules.End:248", RuleLog.StatusSeconds, $"RideRules.End: returns {end}");
         }
+
+        return end;
     }
 
     /// T-213 relog recovery (user 2026-11-06: "on relog the halter+seat item returns to the player's inventory and the
@@ -258,52 +246,46 @@ internal static class RideRules
     /// its own work at its hub). Expected outcome: the step to take now.
     internal static LoginRecovery OnLogin(bool fileNamesTroll, bool trollLoaded, long riderOnTroll, long me)
     {
-        if (RuleLog.Due("RideRules.OnLogin", 2d))
+        if (RuleLog.Due("RideRules.OnLogin", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRules.OnLogin", 2d,
+            RuleLog.Every("RideRules.OnLogin", RuleLog.StatusSeconds,
                 $"RideRules.OnLogin(fileNamesTroll={fileNamesTroll}, trollLoaded={trollLoaded}, " +
                 $"riderOnTroll={riderOnTroll}, me={me})");
         }
 
         if (!fileNamesTroll)
         {
+            LoginRecovery onLogin = LoginRecovery.None;
+            if (RuleLog.Due("RideRules.OnLogin:277", RuleLog.StatusSeconds))
             {
-                LoginRecovery onLogin = LoginRecovery.None;
-                if (RuleLog.Due("RideRules.OnLogin:277", 2d))
-                {
-                    RuleLog.Every("RideRules.OnLogin:130", 2d,
-                        $"RideRules.OnLogin: returns {onLogin} (line 277)");
-                }
-
-                return onLogin;
+                RuleLog.Every("RideRules.OnLogin:130", RuleLog.StatusSeconds,
+                    $"RideRules.OnLogin: returns {onLogin}");
             }
+
+            return onLogin;
         }
 
         if (!trollLoaded)
         {
+            LoginRecovery waitForTroll = LoginRecovery.WaitForTroll;
+            if (RuleLog.Due("RideRules.OnLogin:291", RuleLog.StatusSeconds))
             {
-                LoginRecovery waitForTroll = LoginRecovery.WaitForTroll;
-                if (RuleLog.Due("RideRules.OnLogin:291", 2d))
-                {
-                    RuleLog.Every("RideRules.OnLogin:135", 2d,
-                        $"RideRules.OnLogin: returns {waitForTroll} (line 291)");
-                }
-
-                return waitForTroll;
+                RuleLog.Every("RideRules.OnLogin:135", RuleLog.StatusSeconds,
+                    $"RideRules.OnLogin: returns {waitForTroll}");
             }
+
+            return waitForTroll;
         }
 
+        LoginRecovery onLoginResult = riderOnTroll != 0L && riderOnTroll != me
+            ? LoginRecovery.LeaveToOtherRider
+            : LoginRecovery.ReleaseTroll;
+        if (RuleLog.Due("RideRules.OnLogin:304", RuleLog.StatusSeconds))
         {
-            LoginRecovery onLoginResult = riderOnTroll != 0L && riderOnTroll != me
-                ? LoginRecovery.LeaveToOtherRider
-                : LoginRecovery.ReleaseTroll;
-            if (RuleLog.Due("RideRules.OnLogin:304", 2d))
-            {
-                RuleLog.Every("RideRules.OnLogin:304", 2d, $"RideRules.OnLogin: returns {onLoginResult} (line 304)");
-            }
-
-            return onLoginResult;
+            RuleLog.Every("RideRules.OnLogin:304", RuleLog.StatusSeconds, $"RideRules.OnLogin: returns {onLoginResult}");
         }
+
+        return onLoginResult;
     }
 
     /// The same with a ride already running: a new ride started before the stored troll was loaded -> YieldToNewRide
@@ -312,24 +294,22 @@ internal static class RideRules
     internal static LoginRecovery OnLogin(bool fileNamesTroll, bool newRide, bool trollLoaded, long riderOnTroll,
         long me)
     {
-        if (RuleLog.Due("RideRules.OnLogin", 2d))
+        if (RuleLog.Due("RideRules.OnLogin", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideRules.OnLogin", 2d,
+            RuleLog.Every("RideRules.OnLogin", RuleLog.StatusSeconds,
                 $"RideRules.OnLogin(fileNamesTroll={fileNamesTroll}, newRide={newRide}, trollLoaded={trollLoaded}, " +
                 $"riderOnTroll={riderOnTroll}, me={me})");
         }
 
+        LoginRecovery result = fileNamesTroll && newRide
+            ? LoginRecovery.YieldToNewRide
+            : OnLogin(fileNamesTroll, trollLoaded, riderOnTroll, me);
+        if (RuleLog.Due("RideRules.OnLogin:330", RuleLog.StatusSeconds))
         {
-            LoginRecovery result = fileNamesTroll && newRide
-                ? LoginRecovery.YieldToNewRide
-                : OnLogin(fileNamesTroll, trollLoaded, riderOnTroll, me);
-            if (RuleLog.Due("RideRules.OnLogin:330", 2d))
-            {
-                RuleLog.Every("RideRules.OnLogin:330", 2d, $"RideRules.OnLogin: returns {result} (line 330)");
-            }
-
-            return result;
+            RuleLog.Every("RideRules.OnLogin:330", RuleLog.StatusSeconds, $"RideRules.OnLogin: returns {result}");
         }
+
+        return result;
     }
 
     /// Whether the step empties the mount file. Expected outcome: true once the stored ride is settled (freed, ridden
@@ -340,19 +320,17 @@ internal static class RideRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RideRules.EmptiesMountFile", 2d, $"RideRules.EmptiesMountFile(step={step})");
+            RuleLog.Every("RideRules.EmptiesMountFile", RuleLog.StatusSeconds, $"RideRules.EmptiesMountFile(step={step})");
         }
 
+        bool emptiesMountFile = step != LoginRecovery.WaitForTroll && step != LoginRecovery.YieldToNewRide;
+        if (RuleLog.IsOn())
         {
-            bool emptiesMountFile = step != LoginRecovery.WaitForTroll && step != LoginRecovery.YieldToNewRide;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("RideRules.EmptiesMountFile:306", 2d,
-                    $"RideRules.EmptiesMountFile: returns {emptiesMountFile} (line 353)");
-            }
-
-            return emptiesMountFile;
+            RuleLog.Every("RideRules.EmptiesMountFile:306", RuleLog.StatusSeconds,
+                $"RideRules.EmptiesMountFile: returns {emptiesMountFile}");
         }
+
+        return emptiesMountFile;
     }
 }
 

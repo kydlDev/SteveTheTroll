@@ -1,3 +1,5 @@
+// ScanBudgetTests.cs - 2026-11-27: ScanBudget, the game-free decisions of the time-budgeted scans ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Tests.Unit;

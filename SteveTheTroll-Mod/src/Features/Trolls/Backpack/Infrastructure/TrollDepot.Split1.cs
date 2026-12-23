@@ -1,3 +1,5 @@
+// TrollDepot.Split1.cs - Size split of TrollDepot (PROJECT_RULES 7): the members of TrollDepot.cs that did not ...
+
 using System.Collections.Generic;
 using System.Diagnostics;
 using KydlCore.Common;
@@ -58,9 +60,9 @@ internal static partial class TrollDepot
         ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " moved " + moved + " stack(s) into the depot, " + left +
                     " left, " + st.Built + " depot(s) built, " + st.InReach.Count + " depot chest(s) in reach, took " +
                     tookMs.ToString("F1") + " ms");
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.MoveAll:518", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.MoveAll:518", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.MoveAll:518", 2d, $"TrollDepot.MoveAll: returns {moved} (line 518) - left {left}");
+            ModLog.Every("TrollDepot.MoveAll:518", RuleLog.StatusSeconds, $"TrollDepot.MoveAll: returns {moved} - left {left}");
         }
 
         return moved;
@@ -89,10 +91,10 @@ internal static partial class TrollDepot
             step = Unloads.Evaluate(new UnloadInput(s.TrollOwner, true, into != null, s.Built, MaxNewDepots)).Value;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Settle:547", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Settle:547", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Settle:547", 2d,
-                $"TrollDepot.Settle: returns {step} (line 547) - built {s.Built}");
+            ModLog.Every("TrollDepot.Settle:547", RuleLog.StatusSeconds,
+                $"TrollDepot.Settle: returns {step} - built {s.Built}");
         }
 
         return step;
@@ -103,25 +105,23 @@ internal static partial class TrollDepot
     // takes ownership of it when nobody has it open.
     private static List<Container> SortedChests(Vector3 bed, long owner, Vector3 from)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.SortedChests", 2d,
+            ModLog.Every("TrollDepot.SortedChests", RuleLog.StatusSeconds,
                 $"TrollDepot.SortedChests(bed={bed}, owner={owner}, from={from})");
         }
 
         List<Container> list = Chests(bed, owner);
         list.Sort((a, b) =>
             (a.transform.position - from).sqrMagnitude.CompareTo((b.transform.position - from).sqrMagnitude));
+        List<Container> sortedChests = list;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:571", RuleLog.StatusSeconds))
         {
-            List<Container> sortedChests = list;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.SortedChests:571", 2d))
-            {
-                ModLog.Every("TrollDepot.SortedChests:352", 2d,
-                    $"TrollDepot.SortedChests: returns {sortedChests} (line 571)");
-            }
-
-            return sortedChests;
+            ModLog.Every("TrollDepot.SortedChests:352", RuleLog.StatusSeconds,
+                $"TrollDepot.SortedChests: returns {sortedChests}");
         }
+
+        return sortedChests;
     }
 
 
@@ -139,9 +139,9 @@ internal static partial class TrollDepot
         }
 
         Container taken = TakeRoom(sorted, rooms);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Room:ret", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Room:ret", 2d,
+            ModLog.Every("TrollDepot.Room:ret", RuleLog.StatusSeconds,
                 $"TrollDepot.Room: returns {(taken != null ? taken.name : "null")} ({rooms.Count} " +
                 $"chests, {anchors.Count} structure(s))");
         }
@@ -157,10 +157,10 @@ internal static partial class TrollDepot
         int group = c != null ? GroupOf(c, sorted, anchors, index) : -1;
         bool can = c != null && !c.IsInUse() && c.GetInventory().CanAddItem(item);
         var room = new DepotRoom(can, can ? c.GetInventory().NrOfItems() : 0, group < 0 ? 0 : group);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RoomOf:611", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.RoomOf:611", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.RoomOf:611", 2d,
-                $"TrollDepot.RoomOf: returns {room} (line 611) - inputs (c={c}, index={index})");
+            ModLog.Every("TrollDepot.RoomOf:611", RuleLog.StatusSeconds,
+                $"TrollDepot.RoomOf: returns {room} - inputs (c={c}, index={index})");
         }
 
         return room;
@@ -187,10 +187,10 @@ internal static partial class TrollDepot
             group = anchors.Count - 1;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.GroupOf:639", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.GroupOf:639", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.GroupOf:639", 2d,
-                $"TrollDepot.GroupOf: returns {group} (line 639) - inputs (c={c}, index={index})");
+            ModLog.Every("TrollDepot.GroupOf:639", RuleLog.StatusSeconds,
+                $"TrollDepot.GroupOf: returns {group} - inputs (c={c}, index={index})");
         }
 
         return group;
@@ -228,10 +228,10 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.TakeRoom:678", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.TakeRoom:678", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.TakeRoom:678", 2d,
-                $"TrollDepot.TakeRoom: returns {taken} (line 678) - {rooms.Count} room(s)");
+            ModLog.Every("TrollDepot.TakeRoom:678", RuleLog.StatusSeconds,
+                $"TrollDepot.TakeRoom: returns {taken} - {rooms.Count} room(s)");
         }
 
         return taken;

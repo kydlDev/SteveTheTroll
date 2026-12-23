@@ -1,3 +1,5 @@
+// RageTestHooks.cs - D-238 (user 2026-12-11): hooks of the rage tests (rage-near-troll, rage-near-owner,
+
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -49,9 +51,9 @@ internal static class RageTestHooks
         string verdict = swings > 0
             ? "ok"
             : $"no swing yet - target {RuleLog.Shown(target)}, swings {swings}, secondary {secondary}";
-        if (ModLog.IsDue("RageTestHooks.RageSwung", 2d))
+        if (ModLog.IsDue("RageTestHooks.RageSwung", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RageTestHooks.RageSwung", 2d, $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - " +
+            ModLog.Every("RageTestHooks.RageSwung", RuleLog.StatusSeconds, $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - " +
                                                         $"{swings} ({secondary} secondary) -> {verdict}");
         }
 

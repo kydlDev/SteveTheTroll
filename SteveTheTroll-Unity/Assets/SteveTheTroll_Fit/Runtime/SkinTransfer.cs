@@ -1,3 +1,5 @@
+// SkinTransfer.cs - TEST-007 fix: the slipper (and the troll glued on it) take their skin weights from the ...
+
 using System.Collections.Generic;
 using UnityEngine;
 

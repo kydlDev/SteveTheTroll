@@ -1,3 +1,5 @@
+// StuckSplitBoundaryTests.cs - 2026-12-12 (test quality G14: StuckRules.Split1.cs mutation score 76.9 %): exact ...
+
 using System;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;

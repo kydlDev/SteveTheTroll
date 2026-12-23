@@ -1,3 +1,5 @@
+// CombatV2Tests.cs - D-175 (Architecture V2, P5 combat slice): DefencePipeline answers what ...
+
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Combat.Application;
 using SteveTheTroll.Features.Trolls.Combat.Domain;

@@ -1,3 +1,5 @@
+// FitGeometryTests.cs - SteveTheTroll.Fit.FitGeometry: the pure fit maths shared by the mod and the Unity fit ...
+
 using System;
 using FsCheck;
 using UnityEngine;

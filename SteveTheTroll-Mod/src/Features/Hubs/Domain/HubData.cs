@@ -1,3 +1,5 @@
+// HubData.cs - D-135 / D-138 (user 2026-10-30): the Troll Hub as the user built it - the anchored ...
+
 using SteveTheTroll.Core;
 
 // quality: data-table - about 350 pieces of measured coordinates, tuned in game; there is no logic to mutate.
@@ -410,9 +412,9 @@ internal static class HubData
 
         internal Part(string prefab, float x, float y, float z, float yaw, float scale)
         {
-            if (RuleLog.Due("Part.Part", 2d))
+            if (RuleLog.Due("Part.Part", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Part.Part", 2d,
+                RuleLog.Every("Part.Part", RuleLog.StatusSeconds,
                     $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw}, scale={scale})");
             }
 

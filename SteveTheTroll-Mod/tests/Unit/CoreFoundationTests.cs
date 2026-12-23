@@ -1,3 +1,5 @@
+// CoreFoundationTests.cs - D-169 Architecture V2, phase 1: the typed responses, validation results, the command ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Core;

@@ -1,3 +1,5 @@
+// ModSettings.Sky.cs - 2026-12-12 (user): trolls hit flying enemies (Gjall, Fallen Valkyrie ...). A troll ...
+
 using KydlCore.Common;
 
 namespace SteveTheTroll.Configuration;

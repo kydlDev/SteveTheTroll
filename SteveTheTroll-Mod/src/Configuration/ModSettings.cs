@@ -1,3 +1,5 @@
+// ModSettings.cs - All settings in one place (user rule, every mod):
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Ui;

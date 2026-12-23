@@ -1,3 +1,5 @@
+// HubRulesTests.cs - D-135: the Troll Hub rules (limits, spacing, numbering, speed, assignment) and the ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Features.Hubs.Domain;

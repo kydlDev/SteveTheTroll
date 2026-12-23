@@ -1,3 +1,5 @@
+// ITrollInventory.cs - Architecture V2 (spec section 4, P6 - D-173): the troll's backpack as the behaviour ...
+
 namespace SteveTheTroll.Features.Trolls.Contracts;
 
 /// <summary>

@@ -1,3 +1,5 @@
+// TrollDetailsBuilder.cs - Trolls tab (D-043 / D-044): detail blocks of one tamed troll - General (status, stars, ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

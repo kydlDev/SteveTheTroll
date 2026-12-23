@@ -1,3 +1,5 @@
+// OrderRules.cs - D-170: what the attack key means (T-008d / D-065 / D-124)
+
 using System;
 using SteveTheTroll.Core;
 
@@ -43,9 +45,9 @@ internal struct OrderInput
 
     public override string ToString()
     {
-        if (RuleLog.Due("OrderInput.ToString", 2d))
+        if (RuleLog.Due("OrderInput.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("OrderInput.ToString", 2d, $"OrderInput.ToString: entered (tick {Environment.TickCount})");
+            RuleLog.Every("OrderInput.ToString", RuleLog.StatusSeconds, $"OrderInput.ToString: entered (tick {Environment.TickCount})");
         }
 
         return "key " + KeyPressed + ", alive " + PlayerAlive + ", ui blocked " + UiBlocked + ", troll " + HasTroll +
@@ -60,45 +62,39 @@ internal static class OrderRules
     /// else FarmFocus.
     internal static OrderKind Decide(OrderInput i)
     {
-        if (RuleLog.Due("OrderRules.Decide", 2d))
+        if (RuleLog.Due("OrderRules.Decide", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("OrderRules.Decide", 2d, $"OrderRules.Decide(i={i})");
+            RuleLog.Every("OrderRules.Decide", RuleLog.StatusSeconds, $"OrderRules.Decide(i={i})");
         }
 
         if (i.HasCreature)
         {
+            OrderKind decide = OrderKind.Attack;
+            if (RuleLog.Due("OrderRules.Decide:57", RuleLog.StatusSeconds))
             {
-                OrderKind decide = OrderKind.Attack;
-                if (RuleLog.Due("OrderRules.Decide:57", 2d))
-                {
-                    RuleLog.Every("OrderRules.Decide:57", 2d, $"OrderRules.Decide: returns {decide} (line 57)");
-                }
-
-                return decide;
+                RuleLog.Every("OrderRules.Decide:57", RuleLog.StatusSeconds, $"OrderRules.Decide: returns {decide}");
             }
+
+            return decide;
         }
 
         if (i.HasSource)
         {
+            OrderKind decideResult = i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource;
+            if (RuleLog.Due("OrderRules.Decide:62", RuleLog.StatusSeconds))
             {
-                OrderKind decideResult = i.SourceIsWall ? OrderKind.BreakWall : OrderKind.BreakSource;
-                if (RuleLog.Due("OrderRules.Decide:62", 2d))
-                {
-                    RuleLog.Every("OrderRules.Decide:62", 2d, $"OrderRules.Decide: returns {decideResult} (line 62)");
-                }
-
-                return decideResult;
+                RuleLog.Every("OrderRules.Decide:62", RuleLog.StatusSeconds, $"OrderRules.Decide: returns {decideResult}");
             }
+
+            return decideResult;
         }
 
+        OrderKind farmFocus = OrderKind.FarmFocus;
+        if (RuleLog.Due("OrderRules.Decide:65", RuleLog.StatusSeconds))
         {
-            OrderKind farmFocus = OrderKind.FarmFocus;
-            if (RuleLog.Due("OrderRules.Decide:65", 2d))
-            {
-                RuleLog.Every("OrderRules.Decide:65", 2d, $"OrderRules.Decide: returns {farmFocus} (line 65)");
-            }
-
-            return farmFocus;
+            RuleLog.Every("OrderRules.Decide:65", RuleLog.StatusSeconds, $"OrderRules.Decide: returns {farmFocus}");
         }
+
+        return farmFocus;
     }
 }

@@ -1,3 +1,5 @@
+// MutationGapTests.cs - 2026-11-15 (user: every testable file has to reach 80 % in line coverage AND mutation ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Features.Hubs.Application;

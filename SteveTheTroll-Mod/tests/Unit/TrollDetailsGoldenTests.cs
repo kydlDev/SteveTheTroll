@@ -1,3 +1,5 @@
+// TrollDetailsGoldenTests.cs - D-086: the Trolls tab rows, every group and row checked (Stryker: a dropped / renamed ...
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

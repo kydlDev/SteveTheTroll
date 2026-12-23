@@ -1,3 +1,5 @@
+// HealthRules.cs - D-160: the game-free decisions of the runtime health monitor (unit-tested; ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Domain;
@@ -28,15 +30,13 @@ internal static class HealthRules
                 $"fullForSeconds={fullForSeconds})");
         }
 
+        bool fullNotUnloading = full && !unloading && !fighting && fullForSeconds > FullGraceSeconds;
+        if (RuleLog.IsOn())
         {
-            bool fullNotUnloading = full && !unloading && !fighting && fullForSeconds > FullGraceSeconds;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HealthRules.FullNotUnloading: returns {fullNotUnloading} (line 22)");
-            }
-
-            return fullNotUnloading;
+            RuleLog.Verbose($"HealthRules.FullNotUnloading: returns {fullNotUnloading}");
         }
+
+        return fullNotUnloading;
     }
 
     internal static bool FarmingBeyondLeash(bool farming, bool following, bool hasHub, float trollToHub, float leash)
@@ -48,15 +48,13 @@ internal static class HealthRules
                 $"trollToHub={trollToHub}, leash={leash})");
         }
 
+        bool farmingBeyondLeash = farming && !following && hasHub && trollToHub > leash + LeashSlack;
+        if (RuleLog.IsOn())
         {
-            bool farmingBeyondLeash = farming && !following && hasHub && trollToHub > leash + LeashSlack;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HealthRules.FarmingBeyondLeash: returns {farmingBeyondLeash} (line 28)");
-            }
-
-            return farmingBeyondLeash;
+            RuleLog.Verbose($"HealthRules.FarmingBeyondLeash: returns {farmingBeyondLeash}");
         }
+
+        return farmingBeyondLeash;
     }
 
     /// A troll whose saved hub number points at a hub that no longer exists (or belongs to someone else).
@@ -67,15 +65,13 @@ internal static class HealthRules
             RuleLog.Verbose($"HealthRules.StaleAssignment(assigned={assigned}, hubExists={hubExists})");
         }
 
+        bool staleAssignment = assigned > 0 && !hubExists;
+        if (RuleLog.IsOn())
         {
-            bool staleAssignment = assigned > 0 && !hubExists;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HealthRules.StaleAssignment: returns {staleAssignment} (line 35)");
-            }
-
-            return staleAssignment;
+            RuleLog.Verbose($"HealthRules.StaleAssignment: returns {staleAssignment}");
         }
+
+        return staleAssignment;
     }
 
     internal static bool DepotStuck(float emptyWaitingSeconds)
@@ -85,14 +81,12 @@ internal static class HealthRules
             RuleLog.Verbose($"HealthRules.DepotStuck(emptyWaitingSeconds={emptyWaitingSeconds})");
         }
 
+        bool depotStuck = emptyWaitingSeconds > DepotWaitSeconds;
+        if (RuleLog.IsOn())
         {
-            bool depotStuck = emptyWaitingSeconds > DepotWaitSeconds;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"HealthRules.DepotStuck: returns {depotStuck} (line 41)");
-            }
-
-            return depotStuck;
+            RuleLog.Verbose($"HealthRules.DepotStuck: returns {depotStuck}");
         }
+
+        return depotStuck;
     }
 }

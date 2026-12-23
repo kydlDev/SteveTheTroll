@@ -1,3 +1,5 @@
+// DepotSpots.cs - Where a NEW depot stack may stand (D-095 / D-097 / D-106 / TEST-043, user 2026-10-31 ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -63,10 +65,10 @@ internal static class DepotSpots
         at = q.At;
         rot = q.Rot;
         level = q.IsLevel;
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.FindSpot:72", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.FindSpot:72", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.FindSpot:0", 2d,
-                $"DepotSpots.FindSpot: returns {q.Found} (line 72) - inputs (troll={troll}, bed={bed})");
+            ModLog.Every("DepotSpots.FindSpot:0", RuleLog.StatusSeconds,
+                $"DepotSpots.FindSpot: returns {q.Found} - inputs (troll={troll}, bed={bed})");
         }
 
         return q.Found;
@@ -85,9 +87,9 @@ internal static class DepotSpots
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Scan:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Scan:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.Scan:0", 2d,
+            ModLog.Every("DepotSpots.Scan:0", RuleLog.StatusSeconds,
                 $"DepotSpots.Scan: done - found {q.Found}, tried {q.Tried} - inputs (ringMin={ringMin}, " +
                 $"ringMax={ringMax}, relaxed={relaxed})");
         }
@@ -136,9 +138,9 @@ internal static class DepotSpots
                         " spot(s) checked)");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.TrySpot:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.TrySpot:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.TrySpot:0", 2d,
+            ModLog.Every("DepotSpots.TrySpot:0", RuleLog.StatusSeconds,
                 $"DepotSpots.TrySpot: done - found {q.Found} - inputs (p={p}, r={r}, relaxed={relaxed})");
         }
     }
@@ -180,9 +182,9 @@ internal static class DepotSpots
 
     private static bool Free(Vector3 ground, Quaternion q)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Free", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Free", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.Free", 2d, $"DepotSpots.Free(ground={ground}, q={q})");
+            ModLog.Every("DepotSpots.Free", RuleLog.StatusSeconds, $"DepotSpots.Free(ground={ground}, q={q})");
         }
 
         if (_blockMask == 0)
@@ -200,15 +202,13 @@ internal static class DepotSpots
         if (Physics.CheckBox(ground + Vector3.up * (h + 0.1f), new Vector3(DepotData.HalfX, h, DepotData.HalfZ), q,
                 _blockMask))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Free:239", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Free:239", 2d))
-                {
-                    ModLog.Every("DepotSpots.Free:157", 2d,
-                        $"DepotSpots.Free: returns false (line 239) - inputs (ground={ground}, q={q})");
-                }
-
-                return false;
+                ModLog.Every("DepotSpots.Free:157", RuleLog.StatusSeconds,
+                    $"DepotSpots.Free: returns false - inputs (ground={ground}, q={q})");
             }
+
+            return false;
         }
 
         // TEST-043 (user: "why are they that close"): buildings and other depots keep a walking gap of DepotRules.Gap
@@ -220,44 +220,40 @@ internal static class DepotSpots
     // TEST-043: a new stack keeps DepotRules.StackSpacing (flat, centre to centre) from every depot stack of any owner
     private static bool AwayFromStacks(Vector3 ground)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.AwayFromStacks", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.AwayFromStacks", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.AwayFromStacks", 2d, $"DepotSpots.AwayFromStacks(ground={ground})");
+            ModLog.Every("DepotSpots.AwayFromStacks", RuleLog.StatusSeconds, $"DepotSpots.AwayFromStacks(ground={ground})");
         }
 
         foreach (ZNetView v in TrollDepot.Near(ground, DepotPrefab.Name))
         {
             if (!DepotRules.FarEnough(TrollDepot.Flat(v.transform.position - ground), DepotRules.StackSpacing))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.AwayFromStacks:268", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.AwayFromStacks:268", 2d))
-                    {
-                        ModLog.Every("DepotSpots.AwayFromStacks:173", 2d,
-                            $"DepotSpots.AwayFromStacks: returns false (line 268) - inputs (ground={ground})");
-                    }
-
-                    return false;
+                    ModLog.Every("DepotSpots.AwayFromStacks:173", RuleLog.StatusSeconds,
+                        $"DepotSpots.AwayFromStacks: returns false - inputs (ground={ground})");
                 }
+
+                return false;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.AwayFromStacks:280", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.AwayFromStacks:280", 2d))
-            {
-                ModLog.Every("DepotSpots.AwayFromStacks:177", 2d,
-                    $"DepotSpots.AwayFromStacks: returns true (line 280) - inputs (ground={ground})");
-            }
-
-            return true;
+            ModLog.Every("DepotSpots.AwayFromStacks:177", RuleLog.StatusSeconds,
+                $"DepotSpots.AwayFromStacks: returns true - inputs (ground={ground})");
         }
+
+        return true;
     }
 
     // "Not inside the house": nothing built above the middle or the ends of the footprint.
     private static bool Covered(Vector3 ground, Quaternion q)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.Covered", 2d, $"DepotSpots.Covered(ground={ground}, q={q})");
+            ModLog.Every("DepotSpots.Covered", RuleLog.StatusSeconds, $"DepotSpots.Covered(ground={ground}, q={q})");
         }
 
         if (_roofMask == 0)
@@ -271,27 +267,23 @@ internal static class DepotSpots
                     ground + q * new Vector3(k * (DepotData.HalfX - 0.3f), 0f, 0f) +
                     Vector3.up * (DepotPrefab.Height + 0.3f), Vector3.up, 40f, _roofMask))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered:310", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered:310", 2d))
-                    {
-                        ModLog.Every("DepotSpots.Covered:195", 2d,
-                            $"DepotSpots.Covered: returns true (line 310) - inputs (ground={ground}, q={q})");
-                    }
-
-                    return true;
+                    ModLog.Every("DepotSpots.Covered:195", RuleLog.StatusSeconds,
+                        $"DepotSpots.Covered: returns true - inputs (ground={ground}, q={q})");
                 }
+
+                return true;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered:322", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered:322", 2d))
-            {
-                ModLog.Every("DepotSpots.Covered:199", 2d,
-                    $"DepotSpots.Covered: returns false (line 322) - inputs (ground={ground}, q={q})");
-            }
-
-            return false;
+            ModLog.Every("DepotSpots.Covered:199", RuleLog.StatusSeconds,
+                $"DepotSpots.Covered: returns false - inputs (ground={ground}, q={q})");
         }
+
+        return false;
     }
 
     /// #30: the game's path search finds a way from the troll to within TrollDepot.Reach of `ground`. Expected outcome:
@@ -299,71 +291,63 @@ internal static class DepotSpots
     /// round.
     internal static bool CanReach(Character troll, Vector3 ground)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.CanReach", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.CanReach", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.CanReach", 2d, $"DepotSpots.CanReach(troll={troll}, ground={ground})");
+            ModLog.Every("DepotSpots.CanReach", RuleLog.StatusSeconds, $"DepotSpots.CanReach(troll={troll}, ground={ground})");
         }
 
         BaseAI ai = troll.GetComponent<BaseAI>();
         Pathfinding.AgentType agent = ai != null ? ai.m_pathAgentType : Pathfinding.AgentType.TrollSize;
+        bool canReach = Reachable(troll, agent, ground);
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.CanReach:345", RuleLog.StatusSeconds))
         {
-            bool canReach = Reachable(troll, agent, ground);
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.CanReach:345", 2d))
-            {
-                ModLog.Every("DepotSpots.CanReach:345", 2d, $"DepotSpots.CanReach: returns {canReach} (line 345)");
-            }
-
-            return canReach;
+            ModLog.Every("DepotSpots.CanReach:345", RuleLog.StatusSeconds, $"DepotSpots.CanReach: returns {canReach}");
         }
+
+        return canReach;
     }
 
     private static bool Reachable(Character troll, Pathfinding.AgentType agent, Vector3 ground)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotSpots.Reachable", 2d,
+            ModLog.Every("DepotSpots.Reachable", RuleLog.StatusSeconds,
                 $"DepotSpots.Reachable(troll={troll}, agent={agent}, ground={ground})");
         }
 
         if (Pathfinding.instance == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable:367", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable:367", 2d))
-                {
-                    ModLog.Every("DepotSpots.Reachable:217", 2d,
-                        $"DepotSpots.Reachable: returns true (line 367) - inputs (troll={troll}, agent={agent}, " +
-                        $"ground={ground})");
-                }
-
-                return true;
+                ModLog.Every("DepotSpots.Reachable:217", RuleLog.StatusSeconds,
+                    $"DepotSpots.Reachable: returns true - inputs (troll={troll}, agent={agent}, " +
+                    $"ground={ground})");
             }
+
+            return true;
         }
 
         Path.Clear();
         if (!Pathfinding.instance.GetPath(troll.transform.position, ground, Path, agent))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable:382", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable:382", 2d))
-                {
-                    ModLog.Every("DepotSpots.Reachable:223", 2d,
-                        $"DepotSpots.Reachable: returns false (line 382) - inputs (troll={troll}, agent={agent}, " +
-                        $"ground={ground})");
-                }
-
-                return false;
+                ModLog.Every("DepotSpots.Reachable:223", RuleLog.StatusSeconds,
+                    $"DepotSpots.Reachable: returns false - inputs (troll={troll}, agent={agent}, " +
+                    $"ground={ground})");
             }
+
+            return false;
         }
 
+        bool reachableResult = Path.Count > 0 && TrollDepot.Flat(Path[Path.Count - 1] - ground) <= TrollDepot.Reach;
+        if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable:394", RuleLog.StatusSeconds))
         {
-            bool reachableResult = Path.Count > 0 && TrollDepot.Flat(Path[Path.Count - 1] - ground) <= TrollDepot.Reach;
-            if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Reachable:394", 2d))
-            {
-                ModLog.Every("DepotSpots.Reachable:226", 2d,
-                    $"DepotSpots.Reachable: returns {reachableResult} (line 394)");
-            }
-
-            return reachableResult;
+            ModLog.Every("DepotSpots.Reachable:226", RuleLog.StatusSeconds,
+                $"DepotSpots.Reachable: returns {reachableResult}");
         }
+
+        return reachableResult;
     }
 
     // What one search is looking for and how far it got: the counters say why the spots failed.

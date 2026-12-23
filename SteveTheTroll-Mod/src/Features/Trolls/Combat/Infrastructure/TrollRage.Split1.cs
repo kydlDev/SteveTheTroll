@@ -1,3 +1,5 @@
+// TrollRage.Split1.cs - Size split of TrollRage (PROJECT_RULES 7): the members of TrollRage.cs that did not ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -34,9 +36,9 @@ internal sealed partial class TrollRage
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Swing:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Swing:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Swing:0", 2d, $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
+            ModLog.Every("TrollRage.Swing:0", RuleLog.StatusSeconds, $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
         }
     }
 
@@ -47,17 +49,15 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.ReachTo", 2d, $"TrollRage.ReachTo(me={me}, other={other})");
+            ModLog.Every("TrollRage.ReachTo", RuleLog.StatusSeconds, $"TrollRage.ReachTo(me={me}, other={other})");
         }
 
+        float reachTo = RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f);
+        if (RuleLog.IsOn())
         {
-            float reachTo = RageRules.Reach(me != null ? me.GetRadius() : 1f, other != null ? other.GetRadius() : 0.5f);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollRage.ReachTo:508", 2d, $"TrollRage.ReachTo: returns {reachTo} (line 508)");
-            }
-
-            return reachTo;
+            ModLog.Every("TrollRage.ReachTo:508", RuleLog.StatusSeconds, $"TrollRage.ReachTo: returns {reachTo}");
         }
+
+        return reachTo;
     }
 }

@@ -1,3 +1,5 @@
+// Functions.cs - Which functionalities of SteveTheTroll are on (PROJECT_RULES 11, user 2026-10-30). ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
@@ -19,14 +21,12 @@ internal static class Functions
             RuleLog.Verbose($"Functions.IsOn(enableAll={enableAll}, own={own})");
         }
 
+        bool isOn = enableAll && own;
+        if (RuleLog.IsOn())
         {
-            bool isOn = enableAll && own;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"Functions.IsOn: returns {isOn} (line 20)");
-            }
-
-            return isOn;
+            RuleLog.Verbose($"Functions.IsOn: returns {isOn}");
         }
+
+        return isOn;
     }
 }

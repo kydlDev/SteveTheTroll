@@ -1,3 +1,5 @@
+// FarmUnloadLedger.cs - 2026-11-08 (agent24-full11, far-troll-goes-home-obstacle-route): the troll delivered ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
@@ -31,54 +33,48 @@ internal static class FarmUnloadLedger
         e.LastMoved = moved;
         e.LastLeft = left;
         Entries[zdoId] = e;
+        int recordResult = e.Moved;
+        if (RuleLog.IsOn())
         {
-            int recordResult = e.Moved;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"Entry.Record: returns {recordResult} (line 33)");
-            }
-
-            return recordResult;
+            RuleLog.Verbose($"Entry.Record: returns {recordResult}");
         }
+
+        return recordResult;
     }
 
     /// The record of `zdoId`. Expected outcome: false (and an empty entry) when that troll never unloaded.
     internal static bool Of(string zdoId, out Entry entry)
     {
-        if (RuleLog.Due("Entry.Of", 2d))
+        if (RuleLog.Due("Entry.Of", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Entry.Of", 2d, $"Entry.Of(zdoId={zdoId})");
+            RuleLog.Every("Entry.Of", RuleLog.StatusSeconds, $"Entry.Of(zdoId={zdoId})");
         }
 
+        bool getValue = Entries.TryGetValue(zdoId, out entry);
+        if (RuleLog.Due("Entry.Of:40", RuleLog.StatusSeconds))
         {
-            bool getValue = Entries.TryGetValue(zdoId, out entry);
-            if (RuleLog.Due("Entry.Of:40", 2d))
-            {
-                RuleLog.Every("Entry.Of:40", 2d, $"Entry.Of: returns {getValue} (line 40)");
-            }
-
-            return getValue;
+            RuleLog.Every("Entry.Of:40", RuleLog.StatusSeconds, $"Entry.Of: returns {getValue}");
         }
+
+        return getValue;
     }
 
     /// Forgets every record (a test starts from none). Expected outcome: 0 entries left.
     internal static int Clear()
     {
-        if (RuleLog.Due("Entry.Clear", 2d))
+        if (RuleLog.Due("Entry.Clear", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("Entry.Clear", 2d, $"Entry.Clear: entered (tick {Environment.TickCount})");
+            RuleLog.Every("Entry.Clear", RuleLog.StatusSeconds, $"Entry.Clear: entered (tick {Environment.TickCount})");
         }
 
         Entries.Clear();
+        int count = Entries.Count;
+        if (RuleLog.Due("Entry.Clear:48", RuleLog.StatusSeconds))
         {
-            int count = Entries.Count;
-            if (RuleLog.Due("Entry.Clear:48", 2d))
-            {
-                RuleLog.Every("Entry.Clear:48", 2d, $"Entry.Clear: returns {count} (line 48)");
-            }
-
-            return count;
+            RuleLog.Every("Entry.Clear:48", RuleLog.StatusSeconds, $"Entry.Clear: returns {count}");
         }
+
+        return count;
     }
 
     internal struct Entry

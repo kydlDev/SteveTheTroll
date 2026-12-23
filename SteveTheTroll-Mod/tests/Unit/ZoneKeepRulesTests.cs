@@ -1,3 +1,5 @@
+// ZoneKeepRulesTests.cs - NEXT_STEPS item 1: far trolls freeze when the game's simulation area is smaller (low ...
+
 using SteveTheTroll.Features.Trolls.World.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

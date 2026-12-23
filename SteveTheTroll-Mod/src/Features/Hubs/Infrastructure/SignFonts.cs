@@ -1,3 +1,5 @@
+// SignFonts.cs - D-135: the TextMeshPro fonts loaded in the game and putting a style on a sign's text ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -57,9 +59,9 @@ internal static class SignFonts
 
     internal static IList<string> All()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.All", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.All", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SignFonts.All", 2d, $"SignFonts.All: entered (tick {Environment.TickCount})");
+            ModLog.Every("SignFonts.All", RuleLog.StatusSeconds, $"SignFonts.All: entered (tick {Environment.TickCount})");
         }
 
         if (Names.Count == 0)
@@ -67,15 +69,13 @@ internal static class SignFonts
             Refresh();
         }
 
+        List<string> names = Names;
+        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.All:65", RuleLog.StatusSeconds))
         {
-            List<string> names = Names;
-            if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.All:65", 2d))
-            {
-                ModLog.Every("SignFonts.All:65", 2d, $"SignFonts.All: returns {names} (line 65)");
-            }
-
-            return names;
+            ModLog.Every("SignFonts.All:65", RuleLog.StatusSeconds, $"SignFonts.All: returns {names}");
         }
+
+        return names;
     }
 
     internal static int Refresh()
@@ -100,24 +100,22 @@ internal static class SignFonts
 
     internal static string Apply(TMP_Text text, SignStyle style, TMP_FontAsset defFont, float size)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SignFonts.Apply", 2d,
+            ModLog.Every("SignFonts.Apply", RuleLog.StatusSeconds,
                 $"SignFonts.Apply(text={text}, style={style}, defFont={defFont}, size={size})");
         }
 
         if (text == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply:93", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply:93", 2d))
-                {
-                    ModLog.Every("SignFonts.Apply:93", 2d,
-                        $"SignFonts.Apply: returns \"no text object\" (line 93) - inputs (text={text}, " +
-                        $"style={style}, defFont={defFont}, size={size})");
-                }
-
-                return "no text object";
+                ModLog.Every("SignFonts.Apply:93", RuleLog.StatusSeconds,
+                    $"SignFonts.Apply: returns \"no text object\" - inputs (text={text}, " +
+                    $"style={style}, defFont={defFont}, size={size})");
             }
+
+            return "no text object";
         }
 
         TMP_FontAsset f = null;
@@ -140,15 +138,13 @@ internal static class SignFonts
         }
 
         text.color = Color.white;
+        string apply = "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0") +
+                       ", one line";
+        if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply:116", RuleLog.StatusSeconds))
         {
-            string apply = "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0") +
-                           ", one line";
-            if (RuleLog.IsOn() && ModLog.IsDue("SignFonts.Apply:116", 2d))
-            {
-                ModLog.Every("SignFonts.Apply:116", 2d, $"SignFonts.Apply: returns {apply} (line 116)");
-            }
-
-            return apply;
+            ModLog.Every("SignFonts.Apply:116", RuleLog.StatusSeconds, $"SignFonts.Apply: returns {apply}");
         }
+
+        return apply;
     }
 }

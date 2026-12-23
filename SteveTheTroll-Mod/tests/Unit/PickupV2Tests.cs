@@ -1,3 +1,5 @@
+// PickupV2Tests.cs - D-173 (Architecture V2, P6 pickup slice): the pipeline decides what BackpackPickup ...
+
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;

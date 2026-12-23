@@ -1,3 +1,5 @@
+// LedgerRules.cs - One troll of the ledger file (trolls.json). Plain data, no game types
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -42,22 +44,20 @@ internal static partial class LedgerRules
     /// start now.
     internal static bool ScanDue(bool isServer, bool scanning, float now, float lastDoneAt, float interval)
     {
-        if (RuleLog.Due("LedgerRules.ScanDue", 2d))
+        if (RuleLog.Due("LedgerRules.ScanDue", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.ScanDue", 2d,
+            RuleLog.Every("LedgerRules.ScanDue", RuleLog.StatusSeconds,
                 $"LedgerRules.ScanDue(isServer={isServer}, scanning={scanning}, now={now}, lastDoneAt={lastDoneAt}, " +
                 $"interval={interval})");
         }
 
+        bool scanDue = isServer && !scanning && (lastDoneAt < 0f || now - lastDoneAt >= interval);
+        if (RuleLog.Due("LedgerRules.ScanDue:59", RuleLog.StatusSeconds))
         {
-            bool scanDue = isServer && !scanning && (lastDoneAt < 0f || now - lastDoneAt >= interval);
-            if (RuleLog.Due("LedgerRules.ScanDue:59", 2d))
-            {
-                RuleLog.Every("LedgerRules.ScanDue:59", 2d, $"LedgerRules.ScanDue: returns {scanDue} (line 59)");
-            }
-
-            return scanDue;
+            RuleLog.Every("LedgerRules.ScanDue:59", RuleLog.StatusSeconds, $"LedgerRules.ScanDue: returns {scanDue}");
         }
+
+        return scanDue;
     }
 
     /// The ids that count as existing when the file is written: the last finished world scan plus the trolls loaded
@@ -67,18 +67,18 @@ internal static partial class LedgerRules
     internal static bool TryKnownIds(ISet<string> scanned, IEnumerable<string> loaded, out HashSet<string> known)
     {
         known = null;
-        if (RuleLog.Due("LedgerRules.KnownIds", 2d))
+        if (RuleLog.Due("LedgerRules.KnownIds", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.KnownIds", 2d, $"LedgerRules.KnownIds(scanned={scanned}, loaded={loaded})");
+            RuleLog.Every("LedgerRules.KnownIds", RuleLog.StatusSeconds, $"LedgerRules.KnownIds(scanned={scanned}, loaded={loaded})");
         }
 
         if (scanned == null)
         {
             bool hasKnownIds = known != null;
-            if (RuleLog.Due("LedgerRules.KnownIds:noScan", 2d))
+            if (RuleLog.Due("LedgerRules.KnownIds:noScan", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("LedgerRules.KnownIds:noScan", 2d,
-                    $"LedgerRules.KnownIds: returns {hasKnownIds} (line 84) - no finished scan, loaded={loaded}");
+                RuleLog.Every("LedgerRules.KnownIds:noScan", RuleLog.StatusSeconds,
+                    $"LedgerRules.KnownIds: returns {hasKnownIds} - no finished scan, loaded={loaded}");
             }
 
             return hasKnownIds;
@@ -98,10 +98,10 @@ internal static partial class LedgerRules
 
         known = ids;
         bool hasIds = known != null;
-        if (RuleLog.Due("LedgerRules.KnownIds:known", 2d))
+        if (RuleLog.Due("LedgerRules.KnownIds:known", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.KnownIds:known", 2d,
-                $"LedgerRules.KnownIds: returns {hasIds} (line 107) - known ids {ids.Count}");
+            RuleLog.Every("LedgerRules.KnownIds:known", RuleLog.StatusSeconds,
+                $"LedgerRules.KnownIds: returns {hasIds} - known ids {ids.Count}");
         }
 
         return hasIds;
@@ -111,48 +111,44 @@ internal static partial class LedgerRules
     /// AND the names are equal (ignoring case).
     internal static bool Matches(string fileWorld, long fileUid, string world, long uid)
     {
-        if (RuleLog.Due("LedgerRules.Matches", 2d))
+        if (RuleLog.Due("LedgerRules.Matches", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Matches", 2d,
+            RuleLog.Every("LedgerRules.Matches", RuleLog.StatusSeconds,
                 $"LedgerRules.Matches(fileWorld={fileWorld}, fileUid={fileUid}, world={world}, uid={uid})");
         }
 
+        bool matches = uid != 0L && fileUid == uid &&
+                       string.Equals(fileWorld ?? "", world ?? "", StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.Due("LedgerRules.Matches:128", RuleLog.StatusSeconds))
         {
-            bool matches = uid != 0L && fileUid == uid &&
-                           string.Equals(fileWorld ?? "", world ?? "", StringComparison.OrdinalIgnoreCase);
-            if (RuleLog.Due("LedgerRules.Matches:128", 2d))
-            {
-                RuleLog.Every("LedgerRules.Matches:128", 2d, $"LedgerRules.Matches: returns {matches} (line 128)");
-            }
-
-            return matches;
+            RuleLog.Every("LedgerRules.Matches:128", RuleLog.StatusSeconds, $"LedgerRules.Matches: returns {matches}");
         }
+
+        return matches;
     }
 
     /// The UTC time as the file writes it. Expected outcome: "yyyy-MM-ddTHH:mm:ssZ".
     internal static string Stamp(DateTime utc)
     {
-        if (RuleLog.Due("LedgerRules.Stamp", 2d))
+        if (RuleLog.Due("LedgerRules.Stamp", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Stamp", 2d, $"LedgerRules.Stamp(utc={utc})");
+            RuleLog.Every("LedgerRules.Stamp", RuleLog.StatusSeconds, $"LedgerRules.Stamp(utc={utc})");
         }
 
+        string toUniversalTime = utc.ToUniversalTime().ToString(StampFormat, CultureInfo.InvariantCulture);
+        if (RuleLog.Due("LedgerRules.Stamp:147", RuleLog.StatusSeconds))
         {
-            string toUniversalTime = utc.ToUniversalTime().ToString(StampFormat, CultureInfo.InvariantCulture);
-            if (RuleLog.Due("LedgerRules.Stamp:147", 2d))
-            {
-                RuleLog.Every("LedgerRules.Stamp:147", 2d, $"LedgerRules.Stamp: returns {toUniversalTime} (line 147)");
-            }
-
-            return toUniversalTime;
+            RuleLog.Every("LedgerRules.Stamp:147", RuleLog.StatusSeconds, $"LedgerRules.Stamp: returns {toUniversalTime}");
         }
+
+        return toUniversalTime;
     }
 
     internal static string Format(string world, long worldUid, long player, IList<LedgerEntry> entries)
     {
-        if (RuleLog.Due("LedgerRules.Format", 2d))
+        if (RuleLog.Due("LedgerRules.Format", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Format", 2d,
+            RuleLog.Every("LedgerRules.Format", RuleLog.StatusSeconds,
                 $"LedgerRules.Format(world={world}, worldUid={worldUid}, player={player}, entries={entries})");
         }
 
@@ -175,15 +171,13 @@ internal static partial class LedgerRules
             sb.Append(" }");
         }
 
+        string append = sb.Append("\n  ]\n}\n").ToString();
+        if (RuleLog.Due("LedgerRules.Format:185", RuleLog.StatusSeconds))
         {
-            string append = sb.Append("\n  ]\n}\n").ToString();
-            if (RuleLog.Due("LedgerRules.Format:185", 2d))
-            {
-                RuleLog.Every("LedgerRules.Format:185", 2d, $"LedgerRules.Format: returns {append} (line 185)");
-            }
-
-            return append;
+            RuleLog.Every("LedgerRules.Format:185", RuleLog.StatusSeconds, $"LedgerRules.Format: returns {append}");
         }
+
+        return append;
     }
 
     /// Reads a ledger text. Expected outcome: the entries (empty for anything that is not a ledger; throws only
@@ -191,9 +185,9 @@ internal static partial class LedgerRules
     /// says (null / 0 when missing).
     internal static List<LedgerEntry> Parse(string json, out string world, out long worldUid, out long player)
     {
-        if (RuleLog.Due("LedgerRules.Parse", 2d))
+        if (RuleLog.Due("LedgerRules.Parse", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Parse", 2d, $"LedgerRules.Parse(json={json})");
+            RuleLog.Every("LedgerRules.Parse", RuleLog.StatusSeconds, $"LedgerRules.Parse(json={json})");
         }
 
         world = null;
@@ -202,16 +196,14 @@ internal static partial class LedgerRules
         var list = new List<LedgerEntry>();
         if (string.IsNullOrEmpty(json))
         {
+            List<LedgerEntry> parse = list;
+            if (RuleLog.Due("LedgerRules.Parse:213", RuleLog.StatusSeconds))
             {
-                List<LedgerEntry> parse = list;
-                if (RuleLog.Due("LedgerRules.Parse:213", 2d))
-                {
-                    RuleLog.Every("LedgerRules.Parse:112", 2d,
-                        $"LedgerRules.Parse: returns {parse} (line 213)");
-                }
-
-                return parse;
+                RuleLog.Every("LedgerRules.Parse:112", RuleLog.StatusSeconds,
+                    $"LedgerRules.Parse: returns {parse}");
             }
+
+            return parse;
         }
 
         Match m = Regex.Match(json, "\"world\":\\s*\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.None, RegexTimeout);
@@ -242,15 +234,13 @@ internal static partial class LedgerRules
             });
         }
 
+        List<LedgerEntry> parseResult = list;
+        if (RuleLog.Due("LedgerRules.Parse:252", RuleLog.StatusSeconds))
         {
-            List<LedgerEntry> parseResult = list;
-            if (RuleLog.Due("LedgerRules.Parse:252", 2d))
-            {
-                RuleLog.Every("LedgerRules.Parse:252", 2d, $"LedgerRules.Parse: returns {parseResult} (line 252)");
-            }
-
-            return parseResult;
+            RuleLog.Every("LedgerRules.Parse:252", RuleLog.StatusSeconds, $"LedgerRules.Parse: returns {parseResult}");
         }
+
+        return parseResult;
     }
 
     /// The new file content: every live troll (flagged missing when `existing` is known and has no such troll), plus
@@ -260,9 +250,9 @@ internal static partial class LedgerRules
     internal static List<LedgerEntry> Merge(IList<LedgerEntry> previous, IList<LedgerEntry> live, ISet<string> existing,
         DateTime utcNow)
     {
-        if (RuleLog.Due("LedgerRules.Merge", 2d))
+        if (RuleLog.Due("LedgerRules.Merge", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Merge", 2d,
+            RuleLog.Every("LedgerRules.Merge", RuleLog.StatusSeconds,
                 $"LedgerRules.Merge(previous={previous}, live={live}, existing={existing}, utcNow={utcNow})");
         }
 
@@ -283,9 +273,9 @@ internal static partial class LedgerRules
             }
         }
 
-        if (RuleLog.Due("LedgerRules.Merge:291", 2d))
+        if (RuleLog.Due("LedgerRules.Merge:291", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Merge:291", 2d, $"LedgerRules.Merge: returns {result} (line 291)");
+            RuleLog.Every("LedgerRules.Merge:291", RuleLog.StatusSeconds, $"LedgerRules.Merge: returns {result}");
         }
 
         return result;
@@ -298,10 +288,10 @@ internal static partial class LedgerRules
         bool keepSince = prev != null && prev.Missing && prev.MissingSince.Length > 0;
         string since = keepSince ? prev.MissingSince : now;
         e.MissingSince = e.Missing ? since : "";
-        if (RuleLog.Due("LedgerRules.MarkLive:306", 2d))
+        if (RuleLog.Due("LedgerRules.MarkLive:306", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.MarkLive:306", 2d,
-                $"LedgerRules.MarkLive: returns {e} (line 306) - inputs (now={now})");
+            RuleLog.Every("LedgerRules.MarkLive:306", RuleLog.StatusSeconds,
+                $"LedgerRules.MarkLive: returns {e} - inputs (now={now})");
         }
 
         return e;
@@ -328,10 +318,10 @@ internal static partial class LedgerRules
             p.MissingSince = "";
         }
 
-        if (RuleLog.Due("LedgerRules.Carry:335", 2d))
+        if (RuleLog.Due("LedgerRules.Carry:335", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Carry:335", 2d,
-                $"LedgerRules.Carry: returns {keep} (line 335) - inputs (p={p}, now={now})");
+            RuleLog.Every("LedgerRules.Carry:335", RuleLog.StatusSeconds,
+                $"LedgerRules.Carry: returns {keep} - inputs (p={p}, now={now})");
         }
 
         return keep;
@@ -344,10 +334,10 @@ internal static partial class LedgerRules
         bool gone = DateTime.TryParseExact(stamp, StampFormat, CultureInfo.InvariantCulture,
                         DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out since) &&
                     utcNow.ToUniversalTime() - since > TimeSpan.FromDays(KeepDays);
-        if (RuleLog.Due("LedgerRules.LongGone:350", 2d))
+        if (RuleLog.Due("LedgerRules.LongGone:350", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.LongGone:350", 2d,
-                $"LedgerRules.LongGone: returns {gone} (line 350) - inputs (stamp={stamp})");
+            RuleLog.Every("LedgerRules.LongGone:350", RuleLog.StatusSeconds,
+                $"LedgerRules.LongGone: returns {gone} - inputs (stamp={stamp})");
         }
 
         return gone;
@@ -357,25 +347,23 @@ internal static partial class LedgerRules
     /// empty when `existing` is null (not known).
     internal static List<LedgerEntry> MissingEntries(IList<LedgerEntry> file, ISet<string> existing)
     {
-        if (RuleLog.Due("LedgerRules.MissingEntries", 2d))
+        if (RuleLog.Due("LedgerRules.MissingEntries", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.MissingEntries", 2d,
+            RuleLog.Every("LedgerRules.MissingEntries", RuleLog.StatusSeconds,
                 $"LedgerRules.MissingEntries(file={file}, existing={existing})");
         }
 
         var list = new List<LedgerEntry>();
         if (existing == null)
         {
+            List<LedgerEntry> missingEntries = list;
+            if (RuleLog.Due("LedgerRules.MissingEntries:374", RuleLog.StatusSeconds))
             {
-                List<LedgerEntry> missingEntries = list;
-                if (RuleLog.Due("LedgerRules.MissingEntries:374", 2d))
-                {
-                    RuleLog.Every("LedgerRules.MissingEntries:206", 2d,
-                        $"LedgerRules.MissingEntries: returns {missingEntries} (line 374)");
-                }
-
-                return missingEntries;
+                RuleLog.Every("LedgerRules.MissingEntries:206", RuleLog.StatusSeconds,
+                    $"LedgerRules.MissingEntries: returns {missingEntries}");
             }
+
+            return missingEntries;
         }
 
         foreach (LedgerEntry e in file)
@@ -386,16 +374,14 @@ internal static partial class LedgerRules
             }
         }
 
+        List<LedgerEntry> missingEntriesResult = list;
+        if (RuleLog.Due("LedgerRules.MissingEntries:394", RuleLog.StatusSeconds))
         {
-            List<LedgerEntry> missingEntriesResult = list;
-            if (RuleLog.Due("LedgerRules.MissingEntries:394", 2d))
-            {
-                RuleLog.Every("LedgerRules.MissingEntries:217", 2d,
-                    $"LedgerRules.MissingEntries: returns {missingEntriesResult} (line 394)");
-            }
-
-            return missingEntriesResult;
+            RuleLog.Every("LedgerRules.MissingEntries:217", RuleLog.StatusSeconds,
+                $"LedgerRules.MissingEntries: returns {missingEntriesResult}");
         }
+
+        return missingEntriesResult;
     }
 
     /// T-217 O2 (manual test 20261110: the same 28, then 36 ids were logged and the "N trolls are missing" message
@@ -405,24 +391,22 @@ internal static partial class LedgerRules
     /// list.
     internal static List<LedgerEntry> NewlyMissing(IList<LedgerEntry> missing)
     {
-        if (RuleLog.Due("LedgerRules.NewlyMissing", 2d))
+        if (RuleLog.Due("LedgerRules.NewlyMissing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.NewlyMissing", 2d, $"LedgerRules.NewlyMissing(missing={missing})");
+            RuleLog.Every("LedgerRules.NewlyMissing", RuleLog.StatusSeconds, $"LedgerRules.NewlyMissing(missing={missing})");
         }
 
         var list = new List<LedgerEntry>();
         if (missing == null)
         {
+            List<LedgerEntry> newlyMissing = list;
+            if (RuleLog.Due("LedgerRules.NewlyMissing:421", RuleLog.StatusSeconds))
             {
-                List<LedgerEntry> newlyMissing = list;
-                if (RuleLog.Due("LedgerRules.NewlyMissing:421", 2d))
-                {
-                    RuleLog.Every("LedgerRules.NewlyMissing:229", 2d,
-                        $"LedgerRules.NewlyMissing: returns {newlyMissing} (line 421)");
-                }
-
-                return newlyMissing;
+                RuleLog.Every("LedgerRules.NewlyMissing:229", RuleLog.StatusSeconds,
+                    $"LedgerRules.NewlyMissing: returns {newlyMissing}");
             }
+
+            return newlyMissing;
         }
 
         foreach (LedgerEntry e in missing)
@@ -433,50 +417,44 @@ internal static partial class LedgerRules
             }
         }
 
+        List<LedgerEntry> newlyMissingResult = list;
+        if (RuleLog.Due("LedgerRules.NewlyMissing:441", RuleLog.StatusSeconds))
         {
-            List<LedgerEntry> newlyMissingResult = list;
-            if (RuleLog.Due("LedgerRules.NewlyMissing:441", 2d))
-            {
-                RuleLog.Every("LedgerRules.NewlyMissing:240", 2d,
-                    $"LedgerRules.NewlyMissing: returns {newlyMissingResult} (line 441)");
-            }
-
-            return newlyMissingResult;
+            RuleLog.Every("LedgerRules.NewlyMissing:240", RuleLog.StatusSeconds,
+                $"LedgerRules.NewlyMissing: returns {newlyMissingResult}");
         }
+
+        return newlyMissingResult;
     }
 
     private static LedgerEntry Find(IList<LedgerEntry> list, string id)
     {
-        if (RuleLog.Due("LedgerRules.Find", 2d))
+        if (RuleLog.Due("LedgerRules.Find", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Find", 2d, $"LedgerRules.Find(list={list}, id={id})");
+            RuleLog.Every("LedgerRules.Find", RuleLog.StatusSeconds, $"LedgerRules.Find(list={list}, id={id})");
         }
 
         foreach (LedgerEntry e in list)
         {
             if (e.Id == id)
             {
+                LedgerEntry find = e;
+                if (RuleLog.Due("LedgerRules.Find:464", RuleLog.StatusSeconds))
                 {
-                    LedgerEntry find = e;
-                    if (RuleLog.Due("LedgerRules.Find:464", 2d))
-                    {
-                        RuleLog.Every("LedgerRules.Find:250", 2d,
-                            $"LedgerRules.Find: returns {find} (line 464)");
-                    }
-
-                    return find;
+                    RuleLog.Every("LedgerRules.Find:250", RuleLog.StatusSeconds,
+                        $"LedgerRules.Find: returns {find}");
                 }
+
+                return find;
             }
         }
 
+        if (RuleLog.Due("LedgerRules.Find:476", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("LedgerRules.Find:476", 2d))
-            {
-                RuleLog.Every("LedgerRules.Find:254", 2d,
-                    $"LedgerRules.Find: returns null (line 476) - inputs (list={list}, id={id})");
-            }
-
-            return null;
+            RuleLog.Every("LedgerRules.Find:254", RuleLog.StatusSeconds,
+                $"LedgerRules.Find: returns null - inputs (list={list}, id={id})");
         }
+
+        return null;
     }
 }

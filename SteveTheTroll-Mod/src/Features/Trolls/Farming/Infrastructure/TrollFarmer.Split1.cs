@@ -1,3 +1,5 @@
+// TrollFarmer.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.cs that did ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -48,10 +50,10 @@ internal sealed partial class TrollFarmer
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.RunPasses:508", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.RunPasses:508", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.RunPasses:508", 2d,
-                $"TrollFarmer.RunPasses: returns {result} (line 508) - inputs (input={input})");
+            ModLog.Every("TrollFarmer.RunPasses:508", RuleLog.StatusSeconds,
+                $"TrollFarmer.RunPasses: returns {result} - inputs (input={input})");
         }
 
         return result;
@@ -71,9 +73,9 @@ internal sealed partial class TrollFarmer
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogRefused:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.LogRefused:0", 2d, $"TrollFarmer.LogRefused: done - status {decision.Status}");
+            ModLog.Every("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds, $"TrollFarmer.LogRefused: done - status {decision.Status}");
         }
     }
 
@@ -88,15 +90,13 @@ internal sealed partial class TrollFarmer
         }
 
         Destroy(this);
+        bool onStop = _me != null && !_me.IsDead();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStop:543", RuleLog.StatusSeconds))
         {
-            bool onStop = _me != null && !_me.IsDead();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStop:543", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnStop:543", 2d, $"TrollFarmer.OnStop: returns {onStop} (line 543)");
-            }
-
-            return onStop;
+            ModLog.Every("TrollFarmer.OnStop:543", RuleLog.StatusSeconds, $"TrollFarmer.OnStop: returns {onStop}");
         }
+
+        return onStop;
     }
 
 
@@ -104,16 +104,14 @@ internal sealed partial class TrollFarmer
     {
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " got a follow order - stops farming");
         Destroy(this);
+        bool onStopFollow = _ai.GetFollowTarget() == null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStopFollow:559", RuleLog.StatusSeconds))
         {
-            bool onStopFollow = _ai.GetFollowTarget() == null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStopFollow:559", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnStopFollow:389", 2d,
-                    $"TrollFarmer.OnStopFollow: returns {onStopFollow} (line 559)");
-            }
-
-            return onStopFollow;
+            ModLog.Every("TrollFarmer.OnStopFollow:389", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnStopFollow: returns {onStopFollow}");
         }
+
+        return onStopFollow;
     }
 
 
@@ -124,16 +122,14 @@ internal sealed partial class TrollFarmer
             ModLog.Verbose($"TrollFarmer.OnYieldToFight: entered (tick {Environment.TickCount})");
         }
 
+        bool onYieldToFight = _ai.GetTargetCreature() == null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnYieldToFight:578", RuleLog.StatusSeconds))
         {
-            bool onYieldToFight = _ai.GetTargetCreature() == null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnYieldToFight:578", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnYieldToFight:395", 2d,
-                    $"TrollFarmer.OnYieldToFight: returns {onYieldToFight} (line 578)");
-            }
-
-            return onYieldToFight;
+            ModLog.Every("TrollFarmer.OnYieldToFight:395", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnYieldToFight: returns {onYieldToFight}");
         }
+
+        return onYieldToFight;
     } // fighting (D-042 defend): the game's AI drives
 
     private bool OnRecovery()
@@ -144,16 +140,14 @@ internal sealed partial class TrollFarmer
         }
 
         TrollRecovery rec = GetComponent<TrollRecovery>();
+        bool onRecovery = rec != null && rec.Continue(_dt);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnRecovery:598", RuleLog.StatusSeconds))
         {
-            bool onRecovery = rec != null && rec.Continue(_dt);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnRecovery:598", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnRecovery:402", 2d,
-                    $"TrollFarmer.OnRecovery: returns {onRecovery} (line 598)");
-            }
-
-            return onRecovery;
+            ModLog.Every("TrollFarmer.OnRecovery:402", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnRecovery: returns {onRecovery}");
         }
+
+        return onRecovery;
     } // D-167: a running rage / detour of the shared recovery drives first
 
     private bool OnGoHome()
@@ -163,15 +157,13 @@ internal sealed partial class TrollFarmer
             ModLog.Verbose($"TrollFarmer.OnGoHome: entered (tick {Environment.TickCount})");
         }
 
+        bool goHome = _trip.GoHome(_ai, _dt);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGoHome:617", RuleLog.StatusSeconds))
         {
-            bool goHome = _trip.GoHome(_ai, _dt);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGoHome:617", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnGoHome:408", 2d,
-                    $"TrollFarmer.OnGoHome: returns {goHome} (line 617)");
-            }
-
-            return goHome;
+            ModLog.Every("TrollFarmer.OnGoHome:408", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnGoHome: returns {goHome}");
         }
+
+        return goHome;
     }
 }

@@ -1,3 +1,5 @@
+// TripUnloadRangeTests.cs - 2026-11-10 (agent26): the depot unload range is one pure rule that Recovery must ...
+
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
 namespace SteveTheTroll.Tests.Unit;

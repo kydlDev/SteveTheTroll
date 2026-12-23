@@ -1,3 +1,5 @@
+// TrollDistance.cs - The distance column of the "My trolls" tab
+
 using System;
 using System.Globalization;
 using KydlCore.Common;
@@ -30,7 +32,7 @@ internal static class TrollDistance
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollDistance.Text", 2d, $"TrollDistance.Text: returns {text} for {metres}");
+            ModLog.Every("TrollDistance.Text", RuleLog.StatusSeconds, $"TrollDistance.Text: returns {text} for {metres}");
         }
 
         return text;

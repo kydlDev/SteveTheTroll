@@ -1,3 +1,5 @@
+// FollowTimeoutRules.cs - D-239 (user 2026-12-11): a follow order lasts FollowSeconds unless the player gives ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
@@ -22,7 +24,7 @@ internal static class FollowTimeoutRules
         bool expired = timeout > 0f && ageSeconds >= timeout;
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"FollowTimeoutRules.Expired: returns {expired} (line 22)");
+            RuleLog.Verbose($"FollowTimeoutRules.Expired: returns {expired}");
         }
 
         return expired;

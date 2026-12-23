@@ -1,3 +1,5 @@
+// TrollsWaterPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsWater feature, declared here; ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -15,22 +17,20 @@ internal static class TrollWaterKeep_KeepAway
 {
     internal static bool Prefix(BaseAI __instance, GameObject go, float dt)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_KeepAway.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_KeepAway.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWaterKeep_KeepAway.Prefix", 2d,
+            ModLog.Every("TrollWaterKeep_KeepAway.Prefix", RuleLog.StatusSeconds,
                 $"TrollWaterKeep_KeepAway.Prefix(__instance={__instance}, go={go}, dt={dt})");
         }
 
+        bool prefix = TrollWaterKeep.KeepAway.Prefix(__instance, go, dt);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_KeepAway.Prefix:18", RuleLog.StatusSeconds))
         {
-            bool prefix = TrollWaterKeep.KeepAway.Prefix(__instance, go, dt);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_KeepAway.Prefix:18", 2d))
-            {
-                ModLog.Every("TrollWaterKeep_KeepAway.Prefix:18", 2d,
-                    $"TrollWaterKeep_KeepAway.Prefix: returns {prefix} (line 18)");
-            }
-
-            return prefix;
+            ModLog.Every("TrollWaterKeep_KeepAway.Prefix:18", RuleLog.StatusSeconds,
+                $"TrollWaterKeep_KeepAway.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }
 
@@ -41,21 +41,19 @@ internal static class TrollWaterKeep_NoShipDamage
     [HarmonyPriority(Priority.First)]
     private static bool Prefix(WearNTear __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_NoShipDamage.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_NoShipDamage.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWaterKeep_NoShipDamage.Prefix", 2d,
+            ModLog.Every("TrollWaterKeep_NoShipDamage.Prefix", RuleLog.StatusSeconds,
                 $"TrollWaterKeep_NoShipDamage.Prefix(__instance={__instance}, hit={hit})");
         }
 
+        bool prefix = TrollWaterKeep.NoShipDamage.Prefix(__instance, hit);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_NoShipDamage.Prefix:30", RuleLog.StatusSeconds))
         {
-            bool prefix = TrollWaterKeep.NoShipDamage.Prefix(__instance, hit);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollWaterKeep_NoShipDamage.Prefix:30", 2d))
-            {
-                ModLog.Every("TrollWaterKeep_NoShipDamage.Prefix:30", 2d,
-                    $"TrollWaterKeep_NoShipDamage.Prefix: returns {prefix} (line 30)");
-            }
-
-            return prefix;
+            ModLog.Every("TrollWaterKeep_NoShipDamage.Prefix:30", RuleLog.StatusSeconds,
+                $"TrollWaterKeep_NoShipDamage.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }

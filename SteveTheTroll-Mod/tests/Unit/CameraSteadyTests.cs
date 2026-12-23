@@ -1,3 +1,5 @@
+// CameraSteadyTests.cs - User 2026-12-11: the steady riding camera eases the head anchor frame-rate independently
+
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

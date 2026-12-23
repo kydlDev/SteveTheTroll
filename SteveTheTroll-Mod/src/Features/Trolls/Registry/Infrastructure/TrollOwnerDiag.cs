@@ -1,3 +1,5 @@
+// TrollOwnerDiag.cs - Diagnosis of "who owns this troll and why" (2026-11-06, farm-friend-detour: the farmer ...
+
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -16,38 +18,34 @@ internal static class TrollOwnerDiag
     /// One line about the ownership of a troll ZDO. Expected outcome: never null; "no ZDO" for a missing one.
     internal static string Describe(ZDO z)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOwnerDiag.Describe", 2d, $"TrollOwnerDiag.Describe(z={z})");
+            ModLog.Every("TrollOwnerDiag.Describe", RuleLog.StatusSeconds, $"TrollOwnerDiag.Describe(z={z})");
         }
 
         if (z == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe:21", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe:21", 2d))
-                {
-                    ModLog.Every("TrollOwnerDiag.Describe:21", 2d,
-                        $"TrollOwnerDiag.Describe: returns \"ownership: no ZDO\" (line 21) - inputs (z={z})");
-                }
-
-                return "ownership: no ZDO";
+                ModLog.Every("TrollOwnerDiag.Describe:21", RuleLog.StatusSeconds,
+                    $"TrollOwnerDiag.Describe: returns \"ownership: no ZDO\" - inputs (z={z})");
             }
+
+            return "ownership: no ZDO";
         }
 
         ZNet net = ZNet.instance;
         ZoneSystem zs = ZoneSystem.instance;
         if (net == null || zs == null)
         {
+            string describe = "ownership: owner " + z.GetOwner() + ", no world";
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe:28", RuleLog.StatusSeconds))
             {
-                string describe = "ownership: owner " + z.GetOwner() + ", no world";
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollOwnerDiag.Describe:28", 2d))
-                {
-                    ModLog.Every("TrollOwnerDiag.Describe:28", 2d,
-                        $"TrollOwnerDiag.Describe: returns {describe} (line 28)");
-                }
-
-                return describe;
+                ModLog.Every("TrollOwnerDiag.Describe:28", RuleLog.StatusSeconds,
+                    $"TrollOwnerDiag.Describe: returns {describe}");
             }
+
+            return describe;
         }
 
         Vector3 reference = net.GetReferencePosition(), at = z.GetPosition();

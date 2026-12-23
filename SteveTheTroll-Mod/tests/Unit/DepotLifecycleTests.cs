@@ -1,3 +1,5 @@
+// DepotLifecycleTests.cs - D-160: the depot structure's life over time - an empty depot that is blocked (window ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 

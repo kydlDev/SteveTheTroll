@@ -1,3 +1,5 @@
+// TrollOrderService.cs - D-170: the one dispatcher of the troll orders (built on first use, every handler ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -43,15 +45,13 @@ internal static class TrollOrderService
                         r.Reason);
         }
 
+        bool sendResult = r.IsSuccess && r.Value;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderService.Send:46", RuleLog.StatusSeconds))
         {
-            bool sendResult = r.IsSuccess && r.Value;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderService.Send:46", 2d))
-            {
-                ModLog.Every("TrollOrderService.Send:46", 2d,
-                    $"TrollOrderService.Send: returns {sendResult} (line 46)");
-            }
-
-            return sendResult;
+            ModLog.Every("TrollOrderService.Send:46", RuleLog.StatusSeconds,
+                $"TrollOrderService.Send: returns {sendResult}");
         }
+
+        return sendResult;
     }
 }

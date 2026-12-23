@@ -1,3 +1,5 @@
+// ZoneKeepRules.cs - Game-free rule for TrollZones (NEXT_STEPS item 1): which zones the game already ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -18,22 +20,20 @@ internal static class ZoneKeepRules
     /// </summary>
     internal static bool GameRunsZone(bool inActiveArea, bool inNearBand)
     {
-        if (RuleLog.Due("ZoneKeepRules.GameRunsZone", 2d))
+        if (RuleLog.Due("ZoneKeepRules.GameRunsZone", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ZoneKeepRules.GameRunsZone", 2d,
+            RuleLog.Every("ZoneKeepRules.GameRunsZone", RuleLog.StatusSeconds,
                 $"ZoneKeepRules.GameRunsZone(inActiveArea={inActiveArea}, inNearBand={inNearBand})");
         }
 
+        bool gameRunsZone = inActiveArea && inNearBand;
+        if (RuleLog.Due("ZoneKeepRules.GameRunsZone:18", RuleLog.StatusSeconds))
         {
-            bool gameRunsZone = inActiveArea && inNearBand;
-            if (RuleLog.Due("ZoneKeepRules.GameRunsZone:18", 2d))
-            {
-                RuleLog.Every("ZoneKeepRules.GameRunsZone:18", 2d,
-                    $"ZoneKeepRules.GameRunsZone: returns {gameRunsZone} (line 18)");
-            }
-
-            return gameRunsZone;
+            RuleLog.Every("ZoneKeepRules.GameRunsZone:18", RuleLog.StatusSeconds,
+                $"ZoneKeepRules.GameRunsZone: returns {gameRunsZone}");
         }
+
+        return gameRunsZone;
     }
 
     /// <summary>
@@ -43,22 +43,20 @@ internal static class ZoneKeepRules
     /// </summary>
     internal static bool ShouldClaimOwnTroll(bool persistent, bool hasOwner)
     {
-        if (RuleLog.Due("ZoneKeepRules.ShouldClaimOwnTroll", 2d))
+        if (RuleLog.Due("ZoneKeepRules.ShouldClaimOwnTroll", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ZoneKeepRules.ShouldClaimOwnTroll", 2d,
+            RuleLog.Every("ZoneKeepRules.ShouldClaimOwnTroll", RuleLog.StatusSeconds,
                 $"ZoneKeepRules.ShouldClaimOwnTroll(persistent={persistent}, hasOwner={hasOwner})");
         }
 
+        bool shouldClaimOwnTroll = persistent && !hasOwner;
+        if (RuleLog.Due("ZoneKeepRules.ShouldClaimOwnTroll:28", RuleLog.StatusSeconds))
         {
-            bool shouldClaimOwnTroll = persistent && !hasOwner;
-            if (RuleLog.Due("ZoneKeepRules.ShouldClaimOwnTroll:28", 2d))
-            {
-                RuleLog.Every("ZoneKeepRules.ShouldClaimOwnTroll:28", 2d,
-                    $"ZoneKeepRules.ShouldClaimOwnTroll: returns {shouldClaimOwnTroll} (line 28)");
-            }
-
-            return shouldClaimOwnTroll;
+            RuleLog.Every("ZoneKeepRules.ShouldClaimOwnTroll:28", RuleLog.StatusSeconds,
+                $"ZoneKeepRules.ShouldClaimOwnTroll: returns {shouldClaimOwnTroll}");
         }
+
+        return shouldClaimOwnTroll;
     }
 
     /// <summary>
@@ -72,14 +70,12 @@ internal static class ZoneKeepRules
             RuleLog.Verbose($"ZoneKeepRules.InClassicBand(dx={dx}, dz={dz}, radius={radius})");
         }
 
+        bool inClassicBand = Math.Max(Math.Abs(dx), Math.Abs(dz)) <= radius;
+        if (RuleLog.IsOn())
         {
-            bool inClassicBand = Math.Max(Math.Abs(dx), Math.Abs(dz)) <= radius;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ZoneKeepRules.InClassicBand: returns {inClassicBand} (line 38)");
-            }
-
-            return inClassicBand;
+            RuleLog.Verbose($"ZoneKeepRules.InClassicBand: returns {inClassicBand}");
         }
+
+        return inClassicBand;
     }
 }

@@ -1,3 +1,5 @@
+// FarmingPipeline.cs - D-170, farming slice: FarmGateInput -> validation (this client owns the troll: else ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -17,9 +19,9 @@ internal sealed class FarmingPipeline
 
     internal FarmingPipeline(Action<string> trace = null)
     {
-        if (RuleLog.Due("FarmingPipeline.FarmingPipeline", 2d))
+        if (RuleLog.Due("FarmingPipeline.FarmingPipeline", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingPipeline.FarmingPipeline", 2d, $"FarmingPipeline.FarmingPipeline(trace={trace})");
+            RuleLog.Every("FarmingPipeline.FarmingPipeline", RuleLog.StatusSeconds, $"FarmingPipeline.FarmingPipeline(trace={trace})");
         }
 
         _pipeline = new OperationPipeline<FarmGateInput, FarmAction>("FarmingPipeline",
@@ -31,20 +33,18 @@ internal sealed class FarmingPipeline
     /// Expected outcome: Success with the gate's action, Rejected when another client owns the troll.
     internal OperationResponse<FarmAction> Evaluate(FarmGateInput input)
     {
-        if (RuleLog.Due("FarmingPipeline.Evaluate", 2d))
+        if (RuleLog.Due("FarmingPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmingPipeline.Evaluate", 2d, $"FarmingPipeline.Evaluate(input={input})");
+            RuleLog.Every("FarmingPipeline.Evaluate", RuleLog.StatusSeconds, $"FarmingPipeline.Evaluate(input={input})");
         }
 
+        OperationResponse<FarmAction> run = _pipeline.Run(input);
+        if (RuleLog.Due("FarmingPipeline.Evaluate:32", RuleLog.StatusSeconds))
         {
-            OperationResponse<FarmAction> run = _pipeline.Run(input);
-            if (RuleLog.Due("FarmingPipeline.Evaluate:32", 2d))
-            {
-                RuleLog.Every("FarmingPipeline.Evaluate:32", 2d,
-                    $"FarmingPipeline.Evaluate: returns {run} (line 32)");
-            }
-
-            return run;
+            RuleLog.Every("FarmingPipeline.Evaluate:32", RuleLog.StatusSeconds,
+                $"FarmingPipeline.Evaluate: returns {run}");
         }
+
+        return run;
     }
 }

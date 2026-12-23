@@ -1,3 +1,5 @@
+// TrollFarmer.Part3.cs - Troll Farmer
+
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
@@ -43,9 +45,9 @@ internal sealed partial class TrollFarmer
             ReportStall();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Update:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Update:0", 2d,
+            ModLog.Every("TrollFarmer.Update:0", RuleLog.StatusSeconds,
                 $"TrollFarmer.Update: stalled {stalled} (tick {Environment.TickCount})");
         }
     }
@@ -58,9 +60,9 @@ internal sealed partial class TrollFarmer
                          Time.time < _nextStepStallLog ||
                          GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
                          GetComponent<TrollReturn>() != null);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Stalled:63", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Stalled:63", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Stalled:63", 2d, $"TrollFarmer.Stalled: returns {stalled} (line 63)");
+            ModLog.Every("TrollFarmer.Stalled:63", RuleLog.StatusSeconds, $"TrollFarmer.Stalled: returns {stalled}");
         }
 
         return stalled;
@@ -98,9 +100,9 @@ internal sealed partial class TrollFarmer
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
                        ", position " + transform.position.ToString("F0") + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ReportStall:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.ReportStall:0", 2d, $"TrollFarmer.ReportStall: ai {aiState}");
+            ModLog.Every("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds, $"TrollFarmer.ReportStall: ai {aiState}");
         }
     }
 }

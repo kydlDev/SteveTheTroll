@@ -1,3 +1,5 @@
+// ValheimTrollCombat.cs - Architecture V2 (D-169): ITrollCombat on the game's Humanoid - the troll's own weapons ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
@@ -16,9 +18,9 @@ internal sealed class ValheimTrollCombat : ITrollCombat
 
     internal ValheimTrollCombat(Humanoid me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.ValheimTrollCombat", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.ValheimTrollCombat", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollCombat.ValheimTrollCombat", 2d,
+            ModLog.Every("ValheimTrollCombat.ValheimTrollCombat", RuleLog.StatusSeconds,
                 $"ValheimTrollCombat.ValheimTrollCombat(me={me})");
         }
 
@@ -48,10 +50,10 @@ internal sealed class ValheimTrollCombat : ITrollCombat
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:57", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.SwingAt:57", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollCombat.SwingAt:0", 2d,
-                $"ValheimTrollCombat.SwingAt: returns {started} (line 57) - inputs (target={target}, low={low})");
+            ModLog.Every("ValheimTrollCombat.SwingAt:0", RuleLog.StatusSeconds,
+                $"ValheimTrollCombat.SwingAt: returns {started} - inputs (target={target}, low={low})");
         }
 
         return started;
@@ -63,10 +65,10 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         ItemDrop.ItemData weapon =
             TrollWeapons.Pick(_me, low ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal, true)
             ?? TrollWeapons.Pick(_me, low ? Attack.AttackType.Horizontal : Attack.AttackType.Vertical, false);
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.WeaponFor:72", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.WeaponFor:72", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollCombat.WeaponFor:0", 2d,
-                $"ValheimTrollCombat.WeaponFor: returns {weapon} (line 72) - inputs (low={low})");
+            ModLog.Every("ValheimTrollCombat.WeaponFor:0", RuleLog.StatusSeconds,
+                $"ValheimTrollCombat.WeaponFor: returns {weapon} - inputs (low={low})");
         }
 
         return weapon;
@@ -83,9 +85,9 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         bool started = _me.StartAttack(target.GetComponentInParent<Character>(), false);
         ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " swings (" + (low ? "low" : "high") + ") at " +
                        target.name + " - started " + started);
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.Swing:91", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollCombat.Swing:91", 2d, $"ValheimTrollCombat.Swing: returns {started} (line 91)");
+            ModLog.Every("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds, $"ValheimTrollCombat.Swing: returns {started}");
         }
 
         return started;

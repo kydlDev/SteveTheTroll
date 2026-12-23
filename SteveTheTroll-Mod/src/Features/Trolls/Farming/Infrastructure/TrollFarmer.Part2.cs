@@ -1,3 +1,5 @@
+// TrollFarmer.Part2.cs - Part 2 of TrollFarmer (split out so the class stays under the size limit)
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -34,16 +36,14 @@ internal sealed partial class TrollFarmer
             Destroy(this);
         }
 
+        bool onNoWeapon = keep;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnNoWeapon:48", RuleLog.StatusSeconds))
         {
-            bool onNoWeapon = keep;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnNoWeapon:48", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnNoWeapon:38", 2d,
-                    $"TrollFarmer.OnNoWeapon: returns {onNoWeapon} (line 48)");
-            }
-
-            return onNoWeapon;
+            ModLog.Every("TrollFarmer.OnNoWeapon:38", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnNoWeapon: returns {onNoWeapon}");
         }
+
+        return onNoWeapon;
     }
 
     // Search / travel / walk / swing (the work part of the old Step).
@@ -70,9 +70,9 @@ internal sealed partial class TrollFarmer
             result = WorkOn(dt);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:81", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Work:81", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Work:81", 2d, $"TrollFarmer.Work: returns {result} (line 81)");
+            ModLog.Every("TrollFarmer.Work:81", RuleLog.StatusSeconds, $"TrollFarmer.Work: returns {result}");
         }
 
         return result;
@@ -106,10 +106,10 @@ internal sealed partial class TrollFarmer
             result = SwingFrom(in v, how);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WorkOn:124", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WorkOn:124", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.WorkOn:124", 2d,
-                $"TrollFarmer.WorkOn: returns {result} (line 124) - {how}, {v.D:F1} m");
+            ModLog.Every("TrollFarmer.WorkOn:124", RuleLog.StatusSeconds,
+                $"TrollFarmer.WorkOn: returns {result} - {how}, {v.D:F1} m");
         }
 
         return result;
@@ -125,10 +125,10 @@ internal sealed partial class TrollFarmer
             ? ModSettings.FarmReach.Value
             : Mathf.Min(Mathf.Max(1.5f, _weapon.m_shared.m_aiAttackRange), ModSettings.FarmReach.Value + 1f);
         var view = new WorkView { Point = point, Flat = flat, D = flat.magnitude, Reach = reach };
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ViewOfTarget:142", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ViewOfTarget:142", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.ViewOfTarget:142", 2d,
-                $"TrollFarmer.ViewOfTarget: returns {view.D:F1} m, reach {view.Reach:F1} (line 142)");
+            ModLog.Every("TrollFarmer.ViewOfTarget:142", RuleLog.StatusSeconds,
+                $"TrollFarmer.ViewOfTarget: returns {view.D:F1} m, reach {view.Reach:F1}");
         }
 
         return view;
@@ -146,9 +146,9 @@ internal sealed partial class TrollFarmer
                            ", attacks " + Attacks + ", stuck " + _approach.StuckSeconds.ToString("F1") + " s");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogApproach", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogApproach", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.LogApproach", 2d,
+            ModLog.Every("TrollFarmer.LogApproach", RuleLog.StatusSeconds,
                 $"TrollFarmer.LogApproach: {v.D:F1} m of reach {v.Reach:F1}, next log in {_nextLog - Time.time:F1} s");
         }
     }
@@ -177,9 +177,9 @@ internal sealed partial class TrollFarmer
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkTo:192", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkTo:192", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.WalkTo:192", 2d, $"TrollFarmer.WalkTo: returns {result} (line 192) - {v.D:F1} m");
+            ModLog.Every("TrollFarmer.WalkTo:192", RuleLog.StatusSeconds, $"TrollFarmer.WalkTo: returns {result} - {v.D:F1} m");
         }
 
         return result;
@@ -197,9 +197,9 @@ internal sealed partial class TrollFarmer
             Movement.MoveTo(dt, v.Point, v.Reach * 0.7f, false);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkOrAround", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkOrAround", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.WalkOrAround", 2d,
+            ModLog.Every("TrollFarmer.WalkOrAround", RuleLog.StatusSeconds,
                 $"TrollFarmer.WalkOrAround: around a friend {_friend.Active}, {v.D:F1} m");
         }
     }
@@ -230,10 +230,10 @@ internal sealed partial class TrollFarmer
             result = swing.IsSuccess ? swing.Value : swing.IsSuccess;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingFrom:244", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingFrom:244", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.SwingFrom:244", 2d,
-                $"TrollFarmer.SwingFrom: returns {result} (line 244) - {how}");
+            ModLog.Every("TrollFarmer.SwingFrom:244", RuleLog.StatusSeconds,
+                $"TrollFarmer.SwingFrom: returns {result} - {how}");
         }
 
         return result;
@@ -261,10 +261,10 @@ internal sealed partial class TrollFarmer
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingHeldBack:271", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SwingHeldBack:271", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.SwingHeldBack:271", 2d,
-                $"TrollFarmer.SwingHeldBack: returns {held} (line 271) - InAttack {inAttack}");
+            ModLog.Every("TrollFarmer.SwingHeldBack:271", RuleLog.StatusSeconds,
+                $"TrollFarmer.SwingHeldBack: returns {held} - InAttack {inAttack}");
         }
 
         return held;
@@ -296,15 +296,13 @@ internal sealed partial class TrollFarmer
             _nextAttack = Time.time + MinAttackGap; // D-048: keep swinging
         }
 
+        bool onSwing = Target != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnSwing:307", RuleLog.StatusSeconds))
         {
-            bool onSwing = Target != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnSwing:307", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnSwing:307", 2d, $"TrollFarmer.OnSwing: returns {onSwing} (line 307)");
-            }
-
-            return onSwing;
+            ModLog.Every("TrollFarmer.OnSwing:307", RuleLog.StatusSeconds, $"TrollFarmer.OnSwing: returns {onSwing}");
         }
+
+        return onSwing;
     }
 
     private bool OnStepForward()
@@ -312,16 +310,14 @@ internal sealed partial class TrollFarmer
         _stepUntil = Time.time + StepSeconds;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " no damage on " + Target.name + " - steps " +
                     StepMetres + " m forward, " + _ladder);
+        bool onStepForward = _stepUntil > Time.time;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStepForward:324", RuleLog.StatusSeconds))
         {
-            bool onStepForward = _stepUntil > Time.time;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStepForward:324", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnStepForward:182", 2d,
-                    $"TrollFarmer.OnStepForward: returns {onStepForward} (line 324)");
-            }
-
-            return onStepForward;
+            ModLog.Every("TrollFarmer.OnStepForward:182", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnStepForward: returns {onStepForward}");
         }
+
+        return onStepForward;
     }
 
     private bool OnGiveUpDry()
@@ -333,16 +329,14 @@ internal sealed partial class TrollFarmer
 
         GiveUp(SwingLadder.Tries + " tries of " + SwingLadder.SwingsPerTry + " swings without damage (height diff " +
                _aimDy.ToString("F1") + " m)");
+        bool onGiveUpDry = Target == null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:345", RuleLog.StatusSeconds))
         {
-            bool onGiveUpDry = Target == null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:345", 2d))
-            {
-                ModLog.Every("TrollFarmer.OnGiveUpDry:190", 2d,
-                    $"TrollFarmer.OnGiveUpDry: returns {onGiveUpDry} (line 345)");
-            }
-
-            return onGiveUpDry;
+            ModLog.Every("TrollFarmer.OnGiveUpDry:190", RuleLog.StatusSeconds,
+                $"TrollFarmer.OnGiveUpDry: returns {onGiveUpDry}");
         }
+
+        return onGiveUpDry;
     }
 
     private uint Revision()
@@ -354,23 +348,21 @@ internal sealed partial class TrollFarmer
 
         ZNetView v = Target != null ? Target.GetComponent<ZNetView>() : null;
         ZDO z = v != null && v.IsValid() ? v.GetZDO() : null;
+        uint revision = z != null ? z.DataRevision : 0u;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Revision:366", RuleLog.StatusSeconds))
         {
-            uint revision = z != null ? z.DataRevision : 0u;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Revision:366", 2d))
-            {
-                ModLog.Every("TrollFarmer.Revision:198", 2d,
-                    $"TrollFarmer.Revision: returns {revision} (line 366)");
-            }
-
-            return revision;
+            ModLog.Every("TrollFarmer.Revision:198", RuleLog.StatusSeconds,
+                $"TrollFarmer.Revision: returns {revision}");
         }
+
+        return revision;
     }
 
     private void ResetTries()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResetTries", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResetTries", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.ResetTries", 2d,
+            ModLog.Every("TrollFarmer.ResetTries", RuleLog.StatusSeconds,
                 $"TrollFarmer.ResetTries: entered (tick {Environment.TickCount})");
         }
 
@@ -396,9 +388,9 @@ internal sealed partial class TrollFarmer
 
     private bool IsBad(GameObject g)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.IsBad", 2d, $"TrollFarmer.IsBad(g={g})");
+            ModLog.Every("TrollFarmer.IsBad", RuleLog.StatusSeconds, $"TrollFarmer.IsBad(g={g})");
         }
 
         float until;
@@ -408,9 +400,9 @@ internal sealed partial class TrollFarmer
                     || RecoveryKeys.IsBlacklisted(GetComponent<Character>(),
                         g) // D-167: two failed recovery cycles: 120 s
                     || (_bad.TryGetValue(g, out until) && Time.time < until));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:416", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsBad:416", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.IsBad:416", 2d, $"TrollFarmer.IsBad: returns {bad} (line 416)");
+            ModLog.Every("TrollFarmer.IsBad:416", RuleLog.StatusSeconds, $"TrollFarmer.IsBad: returns {bad}");
         }
 
         return bad;
@@ -418,9 +410,9 @@ internal sealed partial class TrollFarmer
 
     private void Release()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Release", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Release", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Release", 2d, $"TrollFarmer.Release: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollFarmer.Release", RuleLog.StatusSeconds, $"TrollFarmer.Release: entered (tick {Environment.TickCount})");
         }
 
         FarmReservations.Release(Target, Me);

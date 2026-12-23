@@ -1,3 +1,5 @@
+// BackpackRules.cs - D-171 (P6): the game-free backpack rules (T-008c / D-062 / D-142)
+
 using System;
 using SteveTheTroll.Core;
 
@@ -12,51 +14,45 @@ internal static class BackpackRules
     /// it stops at the first chest with room. Expected outcome: false for a missing reader.
     internal static bool Full(int chests, Func<int, bool> hasEmptySlot)
     {
-        if (RuleLog.Due("BackpackRules.Full", 2d))
+        if (RuleLog.Due("BackpackRules.Full", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackRules.Full", 2d,
+            RuleLog.Every("BackpackRules.Full", RuleLog.StatusSeconds,
                 $"BackpackRules.Full(chests={chests}, hasEmptySlot={hasEmptySlot})");
         }
 
         if (hasEmptySlot == null)
         {
+            bool fullResult = hasEmptySlot != null;
+            if (RuleLog.Due("BackpackRules.Full:16", RuleLog.StatusSeconds))
             {
-                bool fullResult = hasEmptySlot != null;
-                if (RuleLog.Due("BackpackRules.Full:16", 2d))
-                {
-                    RuleLog.Every("BackpackRules.Full:16", 2d, $"BackpackRules.Full: returns {fullResult} (line 16)");
-                }
-
-                return fullResult;
+                RuleLog.Every("BackpackRules.Full:16", RuleLog.StatusSeconds, $"BackpackRules.Full: returns {fullResult}");
             }
+
+            return fullResult;
         }
 
         for (int i = 0; i < chests; i++)
         {
             if (hasEmptySlot(i))
             {
+                bool fullValue = !hasEmptySlot(i);
+                if (RuleLog.Due("BackpackRules.Full:23", RuleLog.StatusSeconds))
                 {
-                    bool fullValue = !hasEmptySlot(i);
-                    if (RuleLog.Due("BackpackRules.Full:23", 2d))
-                    {
-                        RuleLog.Every("BackpackRules.Full:23", 2d,
-                            $"BackpackRules.Full: returns {fullValue} (line 23)");
-                    }
-
-                    return fullValue;
+                    RuleLog.Every("BackpackRules.Full:23", RuleLog.StatusSeconds,
+                        $"BackpackRules.Full: returns {fullValue}");
                 }
+
+                return fullValue;
             }
         }
 
+        bool full2 = chests >= 0;
+        if (RuleLog.Due("BackpackRules.Full:27", RuleLog.StatusSeconds))
         {
-            bool full2 = chests >= 0;
-            if (RuleLog.Due("BackpackRules.Full:27", 2d))
-            {
-                RuleLog.Every("BackpackRules.Full:27", 2d, $"BackpackRules.Full: returns {full2} (line 27)");
-            }
-
-            return full2;
+            RuleLog.Every("BackpackRules.Full:27", RuleLog.StatusSeconds, $"BackpackRules.Full: returns {full2}");
         }
+
+        return full2;
     }
 
     /// A troll takes part in the pickup tick: this client owns it, its backpack window is not open (busy), and it is
@@ -68,15 +64,13 @@ internal static class BackpackRules
             RuleLog.Verbose($"BackpackRules.Collects(owner={owner}, busy={busy}, full={full})");
         }
 
+        bool collects = owner && !busy && !full;
+        if (RuleLog.IsOn())
         {
-            bool collects = owner && !busy && !full;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BackpackRules.Collects: returns {collects} (line 34)");
-            }
-
-            return collects;
+            RuleLog.Verbose($"BackpackRules.Collects: returns {collects}");
         }
+
+        return collects;
     }
 
     /// D-186 (user): stone and Grausten are far too abundant - they would fill a backpack at once - so the backpack
@@ -89,36 +83,32 @@ internal static class BackpackRules
             RuleLog.Verbose($"BackpackRules.Accepts(prefabName={prefabName}, sharedName={sharedName})");
         }
 
+        bool accepts = prefabName != "Stone" && prefabName != "Grausten" && sharedName != "$item_stone" &&
+                       sharedName != "$item_grausten";
+        if (RuleLog.IsOn())
         {
-            bool accepts = prefabName != "Stone" && prefabName != "Grausten" && sharedName != "$item_stone" &&
-                           sharedName != "$item_grausten";
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BackpackRules.Accepts: returns {accepts} (line 41)");
-            }
-
-            return accepts;
+            RuleLog.Verbose($"BackpackRules.Accepts: returns {accepts}");
         }
+
+        return accepts;
     }
 
     /// A dropped item lies within the pickup range (squared flat-or-3D distances, m^2).
     internal static bool InRange(float distance2, float range2)
     {
-        if (RuleLog.Due("BackpackRules.InRange", 2d))
+        if (RuleLog.Due("BackpackRules.InRange", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BackpackRules.InRange", 2d,
+            RuleLog.Every("BackpackRules.InRange", RuleLog.StatusSeconds,
                 $"BackpackRules.InRange(distance2={distance2}, range2={range2})");
         }
 
+        bool inRange = distance2 <= range2;
+        if (RuleLog.Due("BackpackRules.InRange:48", RuleLog.StatusSeconds))
         {
-            bool inRange = distance2 <= range2;
-            if (RuleLog.Due("BackpackRules.InRange:48", 2d))
-            {
-                RuleLog.Every("BackpackRules.InRange:48", 2d,
-                    $"BackpackRules.InRange: returns {inRange} (line 48)");
-            }
-
-            return inRange;
+            RuleLog.Every("BackpackRules.InRange:48", RuleLog.StatusSeconds,
+                $"BackpackRules.InRange: returns {inRange}");
         }
+
+        return inRange;
     }
 }

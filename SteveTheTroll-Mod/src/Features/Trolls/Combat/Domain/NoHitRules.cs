@@ -1,3 +1,5 @@
+// NoHitRules.cs - D-171 (P5): D-097 (user: "set no hit zone 15m from bed") - the flat circle around the ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -12,35 +14,31 @@ internal static class NoHitRules
     /// (x, z) lies within `radius` m of the bed (bx, bz); radius 0 = off. Expected outcome: false when off.
     internal static bool Inside(float bx, float bz, float x, float z, float radius)
     {
-        if (RuleLog.Due("NoHitRules.Inside", 2d))
+        if (RuleLog.Due("NoHitRules.Inside", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("NoHitRules.Inside", 2d,
+            RuleLog.Every("NoHitRules.Inside", RuleLog.StatusSeconds,
                 $"NoHitRules.Inside(bx={bx}, bz={bz}, x={x}, z={z}, radius={radius})");
         }
 
         if (radius <= 0f)
         {
+            bool insideResult = radius > 0f;
+            if (RuleLog.Due("NoHitRules.Inside:18", RuleLog.StatusSeconds))
             {
-                bool insideResult = radius > 0f;
-                if (RuleLog.Due("NoHitRules.Inside:18", 2d))
-                {
-                    RuleLog.Every("NoHitRules.Inside:18", 2d, $"NoHitRules.Inside: returns {insideResult} (line 18)");
-                }
-
-                return insideResult;
+                RuleLog.Every("NoHitRules.Inside:18", RuleLog.StatusSeconds, $"NoHitRules.Inside: returns {insideResult}");
             }
+
+            return insideResult;
         }
 
         float dx = x - bx, dz = z - bz;
+        bool insideValue = dx * dx + dz * dz <= radius * radius;
+        if (RuleLog.Due("NoHitRules.Inside:22", RuleLog.StatusSeconds))
         {
-            bool insideValue = dx * dx + dz * dz <= radius * radius;
-            if (RuleLog.Due("NoHitRules.Inside:22", 2d))
-            {
-                RuleLog.Every("NoHitRules.Inside:22", 2d, $"NoHitRules.Inside: returns {insideValue} (line 22)");
-            }
-
-            return insideValue;
+            RuleLog.Every("NoHitRules.Inside:22", RuleLog.StatusSeconds, $"NoHitRules.Inside: returns {insideValue}");
         }
+
+        return insideValue;
     }
 
     /// D-214: a hub is a building (HubData.OuterRadius 15.5 m around its middle): its no-hit circle reaches `ring` m
@@ -49,22 +47,20 @@ internal static class NoHitRules
     /// ring is 0.
     internal static float HubCircleRadius(float ring, float hubRadius)
     {
-        if (RuleLog.Due("NoHitRules.HubCircleRadius", 2d))
+        if (RuleLog.Due("NoHitRules.HubCircleRadius", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("NoHitRules.HubCircleRadius", 2d,
+            RuleLog.Every("NoHitRules.HubCircleRadius", RuleLog.StatusSeconds,
                 $"NoHitRules.HubCircleRadius(ring={ring}, hubRadius={hubRadius})");
         }
 
+        float hubCircleRadius = ring <= 0f ? 0f : ring + hubRadius;
+        if (RuleLog.Due("NoHitRules.HubCircleRadius:30", RuleLog.StatusSeconds))
         {
-            float hubCircleRadius = ring <= 0f ? 0f : ring + hubRadius;
-            if (RuleLog.Due("NoHitRules.HubCircleRadius:30", 2d))
-            {
-                RuleLog.Every("NoHitRules.HubCircleRadius:30", 2d,
-                    $"NoHitRules.HubCircleRadius: returns {hubCircleRadius} (line 30)");
-            }
-
-            return hubCircleRadius;
+            RuleLog.Every("NoHitRules.HubCircleRadius:30", RuleLog.StatusSeconds,
+                $"NoHitRules.HubCircleRadius: returns {hubCircleRadius}");
         }
+
+        return hubCircleRadius;
     }
 
     /// D-214 (user 2026-11-10: "isn't he supposed to not attack within 15 m of the hub?"): (x, z) lies inside ANY of
@@ -72,49 +68,43 @@ internal static class NoHitRules
     /// (or null) and for a circle of radius 0 (off); true inside any one of several circles.
     internal static bool InsideAny(IReadOnlyList<NoHitCircle> circles, float x, float z)
     {
-        if (RuleLog.Due("NoHitRules.InsideAny", 2d))
+        if (RuleLog.Due("NoHitRules.InsideAny", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("NoHitRules.InsideAny", 2d, $"NoHitRules.InsideAny(circles={circles}, x={x}, z={z})");
+            RuleLog.Every("NoHitRules.InsideAny", RuleLog.StatusSeconds, $"NoHitRules.InsideAny(circles={circles}, x={x}, z={z})");
         }
 
         if (circles == null)
         {
+            if (RuleLog.Due("NoHitRules.InsideAny:40", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("NoHitRules.InsideAny:40", 2d))
-                {
-                    RuleLog.Every("NoHitRules.InsideAny:40", 2d,
-                        $"NoHitRules.InsideAny: returns false (line 40) - inputs (circles={circles}, x={x}, z={z})");
-                }
-
-                return false;
+                RuleLog.Every("NoHitRules.InsideAny:40", RuleLog.StatusSeconds,
+                    $"NoHitRules.InsideAny: returns false - inputs (circles={circles}, x={x}, z={z})");
             }
+
+            return false;
         }
 
         for (int i = 0; i < circles.Count; i++)
         {
             if (Inside(circles[i].X, circles[i].Z, x, z, circles[i].Radius))
             {
+                if (RuleLog.Due("NoHitRules.InsideAny:47", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.Due("NoHitRules.InsideAny:47", 2d))
-                    {
-                        RuleLog.Every("NoHitRules.InsideAny:47", 2d,
-                            $"NoHitRules.InsideAny: returns true (line 47) - inputs (circles={circles}, x={x}, z={z})");
-                    }
-
-                    return true;
+                    RuleLog.Every("NoHitRules.InsideAny:47", RuleLog.StatusSeconds,
+                        $"NoHitRules.InsideAny: returns true - inputs (circles={circles}, x={x}, z={z})");
                 }
+
+                return true;
             }
         }
 
+        if (RuleLog.Due("NoHitRules.InsideAny:51", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("NoHitRules.InsideAny:51", 2d))
-            {
-                RuleLog.Every("NoHitRules.InsideAny:51", 2d,
-                    $"NoHitRules.InsideAny: returns false (line 51) - inputs (circles={circles}, x={x}, z={z})");
-            }
-
-            return false;
+            RuleLog.Every("NoHitRules.InsideAny:51", RuleLog.StatusSeconds,
+                $"NoHitRules.InsideAny: returns false - inputs (circles={circles}, x={x}, z={z})");
         }
+
+        return false;
     }
 }
 
@@ -126,9 +116,9 @@ internal readonly struct NoHitCircle
 {
     internal NoHitCircle(float x, float z, float radius)
     {
-        if (RuleLog.Due("NoHitCircle.NoHitCircle", 2d))
+        if (RuleLog.Due("NoHitCircle.NoHitCircle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("NoHitCircle.NoHitCircle", 2d, $"NoHitCircle.NoHitCircle(x={x}, z={z}, radius={radius})");
+            RuleLog.Every("NoHitCircle.NoHitCircle", RuleLog.StatusSeconds, $"NoHitCircle.NoHitCircle(x={x}, z={z}, radius={radius})");
         }
 
         X = x;

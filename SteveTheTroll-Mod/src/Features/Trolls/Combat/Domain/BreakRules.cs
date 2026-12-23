@@ -1,3 +1,5 @@
+// BreakRules.cs - D-120 .. D-126 (user 2026-10-28 batch, all 1.0.0): pure rules (no Unity / Valheim ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -43,130 +45,116 @@ public static partial class BreakRules
     /// false = the hit is dropped.
     public static bool TrollHitDamagesPiece(bool attackerIsTamedTroll, bool placedByPlayer)
     {
-        if (RuleLog.Due("BreakRules.TrollHitDamagesPiece", 2d))
+        if (RuleLog.Due("BreakRules.TrollHitDamagesPiece", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.TrollHitDamagesPiece", 2d,
+            RuleLog.Every("BreakRules.TrollHitDamagesPiece", RuleLog.StatusSeconds,
                 $"BreakRules.TrollHitDamagesPiece(attackerIsTamedTroll={attackerIsTamedTroll}, " +
                 $"placedByPlayer={placedByPlayer})");
         }
 
+        bool trollHitDamagesPiece = !(attackerIsTamedTroll && placedByPlayer);
+        if (RuleLog.Due("BreakRules.TrollHitDamagesPiece:42", RuleLog.StatusSeconds))
         {
-            bool trollHitDamagesPiece = !(attackerIsTamedTroll && placedByPlayer);
-            if (RuleLog.Due("BreakRules.TrollHitDamagesPiece:42", 2d))
-            {
-                RuleLog.Every("BreakRules.TrollHitDamagesPiece:42", 2d,
-                    $"BreakRules.TrollHitDamagesPiece: returns {trollHitDamagesPiece} (line 42)");
-            }
-
-            return trollHitDamagesPiece;
+            RuleLog.Every("BreakRules.TrollHitDamagesPiece:42", RuleLog.StatusSeconds,
+                $"BreakRules.TrollHitDamagesPiece: returns {trollHitDamagesPiece}");
         }
+
+        return trollHitDamagesPiece;
     }
 
     /// The prefab part of an instance name ("YggaShoot1(Clone)" -> "YggaShoot1"). Expected outcome: never null.
     public static string PrefabName(string name)
     {
-        if (RuleLog.Due("BreakRules.PrefabName", 2d))
+        if (RuleLog.Due("BreakRules.PrefabName", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.PrefabName", 2d, $"BreakRules.PrefabName(name={name})");
+            RuleLog.Every("BreakRules.PrefabName", RuleLog.StatusSeconds, $"BreakRules.PrefabName(name={name})");
         }
 
         if (string.IsNullOrEmpty(name))
         {
+            if (RuleLog.Due("BreakRules.PrefabName:51", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("BreakRules.PrefabName:51", 2d))
-                {
-                    RuleLog.Every("BreakRules.PrefabName:51", 2d,
-                        $"BreakRules.PrefabName: returns \"\" (line 51) - inputs (name={name})");
-                }
-
-                return "";
+                RuleLog.Every("BreakRules.PrefabName:51", RuleLog.StatusSeconds,
+                    $"BreakRules.PrefabName: returns \"\" - inputs (name={name})");
             }
+
+            return "";
         }
 
         int i = name.IndexOf('(');
+        string prefabName = (i >= 0 ? name.Substring(0, i) : name).Trim();
+        if (RuleLog.Due("BreakRules.PrefabName:55", RuleLog.StatusSeconds))
         {
-            string prefabName = (i >= 0 ? name.Substring(0, i) : name).Trim();
-            if (RuleLog.Due("BreakRules.PrefabName:55", 2d))
-            {
-                RuleLog.Every("BreakRules.PrefabName:55", 2d,
-                    $"BreakRules.PrefabName: returns {prefabName} (line 55)");
-            }
-
-            return prefabName;
+            RuleLog.Every("BreakRules.PrefabName:55", RuleLog.StatusSeconds,
+                $"BreakRules.PrefabName: returns {prefabName}");
         }
+
+        return prefabName;
     }
 
     private static bool StartsWithAny(string name, string[] prefixes)
     {
-        if (RuleLog.Due("BreakRules.StartsWithAny", 2d))
+        if (RuleLog.Due("BreakRules.StartsWithAny", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.StartsWithAny", 2d,
+            RuleLog.Every("BreakRules.StartsWithAny", RuleLog.StatusSeconds,
                 $"BreakRules.StartsWithAny(name={name}, prefixes={prefixes})");
         }
 
         string n = PrefabName(name);
         if (n.Length == 0)
         {
+            if (RuleLog.Due("BreakRules.StartsWithAny:64", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("BreakRules.StartsWithAny:64", 2d))
-                {
-                    RuleLog.Every("BreakRules.StartsWithAny:64", 2d,
-                        $"BreakRules.StartsWithAny: returns false (line 64) - inputs (name={name}, " +
-                        $"prefixes={prefixes})");
-                }
-
-                return false;
+                RuleLog.Every("BreakRules.StartsWithAny:64", RuleLog.StatusSeconds,
+                    $"BreakRules.StartsWithAny: returns false - inputs (name={name}, " +
+                    $"prefixes={prefixes})");
             }
+
+            return false;
         }
 
         foreach (string p in prefixes)
         {
             if (n.StartsWith(p, StringComparison.OrdinalIgnoreCase))
             {
+                if (RuleLog.Due("BreakRules.StartsWithAny:71", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.Due("BreakRules.StartsWithAny:71", 2d))
-                    {
-                        RuleLog.Every("BreakRules.StartsWithAny:71", 2d,
-                            $"BreakRules.StartsWithAny: returns true (line 71) - inputs (name={name}, " +
-                            $"prefixes={prefixes})");
-                    }
-
-                    return true;
+                    RuleLog.Every("BreakRules.StartsWithAny:71", RuleLog.StatusSeconds,
+                        $"BreakRules.StartsWithAny: returns true - inputs (name={name}, " +
+                        $"prefixes={prefixes})");
                 }
+
+                return true;
             }
         }
 
+        if (RuleLog.Due("BreakRules.StartsWithAny:75", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("BreakRules.StartsWithAny:75", 2d))
-            {
-                RuleLog.Every("BreakRules.StartsWithAny:75", 2d,
-                    $"BreakRules.StartsWithAny: returns false (line 75) - inputs (name={name}, prefixes={prefixes})");
-            }
-
-            return false;
+            RuleLog.Every("BreakRules.StartsWithAny:75", RuleLog.StatusSeconds,
+                $"BreakRules.StartsWithAny: returns false - inputs (name={name}, prefixes={prefixes})");
         }
+
+        return false;
     }
 
     /// A drop item name that is Timberwood: the prefab "Frostwood" (or a "timber" material). Expected outcome: true for
     /// "Frostwood", false for "Wood".
     public static bool TimberDrop(string item)
     {
-        if (RuleLog.Due("BreakRules.TimberDrop", 2d))
+        if (RuleLog.Due("BreakRules.TimberDrop", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.TimberDrop", 2d, $"BreakRules.TimberDrop(item={item})");
+            RuleLog.Every("BreakRules.TimberDrop", RuleLog.StatusSeconds, $"BreakRules.TimberDrop(item={item})");
         }
 
         if (string.IsNullOrEmpty(item))
         {
+            if (RuleLog.Due("BreakRules.TimberDrop:84", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("BreakRules.TimberDrop:84", 2d))
-                {
-                    RuleLog.Every("BreakRules.TimberDrop:84", 2d,
-                        $"BreakRules.TimberDrop: returns false (line 84) - inputs (item={item})");
-                }
-
-                return false;
+                RuleLog.Every("BreakRules.TimberDrop:84", RuleLog.StatusSeconds,
+                    $"BreakRules.TimberDrop: returns false - inputs (item={item})");
             }
+
+            return false;
         }
 
         return string.Equals(item, TimberwoodItem, StringComparison.OrdinalIgnoreCase) ||
@@ -177,107 +165,97 @@ public static partial class BreakRules
     /// for the listed prefabs and for a tree / log that drops timber.
     public static bool ClubTarget(string name, bool dropsTimber)
     {
-        if (RuleLog.Due("BreakRules.ClubTarget", 2d))
+        if (RuleLog.Due("BreakRules.ClubTarget", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.ClubTarget", 2d,
+            RuleLog.Every("BreakRules.ClubTarget", RuleLog.StatusSeconds,
                 $"BreakRules.ClubTarget(name={name}, dropsTimber={dropsTimber})");
         }
 
+        bool clubTarget = dropsTimber || StartsWithAny(name, ClubPrefixes);
+        if (RuleLog.Due("BreakRules.ClubTarget:96", RuleLog.StatusSeconds))
         {
-            bool clubTarget = dropsTimber || StartsWithAny(name, ClubPrefixes);
-            if (RuleLog.Due("BreakRules.ClubTarget:96", 2d))
-            {
-                RuleLog.Every("BreakRules.ClubTarget:96", 2d,
-                    $"BreakRules.ClubTarget: returns {clubTarget} (line 96)");
-            }
-
-            return clubTarget;
+            RuleLog.Every("BreakRules.ClubTarget:96", RuleLog.StatusSeconds,
+                $"BreakRules.ClubTarget: returns {clubTarget}");
         }
+
+        return clubTarget;
     }
 
     /// D-124: an Ashlands fortress wall piece. Expected outcome: true for "Ashlands_Wall_2x2(Clone)", false for
     /// "Ashlands_Ruins_Wall".
     public static bool FortressWall(string name)
     {
-        if (RuleLog.Due("BreakRules.FortressWall", 2d))
+        if (RuleLog.Due("BreakRules.FortressWall", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.FortressWall", 2d, $"BreakRules.FortressWall(name={name})");
+            RuleLog.Every("BreakRules.FortressWall", RuleLog.StatusSeconds, $"BreakRules.FortressWall(name={name})");
         }
 
+        bool startsWithAny = StartsWithAny(name, FortressWallPrefixes);
+        if (RuleLog.Due("BreakRules.FortressWall:103", RuleLog.StatusSeconds))
         {
-            bool startsWithAny = StartsWithAny(name, FortressWallPrefixes);
-            if (RuleLog.Due("BreakRules.FortressWall:103", 2d))
-            {
-                RuleLog.Every("BreakRules.FortressWall:103", 2d,
-                    $"BreakRules.FortressWall: returns {startsWithAny} (line 103)");
-            }
-
-            return startsWithAny;
+            RuleLog.Every("BreakRules.FortressWall:103", RuleLog.StatusSeconds,
+                $"BreakRules.FortressWall: returns {startsWithAny}");
         }
+
+        return startsWithAny;
     }
 
     /// User 2026-11-15 ("Trolls mine Petrified Gammeltroll" switch): the object is a Petrified Gammeltroll. Expected
     /// outcome: true for "TrollFrost_Dead(Clone)" (the real prefab) and the older "DN_gammeltroll(Clone)".
     public static bool PetrifiedGammeltroll(string name)
     {
-        if (RuleLog.Due("BreakRules.PetrifiedGammeltroll", 2d))
+        if (RuleLog.Due("BreakRules.PetrifiedGammeltroll", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.PetrifiedGammeltroll", 2d, $"BreakRules.PetrifiedGammeltroll(name={name})");
+            RuleLog.Every("BreakRules.PetrifiedGammeltroll", RuleLog.StatusSeconds, $"BreakRules.PetrifiedGammeltroll(name={name})");
         }
 
+        bool startsWithAny = StartsWithAny(name, new[] { "DN_gammeltroll", "TrollFrost_Dead", "TrollFrost_Frac" });
+        if (RuleLog.Due("BreakRules.PetrifiedGammeltroll:110", RuleLog.StatusSeconds))
         {
-            bool startsWithAny = StartsWithAny(name, new[] { "DN_gammeltroll", "TrollFrost_Dead", "TrollFrost_Frac" });
-            if (RuleLog.Due("BreakRules.PetrifiedGammeltroll:110", 2d))
-            {
-                RuleLog.Every("BreakRules.PetrifiedGammeltroll:110", 2d,
-                    $"BreakRules.PetrifiedGammeltroll: returns {startsWithAny} (line 110)");
-            }
-
-            return startsWithAny;
+            RuleLog.Every("BreakRules.PetrifiedGammeltroll:110", RuleLog.StatusSeconds,
+                $"BreakRules.PetrifiedGammeltroll: returns {startsWithAny}");
         }
+
+        return startsWithAny;
     }
 
     /// D-124: tamed trolls with 2 stars (level 3) break fortress walls. Expected outcome: level 3 or more.
     public static bool BreaksWalls(int level)
     {
-        if (RuleLog.Due("BreakRules.BreaksWalls", 2d))
+        if (RuleLog.Due("BreakRules.BreaksWalls", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BreaksWalls", 2d, $"BreakRules.BreaksWalls(level={level})");
+            RuleLog.Every("BreakRules.BreaksWalls", RuleLog.StatusSeconds, $"BreakRules.BreaksWalls(level={level})");
         }
 
+        bool breaksWalls = level >= 3;
+        if (RuleLog.Due("BreakRules.BreaksWalls:117", RuleLog.StatusSeconds))
         {
-            bool breaksWalls = level >= 3;
-            if (RuleLog.Due("BreakRules.BreaksWalls:117", 2d))
-            {
-                RuleLog.Every("BreakRules.BreaksWalls:117", 2d,
-                    $"BreakRules.BreaksWalls: returns {breaksWalls} (line 117)");
-            }
-
-            return breaksWalls;
+            RuleLog.Every("BreakRules.BreaksWalls:117", RuleLog.StatusSeconds,
+                $"BreakRules.BreaksWalls: returns {breaksWalls}");
         }
+
+        return breaksWalls;
     }
 
     /// The hit damage used for chop and pickaxe on a special target: the highest of the given damages. Expected
     /// outcome: >= 0.
     public static float BreakDamage(float a, float b, float c)
     {
-        if (RuleLog.Due("BreakRules.BreakDamage", 2d))
+        if (RuleLog.Due("BreakRules.BreakDamage", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BreakDamage", 2d, $"BreakRules.BreakDamage(a={a}, b={b}, c={c})");
+            RuleLog.Every("BreakRules.BreakDamage", RuleLog.StatusSeconds, $"BreakRules.BreakDamage(a={a}, b={b}, c={c})");
         }
 
         float m = a > b ? a : b;
         m = m > c ? m : c;
+        float breakDamage = m > 0f ? m : 0f;
+        if (RuleLog.Due("BreakRules.BreakDamage:126", RuleLog.StatusSeconds))
         {
-            float breakDamage = m > 0f ? m : 0f;
-            if (RuleLog.Due("BreakRules.BreakDamage:126", 2d))
-            {
-                RuleLog.Every("BreakRules.BreakDamage:126", 2d,
-                    $"BreakRules.BreakDamage: returns {breakDamage} (line 126)");
-            }
-
-            return breakDamage;
+            RuleLog.Every("BreakRules.BreakDamage:126", RuleLog.StatusSeconds,
+                $"BreakRules.BreakDamage: returns {breakDamage}");
         }
+
+        return breakDamage;
     }
 
     /// D-121 (user: with 0-1 tamed trolls and no set power every mod-spawned troll has a club; with the set power 50 %
@@ -285,56 +263,50 @@ public static partial class BreakRules
     /// "Unarmed".
     public static string BoostedSet(bool setActive, float roll)
     {
-        if (RuleLog.Due("BreakRules.BoostedSet", 2d))
+        if (RuleLog.Due("BreakRules.BoostedSet", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BoostedSet", 2d, $"BreakRules.BoostedSet(setActive={setActive}, roll={roll})");
+            RuleLog.Every("BreakRules.BoostedSet", RuleLog.StatusSeconds, $"BreakRules.BoostedSet(setActive={setActive}, roll={roll})");
         }
 
         if (!setActive)
         {
+            string logSet = LogSet;
+            if (RuleLog.Due("BreakRules.BoostedSet:136", RuleLog.StatusSeconds))
             {
-                string logSet = LogSet;
-                if (RuleLog.Due("BreakRules.BoostedSet:136", 2d))
-                {
-                    RuleLog.Every("BreakRules.BoostedSet:136", 2d,
-                        $"BreakRules.BoostedSet: returns {logSet} (line 136)");
-                }
-
-                return logSet;
+                RuleLog.Every("BreakRules.BoostedSet:136", RuleLog.StatusSeconds,
+                    $"BreakRules.BoostedSet: returns {logSet}");
             }
+
+            return logSet;
         }
 
+        string boostedSet = roll < 0.5f ? UnarmedSet : LogSet;
+        if (RuleLog.Due("BreakRules.BoostedSet:139", RuleLog.StatusSeconds))
         {
-            string boostedSet = roll < 0.5f ? UnarmedSet : LogSet;
-            if (RuleLog.Due("BreakRules.BoostedSet:139", 2d))
-            {
-                RuleLog.Every("BreakRules.BoostedSet:139", 2d,
-                    $"BreakRules.BoostedSet: returns {boostedSet} (line 139)");
-            }
-
-            return boostedSet;
+            RuleLog.Every("BreakRules.BoostedSet:139", RuleLog.StatusSeconds,
+                $"BreakRules.BoostedSet: returns {boostedSet}");
         }
+
+        return boostedSet;
     }
 
     /// D-123 (user: "no more than 15 trolls tamed globally per player"): another troll may be tamed. Expected outcome:
     /// living &lt; cap.
     public static bool MayTameMore(int living, int cap)
     {
-        if (RuleLog.Due("BreakRules.MayTameMore", 2d))
+        if (RuleLog.Due("BreakRules.MayTameMore", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.MayTameMore", 2d, $"BreakRules.MayTameMore(living={living}, cap={cap})");
+            RuleLog.Every("BreakRules.MayTameMore", RuleLog.StatusSeconds, $"BreakRules.MayTameMore(living={living}, cap={cap})");
         }
 
+        bool mayTameMore = living < (cap < 1 ? 1 : cap);
+        if (RuleLog.Due("BreakRules.MayTameMore:146", RuleLog.StatusSeconds))
         {
-            bool mayTameMore = living < (cap < 1 ? 1 : cap);
-            if (RuleLog.Due("BreakRules.MayTameMore:146", 2d))
-            {
-                RuleLog.Every("BreakRules.MayTameMore:146", 2d,
-                    $"BreakRules.MayTameMore: returns {mayTameMore} (line 146)");
-            }
-
-            return mayTameMore;
+            RuleLog.Every("BreakRules.MayTameMore:146", RuleLog.StatusSeconds,
+                $"BreakRules.MayTameMore: returns {mayTameMore}");
         }
+
+        return mayTameMore;
     }
 
     /// D-125: stagger damage the set wearer takes (resistance 0 .. 1). Expected outcome: damage x (1 - resistance),
@@ -357,15 +329,13 @@ public static partial class BreakRules
         }
 
         float d = damage * (1f - resistance);
+        float staggerTaken = d > 0f ? d : 0f;
+        if (RuleLog.IsOn())
         {
-            float staggerTaken = d > 0f ? d : 0f;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BreakRules.StaggerTaken: returns {staggerTaken} (line 164)");
-            }
-
-            return staggerTaken;
+            RuleLog.Verbose($"BreakRules.StaggerTaken: returns {staggerTaken}");
         }
+
+        return staggerTaken;
     }
 
     /// D-131 (user: "when they enter water, they are to keep 15m away from the player at all times"): the troll counts
@@ -373,20 +343,18 @@ public static partial class BreakRules
     /// Expected outcome: true in water.
     public static bool InWater(float depth, bool swimming)
     {
-        if (RuleLog.Due("BreakRules.InWater", 2d))
+        if (RuleLog.Due("BreakRules.InWater", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.InWater", 2d, $"BreakRules.InWater(depth={depth}, swimming={swimming})");
+            RuleLog.Every("BreakRules.InWater", RuleLog.StatusSeconds, $"BreakRules.InWater(depth={depth}, swimming={swimming})");
         }
 
+        bool inWater = swimming || depth > InWaterDepth;
+        if (RuleLog.Due("BreakRules.InWater:172", RuleLog.StatusSeconds))
         {
-            bool inWater = swimming || depth > InWaterDepth;
-            if (RuleLog.Due("BreakRules.InWater:172", 2d))
-            {
-                RuleLog.Every("BreakRules.InWater:172", 2d, $"BreakRules.InWater: returns {inWater} (line 172)");
-            }
-
-            return inWater;
+            RuleLog.Every("BreakRules.InWater:172", RuleLog.StatusSeconds, $"BreakRules.InWater: returns {inWater}");
         }
+
+        return inWater;
     }
 
     /// D-131: the troll stands still on the ring when it is within WaterKeepBand of the keep distance (no
@@ -395,43 +363,39 @@ public static partial class BreakRules
     /// hold.
     public static bool HoldsRing(float distance, float keep)
     {
-        if (RuleLog.Due("BreakRules.HoldsRing", 2d))
+        if (RuleLog.Due("BreakRules.HoldsRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.HoldsRing", 2d, $"BreakRules.HoldsRing(distance={distance}, keep={keep})");
+            RuleLog.Every("BreakRules.HoldsRing", RuleLog.StatusSeconds, $"BreakRules.HoldsRing(distance={distance}, keep={keep})");
         }
 
+        bool holdsRing = distance >= keep - WaterKeepBand && distance <= keep + WaterKeepBand;
+        if (RuleLog.Due("BreakRules.HoldsRing:180", RuleLog.StatusSeconds))
         {
-            bool holdsRing = distance >= keep - WaterKeepBand && distance <= keep + WaterKeepBand;
-            if (RuleLog.Due("BreakRules.HoldsRing:180", 2d))
-            {
-                RuleLog.Every("BreakRules.HoldsRing:180", 2d,
-                    $"BreakRules.HoldsRing: returns {holdsRing} (line 180)");
-            }
-
-            return holdsRing;
+            RuleLog.Every("BreakRules.HoldsRing:180", RuleLog.StatusSeconds,
+                $"BreakRules.HoldsRing: returns {holdsRing}");
         }
+
+        return holdsRing;
     }
 
     /// D-131: how far the troll is behind the ring (for the D-130 swim catch-up). Expected outcome: distance - keep,
     /// never below 0.
     public static float BehindRing(float distance, float keep)
     {
-        if (RuleLog.Due("BreakRules.BehindRing", 2d))
+        if (RuleLog.Due("BreakRules.BehindRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.BehindRing", 2d, $"BreakRules.BehindRing(distance={distance}, keep={keep})");
+            RuleLog.Every("BreakRules.BehindRing", RuleLog.StatusSeconds, $"BreakRules.BehindRing(distance={distance}, keep={keep})");
         }
 
         float d = distance - (keep > 0f ? keep : 0f);
+        float behindRing = d > 0f ? d : 0f;
+        if (RuleLog.Due("BreakRules.BehindRing:188", RuleLog.StatusSeconds))
         {
-            float behindRing = d > 0f ? d : 0f;
-            if (RuleLog.Due("BreakRules.BehindRing:188", 2d))
-            {
-                RuleLog.Every("BreakRules.BehindRing:188", 2d,
-                    $"BreakRules.BehindRing: returns {behindRing} (line 188)");
-            }
-
-            return behindRing;
+            RuleLog.Every("BreakRules.BehindRing:188", RuleLog.StatusSeconds,
+                $"BreakRules.BehindRing: returns {behindRing}");
         }
+
+        return behindRing;
     }
 
     /// D-129 (user: "make them walk at 3x speed when they are in 1.5m into the water"): the troll wades now. Starts at
@@ -439,34 +403,30 @@ public static partial class BreakRules
     /// has it swimming. Expected outcome: wading or not.
     public static bool Wading(bool wasWading, float depth, float wadeDepth, bool swimming)
     {
-        if (RuleLog.Due("BreakRules.Wading", 2d))
+        if (RuleLog.Due("BreakRules.Wading", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("BreakRules.Wading", 2d,
+            RuleLog.Every("BreakRules.Wading", RuleLog.StatusSeconds,
                 $"BreakRules.Wading(wasWading={wasWading}, depth={depth}, wadeDepth={wadeDepth}, swimming={swimming})");
         }
 
         if (swimming)
         {
+            if (RuleLog.Due("BreakRules.Wading:198", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("BreakRules.Wading:198", 2d))
-                {
-                    RuleLog.Every("BreakRules.Wading:198", 2d,
-                        $"BreakRules.Wading: returns false (line 198) - inputs (wasWading={wasWading}, " +
-                        $"depth={depth}, wadeDepth={wadeDepth}, swimming={swimming})");
-                }
-
-                return false;
+                RuleLog.Every("BreakRules.Wading:198", RuleLog.StatusSeconds,
+                    $"BreakRules.Wading: returns false - inputs (wasWading={wasWading}, " +
+                    $"depth={depth}, wadeDepth={wadeDepth}, swimming={swimming})");
             }
+
+            return false;
         }
 
+        bool wadingResult = depth >= (wasWading ? wadeDepth - WadeLeaveMargin : wadeDepth);
+        if (RuleLog.Due("BreakRules.Wading:201", RuleLog.StatusSeconds))
         {
-            bool wadingResult = depth >= (wasWading ? wadeDepth - WadeLeaveMargin : wadeDepth);
-            if (RuleLog.Due("BreakRules.Wading:201", 2d))
-            {
-                RuleLog.Every("BreakRules.Wading:201", 2d, $"BreakRules.Wading: returns {wadingResult} (line 201)");
-            }
-
-            return wadingResult;
+            RuleLog.Every("BreakRules.Wading:201", RuleLog.StatusSeconds, $"BreakRules.Wading: returns {wadingResult}");
         }
+
+        return wadingResult;
     }
 }

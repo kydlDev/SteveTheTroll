@@ -1,3 +1,5 @@
+// RidingFeature.cs - T-213: the rideable troll (MIGRATION_DECISIONS A4). Gate: [General] EnableMod AND ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -22,9 +24,9 @@ internal sealed class RidingFeature : IFeature
 
     internal RidingFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RidingFeature.RidingFeature", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RidingFeature.RidingFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RidingFeature.RidingFeature", 2d,
+            ModLog.Every("RidingFeature.RidingFeature", RuleLog.StatusSeconds,
                 $"RidingFeature.RidingFeature(installedAtStart={installedAtStart})");
         }
 
@@ -35,15 +37,13 @@ internal sealed class RidingFeature : IFeature
 
     public bool IsEnabled()
     {
+        bool isEnabled = ModSettings.RidingOn;
+        if (RuleLog.IsOn())
         {
-            bool isEnabled = ModSettings.RidingOn;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"RidingFeature.IsEnabled: returns {isEnabled} (line 39)");
-            }
-
-            return isEnabled;
+            ModLog.Verbose($"RidingFeature.IsEnabled: returns {isEnabled}");
         }
+
+        return isEnabled;
     }
 
     public bool Start()

@@ -1,3 +1,5 @@
+// FarmSpotMemory.cs - User 2026-10-31 (D-163): (1) beyond FarmMaxRange the troll walks to the nearest source ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -28,9 +30,9 @@ internal sealed class FarmSpotMemory
 
     internal FarmSpotMemory(Component troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.FarmSpotMemory", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmSpotMemory.FarmSpotMemory", 2d, $"FarmSpotMemory.FarmSpotMemory(troll={troll})");
+            ModLog.Every("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds, $"FarmSpotMemory.FarmSpotMemory(troll={troll})");
         }
 
         _troll = troll;
@@ -39,37 +41,33 @@ internal sealed class FarmSpotMemory
     /// The place of the last source this troll worked on (its ZDO). Expected outcome: false when it has none.
     internal bool Spot(out Vector3 spot)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmSpotMemory.Spot", 2d, $"FarmSpotMemory.Spot: entered (tick {Environment.TickCount})");
+            ModLog.Every("FarmSpotMemory.Spot", RuleLog.StatusSeconds, $"FarmSpotMemory.Spot: entered (tick {Environment.TickCount})");
         }
 
         spot = Vector3.zero;
         ZNetView view = _troll.GetComponent<ZNetView>();
         if (view == null || !view.IsValid())
         {
+            bool spotResult = spot != Vector3.zero;
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot:44", RuleLog.StatusSeconds))
             {
-                bool spotResult = spot != Vector3.zero;
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot:44", 2d))
-                {
-                    ModLog.Every("FarmSpotMemory.Spot:44", 2d,
-                        $"FarmSpotMemory.Spot: returns {spotResult} (line 44)");
-                }
-
-                return spotResult;
+                ModLog.Every("FarmSpotMemory.Spot:44", RuleLog.StatusSeconds,
+                    $"FarmSpotMemory.Spot: returns {spotResult}");
             }
+
+            return spotResult;
         }
 
         spot = view.GetZDO().GetVec3(SpotKey, Vector3.zero);
+        bool spotValue = spot != Vector3.zero;
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot:48", RuleLog.StatusSeconds))
         {
-            bool spotValue = spot != Vector3.zero;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Spot:48", 2d))
-            {
-                ModLog.Every("FarmSpotMemory.Spot:48", 2d, $"FarmSpotMemory.Spot: returns {spotValue} (line 48)");
-            }
-
-            return spotValue;
+            ModLog.Every("FarmSpotMemory.Spot:48", RuleLog.StatusSeconds, $"FarmSpotMemory.Spot: returns {spotValue}");
         }
+
+        return spotValue;
     }
 
     /// Remembers `at` (owner only - never a network write on another client). Expected outcome: whether it was written.
@@ -97,25 +95,23 @@ internal sealed class FarmSpotMemory
                            " not written (not the owner)");
         }
 
+        bool remember = mine;
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Remember:73", RuleLog.StatusSeconds))
         {
-            bool remember = mine;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.Remember:73", 2d))
-            {
-                ModLog.Every("FarmSpotMemory.Remember:73", 2d,
-                    $"FarmSpotMemory.Remember: returns {remember} (line 73)");
-            }
-
-            return remember;
+            ModLog.Every("FarmSpotMemory.Remember:73", RuleLog.StatusSeconds,
+                $"FarmSpotMemory.Remember: returns {remember}");
         }
+
+        return remember;
     }
 
     /// `p` is within FarBadRadius of a far place given up less than FarBadSeconds ago. Expected outcome: false for a
     /// fresh place.
     internal bool IsBad(Vector3 p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmSpotMemory.IsBad", 2d, $"FarmSpotMemory.IsBad(p={p})");
+            ModLog.Every("FarmSpotMemory.IsBad", RuleLog.StatusSeconds, $"FarmSpotMemory.IsBad(p={p})");
         }
 
         for (int i = _badFar.Count - 1; i >= 0; i--)
@@ -130,27 +126,23 @@ internal sealed class FarmSpotMemory
             d.y = 0f;
             if (d.sqrMagnitude <= FarBadRadius * FarBadRadius)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad:92", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad:92", 2d))
-                    {
-                        ModLog.Every("FarmSpotMemory.IsBad:92", 2d,
-                            $"FarmSpotMemory.IsBad: returns true (line 92) - inputs (p={p})");
-                    }
-
-                    return true;
+                    ModLog.Every("FarmSpotMemory.IsBad:92", RuleLog.StatusSeconds,
+                        $"FarmSpotMemory.IsBad: returns true - inputs (p={p})");
                 }
+
+                return true;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad:96", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.IsBad:96", 2d))
-            {
-                ModLog.Every("FarmSpotMemory.IsBad:96", 2d,
-                    $"FarmSpotMemory.IsBad: returns false (line 96) - inputs (p={p})");
-            }
-
-            return false;
+            ModLog.Every("FarmSpotMemory.IsBad:96", RuleLog.StatusSeconds,
+                $"FarmSpotMemory.IsBad: returns false - inputs (p={p})");
         }
+
+        return false;
     }
 
     /// D-163: the nearest source beyond FarmMaxRange (up to FarmLongRange) the game knows of, outside the bed's no-hit
@@ -181,15 +173,13 @@ internal sealed class FarmSpotMemory
         _badFar.Add(new KeyValuePair<Vector3, float>(p, Time.time + FarBadSeconds));
         ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips " + p.ToString("F0") + " for " +
                        FarBadSeconds.ToString("0") + " s (" + _badFar.Count + " bad far place(s))");
+        int count = _badFar.Count;
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds))
         {
-            int count = _badFar.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.GiveUp:121", 2d))
-            {
-                ModLog.Every("FarmSpotMemory.GiveUp:121", 2d,
-                    $"FarmSpotMemory.GiveUp: returns {count} (line 121)");
-            }
-
-            return count;
+            ModLog.Every("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds,
+                $"FarmSpotMemory.GiveUp: returns {count}");
         }
+
+        return count;
     }
 }

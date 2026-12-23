@@ -1,3 +1,5 @@
+// TrollHubPiece.cs - D-135: on the hub prefab. The first frame after the player placed it (its creator is ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -23,9 +25,9 @@ internal class TrollHubPiece : MonoBehaviour
 
     private void Awake()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Awake", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Awake", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHubPiece.Awake", 2d, $"TrollHubPiece.Awake: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollHubPiece.Awake", RuleLog.StatusSeconds, $"TrollHubPiece.Awake: entered (tick {Environment.TickCount})");
         }
 
         _nview = GetComponent<ZNetView>();
@@ -49,9 +51,9 @@ internal class TrollHubPiece : MonoBehaviour
             Number(_nview.GetZDO());
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Update:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHubPiece.Update:0", 2d,
+            ModLog.Every("TrollHubPiece.Update:0", RuleLog.StatusSeconds,
                 $"TrollHubPiece.Update: owner {mine} (tick {Environment.TickCount})");
         }
     }
@@ -79,9 +81,9 @@ internal class TrollHubPiece : MonoBehaviour
             enabled = false;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Number:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.Number:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHubPiece.Number:0", 2d,
+            ModLog.Every("TrollHubPiece.Number:0", RuleLog.StatusSeconds,
                 $"TrollHubPiece.Number: done - creator {creator} - inputs (zdo={zdo})");
         }
     }
@@ -111,9 +113,9 @@ internal class TrollHubPiece : MonoBehaviour
             Notify.Show(Loc.T("stevethetroll_hub_msg_built", HubRules.DefaultName(no)), Notify.Kind.Good);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.SetUp:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHubPiece.SetUp:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHubPiece.SetUp:0", 2d,
+            ModLog.Every("TrollHubPiece.SetUp:0", RuleLog.StatusSeconds,
                 $"TrollHubPiece.SetUp: done - number {no} - inputs (zdo={zdo}, creator={creator})");
         }
     }

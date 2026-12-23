@@ -1,3 +1,5 @@
+// BackpackPickup.cs - T-008c (D-062, user spec): every second, on the client that owns the troll, items ...
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -90,29 +92,25 @@ internal static partial class BackpackPickup
         _chest = BackpackStore.TryAdd(_zdo, _drop.m_itemData, _store);
         if (_chest < 0)
         {
+            bool takeCurrent = _chest >= 0;
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:102", RuleLog.StatusSeconds))
             {
-                bool takeCurrent = _chest >= 0;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:102", 2d))
-                {
-                    ModLog.Every("BackpackPickup.TakeCurrent:74", 2d,
-                        $"BackpackPickup.TakeCurrent: returns {takeCurrent} (line 102)");
-                }
-
-                return takeCurrent;
+                ModLog.Every("BackpackPickup.TakeCurrent:74", RuleLog.StatusSeconds,
+                    $"BackpackPickup.TakeCurrent: returns {takeCurrent}");
             }
+
+            return takeCurrent;
         }
 
         ZNetScene.instance.Destroy(_drop.gameObject);
+        bool takeCurrentResult = _chest >= 0;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:115", RuleLog.StatusSeconds))
         {
-            bool takeCurrentResult = _chest >= 0;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.TakeCurrent:115", 2d))
-            {
-                ModLog.Every("BackpackPickup.TakeCurrent:78", 2d,
-                    $"BackpackPickup.TakeCurrent: returns {takeCurrentResult} (line 115)");
-            }
-
-            return takeCurrentResult;
+            ModLog.Every("BackpackPickup.TakeCurrent:78", RuleLog.StatusSeconds,
+                $"BackpackPickup.TakeCurrent: returns {takeCurrentResult}");
         }
+
+        return takeCurrentResult;
     }
 
     /// Plugin.Update. Expected outcome: how many items went into backpacks this time.
@@ -125,9 +123,9 @@ internal static partial class BackpackPickup
         }
 
         int tickResult = result;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:134", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Tick:134", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.Tick:134", 2d, $"BackpackPickup.Tick: returns {tickResult} (line 134)");
+            ModLog.Every("BackpackPickup.Tick:134", RuleLog.StatusSeconds, $"BackpackPickup.Tick: returns {tickResult}");
         }
 
         return tickResult;
@@ -140,10 +138,10 @@ internal static partial class BackpackPickup
         Clock.Reset();
         Clock.Start();
         int more = CollectPhase(_resumeAt);
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ResumePass:150", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ResumePass:150", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.ResumePass:0", 2d,
-                $"BackpackPickup.ResumePass: resumed the collect phase, returns {more} (line 150) " +
+            ModLog.Every("BackpackPickup.ResumePass:0", RuleLog.StatusSeconds,
+                $"BackpackPickup.ResumePass: resumed the collect phase, returns {more} " +
                 $"(jobs {Jobs.Count}, resume at {_resumeAt})");
         }
 
@@ -167,10 +165,10 @@ internal static partial class BackpackPickup
         }
 
         int passResult = picked;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.NewPass:175", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.NewPass:175", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.NewPass:0", 2d,
-                $"BackpackPickup.NewPass: returns {passResult} (line 175) (jobs {Jobs.Count}, " +
+            ModLog.Every("BackpackPickup.NewPass:0", RuleLog.StatusSeconds,
+                $"BackpackPickup.NewPass: returns {passResult} (jobs {Jobs.Count}, " +
                 $"drops {(all != null ? all.Count : -1)})");
         }
 
@@ -189,9 +187,9 @@ internal static partial class BackpackPickup
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.FindTrolls:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.FindTrolls:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.FindTrolls:0", 2d, $"BackpackPickup.FindTrolls: {Trolls.Count} troll(s)");
+            ModLog.Every("BackpackPickup.FindTrolls:0", RuleLog.StatusSeconds, $"BackpackPickup.FindTrolls: {Trolls.Count} troll(s)");
         }
     }
 
@@ -208,9 +206,9 @@ internal static partial class BackpackPickup
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.MakeJobs:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.MakeJobs:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.MakeJobs:0", 2d,
+            ModLog.Every("BackpackPickup.MakeJobs:0", RuleLog.StatusSeconds,
                 $"BackpackPickup.MakeJobs: {Jobs.Count} job(s) for {Trolls.Count} troll(s)");
         }
     }
@@ -224,10 +222,10 @@ internal static partial class BackpackPickup
             owner && BackpackStore.Busy(BackpackStore.Store(t)),
             owner && BackpackStore.IsFullCached(view.GetZDO()), false, false, false));
         bool collects = probe.Status == ResponseStatus.Success;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collects:229", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collects:229", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.Collects:229", 2d,
-                $"BackpackPickup.Collects: returns {collects} (line 229) - owner {owner}, status {probe.Status}");
+            ModLog.Every("BackpackPickup.Collects:229", RuleLog.StatusSeconds,
+                $"BackpackPickup.Collects: returns {collects} - owner {owner}, status {probe.Status}");
         }
 
         return collects;
@@ -258,10 +256,10 @@ internal static partial class BackpackPickup
         ReportSlow(Clock.Elapsed.TotalMilliseconds, sinceTrolls, afterScan, scanned, n);
 
         int scanResult = n;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanAndCollect:262", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanAndCollect:262", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.ScanAndCollect:262", 2d,
-                $"BackpackPickup.ScanAndCollect: returns {scanResult} (line 262) - scanned {scanned} of {dropCount}");
+            ModLog.Every("BackpackPickup.ScanAndCollect:262", RuleLog.StatusSeconds,
+                $"BackpackPickup.ScanAndCollect: returns {scanResult} - scanned {scanned} of {dropCount}");
         }
 
         return scanResult;
@@ -288,10 +286,10 @@ internal static partial class BackpackPickup
         }
 
         int looked = i;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanDrops:290", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanDrops:290", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.ScanDrops:290", 2d,
-                $"BackpackPickup.ScanDrops: returns {looked} (line 290) - of {dropCount}, start {start}");
+            ModLog.Every("BackpackPickup.ScanDrops:290", RuleLog.StatusSeconds,
+                $"BackpackPickup.ScanDrops: returns {looked} - of {dropCount}, start {start}");
         }
 
         return looked;
@@ -302,10 +300,10 @@ internal static partial class BackpackPickup
     {
         bool stops = (i & (ScanBudget.CheckEvery - 1)) == 0 && i > 0 &&
                      ScanBudget.ShouldStop(i, Clock.Elapsed.TotalMilliseconds, BudgetMs);
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanStops:303", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ScanStops:303", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.ScanStops:303", 2d,
-                $"BackpackPickup.ScanStops: returns {stops} (line 303) - at {i}");
+            ModLog.Every("BackpackPickup.ScanStops:303", RuleLog.StatusSeconds,
+                $"BackpackPickup.ScanStops: returns {stops} - at {i}");
         }
 
         return stops;
@@ -336,9 +334,9 @@ internal static partial class BackpackPickup
             j.Near.Add(d);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.AssignDrop:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.AssignDrop:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.AssignDrop:0", 2d,
+            ModLog.Every("BackpackPickup.AssignDrop:0", RuleLog.StatusSeconds,
                 $"BackpackPickup.AssignDrop: allowed {ok}, jobs {Jobs.Count}");
         }
     }
@@ -364,9 +362,9 @@ internal static partial class BackpackPickup
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ReportSlow:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.ReportSlow:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.ReportSlow:0", 2d,
+            ModLog.Every("BackpackPickup.ReportSlow:0", RuleLog.StatusSeconds,
                 $"BackpackPickup.ReportSlow: slow {slow}, total {total:F1} ms");
         }
     }
@@ -377,9 +375,9 @@ internal static partial class BackpackPickup
     /// every troll was done, else the job the next frame starts at.
     private static int CollectPhase(int from)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.CollectPhase", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.CollectPhase", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.CollectPhase", 2d,
+            ModLog.Every("BackpackPickup.CollectPhase", RuleLog.StatusSeconds,
                 $"BackpackPickup.CollectPhase(from={from}) of {Jobs.Count} job(s), rotation {_passRotate}");
         }
 
@@ -407,54 +405,48 @@ internal static partial class BackpackPickup
             _next = 0f; // the next frame goes on
         }
 
+        int returnedAtPhase = n;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.CollectPhase:ret", RuleLog.StatusSeconds))
         {
-            int returnedAtPhase = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.CollectPhase:ret", 2d))
-            {
-                ModLog.Every("BackpackPickup.CollectPhase:ret", 2d,
-                    $"BackpackPickup.CollectPhase: returns {returnedAtPhase} (resume at {_resumeAt} of {count} " +
-                    $"job(s))");
-            }
-
-            return returnedAtPhase;
+            ModLog.Every("BackpackPickup.CollectPhase:ret", RuleLog.StatusSeconds,
+                $"BackpackPickup.CollectPhase: returns {returnedAtPhase} (resume at {_resumeAt} of {count} " +
+                $"job(s))");
         }
+
+        return returnedAtPhase;
     }
 
     private static bool IsAllowed(ItemDrop d)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.IsAllowed", 2d, $"BackpackPickup.IsAllowed(d={d})");
+            ModLog.Every("BackpackPickup.IsAllowed", RuleLog.StatusSeconds, $"BackpackPickup.IsAllowed(d={d})");
         }
 
         bool ok;
         int id = d.GetInstanceID();
         if (AllowedDrop.TryGetValue(id, out ok))
         {
+            bool isAllowed = ok;
+            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:426", RuleLog.StatusSeconds))
             {
-                bool isAllowed = ok;
-                if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:426", 2d))
-                {
-                    ModLog.Every("BackpackPickup.IsAllowed:193", 2d,
-                        $"BackpackPickup.IsAllowed: returns {isAllowed} (line 426)");
-                }
-
-                return isAllowed;
+                ModLog.Every("BackpackPickup.IsAllowed:193", RuleLog.StatusSeconds,
+                    $"BackpackPickup.IsAllowed: returns {isAllowed}");
             }
+
+            return isAllowed;
         }
 
         ok = Allowed.Contains(Utils.GetPrefabName(d.gameObject));
         AllowedDrop[id] = ok;
+        bool isAllowedResult = ok;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:440", RuleLog.StatusSeconds))
         {
-            bool isAllowedResult = ok;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.IsAllowed:440", 2d))
-            {
-                ModLog.Every("BackpackPickup.IsAllowed:198", 2d,
-                    $"BackpackPickup.IsAllowed: returns {isAllowedResult} (line 440)");
-            }
-
-            return isAllowedResult;
+            ModLog.Every("BackpackPickup.IsAllowed:198", RuleLog.StatusSeconds,
+                $"BackpackPickup.IsAllowed: returns {isAllowedResult}");
         }
+
+        return isAllowedResult;
     }
 
     private static int Collect(Job job)
@@ -483,10 +475,10 @@ internal static partial class BackpackPickup
             _store = null;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:476", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.Collect:476", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.Collect:0", 2d,
-                $"BackpackPickup.Collect: returns {picked} (line 476) - inputs (job={job})");
+            ModLog.Every("BackpackPickup.Collect:0", RuleLog.StatusSeconds,
+                $"BackpackPickup.Collect: returns {picked} - inputs (job={job})");
         }
 
         return picked;

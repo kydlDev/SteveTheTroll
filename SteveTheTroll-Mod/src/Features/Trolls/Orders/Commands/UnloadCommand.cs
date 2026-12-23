@@ -1,3 +1,5 @@
+// UnloadCommand.cs - D-170 (D-143): walk to the hub / bed and empty the backpack into the depot
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -9,9 +11,9 @@ internal sealed class UnloadCommand : Command<bool>
 {
     internal UnloadCommand(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("UnloadCommand.UnloadCommand", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("UnloadCommand.UnloadCommand", 2d, $"UnloadCommand.UnloadCommand(troll={troll})");
+            ModLog.Every("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds, $"UnloadCommand.UnloadCommand(troll={troll})");
         }
 
         Troll = troll;

@@ -1,3 +1,5 @@
+// TrollFur.cs - D-020 shell fur, shared by the Unity fit scene and the mod (compiled into both). Adds ...
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;

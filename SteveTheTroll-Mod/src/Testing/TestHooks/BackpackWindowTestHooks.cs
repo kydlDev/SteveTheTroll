@@ -1,3 +1,5 @@
+// BackpackWindowTestHooks.cs - Hooks of the one-window troll backpack and of the depot spread (user 2026-12-11)
+
 using System;
 using System.Collections.Generic;
 using HarmonyLib;

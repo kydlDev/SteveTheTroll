@@ -1,3 +1,5 @@
+// SlippersFeature.cs - The Fluffy Slippers (MIGRATION_DECISIONS A4). Gate: [General] EnableMod AND [Slippers] ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -22,9 +24,9 @@ internal sealed class SlippersFeature : IFeature
 
     internal SlippersFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.SlippersFeature", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.SlippersFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlippersFeature.SlippersFeature", 2d,
+            ModLog.Every("SlippersFeature.SlippersFeature", RuleLog.StatusSeconds,
                 $"SlippersFeature.SlippersFeature(installedAtStart={installedAtStart})");
         }
 
@@ -40,16 +42,14 @@ internal sealed class SlippersFeature : IFeature
             ModLog.Verbose($"SlippersFeature.IsEnabled: entered (tick {Environment.TickCount})");
         }
 
+        bool slippersOn = ModSettings.SlippersOn;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.IsEnabled:34", RuleLog.StatusSeconds))
         {
-            bool slippersOn = ModSettings.SlippersOn;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.IsEnabled:34", 2d))
-            {
-                ModLog.Every("SlippersFeature.IsEnabled:34", 2d,
-                    $"SlippersFeature.IsEnabled: returns {slippersOn} (line 34)");
-            }
-
-            return slippersOn;
+            ModLog.Every("SlippersFeature.IsEnabled:34", RuleLog.StatusSeconds,
+                $"SlippersFeature.IsEnabled: returns {slippersOn}");
         }
+
+        return slippersOn;
     }
 
     public bool Start()
@@ -59,16 +59,14 @@ internal sealed class SlippersFeature : IFeature
             ModLog.Warn(
                 $"SlippersFeature: switched on, but the slippers were not added to the game at start - restart the " +
                 $"game to get them (tick {Environment.TickCount})");
+            bool startResult = _installed;
+            if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.Start:43", RuleLog.StatusSeconds))
             {
-                bool startResult = _installed;
-                if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.Start:43", 2d))
-                {
-                    ModLog.Every("SlippersFeature.Start:43", 2d,
-                        $"SlippersFeature.Start: returns {startResult} (line 43)");
-                }
-
-                return startResult;
+                ModLog.Every("SlippersFeature.Start:43", RuleLog.StatusSeconds,
+                    $"SlippersFeature.Start: returns {startResult}");
             }
+
+            return startResult;
         }
 
         bool tab = HubTabs.AddSlippers();
@@ -83,14 +81,12 @@ internal sealed class SlippersFeature : IFeature
         bool item = KyItemsContributions.Drop("slippers");
         ModLog.Verbose("SlippersFeature: stopped (tab removed " + tab + ", KY-Items dropped " + item +
                        "; the item stays in the game until restart)");
+        bool stop = tab && item;
+        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.Stop:58", RuleLog.StatusSeconds))
         {
-            bool stop = tab && item;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.Stop:58", 2d))
-            {
-                ModLog.Every("SlippersFeature.Stop:58", 2d, $"SlippersFeature.Stop: returns {stop} (line 58)");
-            }
-
-            return stop;
+            ModLog.Every("SlippersFeature.Stop:58", RuleLog.StatusSeconds, $"SlippersFeature.Stop: returns {stop}");
         }
+
+        return stop;
     }
 }

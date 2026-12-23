@@ -1,3 +1,5 @@
+// ExploreTestHooks.cs - D-189: hooks for the farmed-out troll that explores on (user 2026-11-06: tests at ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;

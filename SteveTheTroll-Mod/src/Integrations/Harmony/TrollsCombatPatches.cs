@@ -1,3 +1,5 @@
+// TrollsCombatPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsCombat feature, declared ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -17,22 +19,20 @@ internal static class PlayerPieceGuard_GuardDamage
 {
     internal static bool Prefix(WearNTear __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("PlayerPieceGuard_GuardDamage.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("PlayerPieceGuard_GuardDamage.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlayerPieceGuard_GuardDamage.Prefix", 2d,
+            ModLog.Every("PlayerPieceGuard_GuardDamage.Prefix", RuleLog.StatusSeconds,
                 $"PlayerPieceGuard_GuardDamage.Prefix(__instance={__instance}, hit={hit})");
         }
 
+        bool prefix = PlayerPieceGuard.GuardDamage.Prefix(__instance, hit);
+        if (RuleLog.IsOn() && ModLog.IsDue("PlayerPieceGuard_GuardDamage.Prefix:19", RuleLog.StatusSeconds))
         {
-            bool prefix = PlayerPieceGuard.GuardDamage.Prefix(__instance, hit);
-            if (RuleLog.IsOn() && ModLog.IsDue("PlayerPieceGuard_GuardDamage.Prefix:19", 2d))
-            {
-                ModLog.Every("PlayerPieceGuard_GuardDamage.Prefix:19", 2d,
-                    $"PlayerPieceGuard_GuardDamage.Prefix: returns {prefix} (line 19)");
-            }
-
-            return prefix;
+            ModLog.Every("PlayerPieceGuard_GuardDamage.Prefix:19", RuleLog.StatusSeconds,
+                $"PlayerPieceGuard_GuardDamage.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }
 
@@ -42,9 +42,9 @@ internal static class TrollDefend_PlayerHit
 {
     internal static void Postfix(Character __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend_PlayerHit.Postfix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend_PlayerHit.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend_PlayerHit.Postfix", 2d,
+            ModLog.Every("TrollDefend_PlayerHit.Postfix", RuleLog.StatusSeconds,
                 $"TrollDefend_PlayerHit.Postfix(__instance={__instance}, hit={hit})");
         }
 
@@ -63,23 +63,21 @@ internal static class TrollFarmHitsHook
             ModLog.Verbose($"TrollFarmHitsHook.TargetMethods: entered (tick {Environment.TickCount})");
         }
 
+        IEnumerable<MethodBase> targetMethods = TrollFarmHits.TargetMethods();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHitsHook.TargetMethods:41", RuleLog.StatusSeconds))
         {
-            IEnumerable<MethodBase> targetMethods = TrollFarmHits.TargetMethods();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHitsHook.TargetMethods:41", 2d))
-            {
-                ModLog.Every("TrollFarmHitsHook.TargetMethods:41", 2d,
-                    $"TrollFarmHitsHook.TargetMethods: returns {targetMethods} (line 41)");
-            }
-
-            return targetMethods;
+            ModLog.Every("TrollFarmHitsHook.TargetMethods:41", RuleLog.StatusSeconds,
+                $"TrollFarmHitsHook.TargetMethods: returns {targetMethods}");
         }
+
+        return targetMethods;
     }
 
     internal static void Prefix(object __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHitsHook.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHitsHook.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmHitsHook.Prefix", 2d,
+            ModLog.Every("TrollFarmHitsHook.Prefix", RuleLog.StatusSeconds,
                 $"TrollFarmHitsHook.Prefix(__instance={__instance}, hit={hit})");
         }
 
@@ -93,22 +91,20 @@ internal static class TrollNoHit_NoSwing
 {
     internal static bool Prefix(Humanoid __instance, ref bool __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit_NoSwing.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit_NoSwing.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit_NoSwing.Prefix", 2d,
+            ModLog.Every("TrollNoHit_NoSwing.Prefix", RuleLog.StatusSeconds,
                 $"TrollNoHit_NoSwing.Prefix(__instance={__instance}, __result={__result})");
         }
 
+        bool prefix = TrollNoHit.NoSwing.Prefix(__instance, ref __result);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit_NoSwing.Prefix:58", RuleLog.StatusSeconds))
         {
-            bool prefix = TrollNoHit.NoSwing.Prefix(__instance, ref __result);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit_NoSwing.Prefix:58", 2d))
-            {
-                ModLog.Every("TrollNoHit_NoSwing.Prefix:58", 2d,
-                    $"TrollNoHit_NoSwing.Prefix: returns {prefix} (line 58)");
-            }
-
-            return prefix;
+            ModLog.Every("TrollNoHit_NoSwing.Prefix:58", RuleLog.StatusSeconds,
+                $"TrollNoHit_NoSwing.Prefix: returns {prefix}");
         }
+
+        return prefix;
     }
 }
 
@@ -118,9 +114,9 @@ internal static class TrollWalls_WallHit
 {
     internal static void Prefix(WearNTear __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls_WallHit.Prefix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWalls_WallHit.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWalls_WallHit.Prefix", 2d,
+            ModLog.Every("TrollWalls_WallHit.Prefix", RuleLog.StatusSeconds,
                 $"TrollWalls_WallHit.Prefix(__instance={__instance}, hit={hit})");
         }
 

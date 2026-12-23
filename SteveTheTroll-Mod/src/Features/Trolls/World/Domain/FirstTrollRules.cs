@@ -1,3 +1,5 @@
+// FirstTrollRules.cs - Where the player stands (x, z) and looks (forward x, z; any length, zero = north)
+
 using System;
 using SteveTheTroll.Core;
 
@@ -50,9 +52,9 @@ internal static class FirstTrollRules
     /// </summary>
     internal static bool Step(bool armed, int tamed, float bedDistance, float radius, out bool armedAfter)
     {
-        if (RuleLog.Due("FirstTrollRules.Step", 2d))
+        if (RuleLog.Due("FirstTrollRules.Step", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FirstTrollRules.Step", 2d,
+            RuleLog.Every("FirstTrollRules.Step", RuleLog.StatusSeconds,
                 $"FirstTrollRules.Step(armed={armed}, tamed={tamed}, bedDistance={bedDistance}, radius={radius})");
         }
 
@@ -60,17 +62,15 @@ internal static class FirstTrollRules
         bool inside = usable && bedDistance < radius;
         bool spawn = usable && !inside && armed && tamed <= 0;
         armedAfter = inside || (armed && !spawn);
+        bool stepResult = spawn;
+        if (RuleLog.Due("FirstTrollRules.Step:71", RuleLog.StatusSeconds))
         {
-            bool stepResult = spawn;
-            if (RuleLog.Due("FirstTrollRules.Step:71", 2d))
-            {
-                RuleLog.Every("FirstTrollRules.Step:71", 2d,
-                    $"FirstTrollRules.Step: returns {stepResult} (line 71) - armedAfter={armedAfter}, " +
-                    $"usable={usable}, inside={inside}");
-            }
-
-            return stepResult;
+            RuleLog.Every("FirstTrollRules.Step:71", RuleLog.StatusSeconds,
+                $"FirstTrollRules.Step: returns {stepResult} - armedAfter={armedAfter}, " +
+                $"usable={usable}, inside={inside}");
         }
+
+        return stepResult;
     }
 
     /// <summary>

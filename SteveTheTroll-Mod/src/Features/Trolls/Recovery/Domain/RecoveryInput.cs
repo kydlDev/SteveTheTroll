@@ -1,3 +1,5 @@
+// RecoveryInput.cs - Architecture V2 (D-169): the facts of ONE recovery frame, read from the game by ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -45,9 +47,9 @@ internal struct RecoveryInput
 
     public override string ToString()
     {
-        if (RuleLog.Due("RecoveryInput.ToString", 2d))
+        if (RuleLog.Due("RecoveryInput.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryInput.ToString", 2d,
+            RuleLog.Every("RecoveryInput.ToString", RuleLog.StatusSeconds,
                 $"RecoveryInput.ToString: entered (tick {Environment.TickCount})");
         }
 

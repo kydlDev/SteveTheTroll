@@ -1,3 +1,6 @@
+// RuleLog.cs - Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 ...
+
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,12 +10,18 @@ namespace SteveTheTroll.Core;
 /// <summary>
 ///     Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every method logs". The pure
 ///     code is also compiled into the unit tests, which run without the game, BepInEx or KydlCore, so it cannot call
-///     ModLog itself. Plugin.Awake connects this
-///     to ModLog (Sink / DebugOn);
-///     in the unit tests nothing is connected and every call does nothing.
+///     ModLog itself. Plugin.Awake connects this to ModLog (Sink / DebugOn); in the unit tests nothing is connected and
+///     every call does nothing.
 /// </summary>
 public static class RuleLog
 {
+    /// <summary>Seconds between two status lines of one key: the usual pace of per-call and per-frame lines.</summary>
+    internal const double StatusSeconds = 2d;
+
+    /// <summary>The longest text <see cref="Shown" /> returns before it cuts the value.</summary>
+    internal const int MaxShownLength = 160;
+
+    private const double MillisecondsPerSecond = 1000d;
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
@@ -37,31 +46,31 @@ public static class RuleLog
         return On;
     }
 
+    /// <summary>
+    ///     True when <see cref="Every" /> would write a line for this key now (nothing is recorded): per-frame code
+    ///     asks first and builds the text only then (PROJECT_RULES 38).
+    /// </summary>
+    public static bool Due(string key, double seconds)
+    {
+        bool due = On;
+        if (due)
+        {
+            lock (LastWritten)
+            {
+                due = !LastWritten.TryGetValue(key, out long last) ||
+                      Clock.ElapsedMilliseconds - last >= seconds * MillisecondsPerSecond;
+            }
+        }
+
+        return due;
+    }
+
     /// <summary>Writes the line when debug logging is on.</summary>
     public static void Verbose(string message)
     {
         if (On)
         {
             Sink(message);
-        }
-    }
-
-    /// <summary>
-    ///     Would <see cref="Every" /> write this key now? Does not use up the slot: call it before building an
-    ///     expensive (interpolated) message, so a throttled call allocates nothing (2026-11-27, user: "15 ms is a
-    ///     lot"). Expected outcome: true when a line is due.
-    /// </summary>
-    public static bool Due(string key, double seconds)
-    {
-        if (!On)
-        {
-            return false;
-        }
-
-        long now = Clock.ElapsedMilliseconds;
-        lock (LastWritten)
-        {
-            return !LastWritten.TryGetValue(key, out long last) || now - last >= seconds * 1000d;
         }
     }
 
@@ -79,7 +88,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }
@@ -100,6 +109,8 @@ public static class RuleLog
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : text.Substring(0, 160) + "... (" + text.Length + " chars)";
+        return text.Length <= MaxShownLength
+            ? text
+            : text.Substring(0, MaxShownLength) + "... (" + text.Length + " chars)";
     }
 }

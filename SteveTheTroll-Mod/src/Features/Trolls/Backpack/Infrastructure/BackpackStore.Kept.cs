@@ -25,7 +25,7 @@ internal static partial class BackpackStore
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BackpackStore.Peek:none", 2d, $"BackpackStore.Peek(i={i}): no ZDO, an empty chest");
+                ModLog.Every("BackpackStore.Peek:none", RuleLog.StatusSeconds, $"BackpackStore.Peek(i={i}): no ZDO, an empty chest");
             }
 
             return Read(zdo, i);
@@ -42,7 +42,7 @@ internal static partial class BackpackStore
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.Peek", 2d,
+            ModLog.Every("BackpackStore.Peek", RuleLog.StatusSeconds,
                 $"BackpackStore.Peek(zdo={zdo}, i={i}): known={known}, {kept.Chests[i].NrOfItems()} stack(s)");
         }
 
@@ -65,7 +65,7 @@ internal static partial class BackpackStore
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.ChestsOf", 2d, $"BackpackStore.ChestsOf(zdo={zdo}): {Kept.Count} troll(s) kept");
+            ModLog.Every("BackpackStore.ChestsOf", RuleLog.StatusSeconds, $"BackpackStore.ChestsOf(zdo={zdo}): {Kept.Count} troll(s) kept");
         }
 
         return kept;
@@ -79,7 +79,7 @@ internal static partial class BackpackStore
         kept.Data[i] = zdo.GetByteArray(Keys[i]);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.KeepWritten", 2d, $"BackpackStore.KeepWritten(zdo={zdo}, i={i})");
+            ModLog.Every("BackpackStore.KeepWritten", RuleLog.StatusSeconds, $"BackpackStore.KeepWritten(zdo={zdo}, i={i})");
         }
     }
 
@@ -88,7 +88,7 @@ internal static partial class BackpackStore
         bool had = Kept.Remove(zdo.m_uid);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackpackStore.ForgetChests", 2d, $"BackpackStore.ForgetChests(zdo={zdo}): had={had}");
+            ModLog.Every("BackpackStore.ForgetChests", RuleLog.StatusSeconds, $"BackpackStore.ForgetChests(zdo={zdo}): had={had}");
         }
     }
 

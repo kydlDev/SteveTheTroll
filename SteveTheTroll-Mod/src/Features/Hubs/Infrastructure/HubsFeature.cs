@@ -1,3 +1,5 @@
+// HubsFeature.cs - The Troll Hub building (D-135, MIGRATION_DECISIONS A4). Gate: [General] EnableMod AND ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -22,9 +24,9 @@ internal sealed class HubsFeature : IFeature
 
     internal HubsFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.HubsFeature", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.HubsFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubsFeature.HubsFeature", 2d,
+            ModLog.Every("HubsFeature.HubsFeature", RuleLog.StatusSeconds,
                 $"HubsFeature.HubsFeature(installedAtStart={installedAtStart})");
         }
 
@@ -40,16 +42,14 @@ internal sealed class HubsFeature : IFeature
             ModLog.Verbose($"HubsFeature.IsEnabled: entered (tick {Environment.TickCount})");
         }
 
+        bool hubsOn = ModSettings.HubsOn;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.IsEnabled:35", RuleLog.StatusSeconds))
         {
-            bool hubsOn = ModSettings.HubsOn;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.IsEnabled:35", 2d))
-            {
-                ModLog.Every("HubsFeature.IsEnabled:35", 2d,
-                    $"HubsFeature.IsEnabled: returns {hubsOn} (line 35)");
-            }
-
-            return hubsOn;
+            ModLog.Every("HubsFeature.IsEnabled:35", RuleLog.StatusSeconds,
+                $"HubsFeature.IsEnabled: returns {hubsOn}");
         }
+
+        return hubsOn;
     }
 
     public bool Start()
@@ -59,15 +59,13 @@ internal sealed class HubsFeature : IFeature
             ModLog.Warn(
                 $"HubsFeature: switched on, but the Troll Hub was not added to the game at start - restart the game " +
                 $"to get it (tick {Environment.TickCount})");
+            bool startResult = _installed;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.Start:44", RuleLog.StatusSeconds))
             {
-                bool startResult = _installed;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubsFeature.Start:44", 2d))
-                {
-                    ModLog.Every("HubsFeature.Start:44", 2d, $"HubsFeature.Start: returns {startResult} (line 44)");
-                }
-
-                return startResult;
+                ModLog.Every("HubsFeature.Start:44", RuleLog.StatusSeconds, $"HubsFeature.Start: returns {startResult}");
             }
+
+            return startResult;
         }
 
         bool tab = HubTabs.AddHub();

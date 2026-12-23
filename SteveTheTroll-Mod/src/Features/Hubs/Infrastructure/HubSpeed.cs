@@ -1,3 +1,5 @@
+// HubSpeed.cs - D-135 (user 2026-10-30): with Troll Hubs on and the set bonus active, a tamed troll ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -25,17 +27,17 @@ internal static class HubSpeed
 
     private static bool SetActiveFor(long owner)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.SetActiveFor", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.SetActiveFor", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.SetActiveFor", 2d, $"HubSpeed.SetActiveFor(owner={owner})");
+            ModLog.Every("HubSpeed.SetActiveFor", RuleLog.StatusSeconds, $"HubSpeed.SetActiveFor(owner={owner})");
         }
 
         int h = CostumeItems.SetEffectHash;
         bool active = h != 0 && OwnerHas(owner, h);
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.SetActiveFor:41", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.SetActiveFor:41", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.SetActiveFor:0", 2d,
-                $"HubSpeed.SetActiveFor: returns {active} (line 41) - inputs (owner={owner}, hash={h})");
+            ModLog.Every("HubSpeed.SetActiveFor:0", RuleLog.StatusSeconds,
+                $"HubSpeed.SetActiveFor: returns {active} - inputs (owner={owner}, hash={h})");
         }
 
         return active;
@@ -54,10 +56,10 @@ internal static class HubSpeed
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.OwnerHas:62", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.OwnerHas:62", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.OwnerHas:62", 2d,
-                $"HubSpeed.OwnerHas: returns {has} (line 62) - inputs (owner={owner})");
+            ModLog.Every("HubSpeed.OwnerHas:62", RuleLog.StatusSeconds,
+                $"HubSpeed.OwnerHas: returns {has} - inputs (owner={owner})");
         }
 
         return has;
@@ -66,9 +68,9 @@ internal static class HubSpeed
     /// Flat metres from the troll to the nearest hub of its owner (-1 = none), refreshed once a second.
     internal static float Nearest(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Nearest", 2d, $"HubSpeed.Nearest(c={c})");
+            ModLog.Every("HubSpeed.Nearest", RuleLog.StatusSeconds, $"HubSpeed.Nearest(c={c})");
         }
 
         int id = c.GetInstanceID();
@@ -87,62 +89,54 @@ internal static class HubSpeed
             s.NearestM = d;
         }
 
+        float nearestResult = s.NearestM;
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest:95", RuleLog.StatusSeconds))
         {
-            float nearestResult = s.NearestM;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest:95", 2d))
-            {
-                ModLog.Every("HubSpeed.Nearest:95", 2d, $"HubSpeed.Nearest: returns {nearestResult} (line 95)");
-            }
-
-            return nearestResult;
+            ModLog.Every("HubSpeed.Nearest:95", RuleLog.StatusSeconds, $"HubSpeed.Nearest: returns {nearestResult}");
         }
+
+        return nearestResult;
     }
 
     /// The movement / animation factor of a tamed troll. Expected outcome: `tamed` unless hubs are on, the owner has
     /// the set bonus and the troll is inside a hub circle (1.5) or has no hub within 2250 m (half).
     internal static float Factor(Character c, float tamed)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Factor", 2d, $"HubSpeed.Factor(c={c}, tamed={tamed})");
+            ModLog.Every("HubSpeed.Factor", RuleLog.StatusSeconds, $"HubSpeed.Factor(c={c}, tamed={tamed})");
         }
 
         if (c == null || !ModSettings.HubsOn)
         {
+            float factorResult = tamed;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:117", RuleLog.StatusSeconds))
             {
-                float factorResult = tamed;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:117", 2d))
-                {
-                    ModLog.Every("HubSpeed.Factor:117", 2d, $"HubSpeed.Factor: returns {factorResult} (line 117)");
-                }
-
-                return factorResult;
+                ModLog.Every("HubSpeed.Factor:117", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {factorResult}");
             }
+
+            return factorResult;
         }
 
         long owner = TrollTaming.Owner(c);
         if (owner == 0L || !SetActiveFor(owner))
         {
+            float tamedResult = tamed;
+            if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:131", RuleLog.StatusSeconds))
             {
-                float tamedResult = tamed;
-                if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:131", 2d))
-                {
-                    ModLog.Every("HubSpeed.Factor:131", 2d, $"HubSpeed.Factor: returns {tamedResult} (line 131)");
-                }
-
-                return tamedResult;
+                ModLog.Every("HubSpeed.Factor:131", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {tamedResult}");
             }
+
+            return tamedResult;
         }
 
+        float speedFactor = HubRules.SpeedFactor(tamed, true, true, Nearest(c));
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:142", RuleLog.StatusSeconds))
         {
-            float speedFactor = HubRules.SpeedFactor(tamed, true, true, Nearest(c));
-            if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:142", 2d))
-            {
-                ModLog.Every("HubSpeed.Factor:142", 2d, $"HubSpeed.Factor: returns {speedFactor} (line 142)");
-            }
-
-            return speedFactor;
+            ModLog.Every("HubSpeed.Factor:142", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {speedFactor}");
         }
+
+        return speedFactor;
     }
 
     /// Plugin.Update (every 5 s): tells the player once in a while when own trolls work at half speed for lack of a
@@ -162,10 +156,10 @@ internal static class HubSpeed
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Tick:168", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Tick:168", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Tick:168", 2d,
-                $"HubSpeed.Tick: returns {slow} (line 168) (tick {Environment.TickCount})");
+            ModLog.Every("HubSpeed.Tick:168", RuleLog.StatusSeconds,
+                $"HubSpeed.Tick: returns {slow} (tick {Environment.TickCount})");
         }
 
         return slow;
@@ -184,10 +178,10 @@ internal static class HubSpeed
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.CountSlow:189", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.CountSlow:189", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.CountSlow:189", 2d,
-                $"HubSpeed.CountSlow: returns {slow} (line 189) - inputs (me={me})");
+            ModLog.Every("HubSpeed.CountSlow:189", RuleLog.StatusSeconds,
+                $"HubSpeed.CountSlow: returns {slow} - inputs (me={me})");
         }
 
         return slow;
@@ -209,9 +203,9 @@ internal static class HubSpeed
             _nextNotice = 0f;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Warn:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Warn:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Warn:0", 2d, $"HubSpeed.Warn: slow {slow}");
+            ModLog.Every("HubSpeed.Warn:0", RuleLog.StatusSeconds, $"HubSpeed.Warn: slow {slow}");
         }
     }
 

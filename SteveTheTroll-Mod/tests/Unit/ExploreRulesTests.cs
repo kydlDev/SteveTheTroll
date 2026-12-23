@@ -1,3 +1,5 @@
+// ExploreRulesTests.cs - D-189: the exploration point of a troll that has farmed everything around its hub ...
+
 using System;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 

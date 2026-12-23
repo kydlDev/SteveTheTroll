@@ -1,3 +1,5 @@
+// TrollFlight.cs - NEXT_STEPS item 0 / D-181 (PROJECT_RULES 28): every own tamed troll the registry sees ...
+
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using SteveTheTroll.Core;
@@ -48,22 +50,20 @@ internal static class TrollFlight
     /// </summary>
     internal static string Facts(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFlight.Facts", 2d, $"TrollFlight.Facts(troll={troll})");
+            ModLog.Every("TrollFlight.Facts", RuleLog.StatusSeconds, $"TrollFlight.Facts(troll={troll})");
         }
 
         if (troll == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts:46", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFlight.Facts:46", 2d))
-                {
-                    ModLog.Every("TrollFlight.Facts:46", 2d,
-                        $"TrollFlight.Facts: returns \"gone\" (line 46) - inputs (troll={troll})");
-                }
-
-                return "gone";
+                ModLog.Every("TrollFlight.Facts:46", RuleLog.StatusSeconds,
+                    $"TrollFlight.Facts: returns \"gone\" - inputs (troll={troll})");
             }
+
+            return "gone";
         }
 
         string farm = TrollFarming.Farming(troll);

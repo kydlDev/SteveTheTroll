@@ -1,3 +1,5 @@
+// HubSelectionTests.cs - D-160: several hubs, several owners - which hub a troll uses and whether it may farm / ...
+
 using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

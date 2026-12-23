@@ -1,3 +1,5 @@
+// SlipperFit.cs - The player's foot the slipper goes on: its bones, the player's forward and which foot ...
+
 using System;
 using System.Collections.Generic;
 using JetBrains.Annotations;

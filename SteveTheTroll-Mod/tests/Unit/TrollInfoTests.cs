@@ -1,3 +1,5 @@
+// TrollInfoTests.cs - D-043: tamed troll records in the player's profile (Encode / Decode) and the Trolls ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Ui;

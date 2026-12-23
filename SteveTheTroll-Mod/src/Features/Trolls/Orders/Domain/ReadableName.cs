@@ -1,3 +1,5 @@
+// ReadableName.cs - D-214 (user 2026-11-10: "when manual attacks are given, display the English name of ...
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -43,10 +45,10 @@ internal static class ReadableName
             }
         }
 
-        if (RuleLog.Due("ReadableName.FromPrefab:51", 2d))
+        if (RuleLog.Due("ReadableName.FromPrefab:51", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ReadableName.FromPrefab:51", 2d,
-                $"ReadableName.FromPrefab: returns \"{result}\" (line 51) - inputs (prefab={prefab})");
+            RuleLog.Every("ReadableName.FromPrefab:51", RuleLog.StatusSeconds,
+                $"ReadableName.FromPrefab: returns \"{result}\" - inputs (prefab={prefab})");
         }
 
         return result;
@@ -64,10 +66,10 @@ internal static class ReadableName
             }
         }
 
-        if (RuleLog.Due("ReadableName.RockName:71", 2d))
+        if (RuleLog.Due("ReadableName.RockName:71", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ReadableName.RockName:71", 2d,
-                $"ReadableName.RockName: returns \"{name}\" (line 71) - inputs (lower={lower})");
+            RuleLog.Every("ReadableName.RockName:71", RuleLog.StatusSeconds,
+                $"ReadableName.RockName: returns \"{name}\" - inputs (lower={lower})");
         }
 
         return name;
@@ -106,10 +108,10 @@ internal static class ReadableName
             result = Upper(string.Join(" ", lead.ToArray()));
         }
 
-        if (RuleLog.Due("ReadableName.FromWords:110", 2d))
+        if (RuleLog.Due("ReadableName.FromWords:110", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ReadableName.FromWords:110", 2d,
-                $"ReadableName.FromWords: returns \"{result}\" (line 110) - inputs (p={p})");
+            RuleLog.Every("ReadableName.FromWords:110", RuleLog.StatusSeconds,
+                $"ReadableName.FromWords: returns \"{result}\" - inputs (p={p})");
         }
 
         return result;
@@ -117,9 +119,9 @@ internal static class ReadableName
 
     private static List<string> Split(string p)
     {
-        if (RuleLog.Due("ReadableName.Split", 2d))
+        if (RuleLog.Due("ReadableName.Split", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ReadableName.Split", 2d, $"ReadableName.Split(p={p})");
+            RuleLog.Every("ReadableName.Split", RuleLog.StatusSeconds, $"ReadableName.Split(p={p})");
         }
 
         var words = new List<string>();
@@ -151,32 +153,28 @@ internal static class ReadableName
             words.Add(cur.ToString().ToLowerInvariant());
         }
 
+        List<string> splitResult = words;
+        if (RuleLog.Due("ReadableName.Split:156", RuleLog.StatusSeconds))
         {
-            List<string> splitResult = words;
-            if (RuleLog.Due("ReadableName.Split:156", 2d))
-            {
-                RuleLog.Every("ReadableName.Split:156", 2d, $"ReadableName.Split: returns {splitResult} (line 156)");
-            }
-
-            return splitResult;
+            RuleLog.Every("ReadableName.Split:156", RuleLog.StatusSeconds, $"ReadableName.Split: returns {splitResult}");
         }
+
+        return splitResult;
     }
 
     private static string Upper(string s)
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ReadableName.Upper", 2d, $"ReadableName.Upper(s={s})");
+            RuleLog.Every("ReadableName.Upper", RuleLog.StatusSeconds, $"ReadableName.Upper(s={s})");
         }
 
+        string upperResult = s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+        if (RuleLog.IsOn())
         {
-            string upperResult = s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ReadableName.Upper:174", 2d, $"ReadableName.Upper: returns {upperResult} (line 174)");
-            }
-
-            return upperResult;
+            RuleLog.Every("ReadableName.Upper:174", RuleLog.StatusSeconds, $"ReadableName.Upper: returns {upperResult}");
         }
+
+        return upperResult;
     }
 }

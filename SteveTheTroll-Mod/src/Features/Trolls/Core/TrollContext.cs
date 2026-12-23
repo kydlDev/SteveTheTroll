@@ -1,3 +1,5 @@
+// TrollContext.cs - Architecture V2 (D-169): the mod's lightweight view of ONE game troll - the game owns ...
+
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;

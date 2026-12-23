@@ -1,3 +1,5 @@
+// TrollFrozenWatch.Split1.cs - Troll Frozen Watch
+
 using System.Collections;
 using HarmonyLib;
 using KydlCore.Common;
@@ -20,9 +22,9 @@ internal static partial class TrollFrozenWatch
     /// done; false (nothing changed) when the scene's instance table cannot be reached.
     private static bool DropInstanceKeepZdo(ZNetView view)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Watch.DropInstanceKeepZdo", 2d, $"Watch.DropInstanceKeepZdo(view={view})");
+            ModLog.Every("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds, $"Watch.DropInstanceKeepZdo(view={view})");
         }
 
         ZDO zdo = view.GetZDO();
@@ -30,29 +32,25 @@ internal static partial class TrollFrozenWatch
             AccessTools.Field(typeof(ZNetScene), "m_instances")?.GetValue(ZNetScene.instance) as IDictionary;
         if (zdo == null || instances == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:486", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:486", 2d))
-                {
-                    ModLog.Every("Watch.DropInstanceKeepZdo:298", 2d,
-                        $"Watch.DropInstanceKeepZdo: returns false (line 486) - inputs (view={view})");
-                }
-
-                return false;
+                ModLog.Every("Watch.DropInstanceKeepZdo:298", RuleLog.StatusSeconds,
+                    $"Watch.DropInstanceKeepZdo: returns false - inputs (view={view})");
             }
+
+            return false;
         }
 
         view.ResetZDO();
         instances.Remove(zdo);
         Object.Destroy(view.gameObject);
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:500", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Watch.DropInstanceKeepZdo:500", 2d))
-            {
-                ModLog.Every("Watch.DropInstanceKeepZdo:304", 2d,
-                    $"Watch.DropInstanceKeepZdo: returns true (line 500) - inputs (view={view})");
-            }
-
-            return true;
+            ModLog.Every("Watch.DropInstanceKeepZdo:304", RuleLog.StatusSeconds,
+                $"Watch.DropInstanceKeepZdo: returns true - inputs (view={view})");
         }
+
+        return true;
     }
 
 
@@ -62,15 +60,14 @@ internal static partial class TrollFrozenWatch
         HubInfo hub = HubRegistry.Nearest(me, pos, out d);
         if (hub == null || d <= 0f)
         {
+            // no route known: the lower rungs and the player's message have to do
+            if (RuleLog.IsOn() && ModLog.IsDue("Watch.CatchUp:517", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Watch.CatchUp:517", 2d))
-                {
-                    ModLog.Every("Watch.CatchUp:313", 2d,
-                        $"Watch.CatchUp: returns (line 517) - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
-                }
+                ModLog.Every("Watch.CatchUp:313", RuleLog.StatusSeconds,
+                    $"Watch.CatchUp: returns - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
+            }
 
-                return;
-            } // no route known: the lower rungs and the player's message have to do
+            return;
         }
 
         Vector3 dir = hub.Pos - pos;
@@ -106,9 +103,9 @@ internal static partial class TrollFrozenWatch
 
     private static void Tell(Watch w, Vector3 pos, float still)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tell", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Watch.Tell", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Watch.Tell", 2d, $"Watch.Tell(w={w}, pos={pos}, still={still})");
+            ModLog.Every("Watch.Tell", RuleLog.StatusSeconds, $"Watch.Tell(w={w}, pos={pos}, still={still})");
         }
 
         TrollInfo info = TrollRegistry.Peek().Find(k => k.Id == w.SttId);

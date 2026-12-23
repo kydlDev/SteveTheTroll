@@ -1,3 +1,5 @@
+// CombatTestHooks.Fly.cs - 2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do ...
+
 using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;

@@ -1,3 +1,5 @@
+// RideStill.cs - What a ridden troll does while its rider asks for nothing (T-217 R2 / R5)
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
@@ -42,47 +44,41 @@ internal static class RideStill
     /// then Still up to DriftLimitMetres from the settled place and Drifting beyond it.
     internal static StillVerdict Judge(bool movementExpected, float secondsSinceExpected, float driftMetres)
     {
-        if (RuleLog.Due("RideStill.Judge", 2d))
+        if (RuleLog.Due("RideStill.Judge", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RideStill.Judge", 2d,
+            RuleLog.Every("RideStill.Judge", RuleLog.StatusSeconds,
                 $"RideStill.Judge(movementExpected={movementExpected}, secondsSinceExpected={secondsSinceExpected}, " +
                 $"driftMetres={driftMetres})");
         }
 
         if (movementExpected)
         {
+            StillVerdict driven = StillVerdict.Driven;
+            if (RuleLog.Due("RideStill.Judge:41", RuleLog.StatusSeconds))
             {
-                StillVerdict driven = StillVerdict.Driven;
-                if (RuleLog.Due("RideStill.Judge:41", 2d))
-                {
-                    RuleLog.Every("RideStill.Judge:41", 2d, $"RideStill.Judge: returns {driven} (line 41)");
-                }
-
-                return driven;
+                RuleLog.Every("RideStill.Judge:41", RuleLog.StatusSeconds, $"RideStill.Judge: returns {driven}");
             }
+
+            return driven;
         }
 
         if (secondsSinceExpected < SettleSeconds)
         {
+            StillVerdict settling = StillVerdict.Settling;
+            if (RuleLog.Due("RideStill.Judge:46", RuleLog.StatusSeconds))
             {
-                StillVerdict settling = StillVerdict.Settling;
-                if (RuleLog.Due("RideStill.Judge:46", 2d))
-                {
-                    RuleLog.Every("RideStill.Judge:46", 2d, $"RideStill.Judge: returns {settling} (line 46)");
-                }
-
-                return settling;
+                RuleLog.Every("RideStill.Judge:46", RuleLog.StatusSeconds, $"RideStill.Judge: returns {settling}");
             }
+
+            return settling;
         }
 
+        StillVerdict judge = driftMetres > DriftLimitMetres ? StillVerdict.Drifting : StillVerdict.Still;
+        if (RuleLog.Due("RideStill.Judge:49", RuleLog.StatusSeconds))
         {
-            StillVerdict judge = driftMetres > DriftLimitMetres ? StillVerdict.Drifting : StillVerdict.Still;
-            if (RuleLog.Due("RideStill.Judge:49", 2d))
-            {
-                RuleLog.Every("RideStill.Judge:49", 2d, $"RideStill.Judge: returns {judge} (line 49)");
-            }
-
-            return judge;
+            RuleLog.Every("RideStill.Judge:49", RuleLog.StatusSeconds, $"RideStill.Judge: returns {judge}");
         }
+
+        return judge;
     }
 }

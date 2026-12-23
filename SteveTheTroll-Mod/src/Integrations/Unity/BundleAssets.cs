@@ -1,3 +1,5 @@
+// BundleAssets.cs - D-100 (user: "we have to make sure it all works as it should"): every asset the mod ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -52,20 +54,18 @@ internal static class BundleAssets
 
     private static KeyValuePair<string, Type> Of<T>(string name)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BundleAssets.Of", 2d, $"BundleAssets.Of(name={name})");
+            ModLog.Every("BundleAssets.Of", RuleLog.StatusSeconds, $"BundleAssets.Of(name={name})");
         }
 
+        var ofResult = new KeyValuePair<string, Type>(name, typeof(T));
+        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of:57", RuleLog.StatusSeconds))
         {
-            var ofResult = new KeyValuePair<string, Type>(name, typeof(T));
-            if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of:57", 2d))
-            {
-                ModLog.Every("BundleAssets.Of:57", 2d, $"BundleAssets.Of: returns {ofResult} (line 57)");
-            }
-
-            return ofResult;
+            ModLog.Every("BundleAssets.Of:57", RuleLog.StatusSeconds, $"BundleAssets.Of: returns {ofResult}");
         }
+
+        return ofResult;
     }
 
     /// The asset, or null (warned) when the bundle is not loaded or does not have it.
@@ -79,14 +79,12 @@ internal static class BundleAssets
                         (bundle == null ? "- no bundle loaded" : "not in the bundle"));
         }
 
+        T load = a;
+        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Load:71", RuleLog.StatusSeconds))
         {
-            T load = a;
-            if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Load:71", 2d))
-            {
-                ModLog.Every("BundleAssets.Load:71", 2d, $"BundleAssets.Load: returns {load} (line 71)");
-            }
-
-            return load;
+            ModLog.Every("BundleAssets.Load:71", RuleLog.StatusSeconds, $"BundleAssets.Load: returns {load}");
         }
+
+        return load;
     }
 }

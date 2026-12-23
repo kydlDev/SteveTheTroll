@@ -1,3 +1,5 @@
+// DiagnosticsRulesTests.cs - Diagnostics from the start (PROJECT_RULES 28, user 2026-11-06), checked on the sources:
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

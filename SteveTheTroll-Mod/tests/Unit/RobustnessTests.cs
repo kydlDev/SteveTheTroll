@@ -1,3 +1,5 @@
+// RobustnessTests.cs - D-086 (user: "Are exceptions asserted and handled by tests?"): the pure code reads ...
+
 using System;
 using FsCheck;
 using SteveTheTroll.Ui;

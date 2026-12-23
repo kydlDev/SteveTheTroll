@@ -1,3 +1,5 @@
+// FitGeometry.cs - The pure maths of the fit (troll placement, foot direction, log size, slipper skin ...
+
 using UnityEngine;
 
 namespace SteveTheTroll.Fit;

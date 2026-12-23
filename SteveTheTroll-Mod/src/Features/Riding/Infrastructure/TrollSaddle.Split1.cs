@@ -1,3 +1,5 @@
+// TrollSaddle.Split1.cs - Size split of TrollSaddle (PROJECT_RULES 7): the members of TrollSaddle.cs that did ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -11,15 +13,13 @@ internal sealed partial class TrollSaddle
 {
     public bool IsValid()
     {
+        bool isValid = _troll != null && !_troll.IsDead();
+        if (RuleLog.IsOn())
         {
-            bool isValid = _troll != null && !_troll.IsDead();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollSaddle.IsValid:483", 2d, $"TrollSaddle.IsValid: returns {isValid} (line 483)");
-            }
-
-            return isValid;
+            ModLog.Every("TrollSaddle.IsValid:483", RuleLog.StatusSeconds, $"TrollSaddle.IsValid: returns {isValid}");
         }
+
+        return isValid;
     }
 
 
@@ -28,41 +28,37 @@ internal sealed partial class TrollSaddle
     /// - for the big-step log.
     private string AnimState()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.AnimState", 2d, $"TrollSaddle.AnimState: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollSaddle.AnimState", RuleLog.StatusSeconds, $"TrollSaddle.AnimState: entered (tick {Environment.TickCount})");
         }
 
         Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
         if (an == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:507", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:507", 2d))
-                {
-                    ModLog.Every("TrollSaddle.AnimState:47", 2d,
-                        $"TrollSaddle.AnimState: returns \"no animator\" (line 507) (tick {Environment.TickCount})");
-                }
-
-                return "no animator";
+                ModLog.Every("TrollSaddle.AnimState:47", RuleLog.StatusSeconds,
+                    $"TrollSaddle.AnimState: returns \"no animator\" (tick {Environment.TickCount})");
             }
+
+            return "no animator";
         }
 
         AnimatorClipInfo[] clips = an.GetCurrentAnimatorClipInfo(0);
         string clip = clips.Length > 0 && clips[0].clip != null ? clips[0].clip.name : "-";
+        string animState =
+            $"{clip} {an.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}" +
+            $"{(an.IsInTransition(0) ? " (in transition)" : "")}" +
+            $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, " +
+            $"speed {_troll.GetVelocity().magnitude:F2} m/s";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:525", RuleLog.StatusSeconds))
         {
-            string animState =
-                $"{clip} {an.GetCurrentAnimatorStateInfo(0).normalizedTime:F2}" +
-                $"{(an.IsInTransition(0) ? " (in transition)" : "")}" +
-                $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, " +
-                $"speed {_troll.GetVelocity().magnitude:F2} m/s";
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.AnimState:525", 2d))
-            {
-                ModLog.Every("TrollSaddle.AnimState:52", 2d,
-                    $"TrollSaddle.AnimState: returns {animState} (line 525)");
-            }
-
-            return animState;
+            ModLog.Every("TrollSaddle.AnimState:52", RuleLog.StatusSeconds,
+                $"TrollSaddle.AnimState: returns {animState}");
         }
+
+        return animState;
     }
 
 
@@ -70,23 +66,21 @@ internal sealed partial class TrollSaddle
     // after the game camera has been placed for the frame.
     private void CameraFrame()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.CameraFrame", 2d,
+            ModLog.Every("TrollSaddle.CameraFrame", RuleLog.StatusSeconds,
                 $"TrollSaddle.CameraFrame: entered (tick {Environment.TickCount})");
         }
 
         if (!_sampling || GameCamera.instance == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:548", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CameraFrame:548", 2d))
-                {
-                    ModLog.Every("TrollSaddle.CameraFrame:209", 2d,
-                        $"TrollSaddle.CameraFrame: returns (line 548) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("TrollSaddle.CameraFrame:209", RuleLog.StatusSeconds,
+                    $"TrollSaddle.CameraFrame: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         Vector3 c = GameCamera.instance.transform.position;
@@ -124,9 +118,9 @@ internal sealed partial class TrollSaddle
 
     private static bool InputFree()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.InputFree", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.InputFree", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CameraProbe.InputFree", 2d, $"CameraProbe.InputFree: entered (tick {Environment.TickCount})");
+            ModLog.Every("CameraProbe.InputFree", RuleLog.StatusSeconds, $"CameraProbe.InputFree: entered (tick {Environment.TickCount})");
         }
 
         return !(Chat.instance != null && Chat.instance.HasFocus()) && !Console.IsVisible() && !Menu.IsVisible() &&
@@ -141,15 +135,13 @@ internal sealed partial class TrollSaddle
     {
         if (Time.time < _nextSuspend || _troll == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:608", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.SuspendBehaviours:608", 2d))
-                {
-                    ModLog.Every("CameraProbe.SuspendBehaviours:284", 2d,
-                        $"CameraProbe.SuspendBehaviours: returns (line 608) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("CameraProbe.SuspendBehaviours:284", RuleLog.StatusSeconds,
+                    $"CameraProbe.SuspendBehaviours: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _nextSuspend = Time.time + 0.5f;
@@ -178,9 +170,9 @@ internal sealed partial class TrollSaddle
 
         private void LateUpdate()
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.LateUpdate", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.LateUpdate", RuleLog.StatusSeconds))
             {
-                ModLog.Every("CameraProbe.LateUpdate", 2d,
+                ModLog.Every("CameraProbe.LateUpdate", RuleLog.StatusSeconds,
                     $"CameraProbe.LateUpdate: entered (tick {Environment.TickCount})");
             }
 

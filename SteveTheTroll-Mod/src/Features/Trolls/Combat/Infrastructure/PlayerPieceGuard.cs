@@ -1,3 +1,5 @@
+// PlayerPieceGuard.cs - D-172 (user 2026-11-02: "Protect player pieces"): a tamed troll never damages a piece ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -34,10 +36,10 @@ internal static class PlayerPieceGuard
                 SayOnce(__instance, attacker);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:43", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.Prefix:43", RuleLog.StatusSeconds))
             {
-                ModLog.Every("GuardDamage.Prefix:0", 2d,
-                    $"GuardDamage.Prefix: returns {pass} (line 43) - inputs (__instance={__instance}, hit={hit})");
+                ModLog.Every("GuardDamage.Prefix:0", RuleLog.StatusSeconds,
+                    $"GuardDamage.Prefix: returns {pass} - inputs (__instance={__instance}, hit={hit})");
             }
 
             return pass;
@@ -57,9 +59,9 @@ internal static class PlayerPieceGuard
                             piece.name + " - no damage (D-172)");
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.SayOnce:0", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("GuardDamage.SayOnce:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("GuardDamage.SayOnce:0", 2d, $"GuardDamage.SayOnce: said {Said.Count} piece(s)");
+                ModLog.Every("GuardDamage.SayOnce:0", RuleLog.StatusSeconds, $"GuardDamage.SayOnce: said {Said.Count} piece(s)");
             }
         }
     }

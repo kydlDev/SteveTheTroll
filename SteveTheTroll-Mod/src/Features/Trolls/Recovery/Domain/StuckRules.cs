@@ -1,3 +1,5 @@
+// StuckRules.cs - D-167 (user spec "Troll Movement - Stuck Detection and Recovery System"): the ...
+
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
@@ -87,39 +89,33 @@ internal static partial class StuckRules
 
         if (playerBuilt)
         {
+            Obstruction classify = Obstruction.PlayerBuilt;
+            if (RuleLog.IsOn())
             {
-                Obstruction classify = Obstruction.PlayerBuilt;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"StuckRules.Classify: returns {classify} (line 98)");
-                }
-
-                return classify;
+                RuleLog.Verbose($"StuckRules.Classify: returns {classify}");
             }
+
+            return classify;
         }
 
         if (isCharacter)
         {
-            {
-                Obstruction classifyResult = isPlayer || tamed ? Obstruction.Protected : Obstruction.Destructible;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"StuckRules.Classify: returns {classifyResult} (line 111)");
-                }
-
-                return classifyResult;
-            }
-        }
-
-        {
-            Obstruction classifyValue = breakable ? Obstruction.Destructible : Obstruction.Indestructible;
+            Obstruction classifyResult = isPlayer || tamed ? Obstruction.Protected : Obstruction.Destructible;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StuckRules.Classify: returns {classifyValue} (line 122)");
+                RuleLog.Verbose($"StuckRules.Classify: returns {classifyResult}");
             }
 
-            return classifyValue;
+            return classifyResult;
         }
+
+        Obstruction classifyValue = breakable ? Obstruction.Destructible : Obstruction.Indestructible;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"StuckRules.Classify: returns {classifyValue}");
+        }
+
+        return classifyValue;
     }
 
     /// D-214: a PLAIN rock - a boulder or stone that gives only Stone / Flint, no ore. A stuck troll walks around it
@@ -130,19 +126,19 @@ internal static partial class StuckRules
     /// with no known ore drop (an unknown rock is never attacked).
     internal static bool IsPlainRock(string prefab, bool isMineRock, IEnumerable<string> dropNames)
     {
-        if (RuleLog.Due("StuckRules.IsPlainRock", 2d))
+        if (RuleLog.Due("StuckRules.IsPlainRock", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.IsPlainRock", 2d,
+            RuleLog.Every("StuckRules.IsPlainRock", RuleLog.StatusSeconds,
                 $"StuckRules.IsPlainRock(prefab={prefab}, isMineRock={isMineRock}, dropNames={dropNames})");
         }
 
         string n = string.IsNullOrEmpty(prefab) ? "" : prefab.ToLowerInvariant();
         bool rockLike = isMineRock || n.Contains("rock") || n.Contains("boulder");
         bool plain = rockLike && !HasOreWord(n) && OnlyStone(dropNames);
-        if (RuleLog.Due("StuckRules.IsPlainRock:150", 2d))
+        if (RuleLog.Due("StuckRules.IsPlainRock:150", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.IsPlainRock:0", 2d,
-                $"StuckRules.IsPlainRock: returns {plain} (line 150) - inputs (prefab={prefab}, " +
+            RuleLog.Every("StuckRules.IsPlainRock:0", RuleLog.StatusSeconds,
+                $"StuckRules.IsPlainRock: returns {plain} - inputs (prefab={prefab}, " +
                 $"isMineRock={isMineRock}, dropNames={dropNames})");
         }
 
@@ -162,10 +158,10 @@ internal static partial class StuckRules
             }
         }
 
-        if (RuleLog.Due("StuckRules.HasOreWord:171", 2d))
+        if (RuleLog.Due("StuckRules.HasOreWord:171", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.HasOreWord:171", 2d,
-                $"StuckRules.HasOreWord: returns {has} (line 171) - inputs (n={n})");
+            RuleLog.Every("StuckRules.HasOreWord:171", RuleLog.StatusSeconds,
+                $"StuckRules.HasOreWord: returns {has} - inputs (n={n})");
         }
 
         return has;
@@ -189,10 +185,10 @@ internal static partial class StuckRules
             }
         }
 
-        if (RuleLog.Due("StuckRules.OnlyStone:198", 2d))
+        if (RuleLog.Due("StuckRules.OnlyStone:198", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.OnlyStone:0", 2d,
-                $"StuckRules.OnlyStone: returns {only} (line 198) - inputs (dropNames={dropNames})");
+            RuleLog.Every("StuckRules.OnlyStone:0", RuleLog.StatusSeconds,
+                $"StuckRules.OnlyStone: returns {only} - inputs (dropNames={dropNames})");
         }
 
         return only;
@@ -206,15 +202,13 @@ internal static partial class StuckRules
             RuleLog.Verbose($"StuckRules.Rageable(o={o})");
         }
 
+        bool rageable = o == Obstruction.Destructible;
+        if (RuleLog.IsOn())
         {
-            bool rageable = o == Obstruction.Destructible;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.Rageable: returns {rageable} (line 216)");
-            }
-
-            return rageable;
+            RuleLog.Verbose($"StuckRules.Rageable: returns {rageable}");
         }
+
+        return rageable;
     }
 
     /// The unit direction 90 degrees to the `side` of the intended direction (ix, iz). A zero intended direction gives
@@ -231,15 +225,13 @@ internal static partial class StuckRules
         {
             dx = 0f;
             dz = 0f;
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"StuckRules.Direction: returns (line 241) - inputs (ix={ix}, iz={iz}, side={side})");
-                }
-
-                return;
+                RuleLog.Verbose(
+                    $"StuckRules.Direction: returns - inputs (ix={ix}, iz={iz}, side={side})");
             }
+
+            return;
         }
 
         ix /= len;
@@ -255,15 +247,13 @@ internal static partial class StuckRules
             RuleLog.Verbose($"StuckRules.Opposite(s={s})");
         }
 
+        Side opposite = s == Side.Right ? Side.Left : Side.Right;
+        if (RuleLog.IsOn())
         {
-            Side opposite = s == Side.Right ? Side.Left : Side.Right;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.Opposite: returns {opposite} (line 265)");
-            }
-
-            return opposite;
+            RuleLog.Verbose($"StuckRules.Opposite: returns {opposite}");
         }
+
+        return opposite;
     }
 
     /// How far a candidate leg at `angleDeg` may go: 20 m up to 70 degrees, 30 m wider (around a long obstacle).
@@ -275,15 +265,13 @@ internal static partial class StuckRules
             RuleLog.Verbose($"StuckRules.CandidateMetres(angleDeg={angleDeg})");
         }
 
+        float candidateMetres = angleDeg <= 70f ? 20f : 30f;
+        if (RuleLog.IsOn())
         {
-            float candidateMetres = angleDeg <= 70f ? 20f : 30f;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.CandidateMetres: returns {candidateMetres} (line 285)");
-            }
-
-            return candidateMetres;
+            RuleLog.Verbose($"StuckRules.CandidateMetres: returns {candidateMetres}");
         }
+
+        return candidateMetres;
     }
 
     /// `side` of the intended direction turned by `angleDeg` (90 = Direction). Expected outcome: a unit vector (0,0 for
@@ -300,16 +288,14 @@ internal static partial class StuckRules
         {
             dx = 0f;
             dz = 0f;
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"StuckRules.Rotate: returns (line 311) - inputs (ix={ix}, iz={iz}, side={side}, " +
-                        $"angleDeg={angleDeg})");
-                }
-
-                return;
+                RuleLog.Verbose(
+                    $"StuckRules.Rotate: returns - inputs (ix={ix}, iz={iz}, side={side}, " +
+                    $"angleDeg={angleDeg})");
             }
+
+            return;
         }
 
         ix /= len;
@@ -332,14 +318,12 @@ internal static partial class StuckRules
 
         if (metres == null)
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"StuckRules.PickCandidate: returns -1 (line 341) - inputs (metres={metres})");
-                }
-
-                return -1;
+                RuleLog.Verbose($"StuckRules.PickCandidate: returns -1 - inputs (metres={metres})");
             }
+
+            return -1;
         }
 
         int best = -1;
@@ -348,15 +332,13 @@ internal static partial class StuckRules
         {
             if (metres[i] >= GoodLegMetres)
             {
+                int pickCandidate = i;
+                if (RuleLog.IsOn())
                 {
-                    int pickCandidate = i;
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidate} (line 358)");
-                    }
-
-                    return pickCandidate;
+                    RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidate}");
                 }
+
+                return pickCandidate;
             }
 
             if (metres[i] > bestM)
@@ -366,36 +348,32 @@ internal static partial class StuckRules
             }
         }
 
+        int pickCandidateResult = best;
+        if (RuleLog.IsOn())
         {
-            int pickCandidateResult = best;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidateResult} (line 376)");
-            }
-
-            return pickCandidateResult;
+            RuleLog.Verbose($"StuckRules.PickCandidate: returns {pickCandidateResult}");
         }
+
+        return pickCandidateResult;
     }
 
     /// D-174: time a leg of `planned` metres is given before it counts as done. Expected outcome: LegMaxSeconds, or
     /// more for a long leg.
     internal static float LegSeconds(float planned)
     {
-        if (RuleLog.Due("StuckRules.LegSeconds", 2d))
+        if (RuleLog.Due("StuckRules.LegSeconds", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.LegSeconds", 2d, $"StuckRules.LegSeconds(planned={planned})");
+            RuleLog.Every("StuckRules.LegSeconds", RuleLog.StatusSeconds, $"StuckRules.LegSeconds(planned={planned})");
         }
 
+        float max = Math.Max(LegMaxSeconds, planned / MinLegSpeed);
+        if (RuleLog.Due("StuckRules.LegSeconds:397", RuleLog.StatusSeconds))
         {
-            float max = Math.Max(LegMaxSeconds, planned / MinLegSpeed);
-            if (RuleLog.Due("StuckRules.LegSeconds:397", 2d))
-            {
-                RuleLog.Every("StuckRules.LegSeconds:215", 2d,
-                    $"StuckRules.LegSeconds: returns {max} (line 397)");
-            }
-
-            return max;
+            RuleLog.Every("StuckRules.LegSeconds:215", RuleLog.StatusSeconds,
+                $"StuckRules.LegSeconds: returns {max}");
         }
+
+        return max;
     }
 
     internal static bool StepOk(float rise, float waterDepth, bool blocked)
@@ -405,15 +383,13 @@ internal static partial class StuckRules
             RuleLog.Verbose($"StuckRules.StepOk(rise={rise}, waterDepth={waterDepth}, blocked={blocked})");
         }
 
+        bool stepOk = !blocked && Math.Abs(rise) <= StepMaxRise && waterDepth <= MaxWaterDepth;
+        if (RuleLog.IsOn())
         {
-            bool stepOk = !blocked && Math.Abs(rise) <= StepMaxRise && waterDepth <= MaxWaterDepth;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.StepOk: returns {stepOk} (line 415)");
-            }
-
-            return stepOk;
+            RuleLog.Verbose($"StuckRules.StepOk: returns {stepOk}");
         }
+
+        return stepOk;
     }
 
     /// How many metres of a leg are valid: the number of leading valid steps (stepsOk[i] = the point i + 1 m along the
@@ -431,14 +407,12 @@ internal static partial class StuckRules
             n++;
         }
 
+        int planMetres = n;
+        if (RuleLog.IsOn())
         {
-            int planMetres = n;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.PlanMetres: returns {planMetres} (line 441)");
-            }
-
-            return planMetres;
+            RuleLog.Verbose($"StuckRules.PlanMetres: returns {planMetres}");
         }
+
+        return planMetres;
     }
 }

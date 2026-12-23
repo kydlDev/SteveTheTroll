@@ -1,3 +1,5 @@
+// DepotData.cs - D-064: the user's troll depot (stt_dumpbuild 6, 2026-10-27 23:07, 14 pieces; the 2 ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -45,22 +47,20 @@ internal static class DepotData
     /// already clear it, else the missing height.
     internal static float FloorLift(float chestTop, float floorTop, float clearance)
     {
-        if (RuleLog.Due("DepotData.FloorLift", 2d))
+        if (RuleLog.Due("DepotData.FloorLift", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotData.FloorLift", 2d,
+            RuleLog.Every("DepotData.FloorLift", RuleLog.StatusSeconds,
                 $"DepotData.FloorLift(chestTop={chestTop}, floorTop={floorTop}, clearance={clearance})");
         }
 
         float need = chestTop + clearance - floorTop;
+        float floorLift = need > 0f ? need : 0f;
+        if (RuleLog.Due("DepotData.FloorLift:51", RuleLog.StatusSeconds))
         {
-            float floorLift = need > 0f ? need : 0f;
-            if (RuleLog.Due("DepotData.FloorLift:51", 2d))
-            {
-                RuleLog.Every("DepotData.FloorLift:51", 2d, $"DepotData.FloorLift: returns {floorLift} (line 51)");
-            }
-
-            return floorLift;
+            RuleLog.Every("DepotData.FloorLift:51", RuleLog.StatusSeconds, $"DepotData.FloorLift: returns {floorLift}");
         }
+
+        return floorLift;
     }
 
     internal struct Part
@@ -70,9 +70,9 @@ internal static class DepotData
 
         internal Part(string prefab, float x, float y, float z, float yaw)
         {
-            if (RuleLog.Due("Part.Part", 2d))
+            if (RuleLog.Due("Part.Part", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("Part.Part", 2d, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
+                RuleLog.Every("Part.Part", RuleLog.StatusSeconds, $"Part.Part(prefab={prefab}, x={x}, y={y}, z={z}, yaw={yaw})");
             }
 
             Prefab = prefab;

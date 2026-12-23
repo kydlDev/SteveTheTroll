@@ -1,3 +1,5 @@
+// TrollHome.cs - T-008e (D-038 / D-065, user: "slippers off or logout -> the troll waits at the bed, ...
+
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -38,53 +40,47 @@ internal static class TrollHome
     /// The owner wears the slippers (no owner online here -> true: nothing to decide on this client).
     internal static bool OwnerWears(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.OwnerWears", 2d, $"TrollHome.OwnerWears(troll={troll})");
+            ModLog.Every("TrollHome.OwnerWears", RuleLog.StatusSeconds, $"TrollHome.OwnerWears(troll={troll})");
         }
 
         Player p = Player.m_localPlayer;
         if (p == null || TrollTaming.Owner(troll) != p.GetPlayerID())
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:56", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:56", 2d))
-                {
-                    ModLog.Every("TrollHome.OwnerWears:47", 2d,
-                        $"TrollHome.OwnerWears: returns true (line 56) - inputs (troll={troll})");
-                }
-
-                return true;
+                ModLog.Every("TrollHome.OwnerWears:47", RuleLog.StatusSeconds,
+                    $"TrollHome.OwnerWears: returns true - inputs (troll={troll})");
             }
+
+            return true;
         }
 
+        bool ownerWears = TrollTaming.Wears(p);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:67", RuleLog.StatusSeconds))
         {
-            bool ownerWears = TrollTaming.Wears(p);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.OwnerWears:67", 2d))
-            {
-                ModLog.Every("TrollHome.OwnerWears:67", 2d, $"TrollHome.OwnerWears: returns {ownerWears} (line 67)");
-            }
-
-            return ownerWears;
+            ModLog.Every("TrollHome.OwnerWears:67", RuleLog.StatusSeconds, $"TrollHome.OwnerWears: returns {ownerWears}");
         }
+
+        return ownerWears;
     }
 
     /// A raid (the game's random event) is running. Expected outcome: true during a raid.
     internal static bool Raid()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Raid", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Raid", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.Raid", 2d, $"TrollHome.Raid: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollHome.Raid", RuleLog.StatusSeconds, $"TrollHome.Raid: entered (tick {Environment.TickCount})");
         }
 
+        bool haveActiveEvent = RandEventSystem.HaveActiveEvent();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Raid:86", RuleLog.StatusSeconds))
         {
-            bool haveActiveEvent = RandEventSystem.HaveActiveEvent();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Raid:86", 2d))
-            {
-                ModLog.Every("TrollHome.Raid:86", 2d, $"TrollHome.Raid: returns {haveActiveEvent} (line 86)");
-            }
-
-            return haveActiveEvent;
+            ModLog.Every("TrollHome.Raid:86", RuleLog.StatusSeconds, $"TrollHome.Raid: returns {haveActiveEvent}");
         }
+
+        return haveActiveEvent;
     }
 
     /// Plugin.Update, once a second. Expected outcome: how many trolls were sent to the bed this time.
@@ -103,10 +99,10 @@ internal static class TrollHome
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:111", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Tick:111", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.Tick:111", 2d,
-                $"TrollHome.Tick: returns {result} (line 111) (tick {Environment.TickCount})");
+            ModLog.Every("TrollHome.Tick:111", RuleLog.StatusSeconds,
+                $"TrollHome.Tick: returns {result} (tick {Environment.TickCount})");
         }
 
         return result;
@@ -133,9 +129,9 @@ internal static class TrollHome
             Sent.Clear();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.NoteWears:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.NoteWears:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.NoteWears:0", 2d, $"TrollHome.NoteWears: done - inputs (p={p}, wears={wears})");
+            ModLog.Every("TrollHome.NoteWears:0", RuleLog.StatusSeconds, $"TrollHome.NoteWears: done - inputs (p={p}, wears={wears})");
         }
     }
 
@@ -153,9 +149,9 @@ internal static class TrollHome
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendAll:160", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendAll:160", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.SendAll:160", 2d, $"TrollHome.SendAll: returns {sent} (line 160) - inputs (p={p})");
+            ModLog.Every("TrollHome.SendAll:160", RuleLog.StatusSeconds, $"TrollHome.SendAll: returns {sent} - inputs (p={p})");
         }
 
         return sent;
@@ -191,10 +187,10 @@ internal static class TrollHome
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendOne:198", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.SendOne:198", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.SendOne:198", 2d,
-                $"TrollHome.SendOne: returns {sentNow} (line 198) - inputs (c={c})");
+            ModLog.Every("TrollHome.SendOne:198", RuleLog.StatusSeconds,
+                $"TrollHome.SendOne: returns {sentNow} - inputs (c={c})");
         }
 
         return sentNow;
@@ -230,10 +226,10 @@ internal static class TrollHome
                            " unloaded own one(s) moved");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:239", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Unloaded:239", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.Unloaded:0", 2d,
-                $"TrollHome.Unloaded: returns {moved} (line 239) - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
+            ModLog.Every("TrollHome.Unloaded:0", RuleLog.StatusSeconds,
+                $"TrollHome.Unloaded: returns {moved} - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
                 $"already={already})");
         }
 
@@ -259,10 +255,10 @@ internal static class TrollHome
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:266", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:266", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.Relocate:266", 2d,
-                $"TrollHome.Relocate: returns {moved} (line 266) - inputs (z={z}, slot={slot})");
+            ModLog.Every("TrollHome.Relocate:266", RuleLog.StatusSeconds,
+                $"TrollHome.Relocate: returns {moved} - inputs (z={z}, slot={slot})");
         }
 
         return moved;
@@ -291,10 +287,10 @@ internal static class TrollHome
                         (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1"));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:297", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:297", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollHome.Place:297", 2d,
-                $"TrollHome.Place: returns {placed} (line 297) - inputs (z={z}, slot={slot})");
+            ModLog.Every("TrollHome.Place:297", RuleLog.StatusSeconds,
+                $"TrollHome.Place: returns {placed} - inputs (z={z}, slot={slot})");
         }
 
         return placed;
@@ -316,9 +312,9 @@ internal static class TrollHome
                 Done.Clear();
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:0", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.Prefix:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Logout.Prefix:0", 2d,
+                ModLog.Every("Logout.Prefix:0", RuleLog.StatusSeconds,
                     $"Logout.Prefix: done - hasBed {hasBed} (tick {Environment.TickCount})");
             }
         }
@@ -337,10 +333,10 @@ internal static class TrollHome
                 }
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveTrolls:341", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveTrolls:341", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Logout.MoveTrolls:341", 2d,
-                    $"Logout.MoveTrolls: returns {moved} (line 341) - inputs (bed={bed}, hasBed={hasBed})");
+                ModLog.Every("Logout.MoveTrolls:341", RuleLog.StatusSeconds,
+                    $"Logout.MoveTrolls: returns {moved} - inputs (bed={bed}, hasBed={hasBed})");
             }
 
             return moved;
@@ -368,10 +364,10 @@ internal static class TrollHome
                 }
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveOne:371", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.MoveOne:371", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Logout.MoveOne:371", 2d,
-                    $"Logout.MoveOne: returns {moved} (line 371) - inputs (c={c}, index={index})");
+                ModLog.Every("Logout.MoveOne:371", RuleLog.StatusSeconds,
+                    $"Logout.MoveOne: returns {moved} - inputs (c={c}, index={index})");
             }
 
             return moved;
@@ -401,9 +397,9 @@ internal static class TrollHome
                 Done.Add(z.m_uid);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("Logout.Teleport:0", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("Logout.Teleport:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Logout.Teleport:0", 2d, $"Logout.Teleport: done - inputs (c={c}, spot={spot})");
+                ModLog.Every("Logout.Teleport:0", RuleLog.StatusSeconds, $"Logout.Teleport: done - inputs (c={c}, spot={spot})");
             }
         }
     }

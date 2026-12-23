@@ -1,3 +1,5 @@
+// ItemKit.cs - What a craftable item needs (KydlCore 1.2.0): the shown name and description ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -65,15 +67,13 @@ internal static class ItemKit
                 Object.Destroy(clone);
             }
 
+            ClonedItem cloneResult = result;
+            if (RuleLog.IsOn() && ModLog.IsDue("ItemKit.Clone:58", RuleLog.StatusSeconds))
             {
-                ClonedItem cloneResult = result;
-                if (RuleLog.IsOn() && ModLog.IsDue("ItemKit.Clone:58", 2d))
-                {
-                    ModLog.Every("ItemKit.Clone:58", 2d, $"ItemKit.Clone: returns {cloneResult} (line 58)");
-                }
-
-                return cloneResult;
+                ModLog.Every("ItemKit.Clone:58", RuleLog.StatusSeconds, $"ItemKit.Clone: returns {cloneResult}");
             }
+
+            return cloneResult;
         }
 
         ItemDrop.ItemData.SharedData shared = drop.m_itemData.m_shared;

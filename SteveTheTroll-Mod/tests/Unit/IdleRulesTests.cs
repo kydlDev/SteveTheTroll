@@ -1,3 +1,5 @@
+// IdleRulesTests.cs - D-144: a full backpack must send the troll to the depot by itself - also right after a ...
+
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

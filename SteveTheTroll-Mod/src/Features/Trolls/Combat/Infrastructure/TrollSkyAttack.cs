@@ -1,3 +1,5 @@
+// TrollSkyAttack.cs - 2026-12-12 (user): a troll hits flying enemies (Gjall, Fallen Valkyrie ...). The rage ...
+
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -58,9 +60,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
             sky.Step(me, ai, dt, target);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.Drive", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.Drive", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSkyAttack.Drive", 2d,
+            ModLog.Every("TrollSkyAttack.Drive", RuleLog.StatusSeconds,
                 $"TrollSkyAttack.Drive: returns {airborne} - me {me}, target {target}");
         }
 
@@ -73,9 +75,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         Vector3 p = c.transform.position;
         float height = p.y - ZoneSystem.instance.GetGroundHeight(p);
         bool airborne = !c.IsDead() && SkyRules.IsAirborne(c.IsFlying(), height, ModSettings.SkyMinHeight.Value);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.Airborne", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.Airborne", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSkyAttack.Airborne", 2d,
+            ModLog.Every("TrollSkyAttack.Airborne", RuleLog.StatusSeconds,
                 $"TrollSkyAttack.Airborne: returns {airborne} - {c} {height:F1} m above the ground");
         }
 
@@ -185,9 +187,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
     {
         Transform hand = FindBone(me.transform, "RightHand");
         Vector3 at = hand != null ? hand.position : transform.position + Vector3.up * 4f;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.HandPosition", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.HandPosition", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSkyAttack.HandPosition", 2d,
+            ModLog.Every("TrollSkyAttack.HandPosition", RuleLog.StatusSeconds,
                 $"TrollSkyAttack.HandPosition: returns {at} - bone found {hand != null}");
         }
 
@@ -206,9 +208,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.FindBone", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSkyAttack.FindBone", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSkyAttack.FindBone", 2d, $"TrollSkyAttack.FindBone: returns {found} - bone {bone}");
+            ModLog.Every("TrollSkyAttack.FindBone", RuleLog.StatusSeconds, $"TrollSkyAttack.FindBone: returns {found} - bone {bone}");
         }
 
         return found;

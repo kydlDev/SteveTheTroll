@@ -1,3 +1,5 @@
+// HalterCentring.cs - 2026-11-15 (user: "force the player's position always to be centered on the chair at ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -36,9 +38,9 @@ internal sealed partial class HalterCentring
 
     internal HalterCentring(Transform troll, Transform rider, Transform body, Transform seatAnchor)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.HalterCentring", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.HalterCentring", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.HalterCentring", 2d,
+            ModLog.Every("HalterCentring.HalterCentring", RuleLog.StatusSeconds,
                 $"HalterCentring.HalterCentring(troll={troll}, rider={rider}, body={body}, seatAnchor={seatAnchor})");
         }
 
@@ -67,36 +69,32 @@ internal sealed partial class HalterCentring
     // The troll's speed on the ground (m/s); 0 when there is no character (the centring then measures as before).
     private float FlatSpeedMps()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.FlatSpeedMps", 2d,
+            ModLog.Every("HalterCentring.FlatSpeedMps", RuleLog.StatusSeconds,
                 $"HalterCentring.FlatSpeedMps: entered (tick {Environment.TickCount})");
         }
 
         if (_character == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps:none", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps:none", 2d))
-                {
-                    ModLog.Every("HalterCentring.FlatSpeedMps:none", 2d,
-                        $"HalterCentring.FlatSpeedMps: returns 0f (no character) (tick {Environment.TickCount})");
-                }
-
-                return 0f;
+                ModLog.Every("HalterCentring.FlatSpeedMps:none", RuleLog.StatusSeconds,
+                    $"HalterCentring.FlatSpeedMps: returns 0f (no character) (tick {Environment.TickCount})");
             }
+
+            return 0f;
         }
 
         Vector3 v = _character.GetVelocity();
+        float returnedSpeed = new Vector2(v.x, v.z).magnitude;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps:speed", RuleLog.StatusSeconds))
         {
-            float returnedSpeed = new Vector2(v.x, v.z).magnitude;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FlatSpeedMps:speed", 2d))
-            {
-                ModLog.Every("HalterCentring.FlatSpeedMps:speed", 2d,
-                    $"HalterCentring.FlatSpeedMps: returns {returnedSpeed} (line speed)");
-            }
-
-            return returnedSpeed;
+            ModLog.Every("HalterCentring.FlatSpeedMps:speed", RuleLog.StatusSeconds,
+                $"HalterCentring.FlatSpeedMps: returns {returnedSpeed} (line speed)");
         }
+
+        return returnedSpeed;
     }
 
     /// Lab: the rider's hips off the chair's middle line, in cm (+ = to the troll's right); 0 when there is no hips
@@ -110,29 +108,25 @@ internal sealed partial class HalterCentring
 
         if (!FindHips())
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:120", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:120", 2d))
-                {
-                    ModLog.Every("HalterCentring.SideCm:50", 2d,
-                        $"HalterCentring.SideCm: returns 0f (line 120) (tick {Environment.TickCount})");
-                }
-
-                return 0f;
+                ModLog.Every("HalterCentring.SideCm:50", RuleLog.StatusSeconds,
+                    $"HalterCentring.SideCm: returns 0f (tick {Environment.TickCount})");
             }
+
+            return 0f;
         }
 
         float ex, ez, into;
         Measure(out ex, out ez, out into);
+        float sideCm = ex * 100f;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:134", RuleLog.StatusSeconds))
         {
-            float sideCm = ex * 100f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:134", 2d))
-            {
-                ModLog.Every("HalterCentring.SideCm:55", 2d,
-                    $"HalterCentring.SideCm: returns {sideCm} (line 134)");
-            }
-
-            return sideCm;
+            ModLog.Every("HalterCentring.SideCm:55", RuleLog.StatusSeconds,
+                $"HalterCentring.SideCm: returns {sideCm}");
         }
+
+        return sideCm;
     }
 
     /// Lab: how far (cm) the rider's back is INSIDE the chair back (behind its inside face); 0 when it is in front of
@@ -146,29 +140,25 @@ internal sealed partial class HalterCentring
 
         if (!FindHips())
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:156", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:156", 2d))
-                {
-                    ModLog.Every("HalterCentring.IntoBackCm:64", 2d,
-                        $"HalterCentring.IntoBackCm: returns 0f (line 156) (tick {Environment.TickCount})");
-                }
-
-                return 0f;
+                ModLog.Every("HalterCentring.IntoBackCm:64", RuleLog.StatusSeconds,
+                    $"HalterCentring.IntoBackCm: returns 0f (tick {Environment.TickCount})");
             }
+
+            return 0f;
         }
 
         float ex, ez, into;
         Measure(out ex, out ez, out into);
+        float intoBackCm = into * 100f;
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:170", RuleLog.StatusSeconds))
         {
-            float intoBackCm = into * 100f;
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:170", 2d))
-            {
-                ModLog.Every("HalterCentring.IntoBackCm:69", 2d,
-                    $"HalterCentring.IntoBackCm: returns {intoBackCm} (line 170)");
-            }
-
-            return intoBackCm;
+            ModLog.Every("HalterCentring.IntoBackCm:69", RuleLog.StatusSeconds,
+                $"HalterCentring.IntoBackCm: returns {intoBackCm}");
         }
+
+        return intoBackCm;
     }
 
     /// One frame of the correction (moves the seat point once, smoothly, until the hips are on the middle line and in
@@ -190,9 +180,9 @@ internal sealed partial class HalterCentring
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Step:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Step:0", 2d,
+            ModLog.Every("HalterCentring.Step:0", RuleLog.StatusSeconds,
                 $"HalterCentring.Step: done - inputs (since={since}, done={Done})");
         }
     }
@@ -233,9 +223,9 @@ internal sealed partial class HalterCentring
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Centre:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Centre:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Centre:0", 2d, $"HalterCentring.Centre: done {Done} - inputs (since={since})");
+            ModLog.Every("HalterCentring.Centre:0", RuleLog.StatusSeconds, $"HalterCentring.Centre: done {Done} - inputs (since={since})");
         }
     }
 
@@ -268,32 +258,30 @@ internal sealed partial class HalterCentring
                 $"aim {ChairFitRules.ForwardMarginM * 100f:F1} cm in front of it)");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Run:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Run:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Run:0", 2d,
+            ModLog.Every("HalterCentring.Run:0", RuleLog.StatusSeconds,
                 $"HalterCentring.Run: done {Done} - inputs (since={since}, speed={speed})");
         }
     }
 
     private void TrackCalm()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackCalm", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackCalm", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.TrackCalm", 2d,
+            ModLog.Every("HalterCentring.TrackCalm", RuleLog.StatusSeconds,
                 $"HalterCentring.TrackCalm: entered (calm since {_calmSince:F2}, tick {Environment.TickCount})");
         }
 
         if (_seatAnchor == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackCalm:none", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackCalm:none", 2d))
-                {
-                    ModLog.Every("HalterCentring.TrackCalm:none", 2d,
-                        $"HalterCentring.TrackCalm: returns (no seat anchor: {_seatAnchor == null})");
-                }
-
-                return;
+                ModLog.Every("HalterCentring.TrackCalm:none", RuleLog.StatusSeconds,
+                    $"HalterCentring.TrackCalm: returns (no seat anchor: {_seatAnchor == null})");
             }
+
+            return;
         }
 
         Vector3 a = _troll.InverseTransformPoint(_seatAnchor.position);
@@ -312,9 +300,9 @@ internal sealed partial class HalterCentring
     // The troll's turn speed (deg/s, smoothed over the last frames), from its yaw between two Steps.
     private void TrackTurn()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackTurn", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.TrackTurn", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.TrackTurn", 2d,
+            ModLog.Every("HalterCentring.TrackTurn", RuleLog.StatusSeconds,
                 $"HalterCentring.TrackTurn: entered (turn {_turnDegPerSec:F1} deg/s, tick {Environment.TickCount})");
         }
 
@@ -331,9 +319,9 @@ internal sealed partial class HalterCentring
 
     private string ClipName()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.ClipName", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.ClipName", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.ClipName", 2d,
+            ModLog.Every("HalterCentring.ClipName", RuleLog.StatusSeconds,
                 $"HalterCentring.ClipName: entered (tick {Environment.TickCount})");
         }
 
@@ -345,14 +333,12 @@ internal sealed partial class HalterCentring
             name = clips.Length == 0 ? "no clip" : clips[0].clip.name + " (+" + (clips.Length - 1) + " blended)";
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.ClipName:end", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.ClipName:end", 2d))
-            {
-                ModLog.Every("HalterCentring.ClipName:end", 2d, $"HalterCentring.ClipName: returns {name}");
-            }
-
-            return name;
+            ModLog.Every("HalterCentring.ClipName:end", RuleLog.StatusSeconds, $"HalterCentring.ClipName: returns {name}");
         }
+
+        return name;
     }
 
     // Diagnosis (repeat runs a38sttfix2/5 2026-11-28: the hips kept moving for seconds after the troll stopped): every
@@ -389,9 +375,9 @@ internal sealed partial class HalterCentring
             Judge(since);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Watch:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Watch:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Watch:0", 2d, $"HalterCentring.Watch: due {due} - inputs (since={since})");
+            ModLog.Every("HalterCentring.Watch:0", RuleLog.StatusSeconds, $"HalterCentring.Watch: due {due} - inputs (since={since})");
         }
     }
 
@@ -430,9 +416,9 @@ internal sealed partial class HalterCentring
             Inside(into);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Judge:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Judge:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Judge:0", 2d,
+            ModLog.Every("HalterCentring.Judge:0", RuleLog.StatusSeconds,
                 $"HalterCentring.Judge: done {Done} - inputs (since={since}, side={ex}, into={into})");
         }
     }
@@ -462,9 +448,9 @@ internal sealed partial class HalterCentring
                 $"check {_insideInARow} of {ChairFitRules.RecentreAfterChecks} in a row before a new centring");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Inside:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Inside:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Inside:0", 2d,
+            ModLog.Every("HalterCentring.Inside:0", RuleLog.StatusSeconds,
                 $"HalterCentring.Inside: done {Done} - inputs (into={into}, inARow={_insideInARow})");
         }
     }

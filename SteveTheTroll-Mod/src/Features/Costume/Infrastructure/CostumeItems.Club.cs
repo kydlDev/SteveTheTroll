@@ -1,3 +1,5 @@
+// CostumeItems.Club.cs - The Troll Club half of CostumeItems (split out so the class stays under the size limit)
+
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -18,15 +20,13 @@ internal static partial class CostumeItems
         GameObject part = Part(BundleAssets.ClubParts, "attach/model");
         if (part == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:25", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:25", 2d))
-                {
-                    ModLog.Every("CostumeItems.AddClub:25", 2d,
-                        $"CostumeItems.AddClub: returns false (line 25) (tick {Environment.TickCount})");
-                }
-
-                return false;
+                ModLog.Every("CostumeItems.AddClub:25", RuleLog.StatusSeconds,
+                    $"CostumeItems.AddClub: returns false (tick {Environment.TickCount})");
             }
+
+            return false;
         }
 
         var cfg = new ItemSpec
@@ -108,16 +108,14 @@ internal static partial class CostumeItems
             0.001, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
             s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * 3, 110f, 0.001, "");
+        bool addClub = added;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", RuleLog.StatusSeconds))
         {
-            bool addClub = added;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", 2d))
-            {
-                ModLog.Every("CostumeItems.AddClub:103", 2d,
-                    $"CostumeItems.AddClub: returns {addClub} (line 103)");
-            }
-
-            return addClub;
+            ModLog.Every("CostumeItems.AddClub:103", RuleLog.StatusSeconds,
+                $"CostumeItems.AddClub: returns {addClub}");
         }
+
+        return addClub;
     }
 
     /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no
@@ -156,15 +154,13 @@ internal static partial class CostumeItems
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
         ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, 0.001,
             "x");
+        string clubSecondary = d;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds))
         {
-            string clubSecondary = d;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ClubSecondary:141", 2d))
-            {
-                ModLog.Every("CostumeItems.ClubSecondary:141", 2d,
-                    $"CostumeItems.ClubSecondary: returns {clubSecondary} (line 141)");
-            }
-
-            return clubSecondary;
+            ModLog.Every("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds,
+                $"CostumeItems.ClubSecondary: returns {clubSecondary}");
         }
+
+        return clubSecondary;
     }
 }

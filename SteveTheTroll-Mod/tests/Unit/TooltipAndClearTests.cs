@@ -1,3 +1,5 @@
+// TooltipAndClearTests.cs - D-091 one stamina line in the set tooltip; D-090 depot floor lift; D-093 stt_clear circle
+
 using System;
 using UnityEngine;
 

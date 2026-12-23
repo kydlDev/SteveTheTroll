@@ -1,3 +1,5 @@
+// HubKeepOutTestHooks.cs - Hooks for the hub landing tests (user 2026-12-11): a REAL Troll Hub (the prefab with ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;

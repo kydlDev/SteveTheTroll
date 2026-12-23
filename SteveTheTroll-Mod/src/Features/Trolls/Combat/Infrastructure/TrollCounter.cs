@@ -1,3 +1,5 @@
+// TrollCounter.cs - D-084 (user: "When trolls are getting attacked, they should do 3 hits overhead into ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -39,9 +41,9 @@ internal static class TrollCounter
 
     private static State Of(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Of", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Of", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCounter.Of", 2d, $"TrollCounter.Of(troll={troll})");
+            ModLog.Every("TrollCounter.Of", RuleLog.StatusSeconds, $"TrollCounter.Of(troll={troll})");
         }
 
         State s;
@@ -56,37 +58,33 @@ internal static class TrollCounter
             }
         }
 
+        State ofResult = s;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Of:66", RuleLog.StatusSeconds))
         {
-            State ofResult = s;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Of:66", 2d))
-            {
-                ModLog.Every("TrollCounter.Of:66", 2d, $"TrollCounter.Of: returns {ofResult} (line 66)");
-            }
-
-            return ofResult;
+            ModLog.Every("TrollCounter.Of:66", RuleLog.StatusSeconds, $"TrollCounter.Of: returns {ofResult}");
         }
+
+        return ofResult;
     }
 
     /// The troll ignores hits now (keeps farming). Expected outcome: true inside the ignore window.
     internal static bool Ignoring(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Ignoring", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Ignoring", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCounter.Ignoring", 2d, $"TrollCounter.Ignoring(troll={troll})");
+            ModLog.Every("TrollCounter.Ignoring", RuleLog.StatusSeconds, $"TrollCounter.Ignoring(troll={troll})");
         }
 
         State s;
+        bool ignoring = troll != null && States.TryGetValue(troll.GetInstanceID(), out s) &&
+                        Time.time < s.IgnoreUntil;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Ignoring:88", RuleLog.StatusSeconds))
         {
-            bool ignoring = troll != null && States.TryGetValue(troll.GetInstanceID(), out s) &&
-                            Time.time < s.IgnoreUntil;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Ignoring:88", 2d))
-            {
-                ModLog.Every("TrollCounter.Ignoring:66", 2d,
-                    $"TrollCounter.Ignoring: returns {ignoring} (line 88)");
-            }
-
-            return ignoring;
+            ModLog.Every("TrollCounter.Ignoring:66", RuleLog.StatusSeconds,
+                $"TrollCounter.Ignoring: returns {ignoring}");
         }
+
+        return ignoring;
     }
 
     /// A creature hit the troll (TamedTrollStats.HitLog, owner client). Expected outcome: what the troll does
@@ -100,10 +98,10 @@ internal static class TrollCounter
             result = view == null || !view.IsValid() || !view.IsOwner() ? "not owner" : RespondTo(troll, attacker);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.OnHit:109", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.OnHit:109", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCounter.OnHit:0", 2d,
-                $"TrollCounter.OnHit: returns \"{result}\" (line 109) - inputs (troll={troll}, attacker={attacker})");
+            ModLog.Every("TrollCounter.OnHit:0", RuleLog.StatusSeconds,
+                $"TrollCounter.OnHit: returns \"{result}\" - inputs (troll={troll}, attacker={attacker})");
         }
 
         return result;
@@ -139,10 +137,10 @@ internal static class TrollCounter
             result = Retaliate(troll, attacker, s, answer, now);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.RespondTo:148", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.RespondTo:148", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCounter.RespondTo:0", 2d,
-                $"TrollCounter.RespondTo: returns \"{result}\" (line 148) - inputs (troll={troll}, " +
+            ModLog.Every("TrollCounter.RespondTo:0", RuleLog.StatusSeconds,
+                $"TrollCounter.RespondTo: returns \"{result}\" - inputs (troll={troll}, " +
                 $"attacker={attacker})");
         }
 
@@ -173,10 +171,10 @@ internal static class TrollCounter
                         " after the quiet time - goes for it");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Retaliate:181", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Retaliate:181", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCounter.Retaliate:0", 2d,
-                $"TrollCounter.Retaliate: returns \"{result}\" (line 181) - inputs (troll={troll}, " +
+            ModLog.Every("TrollCounter.Retaliate:0", RuleLog.StatusSeconds,
+                $"TrollCounter.Retaliate: returns \"{result}\" - inputs (troll={troll}, " +
                 $"attacker={attacker})");
         }
 
@@ -189,15 +187,13 @@ internal static class TrollCounter
     {
         if (troll == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Done:197", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Done:197", 2d))
-                {
-                    ModLog.Every("TrollCounter.Done:131", 2d,
-                        $"TrollCounter.Done: returns 0f (line 197) - inputs (troll={troll})");
-                }
-
-                return 0f;
+                ModLog.Every("TrollCounter.Done:131", RuleLog.StatusSeconds,
+                    $"TrollCounter.Done: returns 0f - inputs (troll={troll})");
             }
+
+            return 0f;
         }
 
         State s = Of(troll);
@@ -220,15 +216,13 @@ internal static class TrollCounter
 
         ModLog.Info("TrollCounter: " + TrollOrders.Shown(troll) + " back to " + backTo + ", ignores hits for " +
                     ModSettings.CounterIgnoreSeconds.Value.ToString("0") + " s");
+        float ignoreUntil = s.IgnoreUntil;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Done:228", RuleLog.StatusSeconds))
         {
-            float ignoreUntil = s.IgnoreUntil;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.Done:228", 2d))
-            {
-                ModLog.Every("TrollCounter.Done:228", 2d, $"TrollCounter.Done: returns {ignoreUntil} (line 228)");
-            }
-
-            return ignoreUntil;
+            ModLog.Every("TrollCounter.Done:228", RuleLog.StatusSeconds, $"TrollCounter.Done: returns {ignoreUntil}");
         }
+
+        return ignoreUntil;
     }
 
     /// A guard chase (TrollGuard) is over: the forced target goes and the farmer looks for its nearest source again; no
@@ -238,15 +232,13 @@ internal static class TrollCounter
     {
         if (troll == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.GuardDone:246", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.GuardDone:246", 2d))
-                {
-                    ModLog.Every("TrollCounter.GuardDone:158", 2d,
-                        $"TrollCounter.GuardDone: returns false (line 246) - inputs (troll={troll})");
-                }
-
-                return false;
+                ModLog.Every("TrollCounter.GuardDone:158", RuleLog.StatusSeconds,
+                    $"TrollCounter.GuardDone: returns false - inputs (troll={troll})");
             }
+
+            return false;
         }
 
         TrollGuard.Forget(troll);
@@ -266,16 +258,14 @@ internal static class TrollCounter
         }
 
         ModLog.Info("TrollCounter: " + TrollOrders.Shown(troll) + " guard chase over - back to " + backAfter);
+        bool guardDone = f != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.GuardDone:275", RuleLog.StatusSeconds))
         {
-            bool guardDone = f != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollCounter.GuardDone:275", 2d))
-            {
-                ModLog.Every("TrollCounter.GuardDone:173", 2d,
-                    $"TrollCounter.GuardDone: returns {guardDone} (line 275)");
-            }
-
-            return guardDone;
+            ModLog.Every("TrollCounter.GuardDone:173", RuleLog.StatusSeconds,
+                $"TrollCounter.GuardDone: returns {guardDone}");
         }
+
+        return guardDone;
     }
 
     private sealed class State
@@ -387,22 +377,20 @@ internal sealed partial class TrollChase : MonoBehaviour
                         : "?") + " m away, speed " + troll.GetVelocity().magnitude.ToString("F1") +
                     " m/s, in no-hit zone " +
                     TrollNoHit.InZone(troll.transform.position));
+        TrollChase begin = c;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Begin:395", RuleLog.StatusSeconds))
         {
-            TrollChase begin = c;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Begin:395", 2d))
-            {
-                ModLog.Every("TrollChase.Begin:395", 2d, $"TrollChase.Begin: returns {begin} (line 395)");
-            }
-
-            return begin;
+            ModLog.Every("TrollChase.Begin:395", RuleLog.StatusSeconds, $"TrollChase.Begin: returns {begin}");
         }
+
+        return begin;
     }
 
     private ITrollMovement Mv()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Mv", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Mv", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.Mv", 2d, $"TrollChase.Mv: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollChase.Mv", RuleLog.StatusSeconds, $"TrollChase.Mv: entered (tick {Environment.TickCount})");
         }
 
         if (_ctx == null)
@@ -410,15 +398,13 @@ internal sealed partial class TrollChase : MonoBehaviour
             _ctx = new TrollContext(GetComponent<Character>());
         }
 
+        ITrollMovement mvResult = _ctx.Capabilities.Movement;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Mv:418", RuleLog.StatusSeconds))
         {
-            ITrollMovement mvResult = _ctx.Capabilities.Movement;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Mv:418", 2d))
-            {
-                ModLog.Every("TrollChase.Mv:418", 2d, $"TrollChase.Mv: returns {mvResult} (line 418)");
-            }
-
-            return mvResult;
+            ModLog.Every("TrollChase.Mv:418", RuleLog.StatusSeconds, $"TrollChase.Mv: returns {mvResult}");
         }
+
+        return mvResult;
     }
 
     internal bool Step(MonsterAI ai, float dt)
@@ -431,10 +417,10 @@ internal sealed partial class TrollChase : MonoBehaviour
             drove = StepNow(me, ai, dt);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:437", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Step:437", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.Step:437", 2d,
-                $"TrollChase.Step: returns {drove} (line 437) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollChase.Step:437", RuleLog.StatusSeconds,
+                $"TrollChase.Step: returns {drove} - inputs (ai={ai}, dt={dt})");
         }
 
         return drove;
@@ -453,15 +439,13 @@ internal sealed partial class TrollChase : MonoBehaviour
             _pushUntil = 0f;
             _winStart = Time.time;
             _winPos = transform.position;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:460", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:460", 2d))
-                {
-                    ModLog.Every("TrollChase.PushStep:459", 2d,
-                        $"TrollChase.PushStep: returns false (line 460) - inputs (me={me})");
-                }
-
-                return false;
+                ModLog.Every("TrollChase.PushStep:459", RuleLog.StatusSeconds,
+                    $"TrollChase.PushStep: returns false - inputs (me={me})");
             }
+
+            return false;
         }
 
         Vector3 at = _push.transform.position;
@@ -478,15 +462,13 @@ internal sealed partial class TrollChase : MonoBehaviour
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:485", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushStep:485", 2d))
-            {
-                ModLog.Every("TrollChase.PushStep:476", 2d,
-                    $"TrollChase.PushStep: returns true (line 485) - inputs (me={me})");
-            }
-
-            return true;
+            ModLog.Every("TrollChase.PushStep:476", RuleLog.StatusSeconds,
+                $"TrollChase.PushStep: returns true - inputs (me={me})");
         }
+
+        return true;
     }
 
     private void StartDetour(Humanoid me, Vector3 flat, Vector3 point, string trigger)
@@ -503,9 +485,9 @@ internal sealed partial class TrollChase : MonoBehaviour
             SideStep(me, flat, point, trigger, what);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StartDetour:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StartDetour:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.StartDetour:0", 2d,
+            ModLog.Every("TrollChase.StartDetour:0", RuleLog.StatusSeconds,
                 $"TrollChase.StartDetour: pushed {small != null} - inputs (me={me}, flat={flat}, point={point}, " +
                 $"trigger={trigger})");
         }
@@ -521,9 +503,9 @@ internal sealed partial class TrollChase : MonoBehaviour
         _stuckFor = 0f;
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " makes no progress towards " + Target.name + " (" +
                     trigger + ", " + flat.magnitude.ToString("F1") + " m) - " + what + ": pushes through");
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushThrough:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PushThrough:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.PushThrough:0", 2d,
+            ModLog.Every("TrollChase.PushThrough:0", RuleLog.StatusSeconds,
                 $"TrollChase.PushThrough: pushes {small} - inputs (me={me}, flat={flat}, trigger={trigger})");
         }
     }
@@ -567,9 +549,9 @@ internal sealed partial class TrollChase : MonoBehaviour
                     " (free run right " + freeRight.ToString("F1") + " m, left " + freeLeft.ToString("F1") + " m" +
                     (_lastDetourFailed ? ", the side of the last failed detour is penalised" : "") + "), walking to " +
                     to.ToString("F0"));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.SideStep:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.SideStep:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.SideStep:0", 2d,
+            ModLog.Every("TrollChase.SideStep:0", RuleLog.StatusSeconds,
                 $"TrollChase.SideStep: right {goRight} - inputs (me={me}, flat={flat}, point={point}, what={what})");
         }
     }
@@ -580,10 +562,10 @@ internal sealed partial class TrollChase : MonoBehaviour
         float scoreRight = freeRight - (_lastDetourFailed && _lastSideRight ? FailedSidePenalty : 0f),
             scoreLeft = freeLeft - (_lastDetourFailed && !_lastSideRight ? FailedSidePenalty : 0f);
         bool goRight = Mathf.Abs(scoreRight - scoreLeft) < 0.25f ? !_lastSideRight : scoreRight > scoreLeft;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:586", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.PickSide:586", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.PickSide:0", 2d,
-                $"TrollChase.PickSide: returns {goRight} (line 586) - inputs (freeRight={freeRight}, " +
+            ModLog.Every("TrollChase.PickSide:0", RuleLog.StatusSeconds,
+                $"TrollChase.PickSide: returns {goRight} - inputs (freeRight={freeRight}, " +
                 $"freeLeft={freeLeft})");
         }
 
@@ -606,10 +588,10 @@ internal sealed partial class TrollChase : MonoBehaviour
                       hit.collider.transform.root.name + " at " + hit.distance.ToString("F1") + " m";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:611", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:611", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.BlockerText:0", 2d,
-                $"TrollChase.BlockerText: returns {blocker} (line 611) - inputs (chest={chest}, dir={dir})");
+            ModLog.Every("TrollChase.BlockerText:0", RuleLog.StatusSeconds,
+                $"TrollChase.BlockerText: returns {blocker} - inputs (chest={chest}, dir={dir})");
         }
 
         return blocker;
@@ -619,24 +601,22 @@ internal sealed partial class TrollChase : MonoBehaviour
     /// is in the way). Expected outcome: metres.
     private static float FreeRun(Vector3 from, Vector3 offset)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollChase.FreeRun", 2d, $"TrollChase.FreeRun(from={from}, offset={offset})");
+            ModLog.Every("TrollChase.FreeRun", RuleLog.StatusSeconds, $"TrollChase.FreeRun(from={from}, offset={offset})");
         }
 
         float length = offset.magnitude;
         RaycastHit hit;
+        float freeRun = Physics.SphereCast(from, CastRadius, offset / length, out hit, length)
+            ? hit.distance
+            : length;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun:634", RuleLog.StatusSeconds))
         {
-            float freeRun = Physics.SphereCast(from, CastRadius, offset / length, out hit, length)
-                ? hit.distance
-                : length;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.FreeRun:634", 2d))
-            {
-                ModLog.Every("TrollChase.FreeRun:634", 2d, $"TrollChase.FreeRun: returns {freeRun} (line 634)");
-            }
-
-            return freeRun;
+            ModLog.Every("TrollChase.FreeRun:634", RuleLog.StatusSeconds, $"TrollChase.FreeRun: returns {freeRun}");
         }
+
+        return freeRun;
     }
 
     /// 2026-11-05 (ChaseRules): a swing that just ended is judged by the target's health - a hit resets the dry count,
@@ -672,16 +652,14 @@ internal sealed partial class TrollChase : MonoBehaviour
         LastBlocker = why;
         if (Time.time < _nextNote)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Note:679", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Note:679", 2d))
-                {
-                    ModLog.Every("TrollChase.Note:571", 2d,
-                        $"TrollChase.Note: returns (line 679) - inputs (me={me}, why={why}, distance={distance}, " +
-                        $"reach={reach})");
-                }
-
-                return;
+                ModLog.Every("TrollChase.Note:571", RuleLog.StatusSeconds,
+                    $"TrollChase.Note: returns - inputs (me={me}, why={why}, distance={distance}, " +
+                    $"reach={reach})");
             }
+
+            return;
         }
 
         _nextNote = Time.time + 2f;

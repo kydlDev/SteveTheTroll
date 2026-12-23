@@ -1,3 +1,5 @@
+// MountFile.cs - T-213 (user 2026-11-06, multiplayer): each client keeps track of which troll its ...
+
 using System.Globalization;
 using SteveTheTroll.Core;
 
@@ -16,9 +18,9 @@ internal static class MountFile
     /// (the file is then emptied).
     internal static string Write(long playerId, string trollId)
     {
-        if (RuleLog.Due("MountFile.Write", 2d))
+        if (RuleLog.Due("MountFile.Write", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.Write", 2d, $"MountFile.Write(playerId={playerId}, trollId={trollId})");
+            RuleLog.Every("MountFile.Write", RuleLog.StatusSeconds, $"MountFile.Write(playerId={playerId}, trollId={trollId})");
         }
 
         return string.IsNullOrEmpty(trollId)
@@ -30,31 +32,29 @@ internal static class MountFile
     /// outputs) for anything else - another player's line, damage, empty.
     internal static bool TryRead(string text, long playerId, out string trollId)
     {
-        if (RuleLog.Due("MountFile.TryRead", 2d))
+        if (RuleLog.Due("MountFile.TryRead", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.TryRead", 2d, $"MountFile.TryRead(text={text}, playerId={playerId})");
+            RuleLog.Every("MountFile.TryRead", RuleLog.StatusSeconds, $"MountFile.TryRead(text={text}, playerId={playerId})");
         }
 
         bool ok = TryParseLine(text, playerId, out string troll);
         trollId = troll;
+        if (RuleLog.Due("MountFile.TryRead:47", RuleLog.StatusSeconds))
         {
-            if (RuleLog.Due("MountFile.TryRead:47", 2d))
-            {
-                RuleLog.Every("MountFile.TryRead:0", 2d,
-                    $"MountFile.TryRead: returns {ok} (line 47) - inputs (text={text}, playerId={playerId})");
-            }
-
-            return ok;
+            RuleLog.Every("MountFile.TryRead:0", RuleLog.StatusSeconds,
+                $"MountFile.TryRead: returns {ok} - inputs (text={text}, playerId={playerId})");
         }
+
+        return ok;
     }
 
     /// "player=&lt;id&gt;;troll=&lt;id&gt;" (first line only) of THIS player. Expected outcome: true with the troll id;
     /// false with "" for empty text, a wrong shape, another player or an empty troll id.
     private static bool TryParseLine(string text, long playerId, out string troll)
     {
-        if (RuleLog.Due("MountFile.TryParseLine", 2d))
+        if (RuleLog.Due("MountFile.TryParseLine", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.TryParseLine", 2d, $"MountFile.TryParseLine(text={text}, playerId={playerId})");
+            RuleLog.Every("MountFile.TryParseLine", RuleLog.StatusSeconds, $"MountFile.TryParseLine(text={text}, playerId={playerId})");
         }
 
         troll = "";
@@ -72,10 +72,10 @@ internal static class MountFile
             troll = id;
         }
 
-        if (RuleLog.Due("MountFile.TryParseLine:80", 2d))
+        if (RuleLog.Due("MountFile.TryParseLine:80", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.TryParseLine:80", 2d,
-                $"MountFile.TryParseLine: returns {ok} (line 80) - troll {troll}");
+            RuleLog.Every("MountFile.TryParseLine:80", RuleLog.StatusSeconds,
+                $"MountFile.TryParseLine: returns {ok} - troll {troll}");
         }
 
         return ok;

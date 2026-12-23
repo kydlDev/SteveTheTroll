@@ -1,3 +1,5 @@
+// HealthRulesTests.cs - D-160: what the read-only runtime health monitor calls a problem
+
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

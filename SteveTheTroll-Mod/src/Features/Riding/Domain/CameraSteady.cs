@@ -1,3 +1,5 @@
+// CameraSteady.cs - User 2026-12-11: riding a club troll, the camera sometimes moves weirdly to the side ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -19,32 +21,28 @@ internal static class CameraSteady
     /// seconds not positive (first frame, paused), 1 - e^(-dt/seconds) otherwise.
     internal static float Share(float dt, float seconds)
     {
-        if (RuleLog.Due("CameraSteady.Share", 2d))
+        if (RuleLog.Due("CameraSteady.Share", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CameraSteady.Share", 2d, $"CameraSteady.Share(dt={dt}, seconds={seconds})");
+            RuleLog.Every("CameraSteady.Share", RuleLog.StatusSeconds, $"CameraSteady.Share(dt={dt}, seconds={seconds})");
         }
 
         if (dt <= 0f || seconds <= 0f)
         {
+            if (RuleLog.Due("CameraSteady.Share:22", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("CameraSteady.Share:22", 2d))
-                {
-                    RuleLog.Every("CameraSteady.Share:22", 2d,
-                        $"CameraSteady.Share: returns 0f (line 22) - inputs (dt={dt}, seconds={seconds})");
-                }
-
-                return 0f;
+                RuleLog.Every("CameraSteady.Share:22", RuleLog.StatusSeconds,
+                    $"CameraSteady.Share: returns 0f - inputs (dt={dt}, seconds={seconds})");
             }
+
+            return 0f;
         }
 
+        float share = 1f - (float)Math.Exp(-dt / seconds);
+        if (RuleLog.Due("CameraSteady.Share:25", RuleLog.StatusSeconds))
         {
-            float share = 1f - (float)Math.Exp(-dt / seconds);
-            if (RuleLog.Due("CameraSteady.Share:25", 2d))
-            {
-                RuleLog.Every("CameraSteady.Share:25", 2d, $"CameraSteady.Share: returns {share} (line 25)");
-            }
-
-            return share;
+            RuleLog.Every("CameraSteady.Share:25", RuleLog.StatusSeconds, $"CameraSteady.Share: returns {share}");
         }
+
+        return share;
     }
 }

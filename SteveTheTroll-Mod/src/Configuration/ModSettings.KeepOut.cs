@@ -1,3 +1,5 @@
+// ModSettings.KeepOut.cs - 2026-12-12 (user): no tamed troll enters the circle around the player (it was 3 m for ...
+
 using KydlCore.Common;
 
 namespace SteveTheTroll.Configuration;

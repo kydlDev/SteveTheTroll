@@ -1,3 +1,5 @@
+// TamingRules.cs - T-008a pure taming rules (no game types; unit-tested). D-037 / D-038: a wild troll is ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Domain;
@@ -36,27 +38,23 @@ internal static partial class TamingRules
 
         if (wearerDistance < 0f || wearerDistance > tameRange)
         {
+            Step nothing = Step.Nothing;
+            if (RuleLog.IsOn())
             {
-                Step nothing = Step.Nothing;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TamingRules.DecideWild: returns {nothing} (line 34)");
-                }
-
-                return nothing;
+                RuleLog.Verbose($"TamingRules.DecideWild: returns {nothing}");
             }
+
+            return nothing;
         }
 
         bool blocked = ownTrollDistance >= 0f && ownTrollDistance <= ownTrollRange;
+        Step decideWild = blocked ? Step.CallOwnTroll : Step.CountDown;
+        if (RuleLog.IsOn())
         {
-            Step decideWild = blocked ? Step.CallOwnTroll : Step.CountDown;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TamingRules.DecideWild: returns {decideWild} (line 38)");
-            }
-
-            return decideWild;
+            RuleLog.Verbose($"TamingRules.DecideWild: returns {decideWild}");
         }
+
+        return decideWild;
     }
 
     /// D-076: as DecideWild, with a troll limit: ownNear = the wearer's own tamed trolls within OwnTrollRange, limit =
@@ -64,25 +62,23 @@ internal static partial class TamingRules
     /// limit, else Nothing (D-084: no own troll is called to follow any more).
     public static Step DecideWildLimit(float wearerDistance, float tameRange, int ownNear, int limit)
     {
-        if (RuleLog.Due("TamingRules.DecideWildLimit", 2d))
+        if (RuleLog.Due("TamingRules.DecideWildLimit", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.DecideWildLimit", 2d,
+            RuleLog.Every("TamingRules.DecideWildLimit", RuleLog.StatusSeconds,
                 $"TamingRules.DecideWildLimit(wearerDistance={wearerDistance}, tameRange={tameRange}, " +
                 $"ownNear={ownNear}, limit={limit})");
         }
 
         if (wearerDistance < 0f || wearerDistance > tameRange)
         {
+            Step nothing = Step.Nothing;
+            if (RuleLog.Due("TamingRules.DecideWildLimit:48", RuleLog.StatusSeconds))
             {
-                Step nothing = Step.Nothing;
-                if (RuleLog.Due("TamingRules.DecideWildLimit:48", 2d))
-                {
-                    RuleLog.Every("TamingRules.DecideWildLimit:48", 2d,
-                        $"TamingRules.DecideWildLimit: returns {nothing} (line 48)");
-                }
-
-                return nothing;
+                RuleLog.Every("TamingRules.DecideWildLimit:48", RuleLog.StatusSeconds,
+                    $"TamingRules.DecideWildLimit: returns {nothing}");
             }
+
+            return nothing;
         }
 
         int cap = limit < 1 ? 1 : limit;
@@ -96,52 +92,46 @@ internal static partial class TamingRules
     /// (3 pieces + slippers) with at most 5 tamed trolls in total -> 6. Expected outcome: the cap (2 / 6) or 0.
     public static int SpawnCap(bool slippers, bool fullSet, int tamedTotal, float zoneToBed, float bedRadius)
     {
-        if (RuleLog.Due("TamingRules.SpawnCap", 2d))
+        if (RuleLog.Due("TamingRules.SpawnCap", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.SpawnCap", 2d,
+            RuleLog.Every("TamingRules.SpawnCap", RuleLog.StatusSeconds,
                 $"TamingRules.SpawnCap(slippers={slippers}, fullSet={fullSet}, tamedTotal={tamedTotal}, " +
                 $"zoneToBed={zoneToBed}, bedRadius={bedRadius})");
         }
 
         if (!slippers || zoneToBed < 0f || zoneToBed > bedRadius)
         {
+            if (RuleLog.Due("TamingRules.SpawnCap:64", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TamingRules.SpawnCap:64", 2d))
-                {
-                    RuleLog.Every("TamingRules.SpawnCap:64", 2d,
-                        $"TamingRules.SpawnCap: returns 0 (line 64) - inputs (slippers={slippers}, " +
-                        $"fullSet={fullSet}, tamedTotal={tamedTotal}, zoneToBed={zoneToBed}, " +
-                        $"bedRadius={bedRadius})");
-                }
-
-                return 0;
+                RuleLog.Every("TamingRules.SpawnCap:64", RuleLog.StatusSeconds,
+                    $"TamingRules.SpawnCap: returns 0 - inputs (slippers={slippers}, " +
+                    $"fullSet={fullSet}, tamedTotal={tamedTotal}, zoneToBed={zoneToBed}, " +
+                    $"bedRadius={bedRadius})");
             }
+
+            return 0;
         }
 
         if (fullSet && tamedTotal <= 5)
         {
+            if (RuleLog.Due("TamingRules.SpawnCap:69", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TamingRules.SpawnCap:69", 2d))
-                {
-                    RuleLog.Every("TamingRules.SpawnCap:69", 2d,
-                        $"TamingRules.SpawnCap: returns 6 (line 69) - inputs (slippers={slippers}, " +
-                        $"fullSet={fullSet}, tamedTotal={tamedTotal}, zoneToBed={zoneToBed}, " +
-                        $"bedRadius={bedRadius})");
-                }
-
-                return 6;
+                RuleLog.Every("TamingRules.SpawnCap:69", RuleLog.StatusSeconds,
+                    $"TamingRules.SpawnCap: returns 6 - inputs (slippers={slippers}, " +
+                    $"fullSet={fullSet}, tamedTotal={tamedTotal}, zoneToBed={zoneToBed}, " +
+                    $"bedRadius={bedRadius})");
             }
+
+            return 6;
         }
 
+        int spawnCap = tamedTotal <= 1 ? 2 : 0;
+        if (RuleLog.Due("TamingRules.SpawnCap:72", RuleLog.StatusSeconds))
         {
-            int spawnCap = tamedTotal <= 1 ? 2 : 0;
-            if (RuleLog.Due("TamingRules.SpawnCap:72", 2d))
-            {
-                RuleLog.Every("TamingRules.SpawnCap:72", 2d, $"TamingRules.SpawnCap: returns {spawnCap} (line 72)");
-            }
-
-            return spawnCap;
+            RuleLog.Every("TamingRules.SpawnCap:72", RuleLog.StatusSeconds, $"TamingRules.SpawnCap: returns {spawnCap}");
         }
+
+        return spawnCap;
     }
 
     /// D-094 (user: "yes, but not closer than 200m"): a boosted troll may spawn at this flat distance from the bed -
@@ -149,130 +139,118 @@ internal static partial class TamingRules
     /// no bed (negative distance).
     public static bool InSpawnRing(float toBed, float minRadius, float bedRadius)
     {
-        if (RuleLog.Due("TamingRules.InSpawnRing", 2d))
+        if (RuleLog.Due("TamingRules.InSpawnRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.InSpawnRing", 2d,
+            RuleLog.Every("TamingRules.InSpawnRing", RuleLog.StatusSeconds,
                 $"TamingRules.InSpawnRing(toBed={toBed}, minRadius={minRadius}, bedRadius={bedRadius})");
         }
 
+        bool inSpawnRing = toBed >= 0f && toBed >= minRadius && toBed <= bedRadius;
+        if (RuleLog.Due("TamingRules.InSpawnRing:80", RuleLog.StatusSeconds))
         {
-            bool inSpawnRing = toBed >= 0f && toBed >= minRadius && toBed <= bedRadius;
-            if (RuleLog.Due("TamingRules.InSpawnRing:80", 2d))
-            {
-                RuleLog.Every("TamingRules.InSpawnRing:80", 2d,
-                    $"TamingRules.InSpawnRing: returns {inSpawnRing} (line 80)");
-            }
-
-            return inSpawnRing;
+            RuleLog.Every("TamingRules.InSpawnRing:80", RuleLog.StatusSeconds,
+                $"TamingRules.InSpawnRing: returns {inSpawnRing}");
         }
+
+        return inSpawnRing;
     }
 
     /// D-085: one more troll may spawn around the bed while the trolls counted there (wild + tamed) are fewer than the
     /// cap. Expected outcome: false at / over the cap or with no count yet (negative).
     public static bool SpawnAllowed(int trollsAroundBed, int cap)
     {
-        if (RuleLog.Due("TamingRules.SpawnAllowed", 2d))
+        if (RuleLog.Due("TamingRules.SpawnAllowed", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.SpawnAllowed", 2d,
+            RuleLog.Every("TamingRules.SpawnAllowed", RuleLog.StatusSeconds,
                 $"TamingRules.SpawnAllowed(trollsAroundBed={trollsAroundBed}, cap={cap})");
         }
 
+        bool spawnAllowed = trollsAroundBed >= 0 && trollsAroundBed < cap;
+        if (RuleLog.Due("TamingRules.SpawnAllowed:88", RuleLog.StatusSeconds))
         {
-            bool spawnAllowed = trollsAroundBed >= 0 && trollsAroundBed < cap;
-            if (RuleLog.Due("TamingRules.SpawnAllowed:88", 2d))
-            {
-                RuleLog.Every("TamingRules.SpawnAllowed:88", 2d,
-                    $"TamingRules.SpawnAllowed: returns {spawnAllowed} (line 88)");
-            }
-
-            return spawnAllowed;
+            RuleLog.Every("TamingRules.SpawnAllowed:88", RuleLog.StatusSeconds,
+                $"TamingRules.SpawnAllowed: returns {spawnAllowed}");
         }
+
+        return spawnAllowed;
     }
 
     /// D-085: healing of a tamed troll near the bed for dt seconds (rate HP/s, never above the max). Expected outcome:
     /// the HP to add (0 or more).
     public static float BedHeal(float health, float maxHealth, float rate, float dt)
     {
-        if (RuleLog.Due("TamingRules.BedHeal", 2d))
+        if (RuleLog.Due("TamingRules.BedHeal", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.BedHeal", 2d,
+            RuleLog.Every("TamingRules.BedHeal", RuleLog.StatusSeconds,
                 $"TamingRules.BedHeal(health={health}, maxHealth={maxHealth}, rate={rate}, dt={dt})");
         }
 
         if (health <= 0f || health >= maxHealth || rate <= 0f || dt <= 0f)
         {
+            if (RuleLog.Due("TamingRules.BedHeal:97", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TamingRules.BedHeal:97", 2d))
-                {
-                    RuleLog.Every("TamingRules.BedHeal:97", 2d,
-                        $"TamingRules.BedHeal: returns 0f (line 97) - inputs (health={health}, " +
-                        $"maxHealth={maxHealth}, rate={rate}, dt={dt})");
-                }
-
-                return 0f;
+                RuleLog.Every("TamingRules.BedHeal:97", RuleLog.StatusSeconds,
+                    $"TamingRules.BedHeal: returns 0f - inputs (health={health}, " +
+                    $"maxHealth={maxHealth}, rate={rate}, dt={dt})");
             }
+
+            return 0f;
         }
 
         float add = rate * dt;
+        float bedHeal = add < maxHealth - health ? add : maxHealth - health;
+        if (RuleLog.Due("TamingRules.BedHeal:101", RuleLog.StatusSeconds))
         {
-            float bedHeal = add < maxHealth - health ? add : maxHealth - health;
-            if (RuleLog.Due("TamingRules.BedHeal:101", 2d))
-            {
-                RuleLog.Every("TamingRules.BedHeal:101", 2d,
-                    $"TamingRules.BedHeal: returns {bedHeal} (line 101)");
-            }
-
-            return bedHeal;
+            RuleLog.Every("TamingRules.BedHeal:101", RuleLog.StatusSeconds,
+                $"TamingRules.BedHeal: returns {bedHeal}");
         }
+
+        return bedHeal;
     }
 
     /// Seconds left after one tick (never below 0).
     public static float CountDown(float remaining, float dt)
     {
-        if (RuleLog.Due("TamingRules.CountDown", 2d))
+        if (RuleLog.Due("TamingRules.CountDown", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.CountDown", 2d, $"TamingRules.CountDown(remaining={remaining}, dt={dt})");
+            RuleLog.Every("TamingRules.CountDown", RuleLog.StatusSeconds, $"TamingRules.CountDown(remaining={remaining}, dt={dt})");
         }
 
         float left = remaining - (dt > 0f ? dt : 0f);
+        float countDown = left > 0f ? left : 0f;
+        if (RuleLog.Due("TamingRules.CountDown:109", RuleLog.StatusSeconds))
         {
-            float countDown = left > 0f ? left : 0f;
-            if (RuleLog.Due("TamingRules.CountDown:109", 2d))
-            {
-                RuleLog.Every("TamingRules.CountDown:109", 2d,
-                    $"TamingRules.CountDown: returns {countDown} (line 109)");
-            }
-
-            return countDown;
+            RuleLog.Every("TamingRules.CountDown:109", RuleLog.StatusSeconds,
+                $"TamingRules.CountDown: returns {countDown}");
         }
+
+        return countDown;
     }
 
     /// Taming done when no time is left.
     public static bool Done(float remaining)
     {
-        if (RuleLog.Due("TamingRules.Done", 2d))
+        if (RuleLog.Due("TamingRules.Done", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.Done", 2d, $"TamingRules.Done(remaining={remaining})");
+            RuleLog.Every("TamingRules.Done", RuleLog.StatusSeconds, $"TamingRules.Done(remaining={remaining})");
         }
 
+        bool doneResult = remaining <= 0f;
+        if (RuleLog.Due("TamingRules.Done:116", RuleLog.StatusSeconds))
         {
-            bool doneResult = remaining <= 0f;
-            if (RuleLog.Due("TamingRules.Done:116", 2d))
-            {
-                RuleLog.Every("TamingRules.Done:116", 2d, $"TamingRules.Done: returns {doneResult} (line 116)");
-            }
-
-            return doneResult;
+            RuleLog.Every("TamingRules.Done:116", RuleLog.StatusSeconds, $"TamingRules.Done: returns {doneResult}");
         }
+
+        return doneResult;
     }
 
     /// D-042: a tamed troll is at least Resistant: Normal / Weak / VeryWeak / SlightlyWeak / SlightlyResistant become
     /// Resistant; Resistant, VeryResistant, Immune and Ignore stay. Unknown values stay as they are.
     public static int AtLeastResistant(int modifier)
     {
-        if (RuleLog.Due("TamingRules.AtLeastResistant", 2d))
+        if (RuleLog.Due("TamingRules.AtLeastResistant", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.AtLeastResistant", 2d, $"TamingRules.AtLeastResistant(modifier={modifier})");
+            RuleLog.Every("TamingRules.AtLeastResistant", RuleLog.StatusSeconds, $"TamingRules.AtLeastResistant(modifier={modifier})");
         }
 
         switch (modifier)
@@ -284,10 +262,10 @@ internal static partial class TamingRules
             case 8:
             {
                 int modResistant = ModResistant;
-                if (RuleLog.Due("TamingRules.AtLeastResistant:130", 2d))
+                if (RuleLog.Due("TamingRules.AtLeastResistant:130", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("TamingRules.AtLeastResistant:130", 2d,
-                        $"TamingRules.AtLeastResistant: returns {modResistant} (line 130)");
+                    RuleLog.Every("TamingRules.AtLeastResistant:130", RuleLog.StatusSeconds,
+                        $"TamingRules.AtLeastResistant: returns {modResistant}");
                 }
 
                 return modResistant;
@@ -295,10 +273,10 @@ internal static partial class TamingRules
             default:
             {
                 int atLeastResistant = modifier;
-                if (RuleLog.Due("TamingRules.AtLeastResistant:131", 2d))
+                if (RuleLog.Due("TamingRules.AtLeastResistant:131", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("TamingRules.AtLeastResistant:131", 2d,
-                        $"TamingRules.AtLeastResistant: returns {atLeastResistant} (line 131)");
+                    RuleLog.Every("TamingRules.AtLeastResistant:131", RuleLog.StatusSeconds,
+                        $"TamingRules.AtLeastResistant: returns {atLeastResistant}");
                 }
 
                 return atLeastResistant;
@@ -315,15 +293,13 @@ internal static partial class TamingRules
             RuleLog.Verbose($"TamingRules.Defends(trollToOwner={trollToOwner}, range={range})");
         }
 
+        bool defendsResult = trollToOwner >= 0f && trollToOwner <= range;
+        if (RuleLog.IsOn())
         {
-            bool defendsResult = trollToOwner >= 0f && trollToOwner <= range;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TamingRules.Defends: returns {defendsResult} (line 139)");
-            }
-
-            return defendsResult;
+            RuleLog.Verbose($"TamingRules.Defends: returns {defendsResult}");
         }
+
+        return defendsResult;
     }
 
     /// D-059 troll spawn boost: a spawn try at least every `seconds` (the game's interval when it is shorter; never
@@ -332,112 +308,100 @@ internal static partial class TamingRules
     /// minutes.
     public static float BoostedInterval(float interval, float seconds)
     {
-        if (RuleLog.Due("TamingRules.BoostedInterval", 2d))
+        if (RuleLog.Due("TamingRules.BoostedInterval", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.BoostedInterval", 2d,
+            RuleLog.Every("TamingRules.BoostedInterval", RuleLog.StatusSeconds,
                 $"TamingRules.BoostedInterval(interval={interval}, seconds={seconds})");
         }
 
         if (seconds <= 0f)
         {
+            float boostedInterval = interval;
+            if (RuleLog.Due("TamingRules.BoostedInterval:150", RuleLog.StatusSeconds))
             {
-                float boostedInterval = interval;
-                if (RuleLog.Due("TamingRules.BoostedInterval:150", 2d))
-                {
-                    RuleLog.Every("TamingRules.BoostedInterval:150", 2d,
-                        $"TamingRules.BoostedInterval: returns {boostedInterval} (line 150)");
-                }
-
-                return boostedInterval;
+                RuleLog.Every("TamingRules.BoostedInterval:150", RuleLog.StatusSeconds,
+                    $"TamingRules.BoostedInterval: returns {boostedInterval}");
             }
+
+            return boostedInterval;
         }
 
         float v = seconds < 1f ? 1f : seconds;
+        float boostedIntervalResult = interval < v ? interval : v;
+        if (RuleLog.Due("TamingRules.BoostedInterval:154", RuleLog.StatusSeconds))
         {
-            float boostedIntervalResult = interval < v ? interval : v;
-            if (RuleLog.Due("TamingRules.BoostedInterval:154", 2d))
-            {
-                RuleLog.Every("TamingRules.BoostedInterval:154", 2d,
-                    $"TamingRules.BoostedInterval: returns {boostedIntervalResult} (line 154)");
-            }
-
-            return boostedIntervalResult;
+            RuleLog.Every("TamingRules.BoostedInterval:154", RuleLog.StatusSeconds,
+                $"TamingRules.BoostedInterval: returns {boostedIntervalResult}");
         }
+
+        return boostedIntervalResult;
     }
 
     public static float BoostedChance(float chancePercent, float seconds)
     {
-        if (RuleLog.Due("TamingRules.BoostedChance", 2d))
+        if (RuleLog.Due("TamingRules.BoostedChance", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.BoostedChance", 2d,
+            RuleLog.Every("TamingRules.BoostedChance", RuleLog.StatusSeconds,
                 $"TamingRules.BoostedChance(chancePercent={chancePercent}, seconds={seconds})");
         }
 
+        float boostedChance = seconds <= 0f ? chancePercent : 100f;
+        if (RuleLog.Due("TamingRules.BoostedChance:160", RuleLog.StatusSeconds))
         {
-            float boostedChance = seconds <= 0f ? chancePercent : 100f;
-            if (RuleLog.Due("TamingRules.BoostedChance:160", 2d))
-            {
-                RuleLog.Every("TamingRules.BoostedChance:160", 2d,
-                    $"TamingRules.BoostedChance: returns {boostedChance} (line 160)");
-            }
-
-            return boostedChance;
+            RuleLog.Every("TamingRules.BoostedChance:160", RuleLog.StatusSeconds,
+                $"TamingRules.BoostedChance: returns {boostedChance}");
         }
+
+        return boostedChance;
     }
 
     /// D-059: what a farm hit of a tamed troll carries: the higher of chop / pickaxe in both (so trees, logs, rocks and
     /// ore veins all take the full damage). Expected outcome: (chop, pickaxe) both = max(chop, pickaxe).
     public static float FarmDamage(float chop, float pickaxe)
     {
-        if (RuleLog.Due("TamingRules.FarmDamage", 2d))
+        if (RuleLog.Due("TamingRules.FarmDamage", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.FarmDamage", 2d, $"TamingRules.FarmDamage(chop={chop}, pickaxe={pickaxe})");
+            RuleLog.Every("TamingRules.FarmDamage", RuleLog.StatusSeconds, $"TamingRules.FarmDamage(chop={chop}, pickaxe={pickaxe})");
         }
 
+        float farmDamage = chop > pickaxe ? chop : pickaxe;
+        if (RuleLog.Due("TamingRules.FarmDamage:168", RuleLog.StatusSeconds))
         {
-            float farmDamage = chop > pickaxe ? chop : pickaxe;
-            if (RuleLog.Due("TamingRules.FarmDamage:168", 2d))
-            {
-                RuleLog.Every("TamingRules.FarmDamage:168", 2d,
-                    $"TamingRules.FarmDamage: returns {farmDamage} (line 168)");
-            }
-
-            return farmDamage;
+            RuleLog.Every("TamingRules.FarmDamage:168", RuleLog.StatusSeconds,
+                $"TamingRules.FarmDamage: returns {farmDamage}");
         }
+
+        return farmDamage;
     }
 
     /// D-068 (user: "25% for 1 star and 2 star (each) and 50% for 0 star"): stars of a boosted troll spawn from a roll
     /// 0 .. &lt; 1. The game's own roll: 10 % per extra level (about 9 % one star, 1 % two stars).
     public static int BoostedStars(float roll)
     {
-        if (RuleLog.Due("TamingRules.BoostedStars", 2d))
+        if (RuleLog.Due("TamingRules.BoostedStars", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.BoostedStars", 2d, $"TamingRules.BoostedStars(roll={roll})");
+            RuleLog.Every("TamingRules.BoostedStars", RuleLog.StatusSeconds, $"TamingRules.BoostedStars(roll={roll})");
         }
 
         if (roll < 0.5f)
         {
+            if (RuleLog.Due("TamingRules.BoostedStars:178", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TamingRules.BoostedStars:178", 2d))
-                {
-                    RuleLog.Every("TamingRules.BoostedStars:178", 2d,
-                        $"TamingRules.BoostedStars: returns 0 (line 178) - inputs (roll={roll})");
-                }
-
-                return 0;
+                RuleLog.Every("TamingRules.BoostedStars:178", RuleLog.StatusSeconds,
+                    $"TamingRules.BoostedStars: returns 0 - inputs (roll={roll})");
             }
+
+            return 0;
         }
 
+        int boostedStars = roll < 0.75f ? 1 : 2;
+        if (RuleLog.Due("TamingRules.BoostedStars:181", RuleLog.StatusSeconds))
         {
-            int boostedStars = roll < 0.75f ? 1 : 2;
-            if (RuleLog.Due("TamingRules.BoostedStars:181", 2d))
-            {
-                RuleLog.Every("TamingRules.BoostedStars:181", 2d,
-                    $"TamingRules.BoostedStars: returns {boostedStars} (line 181)");
-            }
-
-            return boostedStars;
+            RuleLog.Every("TamingRules.BoostedStars:181", RuleLog.StatusSeconds,
+                $"TamingRules.BoostedStars: returns {boostedStars}");
         }
+
+        return boostedStars;
     }
 
     /// D-065: a crowd (at least `crowd` attackers) gets the ground slams, at most every `cooldown` seconds (`sinceLast`
@@ -451,34 +415,30 @@ internal static partial class TamingRules
                 $"TamingRules.Slam(attackers={attackers}, crowd={crowd}, sinceLast={sinceLast}, cooldown={cooldown})");
         }
 
+        bool slam = attackers >= crowd && (sinceLast < 0f || sinceLast > cooldown);
+        if (RuleLog.IsOn())
         {
-            bool slam = attackers >= crowd && (sinceLast < 0f || sinceLast > cooldown);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TamingRules.Slam: returns {slam} (line 188)");
-            }
-
-            return slam;
+            RuleLog.Verbose($"TamingRules.Slam: returns {slam}");
         }
+
+        return slam;
     }
 
     /// T-008e: the troll defends its owner when the owner wears the slippers, or during a raid.
     public static bool DefendsOwner(bool wears, bool raid)
     {
-        if (RuleLog.Due("TamingRules.DefendsOwner", 2d))
+        if (RuleLog.Due("TamingRules.DefendsOwner", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TamingRules.DefendsOwner", 2d, $"TamingRules.DefendsOwner(wears={wears}, raid={raid})");
+            RuleLog.Every("TamingRules.DefendsOwner", RuleLog.StatusSeconds, $"TamingRules.DefendsOwner(wears={wears}, raid={raid})");
         }
 
+        bool defendsOwner = wears || raid;
+        if (RuleLog.Due("TamingRules.DefendsOwner:195", RuleLog.StatusSeconds))
         {
-            bool defendsOwner = wears || raid;
-            if (RuleLog.Due("TamingRules.DefendsOwner:195", 2d))
-            {
-                RuleLog.Every("TamingRules.DefendsOwner:195", 2d,
-                    $"TamingRules.DefendsOwner: returns {defendsOwner} (line 195)");
-            }
-
-            return defendsOwner;
+            RuleLog.Every("TamingRules.DefendsOwner:195", RuleLog.StatusSeconds,
+                $"TamingRules.DefendsOwner: returns {defendsOwner}");
         }
+
+        return defendsOwner;
     }
 }

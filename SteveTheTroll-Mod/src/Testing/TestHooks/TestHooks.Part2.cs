@@ -1,3 +1,5 @@
+// TestHooks.Part2.cs - Part 2 of TestHooks (split out so the class stays under the size limit)
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;

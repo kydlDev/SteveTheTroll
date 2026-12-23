@@ -1,3 +1,5 @@
+// RideStillWatch.cs - T-217 R2 / R5: watches the ROOT of the ridden troll while its rider asks for nothing ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
@@ -30,23 +32,21 @@ internal sealed class RideStillWatch
     /// Lab: forget the biggest drift (a new measurement starts).
     internal float Reset()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideStillWatch.Reset", 2d, $"RideStillWatch.Reset: entered (tick {Environment.TickCount})");
+            ModLog.Every("RideStillWatch.Reset", RuleLog.StatusSeconds, $"RideStillWatch.Reset: entered (tick {Environment.TickCount})");
         }
 
         DriftCm = 0f;
         _hasSettled = false;
         _dumped = false;
+        float driftCm = DriftCm;
+        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset:35", RuleLog.StatusSeconds))
         {
-            float driftCm = DriftCm;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset:35", 2d))
-            {
-                ModLog.Every("RideStillWatch.Reset:35", 2d, $"RideStillWatch.Reset: returns {driftCm} (line 35)");
-            }
-
-            return driftCm;
+            ModLog.Every("RideStillWatch.Reset:35", RuleLog.StatusSeconds, $"RideStillWatch.Reset: returns {driftCm}");
         }
+
+        return driftCm;
     }
 
     /// One frame. `movementExpected` = the rider drives (or autorun), or the troll attacks / staggers / is off the
@@ -108,14 +108,12 @@ internal sealed class RideStillWatch
             FlightRecorder.Dump(what);
         }
 
+        StillVerdict tickResult = verdict;
+        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Tick:88", RuleLog.StatusSeconds))
         {
-            StillVerdict tickResult = verdict;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Tick:88", 2d))
-            {
-                ModLog.Every("RideStillWatch.Tick:88", 2d, $"RideStillWatch.Tick: returns {tickResult} (line 88)");
-            }
-
-            return tickResult;
+            ModLog.Every("RideStillWatch.Tick:88", RuleLog.StatusSeconds, $"RideStillWatch.Tick: returns {tickResult}");
         }
+
+        return tickResult;
     }
 }

@@ -1,3 +1,5 @@
+// RecoveryMachine.cs - D-167: the escalation ladder of ONE complete recovery cycle (spec 1 / 2): rage against ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -64,9 +66,9 @@ internal sealed class RecoveryMachine
     /// outcome: Stage Travel.
     internal void Abort()
     {
-        if (RuleLog.Due("RecoveryMachine.Abort", 2d))
+        if (RuleLog.Due("RecoveryMachine.Abort", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.Abort", 2d,
+            RuleLog.Every("RecoveryMachine.Abort", RuleLog.StatusSeconds,
                 $"RecoveryMachine.Abort: entered (tick {Environment.TickCount})");
         }
 
@@ -80,9 +82,9 @@ internal sealed class RecoveryMachine
     /// used.
     internal void BeginCycle(int failedCycles)
     {
-        if (RuleLog.Due("RecoveryMachine.BeginCycle", 2d))
+        if (RuleLog.Due("RecoveryMachine.BeginCycle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.BeginCycle", 2d, $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
+            RuleLog.Every("RecoveryMachine.BeginCycle", RuleLog.StatusSeconds, $"RecoveryMachine.BeginCycle(failedCycles={failedCycles})");
         }
 
         Stage = RecoveryStage.Travel;
@@ -100,16 +102,16 @@ internal sealed class RecoveryMachine
     /// (StuckRules.LegDone / HeadOnClear). Expected outcome: the command the game side must execute (None most frames).
     internal RecoveryCmd Step(RecoveryInput frame)
     {
-        if (RuleLog.Due("RecoveryMachine.Step", 2d))
+        if (RuleLog.Due("RecoveryMachine.Step", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.Step", 2d, $"RecoveryMachine.Step(frame={frame}, stage={Stage})");
+            RuleLog.Every("RecoveryMachine.Step", RuleLog.StatusSeconds, $"RecoveryMachine.Step(frame={frame}, stage={Stage})");
         }
 
         bool running = Stage == RecoveryStage.Ledge || Stage == RecoveryStage.Rage || Stage == RecoveryStage.Leg;
         RecoveryCmd cmd = running ? StepRunning(frame) : StepTravel(frame);
-        if (RuleLog.Due("RecoveryMachine.Step:115", 2d))
+        if (RuleLog.Due("RecoveryMachine.Step:115", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.Step:115", 2d, $"RecoveryMachine.Step: returns {cmd} (line 115)");
+            RuleLog.Every("RecoveryMachine.Step:115", RuleLog.StatusSeconds, $"RecoveryMachine.Step: returns {cmd}");
         }
 
         return cmd;
@@ -118,9 +120,9 @@ internal sealed class RecoveryMachine
     /// A ledge walk, a rage or a detour leg is running: None until it is over, then its End command.
     private RecoveryCmd StepRunning(RecoveryInput frame)
     {
-        if (RuleLog.Due("RecoveryMachine.StepRunning", 2d))
+        if (RuleLog.Due("RecoveryMachine.StepRunning", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.StepRunning", 2d, $"RecoveryMachine.StepRunning(stage={Stage})");
+            RuleLog.Every("RecoveryMachine.StepRunning", RuleLog.StatusSeconds, $"RecoveryMachine.StepRunning(stage={Stage})");
         }
 
         RecoveryCmd cmd = RecoveryCmd.None;
@@ -139,10 +141,10 @@ internal sealed class RecoveryMachine
             cmd = EndOfLeg(frame.Now);
         }
 
-        if (RuleLog.Due("RecoveryMachine.StepRunning:147", 2d))
+        if (RuleLog.Due("RecoveryMachine.StepRunning:147", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.StepRunning:147", 2d,
-                $"RecoveryMachine.StepRunning: returns {cmd} (line 147)");
+            RuleLog.Every("RecoveryMachine.StepRunning:147", RuleLog.StatusSeconds,
+                $"RecoveryMachine.StepRunning: returns {cmd}");
         }
 
         return cmd;
@@ -151,9 +153,9 @@ internal sealed class RecoveryMachine
     /// The running leg is over: detour 2 starts its second leg, otherwise the detour ends.
     private RecoveryCmd EndOfLeg(float now)
     {
-        if (RuleLog.Due("RecoveryMachine.EndOfLeg", 2d))
+        if (RuleLog.Due("RecoveryMachine.EndOfLeg", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.EndOfLeg", 2d,
+            RuleLog.Every("RecoveryMachine.EndOfLeg", RuleLog.StatusSeconds,
                 $"RecoveryMachine.EndOfLeg(now={now}, detour={DetourNumber})");
         }
 
@@ -174,9 +176,9 @@ internal sealed class RecoveryMachine
             cmd = RecoveryCmd.EndLeg;
         }
 
-        if (RuleLog.Due("RecoveryMachine.EndOfLeg:180", 2d))
+        if (RuleLog.Due("RecoveryMachine.EndOfLeg:180", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.EndOfLeg:180", 2d, $"RecoveryMachine.EndOfLeg: returns {cmd} (line 180)");
+            RuleLog.Every("RecoveryMachine.EndOfLeg:180", RuleLog.StatusSeconds, $"RecoveryMachine.EndOfLeg: returns {cmd}");
         }
 
         return cmd;
@@ -185,9 +187,9 @@ internal sealed class RecoveryMachine
     /// Nothing is running: the troll travels, and when it is stuck it climbs the rungs - rage, ledge walk, detours.
     private RecoveryCmd StepTravel(RecoveryInput frame)
     {
-        if (RuleLog.Due("RecoveryMachine.StepTravel", 2d))
+        if (RuleLog.Due("RecoveryMachine.StepTravel", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.StepTravel", 2d, $"RecoveryMachine.StepTravel(frame={frame})");
+            RuleLog.Every("RecoveryMachine.StepTravel", RuleLog.StatusSeconds, $"RecoveryMachine.StepTravel(frame={frame})");
         }
 
         RecoveryCmd cmd;
@@ -224,10 +226,10 @@ internal sealed class RecoveryMachine
             cmd = BeginDetour(frame);
         }
 
-        if (RuleLog.Due("RecoveryMachine.StepTravel:230", 2d))
+        if (RuleLog.Due("RecoveryMachine.StepTravel:230", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.StepTravel:230", 2d,
-                $"RecoveryMachine.StepTravel: returns {cmd} (line 230)");
+            RuleLog.Every("RecoveryMachine.StepTravel:230", RuleLog.StatusSeconds,
+                $"RecoveryMachine.StepTravel: returns {cmd}");
         }
 
         return cmd;
@@ -236,9 +238,9 @@ internal sealed class RecoveryMachine
     /// The next detour starts with its first leg.
     private RecoveryCmd BeginDetour(RecoveryInput frame)
     {
-        if (RuleLog.Due("RecoveryMachine.BeginDetour", 2d))
+        if (RuleLog.Due("RecoveryMachine.BeginDetour", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.BeginDetour", 2d,
+            RuleLog.Every("RecoveryMachine.BeginDetour", RuleLog.StatusSeconds,
                 $"RecoveryMachine.BeginDetour(now={frame.Now}, headOn={frame.HeadOn}, done={DetoursDone})");
         }
 
@@ -248,10 +250,10 @@ internal sealed class RecoveryMachine
         Stage = RecoveryStage.Leg;
         _stageStart = frame.Now;
         RecoveryCmd cmd = RecoveryCmd.StartLeg;
-        if (RuleLog.Due("RecoveryMachine.BeginDetour:253", 2d))
+        if (RuleLog.Due("RecoveryMachine.BeginDetour:253", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryMachine.BeginDetour:253", 2d,
-                $"RecoveryMachine.BeginDetour: returns {cmd} (line 253)");
+            RuleLog.Every("RecoveryMachine.BeginDetour:253", RuleLog.StatusSeconds,
+                $"RecoveryMachine.BeginDetour: returns {cmd}");
         }
 
         return cmd;

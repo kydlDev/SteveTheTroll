@@ -1,3 +1,5 @@
+// TrollFarming.Split1.cs - Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.cs that did ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -36,9 +38,9 @@ internal static partial class TrollFarming
             LastScan = "best " + bestText;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.ReportScan:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.ReportScan:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarming.ReportScan:0", 2d,
+            ModLog.Every("TrollFarming.ReportScan:0", RuleLog.StatusSeconds,
                 $"TrollFarming.ReportScan: done - inputs (best={best}, bestD={bestD}) - {LastScan}");
         }
     }
@@ -51,10 +53,10 @@ internal static partial class TrollFarming
     {
         bool wanted = !(skip != null && skip(g)) && src.MinTier <= tier && src.Yields(goal.Item) &&
                       TrollFocus.SourceMatches(goal, src.PrefabName);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Wanted:505", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.Wanted:505", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarming.Wanted:505", 2d,
-                $"TrollFarming.Wanted: returns {wanted} (line 505) - inputs (g={g}, tier={tier})");
+            ModLog.Every("TrollFarming.Wanted:505", RuleLog.StatusSeconds,
+                $"TrollFarming.Wanted: returns {wanted} - inputs (g={g}, tier={tier})");
         }
 
         return wanted;
@@ -66,10 +68,10 @@ internal static partial class TrollFarming
     {
         bool small = src.Tier == TamingRules.TierNone || (src.Young && ModSettings.FarmSkipYoung.Value) ||
                      (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TooSmall:518", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TooSmall:518", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarming.TooSmall:518", 2d,
-                $"TrollFarming.TooSmall: returns {small} (line 518) - inputs (src={src})");
+            ModLog.Every("TrollFarming.TooSmall:518", RuleLog.StatusSeconds,
+                $"TrollFarming.TooSmall: returns {small} - inputs (src={src})");
         }
 
         return small;
@@ -78,23 +80,21 @@ internal static partial class TrollFarming
 
     private static FarInfo FarOf(int hash)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SearchRange.FarOf", 2d, $"SearchRange.FarOf(hash={hash})");
+            ModLog.Every("SearchRange.FarOf", RuleLog.StatusSeconds, $"SearchRange.FarOf(hash={hash})");
         }
 
         FarInfo fi;
         if (FarKnown.TryGetValue(hash, out fi))
         {
+            FarInfo farOf = fi;
+            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:538", RuleLog.StatusSeconds))
             {
-                FarInfo farOf = fi;
-                if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:538", 2d))
-                {
-                    ModLog.Every("SearchRange.FarOf:538", 2d, $"SearchRange.FarOf: returns {farOf} (line 538)");
-                }
-
-                return farOf;
+                ModLog.Every("SearchRange.FarOf:538", RuleLog.StatusSeconds, $"SearchRange.FarOf: returns {farOf}");
             }
+
+            return farOf;
         }
 
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
@@ -112,15 +112,13 @@ internal static partial class TrollFarming
         }
 
         FarKnown[hash] = fi;
+        FarInfo farOfResult = fi;
+        if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:564", RuleLog.StatusSeconds))
         {
-            FarInfo farOfResult = fi;
-            if (RuleLog.IsOn() && ModLog.IsDue("SearchRange.FarOf:564", 2d))
-            {
-                ModLog.Every("SearchRange.FarOf:564", 2d, $"SearchRange.FarOf: returns {farOfResult} (line 564)");
-            }
-
-            return farOfResult;
+            ModLog.Every("SearchRange.FarOf:564", RuleLog.StatusSeconds, $"SearchRange.FarOf: returns {farOfResult}");
         }
+
+        return farOfResult;
     }
 
 

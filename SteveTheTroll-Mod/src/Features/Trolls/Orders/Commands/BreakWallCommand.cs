@@ -1,3 +1,5 @@
+// BreakWallCommand.cs - D-170 (D-124): break a fortress wall (2-star trolls only - TrollWalls decides)
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -10,9 +12,9 @@ internal sealed class BreakWallCommand : Command<bool>
 {
     internal BreakWallCommand(Character troll, GameObject wall, string focus)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BreakWallCommand.BreakWallCommand", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BreakWallCommand.BreakWallCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BreakWallCommand.BreakWallCommand", 2d,
+            ModLog.Every("BreakWallCommand.BreakWallCommand", RuleLog.StatusSeconds,
                 $"BreakWallCommand.BreakWallCommand(troll={troll}, wall={wall}, focus={focus})");
         }
 

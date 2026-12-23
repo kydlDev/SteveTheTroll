@@ -1,3 +1,5 @@
+// TrollDepot.Part2.Split1.cs - Size split of TrollDepot (PROJECT_RULES 7): the members of TrollDepot.Part2.cs that ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -11,23 +13,21 @@ internal static partial class TrollDepot
 {
     private static void Remove(GameObject go)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Remove", 2d, $"TrollDepot.Remove(go={go})");
+            ModLog.Every("TrollDepot.Remove", RuleLog.StatusSeconds, $"TrollDepot.Remove(go={go})");
         }
 
         ZNetView v = go.GetComponent<ZNetView>();
         if (v == null || !v.IsValid())
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:487", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:487", 2d))
-                {
-                    ModLog.Every("TrollDepot.Remove:309", 2d,
-                        $"TrollDepot.Remove: returns (line 487) - inputs (go={go})");
-                }
-
-                return;
+                ModLog.Every("TrollDepot.Remove:309", RuleLog.StatusSeconds,
+                    $"TrollDepot.Remove: returns - inputs (go={go})");
             }
+
+            return;
         }
 
         v.ClaimOwnership();
@@ -60,16 +60,14 @@ internal static partial class TrollDepot
         {
             if (inUse)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:527", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:527", 2d))
-                    {
-                        ModLog.Every("CloseCheck.Postfix:340", 2d,
-                            $"CloseCheck.Postfix: returns (line 527) - inputs (__instance={__instance}, " +
-                            $"inUse={inUse})");
-                    }
-
-                    return;
+                    ModLog.Every("CloseCheck.Postfix:340", RuleLog.StatusSeconds,
+                        $"CloseCheck.Postfix: returns - inputs (__instance={__instance}, " +
+                        $"inUse={inUse})");
                 }
+
+                return;
             }
 
             try
@@ -89,23 +87,21 @@ internal static partial class TrollDepot
     {
         internal static void Postfix(WearNTear __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ChestFlags.Postfix", 2d, $"ChestFlags.Postfix(__instance={__instance})");
+                ModLog.Every("ChestFlags.Postfix", RuleLog.StatusSeconds, $"ChestFlags.Postfix(__instance={__instance})");
             }
 
             ZNetView v = __instance.GetComponent<ZNetView>();
             if (v == null || !v.IsValid() || !v.GetZDO().GetBool(FlagKey))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:562", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:562", 2d))
-                    {
-                        ModLog.Every("ChestFlags.Postfix:363", 2d,
-                            $"ChestFlags.Postfix: returns (line 562) - inputs (__instance={__instance})");
-                    }
-
-                    return;
+                    ModLog.Every("ChestFlags.Postfix:363", RuleLog.StatusSeconds,
+                        $"ChestFlags.Postfix: returns - inputs (__instance={__instance})");
                 }
+
+                return;
             }
 
             Apply(__instance.gameObject);

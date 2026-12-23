@@ -1,3 +1,5 @@
+// BackpackRulesTests.cs - D-171 P6: the game-free backpack rules (full = no chest with an empty slot; who ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 

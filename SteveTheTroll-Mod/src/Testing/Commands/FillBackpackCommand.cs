@@ -1,3 +1,5 @@
+// FillBackpackCommand.cs - Test help (D-064): console command stt_fillbackpack [item] fills the backpack of your ...
+
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;

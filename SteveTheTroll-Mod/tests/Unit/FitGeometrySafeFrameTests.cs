@@ -1,3 +1,5 @@
+// FitGeometrySafeFrameTests.cs - FitGeometry.SafeFrame: the troll on a slipper uses the frame of three skin points ...
+
 using UnityEngine;
 
 namespace SteveTheTroll.Tests.Unit;

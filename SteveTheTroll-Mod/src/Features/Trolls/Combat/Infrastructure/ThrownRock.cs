@@ -1,3 +1,5 @@
+// ThrownRock.cs - 2026-12-12 (user: "the rock of the troll within a stone should always hit the ...
+
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using UnityEngine;

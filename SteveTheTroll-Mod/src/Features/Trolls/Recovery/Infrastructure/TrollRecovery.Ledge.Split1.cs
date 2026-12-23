@@ -1,3 +1,5 @@
+// TrollRecovery.Ledge.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
@@ -49,9 +51,9 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeMove:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LedgeMove:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.LedgeMove:0", 2d,
+            ModLog.Every("TrollRecovery.LedgeMove:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.LedgeMove: done - zone loaded {zoneLoaded} - inputs (pos={pos}, offset={offset})");
         }
     }
@@ -61,9 +63,9 @@ internal sealed partial class TrollRecovery
     // ledge walk does not walk through trunks, rocks and walls.
     private bool Blocked(Vector3 from, Vector3 to)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Blocked", 2d, $"TrollRecovery.Blocked(from={from}, to={to})");
+            ModLog.Every("TrollRecovery.Blocked", RuleLog.StatusSeconds, $"TrollRecovery.Blocked(from={from}, to={to})");
         }
 
         if (_blockMask == 0)
@@ -86,25 +88,21 @@ internal sealed partial class TrollRecovery
 
             _lastBlocker = c.name + " (" + LayerMask.LayerToName(c.gameObject.layer) + ") " +
                            LedgeHits[i].distance.ToString("F1") + " m ahead";
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:540", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:540", 2d))
-                {
-                    ModLog.Every("TrollRecovery.Blocked:298", 2d,
-                        $"TrollRecovery.Blocked: returns true (line 540) - inputs (from={from}, to={to})");
-                }
-
-                return true;
+                ModLog.Every("TrollRecovery.Blocked:298", RuleLog.StatusSeconds,
+                    $"TrollRecovery.Blocked: returns true - inputs (from={from}, to={to})");
             }
+
+            return true;
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:551", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:551", 2d))
-            {
-                ModLog.Every("TrollRecovery.Blocked:301", 2d,
-                    $"TrollRecovery.Blocked: returns false (line 551) - inputs (from={from}, to={to})");
-            }
-
-            return false;
+            ModLog.Every("TrollRecovery.Blocked:301", RuleLog.StatusSeconds,
+                $"TrollRecovery.Blocked: returns false - inputs (from={from}, to={to})");
         }
+
+        return false;
     }
 }

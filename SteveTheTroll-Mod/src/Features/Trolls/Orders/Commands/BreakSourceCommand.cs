@@ -1,3 +1,5 @@
+// BreakSourceCommand.cs - D-170 (T-008d / D-065): break THIS source first, then farm on with the focus
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -10,9 +12,9 @@ internal sealed class BreakSourceCommand : Command<bool>
 {
     internal BreakSourceCommand(Character troll, GameObject source, string focus)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BreakSourceCommand.BreakSourceCommand", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BreakSourceCommand.BreakSourceCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BreakSourceCommand.BreakSourceCommand", 2d,
+            ModLog.Every("BreakSourceCommand.BreakSourceCommand", RuleLog.StatusSeconds,
                 $"BreakSourceCommand.BreakSourceCommand(troll={troll}, source={source}, focus={focus})");
         }
 

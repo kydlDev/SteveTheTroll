@@ -1,3 +1,5 @@
+// ZoneTestHooks.cs - NEXT_STEPS item 1: hooks for TrollZones at a small simulation distance (low graphics). ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;

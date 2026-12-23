@@ -1,3 +1,5 @@
+// ClearDepotsCommand.cs - D-104 (user: "a devcommand that removes all prefabs placed by the mod, so we can start ...
+
 using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;

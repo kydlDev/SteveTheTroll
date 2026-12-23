@@ -1,3 +1,5 @@
+// ITrollMovement.cs - Architecture V2 (D-169): moving a troll. Contracts may use Unity value types ...
+
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Contracts;

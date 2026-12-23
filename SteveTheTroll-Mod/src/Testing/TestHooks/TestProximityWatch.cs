@@ -1,3 +1,5 @@
+// TestProximityWatch.cs - D-178 (user 2026-11-05 01:29: "the problem with trolls walking into my character ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Contracts;

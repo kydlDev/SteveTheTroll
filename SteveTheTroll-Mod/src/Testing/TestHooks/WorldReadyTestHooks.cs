@@ -1,3 +1,5 @@
+// WorldReadyTestHooks.cs - D-231 (2026-11-15, runs kydlflat320-stt-full3 / -four): a test step ran before the ...
+
 using KydlCore.Common;
 using UnityEngine;
 

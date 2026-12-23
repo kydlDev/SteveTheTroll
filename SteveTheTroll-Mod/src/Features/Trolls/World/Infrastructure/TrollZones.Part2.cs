@@ -1,3 +1,5 @@
+// TrollZones.Part2.cs - Part 2 of TrollZones (split out so the class stays under the size limit)
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -27,15 +29,13 @@ internal static partial class TrollZones
     {
         if (!ModLog.DebugOn || Time.time < _nextStats)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Stats:37", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Stats:37", 2d))
-                {
-                    ModLog.Every("TrollZones.Stats:23", 2d,
-                        $"TrollZones.Stats: returns (line 37) (tick {Environment.TickCount})");
-                }
-
-                return;
+                ModLog.Every("TrollZones.Stats:23", RuleLog.StatusSeconds,
+                    $"TrollZones.Stats: returns (tick {Environment.TickCount})");
             }
+
+            return;
         }
 
         _nextStats = Time.time + 5f;
@@ -65,43 +65,39 @@ internal static partial class TrollZones
     /// IsClassic rule), else the game's ZonesWithinRadius. Expected outcome: the game's answer for this zone.
     private static bool Within(Vector2s centre, Vector2s zone, int radius, bool classic, bool ghost)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Within", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Within", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.Within", 2d,
+            ModLog.Every("TrollZones.Within", RuleLog.StatusSeconds,
                 $"TrollZones.Within(centre={centre}, zone={zone}, radius={radius}, classic={classic}, ghost={ghost})");
         }
 
         if (classic)
         {
+            bool withinResult = Math.Max(Math.Abs(zone.x - centre.x), Math.Abs(zone.y - centre.y)) <= radius;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Within:83", RuleLog.StatusSeconds))
             {
-                bool withinResult = Math.Max(Math.Abs(zone.x - centre.x), Math.Abs(zone.y - centre.y)) <= radius;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Within:83", 2d))
-                {
-                    ModLog.Every("TrollZones.Within:83", 2d, $"TrollZones.Within: returns {withinResult} (line 83)");
-                }
-
-                return withinResult;
+                ModLog.Every("TrollZones.Within:83", RuleLog.StatusSeconds, $"TrollZones.Within: returns {withinResult}");
             }
+
+            return withinResult;
         }
 
+        bool zonesWithinRadius = ZoneSystem.instance.ZonesWithinRadius(centre, zone, radius, ghost);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Within:94", RuleLog.StatusSeconds))
         {
-            bool zonesWithinRadius = ZoneSystem.instance.ZonesWithinRadius(centre, zone, radius, ghost);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Within:94", 2d))
-            {
-                ModLog.Every("TrollZones.Within:94", 2d, $"TrollZones.Within: returns {zonesWithinRadius} (line 94)");
-            }
-
-            return zonesWithinRadius;
+            ModLog.Every("TrollZones.Within:94", RuleLog.StatusSeconds, $"TrollZones.Within: returns {zonesWithinRadius}");
         }
+
+        return zonesWithinRadius;
     }
 
     /// Does the game itself simulate this zone: inside its active area AND inside the synced near band (smaller at low
     /// graphics settings). Expected outcome: true = leave it to the game.
     private static bool GameRuns(Vector2s zone, Vector3 refPos, Vector2s centre, Sim sim)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.GameRuns", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.GameRuns", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.GameRuns", 2d,
+            ModLog.Every("TrollZones.GameRuns", RuleLog.StatusSeconds,
                 $"TrollZones.GameRuns(zone={zone}, refPos={refPos}, centre={centre}, sim={sim})");
         }
 
@@ -141,16 +137,14 @@ internal static partial class TrollZones
         string key = "TrollZones.troll." + z.m_uid;
         if (!ModLog.IsDue(key, 3d))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.LogTroll:152", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.LogTroll:152", 2d))
-                {
-                    ModLog.Every("TrollZones.LogTroll:95", 2d,
-                        $"TrollZones.LogTroll: returns (line 152) - inputs (z={z}, pos={pos}, refPos={refPos}, " +
-                        $"centre={centre}, sim={sim}, decision={decision})");
-                }
-
-                return;
+                ModLog.Every("TrollZones.LogTroll:95", RuleLog.StatusSeconds,
+                    $"TrollZones.LogTroll: returns - inputs (z={z}, pos={pos}, refPos={refPos}, " +
+                    $"centre={centre}, sim={sim}, decision={decision})");
             }
+
+            return;
         }
 
         Vector2s zone = ZoneSystem.GetZone(pos);
@@ -178,15 +172,13 @@ internal static partial class TrollZones
     {
         if (!ModLog.IsDue("TrollZones.off", 10d))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.LogOff:184", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.LogOff:184", 2d))
-                {
-                    ModLog.Every("TrollZones.LogOff:112", 2d,
-                        $"TrollZones.LogOff: returns (line 184) - inputs (p={p}, zm={zm}, zs={zs})");
-                }
-
-                return;
+                ModLog.Every("TrollZones.LogOff:112", RuleLog.StatusSeconds,
+                    $"TrollZones.LogOff: returns - inputs (p={p}, zm={zm}, zs={zs})");
             }
+
+            return;
         }
 
         string why = "unknown";
@@ -221,9 +213,9 @@ internal static partial class TrollZones
     /// reach it.
     private static bool NearTroll(Vector3 at, float reach2)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.NearTroll", 2d, $"TrollZones.NearTroll(at={at}, reach2={reach2})");
+            ModLog.Every("TrollZones.NearTroll", RuleLog.StatusSeconds, $"TrollZones.NearTroll(at={at}, reach2={reach2})");
         }
 
         for (int i = 0; i < Centres.Count; i++)
@@ -231,27 +223,23 @@ internal static partial class TrollZones
             float dx = at.x - Centres[i].x, dz = at.z - Centres[i].z;
             if (dx * dx + dz * dz <= reach2)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll:234", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll:234", 2d))
-                    {
-                        ModLog.Every("TrollZones.NearTroll:132", 2d,
-                            $"TrollZones.NearTroll: returns true (line 234) - inputs (at={at}, reach2={reach2})");
-                    }
-
-                    return true;
+                    ModLog.Every("TrollZones.NearTroll:132", RuleLog.StatusSeconds,
+                        $"TrollZones.NearTroll: returns true - inputs (at={at}, reach2={reach2})");
                 }
+
+                return true;
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll:246", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll:246", 2d))
-            {
-                ModLog.Every("TrollZones.NearTroll:136", 2d,
-                    $"TrollZones.NearTroll: returns false (line 246) - inputs (at={at}, reach2={reach2})");
-            }
-
-            return false;
+            ModLog.Every("TrollZones.NearTroll:136", RuleLog.StatusSeconds,
+                $"TrollZones.NearTroll: returns false - inputs (at={at}, reach2={reach2})");
         }
+
+        return false;
     }
 
     private static int Log(int n)
@@ -263,15 +251,13 @@ internal static partial class TrollZones
                            " own troll(s) outside the player's area");
         }
 
+        int logResult = n;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Log:266", RuleLog.StatusSeconds))
         {
-            int logResult = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Log:266", 2d))
-            {
-                ModLog.Every("TrollZones.Log:266", 2d, $"TrollZones.Log: returns {logResult} (line 266)");
-            }
-
-            return logResult;
+            ModLog.Every("TrollZones.Log:266", RuleLog.StatusSeconds, $"TrollZones.Log: returns {logResult}");
         }
+
+        return logResult;
     }
 
     // Own tamed trolls: the loaded ones every tick, plus one pass over the world's troll ZDOs (a slice per tick) per
@@ -309,9 +295,9 @@ internal static partial class TrollZones
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Track:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Track:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.Track:0", 2d,
+            ModLog.Every("TrollZones.Track:0", RuleLog.StatusSeconds,
                 $"TrollZones.Track: scan done {_scanDone} - inputs (p={p}, zm={zm})");
         }
     }
@@ -332,9 +318,9 @@ internal static partial class TrollZones
         ModLog.Verbose(
             "TrollZones: world scan done - " + Scan.Count + " troll(s) in the world, " + found + " own tamed");
         Scan.Clear();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.FinishScan:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.FinishScan:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.FinishScan:0", 2d, $"TrollZones.FinishScan: found {found} - inputs (me={me})");
+            ModLog.Every("TrollZones.FinishScan:0", RuleLog.StatusSeconds, $"TrollZones.FinishScan: found {found} - inputs (me={me})");
         }
     }
 
@@ -342,23 +328,21 @@ internal static partial class TrollZones
     /// this second. Expected outcome: how many zones were poked.
     internal static int KeepAround(Vector3 position)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Create.KeepAround", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.KeepAround", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Create.KeepAround", 2d, $"Create.KeepAround(position={position})");
+            ModLog.Every("Create.KeepAround", RuleLog.StatusSeconds, $"Create.KeepAround(position={position})");
         }
 
         ZoneSystem zs = ZoneSystem.instance;
         if (zs == null || Poke == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Create.KeepAround:352", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Create.KeepAround:352", 2d))
-                {
-                    ModLog.Every("Create.KeepAround:346", 2d,
-                        $"Create.KeepAround: returns 0 (line 352) - inputs (position={position})");
-                }
-
-                return 0;
+                ModLog.Every("Create.KeepAround:346", RuleLog.StatusSeconds,
+                    $"Create.KeepAround: returns 0 - inputs (position={position})");
             }
+
+            return 0;
         }
 
         int n = 0;
@@ -372,44 +356,40 @@ internal static partial class TrollZones
             }
         }
 
+        int keepAround = n;
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.KeepAround:374", RuleLog.StatusSeconds))
         {
-            int keepAround = n;
-            if (RuleLog.IsOn() && ModLog.IsDue("Create.KeepAround:374", 2d))
-            {
-                ModLog.Every("Create.KeepAround:374", 2d, $"Create.KeepAround: returns {keepAround} (line 374)");
-            }
-
-            return keepAround;
+            ModLog.Every("Create.KeepAround:374", RuleLog.StatusSeconds, $"Create.KeepAround: returns {keepAround}");
         }
+
+        return keepAround;
     }
 
     /// Is the zone at `position` one of the sectors kept now? Expected outcome: true when TrollZones pokes and
     /// simulates it.
     internal static bool IsZoneKept(Vector3 position)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Create.IsZoneKept", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.IsZoneKept", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Create.IsZoneKept", 2d, $"Create.IsZoneKept(position={position})");
+            ModLog.Every("Create.IsZoneKept", RuleLog.StatusSeconds, $"Create.IsZoneKept(position={position})");
         }
 
+        bool contains = KeptSet.Contains(ZoneSystem.GetZone(position));
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.IsZoneKept:394", RuleLog.StatusSeconds))
         {
-            bool contains = KeptSet.Contains(ZoneSystem.GetZone(position));
-            if (RuleLog.IsOn() && ModLog.IsDue("Create.IsZoneKept:394", 2d))
-            {
-                ModLog.Every("Create.IsZoneKept:394", 2d, $"Create.IsZoneKept: returns {contains} (line 394)");
-            }
-
-            return contains;
+            ModLog.Every("Create.IsZoneKept:394", RuleLog.StatusSeconds, $"Create.IsZoneKept: returns {contains}");
         }
+
+        return contains;
     }
 
     /// One FindObjects call with reused arguments and a cleared (so equal to fresh) visited set. Expected outcome:
     /// `into` holds the zone's ZDOs.
     private static void Find(ZDOMan zm, Vector2s zone, List<ZDO> into)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Create.Find", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.Find", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Create.Find", 2d, $"Create.Find(zm={zm}, zone={zone}, into={into})");
+            ModLog.Every("Create.Find", RuleLog.StatusSeconds, $"Create.Find(zm={zm}, zone={zone}, into={into})");
         }
 
         if (_visited == null)
@@ -436,19 +416,17 @@ internal static partial class TrollZones
     /// it cannot be made.
     internal static object NewVisited()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Create.NewVisited", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.NewVisited", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Create.NewVisited", 2d, $"Create.NewVisited: entered (tick {Environment.TickCount})");
+            ModLog.Every("Create.NewVisited", RuleLog.StatusSeconds, $"Create.NewVisited: entered (tick {Environment.TickCount})");
         }
 
+        object newVisited = VisitedType != null ? Activator.CreateInstance(VisitedType) : null;
+        if (RuleLog.IsOn() && ModLog.IsDue("Create.NewVisited:443", RuleLog.StatusSeconds))
         {
-            object newVisited = VisitedType != null ? Activator.CreateInstance(VisitedType) : null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Create.NewVisited:443", 2d))
-            {
-                ModLog.Every("Create.NewVisited:443", 2d, $"Create.NewVisited: returns {newVisited} (line 443)");
-            }
-
-            return newVisited;
+            ModLog.Every("Create.NewVisited:443", RuleLog.StatusSeconds, $"Create.NewVisited: returns {newVisited}");
         }
+
+        return newVisited;
     }
 }

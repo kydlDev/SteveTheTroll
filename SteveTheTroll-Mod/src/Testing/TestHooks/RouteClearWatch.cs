@@ -1,3 +1,5 @@
+// RouteClearWatch.cs - #29 (agent 24 attachment P2, user 2026-11-09 "do #29 and #30"): TEST ONLY. ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;

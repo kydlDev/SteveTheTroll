@@ -1,3 +1,5 @@
+// GroundPoint.cs - A point, or a direction, on the ground plane (world X and Z). Game-free
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
@@ -7,9 +9,9 @@ internal readonly struct GroundPoint
 {
     internal GroundPoint(float x, float z)
     {
-        if (RuleLog.Due("GroundPoint.GroundPoint", 2d))
+        if (RuleLog.Due("GroundPoint.GroundPoint", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("GroundPoint.GroundPoint", 2d, $"GroundPoint.GroundPoint(x={x}, z={z})");
+            RuleLog.Every("GroundPoint.GroundPoint", RuleLog.StatusSeconds, $"GroundPoint.GroundPoint(x={x}, z={z})");
         }
 
         X = x;

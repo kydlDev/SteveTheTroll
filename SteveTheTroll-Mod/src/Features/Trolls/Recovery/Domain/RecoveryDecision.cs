@@ -1,3 +1,5 @@
+// RecoveryDecision.cs - Architecture V2 (D-169): what RecoveryMachine decided in one frame - the command and ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -32,9 +34,9 @@ internal readonly struct RecoveryDecision
 
     private RecoveryDecision(RecoveryCmd command, RecoveryMachine m)
     {
-        if (RuleLog.Due("RecoveryDecision.RecoveryDecision", 2d))
+        if (RuleLog.Due("RecoveryDecision.RecoveryDecision", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryDecision.RecoveryDecision", 2d,
+            RuleLog.Every("RecoveryDecision.RecoveryDecision", RuleLog.StatusSeconds,
                 $"RecoveryDecision.RecoveryDecision(command={command}, m={m})");
         }
 
@@ -53,20 +55,18 @@ internal readonly struct RecoveryDecision
     /// == m.Stage.
     internal static RecoveryDecision Of(RecoveryCmd command, RecoveryMachine m)
     {
-        if (RuleLog.Due("RecoveryDecision.Of", 2d))
+        if (RuleLog.Due("RecoveryDecision.Of", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryDecision.Of", 2d, $"RecoveryDecision.Of(command={command}, m={m})");
+            RuleLog.Every("RecoveryDecision.Of", RuleLog.StatusSeconds, $"RecoveryDecision.Of(command={command}, m={m})");
         }
 
+        var ofResult = new RecoveryDecision(command, m);
+        if (RuleLog.Due("RecoveryDecision.Of:49", RuleLog.StatusSeconds))
         {
-            var ofResult = new RecoveryDecision(command, m);
-            if (RuleLog.Due("RecoveryDecision.Of:49", 2d))
-            {
-                RuleLog.Every("RecoveryDecision.Of:49", 2d, $"RecoveryDecision.Of: returns {ofResult} (line 49)");
-            }
-
-            return ofResult;
+            RuleLog.Every("RecoveryDecision.Of:49", RuleLog.StatusSeconds, $"RecoveryDecision.Of: returns {ofResult}");
         }
+
+        return ofResult;
     }
 
     /// Nothing to execute this frame (keep walking / keep the manoeuvre going).
@@ -74,9 +74,9 @@ internal readonly struct RecoveryDecision
 
     public override string ToString()
     {
-        if (RuleLog.Due("RecoveryDecision.ToString", 2d))
+        if (RuleLog.Due("RecoveryDecision.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryDecision.ToString", 2d,
+            RuleLog.Every("RecoveryDecision.ToString", RuleLog.StatusSeconds,
                 $"RecoveryDecision.ToString: entered (tick {Environment.TickCount})");
         }
 

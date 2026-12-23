@@ -1,3 +1,5 @@
+// TreeDamageLog.cs - D-175 (run 185023: noweapon-farm saw its planted tree "not untouched" 0.25 s after ...
+
 using KydlCore.Common;
 using UnityEngine;
 

@@ -1,3 +1,5 @@
+// RideInteract.cs - T-213: the alternative interact key (Shift + E) on a tamed troll mounts it when the ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -18,39 +20,35 @@ internal static class RideInteract
     /// What the alt key would do on this troll for this player (RideRules.Decide with the game's facts).
     internal static MountVerdict VerdictFor(Tameable t, Player p)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideInteract.VerdictFor", 2d, $"RideInteract.VerdictFor(t={t}, p={p})");
+            ModLog.Every("RideInteract.VerdictFor", RuleLog.StatusSeconds, $"RideInteract.VerdictFor(t={t}, p={p})");
         }
 
         Character c = t.GetComponent<Character>();
         if (c == null)
         {
+            MountVerdict notRideable = MountVerdict.NotRideable;
+            if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:37", RuleLog.StatusSeconds))
             {
-                MountVerdict notRideable = MountVerdict.NotRideable;
-                if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:37", 2d))
-                {
-                    ModLog.Every("RideInteract.VerdictFor:24", 2d,
-                        $"RideInteract.VerdictFor: returns {notRideable} (line 37)");
-                }
-
-                return notRideable;
+                ModLog.Every("RideInteract.VerdictFor:24", RuleLog.StatusSeconds,
+                    $"RideInteract.VerdictFor: returns {notRideable}");
             }
+
+            return notRideable;
         }
 
         long rider = RideSession.RiderOf(c);
         bool other = rider != 0L && rider != p.GetPlayerID();
+        MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p),
+            new TrollRideState(t.IsTamed(), true, c.IsDead(), other), RideSession.RidingId(), c.GetInstanceID());
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:52", RuleLog.StatusSeconds))
         {
-            MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p),
-                new TrollRideState(t.IsTamed(), true, c.IsDead(), other), RideSession.RidingId(), c.GetInstanceID());
-            if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:52", 2d))
-            {
-                ModLog.Every("RideInteract.VerdictFor:29", 2d,
-                    $"RideInteract.VerdictFor: returns {decide} (line 52)");
-            }
-
-            return decide;
+            ModLog.Every("RideInteract.VerdictFor:29", RuleLog.StatusSeconds,
+                $"RideInteract.VerdictFor: returns {decide}");
         }
+
+        return decide;
     }
 
     /// Tameable.Interact prefix. Expected outcome: false (the game's own handling skipped) only when the key mounted,
@@ -61,10 +59,10 @@ internal static class RideInteract
         bool ours = alt && !hold && ModSettings.TrollsOn && TrollTaming.IsTroll(__instance) && p != null &&
                     p == Player.m_localPlayer;
         bool runOriginal = !ours || Ride(__instance, p, ref __result);
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:71", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Prefix:71", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideInteract.Prefix:0", 2d,
-                $"RideInteract.Prefix: returns {runOriginal} (line 71) - inputs (__instance={__instance}, " +
+            ModLog.Every("RideInteract.Prefix:0", RuleLog.StatusSeconds,
+                $"RideInteract.Prefix: returns {runOriginal} - inputs (__instance={__instance}, " +
                 $"user={user}, hold={hold}, alt={alt}, __result={__result})");
         }
 
@@ -95,10 +93,10 @@ internal static class RideInteract
                 break;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Ride:104", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Ride:104", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideInteract.Ride:0", 2d,
-                $"RideInteract.Ride: returns {pass} (line 104) - verdict {v} - inputs (__instance={__instance}, " +
+            ModLog.Every("RideInteract.Ride:0", RuleLog.StatusSeconds,
+                $"RideInteract.Ride: returns {pass} - verdict {v} - inputs (__instance={__instance}, " +
                 $"p={p})");
         }
 
@@ -108,9 +106,9 @@ internal static class RideInteract
     /// Tameable.GetHoverText postfix: the rename line gives way to the ride line when the key would mount / dismount.
     internal static void Hover(Tameable __instance, ref string __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideInteract.Hover", 2d, $"RideInteract.Hover(__instance={__instance}, __result={__result})");
+            ModLog.Every("RideInteract.Hover", RuleLog.StatusSeconds, $"RideInteract.Hover(__instance={__instance}, __result={__result})");
         }
 
         Player p = Player.m_localPlayer;
@@ -123,10 +121,10 @@ internal static class RideInteract
             __result = WithRideLine(__result, v);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:156", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.Hover:156", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideInteract.Hover:0", 2d,
-                $"RideInteract.Hover: shown {shown} (line 156) - inputs (__instance={__instance}, " +
+            ModLog.Every("RideInteract.Hover:0", RuleLog.StatusSeconds,
+                $"RideInteract.Hover: shown {shown} - inputs (__instance={__instance}, " +
                 $"__result={__result})");
         }
     }
@@ -150,10 +148,10 @@ internal static class RideInteract
             result = text + $"\n{line}";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.WithRideLine:156", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.WithRideLine:156", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideInteract.WithRideLine:156", 2d,
-                $"RideInteract.WithRideLine: returns {result} (line 156)");
+            ModLog.Every("RideInteract.WithRideLine:156", RuleLog.StatusSeconds,
+                $"RideInteract.WithRideLine: returns {result}");
         }
 
         return result;

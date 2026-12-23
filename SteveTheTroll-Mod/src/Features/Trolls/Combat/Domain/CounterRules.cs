@@ -1,3 +1,5 @@
+// CounterRules.cs - D-171: how a troll answers a hit on itself (D-084)
+
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
 /// <summary>D-171: how a troll answers a hit on itself (D-084).</summary>

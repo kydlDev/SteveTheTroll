@@ -1,3 +1,5 @@
+// TrollOrderHandlers.cs - D-170: the handlers of the troll orders - the bodies of the old TrollFarming.Begin / ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -21,30 +23,28 @@ internal static class TrollOrderHandlers
 
     private static bool Steerable(Character troll, out MonsterAI ai)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Steerable", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Steerable", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderHandlers.Steerable", 2d, $"TrollOrderHandlers.Steerable(troll={troll})");
+            ModLog.Every("TrollOrderHandlers.Steerable", RuleLog.StatusSeconds, $"TrollOrderHandlers.Steerable(troll={troll})");
         }
 
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
         ai = troll != null ? troll.GetComponent<MonsterAI>() : null;
+        bool steerable = ai != null && view != null && view.IsValid() && view.IsOwner();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Steerable:27", RuleLog.StatusSeconds))
         {
-            bool steerable = ai != null && view != null && view.IsValid() && view.IsOwner();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Steerable:27", 2d))
-            {
-                ModLog.Every("TrollOrderHandlers.Steerable:27", 2d,
-                    $"TrollOrderHandlers.Steerable: returns {steerable} (line 27)");
-            }
-
-            return steerable;
+            ModLog.Every("TrollOrderHandlers.Steerable:27", RuleLog.StatusSeconds,
+                $"TrollOrderHandlers.Steerable: returns {steerable}");
         }
+
+        return steerable;
     }
 
     private static TrollFarmer Farmer(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Farmer", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Farmer", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderHandlers.Farmer", 2d, $"TrollOrderHandlers.Farmer(troll={troll})");
+            ModLog.Every("TrollOrderHandlers.Farmer", RuleLog.StatusSeconds, $"TrollOrderHandlers.Farmer(troll={troll})");
         }
 
         TrollArrival arrival = troll.GetComponent<TrollArrival>();
@@ -54,16 +54,14 @@ internal static class TrollOrderHandlers
         }
 
         TrollFarmer f = troll.GetComponent<TrollFarmer>();
+        TrollFarmer farmerResult = f != null ? f : troll.gameObject.AddComponent<TrollFarmer>();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Farmer:40", RuleLog.StatusSeconds))
         {
-            TrollFarmer farmerResult = f != null ? f : troll.gameObject.AddComponent<TrollFarmer>();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderHandlers.Farmer:40", 2d))
-            {
-                ModLog.Every("TrollOrderHandlers.Farmer:40", 2d,
-                    $"TrollOrderHandlers.Farmer: returns {farmerResult} (line 40)");
-            }
-
-            return farmerResult;
+            ModLog.Every("TrollOrderHandlers.Farmer:40", RuleLog.StatusSeconds,
+                $"TrollOrderHandlers.Farmer: returns {farmerResult}");
         }
+
+        return farmerResult;
     }
 
     internal sealed class FarmFocus : ICommandHandler<FarmFocusCommand, bool>
@@ -76,15 +74,13 @@ internal static class TrollOrderHandlers
                 ZNetView view = c.Troll != null ? c.Troll.GetComponent<ZNetView>() : null;
                 ModLog.Warn("TrollFarming: cannot send " + (c.Troll != null ? TrollTaming.Tag(c.Troll) : "?") +
                             " (ai " + (ai != null) + ", owner " + (view != null && view.IsOwner()) + ")");
+                var rejected = OperationResponse<bool>.Rejected(NotSteerable);
+                if (RuleLog.IsOn() && ModLog.IsDue("FarmFocus.Handle:53", RuleLog.StatusSeconds))
                 {
-                    var rejected = OperationResponse<bool>.Rejected(NotSteerable);
-                    if (RuleLog.IsOn() && ModLog.IsDue("FarmFocus.Handle:53", 2d))
-                    {
-                        ModLog.Every("FarmFocus.Handle:53", 2d, $"FarmFocus.Handle: returns {rejected} (line 53)");
-                    }
-
-                    return rejected;
+                    ModLog.Every("FarmFocus.Handle:53", RuleLog.StatusSeconds, $"FarmFocus.Handle: returns {rejected}");
                 }
+
+                return rejected;
             }
 
             TrollTaming.StopFollow(ai);
@@ -101,15 +97,13 @@ internal static class TrollOrderHandlers
                         (c.Focus.Length > 0 ? c.Focus : "default priority") +
                         (c.Announce ? " (no orders for a while)" : "") + "' around " +
                         c.Troll.transform.position.ToString("F0"));
+            var success = OperationResponse<bool>.Success(c.Troll.GetComponent<TrollFarmer>() != null);
+            if (RuleLog.IsOn() && ModLog.IsDue("FarmFocus.Handle:69", RuleLog.StatusSeconds))
             {
-                var success = OperationResponse<bool>.Success(c.Troll.GetComponent<TrollFarmer>() != null);
-                if (RuleLog.IsOn() && ModLog.IsDue("FarmFocus.Handle:69", 2d))
-                {
-                    ModLog.Every("FarmFocus.Handle:69", 2d, $"FarmFocus.Handle: returns {success} (line 69)");
-                }
-
-                return success;
+                ModLog.Every("FarmFocus.Handle:69", RuleLog.StatusSeconds, $"FarmFocus.Handle: returns {success}");
             }
+
+            return success;
         }
     }
 
@@ -119,24 +113,22 @@ internal static class TrollOrderHandlers
 
         public OperationResponse<bool> Handle(BreakSourceCommand c)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("BreakSource.Handle", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BreakSource.Handle", RuleLog.StatusSeconds))
             {
-                ModLog.Every("BreakSource.Handle", 2d, $"BreakSource.Handle(c={c})");
+                ModLog.Every("BreakSource.Handle", RuleLog.StatusSeconds, $"BreakSource.Handle(c={c})");
             }
 
             OperationResponse<bool> r = _farm.Handle(new FarmFocusCommand(c.Troll, c.Focus));
             if (!r.IsSuccess || !r.Value)
             {
+                OperationResponse<bool> handle = r;
+                if (RuleLog.IsOn() && ModLog.IsDue("BreakSource.Handle:83", RuleLog.StatusSeconds))
                 {
-                    OperationResponse<bool> handle = r;
-                    if (RuleLog.IsOn() && ModLog.IsDue("BreakSource.Handle:83", 2d))
-                    {
-                        ModLog.Every("BreakSource.Handle:83", 2d,
-                            $"BreakSource.Handle: returns {handle} (line 83)");
-                    }
-
-                    return handle;
+                    ModLog.Every("BreakSource.Handle:83", RuleLog.StatusSeconds,
+                        $"BreakSource.Handle: returns {handle}");
                 }
+
+                return handle;
             }
 
             TrollFarmer f = c.Troll.GetComponent<TrollFarmer>();
@@ -152,9 +144,9 @@ internal static class TrollOrderHandlers
     {
         public OperationResponse<bool> Handle(BreakWallCommand c)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("BreakWall.Handle", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("BreakWall.Handle", RuleLog.StatusSeconds))
             {
-                ModLog.Every("BreakWall.Handle", 2d, $"BreakWall.Handle(c={c})");
+                ModLog.Every("BreakWall.Handle", RuleLog.StatusSeconds, $"BreakWall.Handle(c={c})");
             }
 
             bool ok = TrollWalls.Order(c.Troll, c.Wall, c.Focus);
@@ -185,15 +177,13 @@ internal static class TrollOrderHandlers
             MonsterAI ai;
             if (!Steerable(c.Troll, out ai))
             {
+                var rejected = OperationResponse<bool>.Rejected(NotSteerable);
+                if (RuleLog.IsOn() && ModLog.IsDue("SendHome.Handle:127", RuleLog.StatusSeconds))
                 {
-                    var rejected = OperationResponse<bool>.Rejected(NotSteerable);
-                    if (RuleLog.IsOn() && ModLog.IsDue("SendHome.Handle:127", 2d))
-                    {
-                        ModLog.Every("SendHome.Handle:127", 2d, $"SendHome.Handle: returns {rejected} (line 127)");
-                    }
-
-                    return rejected;
+                    ModLog.Every("SendHome.Handle:127", RuleLog.StatusSeconds, $"SendHome.Handle: returns {rejected}");
                 }
+
+                return rejected;
             }
 
             Farmer(c.Troll).SetupHome();
@@ -209,15 +199,13 @@ internal static class TrollOrderHandlers
             MonsterAI ai;
             if (!Steerable(c.Troll, out ai))
             {
+                var rejected = OperationResponse<bool>.Rejected(NotSteerable);
+                if (RuleLog.IsOn() && ModLog.IsDue("Unload.Handle:143", RuleLog.StatusSeconds))
                 {
-                    var rejected = OperationResponse<bool>.Rejected(NotSteerable);
-                    if (RuleLog.IsOn() && ModLog.IsDue("Unload.Handle:143", 2d))
-                    {
-                        ModLog.Every("Unload.Handle:143", 2d, $"Unload.Handle: returns {rejected} (line 143)");
-                    }
-
-                    return rejected;
+                    ModLog.Every("Unload.Handle:143", RuleLog.StatusSeconds, $"Unload.Handle: returns {rejected}");
                 }
+
+                return rejected;
             }
 
             Farmer(c.Troll).SetupUnload();

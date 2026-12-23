@@ -1,3 +1,5 @@
+// ChairFitRules.cs - 2026-11-17 (user: "re-run the centering once more if the back is detected 2 cm ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -62,19 +64,17 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.TargetGap", 2d, $"ChairFitRules.TargetGap(hipsDepth={hipsDepth})");
+            RuleLog.Every("ChairFitRules.TargetGap", RuleLog.StatusSeconds, $"ChairFitRules.TargetGap(hipsDepth={hipsDepth})");
         }
 
+        float targetGap = hipsDepth + ForwardMarginM;
+        if (RuleLog.IsOn())
         {
-            float targetGap = hipsDepth + ForwardMarginM;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.TargetGap:64", 2d,
-                    $"ChairFitRules.TargetGap: returns {targetGap} (line 64)");
-            }
-
-            return targetGap;
+            RuleLog.Every("ChairFitRules.TargetGap:64", RuleLog.StatusSeconds,
+                $"ChairFitRules.TargetGap: returns {targetGap}");
         }
+
+        return targetGap;
     }
 
     /// How far (m) the rider's back is INSIDE the chair back; 0 when it is in front of the inside face. `gap` = hips
@@ -83,18 +83,16 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.IntoBack", 2d, $"ChairFitRules.IntoBack(gap={gap}, hipsDepth={hipsDepth})");
+            RuleLog.Every("ChairFitRules.IntoBack", RuleLog.StatusSeconds, $"ChairFitRules.IntoBack(gap={gap}, hipsDepth={hipsDepth})");
         }
 
+        float max = Math.Max(0f, hipsDepth - gap);
+        if (RuleLog.IsOn())
         {
-            float max = Math.Max(0f, hipsDepth - gap);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.IntoBack:72", 2d, $"ChairFitRules.IntoBack: returns {max} (line 72)");
-            }
-
-            return max;
+            RuleLog.Every("ChairFitRules.IntoBack:72", RuleLog.StatusSeconds, $"ChairFitRules.IntoBack: returns {max}");
         }
+
+        return max;
     }
 
     /// The forward correction (m, + = towards the troll's head) still needed to reach the target - both ways, so the
@@ -104,20 +102,18 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.ForwardError", 2d,
+            RuleLog.Every("ChairFitRules.ForwardError", RuleLog.StatusSeconds,
                 $"ChairFitRules.ForwardError(gap={gap}, hipsDepth={hipsDepth})");
         }
 
+        float forwardError = TargetGap(hipsDepth) - gap;
+        if (RuleLog.IsOn())
         {
-            float forwardError = TargetGap(hipsDepth) - gap;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.ForwardError:81", 2d,
-                    $"ChairFitRules.ForwardError: returns {forwardError} (line 81)");
-            }
-
-            return forwardError;
+            RuleLog.Every("ChairFitRules.ForwardError:81", RuleLog.StatusSeconds,
+                $"ChairFitRules.ForwardError: returns {forwardError}");
         }
+
+        return forwardError;
     }
 
     /// Is the back too far inside the chair back on this check? Expected outcome: true at RecentreAtM or more. (A tenth
@@ -126,19 +122,17 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.TooFarInside", 2d, $"ChairFitRules.TooFarInside(intoBackM={intoBackM})");
+            RuleLog.Every("ChairFitRules.TooFarInside", RuleLog.StatusSeconds, $"ChairFitRules.TooFarInside(intoBackM={intoBackM})");
         }
 
+        bool tooFarInside = intoBackM >= RecentreAtM - 0.0001f;
+        if (RuleLog.IsOn())
         {
-            bool tooFarInside = intoBackM >= RecentreAtM - 0.0001f;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.TooFarInside:89", 2d,
-                    $"ChairFitRules.TooFarInside: returns {tooFarInside} (line 89)");
-            }
-
-            return tooFarInside;
+            RuleLog.Every("ChairFitRules.TooFarInside:89", RuleLog.StatusSeconds,
+                $"ChairFitRules.TooFarInside: returns {tooFarInside}");
         }
+
+        return tooFarInside;
     }
 
     /// After the centring finished: start it again? `checksInARow` = how many checks in a row (this one included) found
@@ -147,20 +141,18 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.NeedsRecentre", 2d,
+            RuleLog.Every("ChairFitRules.NeedsRecentre", RuleLog.StatusSeconds,
                 $"ChairFitRules.NeedsRecentre(intoBackM={intoBackM}, checksInARow={checksInARow})");
         }
 
+        bool tooFarInside = TooFarInside(intoBackM) && checksInARow >= RecentreAfterChecks;
+        if (RuleLog.IsOn())
         {
-            bool tooFarInside = TooFarInside(intoBackM) && checksInARow >= RecentreAfterChecks;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.NeedsRecentre:97", 2d,
-                    $"ChairFitRules.NeedsRecentre: returns {tooFarInside} (line 97)");
-            }
-
-            return tooFarInside;
+            RuleLog.Every("ChairFitRules.NeedsRecentre:97", RuleLog.StatusSeconds,
+                $"ChairFitRules.NeedsRecentre: returns {tooFarInside}");
         }
+
+        return tooFarInside;
     }
 
     /// A new centring after the ride started moves the rider forward / back only: the sideways place found when
@@ -169,20 +161,18 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.SideErrorFor", 2d,
+            RuleLog.Every("ChairFitRules.SideErrorFor", RuleLog.StatusSeconds,
                 $"ChairFitRules.SideErrorFor(rerun={rerun}, sideErrorM={sideErrorM})");
         }
 
+        float sideErrorFor = rerun ? 0f : sideErrorM;
+        if (RuleLog.IsOn())
         {
-            float sideErrorFor = rerun ? 0f : sideErrorM;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.SideErrorFor:105", 2d,
-                    $"ChairFitRules.SideErrorFor: returns {sideErrorFor} (line 105)");
-            }
-
-            return sideErrorFor;
+            RuleLog.Every("ChairFitRules.SideErrorFor:105", RuleLog.StatusSeconds,
+                $"ChairFitRules.SideErrorFor: returns {sideErrorFor}");
         }
+
+        return sideErrorFor;
     }
 
     /// May the centring measure now? `flatSpeedMps` = the troll's speed on the ground, `sinceMountSeconds` = time since
@@ -192,20 +182,18 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.MayMeasure", 2d,
+            RuleLog.Every("ChairFitRules.MayMeasure", RuleLog.StatusSeconds,
                 $"ChairFitRules.MayMeasure(flatSpeedMps={flatSpeedMps}, sinceMountSeconds={sinceMountSeconds})");
         }
 
+        bool mayMeasure = flatSpeedMps < MeasureBelowSpeedMps || sinceMountSeconds >= MeasureWaitMaxSeconds;
+        if (RuleLog.IsOn())
         {
-            bool mayMeasure = flatSpeedMps < MeasureBelowSpeedMps || sinceMountSeconds >= MeasureWaitMaxSeconds;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.MayMeasure:114", 2d,
-                    $"ChairFitRules.MayMeasure: returns {mayMeasure} (line 114)");
-            }
-
-            return mayMeasure;
+            RuleLog.Every("ChairFitRules.MayMeasure:114", RuleLog.StatusSeconds,
+                $"ChairFitRules.MayMeasure: returns {mayMeasure}");
         }
+
+        return mayMeasure;
     }
 
     /// Does the troll stand (flat speed below MeasureBelowSpeedMps)? Expected outcome: true below the limit.
@@ -213,19 +201,17 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.Stands", 2d, $"ChairFitRules.Stands(flatSpeedMps={flatSpeedMps})");
+            RuleLog.Every("ChairFitRules.Stands", RuleLog.StatusSeconds, $"ChairFitRules.Stands(flatSpeedMps={flatSpeedMps})");
         }
 
+        bool standsResult = flatSpeedMps < MeasureBelowSpeedMps;
+        if (RuleLog.IsOn())
         {
-            bool standsResult = flatSpeedMps < MeasureBelowSpeedMps;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.Stands:121", 2d,
-                    $"ChairFitRules.Stands: returns {standsResult} (line 121)");
-            }
-
-            return standsResult;
+            RuleLog.Every("ChairFitRules.Stands:121", RuleLog.StatusSeconds,
+                $"ChairFitRules.Stands: returns {standsResult}");
         }
+
+        return standsResult;
     }
 
     /// Is the rider too far off the middle line to leave it? Expected outcome: true at SideRecentreAtM or more (either
@@ -234,19 +220,17 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.SideTooFar", 2d, $"ChairFitRules.SideTooFar(sideM={sideM})");
+            RuleLog.Every("ChairFitRules.SideTooFar", RuleLog.StatusSeconds, $"ChairFitRules.SideTooFar(sideM={sideM})");
         }
 
+        bool sideTooFar = Math.Abs(sideM) >= SideRecentreAtM - 0.0001f;
+        if (RuleLog.IsOn())
         {
-            bool sideTooFar = Math.Abs(sideM) >= SideRecentreAtM - 0.0001f;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.SideTooFar:129", 2d,
-                    $"ChairFitRules.SideTooFar: returns {sideTooFar} (line 129)");
-            }
-
-            return sideTooFar;
+            RuleLog.Every("ChairFitRules.SideTooFar:129", RuleLog.StatusSeconds,
+                $"ChairFitRules.SideTooFar: returns {sideTooFar}");
         }
+
+        return sideTooFar;
     }
 
     /// After the centring finished: start it again, sideways included? Expected outcome: true when the troll stands and
@@ -255,21 +239,19 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.NeedsSideRecentre", 2d,
+            RuleLog.Every("ChairFitRules.NeedsSideRecentre", RuleLog.StatusSeconds,
                 $"ChairFitRules.NeedsSideRecentre(sideM={sideM}, checksInARow={checksInARow}, " +
                 $"trollStands={trollStands})");
         }
 
+        bool needsSideRecentre = trollStands && SideTooFar(sideM) && checksInARow >= RecentreAfterChecks;
+        if (RuleLog.IsOn())
         {
-            bool needsSideRecentre = trollStands && SideTooFar(sideM) && checksInARow >= RecentreAfterChecks;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.NeedsSideRecentre:137", 2d,
-                    $"ChairFitRules.NeedsSideRecentre: returns {needsSideRecentre} (line 137)");
-            }
-
-            return needsSideRecentre;
+            RuleLog.Every("ChairFitRules.NeedsSideRecentre:137", RuleLog.StatusSeconds,
+                $"ChairFitRules.NeedsSideRecentre: returns {needsSideRecentre}");
         }
+
+        return needsSideRecentre;
     }
 
     /// May the centring measure now, with the turning checked too? Expected outcome: true when the troll stands and
@@ -278,7 +260,7 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.MayMeasureTurning", 2d,
+            RuleLog.Every("ChairFitRules.MayMeasureTurning", RuleLog.StatusSeconds,
                 $"ChairFitRules.MayMeasureTurning(flatSpeedMps={flatSpeedMps}, turnDegPerSec={turnDegPerSec}, " +
                 $"sinceMountSeconds={sinceMountSeconds})");
         }
@@ -292,19 +274,17 @@ internal static class ChairFitRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ChairFitRules.Settled", 2d,
+            RuleLog.Every("ChairFitRules.Settled", RuleLog.StatusSeconds,
                 $"ChairFitRules.Settled(sideErrorM={sideErrorM}, forwardErrorM={forwardErrorM})");
         }
 
+        bool settledResult = Math.Abs(sideErrorM) < SettledM && Math.Abs(forwardErrorM) < SettledM;
+        if (RuleLog.IsOn())
         {
-            bool settledResult = Math.Abs(sideErrorM) < SettledM && Math.Abs(forwardErrorM) < SettledM;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("ChairFitRules.Settled:153", 2d,
-                    $"ChairFitRules.Settled: returns {settledResult} (line 153)");
-            }
-
-            return settledResult;
+            RuleLog.Every("ChairFitRules.Settled:153", RuleLog.StatusSeconds,
+                $"ChairFitRules.Settled: returns {settledResult}");
         }
+
+        return settledResult;
     }
 }

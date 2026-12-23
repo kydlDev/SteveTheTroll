@@ -1,3 +1,5 @@
+// RageOwnerRulesTests.cs - 2026-12-12 (user): a troll rages to protect its owner only when it is within 20 m of ...
+
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

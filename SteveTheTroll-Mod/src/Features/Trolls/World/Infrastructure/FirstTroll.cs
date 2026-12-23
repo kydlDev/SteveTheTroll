@@ -1,3 +1,5 @@
+// FirstTroll.cs - D-237 (user 2026-12-11): a player with no tamed troll gets one WILD troll 50 m in ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -27,9 +29,9 @@ internal static class FirstTroll
     /// </summary>
     internal static bool Tick()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FirstTroll.Tick", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FirstTroll.Tick", 2d, $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
+            ModLog.Every("FirstTroll.Tick", RuleLog.StatusSeconds, $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
         }
 
         // Called every frame from Plugin.Update: the not-due path logs only through the 2 s throttle (rule 38).
@@ -41,11 +43,11 @@ internal static class FirstTroll
             spawned = Attempt();
         }
 
-        if (RuleLog.IsOn() && (due || ModLog.IsDue("FirstTroll.Tick:wait", 2d)))
+        if (RuleLog.IsOn() && (due || ModLog.IsDue("FirstTroll.Tick:wait", RuleLog.StatusSeconds)))
         {
             // Every records the time of the line; IsDue alone never does, so Verbose here wrote one line per frame
-            ModLog.Every("FirstTroll.Tick:wait", 2d,
-                $"FirstTroll.Tick: returns {spawned} (line 49) - due {due}, next check in {_next - Time.time} s");
+            ModLog.Every("FirstTroll.Tick:wait", RuleLog.StatusSeconds,
+                $"FirstTroll.Tick: returns {spawned} - due {due}, next check in {_next - Time.time} s");
         }
 
         return spawned;
@@ -86,7 +88,7 @@ internal static class FirstTroll
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"FirstTroll.Attempt: returns {spawned} (line 89) - player {p}, bed {bedDistance} m, armed {_armed}");
+                $"FirstTroll.Attempt: returns {spawned} - player {p}, bed {bedDistance} m, armed {_armed}");
         }
 
         return spawned;

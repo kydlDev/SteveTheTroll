@@ -1,3 +1,5 @@
+// SeatTilt.cs - T-217 R3 (manual test 20261110-015153, shot-002 / shot-003: the rider stayed upright ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -34,36 +36,32 @@ internal static class SeatTilt
     /// dt not positive (first frame, paused game) = unchanged.
     internal static float Weight(float current, bool deliberate, float dt)
     {
-        if (RuleLog.Due("SeatTilt.Weight", 2d))
+        if (RuleLog.Due("SeatTilt.Weight", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatTilt.Weight", 2d,
+            RuleLog.Every("SeatTilt.Weight", RuleLog.StatusSeconds,
                 $"SeatTilt.Weight(current={current}, deliberate={deliberate}, dt={dt})");
         }
 
         float now = Math.Min(1f, Math.Max(0f, current));
         if (dt <= 0f)
         {
+            float weightResult = now;
+            if (RuleLog.Due("SeatTilt.Weight:28", RuleLog.StatusSeconds))
             {
-                float weightResult = now;
-                if (RuleLog.Due("SeatTilt.Weight:28", 2d))
-                {
-                    RuleLog.Every("SeatTilt.Weight:28", 2d, $"SeatTilt.Weight: returns {weightResult} (line 28)");
-                }
-
-                return weightResult;
+                RuleLog.Every("SeatTilt.Weight:28", RuleLog.StatusSeconds, $"SeatTilt.Weight: returns {weightResult}");
             }
+
+            return weightResult;
         }
 
         float step = dt / BlendSeconds;
+        float weightValue = deliberate ? Math.Min(1f, now + step) : Math.Max(0f, now - step);
+        if (RuleLog.Due("SeatTilt.Weight:32", RuleLog.StatusSeconds))
         {
-            float weightValue = deliberate ? Math.Min(1f, now + step) : Math.Max(0f, now - step);
-            if (RuleLog.Due("SeatTilt.Weight:32", 2d))
-            {
-                RuleLog.Every("SeatTilt.Weight:32", 2d, $"SeatTilt.Weight: returns {weightValue} (line 32)");
-            }
-
-            return weightValue;
+            RuleLog.Every("SeatTilt.Weight:32", RuleLog.StatusSeconds, $"SeatTilt.Weight: returns {weightValue}");
         }
+
+        return weightValue;
     }
 
     /// Share (0..1) of the way the remembered rest pose moves to the bone's rotation this frame. Expected outcomes: 0
@@ -71,33 +69,29 @@ internal static class SeatTilt
     /// swing) and for dt not positive; 1 - e^(-dt/RestSeconds) otherwise (frame-rate independent).
     internal static float RestShare(bool deliberate, float dt)
     {
-        if (RuleLog.Due("SeatTilt.RestShare", 2d))
+        if (RuleLog.Due("SeatTilt.RestShare", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatTilt.RestShare", 2d, $"SeatTilt.RestShare(deliberate={deliberate}, dt={dt})");
+            RuleLog.Every("SeatTilt.RestShare", RuleLog.StatusSeconds, $"SeatTilt.RestShare(deliberate={deliberate}, dt={dt})");
         }
 
         if (deliberate || dt <= 0f)
         {
+            if (RuleLog.Due("SeatTilt.RestShare:42", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("SeatTilt.RestShare:42", 2d))
-                {
-                    RuleLog.Every("SeatTilt.RestShare:42", 2d,
-                        $"SeatTilt.RestShare: returns 0f (line 42) - inputs (deliberate={deliberate}, dt={dt})");
-                }
-
-                return 0f;
+                RuleLog.Every("SeatTilt.RestShare:42", RuleLog.StatusSeconds,
+                    $"SeatTilt.RestShare: returns 0f - inputs (deliberate={deliberate}, dt={dt})");
             }
+
+            return 0f;
         }
 
+        float restShare = 1f - (float)Math.Exp(-dt / RestSeconds);
+        if (RuleLog.Due("SeatTilt.RestShare:45", RuleLog.StatusSeconds))
         {
-            float restShare = 1f - (float)Math.Exp(-dt / RestSeconds);
-            if (RuleLog.Due("SeatTilt.RestShare:45", 2d))
-            {
-                RuleLog.Every("SeatTilt.RestShare:45", 2d, $"SeatTilt.RestShare: returns {restShare} (line 45)");
-            }
-
-            return restShare;
+            RuleLog.Every("SeatTilt.RestShare:45", RuleLog.StatusSeconds, $"SeatTilt.RestShare: returns {restShare}");
         }
+
+        return restShare;
     }
 
     /// Share of the way the remembered rest pose moves to the bone's rotation this frame while the rider is glued to
@@ -105,22 +99,20 @@ internal static class SeatTilt
     /// ride (never during an attack / stagger), 0 afterwards and for dt not positive.
     internal static float GluedRestShare(float secondsSinceMount, bool deliberate, float dt)
     {
-        if (RuleLog.Due("SeatTilt.GluedRestShare", 2d))
+        if (RuleLog.Due("SeatTilt.GluedRestShare", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatTilt.GluedRestShare", 2d,
+            RuleLog.Every("SeatTilt.GluedRestShare", RuleLog.StatusSeconds,
                 $"SeatTilt.GluedRestShare(secondsSinceMount={secondsSinceMount}, deliberate={deliberate}, dt={dt})");
         }
 
+        float gluedRestShare = secondsSinceMount >= GlueSettleSeconds ? 0f : RestShare(deliberate, dt);
+        if (RuleLog.Due("SeatTilt.GluedRestShare:59", RuleLog.StatusSeconds))
         {
-            float gluedRestShare = secondsSinceMount >= GlueSettleSeconds ? 0f : RestShare(deliberate, dt);
-            if (RuleLog.Due("SeatTilt.GluedRestShare:59", 2d))
-            {
-                RuleLog.Every("SeatTilt.GluedRestShare:59", 2d,
-                    $"SeatTilt.GluedRestShare: returns {gluedRestShare} (line 59)");
-            }
-
-            return gluedRestShare;
+            RuleLog.Every("SeatTilt.GluedRestShare:59", RuleLog.StatusSeconds,
+                $"SeatTilt.GluedRestShare: returns {gluedRestShare}");
         }
+
+        return gluedRestShare;
     }
 
     /// The share of the bone's lean applied to the rider: the fade weight times the tuning share (Tunable
@@ -128,19 +120,17 @@ internal static class SeatTilt
     /// both are 1 (rider leans exactly like the seat).
     internal static float Applied(float weight, float tuningShare)
     {
-        if (RuleLog.Due("SeatTilt.Applied", 2d))
+        if (RuleLog.Due("SeatTilt.Applied", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SeatTilt.Applied", 2d, $"SeatTilt.Applied(weight={weight}, tuningShare={tuningShare})");
+            RuleLog.Every("SeatTilt.Applied", RuleLog.StatusSeconds, $"SeatTilt.Applied(weight={weight}, tuningShare={tuningShare})");
         }
 
+        float min = Math.Min(1f, Math.Max(0f, weight)) * Math.Min(1f, Math.Max(0f, tuningShare));
+        if (RuleLog.Due("SeatTilt.Applied:67", RuleLog.StatusSeconds))
         {
-            float min = Math.Min(1f, Math.Max(0f, weight)) * Math.Min(1f, Math.Max(0f, tuningShare));
-            if (RuleLog.Due("SeatTilt.Applied:67", 2d))
-            {
-                RuleLog.Every("SeatTilt.Applied:67", 2d, $"SeatTilt.Applied: returns {min} (line 67)");
-            }
-
-            return min;
+            RuleLog.Every("SeatTilt.Applied:67", RuleLog.StatusSeconds, $"SeatTilt.Applied: returns {min}");
         }
+
+        return min;
     }
 }

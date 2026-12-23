@@ -1,3 +1,5 @@
+// CombatDecision.cs - D-175 (Architecture V2, P5 combat slice): the facts about one own troll when its owner ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -25,9 +27,9 @@ internal readonly struct DefenceInput
 
     internal DefenceInput(bool trollOwner, bool ownerWears, bool raid, float toOwner, float range)
     {
-        if (RuleLog.Due("DefenceInput.DefenceInput", 2d))
+        if (RuleLog.Due("DefenceInput.DefenceInput", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DefenceInput.DefenceInput", 2d,
+            RuleLog.Every("DefenceInput.DefenceInput", RuleLog.StatusSeconds,
                 $"DefenceInput.DefenceInput(trollOwner={trollOwner}, ownerWears={ownerWears}, raid={raid}, " +
                 $"toOwner={toOwner}, range={range})");
         }
@@ -60,50 +62,42 @@ internal static class DefencePolicy
 
         if (!(i.OwnerWears || i.Raid))
         {
+            string noSlippers = NoSlippers;
+            if (RuleLog.IsOn())
             {
-                string noSlippers = NoSlippers;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"DefencePolicy.WhyNot: returns {noSlippers} (line 52)");
-                }
-
-                return noSlippers;
+                RuleLog.Verbose($"DefencePolicy.WhyNot: returns {noSlippers}");
             }
+
+            return noSlippers;
         }
 
         if (!(i.ToOwner <= i.Range))
         {
+            string tooFar = TooFar;
+            if (RuleLog.IsOn())
             {
-                string tooFar = TooFar;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"DefencePolicy.WhyNot: returns {tooFar} (line 57)");
-                }
-
-                return tooFar;
+                RuleLog.Verbose($"DefencePolicy.WhyNot: returns {tooFar}");
             }
+
+            return tooFar;
         }
 
         if (!i.TrollOwner)
         {
-            {
-                string notOwner = NotOwner;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"DefencePolicy.WhyNot: returns {notOwner} (line 62)");
-                }
-
-                return notOwner;
-            }
-        }
-
-        {
+            string notOwner = NotOwner;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"DefencePolicy.WhyNot: returns \"\" (line 65) - inputs (i={i})");
+                RuleLog.Verbose($"DefencePolicy.WhyNot: returns {notOwner}");
             }
 
-            return "";
+            return notOwner;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DefencePolicy.WhyNot: returns \"\" - inputs (i={i})");
+        }
+
+        return "";
     }
 }

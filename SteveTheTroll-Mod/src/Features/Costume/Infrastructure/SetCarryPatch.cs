@@ -1,3 +1,5 @@
+// SetCarryPatch.cs - D-112 (user 2026-10-28: "the set gives 25% increased carry weight ... a value and not ...
+
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -20,21 +22,19 @@ internal static class SetCarryPatch
     /// it is.
     internal static float WithSet(float limit, float percent)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetCarryPatch.WithSet", 2d, $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
+            ModLog.Every("SetCarryPatch.WithSet", RuleLog.StatusSeconds, $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
         }
 
+        float withSet = percent > 0f ? limit * (1f + percent) : limit;
+        if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet:25", RuleLog.StatusSeconds))
         {
-            float withSet = percent > 0f ? limit * (1f + percent) : limit;
-            if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet:25", 2d))
-            {
-                ModLog.Every("SetCarryPatch.WithSet:25", 2d,
-                    $"SetCarryPatch.WithSet: returns {withSet} (line 25)");
-            }
-
-            return withSet;
+            ModLog.Every("SetCarryPatch.WithSet:25", RuleLog.StatusSeconds,
+                $"SetCarryPatch.WithSet: returns {withSet}");
         }
+
+        return withSet;
     }
 
     internal static void Postfix(Player __instance, ref float __result)
@@ -42,31 +42,27 @@ internal static class SetCarryPatch
         int hash = CostumeItems.SetEffectHash;
         if (__instance == null || hash == 0 || !ModSettings.On)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:33", 2d))
-                {
-                    ModLog.Every("SetCarryPatch.Postfix:33", 2d,
-                        $"SetCarryPatch.Postfix: returns (line 33) - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return;
+                ModLog.Every("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds,
+                    $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, " +
+                    $"__result={__result})");
             }
+
+            return;
         }
 
         SEMan se = __instance.GetSEMan();
         if (se == null || !se.HaveStatusEffect(hash))
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:39", 2d))
-                {
-                    ModLog.Every("SetCarryPatch.Postfix:39", 2d,
-                        $"SetCarryPatch.Postfix: returns (line 39) - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return;
+                ModLog.Every("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds,
+                    $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, " +
+                    $"__result={__result})");
             }
+
+            return;
         }
 
         float before = __result;

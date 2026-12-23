@@ -1,3 +1,5 @@
+// ITrollIdentity.cs - Architecture V2 (D-169): who a troll is. Reading these never writes to the network ...
+
 namespace SteveTheTroll.Features.Trolls.Contracts;
 
 /// <summary>

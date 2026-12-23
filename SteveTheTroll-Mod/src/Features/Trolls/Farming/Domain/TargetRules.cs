@@ -1,3 +1,5 @@
+// TargetRules.cs - D-151 (user 2026-10-31): two trolls must not go for the same tree (one waiting behind ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -44,31 +46,29 @@ internal static class TargetRules
     /// MinLegSeconds, growing with the length.
     internal static float LegSeconds(float metres)
     {
-        if (RuleLog.Due("TargetRules.LegSeconds", 2d))
+        if (RuleLog.Due("TargetRules.LegSeconds", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TargetRules.LegSeconds", 2d, $"TargetRules.LegSeconds(metres={metres})");
+            RuleLog.Every("TargetRules.LegSeconds", RuleLog.StatusSeconds, $"TargetRules.LegSeconds(metres={metres})");
         }
 
+        float max = Math.Max(MinLegSeconds,
+            Math.Max(0f, metres) / SlowWalkMetresPerSecond + LegMarginSeconds);
+        if (RuleLog.Due("TargetRules.LegSeconds:33", RuleLog.StatusSeconds))
         {
-            float max = Math.Max(MinLegSeconds,
-                Math.Max(0f, metres) / SlowWalkMetresPerSecond + LegMarginSeconds);
-            if (RuleLog.Due("TargetRules.LegSeconds:33", 2d))
-            {
-                RuleLog.Every("TargetRules.LegSeconds:33", 2d,
-                    $"TargetRules.LegSeconds: returns {max} (line 33)");
-            }
-
-            return max;
+            RuleLog.Every("TargetRules.LegSeconds:33", RuleLog.StatusSeconds,
+                $"TargetRules.LegSeconds: returns {max}");
         }
+
+        return max;
     }
 
     /// Another troll stands on the line from me to the goal, in front of me, and not at the goal itself. Expected
     /// outcome: false when it is behind, beside, beyond or AT the goal.
     internal static bool Blocked(GroundPoint me, GroundPoint goal, GroundPoint other, float ahead, float halfWidth)
     {
-        if (RuleLog.Due("TargetRules.Blocked", 2d))
+        if (RuleLog.Due("TargetRules.Blocked", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TargetRules.Blocked", 2d,
+            RuleLog.Every("TargetRules.Blocked", RuleLog.StatusSeconds,
                 $"TargetRules.Blocked(me={me}, goal={goal}, other={other}, ahead={ahead}, halfWidth={halfWidth})");
         }
 
@@ -79,16 +79,14 @@ internal static class TargetRules
         // (same result)
         if (len < 0.5f)
         {
+            if (RuleLog.Due("TargetRules.Blocked:55", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TargetRules.Blocked:55", 2d))
-                {
-                    RuleLog.Every("TargetRules.Blocked:55", 2d,
-                        $"TargetRules.Blocked: returns false (line 55) - inputs (me={me}, goal={goal}, " +
-                        $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
-                }
-
-                return false;
+                RuleLog.Every("TargetRules.Blocked:55", RuleLog.StatusSeconds,
+                    $"TargetRules.Blocked: returns false - inputs (me={me}, goal={goal}, " +
+                    $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
             }
+
+            return false;
         }
 
         dx /= len;
@@ -97,37 +95,33 @@ internal static class TargetRules
         float along = rx * dx + rz * dz;
         if (along <= 0f || along > ahead || along >= len - 0.5f)
         {
+            if (RuleLog.Due("TargetRules.Blocked:64", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("TargetRules.Blocked:64", 2d))
-                {
-                    RuleLog.Every("TargetRules.Blocked:64", 2d,
-                        $"TargetRules.Blocked: returns false (line 64) - inputs (me={me}, goal={goal}, " +
-                        $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
-                }
-
-                return false;
+                RuleLog.Every("TargetRules.Blocked:64", RuleLog.StatusSeconds,
+                    $"TargetRules.Blocked: returns false - inputs (me={me}, goal={goal}, " +
+                    $"other={other}, ahead={ahead}, halfWidth={halfWidth})");
             }
+
+            return false;
         }
 
         float lateral = dx * rz - dz * rx;
+        bool blocked = Math.Abs(lateral) <= halfWidth;
+        if (RuleLog.Due("TargetRules.Blocked:68", RuleLog.StatusSeconds))
         {
-            bool blocked = Math.Abs(lateral) <= halfWidth;
-            if (RuleLog.Due("TargetRules.Blocked:68", 2d))
-            {
-                RuleLog.Every("TargetRules.Blocked:68", 2d, $"TargetRules.Blocked: returns {blocked} (line 68)");
-            }
-
-            return blocked;
+            RuleLog.Every("TargetRules.Blocked:68", RuleLog.StatusSeconds, $"TargetRules.Blocked: returns {blocked}");
         }
+
+        return blocked;
     }
 
     /// The point beside the other troll, on the side AWAY from the line it stands on (exactly on the line: the walker's
     /// right), and a metre past it. Two trolls meeting head on each pick their own right, so they pass each other.
     internal static GroundPoint Waypoint(GroundPoint me, GroundPoint goal, GroundPoint other, float side)
     {
-        if (RuleLog.Due("TargetRules.Waypoint", 2d))
+        if (RuleLog.Due("TargetRules.Waypoint", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TargetRules.Waypoint", 2d,
+            RuleLog.Every("TargetRules.Waypoint", RuleLog.StatusSeconds,
                 $"TargetRules.Waypoint(me={me}, goal={goal}, other={other}, side={side})");
         }
 
@@ -138,32 +132,28 @@ internal static class TargetRules
         // observable difference)
         if (len < 0.0001f)
         {
+            GroundPoint waypointResult = other;
+            if (RuleLog.Due("TargetRules.Waypoint:82", RuleLog.StatusSeconds))
             {
-                GroundPoint waypointResult = other;
-                if (RuleLog.Due("TargetRules.Waypoint:82", 2d))
-                {
-                    RuleLog.Every("TargetRules.Waypoint:82", 2d,
-                        $"TargetRules.Waypoint: returns {waypointResult} (line 82)");
-                }
-
-                return waypointResult;
+                RuleLog.Every("TargetRules.Waypoint:82", RuleLog.StatusSeconds,
+                    $"TargetRules.Waypoint: returns {waypointResult}");
             }
+
+            return waypointResult;
         }
 
         dx /= len;
         dz /= len;
         float lateral = dx * (oz - mz) - dz * (ox - mx);
         float sgn = lateral > 0f ? -1f : 1f;
+        var waypointValue = new GroundPoint(ox + -dz * sgn * side + dx, oz + dx * sgn * side + dz);
+        if (RuleLog.Due("TargetRules.Waypoint:89", RuleLog.StatusSeconds))
         {
-            var waypointValue = new GroundPoint(ox + -dz * sgn * side + dx, oz + dx * sgn * side + dz);
-            if (RuleLog.Due("TargetRules.Waypoint:89", 2d))
-            {
-                RuleLog.Every("TargetRules.Waypoint:89", 2d,
-                    $"TargetRules.Waypoint: returns {waypointValue} (line 89)");
-            }
-
-            return waypointValue;
+            RuleLog.Every("TargetRules.Waypoint:89", RuleLog.StatusSeconds,
+                $"TargetRules.Waypoint: returns {waypointValue}");
         }
+
+        return waypointValue;
     }
 
     /// 2026-11-05 (final gate runs, farm-friend-detour: from 3.2 m behind the friend the walker went diagonally to
@@ -173,9 +163,9 @@ internal static class TargetRules
     /// friend.
     internal static GroundPoint SideStep(GroundPoint me, GroundPoint goal, GroundPoint other, float side)
     {
-        if (RuleLog.Due("TargetRules.SideStep", 2d))
+        if (RuleLog.Due("TargetRules.SideStep", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("TargetRules.SideStep", 2d,
+            RuleLog.Every("TargetRules.SideStep", RuleLog.StatusSeconds,
                 $"TargetRules.SideStep(me={me}, goal={goal}, other={other}, side={side})");
         }
 
@@ -186,32 +176,28 @@ internal static class TargetRules
         // observable difference)
         if (len < 0.0001f)
         {
+            GroundPoint sideStep = me;
+            if (RuleLog.Due("TargetRules.SideStep:104", RuleLog.StatusSeconds))
             {
-                GroundPoint sideStep = me;
-                if (RuleLog.Due("TargetRules.SideStep:104", 2d))
-                {
-                    RuleLog.Every("TargetRules.SideStep:104", 2d,
-                        $"TargetRules.SideStep: returns {sideStep} (line 104)");
-                }
-
-                return sideStep;
+                RuleLog.Every("TargetRules.SideStep:104", RuleLog.StatusSeconds,
+                    $"TargetRules.SideStep: returns {sideStep}");
             }
+
+            return sideStep;
         }
 
         dx /= len;
         dz /= len;
         float lateral = dx * (oz - mz) - dz * (ox - mx);
         float sgn = lateral > 0f ? -1f : 1f;
+        var sideStepResult = new GroundPoint(mx + -dz * sgn * side, mz + dx * sgn * side);
+        if (RuleLog.Due("TargetRules.SideStep:111", RuleLog.StatusSeconds))
         {
-            var sideStepResult = new GroundPoint(mx + -dz * sgn * side, mz + dx * sgn * side);
-            if (RuleLog.Due("TargetRules.SideStep:111", 2d))
-            {
-                RuleLog.Every("TargetRules.SideStep:111", 2d,
-                    $"TargetRules.SideStep: returns {sideStepResult} (line 111)");
-            }
-
-            return sideStepResult;
+            RuleLog.Every("TargetRules.SideStep:111", RuleLog.StatusSeconds,
+                $"TargetRules.SideStep: returns {sideStepResult}");
         }
+
+        return sideStepResult;
     }
 
     /// A target reserved by ANOTHER troll that refreshed it recently. holder 0 = nobody.
@@ -223,15 +209,13 @@ internal static class TargetRules
                 $"TargetRules.HeldByOther(holder={holder}, heldAt={heldAt}, me={me}, now={now}, ttl={ttl})");
         }
 
+        bool heldByOther = holder != 0 && holder != me && now - heldAt < ttl;
+        if (RuleLog.IsOn())
         {
-            bool heldByOther = holder != 0 && holder != me && now - heldAt < ttl;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"TargetRules.HeldByOther: returns {heldByOther} (line 118)");
-            }
-
-            return heldByOther;
+            RuleLog.Verbose($"TargetRules.HeldByOther: returns {heldByOther}");
         }
+
+        return heldByOther;
     }
 
     internal static bool NearSearchWhileTravelling(bool toRememberedSpot, float metresToSpot)
@@ -243,15 +227,13 @@ internal static class TargetRules
                 $"metresToSpot={metresToSpot})");
         }
 
+        bool nearSearchWhileTravelling = !toRememberedSpot || metresToSpot <= SpotSearchMetres;
+        if (RuleLog.IsOn())
         {
-            bool nearSearchWhileTravelling = !toRememberedSpot || metresToSpot <= SpotSearchMetres;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose(
-                    $"TargetRules.NearSearchWhileTravelling: returns {nearSearchWhileTravelling} (line 124)");
-            }
-
-            return nearSearchWhileTravelling;
+            RuleLog.Verbose(
+                $"TargetRules.NearSearchWhileTravelling: returns {nearSearchWhileTravelling}");
         }
+
+        return nearSearchWhileTravelling;
     }
 }

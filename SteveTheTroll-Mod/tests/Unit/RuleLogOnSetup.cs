@@ -1,3 +1,5 @@
+// RuleLogOnSetup.cs - 2026-12-12 (test quality, G14): every method of the pure code writes a debug log line ...
+
 using System;
 using System.Reflection;
 using System.Threading;

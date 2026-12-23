@@ -1,3 +1,5 @@
+// TrollLedger.cs - NEXT_STEPS item 4, step 4: the troll ledger, ...
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -52,9 +54,9 @@ internal static partial class TrollLedger
     /// TrollRegistry.Tick. Expected outcome: true when the file was written this call.
     internal static bool Tick()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Tick", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Tick", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Tick", 2d, $"TrollLedger.Tick: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollLedger.Tick", RuleLog.StatusSeconds, $"TrollLedger.Tick: entered (tick {Environment.TickCount})");
         }
 
         bool wrote = false;
@@ -67,10 +69,10 @@ internal static partial class TrollLedger
             wrote = Cycle();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Tick:77", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Tick:77", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Tick:77", 2d,
-                $"TrollLedger.Tick: returns {wrote} (line 77) (tick {Environment.TickCount})");
+            ModLog.Every("TrollLedger.Tick:77", RuleLog.StatusSeconds,
+                $"TrollLedger.Tick: returns {wrote} (tick {Environment.TickCount})");
         }
 
         return wrote;
@@ -108,9 +110,9 @@ internal static partial class TrollLedger
             wrote = WriteNow() >= 0 && _last.Length > 0 && _lastWritten;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Cycle:117", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Cycle:117", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Cycle:117", 2d, $"TrollLedger.Cycle: returns {wrote} (line 117)");
+            ModLog.Every("TrollLedger.Cycle:117", RuleLog.StatusSeconds, $"TrollLedger.Cycle: returns {wrote}");
         }
 
         return wrote;
@@ -126,15 +128,13 @@ internal static partial class TrollLedger
             string json = Build(TrollRegistry.Peek());
             if (json == _last)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WriteNow:137", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WriteNow:137", 2d))
-                    {
-                        ModLog.Every("TrollLedger.WriteNow:94", 2d,
-                            $"TrollLedger.WriteNow: returns 0 (line 137) (tick {Environment.TickCount})");
-                    }
-
-                    return 0;
+                    ModLog.Every("TrollLedger.WriteNow:94", RuleLog.StatusSeconds,
+                        $"TrollLedger.WriteNow: returns 0 (tick {Environment.TickCount})");
                 }
+
+                return 0;
             }
 
             string path = FilePath();
@@ -163,22 +163,20 @@ internal static partial class TrollLedger
     /// "Valheim_8372649182736".
     internal static string WorldFolder()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WorldFolder", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WorldFolder", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.WorldFolder", 2d,
+            ModLog.Every("TrollLedger.WorldFolder", RuleLog.StatusSeconds,
                 $"TrollLedger.WorldFolder: entered (tick {Environment.TickCount})");
         }
 
+        string safe = Safe(ZNet.instance.GetWorldName()) + "_" + ZNet.instance.GetWorldUID();
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WorldFolder:176", RuleLog.StatusSeconds))
         {
-            string safe = Safe(ZNet.instance.GetWorldName()) + "_" + ZNet.instance.GetWorldUID();
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.WorldFolder:176", 2d))
-            {
-                ModLog.Every("TrollLedger.WorldFolder:117", 2d,
-                    $"TrollLedger.WorldFolder: returns {safe} (line 176)");
-            }
-
-            return safe;
+            ModLog.Every("TrollLedger.WorldFolder:117", RuleLog.StatusSeconds,
+                $"TrollLedger.WorldFolder: returns {safe}");
         }
+
+        return safe;
     }
 
     /// The full path of this world's ledger file. Expected outcome:
@@ -186,21 +184,19 @@ internal static partial class TrollLedger
     /// moved there once).
     internal static string FilePath()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.FilePath", 2d, $"TrollLedger.FilePath: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollLedger.FilePath", RuleLog.StatusSeconds, $"TrollLedger.FilePath: entered (tick {Environment.TickCount})");
         }
 
+        string moveOld = MoveOld(Paths.ConfigPath, WorldFolder());
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath:198", RuleLog.StatusSeconds))
         {
-            string moveOld = MoveOld(Paths.ConfigPath, WorldFolder());
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.FilePath:198", 2d))
-            {
-                ModLog.Every("TrollLedger.FilePath:124", 2d,
-                    $"TrollLedger.FilePath: returns {moveOld} (line 198)");
-            }
-
-            return moveOld;
+            ModLog.Every("TrollLedger.FilePath:124", RuleLog.StatusSeconds,
+                $"TrollLedger.FilePath: returns {moveOld}");
         }
+
+        return moveOld;
     }
 
     /// The ledger path of a world in the trolls-history folder; a file the older version wrote to config/SteveTheTroll/
@@ -209,9 +205,9 @@ internal static partial class TrollLedger
     ///     path; the move is logged, a failed move leaves the old file where it is (never throws).
     internal static string MoveOld(string config, string world)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.MoveOld", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.MoveOld", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.MoveOld", 2d, $"TrollLedger.MoveOld(config={config}, world={world})");
+            ModLog.Every("TrollLedger.MoveOld", RuleLog.StatusSeconds, $"TrollLedger.MoveOld(config={config}, world={world})");
         }
 
         string root = Path.Combine(config, "SteveTheTroll");
@@ -240,16 +236,14 @@ internal static partial class TrollLedger
             }
         }
 
+        string moveOld = path;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.MoveOld:ret", RuleLog.StatusSeconds))
         {
-            string moveOld = path;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.MoveOld:ret", 2d))
-            {
-                ModLog.Every("TrollLedger.MoveOld:ret", 2d,
-                    $"TrollLedger.MoveOld: returns {moveOld} (moved {move}, old {old})");
-            }
-
-            return moveOld;
+            ModLog.Every("TrollLedger.MoveOld:ret", RuleLog.StatusSeconds,
+                $"TrollLedger.MoveOld: returns {moveOld} (moved {move}, old {old})");
         }
+
+        return moveOld;
     }
 
     /// Reads the file of this world. Expected outcome: its entries; empty (with the reason in `why`) when there is no
@@ -261,16 +255,14 @@ internal static partial class TrollLedger
         if (!File.Exists(path))
         {
             why = "no ledger file yet";
+            var readFile = new List<LedgerEntry>();
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReadFile:268", RuleLog.StatusSeconds))
             {
-                var readFile = new List<LedgerEntry>();
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReadFile:268", 2d))
-                {
-                    ModLog.Every("TrollLedger.ReadFile:135", 2d,
-                        $"TrollLedger.ReadFile: returns {readFile} (line 268)");
-                }
-
-                return readFile;
+                ModLog.Every("TrollLedger.ReadFile:135", RuleLog.StatusSeconds,
+                    $"TrollLedger.ReadFile: returns {readFile}");
             }
+
+            return readFile;
         }
 
         try
@@ -283,28 +275,24 @@ internal static partial class TrollLedger
             {
                 why = "the file belongs to another world (file: '" + world + "' uid " + uid + ", this world: '" +
                       ZNet.instance.GetWorldName() + "' uid " + ZNet.instance.GetWorldUID() + ") - ignored";
+                var readFileResult = new List<LedgerEntry>();
+                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReadFile:290", RuleLog.StatusSeconds))
                 {
-                    var readFileResult = new List<LedgerEntry>();
-                    if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReadFile:290", 2d))
-                    {
-                        ModLog.Every("TrollLedger.ReadFile:146", 2d,
-                            $"TrollLedger.ReadFile: returns {readFileResult} (line 290)");
-                    }
-
-                    return readFileResult;
+                    ModLog.Every("TrollLedger.ReadFile:146", RuleLog.StatusSeconds,
+                        $"TrollLedger.ReadFile: returns {readFileResult}");
                 }
+
+                return readFileResult;
             }
 
+            List<LedgerEntry> listResult = list;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReadFile:302", RuleLog.StatusSeconds))
             {
-                List<LedgerEntry> listResult = list;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ReadFile:302", 2d))
-                {
-                    ModLog.Every("TrollLedger.ReadFile:149", 2d,
-                        $"TrollLedger.ReadFile: returns {listResult} (line 302)");
-                }
-
-                return listResult;
+                ModLog.Every("TrollLedger.ReadFile:149", RuleLog.StatusSeconds,
+                    $"TrollLedger.ReadFile: returns {listResult}");
             }
+
+            return listResult;
         }
         catch (Exception e)
         {
@@ -316,15 +304,13 @@ internal static partial class TrollLedger
 
     private static bool IsServer()
     {
+        bool isServer = ZNet.instance != null && ZNet.instance.IsServer();
+        if (RuleLog.IsOn())
         {
-            bool isServer = ZNet.instance != null && ZNet.instance.IsServer();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollLedger.IsServer:322", 2d, $"TrollLedger.IsServer: returns {isServer} (line 322)");
-            }
-
-            return isServer;
+            ModLog.Every("TrollLedger.IsServer:322", RuleLog.StatusSeconds, $"TrollLedger.IsServer: returns {isServer}");
         }
+
+        return isServer;
     }
 
     /// Every frame (TrollRegistry.Tick): one slice of the background world scan, at most ScanBudgetMs; a new pass
@@ -352,10 +338,10 @@ internal static partial class TrollLedger
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:357", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ScanStep:357", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.ScanStep:0", 2d,
-                $"TrollLedger.ScanStep: returns {finished} (line 357) (tick {Environment.TickCount})");
+            ModLog.Every("TrollLedger.ScanStep:0", RuleLog.StatusSeconds,
+                $"TrollLedger.ScanStep: returns {finished} (tick {Environment.TickCount})");
         }
 
         return finished;
@@ -388,10 +374,10 @@ internal static partial class TrollLedger
             _scan = null;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Slice:387", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.Slice:387", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.Slice:387", 2d,
-                $"TrollLedger.Slice: returns {done} (line 387) - slices {slices}");
+            ModLog.Every("TrollLedger.Slice:387", RuleLog.StatusSeconds,
+                $"TrollLedger.Slice: returns {done} - slices {slices}");
         }
 
         return done;
@@ -399,9 +385,9 @@ internal static partial class TrollLedger
 
     private static HashSet<string> RememberScan(HashSet<string> ids)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.RememberScan", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.RememberScan", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.RememberScan", 2d, $"TrollLedger.RememberScan(ids={ids})");
+            ModLog.Every("TrollLedger.RememberScan", RuleLog.StatusSeconds, $"TrollLedger.RememberScan(ids={ids})");
         }
 
         if (ids != null)
@@ -410,23 +396,21 @@ internal static partial class TrollLedger
             _scanDoneAt = Time.time;
         }
 
+        HashSet<string> rememberScan = ids;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.RememberScan:411", RuleLog.StatusSeconds))
         {
-            HashSet<string> rememberScan = ids;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.RememberScan:411", 2d))
-            {
-                ModLog.Every("TrollLedger.RememberScan:212", 2d,
-                    $"TrollLedger.RememberScan: returns {rememberScan} (line 411)");
-            }
-
-            return rememberScan;
+            ModLog.Every("TrollLedger.RememberScan:212", RuleLog.StatusSeconds,
+                $"TrollLedger.RememberScan: returns {rememberScan}");
         }
+
+        return rememberScan;
     }
 
     private static HashSet<string> IdsOf(List<ZDO> zdos)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.IdsOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.IdsOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.IdsOf", 2d, $"TrollLedger.IdsOf(zdos={zdos})");
+            ModLog.Every("TrollLedger.IdsOf", RuleLog.StatusSeconds, $"TrollLedger.IdsOf(zdos={zdos})");
         }
 
         var ids = new HashSet<string>();
@@ -439,15 +423,13 @@ internal static partial class TrollLedger
             }
         }
 
+        HashSet<string> idsOf = ids;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.IdsOf:439", RuleLog.StatusSeconds))
         {
-            HashSet<string> idsOf = ids;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.IdsOf:439", 2d))
-            {
-                ModLog.Every("TrollLedger.IdsOf:439", 2d, $"TrollLedger.IdsOf: returns {idsOf} (line 439)");
-            }
-
-            return idsOf;
+            ModLog.Every("TrollLedger.IdsOf:439", RuleLog.StatusSeconds, $"TrollLedger.IdsOf: returns {idsOf}");
         }
+
+        return idsOf;
     }
 
     /// The ids of every troll ZDO of this world, scanned NOW in one go (the forced read-back of the tests; the game
@@ -456,19 +438,19 @@ internal static partial class TrollLedger
     internal static bool TryExistingIds(out HashSet<string> existing)
     {
         existing = null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.ExistingIds", 2d,
+            ModLog.Every("TrollLedger.ExistingIds", RuleLog.StatusSeconds,
                 $"TrollLedger.ExistingIds: entered (tick {Environment.TickCount})");
         }
 
         if (!IsServer() || ZDOMan.instance == null)
         {
             bool hasExisting = existing != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:client", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:client", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollLedger.ExistingIds:client", 2d,
-                    $"TrollLedger.ExistingIds: returns {hasExisting} (line 464) - not the server or no ZDOMan");
+                ModLog.Every("TrollLedger.ExistingIds:client", RuleLog.StatusSeconds,
+                    $"TrollLedger.ExistingIds: returns {hasExisting} - not the server or no ZDOMan");
             }
 
             return hasExisting;
@@ -484,10 +466,10 @@ internal static partial class TrollLedger
 
         existing = IdsOf(all);
         bool scanned = existing != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:server", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollLedger.ExistingIds:server", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollLedger.ExistingIds:server", 2d,
-                $"TrollLedger.ExistingIds: returns {scanned} (line 484) - ids {existing.Count} from {all.Count} ZDOs");
+            ModLog.Every("TrollLedger.ExistingIds:server", RuleLog.StatusSeconds,
+                $"TrollLedger.ExistingIds: returns {scanned} - ids {existing.Count} from {all.Count} ZDOs");
         }
 
         return scanned;

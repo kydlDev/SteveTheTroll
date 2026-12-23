@@ -1,3 +1,5 @@
+// RideSession.cs - T-213: what this client's player rides right now (one troll, one rider). Mount / ...
+
 using System;
 using System.IO;
 using BepInEx;
@@ -35,18 +37,16 @@ internal static class RideSession
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RideSession.IsRidden", 2d, $"RideSession.IsRidden(c={c})");
+            ModLog.Every("RideSession.IsRidden", RuleLog.StatusSeconds, $"RideSession.IsRidden(c={c})");
         }
 
+        bool isRidden = c != null && _troll == c;
+        if (RuleLog.IsOn())
         {
-            bool isRidden = c != null && _troll == c;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RideSession.IsRidden:48", 2d, $"RideSession.IsRidden: returns {isRidden} (line 48)");
-            }
-
-            return isRidden;
+            ModLog.Every("RideSession.IsRidden:48", RuleLog.StatusSeconds, $"RideSession.IsRidden: returns {isRidden}");
         }
+
+        return isRidden;
     }
 
     /// 2026-11-15 (user: the name tag flies around instead of sitting on the troll's head): while ridden, the tag's
@@ -56,15 +56,13 @@ internal static class RideSession
     {
         if (_troll == null || c != _troll || _visual == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.NameTag:66", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.NameTag:66", 2d))
-                {
-                    ModLog.Every("RideSession.NameTag:37", 2d,
-                        $"RideSession.NameTag: returns (line 66) - inputs (c={c}, top={top})");
-                }
-
-                return;
+                ModLog.Every("RideSession.NameTag:37", RuleLog.StatusSeconds,
+                    $"RideSession.NameTag: returns - inputs (c={c}, top={top})");
             }
+
+            return;
         }
 
         Vector3 glued = c.transform.position + Vector3.up * _visual.TopOffset;
@@ -87,49 +85,43 @@ internal static class RideSession
     /// 0 = none, else the troll's instance id (what RideRules.Decide compares).
     internal static int RidingId()
     {
+        int ridingId = Troll != null ? Troll.GetInstanceID() : 0;
+        if (RuleLog.IsOn())
         {
-            int ridingId = Troll != null ? Troll.GetInstanceID() : 0;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RideSession.RidingId:94", 2d, $"RideSession.RidingId: returns {ridingId} (line 94)");
-            }
-
-            return ridingId;
+            ModLog.Every("RideSession.RidingId:94", RuleLog.StatusSeconds, $"RideSession.RidingId: returns {ridingId}");
         }
+
+        return ridingId;
     }
 
     /// The player id of the troll's rider from its ZDO, 0 = nobody. Expected outcome: another client's rider is seen
     /// here too.
     internal static long RiderOf(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.RiderOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.RiderOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideSession.RiderOf", 2d, $"RideSession.RiderOf(troll={troll})");
+            ModLog.Every("RideSession.RiderOf", RuleLog.StatusSeconds, $"RideSession.RiderOf(troll={troll})");
         }
 
         ZDO zdo = TrollTaming.Zdo(troll);
+        long riderOf = zdo != null ? zdo.GetLong(RiderKey) : 0L;
+        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.RiderOf:115", RuleLog.StatusSeconds))
         {
-            long riderOf = zdo != null ? zdo.GetLong(RiderKey) : 0L;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.RiderOf:115", 2d))
-            {
-                ModLog.Every("RideSession.RiderOf:115", 2d, $"RideSession.RiderOf: returns {riderOf} (line 115)");
-            }
-
-            return riderOf;
+            ModLog.Every("RideSession.RiderOf:115", RuleLog.StatusSeconds, $"RideSession.RiderOf: returns {riderOf}");
         }
+
+        return riderOf;
     }
 
     private static string FilePath()
     {
+        string combine = Path.Combine(Paths.ConfigPath, MountFile.FileName);
+        if (RuleLog.IsOn())
         {
-            string combine = Path.Combine(Paths.ConfigPath, MountFile.FileName);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RideSession.FilePath:128", 2d, $"RideSession.FilePath: returns {combine} (line 128)");
-            }
-
-            return combine;
+            ModLog.Every("RideSession.FilePath:128", RuleLog.StatusSeconds, $"RideSession.FilePath: returns {combine}");
         }
+
+        return combine;
     }
 
     /// Expected outcome: the troll is ridden by the local player: AI off (patch), halter on, the player attached to the
@@ -147,15 +139,13 @@ internal static class RideSession
         var visual = HalterVisual.Attach(troll, p);
         if (visual == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:154", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:154", 2d))
-                {
-                    ModLog.Every("RideSession.Mount:75", 2d,
-                        $"RideSession.Mount: returns false (line 154) - inputs (p={p}, troll={troll})");
-                }
-
-                return false;
+                ModLog.Every("RideSession.Mount:75", RuleLog.StatusSeconds,
+                    $"RideSession.Mount: returns false - inputs (p={p}, troll={troll})");
             }
+
+            return false;
         }
 
         // T-217 R7: nothing is written to the troll before the saddle is set up; a failed setup leaves no rider id in
@@ -168,15 +158,13 @@ internal static class RideSession
                 $"removed, the troll's rider id was never written");
             visual.Remove();
             Object.Destroy(saddle);
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:175", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.Mount:175", 2d))
-                {
-                    ModLog.Every("RideSession.Mount:86", 2d,
-                        $"RideSession.Mount: returns false (line 175) - inputs (p={p}, troll={troll})");
-                }
-
-                return false;
+                ModLog.Every("RideSession.Mount:86", RuleLog.StatusSeconds,
+                    $"RideSession.Mount: returns false - inputs (p={p}, troll={troll})");
             }
+
+            return false;
         }
 
         _saddle = saddle;
@@ -221,10 +209,10 @@ internal static class RideSession
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.End:227", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.End:227", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideSession.End:0", 2d,
-                $"RideSession.End: returns {ended} (line 227) - inputs (p={p}, reason={reason})");
+            ModLog.Every("RideSession.End:0", RuleLog.StatusSeconds,
+                $"RideSession.End: returns {ended} - inputs (p={p}, reason={reason})");
         }
 
         return ended;
@@ -276,16 +264,14 @@ internal static class RideSession
         string path = FilePath();
         try
         {
+            string readMountFile = File.Exists(path) ? File.ReadAllText(path) : "";
+            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:283", RuleLog.StatusSeconds))
             {
-                string readMountFile = File.Exists(path) ? File.ReadAllText(path) : "";
-                if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:283", 2d))
-                {
-                    ModLog.Every("RideSession.ReadMountFile:164", 2d,
-                        $"RideSession.ReadMountFile: returns {readMountFile} (line 283)");
-                }
-
-                return readMountFile;
+                ModLog.Every("RideSession.ReadMountFile:164", RuleLog.StatusSeconds,
+                    $"RideSession.ReadMountFile: returns {readMountFile}");
             }
+
+            return readMountFile;
         }
         catch (IOException ex)
         {
@@ -300,30 +286,26 @@ internal static class RideSession
                 $"reading {MountFile.FileName} - no read access to the config folder, no relog recovery");
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:306", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.ReadMountFile:306", 2d))
-            {
-                ModLog.Every("RideSession.ReadMountFile:175", 2d,
-                    $"RideSession.ReadMountFile: returns \"\" (line 306) (tick {Environment.TickCount})");
-            }
-
-            return "";
+            ModLog.Every("RideSession.ReadMountFile:175", RuleLog.StatusSeconds,
+                $"RideSession.ReadMountFile: returns \"\" (tick {Environment.TickCount})");
         }
+
+        return "";
     }
 
     /// Relog recovery: the stored ride is handled. Expected outcome: true when the file is empty afterwards.
     internal static bool ClearMountFile()
     {
+        bool clearMountFile = WriteMountFile("");
+        if (RuleLog.IsOn())
         {
-            bool clearMountFile = WriteMountFile("");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RideSession.ClearMountFile:291", 2d,
-                    $"RideSession.ClearMountFile: returns {clearMountFile} (line 321)");
-            }
-
-            return clearMountFile;
+            ModLog.Every("RideSession.ClearMountFile:291", RuleLog.StatusSeconds,
+                $"RideSession.ClearMountFile: returns {clearMountFile}");
         }
+
+        return clearMountFile;
     }
 
     /// Relog recovery (user 2026-11-06: "the troll is sent to its hub (normal behaviour)"): the troll this player rode
@@ -379,15 +361,13 @@ internal static class RideSession
                 $"without relog recovery");
         }
 
+        bool writeMountFile = File.Exists(path) && new FileInfo(path).Length == text.Length;
+        if (RuleLog.IsOn() && ModLog.IsDue("RideSession.WriteMountFile:386", RuleLog.StatusSeconds))
         {
-            bool writeMountFile = File.Exists(path) && new FileInfo(path).Length == text.Length;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideSession.WriteMountFile:386", 2d))
-            {
-                ModLog.Every("RideSession.WriteMountFile:222", 2d,
-                    $"RideSession.WriteMountFile: returns {writeMountFile} (line 386)");
-            }
-
-            return writeMountFile;
+            ModLog.Every("RideSession.WriteMountFile:222", RuleLog.StatusSeconds,
+                $"RideSession.WriteMountFile: returns {writeMountFile}");
         }
+
+        return writeMountFile;
     }
 }

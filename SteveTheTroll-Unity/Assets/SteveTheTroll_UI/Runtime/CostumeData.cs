@@ -1,3 +1,5 @@
+// CostumeData.cs - D-080: what the F6 Costume tab shows (T-009e: "F6 tab 1 shows the costume"): the three ...
+
 using System.Collections.Generic;
 
 namespace SteveTheTroll.Ui;

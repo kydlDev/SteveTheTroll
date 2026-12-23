@@ -1,3 +1,5 @@
+// BackpackDeath.cs - T-008c (D-062, user spec): when a tamed troll dies, everything in its backpack drops ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -25,10 +27,10 @@ internal static class BackpackDeath
             Spill(__instance, troll, view.GetZDO());
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:47", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Prefix:47", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackDeath.Prefix:0", 2d,
-                $"BackpackDeath.Prefix: returns (line 47) - ours {ours} - inputs (__instance={__instance})");
+            ModLog.Every("BackpackDeath.Prefix:0", RuleLog.StatusSeconds,
+                $"BackpackDeath.Prefix: returns - ours {ours} - inputs (__instance={__instance})");
         }
     }
 
@@ -38,10 +40,10 @@ internal static class BackpackDeath
         troll = instance != null ? instance.GetComponent<Character>() : null;
         view = troll != null && troll.IsTamed() && TrollTaming.IsTroll(troll) ? troll.GetComponent<ZNetView>() : null;
         bool ours = view != null && view.IsValid() && view.IsOwner();
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.TryOwnTroll:47", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.TryOwnTroll:47", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackDeath.TryOwnTroll:0", 2d,
-                $"BackpackDeath.TryOwnTroll: returns {ours} (line 47) - inputs (instance={instance})");
+            ModLog.Every("BackpackDeath.TryOwnTroll:0", RuleLog.StatusSeconds,
+                $"BackpackDeath.TryOwnTroll: returns {ours} - inputs (instance={instance})");
         }
 
         return ours;
@@ -80,9 +82,9 @@ internal static class BackpackDeath
     {
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(CratePrefab) : null;
         int crates = prefab == null ? DropOnGround(items, at) : FillCrates(prefab, items, at);
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:87", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.Drop:87", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackDeath.Drop:87", 2d, $"BackpackDeath.Drop: returns {crates} (line 87)");
+            ModLog.Every("BackpackDeath.Drop:87", RuleLog.StatusSeconds, $"BackpackDeath.Drop: returns {crates}");
         }
 
         return crates;
@@ -97,10 +99,10 @@ internal static class BackpackDeath
             ItemDrop.DropItem(it, it.m_stack, at + Random.insideUnitSphere, Quaternion.identity);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.DropOnGround:105", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.DropOnGround:105", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackDeath.DropOnGround:0", 2d,
-                $"BackpackDeath.DropOnGround: returns 0 (line 105) - inputs (items={items.Count}, at={at})");
+            ModLog.Every("BackpackDeath.DropOnGround:0", RuleLog.StatusSeconds,
+                $"BackpackDeath.DropOnGround: returns 0 - inputs (items={items.Count}, at={at})");
         }
 
         return 0;
@@ -132,9 +134,9 @@ internal static class BackpackDeath
             inv.AddItem(it);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.FillCrates:139", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackDeath.FillCrates:139", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackDeath.FillCrates:139", 2d, $"BackpackDeath.FillCrates: returns {crates} (line 139)");
+            ModLog.Every("BackpackDeath.FillCrates:139", RuleLog.StatusSeconds, $"BackpackDeath.FillCrates: returns {crates}");
         }
 
         return crates;

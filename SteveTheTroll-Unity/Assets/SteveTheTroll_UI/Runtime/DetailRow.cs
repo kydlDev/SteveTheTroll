@@ -1,3 +1,5 @@
+// DetailRow.cs - One line of a DetailsView block: a label and its value at quality 1; MaxValue is the ...
+
 namespace SteveTheTroll.Ui;
 
 /// <summary>

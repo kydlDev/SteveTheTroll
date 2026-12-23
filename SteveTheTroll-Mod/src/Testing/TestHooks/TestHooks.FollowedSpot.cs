@@ -1,3 +1,5 @@
+// TestHooks.FollowedSpot.cs - Part of TestHooks: the followed troll's remembered-spot and journal hooks (split out ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;

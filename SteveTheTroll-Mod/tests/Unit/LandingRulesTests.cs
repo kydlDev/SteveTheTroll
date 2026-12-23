@@ -1,3 +1,5 @@
+// LandingRulesTests.cs - / A troll brought to a player who stands on a Troll Hub lands on the hub's top platform
+
 using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

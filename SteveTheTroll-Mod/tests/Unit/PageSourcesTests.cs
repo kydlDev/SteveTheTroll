@@ -1,3 +1,5 @@
+// PageSourcesTests.cs - T-098 (f): the pages that are DESCRIBED to KydlCore (KyPage) say what to show and ...
+
 using System.IO;
 using System.Runtime.CompilerServices;
 

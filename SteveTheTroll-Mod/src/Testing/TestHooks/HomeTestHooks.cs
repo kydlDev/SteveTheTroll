@@ -1,3 +1,5 @@
+// HomeTestHooks.cs - D-171 (P7): TestLab hooks for the home features (suite tests bed-heal, hold-look)
+
 using System;
 using System.Linq;
 using KydlCore.Common;

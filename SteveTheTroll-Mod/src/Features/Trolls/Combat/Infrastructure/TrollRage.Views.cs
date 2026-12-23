@@ -1,3 +1,5 @@
+// TrollRage.Views.cs - The rage's glow and the read-outs the lab tests ask for (kept out of TrollRage for the ...
+
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -28,7 +30,7 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.BuildAura", 2d, $"TrollRage.BuildAura: aura for {gameObject.name}");
+            ModLog.Every("TrollRage.BuildAura", RuleLog.StatusSeconds, $"TrollRage.BuildAura: aura for {gameObject.name}");
         }
 
         _aura = new GameObject("StT_RageAura");
@@ -44,20 +46,18 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.Force", 2d, $"TrollRage.Force(troll={troll}, owner={owner})");
+            ModLog.Every("TrollRage.Force", RuleLog.StatusSeconds, $"TrollRage.Force(troll={troll}, owner={owner})");
         }
 
         if (troll == null || owner == null || troll.GetComponent<TrollRage>() != null)
         {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("TrollRage.Force:41", 2d,
-                        $"TrollRage.Force: returns (line 41) - inputs (troll={troll}, owner={owner})");
-                }
-
-                return;
+                ModLog.Every("TrollRage.Force:41", RuleLog.StatusSeconds,
+                    $"TrollRage.Force: returns - inputs (troll={troll}, owner={owner})");
             }
+
+            return;
         }
 
         int id = troll.gameObject.GetInstanceID();
@@ -74,7 +74,7 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.AuraColor", 2d, $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
+            ModLog.Every("TrollRage.AuraColor", RuleLog.StatusSeconds, $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
         }
 
         return new Color(ModSettings.RageAuraRed.Value / 255f, ModSettings.RageAuraGreen.Value / 255f,
@@ -86,7 +86,7 @@ internal sealed partial class TrollRage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollRage.UpdateAura", 2d, $"TrollRage.UpdateAura: aura of {gameObject.name}");
+            ModLog.Every("TrollRage.UpdateAura", RuleLog.StatusSeconds, $"TrollRage.UpdateAura: aura of {gameObject.name}");
         }
 
         float depth = ModSettings.RageAuraPulse.Value;
@@ -132,15 +132,13 @@ internal sealed partial class TrollRage
             ModLog.Verbose($"TrollRage.StateOf: {troll} is {state} (time {Time.time})");
         }
 
+        string stateOf = state;
+        if (RuleLog.IsOn())
         {
-            string stateOf = state;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"TrollRage.StateOf: returns {stateOf} (line 114)");
-            }
-
-            return stateOf;
+            ModLog.Verbose($"TrollRage.StateOf: returns {stateOf}");
         }
+
+        return stateOf;
     }
 
     /// D-238 tests (stt.rageTarget / stt.rageSwings): the creature the rage goes for and its swings so far (primary and
@@ -157,14 +155,12 @@ internal sealed partial class TrollRage
                            $"secondary {secondary}");
         }
 
+        Character targetOf = target;
+        if (RuleLog.IsOn())
         {
-            Character targetOf = target;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"TrollRage.TargetOf: returns {targetOf} (line 131)");
-            }
-
-            return targetOf;
+            ModLog.Verbose($"TrollRage.TargetOf: returns {targetOf}");
         }
+
+        return targetOf;
     }
 }

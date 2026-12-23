@@ -1,3 +1,5 @@
+// ITrollOwnership.cs - Architecture V2 (D-169): network ownership of the troll's object. Executors check ...
+
 namespace SteveTheTroll.Features.Trolls.Contracts;
 
 /// <summary>

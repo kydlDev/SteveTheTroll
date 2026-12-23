@@ -1,3 +1,5 @@
+// TrollArrival.cs - D-043: a newly tamed troll walks to the player who tamed it (follow) and, once within ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -49,9 +51,9 @@ internal sealed class TrollArrival : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Update:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Update:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollArrival.Update:0", 2d, $"TrollArrival.Update: done (tick {Environment.TickCount})");
+            ModLog.Every("TrollArrival.Update:0", RuleLog.StatusSeconds, $"TrollArrival.Update: done (tick {Environment.TickCount})");
         }
     }
 
@@ -76,9 +78,9 @@ internal sealed class TrollArrival : MonoBehaviour
             Destroy(this);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.CheckArrived:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.CheckArrived:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollArrival.CheckArrived:0", 2d,
+            ModLog.Every("TrollArrival.CheckArrived:0", RuleLog.StatusSeconds,
                 $"TrollArrival.CheckArrived: distance {d:F1} m, late {late}");
         }
     }
@@ -100,32 +102,28 @@ internal sealed class TrollArrival : MonoBehaviour
         TrollFollowTimeout.Touch(troll);
         ModLog.Info("TrollArrival: " + TrollTaming.Tag(troll) + " walks to " + player.GetPlayerName() + " (" +
                     Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1") + " m)");
+        TrollArrival begin = a;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Begin:105", RuleLog.StatusSeconds))
         {
-            TrollArrival begin = a;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Begin:105", 2d))
-            {
-                ModLog.Every("TrollArrival.Begin:105", 2d, $"TrollArrival.Begin: returns {begin} (line 105)");
-            }
-
-            return begin;
+            ModLog.Every("TrollArrival.Begin:105", RuleLog.StatusSeconds, $"TrollArrival.Begin: returns {begin}");
         }
+
+        return begin;
     }
 
     private string Shown()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Shown", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Shown", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollArrival.Shown", 2d, $"TrollArrival.Shown: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollArrival.Shown", RuleLog.StatusSeconds, $"TrollArrival.Shown: entered (tick {Environment.TickCount})");
         }
 
+        string shownName = TrollTaming.ShownName(this);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Shown:123", RuleLog.StatusSeconds))
         {
-            string shownName = TrollTaming.ShownName(this);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Shown:123", 2d))
-            {
-                ModLog.Every("TrollArrival.Shown:123", 2d, $"TrollArrival.Shown: returns {shownName} (line 123)");
-            }
-
-            return shownName;
+            ModLog.Every("TrollArrival.Shown:123", RuleLog.StatusSeconds, $"TrollArrival.Shown: returns {shownName}");
         }
+
+        return shownName;
     }
 }

@@ -1,3 +1,5 @@
+// KeepOutRulesTests.cs - 2026-12-12 (user): no troll walks into the 5 m circle around the player; it stops at ...
+
 using System;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 

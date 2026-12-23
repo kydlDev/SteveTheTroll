@@ -1,3 +1,5 @@
+// CostumeBodyPatch.cs - D-077 (TEST-032: the player's body showed through the suit - calves, ribs): while a ...
+
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
@@ -57,9 +59,9 @@ internal static class CostumeBodyPatch
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeBodyPatch.Postfix:0", 2d,
+            ModLog.Every("CostumeBodyPatch.Postfix:0", RuleLog.StatusSeconds,
                 $"CostumeBodyPatch.Postfix: done - body {body} - inputs (__instance={__instance})");
         }
     }
@@ -94,9 +96,9 @@ internal static class CostumeBodyPatch
                            (anim != null ? "always animates" : "not found"));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.HideBody:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.HideBody:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeBodyPatch.HideBody:0", 2d,
+            ModLog.Every("CostumeBodyPatch.HideBody:0", RuleLog.StatusSeconds,
                 $"CostumeBodyPatch.HideBody: done - was {was} - inputs (inst={inst})");
         }
     }
@@ -114,9 +116,9 @@ internal static class CostumeBodyPatch
         ModLog.Verbose("CostumeBodyPatch: " + inst.name +
                        " costume incomplete - own body shown again, animator culling " +
                        (anim != null ? anim.cullingMode.ToString() : "-"));
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.ShowBody:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.ShowBody:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeBodyPatch.ShowBody:0", 2d,
+            ModLog.Every("CostumeBodyPatch.ShowBody:0", RuleLog.StatusSeconds,
                 $"CostumeBodyPatch.ShowBody: done - inputs (inst={inst}, saved={saved})");
         }
     }

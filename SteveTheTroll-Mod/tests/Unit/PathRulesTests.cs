@@ -1,3 +1,5 @@
+// PathRulesTests.cs - D-179: which blocker a troll pushes through, how a feeler heading scores, how long a ...
+
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

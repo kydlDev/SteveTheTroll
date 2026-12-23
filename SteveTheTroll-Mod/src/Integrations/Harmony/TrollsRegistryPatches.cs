@@ -1,3 +1,5 @@
+// TrollsRegistryPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsRegistry feature, declared ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -14,9 +16,9 @@ internal static class TrollRegistry_Death
 {
     internal static void Postfix(Tameable __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry_Death.Postfix", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRegistry_Death.Postfix", 2d, $"TrollRegistry_Death.Postfix(__instance={__instance})");
+            ModLog.Every("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds, $"TrollRegistry_Death.Postfix(__instance={__instance})");
         }
 
         TrollRegistry.Death.Postfix(__instance);

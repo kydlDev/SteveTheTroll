@@ -1,3 +1,5 @@
+// CliffTestHooks.cs - Item 5: hooks for the ledge walk over a cliff. Every hook calls the mod's real code ...
+
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;

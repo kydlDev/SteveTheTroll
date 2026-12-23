@@ -1,3 +1,5 @@
+// LevelRules.cs - Pure ground-levelling geometry (game-free, so a test can load it without any Valheim type)
+
 using System;
 using SteveTheTroll.Core;
 
@@ -15,14 +17,12 @@ internal static class LevelRules
             RuleLog.Verbose($"LevelRules.Radius(halfX={halfX}, halfZ={halfZ})");
         }
 
+        float radius = (float)Math.Sqrt(halfX * halfX + halfZ * halfZ);
+        if (RuleLog.IsOn())
         {
-            float radius = (float)Math.Sqrt(halfX * halfX + halfZ * halfZ);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"LevelRules.Radius: returns {radius} (line 13)");
-            }
-
-            return radius;
+            RuleLog.Verbose($"LevelRules.Radius: returns {radius}");
         }
+
+        return radius;
     }
 }

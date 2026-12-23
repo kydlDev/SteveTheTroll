@@ -1,3 +1,5 @@
+// StuckRules.Split1.cs - Size split of StuckRules (PROJECT_RULES 7): the members of StuckRules.cs that did not ...
+
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 
@@ -22,41 +24,35 @@ internal static partial class StuckRules
         if (preferredMetres >= GoodLegMetres || (preferredMetres >= MinLegMetres && preferredMetres >= otherMetres))
         {
             metres = preferredMetres;
+            Side chooseSide = preferred;
+            if (RuleLog.IsOn())
             {
-                Side chooseSide = preferred;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSide} (line 467)");
-                }
-
-                return chooseSide;
+                RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSide}");
             }
+
+            return chooseSide;
         }
 
         if (otherMetres >= MinLegMetres)
         {
             metres = otherMetres;
+            Side opposite = Opposite(preferred);
+            if (RuleLog.IsOn())
             {
-                Side opposite = Opposite(preferred);
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"StuckRules.ChooseSide: returns {opposite} (line 481)");
-                }
-
-                return opposite;
+                RuleLog.Verbose($"StuckRules.ChooseSide: returns {opposite}");
             }
+
+            return opposite;
         }
 
         metres = 0f;
+        Side chooseSideResult = preferred;
+        if (RuleLog.IsOn())
         {
-            Side chooseSideResult = preferred;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSideResult} (line 493)");
-            }
-
-            return chooseSideResult;
+            RuleLog.Verbose($"StuckRules.ChooseSide: returns {chooseSideResult}");
         }
+
+        return chooseSideResult;
     }
 
 
@@ -88,15 +84,13 @@ internal static partial class StuckRules
 
         var goal = new GroundPoint(me.X + myFacing.X * 10f, me.Z + myFacing.Z * 10f);
         bool inFront = TargetRules.Blocked(me, goal, other, HeadOnAhead, HeadOnHalfWidth);
+        bool headOn = inFront && myFacing.X * otherFacing.X + myFacing.Z * otherFacing.Z <= HeadOnOpposed;
+        if (RuleLog.IsOn())
         {
-            bool headOn = inFront && myFacing.X * otherFacing.X + myFacing.Z * otherFacing.Z <= HeadOnOpposed;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.HeadOn: returns {headOn} (line 531)");
-            }
-
-            return headOn;
+            RuleLog.Verbose($"StuckRules.HeadOn: returns {headOn}");
         }
+
+        return headOn;
     }
 
 
@@ -108,14 +102,12 @@ internal static partial class StuckRules
             RuleLog.Verbose($"StuckRules.HeadOnClear(separation={separation})");
         }
 
+        bool headOnClear = separation >= HeadOnClearMetres;
+        if (RuleLog.IsOn())
         {
-            bool headOnClear = separation >= HeadOnClearMetres;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"StuckRules.HeadOnClear: returns {headOnClear} (line 550)");
-            }
-
-            return headOnClear;
+            RuleLog.Verbose($"StuckRules.HeadOnClear: returns {headOnClear}");
         }
+
+        return headOnClear;
     }
 }

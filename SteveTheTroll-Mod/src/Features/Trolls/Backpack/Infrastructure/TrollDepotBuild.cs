@@ -1,3 +1,5 @@
+// TrollDepotBuild.cs - Building and finding the depot chest frame (split out of TrollDepot, release gate G04)
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -40,10 +42,10 @@ internal static class TrollDepotBuild
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:50", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:50", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.Build:0", 2d,
-                $"TrollDepotBuild.Build: returns {built} (line 50) - inputs (troll={troll}, bed={bed}, " +
+            ModLog.Every("TrollDepotBuild.Build:0", RuleLog.StatusSeconds,
+                $"TrollDepotBuild.Build: returns {built} - inputs (troll={troll}, bed={bed}, " +
                 $"owner={owner}, " +
                 $"avoidBusy={avoidBusy})");
         }
@@ -84,9 +86,9 @@ internal static class TrollDepotBuild
                         "player is too far) - a DUPLICATE, the old chests keep their items");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.WarnDuplicate:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.WarnDuplicate:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.WarnDuplicate:0", 2d,
+            ModLog.Every("TrollDepotBuild.WarnDuplicate:0", RuleLog.StatusSeconds,
                 $"TrollDepotBuild.WarnDuplicate: unseen {unseen} - inputs (troll={troll}, at={at}, owner={owner})");
         }
     }
@@ -101,15 +103,13 @@ internal static class TrollDepotBuild
         {
             ModLog.Warn("TrollDepot: prefab missing (frame " + (framePrefab != null) + ", chest " +
                         (chestPrefab != null) + ")");
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:111", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:111", 2d))
-                {
-                    ModLog.Every("TrollDepotBuild.Place:439", 2d,
-                        $"TrollDepotBuild.Place: returns null (line 111) - inputs (at={at}, rot={rot}, owner={owner})");
-                }
-
-                return null;
+                ModLog.Every("TrollDepotBuild.Place:439", RuleLog.StatusSeconds,
+                    $"TrollDepotBuild.Place: returns null - inputs (at={at}, rot={rot}, owner={owner})");
             }
+
+            return null;
         }
 
         GameObject frame = Object.Instantiate(framePrefab, at, rot);
@@ -122,24 +122,22 @@ internal static class TrollDepotBuild
             TrollDepot.Mark(chest, owner);
         }
 
+        GameObject place = frame;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:133", RuleLog.StatusSeconds))
         {
-            GameObject place = frame;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:133", 2d))
-            {
-                ModLog.Every("TrollDepotBuild.Place:452", 2d,
-                    $"TrollDepotBuild.Place: returns {place} (line 133)");
-            }
-
-            return place;
+            ModLog.Every("TrollDepotBuild.Place:452", RuleLog.StatusSeconds,
+                $"TrollDepotBuild.Place: returns {place}");
         }
+
+        return place;
     }
 
     /// D-160: the 4 flagged chests of a frame (test hooks).
     internal static List<Container> ChestsOf(GameObject frame)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.ChestsOf", 2d, $"TrollDepotBuild.ChestsOf(frame={frame})");
+            ModLog.Every("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf(frame={frame})");
         }
 
         var list = new List<Container>();
@@ -156,9 +154,9 @@ internal static class TrollDepotBuild
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:164", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.ChestsOf:164", 2d, $"TrollDepotBuild.ChestsOf: returns {list} (line 164)");
+            ModLog.Every("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf: returns {list}");
         }
 
         return list;
@@ -180,9 +178,9 @@ internal static class TrollDepotBuild
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.FirstNew:188", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.FirstNew:188", 2d, $"TrollDepotBuild.FirstNew: returns {found} (line 188)");
+            ModLog.Every("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds, $"TrollDepotBuild.FirstNew: returns {found}");
         }
 
         return found;

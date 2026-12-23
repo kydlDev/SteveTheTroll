@@ -1,3 +1,5 @@
+// ModSettings.RageGuard.cs - Rage rule of 2026-12-12 (user): a troll rages to protect its owner only when the owner ...
+
 using KydlCore.Common;
 
 namespace SteveTheTroll.Configuration;

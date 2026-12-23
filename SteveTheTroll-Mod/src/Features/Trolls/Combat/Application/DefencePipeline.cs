@@ -1,3 +1,5 @@
+// DefencePipeline.cs - D-175 (Architecture V2, P5 combat slice): DefenceInput -> validation (no slippers and ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -32,20 +34,18 @@ internal sealed class DefencePipeline
 
     internal OperationResponse<bool> Evaluate(DefenceInput input)
     {
-        if (RuleLog.Due("DefencePipeline.Evaluate", 2d))
+        if (RuleLog.Due("DefencePipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DefencePipeline.Evaluate", 2d, $"DefencePipeline.Evaluate(input={input})");
+            RuleLog.Every("DefencePipeline.Evaluate", RuleLog.StatusSeconds, $"DefencePipeline.Evaluate(input={input})");
         }
 
+        OperationResponse<bool> run = _pipeline.Run(input);
+        if (RuleLog.Due("DefencePipeline.Evaluate:33", RuleLog.StatusSeconds))
         {
-            OperationResponse<bool> run = _pipeline.Run(input);
-            if (RuleLog.Due("DefencePipeline.Evaluate:33", 2d))
-            {
-                RuleLog.Every("DefencePipeline.Evaluate:33", 2d,
-                    $"DefencePipeline.Evaluate: returns {run} (line 33)");
-            }
-
-            return run;
+            RuleLog.Every("DefencePipeline.Evaluate:33", RuleLog.StatusSeconds,
+                $"DefencePipeline.Evaluate: returns {run}");
         }
+
+        return run;
     }
 }

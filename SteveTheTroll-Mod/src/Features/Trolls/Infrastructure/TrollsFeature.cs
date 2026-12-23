@@ -1,3 +1,5 @@
+// TrollsFeature.cs - Taming and farming of real trolls with the slippers, their backpack and depots, ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -23,9 +25,9 @@ internal sealed class TrollsFeature : IFeature
 
     internal TrollsFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.TrollsFeature", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.TrollsFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollsFeature.TrollsFeature", 2d,
+            ModLog.Every("TrollsFeature.TrollsFeature", RuleLog.StatusSeconds,
                 $"TrollsFeature.TrollsFeature(installedAtStart={installedAtStart})");
         }
 
@@ -44,16 +46,14 @@ internal sealed class TrollsFeature : IFeature
             ModLog.Verbose($"TrollsFeature.IsEnabled: entered (tick {Environment.TickCount})");
         }
 
+        bool trollsOn = ModSettings.TrollsOn;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.IsEnabled:37", RuleLog.StatusSeconds))
         {
-            bool trollsOn = ModSettings.TrollsOn;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.IsEnabled:37", 2d))
-            {
-                ModLog.Every("TrollsFeature.IsEnabled:37", 2d,
-                    $"TrollsFeature.IsEnabled: returns {trollsOn} (line 37)");
-            }
-
-            return trollsOn;
+            ModLog.Every("TrollsFeature.IsEnabled:37", RuleLog.StatusSeconds,
+                $"TrollsFeature.IsEnabled: returns {trollsOn}");
         }
+
+        return trollsOn;
     }
 
     public bool Start()
@@ -63,16 +63,14 @@ internal sealed class TrollsFeature : IFeature
             ModLog.Warn(
                 $"TrollsFeature: switched on, but the trolls were not set up at start - restart the game to get them " +
                 $"(tick {Environment.TickCount})");
+            bool startResult = _installed;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.Start:46", RuleLog.StatusSeconds))
             {
-                bool startResult = _installed;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollsFeature.Start:46", 2d))
-                {
-                    ModLog.Every("TrollsFeature.Start:46", 2d,
-                        $"TrollsFeature.Start: returns {startResult} (line 46)");
-                }
-
-                return startResult;
+                ModLog.Every("TrollsFeature.Start:46", RuleLog.StatusSeconds,
+                    $"TrollsFeature.Start: returns {startResult}");
             }
+
+            return startResult;
         }
 
         bool tabs = HubTabs.AddTrolls();

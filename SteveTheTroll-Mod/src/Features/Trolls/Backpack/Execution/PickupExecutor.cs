@@ -1,3 +1,5 @@
+// PickupExecutor.cs - D-173 (Architecture V2, P6 pickup slice): performs a PickupAction on the drop the ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -37,37 +39,33 @@ internal sealed class PickupExecutor
     /// does not own the troll (nothing ran).
     internal OperationResponse<PickupAction> Execute(ITrollOwnership troll, PickupAction action)
     {
-        if (RuleLog.Due("PickupExecutor.Execute", 2d))
+        if (RuleLog.Due("PickupExecutor.Execute", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PickupExecutor.Execute", 2d, $"PickupExecutor.Execute(troll={troll}, action={action})");
+            RuleLog.Every("PickupExecutor.Execute", RuleLog.StatusSeconds, $"PickupExecutor.Execute(troll={troll}, action={action})");
         }
 
         if (action == PickupAction.Skip)
         {
+            var ignored = OperationResponse<PickupAction>.Ignored(Skipped);
+            if (RuleLog.Due("PickupExecutor.Execute:40", RuleLog.StatusSeconds))
             {
-                var ignored = OperationResponse<PickupAction>.Ignored(Skipped);
-                if (RuleLog.Due("PickupExecutor.Execute:40", 2d))
-                {
-                    RuleLog.Every("PickupExecutor.Execute:40", 2d,
-                        $"PickupExecutor.Execute: returns {ignored} (line 40)");
-                }
-
-                return ignored;
+                RuleLog.Every("PickupExecutor.Execute:40", RuleLog.StatusSeconds,
+                    $"PickupExecutor.Execute: returns {ignored}");
             }
+
+            return ignored;
         }
 
         if (troll == null || !troll.IsOwner)
         {
+            var rejected = OperationResponse<PickupAction>.Rejected(NotOwner);
+            if (RuleLog.Due("PickupExecutor.Execute:45", RuleLog.StatusSeconds))
             {
-                var rejected = OperationResponse<PickupAction>.Rejected(NotOwner);
-                if (RuleLog.Due("PickupExecutor.Execute:45", 2d))
-                {
-                    RuleLog.Every("PickupExecutor.Execute:45", 2d,
-                        $"PickupExecutor.Execute: returns {rejected} (line 45)");
-                }
-
-                return rejected;
+                RuleLog.Every("PickupExecutor.Execute:45", RuleLog.StatusSeconds,
+                    $"PickupExecutor.Execute: returns {rejected}");
             }
+
+            return rejected;
         }
 
         if (action == PickupAction.RequestOwnership)
@@ -77,16 +75,14 @@ internal sealed class PickupExecutor
                 _requestOwnership();
             }
 
+            var success = OperationResponse<PickupAction>.Success(action);
+            if (RuleLog.Due("PickupExecutor.Execute:55", RuleLog.StatusSeconds))
             {
-                var success = OperationResponse<PickupAction>.Success(action);
-                if (RuleLog.Due("PickupExecutor.Execute:55", 2d))
-                {
-                    RuleLog.Every("PickupExecutor.Execute:55", 2d,
-                        $"PickupExecutor.Execute: returns {success} (line 55)");
-                }
-
-                return success;
+                RuleLog.Every("PickupExecutor.Execute:55", RuleLog.StatusSeconds,
+                    $"PickupExecutor.Execute: returns {success}");
             }
+
+            return success;
         }
 
         bool taken = _take != null && _take();

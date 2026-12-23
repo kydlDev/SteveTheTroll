@@ -1,3 +1,5 @@
+// GuardRules.cs - D-171 (P5): the game-free decisions of TrollGuard (D-065 / D-078 / D-081): which ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -34,32 +36,30 @@ internal static class GuardRules
     /// hit. Expected outcome: true = release the target.
     internal static bool ReleaseStuckTarget(bool cannotChase, float stuckSeconds, float limitSeconds)
     {
-        if (RuleLog.Due("GuardRules.ReleaseStuckTarget", 2d))
+        if (RuleLog.Due("GuardRules.ReleaseStuckTarget", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("GuardRules.ReleaseStuckTarget", 2d,
+            RuleLog.Every("GuardRules.ReleaseStuckTarget", RuleLog.StatusSeconds,
                 $"GuardRules.ReleaseStuckTarget(cannotChase={cannotChase}, stuckSeconds={stuckSeconds}, " +
                 $"limitSeconds={limitSeconds})");
         }
 
+        bool releaseStuckTarget = cannotChase && stuckSeconds >= limitSeconds;
+        if (RuleLog.Due("GuardRules.ReleaseStuckTarget:36", RuleLog.StatusSeconds))
         {
-            bool releaseStuckTarget = cannotChase && stuckSeconds >= limitSeconds;
-            if (RuleLog.Due("GuardRules.ReleaseStuckTarget:36", 2d))
-            {
-                RuleLog.Every("GuardRules.ReleaseStuckTarget:36", 2d,
-                    $"GuardRules.ReleaseStuckTarget: returns {releaseStuckTarget} (line 36)");
-            }
-
-            return releaseStuckTarget;
+            RuleLog.Every("GuardRules.ReleaseStuckTarget:36", RuleLog.StatusSeconds,
+                $"GuardRules.ReleaseStuckTarget: returns {releaseStuckTarget}");
         }
+
+        return releaseStuckTarget;
     }
 
     /// The index of the nearest distance (-1 for none). Expected outcome: the smallest value's index, the first one on
     /// a tie.
     internal static int Nearest(IList<float> distances)
     {
-        if (RuleLog.Due("GuardRules.Nearest", 2d))
+        if (RuleLog.Due("GuardRules.Nearest", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("GuardRules.Nearest", 2d, $"GuardRules.Nearest(distances={distances})");
+            RuleLog.Every("GuardRules.Nearest", RuleLog.StatusSeconds, $"GuardRules.Nearest(distances={distances})");
         }
 
         int best = -1;
@@ -71,14 +71,12 @@ internal static class GuardRules
             }
         }
 
+        int nearestResult = best;
+        if (RuleLog.Due("GuardRules.Nearest:52", RuleLog.StatusSeconds))
         {
-            int nearestResult = best;
-            if (RuleLog.Due("GuardRules.Nearest:52", 2d))
-            {
-                RuleLog.Every("GuardRules.Nearest:52", 2d, $"GuardRules.Nearest: returns {nearestResult} (line 52)");
-            }
-
-            return nearestResult;
+            RuleLog.Every("GuardRules.Nearest:52", RuleLog.StatusSeconds, $"GuardRules.Nearest: returns {nearestResult}");
         }
+
+        return nearestResult;
     }
 }

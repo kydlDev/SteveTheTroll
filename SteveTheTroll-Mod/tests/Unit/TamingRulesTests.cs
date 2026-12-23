@@ -1,3 +1,5 @@
+// TamingRulesTests.cs - TamingRules (T-008a, D-037 / D-038): a wild troll counts down only with a slipper ...
+
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>

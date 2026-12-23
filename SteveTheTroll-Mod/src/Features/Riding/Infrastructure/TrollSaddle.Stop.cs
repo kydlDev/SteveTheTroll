@@ -1,3 +1,5 @@
+// TrollSaddle.Stop.cs - User 2026-11-28 (lab run q1stev1: a troll that was already walking to its hub when it ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -42,22 +44,20 @@ internal sealed partial class TrollSaddle
     /// paused and its speed on the ground is zero; the rider's input moves it from the next frame on.
     internal float StopNow()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.StopNow", 2d, $"TrollSaddle.StopNow: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollSaddle.StopNow", RuleLog.StatusSeconds, $"TrollSaddle.StopNow: entered (tick {Environment.TickCount})");
         }
 
         if (_troll == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow:none", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow:none", 2d))
-                {
-                    ModLog.Every("TrollSaddle.StopNow:none", 2d,
-                        $"TrollSaddle.StopNow: returns 0f (no troll) (tick {Environment.TickCount})");
-                }
-
-                return 0f;
+                ModLog.Every("TrollSaddle.StopNow:none", RuleLog.StatusSeconds,
+                    $"TrollSaddle.StopNow: returns 0f (no troll) (tick {Environment.TickCount})");
             }
+
+            return 0f;
         }
 
         Vector3 before = _troll.GetVelocity();
@@ -78,14 +78,12 @@ internal sealed partial class TrollSaddle
             $"TrollSaddle: {_troll.name} stopped at once for the ride - flat speed {flatBefore:F2} m/s -> 0 (the " +
             $"game's walking speed zeroed {gameSpeed}, {turnZeroed} turn field(s) zeroed, " +
             $"animation {animation}, {_suspended.Count} behaviour(s) paused)");
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow:end", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.StopNow:end", 2d))
-            {
-                ModLog.Every("TrollSaddle.StopNow:end", 2d, $"TrollSaddle.StopNow: returns {flatBefore} (line end)");
-            }
-
-            return flatBefore;
+            ModLog.Every("TrollSaddle.StopNow:end", RuleLog.StatusSeconds, $"TrollSaddle.StopNow: returns {flatBefore} (line end)");
         }
+
+        return flatBefore;
     }
 
     // Expected outcome: the game's turn speed fields that exist on this game version are 0; the number of fields zeroed
@@ -102,16 +100,14 @@ internal sealed partial class TrollSaddle
             }
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroTurn", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroTurn", 2d))
-            {
-                ModLog.Every("TrollSaddle.ZeroTurn", 2d,
-                    $"TrollSaddle.ZeroTurn: returns {n} (turn fields zeroed " +
-                    $"on {(_troll == null ? "none" : _troll.name)})");
-            }
-
-            return n;
+            ModLog.Every("TrollSaddle.ZeroTurn", RuleLog.StatusSeconds,
+                $"TrollSaddle.ZeroTurn: returns {n} (turn fields zeroed " +
+                $"on {(_troll == null ? "none" : _troll.name)})");
         }
+
+        return n;
     }
 
     // The game's walking animation reads the animator's speed parameters, and the game stops refreshing them for the
@@ -133,10 +129,10 @@ internal sealed partial class TrollSaddle
                 $"parameters: {string.Join(", ", all)})");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:end", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroAnimation:end", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.ZeroAnimation:end", 2d,
-                $"TrollSaddle.ZeroAnimation: returns {result} (line 142) (animator {an}, " +
+            ModLog.Every("TrollSaddle.ZeroAnimation:end", RuleLog.StatusSeconds,
+                $"TrollSaddle.ZeroAnimation: returns {result} (animator {an}, " +
                 $"troll {(_troll == null ? "none" : _troll.name)})");
         }
 
@@ -159,10 +155,10 @@ internal sealed partial class TrollSaddle
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroSpeedParameters:167", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroSpeedParameters:167", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.ZeroSpeedParameters:0", 2d,
-                $"TrollSaddle.ZeroSpeedParameters: returns {done.Count} zeroed (line 167)");
+            ModLog.Every("TrollSaddle.ZeroSpeedParameters:0", RuleLog.StatusSeconds,
+                $"TrollSaddle.ZeroSpeedParameters: returns {done.Count} zeroed");
         }
 
         return done;
@@ -194,23 +190,21 @@ internal sealed partial class TrollSaddle
             _idleAnimator.SetFloat("idle", 0f);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CalmIdle", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.CalmIdle", 2d))
-            {
-                ModLog.Every("TrollSaddle.CalmIdle", 2d, $"TrollSaddle.CalmIdle: returns {_hasIdleFloat}");
-            }
-
-            return _hasIdleFloat;
+            ModLog.Every("TrollSaddle.CalmIdle", RuleLog.StatusSeconds, $"TrollSaddle.CalmIdle: returns {_hasIdleFloat}");
         }
+
+        return _hasIdleFloat;
     }
 
     // Expected outcome: x and z of the game's walking speed and of the body's velocity are 0, y stays (gravity). True
     // when the game's own speed field was found and zeroed.
     private bool ZeroHorizontalSpeed()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroHorizontalSpeed", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroHorizontalSpeed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSaddle.ZeroHorizontalSpeed", 2d,
+            ModLog.Every("TrollSaddle.ZeroHorizontalSpeed", RuleLog.StatusSeconds,
                 $"TrollSaddle.ZeroHorizontalSpeed: entered (tick {Environment.TickCount})");
         }
 
@@ -236,14 +230,12 @@ internal sealed partial class TrollSaddle
             _body.linearVelocity = new Vector3(0f, v.y, 0f);
         }
 
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroHorizontalSpeed:end", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.ZeroHorizontalSpeed:end", 2d))
-            {
-                ModLog.Every("TrollSaddle.ZeroHorizontalSpeed:end", 2d,
-                    $"TrollSaddle.ZeroHorizontalSpeed: returns {field} (line end)");
-            }
-
-            return field;
+            ModLog.Every("TrollSaddle.ZeroHorizontalSpeed:end", RuleLog.StatusSeconds,
+                $"TrollSaddle.ZeroHorizontalSpeed: returns {field} (line end)");
         }
+
+        return field;
     }
 }

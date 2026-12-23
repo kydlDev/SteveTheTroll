@@ -1,3 +1,5 @@
+// FarmHomeTrip.Split1.cs - Farm Home Trip
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -54,10 +56,10 @@ internal sealed partial class FarmHomeTrip
         }
 
         bool result = AfterUnloaded(me, left, moved);
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.UnloadAtDepot:521", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.UnloadAtDepot:521", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmHomeTrip.UnloadAtDepot:521", 2d,
-                $"FarmHomeTrip.UnloadAtDepot: returns {result} (line 521) - inputs (late={late}, moved={moved}, " +
+            ModLog.Every("FarmHomeTrip.UnloadAtDepot:521", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.UnloadAtDepot: returns {result} - inputs (late={late}, moved={moved}, " +
                 $"left={left})");
         }
 
@@ -100,10 +102,10 @@ internal sealed partial class FarmHomeTrip
             result = moved >= 0;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.AfterUnloaded:564", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.AfterUnloaded:564", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmHomeTrip.AfterUnloaded:564", 2d,
-                $"FarmHomeTrip.AfterUnloaded: returns {result} (line 564) - inputs (left={left}, moved={moved})");
+            ModLog.Every("FarmHomeTrip.AfterUnloaded:564", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.AfterUnloaded: returns {result} - inputs (left={left}, moved={moved})");
         }
 
         return result;
@@ -164,15 +166,13 @@ internal sealed partial class FarmHomeTrip
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " emptied its backpack - walks " +
                     away.magnitude.ToString("F0") + " m back to where it farmed (" + spot.ToString("F0") + ")" +
                     (focus.Length > 0 ? ", focus '" + focus + "'" : ""));
+        bool travelling = _f.Travelling;
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.ResumeAtSpot:629", RuleLog.StatusSeconds))
         {
-            bool travelling = _f.Travelling;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.ResumeAtSpot:629", 2d))
-            {
-                ModLog.Every("FarmHomeTrip.ResumeAtSpot:383", 2d,
-                    $"FarmHomeTrip.ResumeAtSpot: returns {travelling} (line 629)");
-            }
-
-            return travelling;
+            ModLog.Every("FarmHomeTrip.ResumeAtSpot:383", RuleLog.StatusSeconds,
+                $"FarmHomeTrip.ResumeAtSpot: returns {travelling}");
         }
+
+        return travelling;
     }
 }

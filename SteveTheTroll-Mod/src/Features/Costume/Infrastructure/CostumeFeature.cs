@@ -1,3 +1,5 @@
+// CostumeFeature.cs - The troll costume (head, suit, trousers), the Troll Club and the set effects ...
+
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -28,9 +30,9 @@ internal sealed class CostumeFeature : IFeature
 
     internal CostumeFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.CostumeFeature", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.CostumeFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeFeature.CostumeFeature", 2d,
+            ModLog.Every("CostumeFeature.CostumeFeature", RuleLog.StatusSeconds,
                 $"CostumeFeature.CostumeFeature(installedAtStart={installedAtStart})");
         }
 
@@ -46,16 +48,14 @@ internal sealed class CostumeFeature : IFeature
             ModLog.Verbose($"CostumeFeature.IsEnabled: entered (tick {Environment.TickCount})");
         }
 
+        bool costumeOn = ModSettings.CostumeOn;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.IsEnabled:40", RuleLog.StatusSeconds))
         {
-            bool costumeOn = ModSettings.CostumeOn;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.IsEnabled:40", 2d))
-            {
-                ModLog.Every("CostumeFeature.IsEnabled:40", 2d,
-                    $"CostumeFeature.IsEnabled: returns {costumeOn} (line 40)");
-            }
-
-            return costumeOn;
+            ModLog.Every("CostumeFeature.IsEnabled:40", RuleLog.StatusSeconds,
+                $"CostumeFeature.IsEnabled: returns {costumeOn}");
         }
+
+        return costumeOn;
     }
 
     public bool Start()
@@ -65,16 +65,14 @@ internal sealed class CostumeFeature : IFeature
             ModLog.Warn(
                 $"CostumeFeature: switched on, but the costume was not added to the game at start - restart the game " +
                 $"to get it (tick {Environment.TickCount})");
+            bool startResult = _installed;
+            if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.Start:49", RuleLog.StatusSeconds))
             {
-                bool startResult = _installed;
-                if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.Start:49", 2d))
-                {
-                    ModLog.Every("CostumeFeature.Start:49", 2d,
-                        $"CostumeFeature.Start: returns {startResult} (line 49)");
-                }
-
-                return startResult;
+                ModLog.Every("CostumeFeature.Start:49", RuleLog.StatusSeconds,
+                    $"CostumeFeature.Start: returns {startResult}");
             }
+
+            return startResult;
         }
 
         bool tab = HubTabs.AddCostume();
@@ -105,14 +103,12 @@ internal sealed class CostumeFeature : IFeature
 
         ModLog.Verbose("CostumeFeature: stopped (tab removed " + tab + ", KY-Items dropped " + dropped + "/" +
                        Items.Length + ")");
+        bool stop = tab && dropped == Items.Length;
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.Stop:80", RuleLog.StatusSeconds))
         {
-            bool stop = tab && dropped == Items.Length;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.Stop:80", 2d))
-            {
-                ModLog.Every("CostumeFeature.Stop:80", 2d, $"CostumeFeature.Stop: returns {stop} (line 80)");
-            }
-
-            return stop;
+            ModLog.Every("CostumeFeature.Stop:80", RuleLog.StatusSeconds, $"CostumeFeature.Stop: returns {stop}");
         }
+
+        return stop;
     }
 }

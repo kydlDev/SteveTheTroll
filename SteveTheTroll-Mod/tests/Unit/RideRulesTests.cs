@@ -1,3 +1,5 @@
+// RideRulesTests.cs - T-213 (user decisions 2026-11-06): the game-free rules of the rideable troll, the ...
+
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

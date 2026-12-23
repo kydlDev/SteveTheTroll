@@ -1,3 +1,5 @@
+// ArchitectureTestHooks.cs - D-169: TestLab proof that the running DLL is the Architecture V2 build (suite test ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 

@@ -1,3 +1,5 @@
+// TrollFarmHits.cs - D-059 (user: "with the current damage of the troll, he should be able to break them ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -55,9 +57,9 @@ internal static class TrollFarmHits
             Boost(attacker, hit, target);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmHits.Prefix:0", 2d,
+            ModLog.Every("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds,
                 $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), " +
                 $"boosted {tamedTroll && !petrifiedOff}");
         }
@@ -78,9 +80,9 @@ internal static class TrollFarmHits
                            ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0"));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Boost:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Boost:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmHits.Boost:0", 2d,
+            ModLog.Every("TrollFarmHits.Boost:0", RuleLog.StatusSeconds,
                 $"TrollFarmHits.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
         }
     }

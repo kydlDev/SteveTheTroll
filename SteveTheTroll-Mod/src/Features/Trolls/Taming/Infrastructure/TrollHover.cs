@@ -1,3 +1,5 @@
+// TrollHover.cs - D-060 (TEST-025 screenshot: "Troll ( Tame, Happy ) [E] Pet"): the hover text of a ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -24,16 +26,14 @@ internal static class TrollHover
         if (__instance == null || string.IsNullOrEmpty(__result) || !TrollTaming.IsTroll(__instance) ||
             !__instance.IsTamed())
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollHover.Postfix:29", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollHover.Postfix:29", 2d))
-                {
-                    ModLog.Every("TrollHover.Postfix:29", 2d,
-                        $"TrollHover.Postfix: returns (line 29) - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return;
+                ModLog.Every("TrollHover.Postfix:29", RuleLog.StatusSeconds,
+                    $"TrollHover.Postfix: returns - inputs (__instance={__instance}, " +
+                    $"__result={__result})");
             }
+
+            return;
         }
 
         string[] lines = __result.Split('\n');

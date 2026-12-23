@@ -1,3 +1,5 @@
+// PickupRules.cs - D-173 (Architecture V2, P6 pickup slice): what the pickup does with one dropped item ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -43,9 +45,9 @@ internal readonly struct PickupInput
 
     internal PickupInput(bool trollOwner, bool chestOpen, bool full, bool budgetUsed, bool dropValid, bool dropOwned)
     {
-        if (RuleLog.Due("PickupInput.PickupInput", 2d))
+        if (RuleLog.Due("PickupInput.PickupInput", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("PickupInput.PickupInput", 2d,
+            RuleLog.Every("PickupInput.PickupInput", RuleLog.StatusSeconds,
                 $"PickupInput.PickupInput(trollOwner={trollOwner}, chestOpen={chestOpen}, full={full}, " +
                 $"budgetUsed={budgetUsed}, dropValid={dropValid}, dropOwned={dropOwned})");
         }
@@ -72,25 +74,21 @@ internal static class PickupRules
 
         if (!dropValid)
         {
-            {
-                PickupAction skip = PickupAction.Skip;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"PickupRules.ForDrop: returns {skip} (line 65)");
-                }
-
-                return skip;
-            }
-        }
-
-        {
-            PickupAction forDrop = dropOwned ? PickupAction.Take : PickupAction.RequestOwnership;
+            PickupAction skip = PickupAction.Skip;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"PickupRules.ForDrop: returns {forDrop} (line 68)");
+                RuleLog.Verbose($"PickupRules.ForDrop: returns {skip}");
             }
 
-            return forDrop;
+            return skip;
         }
+
+        PickupAction forDrop = dropOwned ? PickupAction.Take : PickupAction.RequestOwnership;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"PickupRules.ForDrop: returns {forDrop}");
+        }
+
+        return forDrop;
     }
 }

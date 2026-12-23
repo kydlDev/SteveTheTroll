@@ -1,3 +1,5 @@
+// ClearCommand.cs - D-093 (user: "a command that kills all (players not included) in a 500m circular area ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

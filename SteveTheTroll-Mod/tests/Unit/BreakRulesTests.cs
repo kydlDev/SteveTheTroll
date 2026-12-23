@@ -1,3 +1,5 @@
+// BreakRulesTests.cs - D-120 .. D-125: BreakRules - what the Troll Club / 2-star trolls break, boosted spawn ...
+
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

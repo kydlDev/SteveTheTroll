@@ -1,3 +1,5 @@
+// FunctionsTests.cs - Which functionalities are on (PROJECT_RULES 11): the pure rule in Functions
+
 using SteveTheTroll.Configuration;
 
 namespace SteveTheTroll.Tests.Unit;

@@ -1,3 +1,5 @@
+// SeatFollowTests.cs - D-202: how fast the rider's seat follows the animated bone (standing troll: eased, ...
+
 using System;
 using SteveTheTroll.Features.Riding.Domain;
 

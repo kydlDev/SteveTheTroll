@@ -1,3 +1,5 @@
+// Obstruction.cs - What blocks a troll's way (decided from game facts by TrollRecovery; the decision ...
+
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
 /// <summary>

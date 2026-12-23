@@ -1,3 +1,5 @@
+// Notify.cs - D-047: every message of the mod goes to the LEFT side of the screen (MessageHud ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -19,9 +21,9 @@ internal static class Notify
 
     private static string Colour(Kind k)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Colour", 2d, $"Notify.Colour(k={k})");
+            ModLog.Every("Notify.Colour", RuleLog.StatusSeconds, $"Notify.Colour(k={k})");
         }
 
         string colour;
@@ -50,9 +52,9 @@ internal static class Notify
                 break;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:58", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:58", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Colour:58", 2d, $"Notify.Colour: returns {colour} (line 58) - inputs (k={k})");
+            ModLog.Every("Notify.Colour:58", RuleLog.StatusSeconds, $"Notify.Colour: returns {colour} - inputs (k={k})");
         }
 
         return colour;
@@ -61,20 +63,18 @@ internal static class Notify
     /// The text with the kind's colour (rich text, MessageHud shows it).
     internal static string Paint(string text, Kind kind)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Paint", 2d, $"Notify.Paint(text={text}, kind={kind})");
+            ModLog.Every("Notify.Paint", RuleLog.StatusSeconds, $"Notify.Paint(text={text}, kind={kind})");
         }
 
+        string paint = "<color=" + Colour(kind) + ">" + text + "</color>";
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint:76", RuleLog.StatusSeconds))
         {
-            string paint = "<color=" + Colour(kind) + ">" + text + "</color>";
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint:76", 2d))
-            {
-                ModLog.Every("Notify.Paint:76", 2d, $"Notify.Paint: returns {paint} (line 76)");
-            }
-
-            return paint;
+            ModLog.Every("Notify.Paint:76", RuleLog.StatusSeconds, $"Notify.Paint: returns {paint}");
         }
+
+        return paint;
     }
 
     /// Expected outcome: returns whether a local player got the message.
@@ -84,15 +84,13 @@ internal static class Notify
         ModLog.Verbose("Notify: [" + kind + "] " + text + (p == null ? " (no local player - not shown)" : ""));
         if (p == null)
         {
+            bool show = p != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:94", RuleLog.StatusSeconds))
             {
-                bool show = p != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:94", 2d))
-                {
-                    ModLog.Every("Notify.Show:94", 2d, $"Notify.Show: returns {show} (line 94)");
-                }
-
-                return show;
+                ModLog.Every("Notify.Show:94", RuleLog.StatusSeconds, $"Notify.Show: returns {show}");
             }
+
+            return show;
         }
 
         TrollMessages.Passing = true;
@@ -105,15 +103,13 @@ internal static class Notify
             TrollMessages.Passing = false;
         }
 
+        bool showResult = p != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:115", RuleLog.StatusSeconds))
         {
-            bool showResult = p != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:115", 2d))
-            {
-                ModLog.Every("Notify.Show:115", 2d, $"Notify.Show: returns {showResult} (line 115)");
-            }
-
-            return showResult;
+            ModLog.Every("Notify.Show:115", RuleLog.StatusSeconds, $"Notify.Show: returns {showResult}");
         }
+
+        return showResult;
     }
 
     /// D-058: the big message in the middle of the screen (MessageHud Center, 150 % size, on top of the game view), for
@@ -124,15 +120,13 @@ internal static class Notify
         ModLog.Verbose("Notify: BIG [" + kind + "] " + text + (p == null ? " (no local player - not shown)" : ""));
         if (p == null)
         {
+            bool bigResult = p != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:134", RuleLog.StatusSeconds))
             {
-                bool bigResult = p != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:134", 2d))
-                {
-                    ModLog.Every("Notify.Big:134", 2d, $"Notify.Big: returns {bigResult} (line 134)");
-                }
-
-                return bigResult;
+                ModLog.Every("Notify.Big:134", RuleLog.StatusSeconds, $"Notify.Big: returns {bigResult}");
             }
+
+            return bigResult;
         }
 
         TrollMessages.Passing = true;
@@ -145,15 +139,13 @@ internal static class Notify
             TrollMessages.Passing = false;
         }
 
+        bool bigValue = p != null;
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:155", RuleLog.StatusSeconds))
         {
-            bool bigValue = p != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:155", 2d))
-            {
-                ModLog.Every("Notify.Big:155", 2d, $"Notify.Big: returns {bigValue} (line 155)");
-            }
-
-            return bigValue;
+            ModLog.Every("Notify.Big:155", RuleLog.StatusSeconds, $"Notify.Big: returns {bigValue}");
         }
+
+        return bigValue;
     }
 
     /// D-159: a message in `kind`'s colour at the top of the screen that stays exactly `seconds` (a clone of the
@@ -164,16 +156,14 @@ internal static class Notify
         ModLog.Verbose("Notify: TIMED " + seconds.ToString("0.#") + " s [" + kind + "] " + text);
         if (hud == null || hud.m_messageText == null || Player.m_localPlayer == null)
         {
+            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:175", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:175", 2d))
-                {
-                    ModLog.Every("Notify.Timed:96", 2d,
-                        $"Notify.Timed: returns false (line 175) - inputs (text={text}, kind={kind}, " +
-                        $"seconds={seconds})");
-                }
-
-                return false;
+                ModLog.Every("Notify.Timed:96", RuleLog.StatusSeconds,
+                    $"Notify.Timed: returns false - inputs (text={text}, kind={kind}, " +
+                    $"seconds={seconds})");
             }
+
+            return false;
         }
 
         if (_timed == null)
@@ -198,23 +188,21 @@ internal static class Notify
         _timed.text = Paint(text, kind);
         _timed.gameObject.SetActive(true);
         _timedUntil = Time.time + seconds;
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:208", RuleLog.StatusSeconds))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:208", 2d))
-            {
-                ModLog.Every("Notify.Timed:120", 2d,
-                    $"Notify.Timed: returns true (line 208) - inputs (text={text}, kind={kind}, seconds={seconds})");
-            }
-
-            return true;
+            ModLog.Every("Notify.Timed:120", RuleLog.StatusSeconds,
+                $"Notify.Timed: returns true - inputs (text={text}, kind={kind}, seconds={seconds})");
         }
+
+        return true;
     }
 
     /// Hides the timed message when its time is up (called every frame by HubSpeed.Tick).
     internal static void TickTimed()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.TickTimed", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("Notify.TickTimed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.TickTimed", 2d, $"Notify.TickTimed: entered (tick {Environment.TickCount})");
+            ModLog.Every("Notify.TickTimed", RuleLog.StatusSeconds, $"Notify.TickTimed: entered (tick {Environment.TickCount})");
         }
 
         if (_timed != null && _timed.gameObject.activeSelf && Time.time >= _timedUntil)

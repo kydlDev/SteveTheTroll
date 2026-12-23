@@ -1,3 +1,5 @@
+// CombatTestHooks.Part2.cs - Class size: CombatTestHooks continued - weapons, removing test trolls, the aim, the ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// ModSettings.RageAura.cs - The rage aura of a raging troll (D-238, 2026-12-12 user): a red outline, and a red ...
+
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -85,7 +87,7 @@ internal static partial class ModSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ModSettings.BindRageAura", 2d, $"ModSettings.BindRageAura(c={c})");
+            ModLog.Every("ModSettings.BindRageAura", RuleLog.StatusSeconds, $"ModSettings.BindRageAura(c={c})");
         }
 
         RageAura = c.Bind("Trolls", "RageAura", RageAuraLook.Normal,

@@ -1,3 +1,5 @@
+// ClosestPointRules.cs - The kinds of collider the mod asks for a closest point (T-217 O3)
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Domain;
@@ -28,21 +30,19 @@ internal static class ClosestPointRules
     /// ConcaveMesh and Other (the bounds are used).
     internal static bool ExactSupported(ColliderShape shape)
     {
-        if (RuleLog.Due("ClosestPointRules.ExactSupported", 2d))
+        if (RuleLog.Due("ClosestPointRules.ExactSupported", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ClosestPointRules.ExactSupported", 2d, $"ClosestPointRules.ExactSupported(shape={shape})");
+            RuleLog.Every("ClosestPointRules.ExactSupported", RuleLog.StatusSeconds, $"ClosestPointRules.ExactSupported(shape={shape})");
         }
 
+        bool exactSupported = shape == ColliderShape.Box || shape == ColliderShape.Sphere ||
+                              shape == ColliderShape.Capsule || shape == ColliderShape.ConvexMesh;
+        if (RuleLog.Due("ClosestPointRules.ExactSupported:28", RuleLog.StatusSeconds))
         {
-            bool exactSupported = shape == ColliderShape.Box || shape == ColliderShape.Sphere ||
-                                  shape == ColliderShape.Capsule || shape == ColliderShape.ConvexMesh;
-            if (RuleLog.Due("ClosestPointRules.ExactSupported:28", 2d))
-            {
-                RuleLog.Every("ClosestPointRules.ExactSupported:28", 2d,
-                    $"ClosestPointRules.ExactSupported: returns {exactSupported} (line 28)");
-            }
-
-            return exactSupported;
+            RuleLog.Every("ClosestPointRules.ExactSupported:28", RuleLog.StatusSeconds,
+                $"ClosestPointRules.ExactSupported: returns {exactSupported}");
         }
+
+        return exactSupported;
     }
 }

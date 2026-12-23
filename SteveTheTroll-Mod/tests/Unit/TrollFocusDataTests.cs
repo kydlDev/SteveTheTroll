@@ -1,3 +1,5 @@
+// TrollFocusDataTests.cs - D-086: TrollFocus tables pinned to the user's spec (D-058 priority order 2026-10-27, ...
+
 using System.Collections.Generic;
 using System.Linq;
 using SteveTheTroll.Ui;

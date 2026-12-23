@@ -1,3 +1,5 @@
+// SwingLadder.cs - D-170: what the next swing moment means
+
 using System;
 using SteveTheTroll.Core;
 
@@ -56,42 +58,36 @@ internal sealed class SwingLadder
         LastRevision = revision;
         if (SwingsThisTry < SwingsPerTry || Dry < SwingsPerTry)
         {
+            SwingAction nextResult = SwingAction.Swing;
+            if (RuleLog.IsOn())
             {
-                SwingAction nextResult = SwingAction.Swing;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"SwingLadder.Next: returns {nextResult} (line 53)");
-                }
-
-                return nextResult;
+                RuleLog.Verbose($"SwingLadder.Next: returns {nextResult}");
             }
+
+            return nextResult;
         }
 
         if (Try >= Tries)
         {
+            SwingAction giveUp = SwingAction.GiveUp;
+            if (RuleLog.IsOn())
             {
-                SwingAction giveUp = SwingAction.GiveUp;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"SwingLadder.Next: returns {giveUp} (line 58)");
-                }
-
-                return giveUp;
+                RuleLog.Verbose($"SwingLadder.Next: returns {giveUp}");
             }
+
+            return giveUp;
         }
 
         Try++;
         SwingsThisTry = 0;
         Dry = 0;
+        SwingAction stepForward = SwingAction.StepForward;
+        if (RuleLog.IsOn())
         {
-            SwingAction stepForward = SwingAction.StepForward;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"SwingLadder.Next: returns {stepForward} (line 64)");
-            }
-
-            return stepForward;
+            RuleLog.Verbose($"SwingLadder.Next: returns {stepForward}");
         }
+
+        return stepForward;
     }
 
     /// The game started the attack. Expected outcome: one more swing in this try.
@@ -103,55 +99,49 @@ internal sealed class SwingLadder
         }
 
         SwingsThisTry++;
+        int swingsThisTry = SwingsThisTry;
+        if (RuleLog.IsOn())
         {
-            int swingsThisTry = SwingsThisTry;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"SwingLadder.Swung: returns {swingsThisTry} (line 72)");
-            }
-
-            return swingsThisTry;
+            RuleLog.Verbose($"SwingLadder.Swung: returns {swingsThisTry}");
         }
+
+        return swingsThisTry;
     }
 
     /// A new target / a new search. Expected outcome: try 1, nothing swung.
     internal int Reset()
     {
-        if (RuleLog.Due("SwingLadder.Reset", 2d))
+        if (RuleLog.Due("SwingLadder.Reset", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SwingLadder.Reset", 2d, $"SwingLadder.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("SwingLadder.Reset", RuleLog.StatusSeconds, $"SwingLadder.Reset: entered (tick {Environment.TickCount})");
         }
 
         Try = 1;
         SwingsThisTry = 0;
         Dry = 0;
         LastRevision = 0u;
+        int result = Try;
+        if (RuleLog.Due("SwingLadder.Reset:83", RuleLog.StatusSeconds))
         {
-            int result = Try;
-            if (RuleLog.Due("SwingLadder.Reset:83", 2d))
-            {
-                RuleLog.Every("SwingLadder.Reset:83", 2d, $"SwingLadder.Reset: returns {result} (line 83)");
-            }
-
-            return result;
+            RuleLog.Every("SwingLadder.Reset:83", RuleLog.StatusSeconds, $"SwingLadder.Reset: returns {result}");
         }
+
+        return result;
     }
 
     public override string ToString()
     {
-        if (RuleLog.Due("SwingLadder.ToString", 2d))
+        if (RuleLog.Due("SwingLadder.ToString", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("SwingLadder.ToString", 2d, $"SwingLadder.ToString: entered (tick {Environment.TickCount})");
+            RuleLog.Every("SwingLadder.ToString", RuleLog.StatusSeconds, $"SwingLadder.ToString: entered (tick {Environment.TickCount})");
         }
 
+        string toString = "try " + Try + "/" + Tries + " (" + SwingsThisTry + " swing(s), " + Dry + " dry)";
+        if (RuleLog.Due("SwingLadder.ToString:89", RuleLog.StatusSeconds))
         {
-            string toString = "try " + Try + "/" + Tries + " (" + SwingsThisTry + " swing(s), " + Dry + " dry)";
-            if (RuleLog.Due("SwingLadder.ToString:89", 2d))
-            {
-                RuleLog.Every("SwingLadder.ToString:89", 2d, $"SwingLadder.ToString: returns {toString} (line 89)");
-            }
-
-            return toString;
+            RuleLog.Every("SwingLadder.ToString:89", RuleLog.StatusSeconds, $"SwingLadder.ToString: returns {toString}");
         }
+
+        return toString;
     }
 }

@@ -1,3 +1,5 @@
+// CombatExecutor.cs - D-175 (Architecture V2, P5 combat slice): performs "attack this creature" for the ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -35,37 +37,33 @@ internal sealed class CombatExecutor
     /// the troll (nothing ran).
     internal OperationResponse<string> Attack(ITrollOwnership troll)
     {
-        if (RuleLog.Due("CombatExecutor.Attack", 2d))
+        if (RuleLog.Due("CombatExecutor.Attack", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("CombatExecutor.Attack", 2d, $"CombatExecutor.Attack(troll={troll})");
+            RuleLog.Every("CombatExecutor.Attack", RuleLog.StatusSeconds, $"CombatExecutor.Attack(troll={troll})");
         }
 
         if (troll == null || !troll.IsOwner)
         {
+            var rejected = OperationResponse<string>.Rejected(NotOwner);
+            if (RuleLog.Due("CombatExecutor.Attack:38", RuleLog.StatusSeconds))
             {
-                var rejected = OperationResponse<string>.Rejected(NotOwner);
-                if (RuleLog.Due("CombatExecutor.Attack:38", 2d))
-                {
-                    RuleLog.Every("CombatExecutor.Attack:38", 2d,
-                        $"CombatExecutor.Attack: returns {rejected} (line 38)");
-                }
-
-                return rejected;
+                RuleLog.Every("CombatExecutor.Attack:38", RuleLog.StatusSeconds,
+                    $"CombatExecutor.Attack: returns {rejected}");
             }
+
+            return rejected;
         }
 
         if (_forceTarget != null && _forceTarget())
         {
+            var success = OperationResponse<string>.Success(Forced);
+            if (RuleLog.Due("CombatExecutor.Attack:43", RuleLog.StatusSeconds))
             {
-                var success = OperationResponse<string>.Success(Forced);
-                if (RuleLog.Due("CombatExecutor.Attack:43", 2d))
-                {
-                    RuleLog.Every("CombatExecutor.Attack:43", 2d,
-                        $"CombatExecutor.Attack: returns {success} (line 43)");
-                }
-
-                return success;
+                RuleLog.Every("CombatExecutor.Attack:43", RuleLog.StatusSeconds,
+                    $"CombatExecutor.Attack: returns {success}");
             }
+
+            return success;
         }
 
         if (_setTarget != null)
@@ -73,15 +71,13 @@ internal sealed class CombatExecutor
             _setTarget();
         }
 
+        var attackResult = OperationResponse<string>.Success(Plain);
+        if (RuleLog.Due("CombatExecutor.Attack:51", RuleLog.StatusSeconds))
         {
-            var attackResult = OperationResponse<string>.Success(Plain);
-            if (RuleLog.Due("CombatExecutor.Attack:51", 2d))
-            {
-                RuleLog.Every("CombatExecutor.Attack:51", 2d,
-                    $"CombatExecutor.Attack: returns {attackResult} (line 51)");
-            }
-
-            return attackResult;
+            RuleLog.Every("CombatExecutor.Attack:51", RuleLog.StatusSeconds,
+                $"CombatExecutor.Attack: returns {attackResult}");
         }
+
+        return attackResult;
     }
 }

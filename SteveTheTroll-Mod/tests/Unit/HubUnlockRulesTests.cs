@@ -1,3 +1,5 @@
+// HubUnlockRulesTests.cs - User, 2026-11-04: the Troll Hub shows in the build menu only after the costume set ...
+
 using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

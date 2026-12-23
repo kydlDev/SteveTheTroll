@@ -1,3 +1,5 @@
+// ChairFitRulesTests.cs - 2026-11-17 (user): the rider's back glued a little in front of the chair back, a new ...
+
 using SteveTheTroll.Features.Riding.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

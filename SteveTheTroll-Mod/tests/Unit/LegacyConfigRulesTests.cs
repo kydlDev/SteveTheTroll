@@ -1,3 +1,5 @@
+// LegacyConfigRulesTests.cs - The old value of a moved or renamed switch is read from the captured .cfg lines (no ...
+
 using SteveTheTroll.Configuration;
 
 namespace SteveTheTroll.Tests.Unit;

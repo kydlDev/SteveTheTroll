@@ -1,3 +1,5 @@
+// DepotRules.cs - TEST-043 (user: "why are they that close"): pure placement rules for troll depots ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -21,61 +23,55 @@ internal static class DepotRules
     /// anchorOuterRadius; a negative radius counts as 0.
     internal static float FromEdge(float ringMetres, float anchorOuterRadius)
     {
-        if (RuleLog.Due("DepotRules.FromEdge", 2d))
+        if (RuleLog.Due("DepotRules.FromEdge", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.FromEdge", 2d,
+            RuleLog.Every("DepotRules.FromEdge", RuleLog.StatusSeconds,
                 $"DepotRules.FromEdge(ringMetres={ringMetres}, anchorOuterRadius={anchorOuterRadius})");
         }
 
+        float fromEdge = ringMetres + (anchorOuterRadius > 0f ? anchorOuterRadius : 0f);
+        if (RuleLog.Due("DepotRules.FromEdge:23", RuleLog.StatusSeconds))
         {
-            float fromEdge = ringMetres + (anchorOuterRadius > 0f ? anchorOuterRadius : 0f);
-            if (RuleLog.Due("DepotRules.FromEdge:23", 2d))
-            {
-                RuleLog.Every("DepotRules.FromEdge:23", 2d, $"DepotRules.FromEdge: returns {fromEdge} (line 23)");
-            }
-
-            return fromEdge;
+            RuleLog.Every("DepotRules.FromEdge:23", RuleLog.StatusSeconds, $"DepotRules.FromEdge: returns {fromEdge}");
         }
+
+        return fromEdge;
     }
 
     /// The stack stands in the depot ring around the bed (both edges count). Expected outcome: false for a negative
     /// distance.
     internal static bool InRing(float toBed, float min, float max)
     {
-        if (RuleLog.Due("DepotRules.InRing", 2d))
+        if (RuleLog.Due("DepotRules.InRing", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.InRing", 2d, $"DepotRules.InRing(toBed={toBed}, min={min}, max={max})");
+            RuleLog.Every("DepotRules.InRing", RuleLog.StatusSeconds, $"DepotRules.InRing(toBed={toBed}, min={min}, max={max})");
         }
 
+        bool inRing = toBed >= 0f && toBed >= min && toBed <= max;
+        if (RuleLog.Due("DepotRules.InRing:30", RuleLog.StatusSeconds))
         {
-            bool inRing = toBed >= 0f && toBed >= min && toBed <= max;
-            if (RuleLog.Due("DepotRules.InRing:30", 2d))
-            {
-                RuleLog.Every("DepotRules.InRing:30", 2d, $"DepotRules.InRing: returns {inRing} (line 30)");
-            }
-
-            return inRing;
+            RuleLog.Every("DepotRules.InRing:30", RuleLog.StatusSeconds, $"DepotRules.InRing: returns {inRing}");
         }
+
+        return inRing;
     }
 
     /// D-107: another troll this close (flat) makes a depot busy - the next troll goes elsewhere. Expected outcome:
     /// true at exactly `radius`.
     internal static bool Crowded(float distance, float radius)
     {
-        if (RuleLog.Due("DepotRules.Crowded", 2d))
+        if (RuleLog.Due("DepotRules.Crowded", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.Crowded", 2d, $"DepotRules.Crowded(distance={distance}, radius={radius})");
+            RuleLog.Every("DepotRules.Crowded", RuleLog.StatusSeconds, $"DepotRules.Crowded(distance={distance}, radius={radius})");
         }
 
+        bool crowded = distance >= 0f && distance <= radius;
+        if (RuleLog.Due("DepotRules.Crowded:37", RuleLog.StatusSeconds))
         {
-            bool crowded = distance >= 0f && distance <= radius;
-            if (RuleLog.Due("DepotRules.Crowded:37", 2d))
-            {
-                RuleLog.Every("DepotRules.Crowded:37", 2d, $"DepotRules.Crowded: returns {crowded} (line 37)");
-            }
-
-            return crowded;
+            RuleLog.Every("DepotRules.Crowded:37", RuleLog.StatusSeconds, $"DepotRules.Crowded: returns {crowded}");
         }
+
+        return crowded;
     }
 
     /// D-149: a depot chest reserved by ANOTHER troll (holder != me, not expired) is not offered. holder 0 = nobody.
@@ -87,15 +83,13 @@ internal static class DepotRules
                 $"DepotRules.ReservedByOther(holder={holder}, reservedAt={reservedAt}, me={me}, now={now}, ttl={ttl})");
         }
 
+        bool reservedByOther = holder != 0 && holder != me && now - reservedAt < ttl;
+        if (RuleLog.IsOn())
         {
-            bool reservedByOther = holder != 0 && holder != me && now - reservedAt < ttl;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DepotRules.ReservedByOther: returns {reservedByOther} (line 44)");
-            }
-
-            return reservedByOther;
+            RuleLog.Verbose($"DepotRules.ReservedByOther: returns {reservedByOther}");
         }
+
+        return reservedByOther;
     }
 
     /// D-155 (user 2026-10-31: troll-built depot structures disappear as soon as they are emptied): the structure goes
@@ -103,78 +97,70 @@ internal static class DepotRules
     /// structure stands on top of it. Expected outcome: false with no chest found.
     internal static bool Dismantle(int chests, int emptyChests, bool inUse, bool reserved, bool frameAbove)
     {
-        if (RuleLog.Due("DepotRules.Dismantle", 2d))
+        if (RuleLog.Due("DepotRules.Dismantle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.Dismantle", 2d,
+            RuleLog.Every("DepotRules.Dismantle", RuleLog.StatusSeconds,
                 $"DepotRules.Dismantle(chests={chests}, emptyChests={emptyChests}, inUse={inUse}, " +
                 $"reserved={reserved}, frameAbove={frameAbove})");
         }
 
+        bool dismantle = Lifecycle(chests, emptyChests, inUse, reserved, frameAbove) == Verdict.Remove;
+        if (RuleLog.Due("DepotRules.Dismantle:52", RuleLog.StatusSeconds))
         {
-            bool dismantle = Lifecycle(chests, emptyChests, inUse, reserved, frameAbove) == Verdict.Remove;
-            if (RuleLog.Due("DepotRules.Dismantle:52", 2d))
-            {
-                RuleLog.Every("DepotRules.Dismantle:52", 2d, $"DepotRules.Dismantle: returns {dismantle} (line 52)");
-            }
-
-            return dismantle;
+            RuleLog.Every("DepotRules.Dismantle:52", RuleLog.StatusSeconds, $"DepotRules.Dismantle: returns {dismantle}");
         }
+
+        return dismantle;
     }
 
     /// D-160: the full lifecycle decision. Keep = something is still inside (or no chest found); Wait = empty but
     /// blocked (window open, troll on its way, frame above) - checked again later (TrollDepot.Tick); Remove = go now.
     internal static Verdict Lifecycle(int chests, int emptyChests, bool inUse, bool reserved, bool frameAbove)
     {
-        if (RuleLog.Due("DepotRules.Lifecycle", 2d))
+        if (RuleLog.Due("DepotRules.Lifecycle", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.Lifecycle", 2d,
+            RuleLog.Every("DepotRules.Lifecycle", RuleLog.StatusSeconds,
                 $"DepotRules.Lifecycle(chests={chests}, emptyChests={emptyChests}, inUse={inUse}, " +
                 $"reserved={reserved}, frameAbove={frameAbove})");
         }
 
         if (chests <= 0 || emptyChests != chests)
         {
+            Verdict keep = Verdict.Keep;
+            if (RuleLog.Due("DepotRules.Lifecycle:62", RuleLog.StatusSeconds))
             {
-                Verdict keep = Verdict.Keep;
-                if (RuleLog.Due("DepotRules.Lifecycle:62", 2d))
-                {
-                    RuleLog.Every("DepotRules.Lifecycle:62", 2d,
-                        $"DepotRules.Lifecycle: returns {keep} (line 62)");
-                }
-
-                return keep;
+                RuleLog.Every("DepotRules.Lifecycle:62", RuleLog.StatusSeconds,
+                    $"DepotRules.Lifecycle: returns {keep}");
             }
+
+            return keep;
         }
 
+        Verdict lifecycleResult = inUse || reserved || frameAbove ? Verdict.Wait : Verdict.Remove;
+        if (RuleLog.Due("DepotRules.Lifecycle:65", RuleLog.StatusSeconds))
         {
-            Verdict lifecycleResult = inUse || reserved || frameAbove ? Verdict.Wait : Verdict.Remove;
-            if (RuleLog.Due("DepotRules.Lifecycle:65", 2d))
-            {
-                RuleLog.Every("DepotRules.Lifecycle:65", 2d,
-                    $"DepotRules.Lifecycle: returns {lifecycleResult} (line 65)");
-            }
-
-            return lifecycleResult;
+            RuleLog.Every("DepotRules.Lifecycle:65", RuleLog.StatusSeconds,
+                $"DepotRules.Lifecycle: returns {lifecycleResult}");
         }
+
+        return lifecycleResult;
     }
 
     /// Far enough from another stack. Expected outcome: true at exactly `spacing`.
     internal static bool FarEnough(float distance, float spacing)
     {
-        if (RuleLog.Due("DepotRules.FarEnough", 2d))
+        if (RuleLog.Due("DepotRules.FarEnough", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("DepotRules.FarEnough", 2d, $"DepotRules.FarEnough(distance={distance}, spacing={spacing})");
+            RuleLog.Every("DepotRules.FarEnough", RuleLog.StatusSeconds, $"DepotRules.FarEnough(distance={distance}, spacing={spacing})");
         }
 
+        bool farEnough = distance >= spacing;
+        if (RuleLog.Due("DepotRules.FarEnough:72", RuleLog.StatusSeconds))
         {
-            bool farEnough = distance >= spacing;
-            if (RuleLog.Due("DepotRules.FarEnough:72", 2d))
-            {
-                RuleLog.Every("DepotRules.FarEnough:72", 2d, $"DepotRules.FarEnough: returns {farEnough} (line 72)");
-            }
-
-            return farEnough;
+            RuleLog.Every("DepotRules.FarEnough:72", RuleLog.StatusSeconds, $"DepotRules.FarEnough: returns {farEnough}");
         }
+
+        return farEnough;
     }
 
     internal enum Verdict

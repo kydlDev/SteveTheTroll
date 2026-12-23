@@ -1,3 +1,5 @@
+// FitGeometrySkinTests.cs - FitGeometry skin transfer + glue frame (TEST-007): the slipper copies the player's own ...
+
 using System;
 using System.Linq;
 using FsCheck;

@@ -1,3 +1,5 @@
+// HalterVisual.Split1.cs - Size split of HalterVisual (PROJECT_RULES 7): the members of HalterVisual.cs that did ...
+
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -13,9 +15,9 @@ internal sealed partial class HalterVisual
 {
     private void Apply()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Apply", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Apply", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.Apply", 2d, $"HalterVisual.Apply: entered (tick {Environment.TickCount})");
+            ModLog.Every("HalterVisual.Apply", RuleLog.StatusSeconds, $"HalterVisual.Apply: entered (tick {Environment.TickCount})");
         }
 
         _body.localPosition = _bodyBase + _body.parent.InverseTransformVector(World(ModSettings.RideBodyX.Value,
@@ -126,9 +128,9 @@ internal sealed partial class HalterVisual
             lr.widthMultiplier = ModSettings.RideLeashWidth.Value;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Rein:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Rein:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.Rein:0", 2d, $"HalterVisual.Rein: done - inputs (i={i}, line={lr})");
+            ModLog.Every("HalterVisual.Rein:0", RuleLog.StatusSeconds, $"HalterVisual.Rein: done - inputs (i={i}, line={lr})");
         }
     }
 
@@ -136,9 +138,9 @@ internal sealed partial class HalterVisual
     /// Takes the halter off again (parts and component). Expected outcome: the troll looks as before.
     internal void Remove()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Remove", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Remove", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.Remove", 2d, $"HalterVisual.Remove: entered (tick {Environment.TickCount})");
+            ModLog.Every("HalterVisual.Remove", RuleLog.StatusSeconds, $"HalterVisual.Remove: entered (tick {Environment.TickCount})");
         }
 
         if (_body != null)
@@ -195,9 +197,9 @@ internal sealed partial class HalterVisual
     internal static bool TryFindDeep(Transform root, string name, out Transform found)
     {
         found = null;
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.TryFindDeep", 2d, $"HalterVisual.TryFindDeep(root={root}, name={name})");
+            ModLog.Every("HalterVisual.TryFindDeep", RuleLog.StatusSeconds, $"HalterVisual.TryFindDeep(root={root}, name={name})");
         }
 
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
@@ -210,10 +212,10 @@ internal sealed partial class HalterVisual
         }
 
         bool hasFound = found != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep:result", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.TryFindDeep:result", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterVisual.TryFindDeep:result", 2d,
-                $"HalterVisual.TryFindDeep: returns {hasFound} (line 658) - name={name}, found={found}");
+            ModLog.Every("HalterVisual.TryFindDeep:result", RuleLog.StatusSeconds,
+                $"HalterVisual.TryFindDeep: returns {hasFound} - name={name}, found={found}");
         }
 
         return hasFound;

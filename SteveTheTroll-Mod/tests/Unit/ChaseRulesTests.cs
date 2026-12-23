@@ -1,3 +1,5 @@
+// ChaseRulesTests.cs - Chase Rules Tests
+
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

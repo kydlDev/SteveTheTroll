@@ -1,3 +1,5 @@
+// ValheimTrollInventory.cs - D-173 (Architecture V2, P6): ITrollInventory over the troll's ZDO chests ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
@@ -14,9 +16,9 @@ internal sealed class ValheimTrollInventory : ITrollInventory
 
     internal ValheimTrollInventory(ZNetView view)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollInventory.ValheimTrollInventory", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ValheimTrollInventory.ValheimTrollInventory", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ValheimTrollInventory.ValheimTrollInventory", 2d,
+            ModLog.Every("ValheimTrollInventory.ValheimTrollInventory", RuleLog.StatusSeconds,
                 $"ValheimTrollInventory.ValheimTrollInventory(view={view})");
         }
 

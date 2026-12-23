@@ -1,3 +1,5 @@
+// TrollWeapons.cs - The troll's melee attacks (punch / log swing, never the throw): the one of the wanted ...
+
 using KydlCore.Common;
 using SteveTheTroll.Core;
 
@@ -12,9 +14,9 @@ internal static class TrollWeapons
     /// item), or null. `tool` = only items with chop or pickaxe damage (farming).
     internal static ItemDrop.ItemData Pick(Humanoid me, Attack.AttackType want, bool tool)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWeapons.Pick", 2d, $"TrollWeapons.Pick(me={me}, want={want}, tool={tool})");
+            ModLog.Every("TrollWeapons.Pick", RuleLog.StatusSeconds, $"TrollWeapons.Pick(me={me}, want={want}, tool={tool})");
         }
 
         ItemDrop.ItemData best = null;
@@ -29,9 +31,9 @@ internal static class TrollWeapons
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:37", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Pick:37", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWeapons.Pick:37", 2d, $"TrollWeapons.Pick: returns {best} (line 37)");
+            ModLog.Every("TrollWeapons.Pick:37", RuleLog.StatusSeconds, $"TrollWeapons.Pick: returns {best}");
         }
 
         return best;
@@ -44,10 +46,10 @@ internal static class TrollWeapons
         bool usable = s.m_attack != null && (!tool || s.m_damages.m_chop + s.m_damages.m_pickaxe > 0f) &&
                       s.m_attack.m_attackType != Attack.AttackType.Projectile &&
                       s.m_attack.m_attackType != Attack.AttackType.TriggerProjectile;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Usable:52", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Usable:52", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWeapons.Usable:52", 2d,
-                $"TrollWeapons.Usable: returns {usable} (line 52) - inputs (tool={tool})");
+            ModLog.Every("TrollWeapons.Usable:52", RuleLog.StatusSeconds,
+                $"TrollWeapons.Usable: returns {usable} - inputs (tool={tool})");
         }
 
         return usable;
@@ -61,10 +63,10 @@ internal static class TrollWeapons
         bool better = best == null || type == want || (best.m_shared.m_attack.m_attackType != want &&
                                                        (type == Attack.AttackType.Horizontal ||
                                                         type == Attack.AttackType.Vertical));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Better:68", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.Better:68", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWeapons.Better:68", 2d,
-                $"TrollWeapons.Better: returns {better} (line 68) - inputs (want={want})");
+            ModLog.Every("TrollWeapons.Better:68", RuleLog.StatusSeconds,
+                $"TrollWeapons.Better: returns {better} - inputs (want={want})");
         }
 
         return better;
@@ -73,9 +75,9 @@ internal static class TrollWeapons
     /// Steve (the log / club troll). Expected outcome: true when it carries a troll_log item.
     internal static bool HasClub(Humanoid me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWeapons.HasClub", 2d, $"TrollWeapons.HasClub(me={me})");
+            ModLog.Every("TrollWeapons.HasClub", RuleLog.StatusSeconds, $"TrollWeapons.HasClub(me={me})");
         }
 
         bool has = false;
@@ -91,10 +93,10 @@ internal static class TrollWeapons
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:97", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollWeapons.HasClub:97", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollWeapons.HasClub:97", 2d,
-                $"TrollWeapons.HasClub: returns {has} (line 97) - inputs (me={me})");
+            ModLog.Every("TrollWeapons.HasClub:97", RuleLog.StatusSeconds,
+                $"TrollWeapons.HasClub: returns {has} - inputs (me={me})");
         }
 
         return has;

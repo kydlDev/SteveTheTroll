@@ -1,3 +1,5 @@
+// SignStyle.cs - T-023 (user, 2026-10-20): how the name on a Troll Hub sign looks (copied from the pool ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

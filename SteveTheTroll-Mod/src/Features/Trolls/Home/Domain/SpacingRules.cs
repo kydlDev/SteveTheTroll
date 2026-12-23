@@ -1,3 +1,5 @@
+// SpacingRules.cs - The other trolls' positions: the first Count entries of X and Z are valid
+
 using System;
 using SteveTheTroll.Core;
 
@@ -85,26 +87,22 @@ internal static class SpacingRules
         {
             dirX = 0f;
             dirZ = 0f;
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"SpacingRules.Push: returns false - nobody within {limit} m of ({x}, {z}), {count} checked");
-                }
-
-                return false;
+                RuleLog.Verbose(
+                    $"SpacingRules.Push: returns false - nobody within {limit} m of ({x}, {z}), {count} checked");
             }
+
+            return false;
         }
 
         dirX /= len;
         dirZ /= len;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"SpacingRules.Push: returns true - dir=({dirX}, {dirZ})");
-            }
-
-            return true;
+            RuleLog.Verbose($"SpacingRules.Push: returns true - dir=({dirX}, {dirZ})");
         }
+
+        return true;
     }
 }

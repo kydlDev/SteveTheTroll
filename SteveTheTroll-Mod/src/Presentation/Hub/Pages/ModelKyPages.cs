@@ -1,3 +1,5 @@
+// ModelKyPages.cs - T-098: the Slippers and Costume tabs as described pages: the 3D view is the one hosted ...
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -45,9 +47,9 @@ internal static class ModelKyPages
 
     private static void Details(KyPage page, IList<DetailGroup> groups, string q1, string qMax, StringBuilder state)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ModelKyPages.Details", 2d,
+            ModLog.Every("ModelKyPages.Details", RuleLog.StatusSeconds,
                 $"ModelKyPages.Details(page={page}, groups={groups}, q1={q1}, qMax={qMax}, state={state})");
         }
 
@@ -63,9 +65,9 @@ internal static class ModelKyPages
     // One group: its section, the column header when a row has a maximum, and the rows.
     private static void AddGroup(KyPage page, DetailGroup g, string q1, string qMax, StringBuilder state)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.AddGroup", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.AddGroup", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ModelKyPages.AddGroup", 2d,
+            ModLog.Every("ModelKyPages.AddGroup", RuleLog.StatusSeconds,
                 $"ModelKyPages.AddGroup(page={page}, g={g}, q1={q1}, qMax={qMax})");
         }
 
@@ -111,16 +113,14 @@ internal static class ModelKyPages
         {
             top.Note(text("stevethetroll_details_unavailable"));
             page.State = "none";
+            KyPage slippersResult = page;
+            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:98", RuleLog.StatusSeconds))
             {
-                KyPage slippersResult = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:98", 2d))
-                {
-                    ModLog.Every("ModelKyPages.Slippers:77", 2d,
-                        $"ModelKyPages.Slippers: returns {slippersResult} (line 98)");
-                }
-
-                return slippersResult;
+                ModLog.Every("ModelKyPages.Slippers:77", RuleLog.StatusSeconds,
+                    $"ModelKyPages.Slippers: returns {slippersResult}");
             }
+
+            return slippersResult;
         }
 
         KySection head = page.Section(d.Name);
@@ -129,16 +129,14 @@ internal static class ModelKyPages
         Details(page, SlipperDetailsBuilder.Build(d, text), text("stevethetroll_details_q1"),
             text("stevethetroll_details_qmax") + " " + d.MaxQuality, state);
         page.State = state.ToString();
+        KyPage pageResult = page;
+        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:116", RuleLog.StatusSeconds))
         {
-            KyPage pageResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:116", 2d))
-            {
-                ModLog.Every("ModelKyPages.Slippers:86", 2d,
-                    $"ModelKyPages.Slippers: returns {pageResult} (line 116)");
-            }
-
-            return pageResult;
+            ModLog.Every("ModelKyPages.Slippers:86", RuleLog.StatusSeconds,
+                $"ModelKyPages.Slippers: returns {pageResult}");
         }
+
+        return pageResult;
     }
 
     /// <summary>
@@ -162,16 +160,14 @@ internal static class ModelKyPages
             bool inWorld = Player.m_localPlayer != null && ObjectDB.instance != null;
             page.Section("").Note(text(inWorld ? "stevethetroll_costume_locked" : "stevethetroll_details_unavailable"));
             page.State = inWorld ? "locked" : "none";
+            KyPage costumeResult = page;
+            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:149", RuleLog.StatusSeconds))
             {
-                KyPage costumeResult = page;
-                if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:149", 2d))
-                {
-                    ModLog.Every("ModelKyPages.Costume:106", 2d,
-                        $"ModelKyPages.Costume: returns {costumeResult} (line 149)");
-                }
-
-                return costumeResult;
+                ModLog.Every("ModelKyPages.Costume:106", RuleLog.StatusSeconds,
+                    $"ModelKyPages.Costume: returns {costumeResult}");
             }
+
+            return costumeResult;
         }
 
         var state = new StringBuilder("costume|");
@@ -181,15 +177,13 @@ internal static class ModelKyPages
         Details(page, CostumeDetailsBuilder.Build(d, text), text("stevethetroll_details_q1"),
             text("stevethetroll_details_qmax") + " 4", state);
         page.State = state.ToString();
+        KyPage pageResult = page;
+        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:171", RuleLog.StatusSeconds))
         {
-            KyPage pageResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:171", 2d))
-            {
-                ModLog.Every("ModelKyPages.Costume:119", 2d,
-                    $"ModelKyPages.Costume: returns {pageResult} (line 171)");
-            }
-
-            return pageResult;
+            ModLog.Every("ModelKyPages.Costume:119", RuleLog.StatusSeconds,
+                $"ModelKyPages.Costume: returns {pageResult}");
         }
+
+        return pageResult;
     }
 }

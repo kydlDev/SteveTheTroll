@@ -1,3 +1,5 @@
+// TargetSelectionTests.cs - 2026-12-12 (test quality G14: TargetSelection.cs coverage 62.5 %): the search ORDER of ...
+
 using System.Collections.Generic;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;

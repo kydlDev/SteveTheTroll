@@ -1,3 +1,5 @@
+// ExploreRules.cs - Where the troll stands and which way it walks (0 = +x, 90 = +z)
+
 using System;
 using SteveTheTroll.Core;
 
@@ -97,28 +99,24 @@ internal static class ExploreRules
             tx = x;
             tz = z;
             usedHeading = h;
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"ExploreRules.Next: returns true (line 107) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
-                        $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
-                }
-
-                return true;
-            }
-        }
-
-        {
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"ExploreRules.Next: returns false (line 119) - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                    $"ExploreRules.Next: returns true - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
                     $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
             }
 
-            return false;
+            return true;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ExploreRules.Next: returns false - inputs (px={px}, pz={pz}, hx={hx}, hz={hz}, " +
+                $"headingDeg={headingDeg}, leash={leash}, blocked={blocked})");
+        }
+
+        return false;
     }
 
     /// The heading (degrees, 0 = +x, 90 = +z) a troll at (px, pz) starts exploring in: away from the hub; standing on
@@ -131,16 +129,14 @@ internal static class ExploreRules
         }
 
         float dx = px - hx, dz = pz - hz;
+        float startHeading =
+            dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
+        if (RuleLog.IsOn())
         {
-            float startHeading =
-                dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading} (line 141)");
-            }
-
-            return startHeading;
+            RuleLog.Verbose($"ExploreRules.StartHeading: returns {startHeading}");
         }
+
+        return startHeading;
     }
 
     /// The turn (degrees) of the i-th candidate: 0, then +60, -60, +120, -120, 180. Expected outcome: 0 for i = 0.
@@ -148,9 +144,9 @@ internal static class ExploreRules
     {
         float side = i % 2 == 1 ? 1f : -1f;
         float turn = i == 0 ? 0f : (i + 1) / 2 * TurnDegrees * side;
-        if (RuleLog.Due("ExploreRules.TurnFor:155", 2d))
+        if (RuleLog.Due("ExploreRules.TurnFor:155", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ExploreRules.TurnFor:155", 2d, $"ExploreRules.TurnFor(i={i}): returns {turn} (line 155)");
+            RuleLog.Every("ExploreRules.TurnFor:155", RuleLog.StatusSeconds, $"ExploreRules.TurnFor(i={i}): returns {turn}");
         }
 
         return turn;
@@ -162,10 +158,10 @@ internal static class ExploreRules
     {
         bool far = (float)Math.Sqrt(gx * gx + gz * gz) >= MinProgress;
         bool usable = far && (blocked == null || !blocked(x, z));
-        if (RuleLog.Due("ExploreRules.Usable:170", 2d))
+        if (RuleLog.Due("ExploreRules.Usable:170", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ExploreRules.Usable:0", 2d,
-                $"ExploreRules.Usable(x={x}, z={z}): returns {usable} (line 170) - far {far}");
+            RuleLog.Every("ExploreRules.Usable:0", RuleLog.StatusSeconds,
+                $"ExploreRules.Usable(x={x}, z={z}): returns {usable} - far {far}");
         }
 
         return usable;

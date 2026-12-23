@@ -1,3 +1,5 @@
+// TrollFarmer.cs - The farming state of one tamed troll (owner client; T-008d, D-048..D-051). Search ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -169,9 +171,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     /// item it found.
     internal void Setup(string focus, Vector3 centre, bool announce = false)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Setup", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Setup", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Setup", 2d,
+            ModLog.Every("TrollFarmer.Setup", RuleLog.StatusSeconds,
                 $"TrollFarmer.Setup(focus={focus}, centre={centre}, announce={announce})");
         }
 
@@ -204,9 +206,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
 
     private void MarkFarming(bool on)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.MarkFarming", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.MarkFarming", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.MarkFarming", 2d, $"TrollFarmer.MarkFarming(on={on})");
+            ModLog.Every("TrollFarmer.MarkFarming", RuleLog.StatusSeconds, $"TrollFarmer.MarkFarming(on={on})");
         }
 
         ZNetView view = GetComponent<ZNetView>();
@@ -222,9 +224,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     /// exists and the backpack is not full. Expected outcome: true = back to the ordered source.
     internal bool Retarget()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Retarget", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Retarget", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Retarget", 2d, $"TrollFarmer.Retarget: entered (tick {Environment.TickCount})");
+            ModLog.Every("TrollFarmer.Retarget", RuleLog.StatusSeconds, $"TrollFarmer.Retarget: entered (tick {Environment.TickCount})");
         }
 
         GameObject ordered = _ordered;
@@ -234,16 +236,15 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         GoingHome = IsFull;
         ResetTries();
         Centre = transform.position;
+        // Unity null: a source broken meanwhile is gone -> the normal search
+        bool retarget = ordered != null && !IsFull && Force(ordered);
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Retarget:246", RuleLog.StatusSeconds))
         {
-            bool retarget = ordered != null && !IsFull && Force(ordered);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Retarget:246", 2d))
-            {
-                ModLog.Every("TrollFarmer.Retarget:217", 2d,
-                    $"TrollFarmer.Retarget: returns {retarget} (line 246)");
-            }
+            ModLog.Every("TrollFarmer.Retarget:217", RuleLog.StatusSeconds,
+                $"TrollFarmer.Retarget: returns {retarget}");
+        }
 
-            return retarget;
-        } // Unity null: a source broken meanwhile is gone -> the normal search
+        return retarget;
     }
 
     /// D-143 (user 2026-10-31: after the logout Steve 1 ran around the base until he got an order instead of emptying
@@ -284,15 +285,13 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         {
             ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(this) + " cannot farm " +
                         (source != null ? source.name : "?") + " (no collider)");
+            bool force = col != null;
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Force:295", RuleLog.StatusSeconds))
             {
-                bool force = col != null;
-                if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Force:295", 2d))
-                {
-                    ModLog.Every("TrollFarmer.Force:295", 2d, $"TrollFarmer.Force: returns {force} (line 295)");
-                }
-
-                return force;
+                ModLog.Every("TrollFarmer.Force:295", RuleLog.StatusSeconds, $"TrollFarmer.Force: returns {force}");
             }
+
+            return force;
         }
 
         string item =
@@ -318,24 +317,22 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         _nextSearch = Time.time + SearchSeconds;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " ordered to break " + source.name + " (" +
                     TrollFarming.KindOf(source) + ", " + item + ")");
+        bool forceResult = Target == source;
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Force:329", RuleLog.StatusSeconds))
         {
-            bool forceResult = Target == source;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Force:329", 2d))
-            {
-                ModLog.Every("TrollFarmer.Force:329", 2d, $"TrollFarmer.Force: returns {forceResult} (line 329)");
-            }
-
-            return forceResult;
+            ModLog.Every("TrollFarmer.Force:329", RuleLog.StatusSeconds, $"TrollFarmer.Force: returns {forceResult}");
         }
+
+        return forceResult;
     }
 
     /// The facts the farming gate decides on (D-170), read in one place for Step and for PeekGate. Expected outcome:
     /// the input as Step has always built it.
     private FarmGateInput GateInput(bool alive, bool follow, bool fighting, TrollRecovery rec, bool hasWeapon)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.GateInput", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.GateInput", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.GateInput", 2d,
+            ModLog.Every("TrollFarmer.GateInput", RuleLog.StatusSeconds,
                 $"TrollFarmer.GateInput(alive={alive}, follow={follow}, fighting={fighting}, rec={rec}, " +
                 $"hasWeapon={hasWeapon})");
         }
@@ -382,16 +379,14 @@ internal sealed partial class TrollFarmer : MonoBehaviour
             action = FarmGateRules.Decide(input);
         }
 
+        string peekGate = action + " (" + input + ", target " + (target != null ? target.name : "none") + ")";
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.PeekGate:394", RuleLog.StatusSeconds))
         {
-            string peekGate = action + " (" + input + ", target " + (target != null ? target.name : "none") + ")";
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.PeekGate:394", 2d))
-            {
-                ModLog.Every("TrollFarmer.PeekGate:311", 2d,
-                    $"TrollFarmer.PeekGate: returns {peekGate} (line 394)");
-            }
-
-            return peekGate;
+            ModLog.Every("TrollFarmer.PeekGate:311", RuleLog.StatusSeconds,
+                $"TrollFarmer.PeekGate: returns {peekGate}");
         }
+
+        return peekGate;
     }
 
     /// One AI step. Expected outcome: returns whether farming drove the troll this frame (true = the game's AI is
@@ -412,10 +407,10 @@ internal sealed partial class TrollFarmer : MonoBehaviour
             result = Decide(ai, dt);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Step:422", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Step:422", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Step:0", 2d,
-                $"TrollFarmer.Step: returns {result} (line 422) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollFarmer.Step:0", RuleLog.StatusSeconds,
+                $"TrollFarmer.Step: returns {result} - inputs (ai={ai}, dt={dt})");
         }
 
         return result;
@@ -434,9 +429,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
                         ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogResumed:0", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.LogResumed:0", 2d, $"TrollFarmer.LogResumed: done - stall logged {_stallLogged}");
+            ModLog.Every("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds, $"TrollFarmer.LogResumed: done - stall logged {_stallLogged}");
         }
     }
 
@@ -456,10 +451,10 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         // or going home)
         _weapon = alive && !home && !follow && !fighting ? _tool.For(_me, Target) : null;
         bool result = RunPasses(GateInput(alive, follow, fighting, rec, _weapon != null));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Decide:465", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Decide:465", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Decide:465", 2d,
-                $"TrollFarmer.Decide: returns {result} (line 465) - inputs (ai={ai}, dt={dt})");
+            ModLog.Every("TrollFarmer.Decide:465", RuleLog.StatusSeconds,
+                $"TrollFarmer.Decide: returns {result} - inputs (ai={ai}, dt={dt})");
         }
 
         return result;

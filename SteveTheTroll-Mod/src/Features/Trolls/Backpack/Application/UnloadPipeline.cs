@@ -1,3 +1,5 @@
+// UnloadPipeline.cs - D-173 (P6): the facts for one stack of an unload (read by TrollDepot.Unload). Readonly ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -60,20 +62,18 @@ internal sealed class UnloadPipeline
 
     internal OperationResponse<UnloadStep> Evaluate(UnloadInput input)
     {
-        if (RuleLog.Due("UnloadPipeline.Evaluate", 2d))
+        if (RuleLog.Due("UnloadPipeline.Evaluate", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("UnloadPipeline.Evaluate", 2d, $"UnloadPipeline.Evaluate(input={input})");
+            RuleLog.Every("UnloadPipeline.Evaluate", RuleLog.StatusSeconds, $"UnloadPipeline.Evaluate(input={input})");
         }
 
+        OperationResponse<UnloadStep> evaluate = _pipeline.Run(input);
+        if (RuleLog.Due("UnloadPipeline.Evaluate:52", RuleLog.StatusSeconds))
         {
-            OperationResponse<UnloadStep> evaluate = _pipeline.Run(input);
-            if (RuleLog.Due("UnloadPipeline.Evaluate:52", 2d))
-            {
-                RuleLog.Every("UnloadPipeline.Evaluate:52", 2d,
-                    $"UnloadPipeline.Evaluate: returns {evaluate} (line 52)");
-            }
-
-            return evaluate;
+            RuleLog.Every("UnloadPipeline.Evaluate:52", RuleLog.StatusSeconds,
+                $"UnloadPipeline.Evaluate: returns {evaluate}");
         }
+
+        return evaluate;
     }
 }

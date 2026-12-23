@@ -1,3 +1,5 @@
+// DepotSpread.cs - One depot chest as the spread rule sees it (read by TrollDepot.Room). Readonly struct, ...
+
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -47,17 +49,15 @@ internal static class DepotSpread
 
         int group = chests != null ? FirstGroup(chests) : -1;
         int best = group >= 0 ? FewestStacks(chests, group) : -1;
+        int pick = best;
+        if (RuleLog.IsOn())
         {
-            int pick = best;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose(
-                    $"DepotSpread.Pick: returns {pick} (group {group}, " +
-                    $"chests {(chests != null ? chests.Count : 0)})");
-            }
-
-            return pick;
+            RuleLog.Verbose(
+                $"DepotSpread.Pick: returns {pick} (group {group}, " +
+                $"chests {(chests != null ? chests.Count : 0)})");
         }
+
+        return pick;
     }
 
     /// The structure (group) of the first chest that can take the stack. Expected outcome: -1 when none can.
@@ -79,7 +79,7 @@ internal static class DepotSpread
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"DepotSpread.FirstGroup: returns {group} (line 85)");
+            RuleLog.Verbose($"DepotSpread.FirstGroup: returns {group}");
         }
 
         return group;
@@ -105,7 +105,7 @@ internal static class DepotSpread
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"DepotSpread.FewestStacks: returns {best} (line 111)");
+            RuleLog.Verbose($"DepotSpread.FewestStacks: returns {best}");
         }
 
         return best;

@@ -1,3 +1,5 @@
+// BackpackStore.Split1.cs - Size split of BackpackStore (PROJECT_RULES 7): the members of BackpackStore.cs that ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -12,9 +14,9 @@ internal static partial class BackpackStore
     /// outcome: the stacks now in the window.
     internal static int Combine(ZDO zdo, Inventory window)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Combine", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Combine", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackStore.Combine", 2d, $"BackpackStore.Combine(zdo={zdo}, window={window})");
+            ModLog.Every("BackpackStore.Combine", RuleLog.StatusSeconds, $"BackpackStore.Combine(zdo={zdo}, window={window})");
         }
 
         Size();
@@ -31,16 +33,14 @@ internal static partial class BackpackStore
         }
 
         InvChanged(window, false, false);
+        int count = into.Count;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Combine:ret", RuleLog.StatusSeconds))
         {
-            int count = into.Count;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Combine:ret", 2d))
-            {
-                ModLog.Every("BackpackStore.Combine:ret", 2d,
-                    $"BackpackStore.Combine: returns {count} ({ChestCount} chests of {_w} x {_h})");
-            }
-
-            return count;
+            ModLog.Every("BackpackStore.Combine:ret", RuleLog.StatusSeconds,
+                $"BackpackStore.Combine: returns {count} ({ChestCount} chests of {_w} x {_h})");
         }
+
+        return count;
     }
 
 
@@ -48,9 +48,9 @@ internal static partial class BackpackStore
     /// chest k). Expected outcome: the stacks written.
     internal static int Split(ZDO zdo, Inventory window)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Split", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Split", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackStore.Split", 2d, $"BackpackStore.Split(zdo={zdo}, window={window})");
+            ModLog.Every("BackpackStore.Split", RuleLog.StatusSeconds, $"BackpackStore.Split(zdo={zdo}, window={window})");
         }
 
         Size();
@@ -73,36 +73,32 @@ internal static partial class BackpackStore
             written += into.Count;
         }
 
+        int split = written;
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Split:ret", RuleLog.StatusSeconds))
         {
-            int split = written;
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Split:ret", 2d))
-            {
-                ModLog.Every("BackpackStore.Split:ret", 2d,
-                    $"BackpackStore.Split: returns {split} (window has {window.GetAllItems().Count} stacks)");
-            }
-
-            return split;
+            ModLog.Every("BackpackStore.Split:ret", RuleLog.StatusSeconds,
+                $"BackpackStore.Split: returns {split} (window has {window.GetAllItems().Count} stacks)");
         }
+
+        return split;
     }
 
 
     /// Someone has one of the troll's chests open (no pick-up into it meanwhile).
     internal static bool Busy(Container store)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Busy", 2d))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Busy", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackStore.Busy", 2d, $"BackpackStore.Busy(store={store})");
+            ModLog.Every("BackpackStore.Busy", RuleLog.StatusSeconds, $"BackpackStore.Busy(store={store})");
         }
 
+        bool busy = store != null && InUse(store);
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Busy:549", RuleLog.StatusSeconds))
         {
-            bool busy = store != null && InUse(store);
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackStore.Busy:549", 2d))
-            {
-                ModLog.Every("BackpackStore.Busy:549", 2d, $"BackpackStore.Busy: returns {busy} (line 549)");
-            }
-
-            return busy;
+            ModLog.Every("BackpackStore.Busy:549", RuleLog.StatusSeconds, $"BackpackStore.Busy: returns {busy}");
         }
+
+        return busy;
     }
 
 
@@ -111,40 +107,36 @@ internal static partial class BackpackStore
     {
         internal static bool Prefix(Container __instance, ref bool __result)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix", 2d))
+            if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LoadPatch.Prefix", 2d, $"LoadPatch.Prefix(__instance={__instance}, __result={__result})");
+                ModLog.Every("LoadPatch.Prefix", RuleLog.StatusSeconds, $"LoadPatch.Prefix(__instance={__instance}, __result={__result})");
             }
 
             int i;
             if (!Active.TryGetValue(__instance, out i))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:574", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:574", 2d))
-                    {
-                        ModLog.Every("LoadPatch.Prefix:315", 2d,
-                            $"LoadPatch.Prefix: returns true (line 574) - inputs (__instance={__instance}, " +
-                            $"__result={__result})");
-                    }
-
-                    return true;
+                    ModLog.Every("LoadPatch.Prefix:315", RuleLog.StatusSeconds,
+                        $"LoadPatch.Prefix: returns true - inputs (__instance={__instance}, " +
+                        $"__result={__result})");
                 }
+
+                return true;
             }
 
             ZDO zdo = __instance.m_rootObjectOverride != null ? __instance.m_rootObjectOverride.GetZDO() : null;
             __result = false;
             if (zdo == null || zdo.DataRevision == LastRevision(__instance) || InUse(__instance))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:590", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:590", 2d))
-                    {
-                        ModLog.Every("LoadPatch.Prefix:322", 2d,
-                            $"LoadPatch.Prefix: returns false (line 590) - inputs (__instance={__instance}, " +
-                            $"__result={__result})");
-                    }
-
-                    return false;
+                    ModLog.Every("LoadPatch.Prefix:322", RuleLog.StatusSeconds,
+                        $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, " +
+                        $"__result={__result})");
                 }
+
+                return false;
             }
 
             LastRevision(__instance) = zdo.DataRevision;
@@ -160,16 +152,14 @@ internal static partial class BackpackStore
             }
 
             __result = true;
+            if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:615", RuleLog.StatusSeconds))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("LoadPatch.Prefix:615", 2d))
-                {
-                    ModLog.Every("LoadPatch.Prefix:343", 2d,
-                        $"LoadPatch.Prefix: returns false (line 615) - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return false;
+                ModLog.Every("LoadPatch.Prefix:343", RuleLog.StatusSeconds,
+                    $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, " +
+                    $"__result={__result})");
             }
+
+            return false;
         }
     }
 
@@ -182,29 +172,25 @@ internal static partial class BackpackStore
             int i;
             if (!Active.TryGetValue(__instance, out i))
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:635", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:635", 2d))
-                    {
-                        ModLog.Every("SavePatch.Prefix:355", 2d,
-                            $"SavePatch.Prefix: returns true (line 635) - inputs (__instance={__instance})");
-                    }
-
-                    return true;
+                    ModLog.Every("SavePatch.Prefix:355", RuleLog.StatusSeconds,
+                        $"SavePatch.Prefix: returns true - inputs (__instance={__instance})");
                 }
+
+                return true;
             }
 
             ZDO zdo = __instance.m_rootObjectOverride != null ? __instance.m_rootObjectOverride.GetZDO() : null;
             if (zdo == null)
             {
+                if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:649", RuleLog.StatusSeconds))
                 {
-                    if (RuleLog.IsOn() && ModLog.IsDue("SavePatch.Prefix:649", 2d))
-                    {
-                        ModLog.Every("SavePatch.Prefix:361", 2d,
-                            $"SavePatch.Prefix: returns false (line 649) - inputs (__instance={__instance})");
-                    }
-
-                    return false;
+                    ModLog.Every("SavePatch.Prefix:361", RuleLog.StatusSeconds,
+                        $"SavePatch.Prefix: returns false - inputs (__instance={__instance})");
                 }
+
+                return false;
             }
 
             Split(zdo, Inv(__instance));

@@ -1,3 +1,5 @@
+// CombatTestHooks.Hunt.cs - 2026-12-12: TestLab hooks for the rage rules of the user (tests rage-protects-owner*, ...
+
 using KydlCore.Common;
 using UnityEngine;
 

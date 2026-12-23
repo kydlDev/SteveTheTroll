@@ -1,3 +1,5 @@
+// HomeRulesTests.cs - D-171 P7: the game-free home rules (heal range D-085 / D-135, stand still while looked ...
+
 using SteveTheTroll.Features.Trolls.Home.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

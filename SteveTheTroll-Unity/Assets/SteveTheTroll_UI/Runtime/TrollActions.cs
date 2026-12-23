@@ -1,3 +1,5 @@
+// TrollActions.cs - D-119: what the "My trolls" tab can do with a troll, given by the game ...
+
 using System;
 
 namespace SteveTheTroll.Ui;

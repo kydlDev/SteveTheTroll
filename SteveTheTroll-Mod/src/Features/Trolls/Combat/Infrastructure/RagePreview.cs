@@ -1,3 +1,5 @@
+// RagePreview.cs - 2026-12-12 (user): "a way to spawn a troll in rage mode so I can adjust its aura range ...
+
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -24,7 +26,7 @@ internal static class RagePreview
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RagePreview.Tick", 2d,
+            ModLog.Every("RagePreview.Tick", RuleLog.StatusSeconds,
                 $"RagePreview.Tick: preview switch is {ModSettings.RageAuraPreview.Value}");
         }
 
@@ -83,14 +85,12 @@ internal static class RagePreview
         TrollRage.Force(troll, player);
         ModLog.Info(
             "RagePreview: an enraged preview troll stands " + Ahead + " m in front of " + player.GetPlayerName());
+        Character spawnResult = troll;
+        if (RuleLog.IsOn())
         {
-            Character spawnResult = troll;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RagePreview.Spawn:76", 2d, $"RagePreview.Spawn: returns {spawnResult} (line 76)");
-            }
-
-            return spawnResult;
+            ModLog.Every("RagePreview.Spawn:76", RuleLog.StatusSeconds, $"RagePreview.Spawn: returns {spawnResult}");
         }
+
+        return spawnResult;
     }
 }

@@ -1,3 +1,5 @@
+// RecoveryExecutor.cs - The game-side actions a recovery decision can run (any may be null: that command then ...
+
 using System;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -59,37 +61,33 @@ internal sealed class RecoveryExecutor
     /// started), not that the troll got anywhere.
     internal OperationResponse<RecoveryCmd> Execute(RecoveryDecision decision)
     {
-        if (RuleLog.Due("RecoveryExecutor.Execute", 2d))
+        if (RuleLog.Due("RecoveryExecutor.Execute", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryExecutor.Execute", 2d, $"RecoveryExecutor.Execute(decision={decision})");
+            RuleLog.Every("RecoveryExecutor.Execute", RuleLog.StatusSeconds, $"RecoveryExecutor.Execute(decision={decision})");
         }
 
         if (decision.IsNone)
         {
+            var ignored = OperationResponse<RecoveryCmd>.Ignored(NothingToDo);
+            if (RuleLog.Due("RecoveryExecutor.Execute:75", RuleLog.StatusSeconds))
             {
-                var ignored = OperationResponse<RecoveryCmd>.Ignored(NothingToDo);
-                if (RuleLog.Due("RecoveryExecutor.Execute:75", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Execute:47", 2d,
-                        $"RecoveryExecutor.Execute: returns {ignored} (line 75)");
-                }
-
-                return ignored;
+                RuleLog.Every("RecoveryExecutor.Execute:47", RuleLog.StatusSeconds,
+                    $"RecoveryExecutor.Execute: returns {ignored}");
             }
+
+            return ignored;
         }
 
         if (_owner == null || !_owner.IsOwner)
         {
+            var rejected = OperationResponse<RecoveryCmd>.Rejected(NotOwner);
+            if (RuleLog.Due("RecoveryExecutor.Execute:89", RuleLog.StatusSeconds))
             {
-                var rejected = OperationResponse<RecoveryCmd>.Rejected(NotOwner);
-                if (RuleLog.Due("RecoveryExecutor.Execute:89", 2d))
-                {
-                    RuleLog.Every("RecoveryExecutor.Execute:52", 2d,
-                        $"RecoveryExecutor.Execute: returns {rejected} (line 89)");
-                }
-
-                return rejected;
+                RuleLog.Every("RecoveryExecutor.Execute:52", RuleLog.StatusSeconds,
+                    $"RecoveryExecutor.Execute: returns {rejected}");
             }
+
+            return rejected;
         }
 
         bool ran = Run(decision);
@@ -137,10 +135,10 @@ internal sealed class RecoveryExecutor
                 break;
         }
 
-        if (RuleLog.Due("RecoveryExecutor.Run:143", 2d))
+        if (RuleLog.Due("RecoveryExecutor.Run:143", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryExecutor.Run:143", 2d,
-                $"RecoveryExecutor.Run: returns {ok} (line 143) - inputs (d={d})");
+            RuleLog.Every("RecoveryExecutor.Run:143", RuleLog.StatusSeconds,
+                $"RecoveryExecutor.Run: returns {ok} - inputs (d={d})");
         }
 
         return ok;
@@ -148,9 +146,9 @@ internal sealed class RecoveryExecutor
 
     private static bool Invoke(Action a)
     {
-        if (RuleLog.Due("RecoveryExecutor.Invoke", 2d))
+        if (RuleLog.Due("RecoveryExecutor.Invoke", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryExecutor.Invoke", 2d, $"RecoveryExecutor.Invoke(a={a})");
+            RuleLog.Every("RecoveryExecutor.Invoke", RuleLog.StatusSeconds, $"RecoveryExecutor.Invoke(a={a})");
         }
 
         if (a != null)
@@ -158,15 +156,13 @@ internal sealed class RecoveryExecutor
             a();
         }
 
+        bool invoke = a != null;
+        if (RuleLog.Due("RecoveryExecutor.Invoke:166", RuleLog.StatusSeconds))
         {
-            bool invoke = a != null;
-            if (RuleLog.Due("RecoveryExecutor.Invoke:166", 2d))
-            {
-                RuleLog.Every("RecoveryExecutor.Invoke:93", 2d,
-                    $"RecoveryExecutor.Invoke: returns {invoke} (line 166)");
-            }
-
-            return invoke;
+            RuleLog.Every("RecoveryExecutor.Invoke:93", RuleLog.StatusSeconds,
+                $"RecoveryExecutor.Invoke: returns {invoke}");
         }
+
+        return invoke;
     }
 }

@@ -1,3 +1,5 @@
+// SkyRules.cs - 2026-12-12 (user): trolls hit flying enemies. Game-free decisions of TrollSkyAttack: ...
+
 using System;
 using SteveTheTroll.Core;
 
@@ -18,7 +20,7 @@ internal static class SkyRules
         bool airborne = flies ? heightAboveGround >= 1f : heightAboveGround >= minHeight;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SkyRules.IsAirborne", 2d,
+            RuleLog.Every("SkyRules.IsAirborne", RuleLog.StatusSeconds,
                 $"SkyRules.IsAirborne: returns {airborne} - flies {flies}, height {heightAboveGround}, " +
                 $"min {minHeight}");
         }
@@ -37,7 +39,7 @@ internal static class SkyRules
         Plan plan = inPlace ? Plan.Attack : Plan.Approach;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SkyRules.Decide", 2d,
+            RuleLog.Every("SkyRules.Decide", RuleLog.StatusSeconds,
                 $"SkyRules.Decide: returns {plan} - club {club}, flat {flat}, throw {throwRange}, club " +
                 $"reach {clubReach}");
         }
@@ -54,7 +56,7 @@ internal static class SkyRules
         bool reaches = flat <= reach + 1.5f && heightAboveFeet <= maxHeight;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SkyRules.ClubReaches", 2d,
+            RuleLog.Every("SkyRules.ClubReaches", RuleLog.StatusSeconds,
                 $"SkyRules.ClubReaches: returns {reaches} - flat {flat}, height {heightAboveFeet}, reach {reach}, " +
                 $"max {maxHeight}");
         }
@@ -71,7 +73,7 @@ internal static class SkyRules
         float seconds = Math.Max(0.5f, Math.Min(2f, distance / 20f));
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("SkyRules.FlightSeconds", 2d,
+            RuleLog.Every("SkyRules.FlightSeconds", RuleLog.StatusSeconds,
                 $"SkyRules.FlightSeconds: returns {seconds} - distance {distance}");
         }
 

@@ -1,3 +1,5 @@
+// UpgradeCost.cs - D-035 (user 2026-10-27): every upgrade of the slippers costs the SAME amount of each ...
+
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Slippers.Domain;
@@ -16,36 +18,32 @@ internal static class UpgradeCost
     /// upgrade = perLevel (+ the base amount when the requirement is an upgrader resource, as vanilla).
     public static int Amount(int quality, int baseAmount, int perLevel, bool upgraderResource)
     {
-        if (RuleLog.Due("UpgradeCost.Amount", 2d))
+        if (RuleLog.Due("UpgradeCost.Amount", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("UpgradeCost.Amount", 2d,
+            RuleLog.Every("UpgradeCost.Amount", RuleLog.StatusSeconds,
                 $"UpgradeCost.Amount(quality={quality}, baseAmount={baseAmount}, perLevel={perLevel}, " +
                 $"upgraderResource={upgraderResource})");
         }
 
         if (quality <= 1)
         {
+            int amountResult = baseAmount;
+            if (RuleLog.Due("UpgradeCost.Amount:23", RuleLog.StatusSeconds))
             {
-                int amountResult = baseAmount;
-                if (RuleLog.Due("UpgradeCost.Amount:23", 2d))
-                {
-                    RuleLog.Every("UpgradeCost.Amount:23", 2d, $"UpgradeCost.Amount: returns {amountResult} (line 23)");
-                }
-
-                return amountResult;
+                RuleLog.Every("UpgradeCost.Amount:23", RuleLog.StatusSeconds, $"UpgradeCost.Amount: returns {amountResult}");
             }
+
+            return amountResult;
         }
 
         int amount = perLevel + (upgraderResource ? baseAmount : 0);
+        int amountValue = amount < 0 ? 0 : amount;
+        if (RuleLog.Due("UpgradeCost.Amount:27", RuleLog.StatusSeconds))
         {
-            int amountValue = amount < 0 ? 0 : amount;
-            if (RuleLog.Due("UpgradeCost.Amount:27", 2d))
-            {
-                RuleLog.Every("UpgradeCost.Amount:27", 2d, $"UpgradeCost.Amount: returns {amountValue} (line 27)");
-            }
-
-            return amountValue;
+            RuleLog.Every("UpgradeCost.Amount:27", RuleLog.StatusSeconds, $"UpgradeCost.Amount: returns {amountValue}");
         }
+
+        return amountValue;
     }
 
     /// How many recipe requirements the constant-cost list must find: the requirement counts of the tracked items that
@@ -55,24 +53,22 @@ internal static class UpgradeCost
     /// only the pairs both have.
     public static int ExpectedRequirements(int[] requirementCounts, bool[] registered)
     {
-        if (RuleLog.Due("UpgradeCost.ExpectedRequirements", 2d))
+        if (RuleLog.Due("UpgradeCost.ExpectedRequirements", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("UpgradeCost.ExpectedRequirements", 2d,
+            RuleLog.Every("UpgradeCost.ExpectedRequirements", RuleLog.StatusSeconds,
                 $"UpgradeCost.ExpectedRequirements(requirementCounts={requirementCounts}, registered={registered})");
         }
 
         if (requirementCounts == null || registered == null)
         {
+            if (RuleLog.Due("UpgradeCost.ExpectedRequirements:39", RuleLog.StatusSeconds))
             {
-                if (RuleLog.Due("UpgradeCost.ExpectedRequirements:39", 2d))
-                {
-                    RuleLog.Every("UpgradeCost.ExpectedRequirements:39", 2d,
-                        $"UpgradeCost.ExpectedRequirements: returns 0 (line 39) - inputs " +
-                        $"(requirementCounts={requirementCounts}, registered={registered})");
-                }
-
-                return 0;
+                RuleLog.Every("UpgradeCost.ExpectedRequirements:39", RuleLog.StatusSeconds,
+                    $"UpgradeCost.ExpectedRequirements: returns 0 - inputs " +
+                    $"(requirementCounts={requirementCounts}, registered={registered})");
             }
+
+            return 0;
         }
 
         int sum = 0;
@@ -84,15 +80,13 @@ internal static class UpgradeCost
             }
         }
 
+        int expectedRequirements = sum;
+        if (RuleLog.Due("UpgradeCost.ExpectedRequirements:51", RuleLog.StatusSeconds))
         {
-            int expectedRequirements = sum;
-            if (RuleLog.Due("UpgradeCost.ExpectedRequirements:51", 2d))
-            {
-                RuleLog.Every("UpgradeCost.ExpectedRequirements:51", 2d,
-                    $"UpgradeCost.ExpectedRequirements: returns {expectedRequirements} (line 51)");
-            }
-
-            return expectedRequirements;
+            RuleLog.Every("UpgradeCost.ExpectedRequirements:51", RuleLog.StatusSeconds,
+                $"UpgradeCost.ExpectedRequirements: returns {expectedRequirements}");
         }
+
+        return expectedRequirements;
     }
 }

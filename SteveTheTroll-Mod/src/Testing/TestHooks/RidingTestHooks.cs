@@ -1,3 +1,5 @@
+// RidingTestHooks.cs - T-213: TestLab hooks of the rideable troll (suite ride-mount-dismount). They drive the ...
+
 using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Domain;

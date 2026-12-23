@@ -1,3 +1,5 @@
+// RecoveryV2Tests.cs - D-169 Recovery V2: the pipeline decides exactly what RecoveryMachine decided before ...
+
 using System.Collections.Generic;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Contracts;

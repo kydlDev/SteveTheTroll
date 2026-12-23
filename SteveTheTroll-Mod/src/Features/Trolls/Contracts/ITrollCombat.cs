@@ -1,3 +1,5 @@
+// ITrollCombat.cs - Architecture V2 (D-169): what a troll's fighting body can do (attack animations, ...
+
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Contracts;
