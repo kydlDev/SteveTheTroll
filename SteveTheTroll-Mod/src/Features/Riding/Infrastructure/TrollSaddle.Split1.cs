@@ -38,13 +38,7 @@ internal sealed partial class TrollSaddle
         Animator an = _troll != null ? _troll.GetComponentInChildren<Animator>() : null;
         if (an == null)
         {
-            if (RuleLog.Due("TrollSaddle.AnimState:507", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollSaddle.AnimState:507", RuleLog.StatusSeconds,
-                    $"TrollSaddle.AnimState: returns \"no animator\" (tick {Environment.TickCount})");
-            }
-
-            return "no animator";
+            return RuleLog.Decision("TrollSaddle.AnimState:507", "no animator");
         }
 
         AnimatorClipInfo[] clips = an.GetCurrentAnimatorClipInfo(0);
@@ -54,13 +48,7 @@ internal sealed partial class TrollSaddle
             $"{(an.IsInTransition(0) ? " (in transition)" : "")}" +
             $"{(_human != null && _human.InAttack() ? ", attacking" : "")}, " +
             $"speed {_troll.GetVelocity().magnitude:F2} m/s";
-        if (RuleLog.Due("TrollSaddle.AnimState:525", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollSaddle.AnimState:525", RuleLog.StatusSeconds,
-                $"TrollSaddle.AnimState: returns {animState}");
-        }
-
-        return animState;
+        return RuleLog.Decision("TrollSaddle.AnimState:525", animState);
     }
 
 

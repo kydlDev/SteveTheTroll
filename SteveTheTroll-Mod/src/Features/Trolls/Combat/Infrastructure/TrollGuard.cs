@@ -232,13 +232,7 @@ internal static partial class TrollGuard
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
         if (ai == null || creature == null || !TrollIs.Ours(view))
         {
-            if (RuleLog.Due("TrollGuard.Order:222", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollGuard.Order:222", RuleLog.StatusSeconds,
-                    $"TrollGuard.Order: returns false - inputs (troll={troll}, creature={creature})");
-            }
-
-            return false;
+            return RuleLog.Decision("TrollGuard.Order:222", false);
         }
 
         Trim();
@@ -249,13 +243,7 @@ internal static partial class TrollGuard
                 // D-176: already its target (TrollGuard got there first) is a success - the order must still end in a
                 // fight
                 creature);
-            if (RuleLog.Due("TrollGuard.Order:241", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollGuard.Order:241", RuleLog.StatusSeconds,
-                    $"TrollGuard.Order: returns true - inputs (troll={troll}, creature={creature})");
-            }
-
-            return true;
+            return RuleLog.Decision("TrollGuard.Order:241", true);
         }
 
         bool applied = ApplyTarget(ai, creature);
@@ -268,12 +256,7 @@ internal static partial class TrollGuard
                     Vector3.Distance(troll.transform.position, creature.transform.position).ToString("F1", CultureInfo.InvariantCulture) + " m)" +
                     (applied ? "" : " - the AI did not take the target"));
         bool orderResult = applied;
-        if (RuleLog.Due("TrollGuard.Order:261", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollGuard.Order:261", RuleLog.StatusSeconds, $"TrollGuard.Order: returns {orderResult}");
-        }
-
-        return orderResult;
+        return RuleLog.Decision("TrollGuard.Order:261", orderResult);
     }
 
     /// D-176 (guard-mob-kills: a farming troll with the target set stood next to the mob and never swung; the same for

@@ -101,6 +101,20 @@ public static class RuleLog
     }
 
     /// <summary>
+    ///     The answer of a method, written at most once per <see cref="StatusSeconds" /> for this key, and given back:
+    ///     "return RuleLog.Decision("Rules.Pick", number);". No text is built while the line is not due.
+    /// </summary>
+    public static T Decision<T>(string key, T value)
+    {
+        if (Due(key, StatusSeconds))
+        {
+            Every(key, StatusSeconds, $"{key}: returns {value}");
+        }
+
+        return value;
+    }
+
+    /// <summary>
     ///     A value as one short log text: line breaks become " | ", at most 160 characters (then "... (N chars)"), and
     ///     "CHECK OFF" is written "CHECK_OFF" - a logged value (a flight recorder dump, a log line passed on) must not
     ///     count as a real failed check (rule log check common.no-check-off).

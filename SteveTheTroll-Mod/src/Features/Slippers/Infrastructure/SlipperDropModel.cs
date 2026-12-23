@@ -38,13 +38,7 @@ internal static class SlipperDropModel
         {
             ModLog.Warn("SlipperDropModel: parts prefab " + (parts != null) + ", ground child '" + GroundChild + "' " +
                         (ground != null) + " - the dropped item keeps the belt look");
-            if (RuleLog.Due("SlipperDropModel.Build:35", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("SlipperDropModel.Build:35", RuleLog.StatusSeconds,
-                    $"SlipperDropModel.Build: returns false - inputs (itemPrefab={itemPrefab})");
-            }
-
-            return false;
+            return RuleLog.Decision("SlipperDropModel.Build:35", false);
         }
 
         int layer = ground.gameObject.layer;
@@ -95,13 +89,7 @@ internal static class SlipperDropModel
         ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, LongestCollider, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
         bool build = ok;
-        if (RuleLog.Due("SlipperDropModel.Build:85", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("SlipperDropModel.Build:85", RuleLog.StatusSeconds,
-                $"SlipperDropModel.Build: returns {build}");
-        }
-
-        return build;
+        return RuleLog.Decision("SlipperDropModel.Build:85", build);
     }
 
     private static Transform AddSlipper(GameObject parts, Transform ground, string name, Vector3 pos, float yaw,

@@ -119,13 +119,7 @@ internal sealed class RideTiltProbe
 
         if (!attacking)
         {
-            if (RuleLog.Due("RideTiltProbe.Frame:71", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("RideTiltProbe.Frame:71", RuleLog.StatusSeconds,
-                    $"RideTiltProbe.Frame: returns - inputs (troll={troll}, rider={rider}, " +
-                    $"anchor={anchor}, attacking={attacking}, now={now})");
-            }
-
+            RuleLog.Decision("RideTiltProbe.Frame:71", "nothing to do");
             return;
         }
 

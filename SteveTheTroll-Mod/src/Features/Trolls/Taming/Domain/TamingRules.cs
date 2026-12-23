@@ -111,37 +111,16 @@ internal static partial class TamingRules
 
         if (!slippers || zoneToBed < 0f || zoneToBed > bedRadius)
         {
-            if (RuleLog.Due("TamingRules.SpawnCap:64", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TamingRules.SpawnCap:64", RuleLog.StatusSeconds,
-                    $"TamingRules.SpawnCap: returns 0 - inputs (slippers={slippers}, " +
-                    $"fullSet={fullSet}, tamedTotal={tamedTotal}, zoneToBed={zoneToBed}, " +
-                    $"bedRadius={bedRadius})");
-            }
-
-            return 0;
+            return RuleLog.Decision("TamingRules.SpawnCap:64", 0);
         }
 
         if (fullSet && tamedTotal <= TamedWithSet)
         {
-            if (RuleLog.Due("TamingRules.SpawnCap:69", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TamingRules.SpawnCap:69", RuleLog.StatusSeconds,
-                    $"TamingRules.SpawnCap: returns 6 - inputs (slippers={slippers}, " +
-                    $"fullSet={fullSet}, tamedTotal={tamedTotal}, zoneToBed={zoneToBed}, " +
-                    $"bedRadius={bedRadius})");
-            }
-
-            return ToolSix;
+            return RuleLog.Decision("TamingRules.SpawnCap:69", ToolSix);
         }
 
         int spawnCap = tamedTotal <= 1 ? 2 : 0;
-        if (RuleLog.Due("TamingRules.SpawnCap:72", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TamingRules.SpawnCap:72", RuleLog.StatusSeconds, $"TamingRules.SpawnCap: returns {spawnCap}");
-        }
-
-        return spawnCap;
+        return RuleLog.Decision("TamingRules.SpawnCap:72", spawnCap);
     }
 
     /// D-094 (user: "yes, but not closer than 200m"): a boosted troll may spawn at this flat distance from the bed -

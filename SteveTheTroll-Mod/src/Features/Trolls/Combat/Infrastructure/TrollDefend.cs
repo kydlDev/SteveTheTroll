@@ -175,13 +175,7 @@ internal static class TrollDefend
             UnderAttack(owner.GetPlayerName());
         }
 
-        if (RuleLog.Due("TrollDefend.Rally:186", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDefend.Rally:186", RuleLog.StatusSeconds,
-                $"TrollDefend.Rally: returns {set} - inputs (owner={owner})");
-        }
-
-        return set;
+        return RuleLog.Decision("TrollDefend.Rally:186", set);
     }
 
     // One troll attacks the attacker when the pipeline allows it. Expected outcome: true when it was sent.
@@ -241,24 +235,14 @@ internal static class TrollDefend
             var player = __instance as Player;
             if (player == null || hit == null || !ModSettings.On)
             {
-                if (RuleLog.Due("PlayerHit.Postfix:252", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("PlayerHit.Postfix:252", RuleLog.StatusSeconds,
-                        $"PlayerHit.Postfix: returns - inputs (__instance={__instance}, hit={hit})");
-                }
-
+                RuleLog.Decision("PlayerHit.Postfix:252", "nothing to do");
                 return;
             }
 
             Character attacker = hit.GetAttacker();
             if (attacker == null || attacker == __instance || attacker.IsPlayer() || attacker.IsTamed())
             {
-                if (RuleLog.Due("PlayerHit.Postfix:266", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("PlayerHit.Postfix:266", RuleLog.StatusSeconds,
-                        $"PlayerHit.Postfix: returns - inputs (__instance={__instance}, hit={hit})");
-                }
-
+                RuleLog.Decision("PlayerHit.Postfix:266", "nothing to do");
                 return;
             }
 

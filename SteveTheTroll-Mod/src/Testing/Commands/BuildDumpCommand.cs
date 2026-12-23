@@ -1,5 +1,6 @@
 // BuildDumpCommand.cs - T-008b step 1 (D-037, reworked D-137 after the user's 22:55 review: two dumps of the ...
 
+using SteveTheTroll.Core;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

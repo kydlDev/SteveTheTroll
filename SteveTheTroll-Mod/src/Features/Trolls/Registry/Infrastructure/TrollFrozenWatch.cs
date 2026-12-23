@@ -402,12 +402,7 @@ internal static partial class TrollFrozenWatch
         // T-214 B1: standing still because the player looks at it (TrollHold), fighting or staggering is not a freeze
         bool expectsMovement =
             FrozenRules.ExpectsMovement(travelling, TrollHold.IsHolding(c), c.InAttack(), c.IsStaggering());
-        if (RuleLog.Due("Watch.IsTravelling:405", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("Watch.IsTravelling:405", RuleLog.StatusSeconds, $"Watch.IsTravelling: returns {expectsMovement}");
-        }
-
-        return expectsMovement;
+        return RuleLog.Decision("Watch.IsTravelling:405", expectsMovement);
     }
 
     private static void Climb(ZDO z, Character c, ZNetView view, Watch w, FrozenStage stage, Vector3 pos)

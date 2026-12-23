@@ -152,13 +152,7 @@ internal static partial class TrollSpawnBoost
         ZDO zdo = TrollTaming.Zdo(troll);
         if (h == null || zdo == null)
         {
-            if (RuleLog.Due("TrollSpawnBoost.Remember:160", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollSpawnBoost.Remember:160", RuleLog.StatusSeconds,
-                    $"TrollSpawnBoost.Remember: returns \"\" - inputs (troll={troll})");
-            }
-
-            return "";
+            return RuleLog.Decision("TrollSpawnBoost.Remember:160", "");
         }
 
         bool log = false;
@@ -176,13 +170,7 @@ internal static partial class TrollSpawnBoost
         }
 
         string rememberResult = log ? LogSet : "";
-        if (RuleLog.Due("TrollSpawnBoost.Remember:186", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollSpawnBoost.Remember:186", RuleLog.StatusSeconds,
-                $"TrollSpawnBoost.Remember: returns {rememberResult}");
-        }
-
-        return rememberResult;
+        return RuleLog.Decision("TrollSpawnBoost.Remember:186", rememberResult);
     }
 
     // The game's values of one boosted entry, put back in the finalizer.

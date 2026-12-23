@@ -176,12 +176,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("BackpackVisual.Sync:170", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("BackpackVisual.Sync:170", RuleLog.StatusSeconds, $"BackpackVisual.Sync: returns {added}");
-        }
-
-        return added;
+        return RuleLog.Decision("BackpackVisual.Sync:170", added);
     }
 
     // A renderer-only copy of a piece: the WearNTear "new" look (or the whole prefab), no lower LODs. Nothing networked

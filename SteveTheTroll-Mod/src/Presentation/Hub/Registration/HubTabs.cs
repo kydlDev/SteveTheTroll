@@ -179,12 +179,7 @@ internal static class HubTabs
             added |= AddHubPage();
         }
 
-        if (RuleLog.Due("HubTabs.OpenTabs:185", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubTabs.OpenTabs:185", RuleLog.StatusSeconds, $"HubTabs.OpenTabs: returns {added} - inputs (p={p})");
-        }
-
-        return added;
+        return RuleLog.Decision("HubTabs.OpenTabs:185", added);
     }
 
     /// D-181 - TEST RESET ONLY (stt.reset; fix13: two tests that built a hub opened the Troll Hub gate for the rest of

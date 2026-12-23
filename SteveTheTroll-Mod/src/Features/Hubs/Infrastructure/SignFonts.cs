@@ -109,14 +109,7 @@ internal static class SignFonts
 
         if (text == null)
         {
-            if (RuleLog.Due("SignFonts.Apply:93", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("SignFonts.Apply:93", RuleLog.StatusSeconds,
-                    $"SignFonts.Apply: returns \"no text object\" - inputs (text={text}, " +
-                    $"style={style}, defFont={defFont}, size={size})");
-            }
-
-            return "no text object";
+            return RuleLog.Decision("SignFonts.Apply:93", "no text object");
         }
 
         TMP_FontAsset f = null;
@@ -141,11 +134,6 @@ internal static class SignFonts
         text.color = Color.white;
         string apply = "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0", CultureInfo.InvariantCulture) +
                        ", one line";
-        if (RuleLog.Due("SignFonts.Apply:116", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("SignFonts.Apply:116", RuleLog.StatusSeconds, $"SignFonts.Apply: returns {apply}");
-        }
-
-        return apply;
+        return RuleLog.Decision("SignFonts.Apply:116", apply);
     }
 }

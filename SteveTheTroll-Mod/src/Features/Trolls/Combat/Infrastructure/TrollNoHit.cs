@@ -181,27 +181,13 @@ internal static class TrollNoHit
         {
             if (__instance == null || !__instance.IsTamed() || !TrollTaming.IsTroll(__instance))
             {
-                if (RuleLog.Due("NoSwing.Prefix:108", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("NoSwing.Prefix:108", RuleLog.StatusSeconds,
-                        $"NoSwing.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return true;
+                return RuleLog.Decision("NoSwing.Prefix:108", true);
             }
 
             Player p = Player.m_localPlayer;
             if (p == null || TrollTaming.Owner(__instance) != p.GetPlayerID() || !InZone(__instance.transform.position))
             {
-                if (RuleLog.Due("NoSwing.Prefix:114", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("NoSwing.Prefix:114", RuleLog.StatusSeconds,
-                        $"NoSwing.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"__result={__result})");
-                }
-
-                return true;
+                return RuleLog.Decision("NoSwing.Prefix:114", true);
             }
 
             __result = false;
@@ -216,14 +202,7 @@ internal static class TrollNoHit
                                " swing(s) stopped so far)");
             }
 
-            if (RuleLog.Due("NoSwing.Prefix:127", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("NoSwing.Prefix:127", RuleLog.StatusSeconds,
-                    $"NoSwing.Prefix: returns false - inputs (__instance={__instance}, " +
-                    $"__result={__result})");
-            }
-
-            return false;
+            return RuleLog.Decision("NoSwing.Prefix:127", false);
         }
     }
 }

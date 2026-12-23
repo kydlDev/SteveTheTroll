@@ -203,12 +203,7 @@ internal static class TrollPath
 
         what = prefab + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m (" + size + ")";
         GameObject small = push ? root : null;
-        if (RuleLog.Due("TrollPath.Classify:200", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollPath.Classify:200", RuleLog.StatusSeconds, $"TrollPath.Classify: returns {small} - what {what}");
-        }
-
-        return small;
+        return RuleLog.Decision("TrollPath.Classify:200", small);
     }
 
     /// 2: the best heading around the straight line to `goal` - its walk point (at most `stepMetres` along it) and a
@@ -338,13 +333,7 @@ internal static class TrollPath
         bool inside = !own && h.distance <= 0f && h.point == Vector3.zero;
         bool ground = !own && h.collider.gameObject.layer == LayerMask.NameToLayer("terrain") && h.normal.y > 0.6f;
         bool skip = own || inside || ground;
-        if (RuleLog.Due("TrollPath.NotAhead:335", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollPath.NotAhead:335", RuleLog.StatusSeconds,
-                $"TrollPath.NotAhead: returns {skip} - own {own}, inside {inside}, ground {ground}");
-        }
-
-        return skip;
+        return RuleLog.Decision("TrollPath.NotAhead:335", skip);
     }
 
     private static void Prune()

@@ -345,13 +345,7 @@ internal static partial class TamedTrollSpeed
 
         LogSwim(c, b, want, player, playerSpeed, distance);
         float speed = c.m_swimSpeed;
-        if (RuleLog.Due("TamedTrollSpeed.SwimTamed:363", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TamedTrollSpeed.SwimTamed:363", RuleLog.StatusSeconds,
-                $"TamedTrollSpeed.SwimTamed: returns {speed} - inputs (c={c})");
-        }
-
-        return speed;
+        return RuleLog.Decision("TamedTrollSpeed.SwimTamed:363", speed);
     }
 
     // The swim values every 5 s.

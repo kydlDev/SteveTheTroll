@@ -119,13 +119,7 @@ internal static class TrollBedHeal
             }
         }
 
-        if (RuleLog.Due("TrollBedHeal.HealAround:118", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollBedHeal.HealAround:118", RuleLog.StatusSeconds,
-                $"TrollBedHeal.HealAround: returns {healed} - inputs (p={p})");
-        }
-
-        return healed;
+        return RuleLog.Decision("TrollBedHeal.HealAround:118", healed);
     }
 
     // One own troll that this game owns and that stands in range: heals it. Returns true when it was healed.
@@ -153,12 +147,6 @@ internal static class TrollBedHeal
             }
         }
 
-        if (RuleLog.Due("TrollBedHeal.HealOne:150", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollBedHeal.HealOne:150", RuleLog.StatusSeconds,
-                $"TrollBedHeal.HealOne: returns {healed} - inputs (c={c}, me={me})");
-        }
-
-        return healed;
+        return RuleLog.Decision("TrollBedHeal.HealOne:150", healed);
     }
 }

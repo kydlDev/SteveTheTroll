@@ -141,12 +141,7 @@ internal static class FarmGateRules
             decide = i.HasWeapon ? FarmAction.Work : FarmAction.NoWeapon;
         }
 
-        if (RuleLog.Due("FarmGateRules.Decide:149", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("FarmGateRules.Decide:149", RuleLog.StatusSeconds, $"FarmGateRules.Decide: returns {decide}");
-        }
-
-        return decide;
+        return RuleLog.Decision("FarmGateRules.Decide:149", decide);
     }
 
     /// RecoveryDrives and CheckFull may not drive (no manoeuvre ran / not full): the gate is asked again without them.

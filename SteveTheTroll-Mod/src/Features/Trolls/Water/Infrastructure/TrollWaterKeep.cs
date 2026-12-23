@@ -183,27 +183,13 @@ internal static class TrollWaterKeep
         {
             if (hit == null || __instance == null || !ModSettings.On)
             {
-                if (RuleLog.Due("NoShipDamage.Prefix:189", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("NoShipDamage.Prefix:189", RuleLog.StatusSeconds,
-                        $"NoShipDamage.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"hit={hit})");
-                }
-
-                return true;
+                return RuleLog.Decision("NoShipDamage.Prefix:189", true);
             }
 
             Character a = hit.GetAttacker();
             if (a == null || !TamedTrollStats.IsTamedTroll(a) || __instance.GetComponentInParent<Ship>() == null)
             {
-                if (RuleLog.Due("NoShipDamage.Prefix:204", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("NoShipDamage.Prefix:204", RuleLog.StatusSeconds,
-                        $"NoShipDamage.Prefix: returns true - inputs (__instance={__instance}, " +
-                        $"hit={hit})");
-                }
-
-                return true;
+                return RuleLog.Decision("NoShipDamage.Prefix:204", true);
             }
 
             if (Time.time >= _nextShipLog)
@@ -214,13 +200,7 @@ internal static class TrollWaterKeep
                             ") - no damage (D-131)");
             }
 
-            if (RuleLog.Due("NoShipDamage.Prefix:223", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("NoShipDamage.Prefix:223", RuleLog.StatusSeconds,
-                    $"NoShipDamage.Prefix: returns false - inputs (__instance={__instance}, hit={hit})");
-            }
-
-            return false;
+            return RuleLog.Decision("NoShipDamage.Prefix:223", false);
         }
     }
 }

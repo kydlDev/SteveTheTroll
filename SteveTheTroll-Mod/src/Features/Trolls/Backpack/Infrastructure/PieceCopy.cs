@@ -78,12 +78,7 @@ internal static class PieceCopy
         }
 
         int collidersResult = n;
-        if (RuleLog.Due("PieceCopy.Colliders:71", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("PieceCopy.Colliders:71", RuleLog.StatusSeconds, $"PieceCopy.Colliders: returns {collidersResult}");
-        }
-
-        return collidersResult;
+        return RuleLog.Decision("PieceCopy.Colliders:71", collidersResult);
     }
 
     // Colliders of the worn / broken look (when those are separate from the new look) are left out.

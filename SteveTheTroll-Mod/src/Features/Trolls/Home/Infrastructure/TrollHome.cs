@@ -189,13 +189,7 @@ internal static class TrollHome
             }
         }
 
-        if (RuleLog.Due("TrollHome.SendOne:198", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollHome.SendOne:198", RuleLog.StatusSeconds,
-                $"TrollHome.SendOne: returns {sentNow} - inputs (c={c})");
-        }
-
-        return sentNow;
+        return RuleLog.Decision("TrollHome.SendOne:198", sentNow);
     }
 
     /// D-081 (TEST-034: 2 of 5 trolls, 110 m and 180 m from the bed, stayed where they were): own tamed trolls that are

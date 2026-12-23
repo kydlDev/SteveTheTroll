@@ -1,5 +1,6 @@
 // InGameTestsChecks.cs - D-100 (user: "we have to make sure it all works as it should"): in-game checks of the ...
 
+using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;

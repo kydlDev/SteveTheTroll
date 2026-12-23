@@ -142,13 +142,7 @@ internal sealed class RecoveryExecutor
                 break;
         }
 
-        if (RuleLog.Due("RecoveryExecutor.Run:143", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("RecoveryExecutor.Run:143", RuleLog.StatusSeconds,
-                $"RecoveryExecutor.Run: returns {ok} - inputs (d={d})");
-        }
-
-        return ok;
+        return RuleLog.Decision("RecoveryExecutor.Run:143", ok);
     }
 
     private static bool Invoke(Action a)

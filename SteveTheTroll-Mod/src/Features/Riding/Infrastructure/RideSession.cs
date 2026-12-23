@@ -139,13 +139,7 @@ internal static class RideSession
         var visual = HalterVisual.Attach(troll, p);
         if (visual == null)
         {
-            if (RuleLog.Due("RideSession.Mount:154", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("RideSession.Mount:154", RuleLog.StatusSeconds,
-                    $"RideSession.Mount: returns false - inputs (p={p}, troll={troll})");
-            }
-
-            return false;
+            return RuleLog.Decision("RideSession.Mount:154", false);
         }
 
         // T-217 R7: nothing is written to the troll before the saddle is set up; a failed setup leaves no rider id in
@@ -158,13 +152,7 @@ internal static class RideSession
                 $"removed, the troll's rider id was never written");
             visual.Remove();
             Object.Destroy(saddle);
-            if (RuleLog.Due("RideSession.Mount:175", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("RideSession.Mount:175", RuleLog.StatusSeconds,
-                    $"RideSession.Mount: returns false - inputs (p={p}, troll={troll})");
-            }
-
-            return false;
+            return RuleLog.Decision("RideSession.Mount:175", false);
         }
 
         _saddle = saddle;

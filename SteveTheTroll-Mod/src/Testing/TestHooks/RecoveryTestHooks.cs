@@ -1,5 +1,6 @@
 // RecoveryTestHooks.cs - D-167: TestLab hooks for the stuck detection and recovery (suite ...
 
+using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;

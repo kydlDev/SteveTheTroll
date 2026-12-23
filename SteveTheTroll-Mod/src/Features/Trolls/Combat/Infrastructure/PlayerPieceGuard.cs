@@ -38,13 +38,7 @@ internal static class PlayerPieceGuard
                 SayOnce(__instance, attacker);
             }
 
-            if (RuleLog.Due("GuardDamage.Prefix:43", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("GuardDamage.Prefix:43", RuleLog.StatusSeconds,
-                    $"GuardDamage.Prefix: returns {pass} - inputs (__instance={__instance}, hit={hit})");
-            }
-
-            return pass;
+            return RuleLog.Decision("GuardDamage.Prefix:43", pass);
         }
 
         // A troll hit a player-built piece (no damage): says so once per piece.

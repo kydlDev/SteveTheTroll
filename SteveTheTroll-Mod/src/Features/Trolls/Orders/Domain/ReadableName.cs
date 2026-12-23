@@ -109,13 +109,7 @@ internal static class ReadableName
             result = Upper(string.Join(" ", lead.ToArray()));
         }
 
-        if (RuleLog.Due("ReadableName.FromWords:110", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("ReadableName.FromWords:110", RuleLog.StatusSeconds,
-                $"ReadableName.FromWords: returns \"{result}\" - inputs (p={p})");
-        }
-
-        return result;
+        return RuleLog.Decision("ReadableName.FromWords:110", result);
     }
 
     private static List<string> Split(string p)
@@ -155,12 +149,7 @@ internal static class ReadableName
         }
 
         List<string> splitResult = words;
-        if (RuleLog.Due("ReadableName.Split:156", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("ReadableName.Split:156", RuleLog.StatusSeconds, $"ReadableName.Split: returns {splitResult}");
-        }
-
-        return splitResult;
+        return RuleLog.Decision("ReadableName.Split:156", splitResult);
     }
 
     private static string Upper(string s)

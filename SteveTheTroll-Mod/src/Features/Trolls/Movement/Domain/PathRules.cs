@@ -42,28 +42,12 @@ internal static class PathRules
         bool stays = isPiece || isCreature || isRock;
         if (!destructible || stays || string.IsNullOrEmpty(prefab))
         {
-            if (RuleLog.Due("PathRules.PushThrough:28", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("PathRules.PushThrough:28", RuleLog.StatusSeconds,
-                    $"PathRules.PushThrough: returns false - inputs (prefab={prefab}, " +
-                    $"destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, " +
-                    $"isRock={isRock}, isTreeLog={isTreeLog})");
-            }
-
-            return false;
+            return RuleLog.Decision("PathRules.PushThrough:28", false);
         }
 
         if (isTreeLog)
         {
-            if (RuleLog.Due("PathRules.PushThrough:33", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("PathRules.PushThrough:33", RuleLog.StatusSeconds,
-                    $"PathRules.PushThrough: returns true - inputs (prefab={prefab}, " +
-                    $"destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, " +
-                    $"isRock={isRock}, isTreeLog={isTreeLog})");
-            }
-
-            return true;
+            return RuleLog.Decision("PathRules.PushThrough:33", true);
         }
 
         // 2026-11-27 (advanced benchmark: 9 B allocated per call): ToLowerInvariant made a new string on every call;
@@ -72,27 +56,11 @@ internal static class PathRules
         {
             if (prefab.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                if (RuleLog.Due("PathRules.PushThrough:41", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("PathRules.PushThrough:41", RuleLog.StatusSeconds,
-                        $"PathRules.PushThrough: returns true - inputs (prefab={prefab}, " +
-                        $"destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, " +
-                        $"isRock={isRock}, isTreeLog={isTreeLog})");
-                }
-
-                return true;
+                return RuleLog.Decision("PathRules.PushThrough:41", true);
             }
         }
 
-        if (RuleLog.Due("PathRules.PushThrough:45", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("PathRules.PushThrough:45", RuleLog.StatusSeconds,
-                $"PathRules.PushThrough: returns false - inputs (prefab={prefab}, " +
-                $"destructible={destructible}, isPiece={isPiece}, isCreature={isCreature}, isRock={isRock}, " +
-                $"isTreeLog={isTreeLog})");
-        }
-
-        return false;
+        return RuleLog.Decision("PathRules.PushThrough:45", false);
     }
 
     /// 2: the score of one feeler heading - how far the troll can walk that way (capped at FeelerLength) times how much

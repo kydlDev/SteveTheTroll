@@ -1,5 +1,6 @@
 // GapTestHooks.cs - D-177 (fix10 review, user: "add tests first"): hooks for the features that had no ...
 
+using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System;

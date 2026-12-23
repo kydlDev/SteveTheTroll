@@ -99,12 +99,7 @@ internal static class RideRules
             result = hasHalter ? MountVerdict.Mount : MountVerdict.NoHalter;
         }
 
-        if (RuleLog.Due("RideRules.Decide:105", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("RideRules.Decide:105", RuleLog.StatusSeconds, $"RideRules.Decide: returns {result}");
-        }
-
-        return result;
+        return RuleLog.Decision("RideRules.Decide:105", result);
     }
 
     /// The hover prompt is shown only when the key would do something. Expected outcome: true for Mount and Dismount.

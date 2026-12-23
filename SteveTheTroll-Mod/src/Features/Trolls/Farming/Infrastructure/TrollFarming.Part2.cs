@@ -302,13 +302,7 @@ internal static partial class TrollFarming
         }
 
         Known[id] = c;
-        if (RuleLog.Due("TrollFarming.Classify:297", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.Classify:297", RuleLog.StatusSeconds,
-                $"TrollFarming.Classify: returns {c} - inputs (v={v})");
-        }
-
-        return c;
+        return RuleLog.Decision("TrollFarming.Classify:297", c);
     }
 
     /// D-082 (TEST-035: Steve 4 circled a silver vein - the game said 'Minerock hit has no collider or invalid hit

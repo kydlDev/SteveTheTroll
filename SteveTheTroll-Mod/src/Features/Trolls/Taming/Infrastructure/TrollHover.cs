@@ -29,13 +29,7 @@ internal static class TrollHover
         if (__instance == null || string.IsNullOrEmpty(__result) || !TrollTaming.IsTroll(__instance) ||
             !__instance.IsTamed())
         {
-            if (RuleLog.Due("TrollHover.Postfix:29", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollHover.Postfix:29", RuleLog.StatusSeconds,
-                    $"TrollHover.Postfix: returns - inputs (__instance={__instance}, " +
-                    $"__result={__result})");
-            }
-
+            RuleLog.Decision("TrollHover.Postfix:29", "nothing to do");
             return;
         }
 

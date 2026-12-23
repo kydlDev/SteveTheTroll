@@ -232,13 +232,7 @@ internal sealed class RecoveryMachine
             cmd = BeginDetour(frame);
         }
 
-        if (RuleLog.Due("RecoveryMachine.StepTravel:230", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("RecoveryMachine.StepTravel:230", RuleLog.StatusSeconds,
-                $"RecoveryMachine.StepTravel: returns {cmd}");
-        }
-
-        return cmd;
+        return RuleLog.Decision("RecoveryMachine.StepTravel:230", cmd);
     }
 
     /// The next detour starts with its first leg.

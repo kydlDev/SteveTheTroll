@@ -287,12 +287,7 @@ internal static class HubRegistry
             chosen != null ? HubGeometry.FromEdge(chosen.Pos, trollPos) : -1f, nearest != null ? nearest.Number : 0,
             nearestDist, ModSettings.HubAuto));
         HubInfo result = pick.IsSuccess && pick.Value > 0 ? Find(owner, pick.Value) : null;
-        if (RuleLog.Due("HubRegistry.For:189", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubRegistry.For:189", RuleLog.StatusSeconds, $"HubRegistry.For: returns {result}");
-        }
-
-        return result;
+        return RuleLog.Decision("HubRegistry.For:189", result);
     }
 
     internal static HubInfo For(Character troll)

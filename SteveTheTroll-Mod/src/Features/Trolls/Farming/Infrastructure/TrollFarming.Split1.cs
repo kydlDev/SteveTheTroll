@@ -96,12 +96,7 @@ internal static partial class TrollFarming
         if (FarKnown.TryGetValue(hash, out fi))
         {
             FarInfo farOf = fi;
-            if (RuleLog.Due("SearchRange.FarOf:538", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("SearchRange.FarOf:538", RuleLog.StatusSeconds, $"SearchRange.FarOf: returns {farOf}");
-            }
-
-            return farOf;
+            return RuleLog.Decision("SearchRange.FarOf:538", farOf);
         }
 
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
@@ -121,12 +116,7 @@ internal static partial class TrollFarming
 
         FarKnown[hash] = fi;
         FarInfo farOfResult = fi;
-        if (RuleLog.Due("SearchRange.FarOf:564", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("SearchRange.FarOf:564", RuleLog.StatusSeconds, $"SearchRange.FarOf: returns {farOfResult}");
-        }
-
-        return farOfResult;
+        return RuleLog.Decision("SearchRange.FarOf:564", farOfResult);
     }
 
 

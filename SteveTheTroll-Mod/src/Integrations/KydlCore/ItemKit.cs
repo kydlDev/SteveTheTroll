@@ -70,12 +70,7 @@ internal static class ItemKit
             }
 
             ClonedItem cloneResult = result;
-            if (RuleLog.Due("ItemKit.Clone:58", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("ItemKit.Clone:58", RuleLog.StatusSeconds, $"ItemKit.Clone: returns {cloneResult}");
-            }
-
-            return cloneResult;
+            return RuleLog.Decision("ItemKit.Clone:58", cloneResult);
         }
 
         ItemDrop.ItemData.SharedData shared = drop.m_itemData.m_shared;

@@ -233,13 +233,7 @@ internal sealed partial class TrollFarmer
         if (hub == null || !IsMine() || !TrollHome.OwnerWears(GetComponent<Character>()))
         {
             // no hub, not this client's troll, or slippers off (the trolls walk back to the bed then)
-            if (RuleLog.Due("TrollFarmer.ExploreStep:227", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollFarmer.ExploreStep:227", RuleLog.StatusSeconds,
-                    $"TrollFarmer.ExploreStep: returns false - inputs (hub={hub})");
-            }
-
-            return false;
+            return RuleLog.Decision("TrollFarmer.ExploreStep:227", false);
         }
 
         Vector3 p = transform.position;
@@ -266,13 +260,7 @@ internal sealed partial class TrollFarmer
                             " m from the hub is spent");
             }
 
-            if (RuleLog.Due("TrollFarmer.ExploreStep:259", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollFarmer.ExploreStep:259", RuleLog.StatusSeconds,
-                    $"TrollFarmer.ExploreStep: returns false - inputs (hub={hub})");
-            }
-
-            return false;
+            return RuleLog.Decision("TrollFarmer.ExploreStep:259", false);
         }
 
         _exploreHeading = used;
@@ -291,13 +279,7 @@ internal sealed partial class TrollFarmer
         CurrentItem = "";
         StartTravel(to);
         bool travelling = Travelling;
-        if (RuleLog.Due("TrollFarmer.ExploreStep:286", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarmer.ExploreStep:286", RuleLog.StatusSeconds,
-                $"TrollFarmer.ExploreStep: returns {travelling}");
-        }
-
-        return travelling;
+        return RuleLog.Decision("TrollFarmer.ExploreStep:286", travelling);
     }
 
     // D-163: the long-range search. Expected outcome: true = the troll now walks to a far source.

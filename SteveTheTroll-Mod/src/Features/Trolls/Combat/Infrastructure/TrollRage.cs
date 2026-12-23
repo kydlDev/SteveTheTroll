@@ -460,13 +460,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             Swing(me, target);
         }
 
-        if (RuleLog.Due("TrollRage.Fight:436", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollRage.Fight:436", RuleLog.StatusSeconds,
-                $"TrollRage.Fight: returns true - inputs (d={d}, reach={reach})");
-        }
-
-        return true;
+        return RuleLog.Decision("TrollRage.Fight:436", true);
     }
 
     // Where the rage goes: the target, else the player, else straight ahead.

@@ -47,25 +47,13 @@ internal sealed class PickupExecutor
         if (action == PickupAction.Skip)
         {
             var ignored = OperationResponse<PickupAction>.Ignored(Skipped);
-            if (RuleLog.Due("PickupExecutor.Execute:40", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("PickupExecutor.Execute:40", RuleLog.StatusSeconds,
-                    $"PickupExecutor.Execute: returns {ignored}");
-            }
-
-            return ignored;
+            return RuleLog.Decision("PickupExecutor.Execute:40", ignored);
         }
 
         if (troll == null || !troll.IsOwner)
         {
             var rejected = OperationResponse<PickupAction>.Rejected(NotOwner);
-            if (RuleLog.Due("PickupExecutor.Execute:45", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("PickupExecutor.Execute:45", RuleLog.StatusSeconds,
-                    $"PickupExecutor.Execute: returns {rejected}");
-            }
-
-            return rejected;
+            return RuleLog.Decision("PickupExecutor.Execute:45", rejected);
         }
 
         if (action == PickupAction.RequestOwnership)
@@ -76,13 +64,7 @@ internal sealed class PickupExecutor
             }
 
             var success = OperationResponse<PickupAction>.Success(action);
-            if (RuleLog.Due("PickupExecutor.Execute:55", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("PickupExecutor.Execute:55", RuleLog.StatusSeconds,
-                    $"PickupExecutor.Execute: returns {success}");
-            }
-
-            return success;
+            return RuleLog.Decision("PickupExecutor.Execute:55", success);
         }
 
         bool taken = _take != null && _take();

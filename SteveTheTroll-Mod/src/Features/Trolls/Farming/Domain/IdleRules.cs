@@ -111,32 +111,17 @@ internal static class IdleRules
         if (busyReason != null && !(full && (busyReason == FollowReason || busyReason == FarmReason)))
         {
             const IdleGate skip = IdleGate.Skip;
-            if (RuleLog.Due("IdleRules.Gate:89", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("IdleRules.Gate:89", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {skip}");
-            }
-
-            return skip;
+            return RuleLog.Decision("IdleRules.Gate:89", skip);
         }
 
         if (!full)
         {
             const IdleGate result = IdleGate.Continue;
-            if (RuleLog.Due("IdleRules.Gate:94", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("IdleRules.Gate:94", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {result}");
-            }
-
-            return result;
+            return RuleLog.Decision("IdleRules.Gate:94", result);
         }
 
         IdleGate gate = triedRecently ? IdleGate.Skip : IdleGate.Unload;
-        if (RuleLog.Due("IdleRules.Gate:97", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("IdleRules.Gate:97", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {gate}");
-        }
-
-        return gate;
+        return RuleLog.Decision("IdleRules.Gate:97", gate);
     }
 
     /// A troll that has no job and still travelled far in the watch window is wandering (the 9 minutes of Steve 1 after

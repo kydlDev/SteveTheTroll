@@ -154,12 +154,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         Player p = Player.m_localPlayer;
         if (!_sampling || p == null || _troll == null || Seat == null)
         {
-            if (RuleLog.Due("TrollSaddle.LateUpdate:224", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollSaddle.LateUpdate:224", RuleLog.StatusSeconds,
-                    $"TrollSaddle.LateUpdate: returns (tick {Environment.TickCount})");
-            }
-
+            RuleLog.Decision("TrollSaddle.LateUpdate:224", "nothing to do");
             return;
         }
 

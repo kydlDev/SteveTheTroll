@@ -469,13 +469,7 @@ internal sealed partial class TrollChase : MonoBehaviour
             _pushUntil = 0f;
             _winStart = Time.time;
             _winPos = transform.position;
-            if (RuleLog.Due("TrollChase.PushStep:460", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollChase.PushStep:460", RuleLog.StatusSeconds,
-                    $"TrollChase.PushStep: returns false - inputs (me={me})");
-            }
-
-            return false;
+            return RuleLog.Decision("TrollChase.PushStep:460", false);
         }
 
         Vector3 at = _push.transform.position;
@@ -492,13 +486,7 @@ internal sealed partial class TrollChase : MonoBehaviour
             }
         }
 
-        if (RuleLog.Due("TrollChase.PushStep:485", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollChase.PushStep:485", RuleLog.StatusSeconds,
-                $"TrollChase.PushStep: returns true - inputs (me={me})");
-        }
-
-        return true;
+        return RuleLog.Decision("TrollChase.PushStep:485", true);
     }
 
     private void StartDetour(Humanoid me, Vector3 flat, Vector3 point, string trigger)

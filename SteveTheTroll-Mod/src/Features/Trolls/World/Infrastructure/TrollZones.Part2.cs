@@ -177,12 +177,7 @@ internal static partial class TrollZones
     {
         if (!ModLog.IsDue("TrollZones.off", OffLogSeconds))
         {
-            if (RuleLog.Due("TrollZones.LogOff:184", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("TrollZones.LogOff:184", RuleLog.StatusSeconds,
-                    $"TrollZones.LogOff: returns - inputs (p={p}, zm={zm}, zs={zs})");
-            }
-
+            RuleLog.Decision("TrollZones.LogOff:184", "nothing to do");
             return;
         }
 

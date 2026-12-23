@@ -270,47 +270,23 @@ internal static partial class HubRules
         if (!hubsOn || !setActive)
         {
             float speedFactor = tamed;
-            if (RuleLog.Due("HubRules.SpeedFactor:133", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("HubRules.SpeedFactor:133", RuleLog.StatusSeconds,
-                    $"HubRules.SpeedFactor: returns {speedFactor}");
-            }
-
-            return speedFactor;
+            return RuleLog.Decision("HubRules.SpeedFactor:133", speedFactor);
         }
 
         if (nearest >= 0f && Serves(nearest, ServeRadius))
         {
             const float hubSpeedFactor = HubSpeedFactor;
-            if (RuleLog.Due("HubRules.SpeedFactor:138", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("HubRules.SpeedFactor:138", RuleLog.StatusSeconds,
-                    $"HubRules.SpeedFactor: returns {hubSpeedFactor}");
-            }
-
-            return hubSpeedFactor;
+            return RuleLog.Decision("HubRules.SpeedFactor:138", hubSpeedFactor);
         }
 
         if (nearest >= 0f && nearest <= FarRadius)
         {
             float speedFactorResult = tamed;
-            if (RuleLog.Due("HubRules.SpeedFactor:143", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("HubRules.SpeedFactor:143", RuleLog.StatusSeconds,
-                    $"HubRules.SpeedFactor: returns {speedFactorResult}");
-            }
-
-            return speedFactorResult;
+            return RuleLog.Decision("HubRules.SpeedFactor:143", speedFactorResult);
         }
 
         float speedFactorValue = tamed * FarSpeedShare;
-        if (RuleLog.Due("HubRules.SpeedFactor:146", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubRules.SpeedFactor:146", RuleLog.StatusSeconds,
-                $"HubRules.SpeedFactor: returns {speedFactorValue}");
-        }
-
-        return speedFactorValue;
+        return RuleLog.Decision("HubRules.SpeedFactor:146", speedFactorValue);
     }
 
     /// Which hub a troll uses. `manual` = the hub number it was sent to (0 = none), `manualDistance` = flat distance to
@@ -329,34 +305,16 @@ internal static partial class HubRules
         if (manual > 0 && manualDistance >= 0f && manualDistance <= ManualReach)
         {
             int pick = manual;
-            if (RuleLog.Due("HubRules.Pick:157", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("HubRules.Pick:157", RuleLog.StatusSeconds, $"HubRules.Pick: returns {pick}");
-            }
-
-            return pick;
+            return RuleLog.Decision("HubRules.Pick:157", pick);
         }
 
         if (!(auto || manual > 0) || nearestNumber <= 0)
         {
-            if (RuleLog.Due("HubRules.Pick:162", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("HubRules.Pick:162", RuleLog.StatusSeconds,
-                    $"HubRules.Pick: returns 0 - inputs (manual={manual}, " +
-                    $"manualDistance={manualDistance}, nearestNumber={nearestNumber}, " +
-                    $"nearestDistance={nearestDistance}, auto={auto})");
-            }
-
-            return 0;
+            return RuleLog.Decision("HubRules.Pick:162", 0);
         }
 
         int pickResult = nearestDistance >= 0f && nearestDistance <= AutoReach ? nearestNumber : 0;
-        if (RuleLog.Due("HubRules.Pick:165", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubRules.Pick:165", RuleLog.StatusSeconds, $"HubRules.Pick: returns {pickResult}");
-        }
-
-        return pickResult;
+        return RuleLog.Decision("HubRules.Pick:165", pickResult);
     }
 
     /// May a troll whose hub is `hubDistance` (flat metres from the hub, -1 = it has no hub) farm at a spot `spotToHub`
