@@ -7,6 +7,7 @@ using System.Reflection;
 using BepInEx;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -29,7 +30,7 @@ namespace SteveTheTroll.Bootstrap;
     BepInDependency.DependencyFlags
         .SoftDependency)] // the stt_ console commands exist only with the developer's KydlTools
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-public sealed class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -40,7 +41,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     internal const string BundleName = "stevethetroll";
 
-    private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; set; }
@@ -67,7 +67,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         int adminShared =
             KyNetwork.ShareAdminOnly(ModSync.Sync,
                 Config); // network check + server-decided settings (KydlCore KyNetwork)
-        _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
         Loc.Register(HubText.En); // D-135: Troll Hub + its sign menu
 
@@ -76,22 +75,13 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         Bundle = KyBundles.Load(Plugin.BundleName);
         ModContent content = ModContent.Install();
 
-        new Harmony(ModGuid)
-            // the patches are declared in src/Integrations/Harmony (MIGRATION_DECISIONS A5)
-            .PatchAll(typeof(Plugin).Assembly);
+        KyPatches.ApplyAll(new Harmony(ModGuid), "parts of the mod do not work");
         _installer = new ModInstaller(Config, content);
         bool installed =
             _installer.Install(); // the KY hub page (F6) + the five features
         KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
-        Config.SettingChanged += (s, e) =>
-        {
-            if (_installer != null)
-            {
-                _installer.Refresh();
-            }
-        };
-        ModLog.Verbose("Plugin: features " + (installed ? "started" : "had failures") + " (layout " +
-                       Architecture.Tag + ", architecture marker " + Architecture.Marker + ")");
+        ModLog.Verbose("Plugin: Awake finished, installer " + (installed ? "ok" : "had failures") +
+                       ", " + adminShared + " setting(s) decided by the server");
         // 2026-11-15 (user): the stt_ console commands (test / debug helpers) exist only while the developer's
         // KydlTools is loaded - no unlock word.
         TestCommandList.Add();
@@ -104,11 +94,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         {
             RuleLog.Every("Plugin.Update", RuleLog.StatusSeconds,
                 $"Plugin.Update: entered (tick {Environment.TickCount})");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
         }
 
         if (!ModSettings.On)
@@ -142,7 +127,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     private void OnDestroy()
     {
-        Dispose();
         if (_installer != null)
         {
             _installer.Uninstall();
@@ -150,14 +134,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         }
 
         ModLog.Verbose($"Plugin: destroyed (tick {Environment.TickCount})");
-    }
-
-    /// <summary>Releases what the plugin owns: the watcher of the config file.</summary>
-    public void Dispose()
-    {
-        bool had = _cfgWatcher != null;
-        _cfgWatcher?.Dispose();
-        _cfgWatcher = null;
-        ModLog.Verbose($"Plugin.Dispose: config watcher {(had ? "disposed" : "was not set")}");
     }
 }
