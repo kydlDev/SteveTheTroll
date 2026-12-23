@@ -26,7 +26,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
     public string GetHoverName()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.GetHoverName", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.GetHoverName", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.GetHoverName", RuleLog.StatusSeconds,
                 $"BackpackChest.GetHoverName: entered (tick {Environment.TickCount})");
@@ -35,7 +35,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         Tameable t = Troll != null ? Troll.GetComponent<Tameable>() : null;
         string n = t != null ? t.GetHoverName() : "Troll";
         string getHoverName = Loc.T("stevethetroll_backpack_hover", n);
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.GetHoverName:38", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.GetHoverName:38", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.GetHoverName:38", RuleLog.StatusSeconds,
                 $"BackpackChest.GetHoverName: returns {getHoverName}");
@@ -63,7 +63,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             ModLog.Verbose($"BackpackChest.GetHoverOffset: entered (tick {Environment.TickCount})");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.GetHoverOffset:68", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.GetHoverOffset:68", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.GetHoverOffset:68", RuleLog.StatusSeconds,
                 $"BackpackChest.GetHoverOffset: returns 3f (tick {Environment.TickCount})");
@@ -74,14 +74,14 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.Interact", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.Interact", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.Interact", RuleLog.StatusSeconds, $"BackpackChest.Interact(user={user}, hold={hold}, alt={alt})");
         }
 
         if (hold)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.Interact:89", RuleLog.StatusSeconds))
+            if (RuleLog.Due("BackpackChest.Interact:89", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BackpackChest.Interact:89", RuleLog.StatusSeconds,
                     $"BackpackChest.Interact: returns false - inputs (user={user}, hold={hold}, " +
@@ -92,7 +92,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         }
 
         bool open = BackpackStore.Open(Troll, user);
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.Interact:101", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.Interact:101", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.Interact:101", RuleLog.StatusSeconds,
                 $"BackpackChest.Interact: returns {open}");
@@ -103,12 +103,12 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.UseItem", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.UseItem", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.UseItem", RuleLog.StatusSeconds, $"BackpackChest.UseItem(user={user}, item={item})");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.UseItem:119", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.UseItem:119", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.UseItem:119", RuleLog.StatusSeconds,
                 $"BackpackChest.UseItem: returns false - inputs (user={user}, item={item})");
@@ -140,7 +140,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         ModLog.Verbose("BackpackChest: " + TrollTaming.Tag(troll) + " chest " + (index + 1) + " collider " +
                        b.size.ToString("F2", CultureInfo.InvariantCulture) + " m (local), layer " + layer + ", ignores " + ignored +
                        " troll collider(s)");
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.Make:151", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.Make:151", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.Make:151", RuleLog.StatusSeconds,
                 $"BackpackChest.Make: returns {c} - inputs (copy={copy}, troll={troll}, index={index})");
@@ -164,7 +164,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         Bounds b = points.Count > 0
             ? Around(points)
             : new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1.6f, 0.8f, 0.9f));
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.MeshBounds:174", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.MeshBounds:174", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.MeshBounds:174", RuleLog.StatusSeconds,
                 $"BackpackChest.MeshBounds: returns {b} - inputs (copy={copy})");
@@ -184,7 +184,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             points.Add(copy.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.AddCorners:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.AddCorners:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.AddCorners:0", RuleLog.StatusSeconds,
                 $"BackpackChest.AddCorners: done - {points.Count} point(s) - inputs (mf={mf})");
@@ -200,7 +200,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             b.Encapsulate(points[i]);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.Around:208", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.Around:208", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.Around:208", RuleLog.StatusSeconds,
                 $"BackpackChest.Around: returns {b} - {points.Count} point(s)");
@@ -222,7 +222,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackChest.IgnoreTroll:229", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackChest.IgnoreTroll:229", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackChest.IgnoreTroll:229", RuleLog.StatusSeconds,
                 $"BackpackChest.IgnoreTroll: returns {ignored} - inputs (troll={troll})");

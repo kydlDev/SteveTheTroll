@@ -38,7 +38,7 @@ internal static class SlipperDropModel
         {
             ModLog.Warn("SlipperDropModel: parts prefab " + (parts != null) + ", ground child '" + GroundChild + "' " +
                         (ground != null) + " - the dropped item keeps the belt look");
-            if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.Build:35", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SlipperDropModel.Build:35", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SlipperDropModel.Build:35", RuleLog.StatusSeconds,
                     $"SlipperDropModel.Build: returns false - inputs (itemPrefab={itemPrefab})");
@@ -95,7 +95,7 @@ internal static class SlipperDropModel
         ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, LongestCollider, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
         bool build = ok;
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.Build:85", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperDropModel.Build:85", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperDropModel.Build:85", RuleLog.StatusSeconds,
                 $"SlipperDropModel.Build: returns {build}");
@@ -137,7 +137,7 @@ internal static class SlipperDropModel
         if (src == null || !src.HasProperty("_Color"))
         {
             Material tintedResult = src;
-            if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.Tinted:119", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SlipperDropModel.Tinted:119", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SlipperDropModel.Tinted:119", RuleLog.StatusSeconds,
                     $"SlipperDropModel.Tinted: returns {tintedResult}");
@@ -150,7 +150,7 @@ internal static class SlipperDropModel
         if (mats.TryGetValue(src, out copy))
         {
             Material copyResult = copy;
-            if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.Tinted:125", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SlipperDropModel.Tinted:125", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SlipperDropModel.Tinted:125", RuleLog.StatusSeconds,
                     $"SlipperDropModel.Tinted: returns {copyResult}");
@@ -183,7 +183,7 @@ internal static class SlipperDropModel
 
     private static Bounds MeshBounds(GameObject parts)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.MeshBounds", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperDropModel.MeshBounds", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperDropModel.MeshBounds", RuleLog.StatusSeconds, $"SlipperDropModel.MeshBounds(parts={parts})");
         }
@@ -209,7 +209,7 @@ internal static class SlipperDropModel
         }
 
         Bounds meshBounds = b;
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.MeshBounds:161", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperDropModel.MeshBounds:161", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperDropModel.MeshBounds:161", RuleLog.StatusSeconds,
                 $"SlipperDropModel.MeshBounds: returns {meshBounds}");
@@ -220,7 +220,7 @@ internal static class SlipperDropModel
 
     private static void Encapsulate(ref Bounds all, Transform ground, MeshFilter mf)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.Encapsulate", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperDropModel.Encapsulate", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperDropModel.Encapsulate", RuleLog.StatusSeconds,
                 $"SlipperDropModel.Encapsulate(all={all}, ground={ground}, mf={mf})");
@@ -228,7 +228,7 @@ internal static class SlipperDropModel
 
         if (mf.sharedMesh == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("SlipperDropModel.Encapsulate:169", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SlipperDropModel.Encapsulate:169", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SlipperDropModel.Encapsulate:169", RuleLog.StatusSeconds,
                     $"SlipperDropModel.Encapsulate: returns - inputs (all={all}, ground={ground}, " +

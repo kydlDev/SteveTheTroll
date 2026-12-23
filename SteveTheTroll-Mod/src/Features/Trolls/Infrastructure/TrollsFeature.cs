@@ -25,7 +25,7 @@ internal sealed class TrollsFeature : IFeature
 
     internal TrollsFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsFeature.TrollsFeature", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsFeature.TrollsFeature", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsFeature.TrollsFeature", RuleLog.StatusSeconds,
                 $"TrollsFeature.TrollsFeature(installedAtStart={installedAtStart})");
@@ -47,7 +47,7 @@ internal sealed class TrollsFeature : IFeature
         }
 
         bool trollsOn = ModSettings.TrollsOn;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsFeature.IsEnabled:37", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsFeature.IsEnabled:37", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsFeature.IsEnabled:37", RuleLog.StatusSeconds,
                 $"TrollsFeature.IsEnabled: returns {trollsOn}");
@@ -64,7 +64,7 @@ internal sealed class TrollsFeature : IFeature
                 $"TrollsFeature: switched on, but the trolls were not set up at start - restart the game to get them " +
                 $"(tick {Environment.TickCount})");
             bool startResult = _installed;
-            if (RuleLog.IsOn() && RuleLog.Due("TrollsFeature.Start:46", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollsFeature.Start:46", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollsFeature.Start:46", RuleLog.StatusSeconds,
                     $"TrollsFeature.Start: returns {startResult}");

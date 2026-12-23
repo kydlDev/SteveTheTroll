@@ -34,7 +34,7 @@ internal sealed class HubSignMenu : ISignMenuHost
 
     private HubSignMenu(HubSign sign, ZDO zdo)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.HubSignMenu", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.HubSignMenu", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.HubSignMenu", RuleLog.StatusSeconds, $"HubSignMenu.HubSignMenu(sign={sign}, zdo={zdo})");
         }
@@ -51,13 +51,13 @@ internal sealed class HubSignMenu : ISignMenuHost
 
     public string T(string key, params string[] args)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.T", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.T", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.T", RuleLog.StatusSeconds, $"HubSignMenu.T(key={key})");
         }
 
         string tResult = Loc.T(key, args);
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.T:46", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.T:46", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.T:46", RuleLog.StatusSeconds, $"HubSignMenu.T: returns {tResult}");
         }
@@ -70,7 +70,7 @@ internal sealed class HubSignMenu : ISignMenuHost
 
     public void Preview(string name, SignStyle style)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Preview", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Preview", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Preview", RuleLog.StatusSeconds, $"HubSignMenu.Preview(name={name}, style={style})");
         }
@@ -124,7 +124,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         {
             File.WriteAllText(PrefPath, style.Serialize());
             int savePreferred = style.Serialize().Length;
-            if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.SavePreferred:99", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSignMenu.SavePreferred:99", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSignMenu.SavePreferred:99", RuleLog.StatusSeconds,
                     $"HubSignMenu.SavePreferred: returns {savePreferred}");
@@ -145,7 +145,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         {
             SignStyle loadPreferred =
                 File.Exists(PrefPath) ? SignStyle.Parse(File.ReadAllText(PrefPath).Trim()) : null;
-            if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.LoadPreferred:112", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSignMenu.LoadPreferred:112", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSignMenu.LoadPreferred:112", RuleLog.StatusSeconds,
                     $"HubSignMenu.LoadPreferred: returns {loadPreferred}");
@@ -163,14 +163,14 @@ internal sealed class HubSignMenu : ISignMenuHost
     /// Opens the editor for `sign`. Expected outcome: 1 when open, 0 when the UI is not available.
     internal static int Open(HubSign sign)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Open", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Open", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Open", RuleLog.StatusSeconds, $"HubSignMenu.Open(sign={sign})");
         }
 
         if (sign == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Open:127", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSignMenu.Open:127", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSignMenu.Open:127", RuleLog.StatusSeconds,
                     $"HubSignMenu.Open: returns 0 - inputs (sign={sign})");
@@ -180,7 +180,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         }
 
         int show = Show(new HubSignMenu(sign, null), sign.SignName, sign.Style);
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Open:130", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Open:130", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Open:130", RuleLog.StatusSeconds, $"HubSignMenu.Open: returns {show}");
         }
@@ -192,14 +192,14 @@ internal sealed class HubSignMenu : ISignMenuHost
     /// when open.
     internal static int Open(HubInfo hub)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Open", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Open", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Open", RuleLog.StatusSeconds, $"HubSignMenu.Open(hub={hub})");
         }
 
         if (hub == null || hub.Zdo == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Open:139", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSignMenu.Open:139", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSignMenu.Open:139", RuleLog.StatusSeconds,
                     $"HubSignMenu.Open: returns 0 - inputs (hub={hub})");
@@ -211,7 +211,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         var sign = HubSign.Of(hub.Owner, hub.Number);
         var style = SignStyle.Parse(hub.Zdo.GetString(HubRegistry.StyleKey));
         int show = Show(new HubSignMenu(sign, hub.Zdo), hub.Name, style);
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Open:144", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Open:144", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Open:144", RuleLog.StatusSeconds, $"HubSignMenu.Open: returns {show}");
         }
@@ -236,7 +236,7 @@ internal sealed class HubSignMenu : ISignMenuHost
 
         _open = m;
         UiInputLock.Hold(LockName);
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Show:164", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Show:164", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Show:164", RuleLog.StatusSeconds,
                 $"HubSignMenu.Show: returns 1 - inputs (m={m}, name={name}, style={style})");
@@ -257,7 +257,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         HubSignMenu m = _open;
         if (m == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Tick:178", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSignMenu.Tick:178", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSignMenu.Tick:178", RuleLog.StatusSeconds,
                     $"HubSignMenu.Tick: returns (tick {Environment.TickCount})");
@@ -286,7 +286,7 @@ internal sealed class HubSignMenu : ISignMenuHost
 
     private void Closed()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSignMenu.Closed", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSignMenu.Closed", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSignMenu.Closed", RuleLog.StatusSeconds, $"HubSignMenu.Closed: entered (tick {Environment.TickCount})");
         }

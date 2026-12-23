@@ -44,7 +44,7 @@ internal static partial class TrollFarming
             LastScan = "best " + bestText;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarming.ReportScan:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarming.ReportScan:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.ReportScan:0", RuleLog.StatusSeconds,
                 $"TrollFarming.ReportScan: done - inputs (best={best}, bestD={bestD}) - {LastScan}");
@@ -59,7 +59,7 @@ internal static partial class TrollFarming
     {
         bool wanted = !(skip != null && skip(g)) && src.MinTier <= tier && src.Yields(goal.Item) &&
                       TrollFocus.SourceMatches(goal, src.PrefabName);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarming.Wanted:505", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarming.Wanted:505", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.Wanted:505", RuleLog.StatusSeconds,
                 $"TrollFarming.Wanted: returns {wanted} - inputs (g={g}, tier={tier})");
@@ -74,7 +74,7 @@ internal static partial class TrollFarming
     {
         bool small = src.Tier == TamingRules.TierNone || (src.Young && ModSettings.FarmSkipYoung.Value) ||
                      (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName));
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarming.TooSmall:518", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarming.TooSmall:518", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.TooSmall:518", RuleLog.StatusSeconds,
                 $"TrollFarming.TooSmall: returns {small} - inputs (src={src})");
@@ -86,7 +86,7 @@ internal static partial class TrollFarming
 
     private static FarInfo FarOf(int hash)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SearchRange.FarOf", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SearchRange.FarOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SearchRange.FarOf", RuleLog.StatusSeconds, $"SearchRange.FarOf(hash={hash})");
         }
@@ -95,7 +95,7 @@ internal static partial class TrollFarming
         if (FarKnown.TryGetValue(hash, out fi))
         {
             FarInfo farOf = fi;
-            if (RuleLog.IsOn() && RuleLog.Due("SearchRange.FarOf:538", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SearchRange.FarOf:538", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SearchRange.FarOf:538", RuleLog.StatusSeconds, $"SearchRange.FarOf: returns {farOf}");
             }
@@ -120,7 +120,7 @@ internal static partial class TrollFarming
 
         FarKnown[hash] = fi;
         FarInfo farOfResult = fi;
-        if (RuleLog.IsOn() && RuleLog.Due("SearchRange.FarOf:564", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SearchRange.FarOf:564", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SearchRange.FarOf:564", RuleLog.StatusSeconds, $"SearchRange.FarOf: returns {farOfResult}");
         }

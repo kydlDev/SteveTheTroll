@@ -25,14 +25,14 @@ internal static class CostumeUnlock
     /// Has this character worn the slippers at least once? Expected outcome: true once marked.
     internal static bool WornOnce(Player p)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.WornOnce", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeUnlock.WornOnce", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeUnlock.WornOnce", RuleLog.StatusSeconds, $"CostumeUnlock.WornOnce(p={p})");
         }
 
         bool wornOnce = p != null && p.m_customData != null &&
                         p.m_customData.ContainsKey(CostumeUnlockRules.WornKey);
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.WornOnce:28", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeUnlock.WornOnce:28", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeUnlock.WornOnce:28", RuleLog.StatusSeconds,
                 $"CostumeUnlock.WornOnce: returns {wornOnce}");
@@ -46,7 +46,7 @@ internal static class CostumeUnlock
     {
         if (p == null || p.m_customData == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.Mark:36", RuleLog.StatusSeconds))
+            if (RuleLog.Due("CostumeUnlock.Mark:36", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CostumeUnlock.Mark:36", RuleLog.StatusSeconds,
                     $"CostumeUnlock.Mark: returns false - inputs (p={p}, why={why})");
@@ -65,7 +65,7 @@ internal static class CostumeUnlock
         }
 
         bool wornOnce = WornOnce(p);
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.Mark:48", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeUnlock.Mark:48", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeUnlock.Mark:48", RuleLog.StatusSeconds, $"CostumeUnlock.Mark: returns {wornOnce}");
         }
@@ -79,7 +79,7 @@ internal static class CostumeUnlock
     {
         if (p == null || p.m_customData == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.Forget:56", RuleLog.StatusSeconds))
+            if (RuleLog.Due("CostumeUnlock.Forget:56", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CostumeUnlock.Forget:56", RuleLog.StatusSeconds,
                     $"CostumeUnlock.Forget: returns false - inputs (p={p})");
@@ -107,7 +107,7 @@ internal static class CostumeUnlock
             ModLog.Warn(
                 $"CostumeUnlock: Player.UpdateKnownRecipesList not found - the recipes show on the game's next " +
                 $"update (tick {Environment.TickCount})");
-            if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.RefreshRecipes:76", RuleLog.StatusSeconds))
+            if (RuleLog.Due("CostumeUnlock.RefreshRecipes:76", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CostumeUnlock.RefreshRecipes:76", RuleLog.StatusSeconds,
                     $"CostumeUnlock.RefreshRecipes: returns false - inputs (p={p})");
@@ -117,7 +117,7 @@ internal static class CostumeUnlock
         }
 
         _updateRecipes.Invoke(p, null);
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock.RefreshRecipes:80", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeUnlock.RefreshRecipes:80", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeUnlock.RefreshRecipes:80", RuleLog.StatusSeconds,
                 $"CostumeUnlock.RefreshRecipes: returns true - inputs (p={p})");
@@ -131,7 +131,7 @@ internal static class CostumeUnlock
     {
         internal static void Postfix(Humanoid __instance, ItemDrop.ItemData item, bool __result)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Equip.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Equip.Postfix", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Equip.Postfix", RuleLog.StatusSeconds,
                     $"Equip.Postfix(__instance={__instance}, item={item}, __result={__result})");
@@ -139,7 +139,7 @@ internal static class CostumeUnlock
 
             if (!ModSettings.On)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Equip.Postfix:91", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Equip.Postfix:91", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Equip.Postfix:91", RuleLog.StatusSeconds,
                         $"Equip.Postfix: returns - inputs (__instance={__instance}, item={item}, " +
@@ -154,7 +154,7 @@ internal static class CostumeUnlock
             if (!CostumeUnlockRules.ShouldMark(local, SlipperStatsPatch.IsSlippers(item), __result,
                     local && WornOnce(p)))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Equip.Postfix:99", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Equip.Postfix:99", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Equip.Postfix:99", RuleLog.StatusSeconds,
                         $"Equip.Postfix: returns - inputs (__instance={__instance}, item={item}, " +

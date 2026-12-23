@@ -34,7 +34,7 @@ internal static class TrollCensus
     /// A troll was just spawned near the bed (TrollSpawnBoost.SpawnOne). Expected outcome: the new count.
     internal static int Spawned()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Spawned", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCensus.Spawned", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCensus.Spawned", RuleLog.StatusSeconds, $"TrollCensus.Spawned: entered (tick {Environment.TickCount})");
         }
@@ -45,7 +45,7 @@ internal static class TrollCensus
         }
 
         int spawnedResult = Count;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Spawned:50", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCensus.Spawned:50", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCensus.Spawned:50", RuleLog.StatusSeconds, $"TrollCensus.Spawned: returns {spawnedResult}");
         }
@@ -70,7 +70,7 @@ internal static class TrollCensus
             counted = Step(zm, profile);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Tick:76", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCensus.Tick:76", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCensus.Tick:76", RuleLog.StatusSeconds,
                 $"TrollCensus.Tick: returns {counted} (tick {Environment.TickCount})");
@@ -107,7 +107,7 @@ internal static class TrollCensus
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Step:112", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCensus.Step:112", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCensus.Step:112", RuleLog.StatusSeconds,
                 $"TrollCensus.Step: returns {counted} - scanning {_scanning}");
@@ -145,7 +145,7 @@ internal static class TrollCensus
         _scanning = false;
         _nextStart = Time.time + RecountSeconds;
         Scan.Clear();
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Tally:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCensus.Tally:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCensus.Tally:0", RuleLog.StatusSeconds, $"TrollCensus.Tally: done - {n} troll(s) - inputs (bed={bed})");
         }

@@ -23,7 +23,7 @@ internal static class RidingPatch_SkipAi
     [HarmonyPriority(Priority.First)]
     private static bool Prefix(MonsterAI __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_SkipAi.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_SkipAi.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_SkipAi.Prefix", RuleLog.StatusSeconds, $"RidingPatch_SkipAi.Prefix(__instance={__instance})");
         }
@@ -33,7 +33,7 @@ internal static class RidingPatch_SkipAi
         if (RideSession.Troll == null)
         {
             bool prefixResult = RideSession.Troll == null;
-            if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_SkipAi.Prefix:23", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingPatch_SkipAi.Prefix:23", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_SkipAi.Prefix:23", RuleLog.StatusSeconds,
                     $"RidingPatch_SkipAi.Prefix: returns {prefixResult}");
@@ -44,7 +44,7 @@ internal static class RidingPatch_SkipAi
 
         Character c = __instance.GetComponent<Character>();
         bool prefixValue = !RideSession.IsRidden(c);
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_SkipAi.Prefix:27", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_SkipAi.Prefix:27", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_SkipAi.Prefix:27", RuleLog.StatusSeconds,
                 $"RidingPatch_SkipAi.Prefix: returns {prefixValue}");
@@ -63,7 +63,7 @@ internal static class RidingPatch_Controls
     internal static void Prefix(Player __instance, ref bool attack, ref bool attackHold, ref bool secondaryAttack,
         ref bool secondaryAttackHold, ref bool dodge)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Controls.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_Controls.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_Controls.Prefix", RuleLog.StatusSeconds,
                 $"RidingPatch_Controls.Prefix(__instance={__instance}, attack={attack}, attackHold={attackHold}, " +
@@ -86,7 +86,7 @@ internal static class RidingPatch_Interact
 {
     internal static bool Prefix(Tameable __instance, Humanoid user, bool hold, bool alt, ref bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Interact.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_Interact.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_Interact.Prefix", RuleLog.StatusSeconds,
                 $"RidingPatch_Interact.Prefix(__instance={__instance}, user={user}, hold={hold}, alt={alt}, " +
@@ -94,7 +94,7 @@ internal static class RidingPatch_Interact
         }
 
         bool prefixResult = RideInteract.Prefix(__instance, user, hold, alt, ref __result);
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Interact.Prefix:57", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_Interact.Prefix:57", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_Interact.Prefix:57", RuleLog.StatusSeconds,
                 $"RidingPatch_Interact.Prefix: returns {prefixResult}");
@@ -110,7 +110,7 @@ internal static class RidingPatch_Hover
 {
     internal static void Postfix(Tameable __instance, ref string __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Hover.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_Hover.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_Hover.Postfix", RuleLog.StatusSeconds,
                 $"RidingPatch_Hover.Postfix(__instance={__instance}, __result={__result})");
@@ -126,7 +126,7 @@ internal static class RidingPatch_PlayerDeath
 {
     internal static void Prefix(Player __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_PlayerDeath.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_PlayerDeath.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_PlayerDeath.Prefix", RuleLog.StatusSeconds,
                 $"RidingPatch_PlayerDeath.Prefix(__instance={__instance})");
@@ -141,7 +141,7 @@ internal static class RidingPatch_TrollDeath
 {
     internal static void Prefix(Character __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_TrollDeath.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_TrollDeath.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_TrollDeath.Prefix", RuleLog.StatusSeconds,
                 $"RidingPatch_TrollDeath.Prefix(__instance={__instance})");
@@ -159,7 +159,7 @@ internal static class RidingPatch_Teleport
 {
     internal static void Prefix(Player __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Teleport.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_Teleport.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_Teleport.Prefix", RuleLog.StatusSeconds, $"RidingPatch_Teleport.Prefix(__instance={__instance})");
         }
@@ -179,7 +179,7 @@ internal static class RidingPatch_MoveDirTrace
     {
         if (!RideSession.IsRidden(__instance) || TrollSaddle.Setting)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_MoveDirTrace.Prefix:114", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingPatch_MoveDirTrace.Prefix:114", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_MoveDirTrace.Prefix:114", RuleLog.StatusSeconds,
                     $"RidingPatch_MoveDirTrace.Prefix: returns - inputs (__instance={__instance}, " +
@@ -194,7 +194,7 @@ internal static class RidingPatch_MoveDirTrace
         // rate limit)
         if (!ModLog.IsDue("RidingPatch.moveDirTrace", 1d))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_MoveDirTrace.Prefix:121", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingPatch_MoveDirTrace.Prefix:121", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_MoveDirTrace.Prefix:121", RuleLog.StatusSeconds,
                     $"RidingPatch_MoveDirTrace.Prefix: returns - inputs (__instance={__instance}, " +
@@ -229,7 +229,7 @@ internal static class RidingBlock
 {
     internal static bool Ridden(BaseAI ai)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingBlock.Ridden", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingBlock.Ridden", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingBlock.Ridden", RuleLog.StatusSeconds, $"RidingBlock.Ridden(ai={ai})");
         }
@@ -238,7 +238,7 @@ internal static class RidingBlock
         // nobody rides (the usual case) = no component lookup
         if (ai == null || RideSession.Troll == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RidingBlock.Ridden:145", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingBlock.Ridden:145", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingBlock.Ridden:145", RuleLog.StatusSeconds,
                     $"RidingBlock.Ridden: returns false - inputs (ai={ai})");
@@ -249,7 +249,7 @@ internal static class RidingBlock
 
         Character c = ai.GetComponent<Character>();
         bool isRidden = RideSession.IsRidden(c);
-        if (RuleLog.IsOn() && RuleLog.Due("RidingBlock.Ridden:149", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingBlock.Ridden:149", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingBlock.Ridden:149", RuleLog.StatusSeconds, $"RidingBlock.Ridden: returns {isRidden}");
         }
@@ -263,7 +263,7 @@ internal static class RidingPatch_BlockMoveTo
 {
     internal static bool Prefix(BaseAI __instance, ref bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_BlockMoveTo.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_BlockMoveTo.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_BlockMoveTo.Prefix", RuleLog.StatusSeconds,
                 $"RidingPatch_BlockMoveTo.Prefix(__instance={__instance}, __result={__result})");
@@ -271,7 +271,7 @@ internal static class RidingPatch_BlockMoveTo
 
         if (!RidingBlock.Ridden(__instance))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_BlockMoveTo.Prefix:161", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingPatch_BlockMoveTo.Prefix:161", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_BlockMoveTo.Prefix:161", RuleLog.StatusSeconds,
                     $"RidingPatch_BlockMoveTo.Prefix: returns true - inputs (__instance={__instance}, " +
@@ -282,7 +282,7 @@ internal static class RidingPatch_BlockMoveTo
         }
 
         __result = false;
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_BlockMoveTo.Prefix:165", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_BlockMoveTo.Prefix:165", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_BlockMoveTo.Prefix:165", RuleLog.StatusSeconds,
                 $"RidingPatch_BlockMoveTo.Prefix: returns false - inputs (__instance={__instance}, " +
@@ -386,7 +386,7 @@ internal static class RidingPatch_BlockAttack
 {
     internal static bool Prefix(Humanoid __instance, ref bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_BlockAttack.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_BlockAttack.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_BlockAttack.Prefix", RuleLog.StatusSeconds,
                 $"RidingPatch_BlockAttack.Prefix(__instance={__instance}, __result={__result})");
@@ -394,7 +394,7 @@ internal static class RidingPatch_BlockAttack
 
         if (TrollSaddle.Attacking || !RideSession.IsRidden(__instance))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_BlockAttack.Prefix:202", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingPatch_BlockAttack.Prefix:202", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_BlockAttack.Prefix:202", RuleLog.StatusSeconds,
                     $"RidingPatch_BlockAttack.Prefix: returns true - inputs (__instance={__instance}, " +
@@ -405,7 +405,7 @@ internal static class RidingPatch_BlockAttack
         }
 
         __result = false;
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_BlockAttack.Prefix:206", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_BlockAttack.Prefix:206", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_BlockAttack.Prefix:206", RuleLog.StatusSeconds,
                 $"RidingPatch_BlockAttack.Prefix: returns false - inputs (__instance={__instance}, " +
@@ -422,7 +422,7 @@ internal static class RidingPatch_NameTag
 {
     internal static void Postfix(Character __instance, ref Vector3 __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_NameTag.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_NameTag.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_NameTag.Postfix", RuleLog.StatusSeconds,
                 $"RidingPatch_NameTag.Postfix(__instance={__instance}, __result={__result})");
@@ -441,7 +441,7 @@ internal static class RidingPatch_Camera
     {
         if (RideSession.Troll == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Camera.Postfix:6", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RidingPatch_Camera.Postfix:6", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RidingPatch_Camera.Postfix:6", RuleLog.StatusSeconds,
                     $"RidingPatch_Camera.Postfix: returns - nobody rides (dt={dt})");
@@ -451,7 +451,7 @@ internal static class RidingPatch_Camera
         }
 
         bool steadied = RideCamera.Steady(dt, ref pos, ref rot);
-        if (RuleLog.IsOn() && RuleLog.Due("RidingPatch_Camera.Postfix:11", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RidingPatch_Camera.Postfix:11", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RidingPatch_Camera.Postfix:11", RuleLog.StatusSeconds,
                 $"RidingPatch_Camera.Postfix: returns - steadied {steadied}, camera at {pos}");

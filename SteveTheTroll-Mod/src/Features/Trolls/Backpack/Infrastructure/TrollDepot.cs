@@ -86,7 +86,7 @@ internal static partial class TrollDepot
     /// Expected outcome: HubData.OuterRadius or 0.
     internal static float AnchorOuter(Vector3 anchor)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.AnchorOuter", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.AnchorOuter", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.AnchorOuter", RuleLog.StatusSeconds, $"TrollDepot.AnchorOuter(anchor={anchor})");
         }
@@ -96,7 +96,7 @@ internal static partial class TrollDepot
             if (Flat(h.Pos - anchor) < HubAnchorMetres)
             {
                 const float outerRadius = HubData.OuterRadius;
-                if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.AnchorOuter:100", RuleLog.StatusSeconds))
+                if (RuleLog.Due("TrollDepot.AnchorOuter:100", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("TrollDepot.AnchorOuter:100", RuleLog.StatusSeconds,
                         $"TrollDepot.AnchorOuter: returns {outerRadius}");
@@ -106,7 +106,7 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.AnchorOuter:112", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.AnchorOuter:112", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.AnchorOuter:112", RuleLog.StatusSeconds,
                 $"TrollDepot.AnchorOuter: returns 0f - inputs (anchor={anchor})");
@@ -152,7 +152,7 @@ internal static partial class TrollDepot
 
     internal static IEnumerable<ZNetView> Near(Vector3 at, string prefab)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Near", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Near", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Near", RuleLog.StatusSeconds, $"TrollDepot.Near(at={at}, prefab={prefab})");
         }
@@ -189,7 +189,7 @@ internal static partial class TrollDepot
 
     private static List<Container> Chests(Vector3 bed, long owner)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Chests", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Chests", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Chests", RuleLog.StatusSeconds, $"TrollDepot.Chests(bed={bed}, owner={owner})");
         }
@@ -222,7 +222,7 @@ internal static partial class TrollDepot
         }
 
         List<Container> chestsResult = list;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Chests:232", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Chests:232", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Chests:232", RuleLog.StatusSeconds, $"TrollDepot.Chests: returns {chestsResult}");
         }
@@ -257,7 +257,7 @@ internal static partial class TrollDepot
             found = TrollDepotBuild.Build(troll, bed, owner, out target, plan.AvoidBusy);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Plan:268", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Plan:268", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Plan:268", RuleLog.StatusSeconds,
                 $"TrollDepot.Plan: returns {found} - inputs (troll={troll}, bed={bed}, owner={owner})");
@@ -290,7 +290,7 @@ internal static partial class TrollDepot
                 Vector3.Distance(c.transform.position, troll.transform.position), reachable));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.GatherFacts:300", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.GatherFacts:300", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.GatherFacts:300", RuleLog.StatusSeconds, $"TrollDepot.GatherFacts: returns {unreachable}");
         }
@@ -315,7 +315,7 @@ internal static partial class TrollDepot
                         ? $" ({unreachable} chest(s) with room have no path for the " +
                           $"troll{noPathText})"
                         : ""));
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Take:325", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Take:325", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Take:325", RuleLog.StatusSeconds, $"TrollDepot.Take: returns {at}");
         }
@@ -327,7 +327,7 @@ internal static partial class TrollDepot
     /// is there.
     internal static bool Busy(Vector3 at, Character me)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Busy", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Busy", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Busy", RuleLog.StatusSeconds, $"TrollDepot.Busy(at={at}, me={me})");
         }
@@ -341,7 +341,7 @@ internal static partial class TrollDepot
 
             if (DepotRules.Crowded(Flat(c.transform.position - at), BusyRadius))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Busy:353", RuleLog.StatusSeconds))
+                if (RuleLog.Due("TrollDepot.Busy:353", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("TrollDepot.Busy:353", RuleLog.StatusSeconds,
                         $"TrollDepot.Busy: returns true - inputs (at={at}, me={me})");
@@ -351,7 +351,7 @@ internal static partial class TrollDepot
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Busy:365", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Busy:365", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Busy:365", RuleLog.StatusSeconds,
                 $"TrollDepot.Busy: returns false - inputs (at={at}, me={me})");
@@ -362,7 +362,7 @@ internal static partial class TrollDepot
 
     private static bool ReservedByOther(Container c, Character me)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.ReservedByOther", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.ReservedByOther", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.ReservedByOther", RuleLog.StatusSeconds, $"TrollDepot.ReservedByOther(c={c}, me={me})");
         }
@@ -374,7 +374,7 @@ internal static partial class TrollDepot
 
     private static void Reserve(Container c, Character me)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Reserve", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Reserve", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Reserve", RuleLog.StatusSeconds, $"TrollDepot.Reserve(c={c}, me={me})");
         }
@@ -390,7 +390,7 @@ internal static partial class TrollDepot
     /// D-160 (test hooks): reserves a chest for a troll that does not exist, as a troll on its way would.
     internal static void ReserveForTest(Container c)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.ReserveForTest", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.ReserveForTest", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.ReserveForTest", RuleLog.StatusSeconds, $"TrollDepot.ReserveForTest(c={c})");
         }
@@ -400,7 +400,7 @@ internal static partial class TrollDepot
 
     private static void Release(Character me)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Release", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Release", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Release", RuleLog.StatusSeconds, $"TrollDepot.Release(me={me})");
         }
@@ -443,7 +443,7 @@ internal static partial class TrollDepot
             ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " unload not done - " + gate.Reason);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Unload:457", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Unload:457", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Unload:457", RuleLog.StatusSeconds, $"TrollDepot.Unload: returns {moved} - left {left}");
         }

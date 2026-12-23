@@ -29,7 +29,7 @@ internal static partial class TrollRegistry
             ModLog.Info("TrollRegistry: unnamed tamed troll [" + id + "] named '" + n + "' (D-047: never 'Troll')");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.NameIfUnnamed:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.NameIfUnnamed:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.NameIfUnnamed:0", RuleLog.StatusSeconds,
                 $"TrollRegistry.NameIfUnnamed: done - inputs (c={c}, id={id}, name={t.Name})");
@@ -93,7 +93,7 @@ internal static partial class TrollRegistry
     private static bool ScanDue(Dictionary<string, float> lastAt, string id, float now, float period)
     {
         bool due = _forceRead || ((!lastAt.TryGetValue(id, out float last) || now - last >= period) && HasBudget());
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.ScanDue:565", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.ScanDue:565", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.ScanDue:565", RuleLog.StatusSeconds, $"TrollRegistry.ScanDue: returns {due} - id {id}");
         }
@@ -109,7 +109,7 @@ internal static partial class TrollRegistry
         bool moved = !BiomeFrom.TryGetValue(t.Id, out Vector3 from) ||
                      (pos - from).sqrMagnitude > BiomeMoveMeters * BiomeMoveMeters;
         bool due = _forceRead || ((t.Biome.Length == 0 || moved) && HasBudget());
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.BiomeDue:580", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.BiomeDue:580", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.BiomeDue:580", RuleLog.StatusSeconds,
                 $"TrollRegistry.BiomeDue: returns {due} - id {t.Id}");
@@ -122,7 +122,7 @@ internal static partial class TrollRegistry
     private static bool HasBudget()
     {
         bool has = !ScanBudget.OutOfTime(RefreshClock.Elapsed.TotalMilliseconds, HeavyBudgetMs);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.HasBudget:591", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.HasBudget:591", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.HasBudget:591", RuleLog.StatusSeconds, $"TrollRegistry.HasBudget: returns {has}");
         }

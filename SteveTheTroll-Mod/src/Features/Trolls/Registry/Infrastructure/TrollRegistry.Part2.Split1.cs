@@ -15,7 +15,7 @@ internal static partial class TrollRegistry
 {
     private static void Save()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.Save", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.Save", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.Save", RuleLog.StatusSeconds, $"TrollRegistry.Save: entered (tick {Environment.TickCount})");
         }
@@ -23,7 +23,7 @@ internal static partial class TrollRegistry
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.Save:487", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollRegistry.Save:487", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollRegistry.Save:487", RuleLog.StatusSeconds,
                     $"TrollRegistry.Save: returns (tick {Environment.TickCount})");
@@ -47,7 +47,7 @@ internal static partial class TrollRegistry
     {
         internal static void Postfix(Tameable __instance)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Death.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Death.Postfix", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Death.Postfix", RuleLog.StatusSeconds, $"Death.Postfix(__instance={__instance})");
             }
@@ -56,7 +56,7 @@ internal static partial class TrollRegistry
             if (c == null || !TrollTaming.IsTroll(c) || Player.m_localPlayer == null ||
                 TrollTaming.Owner(c) != Player.m_localPlayer.GetPlayerID())
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Death.Postfix:521", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Death.Postfix:521", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Death.Postfix:521", RuleLog.StatusSeconds,
                         $"Death.Postfix: returns - inputs (__instance={__instance})");

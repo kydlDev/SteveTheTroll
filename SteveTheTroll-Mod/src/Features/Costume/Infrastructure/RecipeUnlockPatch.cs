@@ -45,7 +45,7 @@ internal static class RecipeUnlockPatch
 
     private static HashSet<string> Known(Player p)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.Known", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.Known", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.Known", RuleLog.StatusSeconds, $"RecipeUnlockPatch.Known(p={p})");
         }
@@ -56,7 +56,7 @@ internal static class RecipeUnlockPatch
         }
 
         HashSet<string> knownResult = _known(p);
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.Known:64", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.Known:64", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.Known:64", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.Known: returns {knownResult}");
@@ -69,7 +69,7 @@ internal static class RecipeUnlockPatch
     /// true only when all are.
     internal static bool AllKnown(ICollection<string> items, ICollection<string> known)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.AllKnown", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.AllKnown", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.AllKnown", RuleLog.StatusSeconds, $"RecipeUnlockPatch.AllKnown(items={items}, known={known})");
         }
@@ -87,7 +87,7 @@ internal static class RecipeUnlockPatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.AllKnown:96", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.AllKnown:96", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.AllKnown:96", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.AllKnown: returns {all} - inputs (items={items}, known={known})");
@@ -121,7 +121,7 @@ internal static class RecipeUnlockPatch
             LogMissing(p, names, known, complete);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.CostumeComplete:128", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.CostumeComplete:128", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.CostumeComplete:128", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.CostumeComplete: returns {complete} - inputs (p={p}, db={db})");
@@ -145,7 +145,7 @@ internal static class RecipeUnlockPatch
                            p.GetPlayerName() + (all ? "" : " - not known yet: " + missing));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.LogMissing:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.LogMissing:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.LogMissing:0", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.LogMissing: all {all}, missing '{missing}'");
@@ -156,7 +156,7 @@ internal static class RecipeUnlockPatch
     /// material.
     internal static bool AnyKnown(IEnumerable<string> materials, ICollection<string> known)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.AnyKnown", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.AnyKnown", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.AnyKnown", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.AnyKnown(materials={materials}, known={known})");
@@ -175,7 +175,7 @@ internal static class RecipeUnlockPatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.AnyKnown:181", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.AnyKnown:181", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.AnyKnown:181", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.AnyKnown: returns {any} - inputs (materials={materials}, " +
@@ -198,7 +198,7 @@ internal static class RecipeUnlockPatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.Postfix:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.Postfix:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.Postfix:0", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.Postfix: relevant {relevant} - inputs (__instance={__instance}, " +
@@ -242,7 +242,7 @@ internal static class RecipeUnlockPatch
                            string.Join(", ", names) + ")");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.Discover:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.Discover:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.Discover:0", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.Discover: done - result {result}, before {before}, any {any} - inputs " +
@@ -267,7 +267,7 @@ internal static class RecipeUnlockPatch
             Held.Remove(piece.m_item.name);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatch.ForCostume:265", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatch.ForCostume:265", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatch.ForCostume:265", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatch.ForCostume: returns {result} - worn {worn} - inputs (piece={piece}, " +

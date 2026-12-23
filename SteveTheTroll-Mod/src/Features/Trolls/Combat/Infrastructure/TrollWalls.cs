@@ -36,7 +36,7 @@ internal static class TrollWalls
     /// The troll may break fortress walls (tamed, level 3+). Expected outcome: true for a tamed 2-star troll.
     internal static bool Breaks(Character troll)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.Breaks", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollWalls.Breaks", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWalls.Breaks", RuleLog.StatusSeconds, $"TrollWalls.Breaks(troll={troll})");
         }
@@ -49,13 +49,13 @@ internal static class TrollWalls
     /// the like.
     internal static bool IsWall(GameObject g)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.IsWall", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollWalls.IsWall", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWalls.IsWall", RuleLog.StatusSeconds, $"TrollWalls.IsWall(g={g})");
         }
 
         bool isWall = g != null && g.GetComponent<WearNTear>() != null && BreakRules.FortressWall(g.name);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.IsWall:60", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollWalls.IsWall:60", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWalls.IsWall:60", RuleLog.StatusSeconds, $"TrollWalls.IsWall: returns {isWall}");
         }
@@ -72,7 +72,7 @@ internal static class TrollWalls
             ModLog.Info("TrollWalls: " + (troll != null ? TrollTaming.Tag(troll) : "?") + " (level " +
                         (troll != null ? troll.GetLevel() : 0) + ") cannot break " + (wall != null ? wall.name : "?") +
                         " - only 2-star trolls break fortress walls");
-            if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.Order:81", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollWalls.Order:81", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollWalls.Order:81", RuleLog.StatusSeconds,
                     $"TrollWalls.Order: returns false - inputs (troll={troll}, wall={wall}, " +
@@ -111,7 +111,7 @@ internal static class TrollWalls
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.Assist:119", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollWalls.Assist:119", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWalls.Assist:119", RuleLog.StatusSeconds, $"TrollWalls.Assist: returns {sent}");
         }
@@ -124,7 +124,7 @@ internal static class TrollWalls
     {
         bool joins = c != null && !c.IsDead() && Breaks(c) && TrollTaming.Owner(c) == p.GetPlayerID() &&
                      Vector3.Distance(c.transform.position, p.transform.position) <= ModSettings.DefendRange.Value;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.Joins:132", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollWalls.Joins:132", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWalls.Joins:132", RuleLog.StatusSeconds, $"TrollWalls.Joins: returns {joins} - inputs (c={c})");
         }
@@ -145,7 +145,7 @@ internal static class TrollWalls
             sent = TrollOrderService.Send(new BreakSourceCommand(c, wall, focus));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollWalls.SendBreak:153", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollWalls.SendBreak:153", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWalls.SendBreak:153", RuleLog.StatusSeconds,
                 $"TrollWalls.SendBreak: returns {sent} - idle {idle}");
@@ -178,7 +178,7 @@ internal static class TrollWalls
                 // nothing else to do for this case
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("WallHit.Prefix:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("WallHit.Prefix:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("WallHit.Prefix:0", RuleLog.StatusSeconds,
                     $"WallHit.Prefix: done - inputs (__instance={__instance}, hit={hit}), attacker {attacker}");
@@ -201,7 +201,7 @@ internal static class TrollWalls
                             hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("WallHit.Boost:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("WallHit.Boost:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("WallHit.Boost:0", RuleLog.StatusSeconds, $"WallHit.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
             }

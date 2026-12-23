@@ -63,7 +63,7 @@ internal static class CostumeBodyPatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBodyPatch.Postfix:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBodyPatch.Postfix:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBodyPatch.Postfix:0", RuleLog.StatusSeconds,
                 $"CostumeBodyPatch.Postfix: done - body {body} - inputs (__instance={__instance})");
@@ -100,7 +100,7 @@ internal static class CostumeBodyPatch
                            (anim != null ? "always animates" : "not found"));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBodyPatch.HideBody:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBodyPatch.HideBody:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBodyPatch.HideBody:0", RuleLog.StatusSeconds,
                 $"CostumeBodyPatch.HideBody: done - was {was} - inputs (inst={inst})");
@@ -120,7 +120,7 @@ internal static class CostumeBodyPatch
         ModLog.Verbose("CostumeBodyPatch: " + inst.name +
                        " costume incomplete - own body shown again, animator culling " +
                        (anim != null ? anim.cullingMode.ToString() : "-"));
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBodyPatch.ShowBody:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBodyPatch.ShowBody:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBodyPatch.ShowBody:0", RuleLog.StatusSeconds,
                 $"CostumeBodyPatch.ShowBody: done - inputs (inst={inst}, saved={saved})");

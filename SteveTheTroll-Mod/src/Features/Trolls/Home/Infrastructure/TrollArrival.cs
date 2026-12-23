@@ -55,7 +55,7 @@ internal sealed class TrollArrival : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollArrival.Update:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollArrival.Update:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollArrival.Update:0", RuleLog.StatusSeconds, $"TrollArrival.Update: done (tick {Environment.TickCount})");
         }
@@ -82,7 +82,7 @@ internal sealed class TrollArrival : MonoBehaviour
             Destroy(this);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollArrival.CheckArrived:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollArrival.CheckArrived:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollArrival.CheckArrived:0", RuleLog.StatusSeconds,
                 $"TrollArrival.CheckArrived: distance {d:F1} m, late {late}");
@@ -107,7 +107,7 @@ internal sealed class TrollArrival : MonoBehaviour
         ModLog.Info("TrollArrival: " + TrollTaming.Tag(troll) + " walks to " + player.GetPlayerName() + " (" +
                     Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1", CultureInfo.InvariantCulture) + " m)");
         TrollArrival begin = a;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollArrival.Begin:105", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollArrival.Begin:105", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollArrival.Begin:105", RuleLog.StatusSeconds, $"TrollArrival.Begin: returns {begin}");
         }
@@ -117,13 +117,13 @@ internal sealed class TrollArrival : MonoBehaviour
 
     private string Shown()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollArrival.Shown", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollArrival.Shown", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollArrival.Shown", RuleLog.StatusSeconds, $"TrollArrival.Shown: entered (tick {Environment.TickCount})");
         }
 
         string shownName = TrollTaming.ShownName(this);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollArrival.Shown:123", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollArrival.Shown:123", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollArrival.Shown:123", RuleLog.StatusSeconds, $"TrollArrival.Shown: returns {shownName}");
         }

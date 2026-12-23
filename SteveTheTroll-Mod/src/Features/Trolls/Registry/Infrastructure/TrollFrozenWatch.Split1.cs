@@ -25,7 +25,7 @@ internal static partial class TrollFrozenWatch
     /// done; false (nothing changed) when the scene's instance table cannot be reached.
     private static bool DropInstanceKeepZdo(ZNetView view)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds, $"Watch.DropInstanceKeepZdo(view={view})");
         }
@@ -35,7 +35,7 @@ internal static partial class TrollFrozenWatch
             AccessTools.Field(typeof(ZNetScene), "m_instances")?.GetValue(ZNetScene.instance) as IDictionary;
         if (zdo == null || instances == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Watch.DropInstanceKeepZdo:486", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Watch.DropInstanceKeepZdo:486", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Watch.DropInstanceKeepZdo:486", RuleLog.StatusSeconds,
                     $"Watch.DropInstanceKeepZdo: returns false - inputs (view={view})");
@@ -47,7 +47,7 @@ internal static partial class TrollFrozenWatch
         view.ResetZDO();
         instances.Remove(zdo);
         Object.Destroy(view.gameObject);
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.DropInstanceKeepZdo:500", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.DropInstanceKeepZdo:500", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.DropInstanceKeepZdo:500", RuleLog.StatusSeconds,
                 $"Watch.DropInstanceKeepZdo: returns true - inputs (view={view})");
@@ -64,7 +64,7 @@ internal static partial class TrollFrozenWatch
         if (hub == null || d <= 0f)
         {
             // no route known: the lower rungs and the player's message have to do
-            if (RuleLog.IsOn() && RuleLog.Due("Watch.CatchUp:517", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Watch.CatchUp:517", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Watch.CatchUp:517", RuleLog.StatusSeconds,
                     $"Watch.CatchUp: returns - inputs (z={z}, c={c}, w={w}, pos={pos}, me={me})");
@@ -106,7 +106,7 @@ internal static partial class TrollFrozenWatch
 
     private static void Tell(Watch w, Vector3 pos, float still)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Tell", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Tell", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Tell", RuleLog.StatusSeconds, $"Watch.Tell(w={w}, pos={pos}, still={still})");
         }

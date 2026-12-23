@@ -58,7 +58,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     private void Awake()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Awake", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Awake", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Awake", RuleLog.StatusSeconds, $"HubSign.Awake: entered (tick {Environment.TickCount})");
         }
@@ -75,7 +75,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         if (_nview == null || _nview.GetZDO() == null)
         {
             // the build ghost: no ZDO
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.Awake:66", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.Awake:66", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.Awake:66", RuleLog.StatusSeconds,
                     $"HubSign.Awake: returns (tick {Environment.TickCount})");
@@ -101,13 +101,13 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     public string GetHoverName()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.GetHoverName", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.GetHoverName", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.GetHoverName", RuleLog.StatusSeconds, $"HubSign.GetHoverName: entered (tick {Environment.TickCount})");
         }
 
         string getHoverName = Loc.T("stevethetroll_hub_piece");
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.GetHoverName:83", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.GetHoverName:83", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.GetHoverName:83", RuleLog.StatusSeconds, $"HubSign.GetHoverName: returns {getHoverName}");
         }
@@ -122,7 +122,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
             ModLog.Verbose($"HubSign.GetHoverOffset: entered (tick {Environment.TickCount})");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.GetHoverOffset:89", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.GetHoverOffset:89", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.GetHoverOffset:89", RuleLog.StatusSeconds,
                 $"HubSign.GetHoverOffset: returns 0f (tick {Environment.TickCount})");
@@ -141,7 +141,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         string text = "\"" + SignName + "\"";
         text += Mine ? "\n[<color=yellow><b>$KEY_Use</b></color>] " + Loc.T("stevethetroll_hub_hover_edit") : "";
         string getHoverText = Localization.instance != null ? Localization.instance.Localize(text) : text;
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.GetHoverText:97", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.GetHoverText:97", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.GetHoverText:97", RuleLog.StatusSeconds, $"HubSign.GetHoverText: returns {getHoverText}");
         }
@@ -151,14 +151,14 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     public bool Interact(Humanoid user, bool hold, bool alt)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Interact", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Interact", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Interact", RuleLog.StatusSeconds, $"HubSign.Interact(user={user}, hold={hold}, alt={alt})");
         }
 
         if (hold || !ModSettings.On || !Mine)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.Interact:105", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.Interact:105", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.Interact:105", RuleLog.StatusSeconds,
                     $"HubSign.Interact: returns false - inputs (user={user}, hold={hold}, alt={alt})");
@@ -168,7 +168,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         }
 
         bool interact = HubSignMenu.Open(this) == 1;
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Interact:108", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Interact:108", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Interact:108", RuleLog.StatusSeconds, $"HubSign.Interact: returns {interact}");
         }
@@ -178,12 +178,12 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     public bool UseItem(Humanoid user, ItemDrop.ItemData item)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.UseItem", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.UseItem", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.UseItem", RuleLog.StatusSeconds, $"HubSign.UseItem(user={user}, item={item})");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.UseItem:114", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.UseItem:114", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.UseItem:114", RuleLog.StatusSeconds,
                 $"HubSign.UseItem: returns false - inputs (user={user}, item={item})");
@@ -196,7 +196,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     {
         if (_nview == null || !_nview.IsValid())
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.Refresh:121", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.Refresh:121", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.Refresh:121", RuleLog.StatusSeconds,
                     $"HubSign.Refresh: returns (tick {Environment.TickCount})");
@@ -215,7 +215,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
         if (zdo.DataRevision == _lastRev)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.Refresh:134", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.Refresh:134", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.Refresh:134", RuleLog.StatusSeconds,
                     $"HubSign.Refresh: returns (tick {Environment.TickCount})");
@@ -243,7 +243,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     {
         if (_text == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.Draw:156", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.Draw:156", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.Draw:156", RuleLog.StatusSeconds,
                     $"HubSign.Draw: returns - inputs (name={name}, style={style})");
@@ -271,7 +271,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     internal void Preview(string name, SignStyle style)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Preview", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Preview", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Preview", RuleLog.StatusSeconds, $"HubSign.Preview(name={name}, style={style})");
         }
@@ -283,14 +283,14 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     internal void EndPreview()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.EndPreview", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.EndPreview", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.EndPreview", RuleLog.StatusSeconds, $"HubSign.EndPreview: entered (tick {Environment.TickCount})");
         }
 
         if (_previewStyle == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.EndPreview:183", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.EndPreview:183", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.EndPreview:183", RuleLog.StatusSeconds,
                     $"HubSign.EndPreview: returns (tick {Environment.TickCount})");
@@ -328,14 +328,14 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
 
     internal static string Clean(string name)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Clean", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Clean", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Clean", RuleLog.StatusSeconds, $"HubSign.Clean(name={name})");
         }
 
         if (string.IsNullOrEmpty(name))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubSign.Clean:218", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubSign.Clean:218", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubSign.Clean:218", RuleLog.StatusSeconds,
                     $"HubSign.Clean: returns \"\" - inputs (name={name})");
@@ -360,7 +360,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         }
 
         string concat = string.Concat(letters);
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Clean:236", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Clean:236", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Clean:236", RuleLog.StatusSeconds, $"HubSign.Clean: returns {concat}");
         }
@@ -371,7 +371,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
     /// The loaded sign of hub (owner, number), or null (the hub is not near).
     internal static HubSign Of(long owner, int number)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Of", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Of", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Of", RuleLog.StatusSeconds, $"HubSign.Of(owner={owner}, number={number})");
         }
@@ -381,7 +381,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
             if (s != null && s.OwnerId == owner && s.Number == number)
             {
                 HubSign ofResult = s;
-                if (RuleLog.IsOn() && RuleLog.Due("HubSign.Of:247", RuleLog.StatusSeconds))
+                if (RuleLog.Due("HubSign.Of:247", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("HubSign.Of:247", RuleLog.StatusSeconds, $"HubSign.Of: returns {ofResult}");
                 }
@@ -390,7 +390,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HubSign.Of:251", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubSign.Of:251", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubSign.Of:251", RuleLog.StatusSeconds,
                 $"HubSign.Of: returns null - inputs (owner={owner}, number={number})");

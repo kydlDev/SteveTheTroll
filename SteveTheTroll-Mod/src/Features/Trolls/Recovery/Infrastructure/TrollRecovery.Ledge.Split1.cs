@@ -28,7 +28,7 @@ internal sealed partial class TrollRecovery
         {
             // no move this frame: the stall counter of LedgeDone ends the walk
             string key = "TrollRecovery.ledgestep." + TrollTaming.Tag(this);
-            if (RuleLog.IsOn() && RuleLog.Due(key, 1d))
+            if (RuleLog.Due(key, 1d))
             {
                 RuleLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1", CultureInfo.InvariantCulture) +
                                       " towards " + next.ToString("F1", CultureInfo.InvariantCulture) + ": " +
@@ -49,7 +49,7 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.LedgeMove:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.LedgeMove:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.LedgeMove:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.LedgeMove: done - zone loaded {zoneLoaded} - inputs (pos={pos}, offset={offset})");
@@ -61,7 +61,7 @@ internal sealed partial class TrollRecovery
     // ledge walk does not walk through trunks, rocks and walls.
     private bool Blocked(Vector3 from, Vector3 to)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Blocked", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.Blocked", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.Blocked", RuleLog.StatusSeconds, $"TrollRecovery.Blocked(from={from}, to={to})");
         }
@@ -87,7 +87,7 @@ internal sealed partial class TrollRecovery
 
             _lastBlocker = c.name + " (" + LayerMask.LayerToName(c.gameObject.layer) + ") " +
                            LedgeHits[i].distance.ToString("F1", CultureInfo.InvariantCulture) + " m ahead";
-            if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Blocked:540", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollRecovery.Blocked:540", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollRecovery.Blocked:540", RuleLog.StatusSeconds,
                     $"TrollRecovery.Blocked: returns true - inputs (from={from}, to={to})");
@@ -96,7 +96,7 @@ internal sealed partial class TrollRecovery
             return true;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Blocked:551", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.Blocked:551", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.Blocked:551", RuleLog.StatusSeconds,
                 $"TrollRecovery.Blocked: returns false - inputs (from={from}, to={to})");

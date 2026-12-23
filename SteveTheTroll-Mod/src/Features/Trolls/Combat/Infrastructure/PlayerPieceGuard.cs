@@ -38,7 +38,7 @@ internal static class PlayerPieceGuard
                 SayOnce(__instance, attacker);
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("GuardDamage.Prefix:43", RuleLog.StatusSeconds))
+            if (RuleLog.Due("GuardDamage.Prefix:43", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("GuardDamage.Prefix:43", RuleLog.StatusSeconds,
                     $"GuardDamage.Prefix: returns {pass} - inputs (__instance={__instance}, hit={hit})");
@@ -61,7 +61,7 @@ internal static class PlayerPieceGuard
                             piece.name + " - no damage (D-172)");
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("GuardDamage.SayOnce:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("GuardDamage.SayOnce:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("GuardDamage.SayOnce:0", RuleLog.StatusSeconds, $"GuardDamage.SayOnce: said {Said.Count} piece(s)");
             }

@@ -52,14 +52,14 @@ internal static class TrollFlight
     /// </summary>
     internal static string Facts(Character troll)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFlight.Facts", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFlight.Facts", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFlight.Facts", RuleLog.StatusSeconds, $"TrollFlight.Facts(troll={troll})");
         }
 
         if (troll == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollFlight.Facts:46", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollFlight.Facts:46", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollFlight.Facts:46", RuleLog.StatusSeconds,
                     $"TrollFlight.Facts: returns \"gone\" - inputs (troll={troll})");

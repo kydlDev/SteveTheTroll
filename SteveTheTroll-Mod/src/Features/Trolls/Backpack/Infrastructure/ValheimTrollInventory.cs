@@ -16,7 +16,7 @@ internal sealed class ValheimTrollInventory : ITrollInventory
 
     internal ValheimTrollInventory(ZNetView view)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollInventory.ValheimTrollInventory", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollInventory.ValheimTrollInventory", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollInventory.ValheimTrollInventory", RuleLog.StatusSeconds,
                 $"ValheimTrollInventory.ValheimTrollInventory(view={view})");

@@ -39,7 +39,7 @@ internal static class TrollOrderSend
                 break;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Execute:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderSend.Execute:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderSend.Execute:0", RuleLog.StatusSeconds,
                 $"TrollOrderSend.Execute: returns {sent} - order {kind}");
@@ -67,7 +67,7 @@ internal static class TrollOrderSend
         }
 
         bool accepted = rec.Sent;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Attack:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderSend.Attack:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderSend.Attack:0", RuleLog.StatusSeconds, $"TrollOrderSend.Attack: returns {accepted}");
         }
@@ -92,7 +92,7 @@ internal static class TrollOrderSend
                 Notify.Kind.Farm);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Break:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderSend.Break:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderSend.Break:0", RuleLog.StatusSeconds, $"TrollOrderSend.Break: returns {ok} - order {kind}");
         }
@@ -114,7 +114,7 @@ internal static class TrollOrderSend
 
         ModLog.Info("TrollOrders: attack key on nothing - " + TrollTaming.Tag(scene.Troll) + " farms (focus '" +
                     focus + "') " + started);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Farm:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderSend.Farm:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderSend.Farm:0", RuleLog.StatusSeconds, $"TrollOrderSend.Farm: returns {started}");
         }

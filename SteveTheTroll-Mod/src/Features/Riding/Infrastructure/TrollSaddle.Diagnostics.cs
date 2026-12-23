@@ -19,7 +19,7 @@ internal sealed partial class TrollSaddle
     /// Lab only: start / stop collecting (LateUpdate, after the rider was pinned to the seat).
     internal void Sample(bool on)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.Sample", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.Sample", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.Sample", RuleLog.StatusSeconds, $"TrollSaddle.Sample(on={on})");
         }
@@ -109,7 +109,7 @@ internal sealed partial class TrollSaddle
 
         float average = counted > 0 ? sum / counted : 0f;
         float sd = counted > 1 ? Mathf.Sqrt(Mathf.Max(0f, sumSq / counted - average * average)) : 0f;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.Deviation:105", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.Deviation:105", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.Deviation:105", RuleLog.StatusSeconds,
                 $"TrollSaddle.Deviation: returns {sd} - counted {counted}");
@@ -131,7 +131,7 @@ internal sealed partial class TrollSaddle
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.CountStutter:127", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.CountStutter:127", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.CountStutter:127", RuleLog.StatusSeconds,
                 $"TrollSaddle.CountStutter: returns {stutter} - inputs (median={median})");
@@ -152,7 +152,7 @@ internal sealed partial class TrollSaddle
             $"interpolation {(rb != null ? rb.interpolation.ToString() : "none")}, player body " +
             $"interpolation {(pb != null ? pb.interpolation.ToString() : "none")}, fixed " +
             $"step {Time.fixedDeltaTime * 1000f:F0} ms, vsync {QualitySettings.vSyncCount}";
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.CameraText:148", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.CameraText:148", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.CameraText:148", RuleLog.StatusSeconds,
                 $"TrollSaddle.CameraText: returns {cam} - inputs (median={median}, sd={sd}, " +

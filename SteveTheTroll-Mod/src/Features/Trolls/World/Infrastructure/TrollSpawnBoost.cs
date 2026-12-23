@@ -63,7 +63,7 @@ internal static partial class TrollSpawnBoost
         }
 
         var landBiomes = (Heightmap.Biome)mask;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.LandBiomes:69", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSpawnBoost.LandBiomes:69", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSpawnBoost.LandBiomes:69", RuleLog.StatusSeconds,
                 $"TrollSpawnBoost.LandBiomes: returns {landBiomes}");
@@ -78,7 +78,7 @@ internal static partial class TrollSpawnBoost
     /// the local player's bed is known here (multiplayer: each player's own client boosts the zones it runs).
     private static Player BoostingWearer(Vector3 zone, out int cap, out string why)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.BoostingWearer", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSpawnBoost.BoostingWearer", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSpawnBoost.BoostingWearer", RuleLog.StatusSeconds, $"TrollSpawnBoost.BoostingWearer(zone={zone})");
         }
@@ -96,7 +96,7 @@ internal static partial class TrollSpawnBoost
             boostingWearer = WithBed(p, zone, out cap, out why);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.BoostingWearer:103", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSpawnBoost.BoostingWearer:103", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSpawnBoost.BoostingWearer:103", RuleLog.StatusSeconds,
                 $"TrollSpawnBoost.BoostingWearer: returns {boostingWearer} - why {why}");
@@ -130,7 +130,7 @@ internal static partial class TrollSpawnBoost
             result = cap > 0 ? p : null;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.WithBed:137", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSpawnBoost.WithBed:137", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSpawnBoost.WithBed:137", RuleLog.StatusSeconds,
                 $"TrollSpawnBoost.WithBed: returns {result} - cap {cap}, why {why}");
@@ -143,7 +143,7 @@ internal static partial class TrollSpawnBoost
     /// nothing stored).
     internal static string Remember(Character troll)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.Remember", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSpawnBoost.Remember", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSpawnBoost.Remember", RuleLog.StatusSeconds, $"TrollSpawnBoost.Remember(troll={troll})");
         }
@@ -152,7 +152,7 @@ internal static partial class TrollSpawnBoost
         ZDO zdo = TrollTaming.Zdo(troll);
         if (h == null || zdo == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.Remember:160", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollSpawnBoost.Remember:160", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollSpawnBoost.Remember:160", RuleLog.StatusSeconds,
                     $"TrollSpawnBoost.Remember: returns \"\" - inputs (troll={troll})");
@@ -176,7 +176,7 @@ internal static partial class TrollSpawnBoost
         }
 
         string rememberResult = log ? LogSet : "";
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSpawnBoost.Remember:186", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSpawnBoost.Remember:186", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSpawnBoost.Remember:186", RuleLog.StatusSeconds,
                 $"TrollSpawnBoost.Remember: returns {rememberResult}");
@@ -214,7 +214,7 @@ internal static partial class TrollSpawnBoost
                 BoostZone(__instance, spawners);
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("SpawnList.Prefix:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SpawnList.Prefix:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.Prefix:0", RuleLog.StatusSeconds,
                     $"SpawnList.Prefix: done - inputs (__instance={__instance}, " +
@@ -226,7 +226,7 @@ internal static partial class TrollSpawnBoost
         private static bool IsTrollEntry(SpawnSystem.SpawnData s)
         {
             bool yes = s != null && s.m_enabled && s.m_prefab != null && s.m_prefab.name == TrollTaming.TrollPrefab;
-            if (RuleLog.IsOn() && RuleLog.Due("SpawnList.IsTrollEntry:232", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SpawnList.IsTrollEntry:232", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.IsTrollEntry:232", RuleLog.StatusSeconds,
                     $"SpawnList.IsTrollEntry: returns {yes} - inputs (s={s})");
@@ -243,7 +243,7 @@ internal static partial class TrollSpawnBoost
                 has = has || IsTrollEntry(s);
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("SpawnList.HasTroll:248", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SpawnList.HasTroll:248", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.HasTroll:248", RuleLog.StatusSeconds,
                     $"SpawnList.HasTroll: returns {has} - inputs (spawners={spawners.Count})");
@@ -277,7 +277,7 @@ internal static partial class TrollSpawnBoost
                 LogZone(zone, wearer, why, cap, count, full);
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("SpawnList.BoostZone:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SpawnList.BoostZone:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.BoostZone:0", RuleLog.StatusSeconds,
                     $"SpawnList.BoostZone: done - inputs (zone={zone}, cap={cap}, count={count})");
@@ -329,7 +329,7 @@ internal static partial class TrollSpawnBoost
                 s.m_biomeArea = Heightmap.BiomeArea.Everything; // D-094: any land biome, the ring decides (SpawnRing)
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("SpawnList.BoostEntry:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SpawnList.BoostEntry:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.BoostEntry:0", RuleLog.StatusSeconds,
                     $"SpawnList.BoostEntry: done - inputs (s={s}, cap={cap}, full={full}, f={f})");
@@ -350,7 +350,7 @@ internal static partial class TrollSpawnBoost
                                Changed[0].Max + " -> " + Changed[0].Data.m_maxSpawned + ", day and night)");
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("SpawnList.LogZone:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SpawnList.LogZone:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SpawnList.LogZone:0", RuleLog.StatusSeconds,
                     $"SpawnList.LogZone: done - inputs (zone={zone}, cap={cap}, count={count}, full={full})");
@@ -394,7 +394,7 @@ internal static partial class TrollSpawnBoost
             if (!__result || !_active || spawn == null || spawn.m_prefab == null ||
                 spawn.m_prefab.name != TrollTaming.TrollPrefab)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("SpawnRing.Postfix:396", RuleLog.StatusSeconds))
+                if (RuleLog.Due("SpawnRing.Postfix:396", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SpawnRing.Postfix:396", RuleLog.StatusSeconds,
                         $"SpawnRing.Postfix: returns - inputs (spawn={spawn}, " +
@@ -410,7 +410,7 @@ internal static partial class TrollSpawnBoost
                     ModSettings.SpawnBedRadius.Value))
             {
                 _ringOk++;
-                if (RuleLog.IsOn() && RuleLog.Due("SpawnRing.Postfix:414", RuleLog.StatusSeconds))
+                if (RuleLog.Due("SpawnRing.Postfix:414", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SpawnRing.Postfix:414", RuleLog.StatusSeconds,
                         $"SpawnRing.Postfix: returns - inputs (spawn={spawn}, " +
@@ -442,7 +442,7 @@ internal static partial class TrollSpawnBoost
             if (!_active || critter == null || critter.m_prefab == null ||
                 critter.m_prefab.name != TrollTaming.TrollPrefab)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("SpawnOne.Prefix:447", RuleLog.StatusSeconds))
+                if (RuleLog.Due("SpawnOne.Prefix:447", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SpawnOne.Prefix:447", RuleLog.StatusSeconds,
                         $"SpawnOne.Prefix: returns - inputs (critter={critter}, " +

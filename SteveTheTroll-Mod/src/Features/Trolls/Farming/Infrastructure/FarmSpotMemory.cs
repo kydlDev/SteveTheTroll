@@ -32,7 +32,7 @@ internal sealed class FarmSpotMemory
 
     internal FarmSpotMemory(Component troll)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.FarmSpotMemory", RuleLog.StatusSeconds, $"FarmSpotMemory.FarmSpotMemory(troll={troll})");
         }
@@ -43,7 +43,7 @@ internal sealed class FarmSpotMemory
     /// The place of the last source this troll worked on (its ZDO). Expected outcome: false when it has none.
     internal bool Spot(out Vector3 spot)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.Spot", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.Spot", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.Spot", RuleLog.StatusSeconds, $"FarmSpotMemory.Spot: entered (tick {Environment.TickCount})");
         }
@@ -53,7 +53,7 @@ internal sealed class FarmSpotMemory
         if (view == null || !view.IsValid())
         {
             bool spotResult = spot != Vector3.zero;
-            if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.Spot:44", RuleLog.StatusSeconds))
+            if (RuleLog.Due("FarmSpotMemory.Spot:44", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("FarmSpotMemory.Spot:44", RuleLog.StatusSeconds,
                     $"FarmSpotMemory.Spot: returns {spotResult}");
@@ -64,7 +64,7 @@ internal sealed class FarmSpotMemory
 
         spot = view.GetZDO().GetVec3(SpotKey, Vector3.zero);
         bool spotValue = spot != Vector3.zero;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.Spot:48", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.Spot:48", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.Spot:48", RuleLog.StatusSeconds, $"FarmSpotMemory.Spot: returns {spotValue}");
         }
@@ -98,7 +98,7 @@ internal sealed class FarmSpotMemory
         }
 
         bool remember = mine;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.Remember:73", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.Remember:73", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.Remember:73", RuleLog.StatusSeconds,
                 $"FarmSpotMemory.Remember: returns {remember}");
@@ -111,7 +111,7 @@ internal sealed class FarmSpotMemory
     /// fresh place.
     internal bool IsBad(Vector3 p)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.IsBad", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.IsBad", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.IsBad", RuleLog.StatusSeconds, $"FarmSpotMemory.IsBad(p={p})");
         }
@@ -128,7 +128,7 @@ internal sealed class FarmSpotMemory
             d.y = 0f;
             if (d.sqrMagnitude <= FarBadRadius * FarBadRadius)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.IsBad:92", RuleLog.StatusSeconds))
+                if (RuleLog.Due("FarmSpotMemory.IsBad:92", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("FarmSpotMemory.IsBad:92", RuleLog.StatusSeconds,
                         $"FarmSpotMemory.IsBad: returns true - inputs (p={p})");
@@ -138,7 +138,7 @@ internal sealed class FarmSpotMemory
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.IsBad:96", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.IsBad:96", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.IsBad:96", RuleLog.StatusSeconds,
                 $"FarmSpotMemory.IsBad: returns false - inputs (p={p})");
@@ -176,7 +176,7 @@ internal sealed class FarmSpotMemory
         ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips " + p.ToString("F0", CultureInfo.InvariantCulture) + " for " +
                        FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s (" + _badFar.Count + " bad far place(s))");
         int count = _badFar.Count;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds,
                 $"FarmSpotMemory.GiveUp: returns {count}");

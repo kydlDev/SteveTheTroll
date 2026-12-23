@@ -18,7 +18,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
 
     internal ValheimTrollCombat(Humanoid me)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollCombat.ValheimTrollCombat", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollCombat.ValheimTrollCombat", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollCombat.ValheimTrollCombat", RuleLog.StatusSeconds,
                 $"ValheimTrollCombat.ValheimTrollCombat(me={me})");
@@ -50,7 +50,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollCombat.SwingAt:57", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollCombat.SwingAt:57", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollCombat.SwingAt:57", RuleLog.StatusSeconds,
                 $"ValheimTrollCombat.SwingAt: returns {started} - inputs (target={target}, low={low})");
@@ -65,7 +65,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         ItemDrop.ItemData weapon =
             TrollWeapons.Pick(_me, low ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal, true)
             ?? TrollWeapons.Pick(_me, low ? Attack.AttackType.Horizontal : Attack.AttackType.Vertical, false);
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollCombat.WeaponFor:72", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollCombat.WeaponFor:72", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollCombat.WeaponFor:72", RuleLog.StatusSeconds,
                 $"ValheimTrollCombat.WeaponFor: returns {weapon} - inputs (low={low})");
@@ -85,7 +85,7 @@ internal sealed class ValheimTrollCombat : ITrollCombat
         bool started = _me.StartAttack(target.GetComponentInParent<Character>(), false);
         ModLog.Verbose("ValheimTrollCombat: " + TrollTaming.Tag(_me) + " swings (" + (low ? "low" : "high") + ") at " +
                        target.name + " - started " + started);
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollCombat.Swing:91", RuleLog.StatusSeconds, $"ValheimTrollCombat.Swing: returns {started}");
         }

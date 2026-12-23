@@ -29,7 +29,7 @@ internal class TrollHubPiece : MonoBehaviour
 
     private void Awake()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollHubPiece.Awake", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollHubPiece.Awake", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollHubPiece.Awake", RuleLog.StatusSeconds, $"TrollHubPiece.Awake: entered (tick {Environment.TickCount})");
         }
@@ -52,7 +52,7 @@ internal class TrollHubPiece : MonoBehaviour
             Number(_nview.GetZDO());
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollHubPiece.Update:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollHubPiece.Update:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollHubPiece.Update:0", RuleLog.StatusSeconds,
                 $"TrollHubPiece.Update: owner {mine} (tick {Environment.TickCount})");
@@ -82,7 +82,7 @@ internal class TrollHubPiece : MonoBehaviour
             enabled = false;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollHubPiece.Number:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollHubPiece.Number:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollHubPiece.Number:0", RuleLog.StatusSeconds,
                 $"TrollHubPiece.Number: done - creator {creator} - inputs (zdo={zdo})");
@@ -114,7 +114,7 @@ internal class TrollHubPiece : MonoBehaviour
             Notify.Show(Loc.T("stevethetroll_hub_msg_built", HubRules.DefaultName(no)), Notify.Kind.Good);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollHubPiece.SetUp:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollHubPiece.SetUp:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollHubPiece.SetUp:0", RuleLog.StatusSeconds,
                 $"TrollHubPiece.SetUp: done - number {no} - inputs (zdo={zdo}, creator={creator})");

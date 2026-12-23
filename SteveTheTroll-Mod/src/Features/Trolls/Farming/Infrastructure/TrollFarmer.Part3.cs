@@ -47,7 +47,7 @@ internal sealed partial class TrollFarmer
             ReportStall();
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Update:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarmer.Update:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.Update:0", RuleLog.StatusSeconds,
                 $"TrollFarmer.Update: stalled {stalled} (tick {Environment.TickCount})");
@@ -62,7 +62,7 @@ internal sealed partial class TrollFarmer
                          Time.time < _nextStepStallLog ||
                          GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
                          GetComponent<TrollReturn>() != null);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Stalled:63", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarmer.Stalled:63", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.Stalled:63", RuleLog.StatusSeconds, $"TrollFarmer.Stalled: returns {stalled}");
         }
@@ -102,7 +102,7 @@ internal sealed partial class TrollFarmer
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
                        ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds, $"TrollFarmer.ReportStall: ai {aiState}");
         }

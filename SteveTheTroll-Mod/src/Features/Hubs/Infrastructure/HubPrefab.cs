@@ -34,7 +34,7 @@ internal static class HubPrefab
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.Install", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubPrefab.Install", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefab.Install", RuleLog.StatusSeconds, $"HubPrefab.Install: entered (tick {Environment.TickCount})");
         }
@@ -46,7 +46,7 @@ internal static class HubPrefab
     {
         if (_built)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.Build:43", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubPrefab.Build:43", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubPrefab.Build:43", RuleLog.StatusSeconds,
                     $"HubPrefab.Build: returns (tick {Environment.TickCount})");
@@ -164,7 +164,7 @@ internal static class HubPrefab
         }
 
         int addLanterns = n;
-        if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.AddLanterns:150", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubPrefab.AddLanterns:150", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefab.AddLanterns:150", RuleLog.StatusSeconds,
                 $"HubPrefab.AddLanterns: returns {addLanterns}");
@@ -230,7 +230,7 @@ internal static class HubPrefab
                     " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type +
                     ", its own collider: " +
                     (had.Length > 0 ? had.Trim() : "none") + ", layer " + LayerMask.LayerToName(copy.layer) + ")");
-        if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.AddNoSpawnArea:202", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubPrefab.AddNoSpawnArea:202", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefab.AddNoSpawnArea:202", RuleLog.StatusSeconds,
                 $"HubPrefab.AddNoSpawnArea: returns true - inputs (hub={hub}, radius={radius})");
@@ -241,7 +241,7 @@ internal static class HubPrefab
 
     private static Sprite IconOf(string pieceName)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.IconOf", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubPrefab.IconOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefab.IconOf", RuleLog.StatusSeconds, $"HubPrefab.IconOf(pieceName={pieceName})");
         }
@@ -249,7 +249,7 @@ internal static class HubPrefab
         GameObject p = KyPrefabs.Get(pieceName);
         Piece piece = p != null ? p.GetComponent<Piece>() : null;
         Sprite iconOf = piece != null ? piece.m_icon : null;
-        if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.IconOf:210", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubPrefab.IconOf:210", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefab.IconOf:210", RuleLog.StatusSeconds, $"HubPrefab.IconOf: returns {iconOf}");
         }
@@ -284,7 +284,7 @@ internal static class HubPrefab
         copy.transform.localRotation = Quaternion.Euler(0f, HubData.SignYaw, 0f);
         copy.AddComponent<HubSign>();
         bool addSign = copy.GetComponentInChildren<TMP_Text>(true) != null;
-        if (RuleLog.IsOn() && RuleLog.Due("HubPrefab.AddSign:236", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubPrefab.AddSign:236", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefab.AddSign:236", RuleLog.StatusSeconds, $"HubPrefab.AddSign: returns {addSign}");
         }

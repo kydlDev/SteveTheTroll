@@ -24,7 +24,7 @@ internal sealed class HubsFeature : IFeature
 
     internal HubsFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HubsFeature.HubsFeature", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubsFeature.HubsFeature", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubsFeature.HubsFeature", RuleLog.StatusSeconds,
                 $"HubsFeature.HubsFeature(installedAtStart={installedAtStart})");
@@ -43,7 +43,7 @@ internal sealed class HubsFeature : IFeature
         }
 
         bool hubsOn = ModSettings.HubsOn;
-        if (RuleLog.IsOn() && RuleLog.Due("HubsFeature.IsEnabled:35", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HubsFeature.IsEnabled:35", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubsFeature.IsEnabled:35", RuleLog.StatusSeconds,
                 $"HubsFeature.IsEnabled: returns {hubsOn}");
@@ -60,7 +60,7 @@ internal sealed class HubsFeature : IFeature
                 $"HubsFeature: switched on, but the Troll Hub was not added to the game at start - restart the game " +
                 $"to get it (tick {Environment.TickCount})");
             bool startResult = _installed;
-            if (RuleLog.IsOn() && RuleLog.Due("HubsFeature.Start:44", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HubsFeature.Start:44", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubsFeature.Start:44", RuleLog.StatusSeconds, $"HubsFeature.Start: returns {startResult}");
             }

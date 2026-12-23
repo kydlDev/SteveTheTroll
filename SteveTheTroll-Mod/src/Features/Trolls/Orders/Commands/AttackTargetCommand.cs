@@ -11,7 +11,7 @@ internal sealed class AttackTargetCommand : Command<bool>
 {
     internal AttackTargetCommand(Character troll, Character target)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("AttackTargetCommand.AttackTargetCommand", RuleLog.StatusSeconds))
+        if (RuleLog.Due("AttackTargetCommand.AttackTargetCommand", RuleLog.StatusSeconds))
         {
             RuleLog.Every("AttackTargetCommand.AttackTargetCommand", RuleLog.StatusSeconds,
                 $"AttackTargetCommand.AttackTargetCommand(troll={troll}, target={target})");

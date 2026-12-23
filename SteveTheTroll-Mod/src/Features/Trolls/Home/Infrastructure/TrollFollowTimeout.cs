@@ -54,7 +54,7 @@ internal static class TrollFollowTimeout
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFollowTimeout.Tick:60", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFollowTimeout.Tick:60", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFollowTimeout.Tick:60", RuleLog.StatusSeconds,
                 $"TrollFollowTimeout.Tick: returns {ended} - due {due} (now {Time.time}, next {_next})");
@@ -78,7 +78,7 @@ internal static class TrollFollowTimeout
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFollowTimeout.Expire:84", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFollowTimeout.Expire:84", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFollowTimeout.Expire:84", RuleLog.StatusSeconds,
                 $"TrollFollowTimeout.Expire: returns {ended} - inputs (c={c}, timeout={timeout})");
@@ -119,7 +119,7 @@ internal static class TrollFollowTimeout
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFollowTimeout.Judge:121", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFollowTimeout.Judge:121", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFollowTimeout.Judge:121", RuleLog.StatusSeconds,
                 $"TrollFollowTimeout.Judge: returns {ended} - inputs (c={c}, timeout={timeout})");

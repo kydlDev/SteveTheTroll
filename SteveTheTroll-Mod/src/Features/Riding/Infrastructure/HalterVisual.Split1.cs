@@ -28,7 +28,7 @@ internal sealed partial class HalterVisual
 
     private void Apply()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.Apply", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.Apply", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.Apply", RuleLog.StatusSeconds, $"HalterVisual.Apply: entered (tick {Environment.TickCount})");
         }
@@ -143,7 +143,7 @@ internal sealed partial class HalterVisual
             lr.widthMultiplier = ModSettings.RideLeashWidth.Value;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.Rein:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.Rein:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.Rein:0", RuleLog.StatusSeconds, $"HalterVisual.Rein: done - inputs (i={i}, line={lr})");
         }
@@ -153,7 +153,7 @@ internal sealed partial class HalterVisual
     /// Takes the halter off again (parts and component). Expected outcome: the troll looks as before.
     internal void Remove()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.Remove", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.Remove", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.Remove", RuleLog.StatusSeconds, $"HalterVisual.Remove: entered (tick {Environment.TickCount})");
         }
@@ -212,7 +212,7 @@ internal sealed partial class HalterVisual
     internal static bool TryFindDeep(Transform root, string name, out Transform found)
     {
         found = null;
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.TryFindDeep", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.TryFindDeep", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.TryFindDeep", RuleLog.StatusSeconds, $"HalterVisual.TryFindDeep(root={root}, name={name})");
         }
@@ -227,7 +227,7 @@ internal sealed partial class HalterVisual
         }
 
         bool hasFound = found != null;
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.TryFindDeep:result", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.TryFindDeep:result", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.TryFindDeep:result", RuleLog.StatusSeconds,
                 $"HalterVisual.TryFindDeep: returns {hasFound} - name={name}, found={found}");

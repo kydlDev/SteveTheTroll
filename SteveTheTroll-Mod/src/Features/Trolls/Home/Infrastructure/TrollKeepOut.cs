@@ -29,7 +29,7 @@ internal static class TrollKeepOut
     /// </summary>
     internal static bool Prefix(BaseAI ai, Character body, ref Vector3 point)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollKeepOut.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollKeepOut.Prefix", RuleLog.StatusSeconds, $"TrollKeepOut.Prefix(ai={ai}, body={body}, point={point})");
         }
@@ -60,7 +60,7 @@ internal static class TrollKeepOut
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds,
                 $"TrollKeepOut.Prefix: returns true - applies {applies}, point {point}");
@@ -74,7 +74,7 @@ internal static class TrollKeepOut
     private static float Spread(Character body)
     {
         float turn = (Math.Abs(body.GetInstanceID()) % 5 - 2) * 0.35f;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.Spread", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollKeepOut.Spread", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollKeepOut.Spread", RuleLog.StatusSeconds, $"TrollKeepOut.Spread: returns {turn} - body {body}");
         }
@@ -87,7 +87,7 @@ internal static class TrollKeepOut
     {
         var monster = ai as MonsterAI;
         bool fights = monster != null && monster.GetTargetCreature() != null;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds, $"TrollKeepOut.FightsCreature: returns {fights} - ai {ai}");
         }

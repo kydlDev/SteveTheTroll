@@ -27,7 +27,7 @@ internal static partial class TrollZones
         if (p == null || ZDOMan.instance == null)
         {
             string selfCheck = "SKIP: no player / ZDOMan (methods found, visited " + VisitedType + ")";
-            if (RuleLog.IsOn() && RuleLog.Due("Create.SelfCheck:467", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Create.SelfCheck:467", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Create.SelfCheck:467", RuleLog.StatusSeconds, $"Create.SelfCheck: returns {selfCheck}");
             }
@@ -82,14 +82,14 @@ internal static partial class TrollZones
         // method (prefix + the game's own creating / removing).
         internal static void Postfix()
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Create.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Create.Postfix", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Create.Postfix", RuleLog.StatusSeconds, $"Create.Postfix: entered (tick {Environment.TickCount})");
             }
 
             if (_started == 0)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Create.Postfix:529", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Create.Postfix:529", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Create.Postfix:529", RuleLog.StatusSeconds,
                         $"Create.Postfix: returns (tick {Environment.TickCount})");
@@ -127,7 +127,7 @@ internal static partial class TrollZones
                 }
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("Create.Prefix:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Create.Prefix:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Create.Prefix:0", RuleLog.StatusSeconds,
                     $"Create.Prefix: run {run} - inputs (currentNearObjects={currentNearObjects})");
@@ -210,7 +210,7 @@ internal static partial class TrollZones
                 }
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("Create.Take:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Create.Take:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Create.Take:0", RuleLog.StatusSeconds,
                     $"Create.Take: done - added {tally.Added}, not loaded {tally.NotLoaded} - inputs (zone={zo.Zone})");
@@ -231,7 +231,7 @@ internal static partial class TrollZones
                 }
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("Create.AddValid:681", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Create.AddValid:681", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Create.AddValid:681", RuleLog.StatusSeconds,
                     $"Create.AddValid: returns {added} - inputs (list={list})");

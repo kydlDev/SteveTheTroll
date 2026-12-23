@@ -189,7 +189,7 @@ public class Plugin : BaseUnityPlugin
 
     private void Update()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("Plugin.Update", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Plugin.Update", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Plugin.Update", RuleLog.StatusSeconds, $"Plugin.Update: entered (tick {Environment.TickCount})");
         }
@@ -201,7 +201,7 @@ public class Plugin : BaseUnityPlugin
 
         if (!ModSettings.On)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Plugin.Update:198", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Plugin.Update:198", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Plugin.Update:198", RuleLog.StatusSeconds,
                     $"Plugin.Update: returns (tick {Environment.TickCount})");
@@ -213,7 +213,7 @@ public class Plugin : BaseUnityPlugin
         if (!TrollsFeature.Running)
         {
             // every tick below belongs to the trolls feature (taming, farming, backpack, orders, map pins, hubs)
-            if (RuleLog.IsOn() && RuleLog.Due("Plugin.Update:211", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Plugin.Update:211", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Plugin.Update:211", RuleLog.StatusSeconds,
                     $"Plugin.Update: returns (tick {Environment.TickCount})");
@@ -308,7 +308,7 @@ public class Plugin : BaseUnityPlugin
     {
         var asm = typeof(Plugin).Assembly;
         AssetBundle bundle = FromResources(asm) ?? FromFile(asm);
-        if (RuleLog.IsOn() && RuleLog.Due("Plugin.LoadBundle:297", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Plugin.LoadBundle:297", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Plugin.LoadBundle:297", RuleLog.StatusSeconds, $"Plugin.LoadBundle: returns {bundle}");
         }
@@ -350,7 +350,7 @@ public class Plugin : BaseUnityPlugin
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Plugin.FromResources:339", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Plugin.FromResources:339", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Plugin.FromResources:339", RuleLog.StatusSeconds, $"Plugin.FromResources: returns {loaded}");
         }
@@ -381,7 +381,7 @@ public class Plugin : BaseUnityPlugin
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Plugin.FromFile:370", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Plugin.FromFile:370", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Plugin.FromFile:370", RuleLog.StatusSeconds, $"Plugin.FromFile: returns {fromFile}");
         }
@@ -408,7 +408,7 @@ public class Plugin : BaseUnityPlugin
 
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Plugin.Meter:398", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Plugin.Meter:398", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Plugin.Meter:398", RuleLog.StatusSeconds,
                     $"Plugin.Meter: returns - inputs (name={name}, ms={ms})");
@@ -441,7 +441,7 @@ public class Plugin : BaseUnityPlugin
 
     private static ProfilerMarker MarkerFor(string name)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("Plugin.MarkerFor", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Plugin.MarkerFor", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Plugin.MarkerFor", RuleLog.StatusSeconds, $"Plugin.MarkerFor(name={name}, {Markers.Count} marker(s) made)");
         }
@@ -454,7 +454,7 @@ public class Plugin : BaseUnityPlugin
         }
 
         ProfilerMarker returnedAtMarker = m;
-        if (RuleLog.IsOn() && RuleLog.Due("Plugin.MarkerFor:ret", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Plugin.MarkerFor:ret", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Plugin.MarkerFor:ret", RuleLog.StatusSeconds, $"Plugin.MarkerFor: returns {returnedAtMarker} (name={name})");
         }
@@ -495,7 +495,7 @@ public class Plugin : BaseUnityPlugin
             float last;
             if (TickErrorAt.TryGetValue(name, out last) && Time.time - last < ErrorPauseSeconds)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Plugin.Run:489", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Plugin.Run:489", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Plugin.Run:489", RuleLog.StatusSeconds,
                         $"Plugin.Run: returns - inputs (name={name}, tick={tick})");

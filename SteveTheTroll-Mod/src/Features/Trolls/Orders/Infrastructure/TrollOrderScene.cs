@@ -41,7 +41,7 @@ internal static class TrollOrderScene
             Look(rec, ref scene);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderScene.Find:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderScene.Find:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderScene.Find:0", RuleLog.StatusSeconds,
                 $"TrollOrderScene.Find: troll {rec.Troll}, owner {rec.Owner}, steer {steer}, " +
@@ -70,7 +70,7 @@ internal static class TrollOrderScene
 
         scene.Creature = creature;
         scene.Source = source;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderScene.Look:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderScene.Look:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderScene.Look:0", RuleLog.StatusSeconds, $"TrollOrderScene.Look: candidate {rec.Candidate}");
         }
@@ -90,7 +90,7 @@ internal static class TrollOrderScene
             HasSource = scene.Source != null,
             SourceIsWall = scene.Source != null && TrollWalls.IsWall(scene.Source)
         };
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderScene.Input:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderScene.Input:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderScene.Input:0", RuleLog.StatusSeconds,
                 $"TrollOrderScene.Input: returns key {input.KeyPressed}, alive {input.PlayerAlive}, " +
@@ -119,7 +119,7 @@ internal static class TrollOrderScene
         }
 
         bool isSuccess = decision.IsSuccess;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderScene.Explain:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderScene.Explain:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderScene.Explain:0", RuleLog.StatusSeconds,
                 $"TrollOrderScene.Explain: returns {isSuccess} - reason {decision.Reason}");

@@ -17,7 +17,7 @@ internal static class BackpackDeathHook
 {
     internal static void Prefix(Tameable __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackDeathHook.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackDeathHook.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackDeathHook.Prefix", RuleLog.StatusSeconds, $"BackpackDeathHook.Prefix(__instance={__instance})");
         }
@@ -32,14 +32,14 @@ internal static class BackpackStore_LoadPatch
 {
     internal static bool Prefix(Container __instance, ref bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore_LoadPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore_LoadPatch.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore_LoadPatch.Prefix", RuleLog.StatusSeconds,
                 $"BackpackStore_LoadPatch.Prefix(__instance={__instance}, __result={__result})");
         }
 
         bool prefix = BackpackStore.LoadPatch.Prefix(__instance, ref __result);
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore_LoadPatch.Prefix:28", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore_LoadPatch.Prefix:28", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore_LoadPatch.Prefix:28", RuleLog.StatusSeconds,
                 $"BackpackStore_LoadPatch.Prefix: returns {prefix}");
@@ -55,14 +55,14 @@ internal static class BackpackStore_SavePatch
 {
     internal static bool Prefix(Container __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore_SavePatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore_SavePatch.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore_SavePatch.Prefix", RuleLog.StatusSeconds,
                 $"BackpackStore_SavePatch.Prefix(__instance={__instance})");
         }
 
         bool prefix = BackpackStore.SavePatch.Prefix(__instance);
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore_SavePatch.Prefix:39", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore_SavePatch.Prefix:39", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore_SavePatch.Prefix:39", RuleLog.StatusSeconds,
                 $"BackpackStore_SavePatch.Prefix: returns {prefix}");
@@ -78,7 +78,7 @@ internal static class TrollDepot_EmptyCheck
 {
     internal static void Postfix(Container __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot_EmptyCheck.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot_EmptyCheck.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot_EmptyCheck.Postfix", RuleLog.StatusSeconds,
                 $"TrollDepot_EmptyCheck.Postfix(__instance={__instance})");
@@ -94,7 +94,7 @@ internal static class TrollDepot_CloseCheck
 {
     internal static void Postfix(Container __instance, bool inUse)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot_CloseCheck.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot_CloseCheck.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot_CloseCheck.Postfix", RuleLog.StatusSeconds,
                 $"TrollDepot_CloseCheck.Postfix(__instance={__instance}, inUse={inUse})");
@@ -110,7 +110,7 @@ internal static class TrollDepot_ChestFlags
 {
     internal static void Postfix(WearNTear __instance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot_ChestFlags.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot_ChestFlags.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot_ChestFlags.Postfix", RuleLog.StatusSeconds,
                 $"TrollDepot_ChestFlags.Postfix(__instance={__instance})");
@@ -128,7 +128,7 @@ internal static class DepotGround_RegisterOwn_Awake
 {
     internal static void Postfix()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround_RegisterOwn_Awake.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround_RegisterOwn_Awake.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround_RegisterOwn_Awake.Postfix", RuleLog.StatusSeconds,
                 $"DepotGround_RegisterOwn_Awake.Postfix: entered (tick {Environment.TickCount})");
@@ -144,7 +144,7 @@ internal static class DepotGround_RegisterOwn_Copy
 {
     internal static void Postfix()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround_RegisterOwn_Copy.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround_RegisterOwn_Copy.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround_RegisterOwn_Copy.Postfix", RuleLog.StatusSeconds,
                 $"DepotGround_RegisterOwn_Copy.Postfix: entered (tick {Environment.TickCount})");

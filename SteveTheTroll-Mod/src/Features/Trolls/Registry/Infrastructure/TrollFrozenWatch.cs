@@ -54,13 +54,13 @@ internal static partial class TrollFrozenWatch
     /// Test hook support: is the troll with this ZDO frozen now? Expected outcome: true from the first rung on.
     internal static bool IsFrozenZdo(ZDO z)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFrozenWatch.IsFrozenZdo", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFrozenWatch.IsFrozenZdo", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFrozenWatch.IsFrozenZdo", RuleLog.StatusSeconds, $"TrollFrozenWatch.IsFrozenZdo(z={z})");
         }
 
         bool isFrozenZdo = z != null && IsFrozen(z.GetString(TrollRegistry.IdKey));
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFrozenWatch.IsFrozenZdo:71", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFrozenWatch.IsFrozenZdo:71", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFrozenWatch.IsFrozenZdo:71", RuleLog.StatusSeconds,
                 $"TrollFrozenWatch.IsFrozenZdo: returns {isFrozenZdo}");
@@ -71,13 +71,13 @@ internal static partial class TrollFrozenWatch
 
     internal static bool IsFrozen(string sttId)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.IsFrozen", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.IsFrozen", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.IsFrozen", RuleLog.StatusSeconds, $"Watch.IsFrozen(sttId={sttId})");
         }
 
         bool isFrozen = sttId != null && Frozen.Contains(sttId);
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.IsFrozen:89", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.IsFrozen:89", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.IsFrozen:89", RuleLog.StatusSeconds, $"Watch.IsFrozen: returns {isFrozen}");
         }
@@ -107,7 +107,7 @@ internal static partial class TrollFrozenWatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Tick:120", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Tick:120", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Tick:120", RuleLog.StatusSeconds,
                 $"Watch.Tick: returns {result} (tick {Environment.TickCount})");
@@ -146,7 +146,7 @@ internal static partial class TrollFrozenWatch
                 "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Sweep:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Sweep:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Sweep:0", RuleLog.StatusSeconds, $"Watch.Sweep: done - {Ids.Count} troll(s) - inputs (me={me})");
         }
@@ -174,7 +174,7 @@ internal static partial class TrollFrozenWatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.CollectIds:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.CollectIds:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.CollectIds:0", RuleLog.StatusSeconds, $"Watch.CollectIds: done - {Ids.Count} troll(s)");
         }
@@ -192,7 +192,7 @@ internal static partial class TrollFrozenWatch
             Observe(z, id);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Check:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Check:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Check:0", RuleLog.StatusSeconds, $"Watch.Check: done - inputs (zm={zm}, id={id}, me={me})");
         }
@@ -223,7 +223,7 @@ internal static partial class TrollFrozenWatch
         }
 
         Watches.Remove(id);
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.DropWatch:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.DropWatch:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.DropWatch:0", RuleLog.StatusSeconds, $"Watch.DropWatch: done - inputs (id={id}, z={z})");
         }
@@ -246,7 +246,7 @@ internal static partial class TrollFrozenWatch
             Track(z, id, c, view, owner);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Observe:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Observe:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Observe:0", RuleLog.StatusSeconds, $"Watch.Observe: done - owner {owner} - inputs (id={id}, c={c})");
         }
@@ -271,7 +271,7 @@ internal static partial class TrollFrozenWatch
                         z.GetSector() + ", player zone " + ZoneSystem.GetZone(Player.m_localPlayer.transform.position));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Claim:279", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Claim:279", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Claim:279", RuleLog.StatusSeconds, $"Watch.Claim: returns {owner} - inputs (z={z}, c={c})");
         }
@@ -303,7 +303,7 @@ internal static partial class TrollFrozenWatch
             Watches[id] = new Watch { Pos = pos, StillSince = Time.time, SttId = z.GetString(TrollRegistry.IdKey) };
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Track:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Track:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Track:0", RuleLog.StatusSeconds,
                 $"Watch.Track: done - travelling {travelling} - inputs (id={id}, c={c}, owner={owner})");
@@ -332,7 +332,7 @@ internal static partial class TrollFrozenWatch
             Escalate(z, c, view, w, pos);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Advance:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Advance:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Advance:0", RuleLog.StatusSeconds,
                 $"Watch.Advance: done - inputs (c={c}, pos={pos}, travelling={travelling}, flat={flat})");
@@ -371,7 +371,7 @@ internal static partial class TrollFrozenWatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.Escalate:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.Escalate:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.Escalate:0", RuleLog.StatusSeconds, $"Watch.Escalate: done - stage {stage} - inputs (c={c}, pos={pos})");
         }
@@ -402,7 +402,7 @@ internal static partial class TrollFrozenWatch
         // T-214 B1: standing still because the player looks at it (TrollHold), fighting or staggering is not a freeze
         bool expectsMovement =
             FrozenRules.ExpectsMovement(travelling, TrollHold.IsHolding(c), c.InAttack(), c.IsStaggering());
-        if (RuleLog.IsOn() && RuleLog.Due("Watch.IsTravelling:405", RuleLog.StatusSeconds))
+        if (RuleLog.Due("Watch.IsTravelling:405", RuleLog.StatusSeconds))
         {
             RuleLog.Every("Watch.IsTravelling:405", RuleLog.StatusSeconds, $"Watch.IsTravelling: returns {expectsMovement}");
         }

@@ -57,7 +57,7 @@ internal sealed partial class FarmHomeTrip
         }
 
         bool result = AfterUnloaded(me, left, moved);
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.UnloadAtDepot:521", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.UnloadAtDepot:521", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.UnloadAtDepot:521", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.UnloadAtDepot: returns {result} - inputs (late={late}, moved={moved}, " +
@@ -103,7 +103,7 @@ internal sealed partial class FarmHomeTrip
             result = moved >= 0;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.AfterUnloaded:564", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.AfterUnloaded:564", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.AfterUnloaded:564", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.AfterUnloaded: returns {result} - inputs (left={left}, moved={moved})");
@@ -168,7 +168,7 @@ internal sealed partial class FarmHomeTrip
                     away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m back to where it farmed (" + spot.ToString("F0", CultureInfo.InvariantCulture) + ")" +
                     (focus.Length > 0 ? ", focus '" + focus + "'" : ""));
         bool travelling = _f.Travelling;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.ResumeAtSpot:629", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.ResumeAtSpot:629", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.ResumeAtSpot:629", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.ResumeAtSpot: returns {travelling}");

@@ -13,7 +13,7 @@ internal static partial class TrollDepot
 {
     private static void Remove(GameObject go)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Remove", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollDepot.Remove", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollDepot.Remove", RuleLog.StatusSeconds, $"TrollDepot.Remove(go={go})");
         }
@@ -21,7 +21,7 @@ internal static partial class TrollDepot
         ZNetView v = go.GetComponent<ZNetView>();
         if (v == null || !v.IsValid())
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Remove:487", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollDepot.Remove:487", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollDepot.Remove:487", RuleLog.StatusSeconds,
                     $"TrollDepot.Remove: returns - inputs (go={go})");
@@ -60,7 +60,7 @@ internal static partial class TrollDepot
         {
             if (inUse)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("CloseCheck.Postfix:527", RuleLog.StatusSeconds))
+                if (RuleLog.Due("CloseCheck.Postfix:527", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("CloseCheck.Postfix:527", RuleLog.StatusSeconds,
                         $"CloseCheck.Postfix: returns - inputs (__instance={__instance}, " +
@@ -87,7 +87,7 @@ internal static partial class TrollDepot
     {
         internal static void Postfix(WearNTear __instance)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("ChestFlags.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.Due("ChestFlags.Postfix", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ChestFlags.Postfix", RuleLog.StatusSeconds, $"ChestFlags.Postfix(__instance={__instance})");
             }
@@ -95,7 +95,7 @@ internal static partial class TrollDepot
             ZNetView v = __instance.GetComponent<ZNetView>();
             if (v == null || !v.IsValid() || !v.GetZDO().GetBool(FlagKey))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("ChestFlags.Postfix:562", RuleLog.StatusSeconds))
+                if (RuleLog.Due("ChestFlags.Postfix:562", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("ChestFlags.Postfix:562", RuleLog.StatusSeconds,
                         $"ChestFlags.Postfix: returns - inputs (__instance={__instance})");

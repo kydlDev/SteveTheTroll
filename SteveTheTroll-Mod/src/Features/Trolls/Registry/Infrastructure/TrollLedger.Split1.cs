@@ -23,7 +23,7 @@ internal static partial class TrollLedger
     {
         HashSet<string> known;
         bool ok = LedgerRules.TryKnownIds(_scanIds, loaded, out known);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.KnownOrNull", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.KnownOrNull", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.KnownOrNull", RuleLog.StatusSeconds, $"TrollLedger.KnownOrNull: scan known {ok}, set {known}");
         }
@@ -40,7 +40,7 @@ internal static partial class TrollLedger
             count = ReconcileNow(force);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.Reconcile:514", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.Reconcile:514", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Reconcile:514", RuleLog.StatusSeconds,
                 $"TrollLedger.Reconcile: returns {count} - inputs (force={force})");
@@ -80,7 +80,7 @@ internal static partial class TrollLedger
             count = Compare(file, ids, why);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.ReconcileNow:552", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.ReconcileNow:552", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.ReconcileNow:552", RuleLog.StatusSeconds,
                 $"TrollLedger.ReconcileNow: returns {count} - inputs (force={force})");
@@ -103,7 +103,7 @@ internal static partial class TrollLedger
                     (missing.Count - fresh.Count) + " already reported at an earlier visit" +
                     (why.Length > 0 ? " (" + why + ")" : ""));
         Announce(fresh, missing);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.Compare:573", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.Compare:573", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Compare:573", RuleLog.StatusSeconds,
                 $"TrollLedger.Compare: returns {missing.Count} - {fresh.Count} new - inputs " +
@@ -143,7 +143,7 @@ internal static partial class TrollLedger
             LogStillMissing(missing);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.Announce:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.Announce:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Announce:0", RuleLog.StatusSeconds,
                 $"TrollLedger.Announce: done - {fresh.Count} new, {missing.Count} missing");
@@ -169,7 +169,7 @@ internal static partial class TrollLedger
             ModLog.Verbose("TrollLedger: still missing (reported before, kept as evidence): " + still);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.LogStillMissing:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.LogStillMissing:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.LogStillMissing:0", RuleLog.StatusSeconds,
                 $"TrollLedger.LogStillMissing: done - {missing.Count} missing");
@@ -181,7 +181,7 @@ internal static partial class TrollLedger
     /// loaded, frozen, dead, missing); trolls of the last session that are gone stay in it.
     internal static string Build(IList<TrollInfo> trolls)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.Build", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.Build", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Build", RuleLog.StatusSeconds, $"TrollLedger.Build(trolls={trolls})");
         }
@@ -232,7 +232,7 @@ internal static partial class TrollLedger
 
     private static string Safe(string world)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.Safe", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.Safe", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Safe", RuleLog.StatusSeconds, $"TrollLedger.Safe(world={world})");
         }
@@ -243,7 +243,7 @@ internal static partial class TrollLedger
         }
 
         string safe = string.IsNullOrEmpty(world) ? "world" : world;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollLedger.Safe:706", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollLedger.Safe:706", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollLedger.Safe:706", RuleLog.StatusSeconds, $"TrollLedger.Safe: returns {safe}");
         }

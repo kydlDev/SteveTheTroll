@@ -47,7 +47,7 @@ internal static class TamedTrollStats
         }
 
         bool selfCheck = SetupMaxHealth != null && AttackOwner != null;
-        if (RuleLog.IsOn() && RuleLog.Due("TamedTrollStats.SelfCheck:48", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TamedTrollStats.SelfCheck:48", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TamedTrollStats.SelfCheck:48", RuleLog.StatusSeconds,
                 $"TamedTrollStats.SelfCheck: returns {selfCheck}");
@@ -59,13 +59,13 @@ internal static class TamedTrollStats
     /// A tamed game Troll (the mod is on).
     internal static bool IsTamedTroll(Character c)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TamedTrollStats.IsTamedTroll", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TamedTrollStats.IsTamedTroll", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TamedTrollStats.IsTamedTroll", RuleLog.StatusSeconds, $"TamedTrollStats.IsTamedTroll(c={c})");
         }
 
         bool isTamedTroll = c != null && ModSettings.On && c.IsTamed() && TrollTaming.IsTroll(c);
-        if (RuleLog.IsOn() && RuleLog.Due("TamedTrollStats.IsTamedTroll:68", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TamedTrollStats.IsTamedTroll:68", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TamedTrollStats.IsTamedTroll:68", RuleLog.StatusSeconds,
                 $"TamedTrollStats.IsTamedTroll: returns {isTamedTroll}");
@@ -80,7 +80,7 @@ internal static class TamedTrollStats
     {
         if (troll == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TamedTrollStats.Refresh:85", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TamedTrollStats.Refresh:85", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TamedTrollStats.Refresh:85", RuleLog.StatusSeconds,
                     $"TamedTrollStats.Refresh: returns 0f - inputs (troll={troll})");
@@ -107,7 +107,7 @@ internal static class TamedTrollStats
     /// for a tamed troll.
     internal static int Immune(HitData.DamageModifiers m)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TamedTrollStats.Immune", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TamedTrollStats.Immune", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TamedTrollStats.Immune", RuleLog.StatusSeconds, $"TamedTrollStats.Immune(m={m})");
         }
@@ -122,7 +122,7 @@ internal static class TamedTrollStats
         }
 
         int immuneResult = n;
-        if (RuleLog.IsOn() && RuleLog.Due("TamedTrollStats.Immune:129", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TamedTrollStats.Immune:129", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TamedTrollStats.Immune:129", RuleLog.StatusSeconds,
                 $"TamedTrollStats.Immune: returns {immuneResult}");
@@ -141,7 +141,7 @@ internal static class TamedTrollStats
         {
             if (!IsTamedTroll(__instance))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("MaxHealthBase.Postfix:149", RuleLog.StatusSeconds))
+                if (RuleLog.Due("MaxHealthBase.Postfix:149", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("MaxHealthBase.Postfix:149", RuleLog.StatusSeconds,
                         $"MaxHealthBase.Postfix: returns - inputs (__instance={__instance}, " +
@@ -174,7 +174,7 @@ internal static class TamedTrollStats
         {
             if (!IsTamedTroll(__instance))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("NoLava.Prefix:181", RuleLog.StatusSeconds))
+                if (RuleLog.Due("NoLava.Prefix:181", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("NoLava.Prefix:181", RuleLog.StatusSeconds,
                         $"NoLava.Prefix: returns true - inputs (__instance={__instance})");
@@ -190,7 +190,7 @@ internal static class TamedTrollStats
                                __instance.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - no heat damage (tamed, D-128)");
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("NoLava.Prefix:199", RuleLog.StatusSeconds))
+            if (RuleLog.Due("NoLava.Prefix:199", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("NoLava.Prefix:199", RuleLog.StatusSeconds,
                     $"NoLava.Prefix: returns false - inputs (__instance={__instance})");
@@ -218,7 +218,7 @@ internal static class TamedTrollStats
                 TellOwner(__instance, a);
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("HitLog.Postfix:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HitLog.Postfix:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HitLog.Postfix:0", RuleLog.StatusSeconds,
                     $"HitLog.Postfix: done - tamed {tamed}, inputs (__instance={__instance}, hit={hit})");
@@ -262,7 +262,7 @@ internal static class TamedTrollStats
                 TrollCounter.OnHit(troll, a);
             }
 
-            if (RuleLog.IsOn() && RuleLog.Due("HitLog.TellOwner:0", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HitLog.TellOwner:0", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HitLog.TellOwner:0", RuleLog.StatusSeconds, $"HitLog.TellOwner: enemy {enemy} - inputs (troll={troll})");
             }
@@ -280,7 +280,7 @@ internal static class TamedTrollStats
             Humanoid owner = __instance != null ? AttackOwner(__instance) : null;
             if (!IsTamedTroll(owner))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("DamageFactor.Postfix:286", RuleLog.StatusSeconds))
+                if (RuleLog.Due("DamageFactor.Postfix:286", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("DamageFactor.Postfix:286", RuleLog.StatusSeconds,
                         $"DamageFactor.Postfix: returns - inputs (__instance={__instance}, " +
@@ -314,7 +314,7 @@ internal static class TamedTrollStats
         {
             if (!IsTamedTroll(__instance))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Resistances.Postfix:319", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Resistances.Postfix:319", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Resistances.Postfix:319", RuleLog.StatusSeconds,
                         $"Resistances.Postfix: returns - inputs (__instance={__instance}, " +
@@ -346,13 +346,13 @@ internal static class TamedTrollStats
 
         private static HitData.DamageModifier Up(HitData.DamageModifier m)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("Resistances.Up", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Resistances.Up", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Resistances.Up", RuleLog.StatusSeconds, $"Resistances.Up(m={m})");
             }
 
             var upResult = (HitData.DamageModifier)TamingRules.AtLeastResistant((int)m);
-            if (RuleLog.IsOn() && RuleLog.Due("Resistances.Up:357", RuleLog.StatusSeconds))
+            if (RuleLog.Due("Resistances.Up:357", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Resistances.Up:357", RuleLog.StatusSeconds, $"Resistances.Up: returns {upResult}");
             }
@@ -373,7 +373,7 @@ internal static class TamedTrollStats
             if (!tamed)
             {
                 bool prefix = !tamed;
-                if (RuleLog.IsOn() && RuleLog.Due("NoStagger.Prefix:379", RuleLog.StatusSeconds))
+                if (RuleLog.Due("NoStagger.Prefix:379", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("NoStagger.Prefix:379", RuleLog.StatusSeconds,
                         $"NoStagger.Prefix: returns {prefix}");
@@ -391,7 +391,7 @@ internal static class TamedTrollStats
             }
 
             bool prefixResult = !tamed;
-            if (RuleLog.IsOn() && RuleLog.Due("NoStagger.Prefix:398", RuleLog.StatusSeconds))
+            if (RuleLog.Due("NoStagger.Prefix:398", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("NoStagger.Prefix:398", RuleLog.StatusSeconds, $"NoStagger.Prefix: returns {prefixResult}");
             }

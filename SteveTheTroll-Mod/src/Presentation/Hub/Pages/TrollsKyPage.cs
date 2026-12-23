@@ -26,7 +26,7 @@ internal static class TrollsKyPage
     /// </summary>
     internal static KyPage Build()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.Build", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsKyPage.Build", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsKyPage.Build", RuleLog.StatusSeconds, $"TrollsKyPage.Build: entered (tick {Environment.TickCount})");
         }
@@ -43,7 +43,7 @@ internal static class TrollsKyPage
             page.State = "none";
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.Build:49", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsKyPage.Build:49", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsKyPage.Build:49", RuleLog.StatusSeconds, $"TrollsKyPage.Build: returns {page}");
         }
@@ -54,7 +54,7 @@ internal static class TrollsKyPage
     // True when at least one troll of the list is alive.
     private static bool AnyAlive(List<TrollInfo> trolls)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds, $"TrollsKyPage.AnyAlive(trolls={trolls})");
         }
@@ -72,7 +72,7 @@ internal static class TrollsKyPage
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds, $"TrollsKyPage.AnyAlive: returns {any}");
         }
@@ -83,7 +83,7 @@ internal static class TrollsKyPage
     // The troll picker and the details of the picked troll.
     private static void Fill(KyPage page, List<TrollInfo> trolls)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.Fill", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollsKyPage.Fill", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollsKyPage.Fill", RuleLog.StatusSeconds, $"TrollsKyPage.Fill(page={page}, trolls={trolls})");
         }

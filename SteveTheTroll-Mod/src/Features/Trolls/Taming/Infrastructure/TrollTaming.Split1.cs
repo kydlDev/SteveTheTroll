@@ -14,7 +14,7 @@ internal static partial class TrollTaming
     /// Nearest slipper wearer to pos (any distance; null if none) and its distance in metres (-1 if none).
     internal static Player NearestWearer(Vector3 pos, out float distance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.NearestWearer", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.NearestWearer", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.NearestWearer", RuleLog.StatusSeconds, $"TrollTaming.NearestWearer(pos={pos})");
         }
@@ -37,7 +37,7 @@ internal static partial class TrollTaming
         }
 
         Player nearestWearer = best;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.NearestWearer:504", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.NearestWearer:504", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.NearestWearer:504", RuleLog.StatusSeconds,
                 $"TrollTaming.NearestWearer: returns {nearestWearer}");
@@ -50,14 +50,14 @@ internal static partial class TrollTaming
     /// D-076: how many of the player's own tamed trolls are loaded within range metres of the player.
     internal static int OwnTrollCount(Player p, float range)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds, $"TrollTaming.OwnTrollCount(p={p}, range={range})");
         }
 
         if (p == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.OwnTrollCount:525", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollTaming.OwnTrollCount:525", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollTaming.OwnTrollCount:525", RuleLog.StatusSeconds,
                     $"TrollTaming.OwnTrollCount: returns 0 - inputs (p={p}, range={range})");
@@ -78,7 +78,7 @@ internal static partial class TrollTaming
         }
 
         int ownTrollCount = n;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.OwnTrollCount:548", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.OwnTrollCount:548", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.OwnTrollCount:548", RuleLog.StatusSeconds,
                 $"TrollTaming.OwnTrollCount: returns {ownTrollCount}");
@@ -92,7 +92,7 @@ internal static partial class TrollTaming
     /// Troll" is on.
     internal static int TrollLimit(Player p)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.TrollLimit", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.TrollLimit", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.TrollLimit", RuleLog.StatusSeconds, $"TrollTaming.TrollLimit(p={p})");
         }
@@ -108,7 +108,7 @@ internal static partial class TrollTaming
     /// in metres (-1).
     internal static Character OwnTroll(Player p, out float distance)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.OwnTroll", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.OwnTroll", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.OwnTroll", RuleLog.StatusSeconds, $"TrollTaming.OwnTroll(p={p})");
         }
@@ -121,7 +121,7 @@ internal static partial class TrollTaming
             best = NearestOwn(p, out distance);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.OwnTroll:590", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.OwnTroll:590", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.OwnTroll:590", RuleLog.StatusSeconds,
                 $"TrollTaming.OwnTroll: returns {best} - distance {distance}");
@@ -143,7 +143,7 @@ internal static partial class TrollTaming
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.CollectOwn:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.CollectOwn:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.CollectOwn:0", RuleLog.StatusSeconds,
                 $"TrollTaming.CollectOwn: {Trolls.Count} troll(s) for id {id}");
@@ -166,7 +166,7 @@ internal static partial class TrollTaming
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollTaming.NearestOwn:631", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollTaming.NearestOwn:631", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTaming.NearestOwn:631", RuleLog.StatusSeconds,
                 $"TrollTaming.NearestOwn: returns {best} - distance {distance}");

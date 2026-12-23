@@ -32,7 +32,7 @@ internal static class FirstTroll
     /// </summary>
     internal static bool Tick()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FirstTroll.Tick", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FirstTroll.Tick", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FirstTroll.Tick", RuleLog.StatusSeconds, $"FirstTroll.Tick: entered (tick {Environment.TickCount})");
         }

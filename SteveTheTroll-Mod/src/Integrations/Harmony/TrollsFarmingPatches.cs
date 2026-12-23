@@ -16,14 +16,14 @@ internal static class TrollFarming_Steer
 {
     internal static bool Prefix(MonsterAI __instance, float dt, ref bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarming_Steer.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarming_Steer.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming_Steer.Prefix", RuleLog.StatusSeconds,
                 $"TrollFarming_Steer.Prefix(__instance={__instance}, dt={dt}, __result={__result})");
         }
 
         bool prefix = TrollFarming.Steer.Prefix(__instance, dt, ref __result);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollFarming_Steer.Prefix:17", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollFarming_Steer.Prefix:17", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming_Steer.Prefix:17", RuleLog.StatusSeconds,
                 $"TrollFarming_Steer.Prefix: returns {prefix}");

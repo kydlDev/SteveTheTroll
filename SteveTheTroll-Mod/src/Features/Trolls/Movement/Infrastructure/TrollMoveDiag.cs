@@ -32,7 +32,7 @@ internal static class TrollMoveDiag
     internal static string Describe(Character body, Vector3 goal)
     {
         string text = body == null ? "movement unknown (no character)" : Facts(body, goal);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.Describe:33", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.Describe:33", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.Describe:33", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.Describe: returns '{text}' - inputs (body={body}, goal={goal})");
@@ -53,7 +53,7 @@ internal static class TrollMoveDiag
                           : "AI sleeping " + ai.IsSleeping() + ", alerted " + ai.IsAlerted()) +
                       ", dead " + body.IsDead() + ", encumbered " + body.IsEncumbered() +
                       ", time scale " + Time.timeScale.ToString("F2", CultureInfo.InvariantCulture);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.Facts:51", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.Facts:51", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.Facts:51", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.Facts: returns '{text}' - inputs (body={body}, goal={goal})");
@@ -71,7 +71,7 @@ internal static class TrollMoveDiag
             owner = view.IsOwner() ? "owner here" : "OWNED BY ANOTHER PEER";
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.OwnerText:68", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.OwnerText:68", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.OwnerText:68", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.OwnerText: returns '{owner}' - inputs (body={body})");
@@ -102,7 +102,7 @@ internal static class TrollMoveDiag
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.PathText:98", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.PathText:98", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.PathText:98", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.PathText: returns '{path}' - inputs (body={body}, goal={goal})");
@@ -122,7 +122,7 @@ internal static class TrollMoveDiag
                      hit.collider.name + ")";
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.GroundText:117", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.GroundText:117", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.GroundText:117", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.GroundText: returns '{ground}' - inputs (body={body})");
@@ -143,7 +143,7 @@ internal static class TrollMoveDiag
                        Vector3.Distance((Vector3)FindTarget.GetValue(ai), goal).ToString("F1", CultureInfo.InvariantCulture) + " m from this goal";
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.LastFind:137", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.LastFind:137", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.LastFind:137", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.LastFind: returns '{lastFind}' - inputs (goal={goal})");
@@ -162,7 +162,7 @@ internal static class TrollMoveDiag
                       (rb.IsSleeping() ? ", asleep" : "");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollMoveDiag.PhysicsText:155", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollMoveDiag.PhysicsText:155", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollMoveDiag.PhysicsText:155", RuleLog.StatusSeconds,
                 $"TrollMoveDiag.PhysicsText: returns '{physics}' - inputs (body={body})");

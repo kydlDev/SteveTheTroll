@@ -23,14 +23,14 @@ internal static class SlipperStatsPatch
     /// The slippers when the player wears them in the utility slot, else null.
     internal static ItemDrop.ItemData Worn(Humanoid h)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch.Worn", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperStatsPatch.Worn", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperStatsPatch.Worn", RuleLog.StatusSeconds, $"SlipperStatsPatch.Worn(h={h})");
         }
 
         ItemDrop.ItemData item = h != null ? UtilityItem(h) : null;
         ItemDrop.ItemData worn = IsSlippers(item) ? item : null;
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch.Worn:29", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperStatsPatch.Worn:29", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperStatsPatch.Worn:29", RuleLog.StatusSeconds,
                 $"SlipperStatsPatch.Worn: returns {worn}");
@@ -42,7 +42,7 @@ internal static class SlipperStatsPatch
     /// The item's damage modifiers make it frost resistant.
     internal static bool FrostResistant(ItemDrop.ItemData.SharedData s)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch.FrostResistant", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperStatsPatch.FrostResistant", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperStatsPatch.FrostResistant", RuleLog.StatusSeconds, $"SlipperStatsPatch.FrostResistant(s={s})");
         }
@@ -53,13 +53,13 @@ internal static class SlipperStatsPatch
 
     internal static bool IsSlippers(ItemDrop.ItemData item)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch.IsSlippers", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperStatsPatch.IsSlippers", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperStatsPatch.IsSlippers", RuleLog.StatusSeconds, $"SlipperStatsPatch.IsSlippers(item={item})");
         }
 
         bool isSlippers = item != null && item.m_shared != null && item.m_shared.m_name == SlipperItem.TokenName;
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch.IsSlippers:43", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperStatsPatch.IsSlippers:43", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperStatsPatch.IsSlippers:43", RuleLog.StatusSeconds,
                 $"SlipperStatsPatch.IsSlippers: returns {isSlippers}");
@@ -78,7 +78,7 @@ internal static class SlipperStatsPatch
             ItemDrop.ItemData s = Worn(__instance);
             if (s == null || !ModSettings.On)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("BodyArmor.Postfix:54", RuleLog.StatusSeconds))
+                if (RuleLog.Due("BodyArmor.Postfix:54", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("BodyArmor.Postfix:54", RuleLog.StatusSeconds,
                         $"BodyArmor.Postfix: returns - inputs (__instance={__instance}, " +
@@ -108,7 +108,7 @@ internal static class SlipperStatsPatch
             ItemDrop.ItemData s = Worn(__instance);
             if (s == null || !ModSettings.On)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("ArmorDamageMods.Postfix:76", RuleLog.StatusSeconds))
+                if (RuleLog.Due("ArmorDamageMods.Postfix:76", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("ArmorDamageMods.Postfix:76", RuleLog.StatusSeconds,
                         $"ArmorDamageMods.Postfix: returns - inputs (__instance={__instance}, " +
@@ -130,7 +130,7 @@ internal static class SlipperStatsPatch
         {
             if (!IsSlippers(item) || !ModSettings.On)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("Tooltip.Postfix:91", RuleLog.StatusSeconds))
+                if (RuleLog.Due("Tooltip.Postfix:91", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("Tooltip.Postfix:91", RuleLog.StatusSeconds,
                         $"Tooltip.Postfix: returns - inputs (item={item}, qualityLevel={qualityLevel}, " +

@@ -18,7 +18,7 @@ internal static class TrollHome_Logout
 {
     internal static void Prefix()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollHome_Logout.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollHome_Logout.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollHome_Logout.Prefix", RuleLog.StatusSeconds,
                 $"TrollHome_Logout.Prefix: entered (tick {Environment.TickCount})");
@@ -35,7 +35,7 @@ internal static class TrollKeepOut_MoveTo
 {
     internal static void Prefix(BaseAI __instance, Character ___m_character, ref Vector3 point)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut_MoveTo.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollKeepOut_MoveTo.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollKeepOut_MoveTo.Prefix", RuleLog.StatusSeconds,
                 $"TrollKeepOut_MoveTo.Prefix(__instance={__instance}, point={point})");

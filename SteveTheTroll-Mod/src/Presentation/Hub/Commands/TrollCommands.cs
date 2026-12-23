@@ -56,7 +56,7 @@ internal static class TrollCommands
 
     private static string Shown(string id)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Shown", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Shown", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Shown", RuleLog.StatusSeconds, $"TrollCommands.Shown(id={id})");
         }
@@ -71,7 +71,7 @@ internal static class TrollCommands
     {
         Player p = Player.m_localPlayer;
         bool ok = p != null && FollowFor(id, p);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Follow:73", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Follow:73", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Follow:73", RuleLog.StatusSeconds,
                 $"TrollCommands.Follow: returns {ok} - inputs (id={id})");
@@ -88,7 +88,7 @@ internal static class TrollCommands
         bool ok = troll != null && ZNetScene.InActiveArea(troll.transform.position, p.transform.position)
             ? FollowNear(troll, p, shown)
             : BringToFollow(id, p, shown);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.FollowFor:89", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.FollowFor:89", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.FollowFor:89", RuleLog.StatusSeconds,
                 $"TrollCommands.FollowFor: returns {ok} - inputs (id={id}, p={p})");
@@ -120,7 +120,7 @@ internal static class TrollCommands
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.FollowNear:120", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.FollowNear:120", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.FollowNear:120", RuleLog.StatusSeconds,
                 $"TrollCommands.FollowNear: returns {ok} - inputs (troll={troll}, p={p})");
@@ -138,7 +138,7 @@ internal static class TrollCommands
             Notify.Show(Loc.T("stevethetroll_follow_brought", shown), Notify.Kind.Good);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.BringToFollow:137", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.BringToFollow:137", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.BringToFollow:137", RuleLog.StatusSeconds,
                 $"TrollCommands.BringToFollow: returns {moved} - inputs (id={id}, p={p})");
@@ -150,7 +150,7 @@ internal static class TrollCommands
     /// Expected outcome: the troll was hit for its death now, or is on its way here to die (pending).
     internal static bool Kill(string id)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Kill", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Kill", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Kill", RuleLog.StatusSeconds, $"TrollCommands.Kill(id={id})");
         }
@@ -177,7 +177,7 @@ internal static class TrollCommands
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Kill:171", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Kill:171", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Kill:171", RuleLog.StatusSeconds,
                 $"TrollCommands.Kill: returns {result} - inputs (id={id})");
@@ -196,7 +196,7 @@ internal static class TrollCommands
         ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health " + before.ToString("F0", CultureInfo.InvariantCulture) +
                     ", hit " + hit.m_damage.m_damage.ToString("F0", CultureInfo.InvariantCulture) + " true damage)");
         bool dieResult = hit.m_damage.m_damage > before;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Die:190", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Die:190", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Die:190", RuleLog.StatusSeconds, $"TrollCommands.Die: returns {dieResult}");
         }
@@ -213,7 +213,7 @@ internal static class TrollCommands
         bool ok = troll != null
             ? BringLoaded(troll, id, p, shown, follow, spot)
             : BringStored(id, p, shown, follow, spot);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Bring:207", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Bring:207", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Bring:207", RuleLog.StatusSeconds,
                 $"TrollCommands.Bring: returns {ok} - inputs (id={id}, p={p}, shown={shown}, " +
@@ -256,7 +256,7 @@ internal static class TrollCommands
             ok = true;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.BringLoaded:248", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.BringLoaded:248", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.BringLoaded:248", RuleLog.StatusSeconds,
                 $"TrollCommands.BringLoaded: returns {ok} - inputs (id={id}, shown={shown})");
@@ -297,7 +297,7 @@ internal static class TrollCommands
             ok = true;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.BringStored:288", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.BringStored:288", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.BringStored:288", RuleLog.StatusSeconds,
                 $"TrollCommands.BringStored: returns {ok} - inputs (id={id}, shown={shown})");
@@ -316,7 +316,7 @@ internal static class TrollCommands
     /// Next to the player: a few metres behind and to the side, on the ground.
     private static Vector3 Spot(Player p)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Spot", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Spot", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Spot", RuleLog.StatusSeconds, $"TrollCommands.Spot(p={p})");
         }
@@ -330,7 +330,7 @@ internal static class TrollCommands
             out RaycastHit top, LandingRayAbove + LandingRayBelow, LandingMask);
         s.y = LandingRules.StandY(hit, hit ? top.point.y : 0f, ground, t.position.y);
         Vector3 spotResult = s;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Spot:321", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Spot:321", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Spot:321", RuleLog.StatusSeconds, $"TrollCommands.Spot: returns {spotResult}");
         }
@@ -340,7 +340,7 @@ internal static class TrollCommands
 
     private static ZDO Find(string id)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Find", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Find", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Find", RuleLog.StatusSeconds, $"TrollCommands.Find(id={id})");
         }
@@ -361,7 +361,7 @@ internal static class TrollCommands
             found = list.Find(z => z != null && z.GetString(TrollRegistry.IdKey) == id);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Find:353", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Find:353", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Find:353", RuleLog.StatusSeconds,
                 $"TrollCommands.Find: returns {found} - inputs (id={id})");
@@ -373,7 +373,7 @@ internal static class TrollCommands
     /// Metres from the player to the troll (live position when loaded, else the last known one); -1 unknown.
     internal static float Distance(string id)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Distance", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Distance", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Distance", RuleLog.StatusSeconds, $"TrollCommands.Distance(id={id})");
         }
@@ -381,7 +381,7 @@ internal static class TrollCommands
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Distance:374", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollCommands.Distance:374", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollCommands.Distance:374", RuleLog.StatusSeconds,
                     $"TrollCommands.Distance: returns -1f - inputs (id={id})");
@@ -394,7 +394,7 @@ internal static class TrollCommands
         if (troll != null)
         {
             float distanceResult = Vector3.Distance(troll.transform.position, p.transform.position);
-            if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Distance:389", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollCommands.Distance:389", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollCommands.Distance:389", RuleLog.StatusSeconds,
                     $"TrollCommands.Distance: returns {distanceResult}");
@@ -407,7 +407,7 @@ internal static class TrollCommands
         float distanceValue = info != null
             ? Vector3.Distance(new Vector3(info.X, info.Y, info.Z), p.transform.position)
             : -1f;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Distance:404", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Distance:404", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Distance:404", RuleLog.StatusSeconds,
                 $"TrollCommands.Distance: returns {distanceValue}");
@@ -422,7 +422,7 @@ internal static class TrollCommands
     {
         if (PendingKill.Count == 0)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Tick:421", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollCommands.Tick:421", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollCommands.Tick:421", RuleLog.StatusSeconds,
                     $"TrollCommands.Tick: returns 0 (tick {Environment.TickCount})");
@@ -460,7 +460,7 @@ internal static class TrollCommands
         }
 
         int count = PendingKill.Count;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCommands.Tick:460", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCommands.Tick:460", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCommands.Tick:460", RuleLog.StatusSeconds, $"TrollCommands.Tick: returns {count}");
         }

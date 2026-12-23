@@ -34,7 +34,7 @@ internal static partial class CostumeItems
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.LookPoints:496", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.LookPoints:496", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.LookPoints:496", RuleLog.StatusSeconds,
                 $"CostumeItems.LookPoints: returns {points.Count} point(s) - inputs (look={look})");
@@ -49,7 +49,7 @@ internal static partial class CostumeItems
     {
         Vector3 corner = mb.center + Vector3.Scale(mb.extents,
             new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.Corner:509", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.Corner:509", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.Corner:509", RuleLog.StatusSeconds,
                 $"CostumeItems.Corner: returns {corner} - inputs (mb={mb}, i={i})");
@@ -67,7 +67,7 @@ internal static partial class CostumeItems
             b.Encapsulate(points[i]);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.BoxAround:525", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.BoxAround:525", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.BoxAround:525", RuleLog.StatusSeconds,
                 $"CostumeItems.BoxAround: returns {b} - {points.Count} point(s)");
@@ -92,7 +92,7 @@ internal static partial class CostumeItems
         box.size = Vector3.Max(b.size, Vector3.one * ThinnestBox);
         string text = "box collider " + box.size.ToString("F2", CultureInfo.InvariantCulture) + " m at " + box.center.ToString("F2", CultureInfo.InvariantCulture) +
                       " (vanilla colliders removed " + removed + ")";
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds,
                 $"CostumeItems.ReplaceColliders: returns {text} - inputs (item={item})");
@@ -121,7 +121,7 @@ internal static partial class CostumeItems
         }
 
         int count = doomed.Count;
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.StripWorn:577", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.StripWorn:577", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.StripWorn:577", RuleLog.StatusSeconds,
                 $"CostumeItems.StripWorn: returns {count}");

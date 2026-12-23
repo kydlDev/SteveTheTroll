@@ -14,7 +14,7 @@ internal sealed class TrollCapabilities
 {
     internal TrollCapabilities(ITrollMovement movement, ITrollCombat combat, ITrollInventory inventory)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollCapabilities.TrollCapabilities", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollCapabilities.TrollCapabilities", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollCapabilities.TrollCapabilities", RuleLog.StatusSeconds,
                 $"TrollCapabilities.TrollCapabilities(movement={movement}, combat={combat}, inventory={inventory})");

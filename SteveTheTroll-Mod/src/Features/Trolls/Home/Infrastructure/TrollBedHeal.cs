@@ -32,7 +32,7 @@ internal static class TrollBedHeal
     // Within `range2` (squared, flat) of the bed or of any of the hubs.
     private static bool InRange(Vector3 at, Vector3 bed, bool hasBed, IList<HubInfo> hubs, float range2)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollBedHeal.InRange", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollBedHeal.InRange", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollBedHeal.InRange", RuleLog.StatusSeconds,
                 $"TrollBedHeal.InRange(at={at}, bed={bed}, hasBed={hasBed}, hubs={hubs}, range2={range2})");
@@ -45,7 +45,7 @@ internal static class TrollBedHeal
             inRange = hubs != null ? AnyHub(at, hubs, range2) : !hasBed && range2 < 0f;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollBedHeal.InRange:46", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollBedHeal.InRange:46", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollBedHeal.InRange:46", RuleLog.StatusSeconds, $"TrollBedHeal.InRange: returns {inRange}");
         }
@@ -66,7 +66,7 @@ internal static class TrollBedHeal
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollBedHeal.AnyHub:67", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollBedHeal.AnyHub:67", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollBedHeal.AnyHub:67", RuleLog.StatusSeconds,
                 $"TrollBedHeal.AnyHub: returns {any} - inputs (at={at}, range2={range2})");
@@ -86,7 +86,7 @@ internal static class TrollBedHeal
             result = p == null || ModSettings.BedHealPerSecond.Value <= 0f ? 0 : HealAround(p);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollBedHeal.Tick:86", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollBedHeal.Tick:86", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollBedHeal.Tick:86", RuleLog.StatusSeconds,
                 $"TrollBedHeal.Tick: returns {result} (tick {Environment.TickCount})");
@@ -119,7 +119,7 @@ internal static class TrollBedHeal
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollBedHeal.HealAround:118", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollBedHeal.HealAround:118", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollBedHeal.HealAround:118", RuleLog.StatusSeconds,
                 $"TrollBedHeal.HealAround: returns {healed} - inputs (p={p})");
@@ -153,7 +153,7 @@ internal static class TrollBedHeal
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollBedHeal.HealOne:150", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollBedHeal.HealOne:150", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollBedHeal.HealOne:150", RuleLog.StatusSeconds,
                 $"TrollBedHeal.HealOne: returns {healed} - inputs (c={c}, me={me})");

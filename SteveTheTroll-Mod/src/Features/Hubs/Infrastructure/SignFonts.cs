@@ -60,7 +60,7 @@ internal static class SignFonts
 
     internal static IList<string> All()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SignFonts.All", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SignFonts.All", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SignFonts.All", RuleLog.StatusSeconds, $"SignFonts.All: entered (tick {Environment.TickCount})");
         }
@@ -71,7 +71,7 @@ internal static class SignFonts
         }
 
         List<string> names = Names;
-        if (RuleLog.IsOn() && RuleLog.Due("SignFonts.All:65", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SignFonts.All:65", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SignFonts.All:65", RuleLog.StatusSeconds, $"SignFonts.All: returns {names}");
         }
@@ -101,7 +101,7 @@ internal static class SignFonts
 
     internal static string Apply(TMP_Text text, SignStyle style, TMP_FontAsset defFont, float size)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SignFonts.Apply", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SignFonts.Apply", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SignFonts.Apply", RuleLog.StatusSeconds,
                 $"SignFonts.Apply(text={text}, style={style}, defFont={defFont}, size={size})");
@@ -109,7 +109,7 @@ internal static class SignFonts
 
         if (text == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("SignFonts.Apply:93", RuleLog.StatusSeconds))
+            if (RuleLog.Due("SignFonts.Apply:93", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SignFonts.Apply:93", RuleLog.StatusSeconds,
                     $"SignFonts.Apply: returns \"no text object\" - inputs (text={text}, " +
@@ -141,7 +141,7 @@ internal static class SignFonts
         text.color = Color.white;
         string apply = "font " + (f != null ? f.name : "default") + ", size " + size.ToString("0", CultureInfo.InvariantCulture) +
                        ", one line";
-        if (RuleLog.IsOn() && RuleLog.Due("SignFonts.Apply:116", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SignFonts.Apply:116", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SignFonts.Apply:116", RuleLog.StatusSeconds, $"SignFonts.Apply: returns {apply}");
         }

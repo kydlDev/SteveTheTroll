@@ -38,7 +38,7 @@ internal static partial class TrollGuard
             Target(ai) = t;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Reapply:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.Reapply:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.Reapply:0", RuleLog.StatusSeconds,
                 $"TrollGuard.Reapply: done - dropped {_dropped} - inputs (ai={ai}, t={t})");
@@ -76,7 +76,7 @@ internal static partial class TrollGuard
             result = !keeps && TakeNearest(troll, ai, owner);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Guard:524", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.Guard:524", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.Guard:524", RuleLog.StatusSeconds,
                 $"TrollGuard.Guard: returns {result} - inputs (troll={troll}, ai={ai}, owner={owner})");
@@ -114,7 +114,7 @@ internal static partial class TrollGuard
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.CollectAttackers:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.CollectAttackers:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.CollectAttackers:0", RuleLog.StatusSeconds,
                 $"TrollGuard.CollectAttackers: done - {Attackers.Count} attacker(s) - inputs (troll={troll}, " +
@@ -129,7 +129,7 @@ internal static partial class TrollGuard
         KeyValuePair<int, float> ign;
         bool ignored = Ignored.TryGetValue(troll.GetInstanceID(), out ign) && ign.Key == m.GetInstanceID() &&
                        Time.time < ign.Value;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.IgnoredBy:573", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.IgnoredBy:573", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.IgnoredBy:573", RuleLog.StatusSeconds,
                 $"TrollGuard.IgnoredBy: returns {ignored} - inputs (troll={troll}, m={m})");
@@ -157,7 +157,7 @@ internal static partial class TrollGuard
                         " as its target");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.TakeNearest:600", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.TakeNearest:600", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.TakeNearest:600", RuleLog.StatusSeconds,
                 $"TrollGuard.TakeNearest: returns {taken} - inputs (troll={troll}, ai={ai}, " +
@@ -182,7 +182,7 @@ internal static partial class TrollGuard
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Nearest:622", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.Nearest:622", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.Nearest:622", RuleLog.StatusSeconds,
                 $"TrollGuard.Nearest: returns {nearest} - inputs (troll={troll}, best={best})");
@@ -221,7 +221,7 @@ internal static partial class TrollGuard
                     + ", " + Attackers.Count + " attacker(s)" + (farmer != null ? ", farming paused" : "") +
                     chaseText);
         TrollDefend.UnderAttack(attacked); // D-068: the one that is attacked
-        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Announce:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollGuard.Announce:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollGuard.Announce:0", RuleLog.StatusSeconds,
                 $"TrollGuard.Announce: done - inputs (troll={troll}, nearest={nearest}, best={best})");

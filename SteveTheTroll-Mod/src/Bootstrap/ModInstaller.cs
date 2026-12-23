@@ -75,7 +75,7 @@ internal sealed class ModInstaller
         }
 
         bool isSuccess = r.IsSuccess;
-        if (RuleLog.IsOn() && RuleLog.Due("ModInstaller.Refresh:73", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ModInstaller.Refresh:73", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ModInstaller.Refresh:73", RuleLog.StatusSeconds, $"ModInstaller.Refresh: returns {isSuccess}");
         }
@@ -99,7 +99,7 @@ internal sealed class ModInstaller
         }
 
         bool uninstall = r.IsSuccess && gone;
-        if (RuleLog.IsOn() && RuleLog.Due("ModInstaller.Uninstall:87", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ModInstaller.Uninstall:87", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ModInstaller.Uninstall:87", RuleLog.StatusSeconds,
                 $"ModInstaller.Uninstall: returns {uninstall}");

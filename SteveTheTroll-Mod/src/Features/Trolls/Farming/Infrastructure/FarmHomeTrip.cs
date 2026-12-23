@@ -48,7 +48,7 @@ internal sealed partial class FarmHomeTrip
 
     internal FarmHomeTrip(TrollFarmer farmer)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.FarmHomeTrip", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.FarmHomeTrip", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.FarmHomeTrip", RuleLog.StatusSeconds, $"FarmHomeTrip.FarmHomeTrip(farmer={farmer})");
         }
@@ -85,14 +85,14 @@ internal sealed partial class FarmHomeTrip
     /// The ZDO id the unload ledger (and the test hooks) key a troll by. Expected outcome: "" without a ZDO.
     internal static string ZdoKey(Character troll)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.ZdoKey", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.ZdoKey", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.ZdoKey", RuleLog.StatusSeconds, $"FarmHomeTrip.ZdoKey(troll={troll})");
         }
 
         ZDO z = TrollTaming.Zdo(troll);
         string zdoKey = z != null ? z.m_uid.ToString() : "";
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.ZdoKey:97", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.ZdoKey:97", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.ZdoKey:97", RuleLog.StatusSeconds, $"FarmHomeTrip.ZdoKey: returns {zdoKey}");
         }
@@ -134,7 +134,7 @@ internal sealed partial class FarmHomeTrip
     /// outside the loaded area; same idea as TrollReturn, D-164).
     internal static Vector3 Waypoint(Vector3 from, Vector3 to)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.Waypoint", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.Waypoint", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.Waypoint", RuleLog.StatusSeconds, $"FarmHomeTrip.Waypoint(from={from}, to={to})");
         }
@@ -153,7 +153,7 @@ internal sealed partial class FarmHomeTrip
         }
 
         Vector3 waypointResult = point;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.Waypoint:157", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.Waypoint:157", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.Waypoint:157", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.Waypoint: returns {waypointResult}");
@@ -165,7 +165,7 @@ internal sealed partial class FarmHomeTrip
     /// A new home trip (after ResumeAtSpot). Expected outcome: not unloading, no best distance.
     internal bool Reset()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.Reset", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.Reset", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.Reset", RuleLog.StatusSeconds, $"FarmHomeTrip.Reset: entered (tick {Environment.TickCount})");
         }
@@ -174,7 +174,7 @@ internal sealed partial class FarmHomeTrip
         _homeBest = float.MaxValue;
         _stage = "GoingHome";
         bool reset = !_unloading;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.Reset:179", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.Reset:179", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.Reset:179", RuleLog.StatusSeconds, $"FarmHomeTrip.Reset: returns {reset}");
         }
@@ -209,7 +209,7 @@ internal sealed partial class FarmHomeTrip
         }
 
         bool goHomeResult = goHome;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.GoHome:215", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.GoHome:215", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.GoHome:215", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.GoHome: returns {goHomeResult} - hasBed {hasBed}, atHub {atHub}, " +
@@ -224,7 +224,7 @@ internal sealed partial class FarmHomeTrip
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " has no bed or Troll Hub to go to - stays here");
         ai.SetPatrolPoint();
         _f.Remove();
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.GiveUpNoHome:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.GiveUpNoHome:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.GiveUpNoHome:0", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.GiveUpNoHome: farm job removed - troll {TrollTaming.Tag(_f)}");
@@ -254,7 +254,7 @@ internal sealed partial class FarmHomeTrip
         }
 
         bool busyResult = busy;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.WalkOrArrive:257", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.WalkOrArrive:257", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.WalkOrArrive:257", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.WalkOrArrive: returns {busyResult} - there {there}, d {d:F1} m");
@@ -274,7 +274,7 @@ internal sealed partial class FarmHomeTrip
             _homeBestAt = Time.time;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.TrackClosest:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.TrackClosest:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.TrackClosest:0", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.TrackClosest: d {d:F1} m, closest {_homeBest:F1} m");
@@ -284,7 +284,7 @@ internal sealed partial class FarmHomeTrip
     private bool IsStuck(float d, float ringMax)
     {
         bool stuck = d <= ringMax && Time.time - _homeBestAt > StuckHomeSeconds;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.IsStuck:285", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.IsStuck:285", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.IsStuck:285", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.IsStuck: returns {stuck} - d {d:F1} m, ring {ringMax:F0} m");
@@ -333,7 +333,7 @@ internal sealed partial class FarmHomeTrip
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.WalkHome:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.WalkHome:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.WalkHome:0", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.WalkHome: recovery drives {recoveryDrives}, d {d:F1} m");
@@ -373,7 +373,7 @@ internal sealed partial class FarmHomeTrip
         }
 
         bool arriveResult = busy;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.Arrive:367", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.Arrive:367", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.Arrive:367", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.Arrive: returns {arriveResult} - full {_f.IsFull}, d {d:F1} m");
@@ -399,7 +399,7 @@ internal sealed partial class FarmHomeTrip
                 " m away");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.StartUnload:392", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.StartUnload:392", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.StartUnload:392", RuleLog.StatusSeconds, $"FarmHomeTrip.StartUnload: returns {planned}");
         }
@@ -447,7 +447,7 @@ internal sealed partial class FarmHomeTrip
         bool result = flat.magnitude > UnloadMetres && !late
             ? WalkToDepot(dt, flat)
             : UnloadAtDepot(ai, bed, flat, late);
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.Unload:441", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.Unload:441", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.Unload:441", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.Unload: returns {result} - inputs (ai={ai}, dt={dt}, bed={bed})");
@@ -488,7 +488,7 @@ internal sealed partial class FarmHomeTrip
         }
 
         bool unloading = _unloading;
-        if (RuleLog.IsOn() && RuleLog.Due("FarmHomeTrip.WalkToDepot:477", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmHomeTrip.WalkToDepot:477", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmHomeTrip.WalkToDepot:477", RuleLog.StatusSeconds,
                 $"FarmHomeTrip.WalkToDepot: returns {unloading} - inputs (dt={dt}, flat={flat})");

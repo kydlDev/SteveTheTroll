@@ -25,7 +25,7 @@ internal static class ClubBreaksHook
         }
 
         IEnumerable<MethodBase> targetMethods = ClubBreaks.TargetMethods();
-        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaksHook.TargetMethods:19", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ClubBreaksHook.TargetMethods:19", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ClubBreaksHook.TargetMethods:19", RuleLog.StatusSeconds,
                 $"ClubBreaksHook.TargetMethods: returns {targetMethods}");
@@ -36,7 +36,7 @@ internal static class ClubBreaksHook
 
     internal static void Prefix(object __instance, HitData hit)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaksHook.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ClubBreaksHook.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ClubBreaksHook.Prefix", RuleLog.StatusSeconds, $"ClubBreaksHook.Prefix(__instance={__instance}, hit={hit})");
         }
@@ -51,7 +51,7 @@ internal static class RecipeUnlockPatchHook
 {
     internal static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RecipeUnlockPatchHook.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RecipeUnlockPatchHook.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecipeUnlockPatchHook.Postfix", RuleLog.StatusSeconds,
                 $"RecipeUnlockPatchHook.Postfix(__instance={__instance}, piece={piece}, discover={discover}, " +
@@ -68,7 +68,7 @@ internal static class SetCarryPatchHook
 {
     internal static void Postfix(Player __instance, ref float __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SetCarryPatchHook.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SetCarryPatchHook.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SetCarryPatchHook.Postfix", RuleLog.StatusSeconds,
                 $"SetCarryPatchHook.Postfix(__instance={__instance}, __result={__result})");
@@ -84,7 +84,7 @@ internal static class SetTooltipPatchHook
 {
     internal static void Postfix(SE_Stats __instance, ref string __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatchHook.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SetTooltipPatchHook.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SetTooltipPatchHook.Postfix", RuleLog.StatusSeconds,
                 $"SetTooltipPatchHook.Postfix(__instance={__instance}, __result={__result})");
@@ -106,7 +106,7 @@ internal static class SlipperSetSecretPatchHook
         }
 
         IEnumerable<MethodBase> targetMethods = SlipperSetSecretPatch.TargetMethods();
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperSetSecretPatchHook.TargetMethods:69", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperSetSecretPatchHook.TargetMethods:69", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperSetSecretPatchHook.TargetMethods:69", RuleLog.StatusSeconds,
                 $"SlipperSetSecretPatchHook.TargetMethods: returns {targetMethods}");
@@ -117,7 +117,7 @@ internal static class SlipperSetSecretPatchHook
 
     internal static void Prefix(ItemDrop.ItemData item, out StatusEffect __state)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperSetSecretPatchHook.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperSetSecretPatchHook.Prefix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperSetSecretPatchHook.Prefix", RuleLog.StatusSeconds, $"SlipperSetSecretPatchHook.Prefix(item={item})");
         }
@@ -127,7 +127,7 @@ internal static class SlipperSetSecretPatchHook
 
     internal static void Finalizer(ItemDrop.ItemData item, StatusEffect __state)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperSetSecretPatchHook.Finalizer", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperSetSecretPatchHook.Finalizer", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperSetSecretPatchHook.Finalizer", RuleLog.StatusSeconds,
                 $"SlipperSetSecretPatchHook.Finalizer(item={item}, __state={__state})");
@@ -143,7 +143,7 @@ internal static class CostumeUnlock_Equip
 {
     internal static void Postfix(Humanoid __instance, ItemDrop.ItemData item, bool __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeUnlock_Equip.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeUnlock_Equip.Postfix", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeUnlock_Equip.Postfix", RuleLog.StatusSeconds,
                 $"CostumeUnlock_Equip.Postfix(__instance={__instance}, item={item}, __result={__result})");

@@ -28,7 +28,7 @@ internal static partial class TrollGuard
     {
         if (Hunters.Count == 0)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.NotTaken:317", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollGuard.NotTaken:317", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollGuard.NotTaken:317", RuleLog.StatusSeconds,
                     $"TrollGuard.NotTaken: returns - inputs (troll={troll}, owner={owner}, " +
@@ -43,7 +43,7 @@ internal static partial class TrollGuard
         float next;
         if (NotTakenLog.TryGetValue(id, out next) && Time.time < next)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.NotTaken:324", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollGuard.NotTaken:324", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollGuard.NotTaken:324", RuleLog.StatusSeconds,
                     $"TrollGuard.NotTaken: returns - inputs (troll={troll}, owner={owner}, " +

@@ -20,7 +20,7 @@ internal static class RideInteract
     /// What the alt key would do on this troll for this player (RideRules.Decide with the game's facts).
     internal static MountVerdict VerdictFor(Tameable t, Player p)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.VerdictFor", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.VerdictFor", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.VerdictFor", RuleLog.StatusSeconds, $"RideInteract.VerdictFor(t={t}, p={p})");
         }
@@ -29,7 +29,7 @@ internal static class RideInteract
         if (c == null)
         {
             const MountVerdict notRideable = MountVerdict.NotRideable;
-            if (RuleLog.IsOn() && RuleLog.Due("RideInteract.VerdictFor:37", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RideInteract.VerdictFor:37", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RideInteract.VerdictFor:37", RuleLog.StatusSeconds,
                     $"RideInteract.VerdictFor: returns {notRideable}");
@@ -42,7 +42,7 @@ internal static class RideInteract
         bool other = rider != 0L && rider != p.GetPlayerID();
         MountVerdict decide = RideRules.Decide(true, RideItem.InInventory(p),
             new TrollRideState(t.IsTamed(), true, c.IsDead(), other), RideSession.RidingId(), c.GetInstanceID());
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.VerdictFor:52", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.VerdictFor:52", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.VerdictFor:52", RuleLog.StatusSeconds,
                 $"RideInteract.VerdictFor: returns {decide}");
@@ -59,7 +59,7 @@ internal static class RideInteract
         bool ours = alt && !hold && ModSettings.TrollsOn && TrollTaming.IsTroll(__instance) && p != null &&
                     p == Player.m_localPlayer;
         bool runOriginal = !ours || Ride(__instance, p, ref __result);
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.Prefix:71", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.Prefix:71", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Prefix:71", RuleLog.StatusSeconds,
                 $"RideInteract.Prefix: returns {runOriginal} - inputs (__instance={__instance}, " +
@@ -93,7 +93,7 @@ internal static class RideInteract
                 break;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.Ride:104", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.Ride:104", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Ride:104", RuleLog.StatusSeconds,
                 $"RideInteract.Ride: returns {pass} - verdict {v} - inputs (__instance={__instance}, " +
@@ -106,7 +106,7 @@ internal static class RideInteract
     /// Tameable.GetHoverText postfix: the rename line gives way to the ride line when the key would mount / dismount.
     internal static void Hover(Tameable __instance, ref string __result)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.Hover", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.Hover", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Hover", RuleLog.StatusSeconds, $"RideInteract.Hover(__instance={__instance}, __result={__result})");
         }
@@ -121,7 +121,7 @@ internal static class RideInteract
             __result = WithRideLine(__result, v);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.Hover:156", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.Hover:156", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.Hover:156", RuleLog.StatusSeconds,
                 $"RideInteract.Hover: shown {shown} - inputs (__instance={__instance}, " +
@@ -148,7 +148,7 @@ internal static class RideInteract
             result = text + $"\n{line}";
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("RideInteract.WithRideLine:156", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RideInteract.WithRideLine:156", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideInteract.WithRideLine:156", RuleLog.StatusSeconds,
                 $"RideInteract.WithRideLine: returns {result}");

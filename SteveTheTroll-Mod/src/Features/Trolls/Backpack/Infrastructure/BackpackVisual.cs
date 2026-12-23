@@ -98,7 +98,7 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         if (_root == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.LateUpdate:96", RuleLog.StatusSeconds))
+            if (RuleLog.Due("BackpackVisual.LateUpdate:96", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BackpackVisual.LateUpdate:96", RuleLog.StatusSeconds,
                     $"BackpackVisual.LateUpdate: returns (tick {Environment.TickCount})");
@@ -134,7 +134,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             added = Sync();
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.Tick:133", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.Tick:133", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.Tick:133", RuleLog.StatusSeconds,
                 $"BackpackVisual.Tick: returns {added} (tick {Environment.TickCount})");
@@ -176,7 +176,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.Sync:170", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.Sync:170", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.Sync:170", RuleLog.StatusSeconds, $"BackpackVisual.Sync: returns {added}");
         }
@@ -191,7 +191,7 @@ internal sealed class BackpackVisual : MonoBehaviour
     // whole prefab.
     internal static GameObject VisualCopy(GameObject prefab, out int renderers)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.VisualCopy", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.VisualCopy", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.VisualCopy", RuleLog.StatusSeconds, $"BackpackVisual.VisualCopy(prefab={prefab})");
         }
@@ -211,7 +211,7 @@ internal sealed class BackpackVisual : MonoBehaviour
         }
 
         GameObject visualCopy = go;
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.VisualCopy:207", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.VisualCopy:207", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.VisualCopy:207", RuleLog.StatusSeconds,
                 $"BackpackVisual.VisualCopy: returns {visualCopy}");
@@ -224,7 +224,7 @@ internal sealed class BackpackVisual : MonoBehaviour
     /// returns how many.
     private static int CopyRenderers(Transform from, Transform src, Transform to)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds,
                 $"BackpackVisual.CopyRenderers(from={from}, src={src}, to={to})");
@@ -242,7 +242,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds,
                 $"BackpackVisual.CopyRenderers: returns {n}");
@@ -270,7 +270,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds,
                 $"BackpackVisual.LowerLods: returns {lowerLods} - inputs (src={src})");
@@ -300,7 +300,7 @@ internal sealed class BackpackVisual : MonoBehaviour
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds,
                 $"BackpackVisual.MeshOf: returns {mesh} - inputs (r={r})");
@@ -321,7 +321,7 @@ internal sealed class BackpackVisual : MonoBehaviour
         part.transform.localScale = new Vector3(ls.x / ps.x, ls.y / ps.y, ls.z / ps.z);
         part.AddComponent<MeshFilter>().sharedMesh = mesh;
         part.AddComponent<MeshRenderer>().sharedMaterials = r.sharedMaterials;
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds,
                 $"BackpackVisual.CopyPart: done - inputs (r={r}, mesh={mesh})");

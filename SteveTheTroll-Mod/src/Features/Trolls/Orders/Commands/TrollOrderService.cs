@@ -46,7 +46,7 @@ internal static class TrollOrderService
         }
 
         bool sendResult = r.IsSuccess && r.Value;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderService.Send:46", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOrderService.Send:46", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderService.Send:46", RuleLog.StatusSeconds,
                 $"TrollOrderService.Send: returns {sendResult}");

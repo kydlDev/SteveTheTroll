@@ -113,7 +113,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
     {
         if (_troll == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.LateUpdate:112", RuleLog.StatusSeconds))
+            if (RuleLog.Due("HalterVisual.LateUpdate:112", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HalterVisual.LateUpdate:112", RuleLog.StatusSeconds,
                     $"HalterVisual.LateUpdate: returns (tick {Environment.TickCount})");
@@ -158,7 +158,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
     {
         GameObject prefab = BundleAssets.Load<GameObject>(BundleAssets.HalterParts);
         HalterVisual v = prefab != null ? AttachParts(prefab, troll, rider) : null;
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.Attach:157", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.Attach:157", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.Attach:157", RuleLog.StatusSeconds,
                 $"HalterVisual.Attach: returns {v} - inputs (troll={troll}, rider={rider})");
@@ -201,7 +201,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.AttachParts:198", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.AttachParts:198", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.AttachParts:198", RuleLog.StatusSeconds,
                 $"HalterVisual.AttachParts: returns {v} - inputs (troll={troll}, rider={rider})");
@@ -246,7 +246,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
         ModLog.Info(
             $"HalterVisual: halter on {troll.name} (parts {body.childCount} + {headParts.childCount}, leash " +
             $"hands {v._leashTo[0] != null && v._leashTo[1] != null})");
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.Assemble:242", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.Assemble:242", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.Assemble:242", RuleLog.StatusSeconds,
                 $"HalterVisual.Assemble: returns {v} - inputs (troll={troll}, rider={rider})");
@@ -281,7 +281,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
             v._lines[i].positionCount = LinePoints;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.SetLeash:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.SetLeash:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.SetLeash:0", RuleLog.StatusSeconds, $"HalterVisual.SetLeash: done - inputs (i={i}, rider={rider})");
         }
@@ -311,7 +311,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
                 $"layers: {an.layerCount}");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.LogRiderAnimator:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.LogRiderAnimator:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.LogRiderAnimator:0", RuleLog.StatusSeconds,
                 $"HalterVisual.LogRiderAnimator: done - inputs (rider={rider})");
@@ -345,7 +345,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
     private void SeatWidth()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.SeatWidth", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.SeatWidth", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.SeatWidth", RuleLog.StatusSeconds,
                 $"HalterVisual.SeatWidth: entered (tick {Environment.TickCount})");
@@ -384,7 +384,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
     // reaches the rein position in front of the seat, elbows out and down.
     private void HandsOnReins()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.HandsOnReins", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.HandsOnReins", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.HandsOnReins", RuleLog.StatusSeconds,
                 $"HalterVisual.HandsOnReins: entered (tick {Environment.TickCount})");
@@ -429,14 +429,14 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
     private Vector3 World(float x, float y, float z)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.World", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.World", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.World", RuleLog.StatusSeconds, $"HalterVisual.World(x={x}, y={y}, z={z})");
         }
 
         Transform t = _troll.transform;
         Vector3 world = t.right * x + t.up * y + t.forward * z;
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.World:432", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.World:432", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.World:432", RuleLog.StatusSeconds, $"HalterVisual.World: returns {world}");
         }
@@ -446,7 +446,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
     private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.CatmullRom", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.CatmullRom", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.CatmullRom", RuleLog.StatusSeconds,
                 $"HalterVisual.CatmullRom(p0={p0}, p1={p1}, p2={p2}, p3={p3}, t={t})");
@@ -456,7 +456,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
         float t3 = t2 * t;
         Vector3 catmullRom = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
                                      (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
-        if (RuleLog.IsOn() && RuleLog.Due("HalterVisual.CatmullRom:454", RuleLog.StatusSeconds))
+        if (RuleLog.Due("HalterVisual.CatmullRom:454", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HalterVisual.CatmullRom:454", RuleLog.StatusSeconds,
                 $"HalterVisual.CatmullRom: returns {catmullRom}");

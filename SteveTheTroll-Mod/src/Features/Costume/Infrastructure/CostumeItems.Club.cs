@@ -31,7 +31,7 @@ internal static partial class CostumeItems
         GameObject part = Part(BundleAssets.ClubParts, "attach/model");
         if (part == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.AddClub:25", RuleLog.StatusSeconds))
+            if (RuleLog.Due("CostumeItems.AddClub:25", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("CostumeItems.AddClub:25", RuleLog.StatusSeconds,
                     $"CostumeItems.AddClub: returns false (tick {Environment.TickCount})");
@@ -120,7 +120,7 @@ internal static partial class CostumeItems
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
             s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance, "");
         bool addClub = added;
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.AddClub:103", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.AddClub:103", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.AddClub:103", RuleLog.StatusSeconds,
                 $"CostumeItems.AddClub: returns {addClub}");
@@ -166,7 +166,7 @@ internal static partial class CostumeItems
         ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, CheckTolerance,
             "x");
         string clubSecondary = d;
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds,
                 $"CostumeItems.ClubSecondary: returns {clubSecondary}");

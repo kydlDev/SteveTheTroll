@@ -29,7 +29,7 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.SwingIfReady:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.SwingIfReady:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.SwingIfReady:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.SwingIfReady: done - busy {busy} - inputs (point={point})");
@@ -62,7 +62,7 @@ internal sealed partial class TrollRecovery
             Classify(best, bestD, out rageable, out headOn);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Probe:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.Probe:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.Probe:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.Probe: done - rageable {rageable}, head on {headOn} - inputs (kind={_kind}, " +
@@ -90,7 +90,7 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.NearestHit:547", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.NearestHit:547", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.NearestHit:547", RuleLog.StatusSeconds,
                 $"TrollRecovery.NearestHit: returns {best.collider} - inputs (dir={dir}) - {bestD}");
@@ -125,7 +125,7 @@ internal sealed partial class TrollRecovery
         }
 
         headOn = HeadOnWith(ch);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Classify:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.Classify:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.Classify:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.Classify: done - kind {_kind}, rageable {rageable}, head on {headOn} - inputs " +
@@ -150,7 +150,7 @@ internal sealed partial class TrollRecovery
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.RootObject:598", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.RootObject:598", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.RootObject:598", RuleLog.StatusSeconds,
                 $"TrollRecovery.RootObject: returns {root} - inputs (c={c})");
@@ -176,7 +176,7 @@ internal sealed partial class TrollRecovery
                         LayerMask.LayerToName(c.gameObject.layer));
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.LogPiece:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.LogPiece:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.LogPiece:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.LogPiece: done - inputs (piece={piece}, c={c})");
@@ -201,7 +201,7 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.HeadOnWith:643", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRecovery.HeadOnWith:643", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.HeadOnWith:643", RuleLog.StatusSeconds,
                 $"TrollRecovery.HeadOnWith: returns {headOn} - inputs (ch={ch})");

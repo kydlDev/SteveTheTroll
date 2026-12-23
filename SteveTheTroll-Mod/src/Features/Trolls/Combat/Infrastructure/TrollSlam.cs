@@ -82,7 +82,7 @@ internal sealed class TrollSlam : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Step:84", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSlam.Step:84", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSlam.Step:84", RuleLog.StatusSeconds, $"TrollSlam.Step: returns {drives} - inputs (ai={ai})");
         }
@@ -115,7 +115,7 @@ internal sealed class TrollSlam : MonoBehaviour
                      Strike(me);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Slam:117", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSlam.Slam:117", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSlam.Slam:117", RuleLog.StatusSeconds,
                 $"TrollSlam.Slam: returns {drives} - inputs (ai={ai}, me={me})");
@@ -140,7 +140,7 @@ internal sealed class TrollSlam : MonoBehaviour
             mv.LookAt(point);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Aim:141", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSlam.Aim:141", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSlam.Aim:141", RuleLog.StatusSeconds, $"TrollSlam.Aim: returns {point} - inputs (ai={ai})");
         }
@@ -175,7 +175,7 @@ internal sealed class TrollSlam : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Strike:176", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSlam.Strike:176", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSlam.Strike:176", RuleLog.StatusSeconds, $"TrollSlam.Strike: returns {ok} - inputs (me={me})");
         }

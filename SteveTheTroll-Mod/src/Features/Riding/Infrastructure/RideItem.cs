@@ -40,7 +40,7 @@ internal static class RideItem
     {
         if (_added)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("RideItem.Add:37", RuleLog.StatusSeconds))
+            if (RuleLog.Due("RideItem.Add:37", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RideItem.Add:37", RuleLog.StatusSeconds,
                     $"RideItem.Add: returns (tick {Environment.TickCount})");

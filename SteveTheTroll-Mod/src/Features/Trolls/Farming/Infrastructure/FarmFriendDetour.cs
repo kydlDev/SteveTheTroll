@@ -77,7 +77,7 @@ internal sealed class FarmFriendDetour
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.Check:70", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmFriendDetour.Check:70", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmFriendDetour.Check:70", RuleLog.StatusSeconds,
                 $"FarmFriendDetour.Check: returns {detour} - inputs (self={self}, goal={goal}, " +
@@ -123,7 +123,7 @@ internal sealed class FarmFriendDetour
             around = _detourTo;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.Walk:110", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmFriendDetour.Walk:110", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmFriendDetour.Walk:110", RuleLog.StatusSeconds,
                 $"FarmFriendDetour.Walk: returns {going} - inputs (self={self}, goal={goal})");
@@ -158,7 +158,7 @@ internal sealed class FarmFriendDetour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.FindBlocker:144", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmFriendDetour.FindBlocker:144", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmFriendDetour.FindBlocker:144", RuleLog.StatusSeconds,
                 $"FarmFriendDetour.FindBlocker: returns {found} - inputs (self={self}, goal={goal})");
@@ -194,7 +194,7 @@ internal sealed class FarmFriendDetour
                         _detours + " detour(s) so far)");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.Begin:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmFriendDetour.Begin:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmFriendDetour.Begin:0", RuleLog.StatusSeconds,
                 $"FarmFriendDetour.Begin: done - inputs (self={self}, c={c}, goal={goal})");
@@ -204,7 +204,7 @@ internal sealed class FarmFriendDetour
     /// Seconds the leg from `from` to `to` may take (flat distance, see TargetRules.LegSeconds).
     private static float LegTime(Vector3 from, Vector3 to)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.LegTime", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmFriendDetour.LegTime", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmFriendDetour.LegTime", RuleLog.StatusSeconds, $"FarmFriendDetour.LegTime(from={from}, to={to})");
         }
@@ -212,7 +212,7 @@ internal sealed class FarmFriendDetour
         Vector3 d = to - from;
         d.y = 0f;
         float legSeconds = TargetRules.LegSeconds(d.magnitude);
-        if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.LegTime:198", RuleLog.StatusSeconds))
+        if (RuleLog.Due("FarmFriendDetour.LegTime:198", RuleLog.StatusSeconds))
         {
             RuleLog.Every("FarmFriendDetour.LegTime:198", RuleLog.StatusSeconds,
                 $"FarmFriendDetour.LegTime: returns {legSeconds}");
@@ -230,7 +230,7 @@ internal sealed class FarmFriendDetour
         rel.y = 0f;
         if (rel.magnitude > NearMetres || Time.time < _nextNearLog)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("FarmFriendDetour.Near:219", RuleLog.StatusSeconds))
+            if (RuleLog.Due("FarmFriendDetour.Near:219", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("FarmFriendDetour.Near:219", RuleLog.StatusSeconds,
                     $"FarmFriendDetour.Near: returns - inputs (self={self}, c={c}, p={p}, " +

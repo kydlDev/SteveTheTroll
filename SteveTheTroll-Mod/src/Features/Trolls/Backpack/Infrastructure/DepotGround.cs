@@ -68,13 +68,13 @@ internal static class DepotGround
     /// its half diagonal).
     internal static float LevelRadius(float halfX, float halfZ)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.LevelRadius", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.LevelRadius", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.LevelRadius", RuleLog.StatusSeconds, $"DepotGround.LevelRadius(halfX={halfX}, halfZ={halfZ})");
         }
 
         float levelRadius = LevelRules.Radius(halfX, halfZ);
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.LevelRadius:75", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.LevelRadius:75", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.LevelRadius:75", RuleLog.StatusSeconds,
                 $"DepotGround.LevelRadius: returns {levelRadius}");
@@ -85,7 +85,7 @@ internal static class DepotGround
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Install", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Install", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Install", RuleLog.StatusSeconds, $"DepotGround.Install: entered (tick {Environment.TickCount})");
         }
@@ -125,7 +125,7 @@ internal static class DepotGround
         {
             ModLog.Warn("DepotGround: could not copy '" + OwnBase + "' (" +
                         (clone != null ? "no TerrainOp" : "not found") + ") - depots only on flat ground");
-            if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Make:128", RuleLog.StatusSeconds))
+            if (RuleLog.Due("DepotGround.Make:128", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotGround.Make:128", RuleLog.StatusSeconds,
                     $"DepotGround.Make: returns null - inputs (name={name}, radius={radius})");
@@ -156,7 +156,7 @@ internal static class DepotGround
         ModLog.Info("DepotGround: own level op '" + name + "' made from " + OwnBase + " (level, square, half side " +
                     radius.ToString("F2", CultureInfo.InvariantCulture) + " m, paint " + s.m_paintCleared + ")");
         GameObject make = clone;
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Make:160", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Make:160", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Make:160", RuleLog.StatusSeconds, $"DepotGround.Make: returns {make}");
         }
@@ -170,7 +170,7 @@ internal static class DepotGround
         ObjectDB db = ObjectDB.instance;
         if (db == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("DepotGround.RegisterOwn:177", RuleLog.StatusSeconds))
+            if (RuleLog.Due("DepotGround.RegisterOwn:177", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotGround.RegisterOwn:177", RuleLog.StatusSeconds,
                     $"DepotGround.RegisterOwn: returns (tick {Environment.TickCount})");
@@ -200,7 +200,7 @@ internal static class DepotGround
 
     private static bool Registered(GameObject go)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Registered", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Registered", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Registered", RuleLog.StatusSeconds, $"DepotGround.Registered(go={go})");
         }
@@ -226,7 +226,7 @@ internal static class DepotGround
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Prepare:233", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Prepare:233", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Prepare:233", RuleLog.StatusSeconds,
                 $"DepotGround.Prepare: returns {n} - inputs (centre={centre}, radius={radius})");
@@ -263,7 +263,7 @@ internal static class DepotGround
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.PrepareTile:269", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.PrepareTile:269", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.PrepareTile:269", RuleLog.StatusSeconds,
                 $"DepotGround.PrepareTile: returns {done} - inputs (hm={hm})");
@@ -290,7 +290,7 @@ internal static class DepotGround
             views.Add(nv);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Claim:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Claim:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Claim:0", RuleLog.StatusSeconds, $"DepotGround.Claim: done - inputs (comp={comp}, nv={nv})");
         }
@@ -300,14 +300,14 @@ internal static class DepotGround
     /// until the next sync).
     private static void Flush(List<ZNetView> views)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Flush", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Flush", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Flush", RuleLog.StatusSeconds, $"DepotGround.Flush(views={views})");
         }
 
         if (ZDOMan.instance == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Flush:314", RuleLog.StatusSeconds))
+            if (RuleLog.Due("DepotGround.Flush:314", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotGround.Flush:314", RuleLog.StatusSeconds,
                     $"DepotGround.Flush: returns - inputs (views={views})");
@@ -348,7 +348,7 @@ internal static class DepotGround
     {
         if (!CanLevel)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Flatten:357", RuleLog.StatusSeconds))
+            if (RuleLog.Due("DepotGround.Flatten:357", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotGround.Flatten:357", RuleLog.StatusSeconds,
                     $"DepotGround.Flatten: returns false - inputs (ground={ground}, rot={rot})");
@@ -361,7 +361,7 @@ internal static class DepotGround
         ModLog.Info("DepotGround: levelled a " +
                     (Doubled * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
                     ground.ToString("F1", CultureInfo.InvariantCulture));
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Flatten:372", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Flatten:372", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Flatten:372", RuleLog.StatusSeconds,
                 $"DepotGround.Flatten: returns true - inputs (ground={ground}, rot={rot})");
@@ -376,7 +376,7 @@ internal static class DepotGround
     {
         if (!Registered(_hub))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("DepotGround.FlattenHub:389", RuleLog.StatusSeconds))
+            if (RuleLog.Due("DepotGround.FlattenHub:389", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotGround.FlattenHub:389", RuleLog.StatusSeconds,
                     $"DepotGround.FlattenHub: returns false - inputs (ground={ground})");
@@ -396,7 +396,7 @@ internal static class DepotGround
     {
         if (!Registered(_repair))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Repair:411", RuleLog.StatusSeconds))
+            if (RuleLog.Due("DepotGround.Repair:411", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotGround.Repair:411", RuleLog.StatusSeconds,
                     $"DepotGround.Repair: returns false - inputs (centre={centre}, height={height})");
@@ -408,7 +408,7 @@ internal static class DepotGround
         Apply(_repair, new Vector3(centre.x, height, centre.z));
         ModLog.Info("DepotGround: repaired a " + (Doubled * RepairRadius).ToString("0", CultureInfo.InvariantCulture) + " m square at " +
                     centre.ToString("F1", CultureInfo.InvariantCulture) + " to height " + height.ToString("F2", CultureInfo.InvariantCulture));
-        if (RuleLog.IsOn() && RuleLog.Due("DepotGround.Repair:425", RuleLog.StatusSeconds))
+        if (RuleLog.Due("DepotGround.Repair:425", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Repair:425", RuleLog.StatusSeconds,
                 $"DepotGround.Repair: returns true - inputs (centre={centre}, height={height})");

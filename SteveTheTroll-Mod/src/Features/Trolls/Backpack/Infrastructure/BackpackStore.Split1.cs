@@ -14,7 +14,7 @@ internal static partial class BackpackStore
     /// outcome: the stacks now in the window.
     internal static int Combine(ZDO zdo, Inventory window)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore.Combine", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore.Combine", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore.Combine", RuleLog.StatusSeconds, $"BackpackStore.Combine(zdo={zdo}, window={window})");
         }
@@ -34,7 +34,7 @@ internal static partial class BackpackStore
 
         InvChanged(window, false, false);
         int count = into.Count;
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore.Combine:ret", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore.Combine:ret", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore.Combine:ret", RuleLog.StatusSeconds,
                 $"BackpackStore.Combine: returns {count} ({ChestCount} chests of {_w} x {_h})");
@@ -48,7 +48,7 @@ internal static partial class BackpackStore
     /// chest k). Expected outcome: the stacks written.
     internal static int Split(ZDO zdo, Inventory window)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore.Split", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore.Split", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore.Split", RuleLog.StatusSeconds, $"BackpackStore.Split(zdo={zdo}, window={window})");
         }
@@ -74,7 +74,7 @@ internal static partial class BackpackStore
         }
 
         int split = written;
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore.Split:ret", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore.Split:ret", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore.Split:ret", RuleLog.StatusSeconds,
                 $"BackpackStore.Split: returns {split} (window has {window.GetAllItems().Count} stacks)");
@@ -87,13 +87,13 @@ internal static partial class BackpackStore
     /// Someone has one of the troll's chests open (no pick-up into it meanwhile).
     internal static bool Busy(Container store)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore.Busy", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore.Busy", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore.Busy", RuleLog.StatusSeconds, $"BackpackStore.Busy(store={store})");
         }
 
         bool busy = store != null && InUse(store);
-        if (RuleLog.IsOn() && RuleLog.Due("BackpackStore.Busy:549", RuleLog.StatusSeconds))
+        if (RuleLog.Due("BackpackStore.Busy:549", RuleLog.StatusSeconds))
         {
             RuleLog.Every("BackpackStore.Busy:549", RuleLog.StatusSeconds, $"BackpackStore.Busy: returns {busy}");
         }
@@ -107,7 +107,7 @@ internal static partial class BackpackStore
     {
         internal static bool Prefix(Container __instance, ref bool __result)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("LoadPatch.Prefix", RuleLog.StatusSeconds))
+            if (RuleLog.Due("LoadPatch.Prefix", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LoadPatch.Prefix", RuleLog.StatusSeconds, $"LoadPatch.Prefix(__instance={__instance}, __result={__result})");
             }
@@ -115,7 +115,7 @@ internal static partial class BackpackStore
             int i;
             if (!Active.TryGetValue(__instance, out i))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("LoadPatch.Prefix:574", RuleLog.StatusSeconds))
+                if (RuleLog.Due("LoadPatch.Prefix:574", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("LoadPatch.Prefix:574", RuleLog.StatusSeconds,
                         $"LoadPatch.Prefix: returns true - inputs (__instance={__instance}, " +
@@ -129,7 +129,7 @@ internal static partial class BackpackStore
             __result = false;
             if (zdo == null || zdo.DataRevision == LastRevision(__instance) || InUse(__instance))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("LoadPatch.Prefix:590", RuleLog.StatusSeconds))
+                if (RuleLog.Due("LoadPatch.Prefix:590", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("LoadPatch.Prefix:590", RuleLog.StatusSeconds,
                         $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, " +
@@ -152,7 +152,7 @@ internal static partial class BackpackStore
             }
 
             __result = true;
-            if (RuleLog.IsOn() && RuleLog.Due("LoadPatch.Prefix:615", RuleLog.StatusSeconds))
+            if (RuleLog.Due("LoadPatch.Prefix:615", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("LoadPatch.Prefix:615", RuleLog.StatusSeconds,
                     $"LoadPatch.Prefix: returns false - inputs (__instance={__instance}, " +
@@ -172,7 +172,7 @@ internal static partial class BackpackStore
             int i;
             if (!Active.TryGetValue(__instance, out i))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("SavePatch.Prefix:635", RuleLog.StatusSeconds))
+                if (RuleLog.Due("SavePatch.Prefix:635", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SavePatch.Prefix:635", RuleLog.StatusSeconds,
                         $"SavePatch.Prefix: returns true - inputs (__instance={__instance})");
@@ -184,7 +184,7 @@ internal static partial class BackpackStore
             ZDO zdo = __instance.m_rootObjectOverride != null ? __instance.m_rootObjectOverride.GetZDO() : null;
             if (zdo == null)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("SavePatch.Prefix:649", RuleLog.StatusSeconds))
+                if (RuleLog.Due("SavePatch.Prefix:649", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("SavePatch.Prefix:649", RuleLog.StatusSeconds,
                         $"SavePatch.Prefix: returns false - inputs (__instance={__instance})");

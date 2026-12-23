@@ -137,7 +137,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             FireAttack();
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CameraProbe.Update:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CameraProbe.Update:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CameraProbe.Update:0", RuleLog.StatusSeconds, $"CameraProbe.Update: live {live} (tick {Environment.TickCount})");
         }
@@ -145,7 +145,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
     private void LateUpdate()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.LateUpdate", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.LateUpdate", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.LateUpdate", RuleLog.StatusSeconds,
                 $"TrollSaddle.LateUpdate: entered (tick {Environment.TickCount})");
@@ -154,7 +154,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         Player p = Player.m_localPlayer;
         if (!_sampling || p == null || _troll == null || Seat == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.LateUpdate:224", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollSaddle.LateUpdate:224", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollSaddle.LateUpdate:224", RuleLog.StatusSeconds,
                     $"TrollSaddle.LateUpdate: returns (tick {Environment.TickCount})");
@@ -238,7 +238,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             Drive(moveDir, lookDir, run, autoRun, block);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CameraProbe.ApplyControlls:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CameraProbe.ApplyControlls:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CameraProbe.ApplyControlls:0", RuleLog.StatusSeconds,
                 $"CameraProbe.ApplyControlls: done - inputs (moveDir={moveDir}, lookDir={lookDir}, run={run}, " +
@@ -272,7 +272,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
     public Vector3 GetPosition()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CameraProbe.GetPosition", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CameraProbe.GetPosition", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CameraProbe.GetPosition", RuleLog.StatusSeconds,
                 $"CameraProbe.GetPosition: entered (tick {Environment.TickCount})");
@@ -294,7 +294,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CameraProbe.GetPosition:470", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CameraProbe.GetPosition:470", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CameraProbe.GetPosition:470", RuleLog.StatusSeconds,
                 $"CameraProbe.GetPosition: returns {getPosition}");
@@ -336,7 +336,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.Watch:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.Watch:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.Watch:0", RuleLog.StatusSeconds, $"TrollSaddle.Watch: done - verdict {still}");
         }
@@ -353,7 +353,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             Swing(secondary);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.FireAttack:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.FireAttack:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.FireAttack:0", RuleLog.StatusSeconds,
                 $"TrollSaddle.FireAttack: done - primary {primary}, secondary {secondary}");
@@ -384,7 +384,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                 $"weapon {(weapon != null ? weapon.m_shared.m_name : "none")}");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.Swing:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.Swing:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.Swing:0", RuleLog.StatusSeconds,
                 $"TrollSaddle.Swing: done - started {started} - inputs (secondary={secondary})");
@@ -419,7 +419,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             CalmIdle();
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.Drive:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.Drive:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.Drive:0", RuleLog.StatusSeconds,
                 $"TrollSaddle.Drive: done - world {world}, run {_lastRun} - inputs (moveDir={moveDir}, " +
@@ -443,7 +443,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             AutoRunOn = false;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.UpdateAutoRun:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.UpdateAutoRun:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.UpdateAutoRun:0", RuleLog.StatusSeconds,
                 $"TrollSaddle.UpdateAutoRun: done - auto run {AutoRunOn} - inputs (autoRun={autoRun}, block={block}, " +
@@ -474,7 +474,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             world = flat;
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.WalkDir:390", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.WalkDir:390", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.WalkDir:390", RuleLog.StatusSeconds,
                 $"TrollSaddle.WalkDir: returns {world} - inputs (moveDir={moveDir}, flat={flat})");
@@ -503,7 +503,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollSaddle.FaceDir:414", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollSaddle.FaceDir:414", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.FaceDir:414", RuleLog.StatusSeconds,
                 $"TrollSaddle.FaceDir: returns {faceDir} - inputs (flat={flat}, world={world})");

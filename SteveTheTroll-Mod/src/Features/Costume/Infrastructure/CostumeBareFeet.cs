@@ -65,7 +65,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             Apply(show);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.LateUpdate:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.LateUpdate:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.LateUpdate:0", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.LateUpdate: show {show}, feet {_feet != null} (tick {Environment.TickCount})");
@@ -124,7 +124,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             _feet.SetPropertyBlock(_block);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds, $"CostumeBareFeet.Apply: done - inputs (show={show})");
         }
@@ -145,7 +145,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             BuildFeet(src);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.Build:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.Build:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.Build:0", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.Build: done - src {src}, failed {_failed} (tick {Environment.TickCount})");
@@ -177,7 +177,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, FewestTriangles, MostTriangles, "");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.BuildFeet:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.BuildFeet:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.BuildFeet:0", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.BuildFeet: done - {footBones} foot bone(s), {kept} kept - inputs (src={src})");
@@ -198,7 +198,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.FootFlags:193", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.FootFlags:193", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.FootFlags:193", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.FootFlags: returns {foot.Length} flag(s) - {count} foot bone(s)");
@@ -221,7 +221,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.KeepFlags:215", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.KeepFlags:215", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.KeepFlags:215", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.KeepFlags: returns {keep.Length} flag(s) - {kept} kept");
@@ -266,7 +266,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         }
 
         _mesh.RecalculateBounds();
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.BuildMesh:259", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.BuildMesh:259", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.BuildMesh:259", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.BuildMesh: returns {tris} - inputs (src={src})");
@@ -297,7 +297,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         _feet.updateWhenOffscreen = true;
         _feet.shadowCastingMode = _body.shadowCastingMode;
         _feet.enabled = false;
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.PlaceFeet:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.PlaceFeet:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.PlaceFeet:0", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.PlaceFeet: done - {bones.Length} bone(s)");
@@ -307,7 +307,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     /// The player's foot and toe bones (LeftFoot, LeftToeBase, RightFoot, RightToeBase, ...).
     internal static bool IsFootBone(string bone)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.IsFootBone", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.IsFootBone", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.IsFootBone", RuleLog.StatusSeconds, $"CostumeBareFeet.IsFootBone(bone={bone})");
         }
@@ -320,7 +320,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     /// the upper legs). The trousers enclose the whole body, so shin parts inside them are never seen.
     internal static bool IsLowerLegBone(string bone)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.IsLowerLegBone", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.IsLowerLegBone", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.IsLowerLegBone", RuleLog.StatusSeconds, $"CostumeBareFeet.IsLowerLegBone(bone={bone})");
         }
@@ -332,7 +332,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     private static float FootWeight(BoneWeight w, bool[] foot)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.FootWeight", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.FootWeight", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.FootWeight", RuleLog.StatusSeconds, $"CostumeBareFeet.FootWeight(w={w}, foot={foot})");
         }
@@ -359,7 +359,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         }
 
         float footWeight = s;
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.FootWeight:352", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.FootWeight:352", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.FootWeight:352", RuleLog.StatusSeconds,
                 $"CostumeBareFeet.FootWeight: returns {footWeight}");
@@ -370,13 +370,13 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     private static bool In(int i, bool[] foot)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.In", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.In", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.In", RuleLog.StatusSeconds, $"CostumeBareFeet.In(i={i}, foot={foot})");
         }
 
         bool result = i >= 0 && i < foot.Length && foot[i];
-        if (RuleLog.IsOn() && RuleLog.Due("CostumeBareFeet.In:370", RuleLog.StatusSeconds))
+        if (RuleLog.Due("CostumeBareFeet.In:370", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.In:370", RuleLog.StatusSeconds, $"CostumeBareFeet.In: returns {result}");
         }

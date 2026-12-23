@@ -18,14 +18,14 @@ internal static class TrollOwnerDiag
     /// One line about the ownership of a troll ZDO. Expected outcome: never null; "no ZDO" for a missing one.
     internal static string Describe(ZDO z)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollOwnerDiag.Describe", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollOwnerDiag.Describe", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOwnerDiag.Describe", RuleLog.StatusSeconds, $"TrollOwnerDiag.Describe(z={z})");
         }
 
         if (z == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollOwnerDiag.Describe:21", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollOwnerDiag.Describe:21", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollOwnerDiag.Describe:21", RuleLog.StatusSeconds,
                     $"TrollOwnerDiag.Describe: returns \"ownership: no ZDO\" - inputs (z={z})");
@@ -39,7 +39,7 @@ internal static class TrollOwnerDiag
         if (net == null || zs == null)
         {
             string describe = "ownership: owner " + z.GetOwner() + ", no world";
-            if (RuleLog.IsOn() && RuleLog.Due("TrollOwnerDiag.Describe:28", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollOwnerDiag.Describe:28", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollOwnerDiag.Describe:28", RuleLog.StatusSeconds,
                     $"TrollOwnerDiag.Describe: returns {describe}");

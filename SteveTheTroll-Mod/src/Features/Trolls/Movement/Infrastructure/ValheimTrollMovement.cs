@@ -32,7 +32,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     internal ValheimTrollMovement(Character body, MonsterAI ai)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.ValheimTrollMovement", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.ValheimTrollMovement", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.ValheimTrollMovement", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.ValheimTrollMovement(body={body}, ai={ai})");
@@ -48,7 +48,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public bool MoveTo(float dt, Vector3 destination, float arriveMetres, bool run)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.MoveTo", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.MoveTo", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.MoveTo", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.MoveTo(dt={dt}, destination={destination}, arriveMetres={arriveMetres}, " +
@@ -56,7 +56,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
         }
 
         bool moveToFn = MoveToFn(_ai, dt, destination, arriveMetres, run);
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.MoveTo:44", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.MoveTo:44", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.MoveTo:44", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.MoveTo: returns {moveToFn}");
@@ -67,7 +67,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public void LookAt(Vector3 point)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.LookAt", RuleLog.StatusSeconds, $"ValheimTrollMovement.LookAt(point={point})");
         }
@@ -77,14 +77,14 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public bool IsLookingAt(Vector3 point, float maxDegrees)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.IsLookingAt", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.IsLookingAt", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.IsLookingAt", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.IsLookingAt(point={point}, maxDegrees={maxDegrees})");
         }
 
         bool isLookingAt = _ai.IsLookingAt(point, maxDegrees);
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.IsLookingAt:56", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.IsLookingAt:56", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.IsLookingAt:56", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.IsLookingAt: returns {isLookingAt}");
@@ -95,7 +95,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
 
     public void Stop()
     {
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.Stop", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.Stop", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.Stop", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.Stop: entered (tick {Environment.TickCount})");
@@ -105,7 +105,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
         // direction or its run flag (the rider's Shift)
         if (TrollRiding.Is(_body))
         {
-            if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.Stop:65", RuleLog.StatusSeconds))
+            if (RuleLog.Due("ValheimTrollMovement.Stop:65", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ValheimTrollMovement.Stop:65", RuleLog.StatusSeconds,
                     $"ValheimTrollMovement.Stop: returns (tick {Environment.TickCount})");
@@ -134,7 +134,7 @@ internal sealed class ValheimTrollMovement : ITrollMovement
         }
 
         bool selfCheck = MoveToFn != null && LookAtFn != null;
-        if (RuleLog.IsOn() && RuleLog.Due("ValheimTrollMovement.SelfCheck:81", RuleLog.StatusSeconds))
+        if (RuleLog.Due("ValheimTrollMovement.SelfCheck:81", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ValheimTrollMovement.SelfCheck:81", RuleLog.StatusSeconds,
                 $"ValheimTrollMovement.SelfCheck: returns {selfCheck}");

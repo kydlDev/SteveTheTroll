@@ -22,13 +22,13 @@ internal static partial class TrollRegistry
 {
     private static string StatusOf(Character c)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.StatusOf", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.StatusOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.StatusOf", RuleLog.StatusSeconds, $"TrollRegistry.StatusOf(c={c})");
         }
 
         string status = c.IsDead() ? "stevethetroll_status_dead" : LivingStatus(c);
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.StatusOf:34", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.StatusOf:34", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.StatusOf:34", RuleLog.StatusSeconds,
                 $"TrollRegistry.StatusOf: returns {status} - inputs (c={c})");
@@ -63,7 +63,7 @@ internal static partial class TrollRegistry
             status = ai.GetFollowTarget() != null ? "stevethetroll_status_following" : "stevethetroll_status_staying";
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.LivingStatus:68", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.LivingStatus:68", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.LivingStatus:68", RuleLog.StatusSeconds,
                 $"TrollRegistry.LivingStatus: returns {status} - inputs (c={c})");
@@ -76,7 +76,7 @@ internal static partial class TrollRegistry
     /// the troll's hub (named) when it has one, else to the bed.
     private static void SetDestination(TrollInfo t, Vector3 pos, HubInfo hub)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.SetDestination", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.SetDestination", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.SetDestination", RuleLog.StatusSeconds,
                 $"TrollRegistry.SetDestination(t={t}, pos={pos}, hub={hub})");
@@ -107,7 +107,7 @@ internal static partial class TrollRegistry
     /// Metres from the local player's bed (spawn point), -1 without one.
     internal static float BedDistance(Vector3 pos)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.BedDistance", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.BedDistance", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.BedDistance", RuleLog.StatusSeconds, $"TrollRegistry.BedDistance(pos={pos})");
         }
@@ -115,7 +115,7 @@ internal static partial class TrollRegistry
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (profile == null || !profile.HaveCustomSpawnPoint())
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.BedDistance:121", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollRegistry.BedDistance:121", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollRegistry.BedDistance:121", RuleLog.StatusSeconds,
                     $"TrollRegistry.BedDistance: returns -1f - inputs (pos={pos})");
@@ -125,7 +125,7 @@ internal static partial class TrollRegistry
         }
 
         float bedDistance = Vector3.Distance(pos, profile.GetCustomSpawnPoint());
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.BedDistance:133", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.BedDistance:133", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.BedDistance:133", RuleLog.StatusSeconds,
                 $"TrollRegistry.BedDistance: returns {bedDistance}");
@@ -142,7 +142,7 @@ internal static partial class TrollRegistry
         TrollInfo t = Known.Find(k => k.Id == id);
         if (t == null)
         {
-            if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.MarkDead:152", RuleLog.StatusSeconds))
+            if (RuleLog.Due("TrollRegistry.MarkDead:152", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TrollRegistry.MarkDead:152", RuleLog.StatusSeconds,
                     $"TrollRegistry.MarkDead: returns - inputs (id={id})");
@@ -199,7 +199,7 @@ internal static partial class TrollRegistry
         }
 
         int forgetMissingForTests = n;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.ForgetMissingForTests:212", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.ForgetMissingForTests:212", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.ForgetMissingForTests:212", RuleLog.StatusSeconds,
                 $"TrollRegistry.ForgetMissingForTests: returns {forgetMissingForTests}");
@@ -230,7 +230,7 @@ internal static partial class TrollRegistry
         }
 
         int removeDead = removed;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.RemoveDead:244", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.RemoveDead:244", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.RemoveDead:244", RuleLog.StatusSeconds,
                 $"TrollRegistry.RemoveDead: returns {removeDead}");
@@ -270,7 +270,7 @@ internal static partial class TrollRegistry
         ModLog.Verbose("TrollRegistry: name for " + TrollTaming.Tag(troll) + ": club " + club + ", taken [" +
                        string.Join(", ", names.ToArray()) + "] -> " + name);
         string nameFor = name;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.NameFor:286", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.NameFor:286", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.NameFor:286", RuleLog.StatusSeconds,
                 $"TrollRegistry.NameFor: returns {nameFor}");
@@ -283,7 +283,7 @@ internal static partial class TrollRegistry
     // its AI interval.
     private static string AttacksOf(Character c)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.AttacksOf", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.AttacksOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.AttacksOf", RuleLog.StatusSeconds, $"TrollRegistry.AttacksOf(c={c})");
         }
@@ -341,7 +341,7 @@ internal static partial class TrollRegistry
                    it.m_shared.m_aiAttackInterval.ToString("0.#", CultureInfo.InvariantCulture);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.AttackPart:357", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.AttackPart:357", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.AttackPart:357", RuleLog.StatusSeconds, $"TrollRegistry.AttackPart: returns {part}");
         }
@@ -351,7 +351,7 @@ internal static partial class TrollRegistry
 
     private static string ResistsOf(Character c)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.ResistsOf", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.ResistsOf", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.ResistsOf", RuleLog.StatusSeconds, $"TrollRegistry.ResistsOf(c={c})");
         }
@@ -369,7 +369,7 @@ internal static partial class TrollRegistry
         }
 
         string join = string.Join(",", parts.ToArray());
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.ResistsOf:387", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.ResistsOf:387", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.ResistsOf:387", RuleLog.StatusSeconds,
                 $"TrollRegistry.ResistsOf: returns {join}");
@@ -388,7 +388,7 @@ internal static partial class TrollRegistry
             ReadProfile(p);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.Load:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.Load:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.Load:0", RuleLog.StatusSeconds,
                 $"TrollRegistry.Load: reload {reload} (tick {Environment.TickCount})");
@@ -406,7 +406,7 @@ internal static partial class TrollRegistry
         ModLog.Verbose("TrollRegistry: loaded " + Known.Count + " troll(s) of " + p.GetPlayerName() +
                        " from the profile" + (bad > 0 ? ", " + bad + " bad line(s) dropped" : ""));
         ModLog.Check("TrollRegistry: bad profile lines", bad, 0, 0, "");
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.ReadProfile:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.ReadProfile:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.ReadProfile:0", RuleLog.StatusSeconds, $"TrollRegistry.ReadProfile: bad {bad} - inputs (p={p})");
         }
@@ -424,7 +424,7 @@ internal static partial class TrollRegistry
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.DecodeLines:441", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.DecodeLines:441", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.DecodeLines:441", RuleLog.StatusSeconds, $"TrollRegistry.DecodeLines: returns {bad}");
         }
@@ -450,7 +450,7 @@ internal static partial class TrollRegistry
         }
 
         bool ok = t != null;
-        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry.AddLine:467", RuleLog.StatusSeconds))
+        if (RuleLog.Due("TrollRegistry.AddLine:467", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRegistry.AddLine:467", RuleLog.StatusSeconds,
                 $"TrollRegistry.AddLine: returns {ok} - inputs (line={line})");

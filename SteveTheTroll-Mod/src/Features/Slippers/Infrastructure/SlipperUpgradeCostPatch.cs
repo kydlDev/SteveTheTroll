@@ -32,7 +32,7 @@ internal static class SlipperUpgradeCostPatch
     /// Adds an item (its prefab name and how many requirements its recipe has) to the constant-upgrade-cost list.
     internal static void Track(string prefabName, int requirements)
     {
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperUpgradeCostPatch.Track", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperUpgradeCostPatch.Track", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperUpgradeCostPatch.Track", RuleLog.StatusSeconds,
                 $"SlipperUpgradeCostPatch.Track(prefabName={prefabName}, requirements={requirements})");
@@ -57,7 +57,7 @@ internal static class SlipperUpgradeCostPatch
         }
 
         int refresh = Ours.Count;
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperUpgradeCostPatch.Refresh:63", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperUpgradeCostPatch.Refresh:63", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperUpgradeCostPatch.Refresh:63", RuleLog.StatusSeconds,
                 $"SlipperUpgradeCostPatch.Refresh: returns {refresh}");
@@ -86,7 +86,7 @@ internal static class SlipperUpgradeCostPatch
             CheckTracked(db, count);
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperUpgradeCostPatch.Rebuild:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperUpgradeCostPatch.Rebuild:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperUpgradeCostPatch.Rebuild:0", RuleLog.StatusSeconds,
                 $"SlipperUpgradeCostPatch.Rebuild: done - tracked {Ours.Count} - inputs (db={db}, count={count})");
@@ -107,7 +107,7 @@ internal static class SlipperUpgradeCostPatch
             }
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperUpgradeCostPatch.AddRequirements:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperUpgradeCostPatch.AddRequirements:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperUpgradeCostPatch.AddRequirements:0", RuleLog.StatusSeconds,
                 $"SlipperUpgradeCostPatch.AddRequirements: done - tracked {Ours.Count} - inputs (r={r})");
@@ -141,7 +141,7 @@ internal static class SlipperUpgradeCostPatch
             ModLog.Check("SlipperUpgradeCostPatch: constant-cost requirements", Ours.Count, expected, 0, "");
         }
 
-        if (RuleLog.IsOn() && RuleLog.Due("SlipperUpgradeCostPatch.CheckTracked:0", RuleLog.StatusSeconds))
+        if (RuleLog.Due("SlipperUpgradeCostPatch.CheckTracked:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("SlipperUpgradeCostPatch.CheckTracked:0", RuleLog.StatusSeconds,
                 $"SlipperUpgradeCostPatch.CheckTracked: done - expected {expected} - inputs (count={count})");
@@ -158,7 +158,7 @@ internal static class SlipperUpgradeCostPatch
         {
             if (qualityLevel <= 1 || __instance == null)
             {
-                if (RuleLog.IsOn() && RuleLog.Due("GetAmount.Postfix:164", RuleLog.StatusSeconds))
+                if (RuleLog.Due("GetAmount.Postfix:164", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GetAmount.Postfix:164", RuleLog.StatusSeconds,
                         $"GetAmount.Postfix: returns - inputs (__instance={__instance}, " +
@@ -170,7 +170,7 @@ internal static class SlipperUpgradeCostPatch
 
             if (Refresh() == 0 || !Ours.Contains(__instance))
             {
-                if (RuleLog.IsOn() && RuleLog.Due("GetAmount.Postfix:178", RuleLog.StatusSeconds))
+                if (RuleLog.Due("GetAmount.Postfix:178", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("GetAmount.Postfix:178", RuleLog.StatusSeconds,
                         $"GetAmount.Postfix: returns - inputs (__instance={__instance}, " +
