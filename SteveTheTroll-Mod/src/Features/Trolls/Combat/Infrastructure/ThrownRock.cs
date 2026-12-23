@@ -15,6 +15,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed class ThrownRock : MonoBehaviour
 {
+    private const float TumbleDegrees = 360f;
+
     private const float ArcPerMetre = 0.12f;
     private const double FlightLogSeconds = 0.5d;
     private const float SpinDegrees = 540f;
@@ -41,7 +43,7 @@ internal sealed class ThrownRock : MonoBehaviour
             Vector3 end = _target.GetCenterPoint();
             Vector3 pos = Vector3.Lerp(_start, end, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * _apex);
             transform.position = pos;
-            transform.Rotate(SpinDegrees * Time.deltaTime, 360f * Time.deltaTime, 0f);
+            transform.Rotate(SpinDegrees * Time.deltaTime, TumbleDegrees * Time.deltaTime, 0f);
 
             if (RuleLog.IsOn())
             {

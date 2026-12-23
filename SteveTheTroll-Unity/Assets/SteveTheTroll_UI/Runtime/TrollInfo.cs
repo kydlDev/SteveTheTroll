@@ -13,6 +13,21 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal sealed class TrollInfo
 {
+    private const int DestField = 19;
+    private const int BiomeField = 18;
+    private const int SlotsField = 17;
+    private const int UsedField = 16;
+    private const int ResistsField = 15;
+    private const int AttacksField = 14;
+    private const int SeenField = 13;
+    private const int BedField = 12;
+    private const int ZField = 11;
+    private const int YField = 10;
+    private const int XField = 9;
+    private const int DamageField = 8;
+    private const int StarsField = 7;
+    private const int MaxHealthField = 6;
+
     internal const char Sep = '|';
 
     private const int
@@ -125,14 +140,14 @@ internal sealed class TrollInfo
         CultureInfo c = CultureInfo.InvariantCulture;
         // '&&' with the result last, so every field is parsed even when an earlier one failed
         bool ok = float.TryParse(f[5], NumberStyles.Float, c, out t.Health);
-        ok = float.TryParse(f[6], NumberStyles.Float, c, out t.MaxHealth) && ok;
-        ok = int.TryParse(f[7], NumberStyles.Integer, c, out t.Stars) && ok;
-        ok = float.TryParse(f[8], NumberStyles.Float, c, out t.DamageFactor) && ok;
-        ok = float.TryParse(f[9], NumberStyles.Float, c, out t.X) && ok;
-        ok = float.TryParse(f[10], NumberStyles.Float, c, out t.Y) && ok;
-        ok = float.TryParse(f[11], NumberStyles.Float, c, out t.Z) && ok;
-        ok = float.TryParse(f[12], NumberStyles.Float, c, out t.BedDistance) && ok;
-        ok = long.TryParse(f[13], NumberStyles.Integer, c, out t.LastSeenTicks) && ok;
+        ok = float.TryParse(f[MaxHealthField], NumberStyles.Float, c, out t.MaxHealth) && ok;
+        ok = int.TryParse(f[StarsField], NumberStyles.Integer, c, out t.Stars) && ok;
+        ok = float.TryParse(f[DamageField], NumberStyles.Float, c, out t.DamageFactor) && ok;
+        ok = float.TryParse(f[XField], NumberStyles.Float, c, out t.X) && ok;
+        ok = float.TryParse(f[YField], NumberStyles.Float, c, out t.Y) && ok;
+        ok = float.TryParse(f[ZField], NumberStyles.Float, c, out t.Z) && ok;
+        ok = float.TryParse(f[BedField], NumberStyles.Float, c, out t.BedDistance) && ok;
+        ok = long.TryParse(f[SeenField], NumberStyles.Integer, c, out t.LastSeenTicks) && ok;
         return ok;
     }
 
@@ -144,25 +159,25 @@ internal sealed class TrollInfo
         bool ok = true;
         if (f.Length >= MidFields)
         {
-            t.Attacks = f[14];
-            t.Resists = f[15];
+            t.Attacks = f[AttacksField];
+            t.Resists = f[ResistsField];
         }
 
         if (f.Length >= PackFields)
         {
-            ok = int.TryParse(f[16], NumberStyles.Integer, c, out t.BackpackUsed) && ok;
-            ok = int.TryParse(f[17], NumberStyles.Integer, c, out t.BackpackSlots) && ok;
+            ok = int.TryParse(f[UsedField], NumberStyles.Integer, c, out t.BackpackUsed) && ok;
+            ok = int.TryParse(f[SlotsField], NumberStyles.Integer, c, out t.BackpackSlots) && ok;
             ok = ok && t.BackpackUsed >= 0 && t.BackpackSlots >= 0;
         }
 
         if (f.Length >= Fields)
         {
-            t.Biome = f[18];
+            t.Biome = f[BiomeField];
         }
 
         if (f.Length == DestFields)
         {
-            t.Dest = f[19];
+            t.Dest = f[DestField];
         }
 
         return ok;

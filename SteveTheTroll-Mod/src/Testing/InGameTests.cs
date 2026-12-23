@@ -34,6 +34,9 @@ namespace SteveTheTroll.Testing;
 /// </summary>
 internal static partial class InGameTests
 {
+    private const int FewestCorners = 10000;
+    private const int SlipperMaterials = 7;
+
     private const double SlowSearchMs = 250.0;
     private const int SlipperBones = 53;
 
@@ -68,7 +71,7 @@ internal static partial class InGameTests
         string detail = "prefab " + (parts != null) + ", skinned mesh " + (smr != null) + " (" + verts + " verts, " +
                         mats + " materials, " + bones + " bones), on the item " + (onItem != null);
         ModLog.Verbose("InGameTests: World_SlipperSkinAsset " + detail);
-        return verts > 10000 && mats == 7 && bones == SlipperBones && onItem != null ? "PASS: " + detail : "FAIL: " + detail;
+        return verts > FewestCorners && mats == SlipperMaterials && bones == SlipperBones && onItem != null ? "PASS: " + detail : "FAIL: " + detail;
     }
 
     /// T-007: the slipper item exists with its stats (armor 5, max quality 4, utility, frost resistant) and has a

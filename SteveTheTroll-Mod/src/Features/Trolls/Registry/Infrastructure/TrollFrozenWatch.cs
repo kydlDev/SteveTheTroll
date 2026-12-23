@@ -140,13 +140,10 @@ internal static partial class TrollFrozenWatch
             Watches.Remove(id);
         }
 
-        if (ModLog.IsDue("TrollFrozenWatch.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollFrozenWatch.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollFrozenWatch.status", StatusPause,
-                    "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
-            }
+            ModLog.Every("TrollFrozenWatch.status", StatusPause,
+                "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("Watch.Sweep:0", RuleLog.StatusSeconds))

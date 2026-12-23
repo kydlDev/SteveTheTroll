@@ -15,6 +15,10 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal static class TrollDetailsBuilder
 {
+    private const int SecondsPerHour = 3600;
+    private const int SecondsPerMinute = 60;
+    private const int EveryField = 2;
+
     internal static List<DetailGroup> Build(TrollInfo t, Func<string, string> text, long nowTicks)
     {
         var groups = new List<DetailGroup>();
@@ -103,9 +107,9 @@ internal static class TrollDetailsBuilder
             AppendDamage(sb, d);
         }
 
-        if (f[2].Length > 0 && f[2] != "0")
+        if (f[EveryField].Length > 0 && f[EveryField] != "0")
         {
-            sb.Append(" (").Append(text("stevethetroll_troll_every")).Append(' ').Append(f[2]).Append(" s)");
+            sb.Append(" (").Append(text("stevethetroll_troll_every")).Append(' ').Append(f[EveryField]).Append(" s)");
         }
 
         return sb.Length > 0 ? sb.ToString() : "-";
@@ -148,16 +152,16 @@ internal static class TrollDetailsBuilder
     {
         double s = Math.Max(0, ticks) / (double)TimeSpan.TicksPerSecond;
         CultureInfo c = CultureInfo.InvariantCulture;
-        if (s < 60)
+        if (s < SecondsPerMinute)
         {
             return s.ToString("0", c) + " s";
         }
 
-        if (s < 3600)
+        if (s < SecondsPerHour)
         {
-            return (s / 60).ToString("0", c) + " min";
+            return (s / SecondsPerMinute).ToString("0", c) + " min";
         }
 
-        return (s / 3600).ToString("0.#", c) + " h";
+        return (s / SecondsPerHour).ToString("0.#", c) + " h";
     }
 }

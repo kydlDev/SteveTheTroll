@@ -20,6 +20,10 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 {
+    private const float BigStepMetres = 0.04f;
+    private const float NoStick = 0.01f;
+    private const float MillisecondsPerSecond = 1000f;
+
     private const float HalfStick = 0.5f;
     private const float TinySquare = 0.0001f;
     private const double StatusPause = 10d;
@@ -168,10 +172,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             // step names the troll's animation, how far its body turned since the last frame and its speed, so a bone
             // animation can be told from a turning body or a late rider
             float turn = Mathf.Abs(Mathf.DeltaAngle(_lastYaw, _troll.transform.eulerAngles.y));
-            if (step > 0.04f && _bigCount++ < BigStepLogs)
+            if (step > BigStepMetres && _bigCount++ < BigStepLogs)
             {
                 _big.Append(
-                    $" [t {Time.time - _sampleStart:F2} step {step * 100f:F1} cm, dt {Time.deltaTime * 1000f:F0} ms, " +
+                    $" [t {Time.time - _sampleStart:F2} step {step * CentimetresPerMetre:F1} cm, dt {Time.deltaTime * MillisecondsPerSecond:F0} ms, " +
                     $"delta {local - _lastLocal:F2}, body turned {turn:F2} deg, anim {AnimState()}]");
             }
         }
@@ -319,20 +323,17 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
                     $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
                     $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
                     $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
-                    $"(flat {Still.SpeedXZCm / 100f:F2} m/s), standing verdict {still} (biggest " +
+                    $"(flat {Still.SpeedXZCm / CentimetresPerMetre:F2} m/s), standing verdict {still} (biggest " +
                     $"drift with no input {Still.DriftCm:F0} cm), foreign move " +
                     $"sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
                     $"tamed {_troll.IsTamed()}");
             }
         }
 
-        if (ModLog.IsDue("TrollSaddle.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollSaddle.status", StatusPause,
-                    $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
-            }
+            ModLog.Every("TrollSaddle.status", StatusPause,
+                $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.Watch:0", RuleLog.StatusSeconds))
@@ -459,7 +460,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         {
             world = _troll.transform.forward;
         }
-        else if (moveDir.sqrMagnitude > 0.01f && !(moveDir.z < -HalfStick && Mathf.Abs(moveDir.x) < 0.5f))
+        else if (moveDir.sqrMagnitude > NoStick && !(moveDir.z < -HalfStick && Mathf.Abs(moveDir.x) < HalfStick))
         {
             world = (Quaternion.LookRotation(flat) * moveDir).normalized;
         }

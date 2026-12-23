@@ -32,6 +32,17 @@ internal interface ISignMenuHost
 /// </summary>
 internal sealed class SignMenuView
 {
+    private const float WidestSpacing = 50f;
+
+    private const float RainbowStrength = 0.85f;
+    private const int Double = 2;
+    private const int SmallGap = 4;
+    private const int ChipHeight = 40;
+    private const int ChipWidth = 36;
+    private const int LabelWidth = 200;
+    private const int BottomGap = 12;
+    private const float TightestSpacing = 20f;
+
     private static readonly string[] Emoji =
     {
         "\U0001F41F", "\U0001F4A7", "\U0001F30A", "\U0001F525", "⚓", "⭐", "❤", "☠", "\U0001F37A", "\U0001F33F", "❄", "⚔"
@@ -89,7 +100,7 @@ internal sealed class SignMenuView
         _content.Clear();
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_name")));
-        _content.Add(UiControls.TextField(Name, _host.MaxLetters * 2, v =>
+        _content.Add(UiControls.TextField(Name, _host.MaxLetters * Double, v =>
         {
             Name = v;
             RebuildLetters();
@@ -150,7 +161,7 @@ internal sealed class SignMenuView
                 Style.Align = a[0];
                 Changed("align");
             })));
-        _content.Add(UiControls.Row(_host.T("stevethetroll_sign_spacing"), UiControls.Slider(-20f, 50f, Style.Spacing,
+        _content.Add(UiControls.Row(_host.T("stevethetroll_sign_spacing"), UiControls.Slider(-TightestSpacing, WidestSpacing, Style.Spacing,
             "0", v =>
             {
                 Style.Spacing = v;
@@ -158,10 +169,8 @@ internal sealed class SignMenuView
             })));
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_colour")));
-        Action<string> setBase;
-        (VisualElement baseRoot, Action<string> baseSet) = UiControls.ColorPicker(Style.Color, BaseColour);
+        (VisualElement baseRoot, _) = UiControls.ColorPicker(Style.Color, BaseColour);
         _content.Add(baseRoot);
-        setBase = baseSet;
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_letters")));
         _content.Add(UiControls.Note(_host.T("stevethetroll_sign_letters_note")));
@@ -182,10 +191,8 @@ internal sealed class SignMenuView
             UiControls.Button(_host.T("stevethetroll_sign_rainbow"), Rainbow),
             UiControls.Button(_host.T("stevethetroll_sign_gradient"), Gradient),
             UiControls.Button(_host.T("stevethetroll_sign_clear"), ClearLetters)));
-        Action<string> setLetter;
-        (VisualElement letterRoot, Action<string> letterSet) = UiControls.ColorPicker(_letterColour, LetterColour);
+        (VisualElement letterRoot, _) = UiControls.ColorPicker(_letterColour, LetterColour);
         _content.Add(letterRoot);
-        setLetter = letterSet;
 
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_pref")));
         _content.Add(UiControls.Line(
@@ -203,14 +210,14 @@ internal sealed class SignMenuView
             UiControls.Button(_host.T("stevethetroll_sign_save"), () => _host.Save(Name, Style), true),
             UiControls.Button(_host.T("stevethetroll_sign_cancel"), () => _host.Close("Cancel")));
         bottom.style.justifyContent = Justify.FlexEnd;
-        bottom.style.marginTop = 12;
+        bottom.style.marginTop = BottomGap;
         _content.Add(bottom);
     }
 
     internal static VisualElement Grow(VisualElement e)
     {
         e.style.flexGrow = 1;
-        e.style.minWidth = 200;
+        e.style.minWidth = LabelWidth;
         return e;
     }
 
@@ -224,6 +231,10 @@ internal sealed class SignMenuView
         else if (a == "r")
         {
             key = "stevethetroll_sign_right";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         return _host.T(key);
@@ -253,17 +264,17 @@ internal sealed class SignMenuView
             Color c;
             ColorUtility.TryParseHtmlString(hex, out c);
             var chip = new Label(letters[i]);
-            chip.style.minWidth = 36;
-            chip.style.height = 40;
+            chip.style.minWidth = ChipWidth;
+            chip.style.height = ChipHeight;
             chip.style.unityTextAlign = TextAnchor.MiddleCenter;
             UiKit.ColourChip(chip, c);
-            chip.style.marginRight = 4;
-            chip.style.marginTop = 4;
+            chip.style.marginRight = SmallGap;
+            chip.style.marginTop = SmallGap;
             chip.style.flexShrink = 0;
             bool sel = _selected.Contains(i);
             chip.style.backgroundColor = UiKit.Track;
-            UiKit.Radius(chip, 4);
-            UiKit.Borders(chip, sel ? 2 : 1, sel ? UiKit.Gold : UiKit.Border);
+            UiKit.Radius(chip, SmallGap);
+            UiKit.Borders(chip, sel ? Double : 1, sel ? UiKit.Gold : UiKit.Border);
             chip.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (!_selected.Remove(idx))
@@ -376,7 +387,7 @@ internal sealed class SignMenuView
         {
             Style.Letters[sel[k]] =
                 "#" + ColorUtility.ToHtmlStringRGB(
-                    Color.HSVToRGB(sel.Count == 1 ? 0f : k / (float)sel.Count, 0.85f, 1f));
+                    Color.HSVToRGB(sel.Count == 1 ? 0f : k / (float)sel.Count, RainbowStrength, 1f));
         }
 
         RebuildLetters();

@@ -12,6 +12,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Spawn helpers of the test hooks (split from TestHooks.cs: class-size gate G04).</summary>
 internal static partial class TestHooks
 {
+    private const float BodyRadius = 2f;
+
     private const int MostHits = 8;
     private const int LayerCount = 32;
     private const float BodyTopMetres = 6f;
@@ -75,7 +77,7 @@ internal static partial class TestHooks
         // only SOLID colliders on layers a character collides with: physics pushes the troll out of those, not out of
         // triggers or canopy "viewblock" volumes (bodyspace-focus run: with every layer + triggers the canopy of
         // farm-chops-tree's planted tree 11 m away counted and the test lost its tree)
-        foreach (Collider c in Physics.OverlapCapsule(at + Vector3.up * 2f, at + Vector3.up * BodyTopMetres, 2f, CharacterMask(),
+        foreach (Collider c in Physics.OverlapCapsule(at + Vector3.up * BodyRadius, at + Vector3.up * BodyTopMetres, BodyRadius, CharacterMask(),
                      QueryTriggerInteraction.Ignore))
         {
             ZNetView v = c.GetComponentInParent<ZNetView>();

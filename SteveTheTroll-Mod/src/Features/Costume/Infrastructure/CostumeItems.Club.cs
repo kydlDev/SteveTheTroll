@@ -16,6 +16,9 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 /// <summary>The Troll Club half of CostumeItems (split out so the class stays under the size limit).</summary>
 internal static partial class CostumeItems
 {
+    private const double BestPickaxe = 110d;
+    private const int WoodNeeded = 15;
+
     private const double CheckTolerance = 0.001;
     private const float ColorChannel = 255f;
     private const int BestQuality = 4;
@@ -44,8 +47,8 @@ internal static partial class CostumeItems
             CraftingStation = "piece_workbench",
             MinStationLevel = 1
         };
-        cfg.AddRequirement("RoundLog", 15, WoodPerUpgrade); // D-071: core wood
-        cfg.AddRequirement("FineWood", 15, WoodPerUpgrade);
+        cfg.AddRequirement("RoundLog", WoodNeeded, WoodPerUpgrade); // D-071: core wood
+        cfg.AddRequirement("FineWood", WoodNeeded, WoodPerUpgrade);
         cfg.AddRequirement("Thistle", ThistlesNeeded);
         cfg.AddRequirement("TrollHide", TwoPieces);
         Icon(cfg, BundleAssets.TrollClubIcon);
@@ -111,11 +114,11 @@ internal static partial class CostumeItems
                        s.m_toolTier + ", skill " + s.m_skillType + ", two-handed " +
                        (s.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon));
         ModLog.Check("CostumeItems: club blunt at quality 4", s.m_damages.m_blunt + s.m_damagesPerLevel.m_blunt * UpgradesToBest,
-            ColorChannel, 0.001, "");
+            ColorChannel, CheckTolerance, "");
         ModLog.Check("CostumeItems: club chop at quality 4", s.m_damages.m_chop + s.m_damagesPerLevel.m_chop * UpgradesToBest, 110f,
             CheckTolerance, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
-            s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * UpgradesToBest, 110f, 0.001, "");
+            s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance, "");
         bool addClub = added;
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", RuleLog.StatusSeconds))
         {

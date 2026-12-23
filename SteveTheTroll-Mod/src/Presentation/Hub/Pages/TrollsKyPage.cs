@@ -107,7 +107,7 @@ internal static class TrollsKyPage
         }
 
         page.Section("").Choice(text("stevethetroll_troll_pick"), choices, pick.Id, id => { _picked = id; });
-        foreach (DetailGroup g in TrollDetailsBuilder.Build(pick, text, DateTime.UtcNow.Ticks))
+        foreach (DetailGroup g in TrollDetailsBuilder.Build(pick, text, KyClock.UtcNow.UtcTicks))
         {
             KySection s = page.Section(g.Title);
             foreach (DetailRow r in g.Rows)

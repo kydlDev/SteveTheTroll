@@ -12,6 +12,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// is held (kinematic) until a terrain collider is under it, then set down on it; at most 15 s.
 internal sealed class SpawnHold : MonoBehaviour
 {
+    private const float RayMetres = 80f;
+
     private const float RayStartMetres = 5f;
     private const float AboveGround = 0.3f;
 
@@ -61,6 +63,6 @@ internal sealed class SpawnHold : MonoBehaviour
 
     internal static bool GroundReady(Vector3 at)
     {
-        return Physics.Raycast(at + Vector3.up * RayStartMetres, Vector3.down, 80f, LayerMask.GetMask("terrain"));
+        return Physics.Raycast(at + Vector3.up * RayStartMetres, Vector3.down, RayMetres, LayerMask.GetMask("terrain"));
     }
 }

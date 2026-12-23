@@ -27,6 +27,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class GapTestHooks
 {
+    private const float BeyondKeepOut = 2f;
+
     private const float NothingNearCm = 1000f;
     private const float NearMetres = 6f;
     private const float AboveGround = 0.3f;
@@ -207,7 +209,7 @@ internal static partial class GapTestHooks
         MonsterAI ai = troll.GetComponent<MonsterAI>();
         float d = Vector3.Distance(troll.transform.position, Player.m_localPlayer.transform.position);
         bool follows = ai != null && ai.GetFollowTarget() != null;
-        return d <= Math.Max(NearMetres, ModSettings.PlayerKeepOutRange.Value + 2f) && !follows
+        return d <= Math.Max(NearMetres, ModSettings.PlayerKeepOutRange.Value + BeyondKeepOut) && !follows
             ? "arrived"
             : "not arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m, follows " + follows + ")";
     }

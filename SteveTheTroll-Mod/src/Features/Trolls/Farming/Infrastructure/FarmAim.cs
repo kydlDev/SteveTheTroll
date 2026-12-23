@@ -16,6 +16,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal static class FarmAim
 {
+    private const int Axes = 3;
+
     private const float Doubled = 2f;
     private const float Halved = 0.5f;
     private const float ChestMetres = 1.5f;
@@ -97,7 +99,7 @@ internal static class FarmAim
             if (longAxis)
             {
                 Vector3 dir = Vector3.zero;
-                dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * Halved;
+                dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % Axes], size[(k + Axes - 1) % Axes])) * Halved;
                 a = c.transform.TransformPoint(centre - dir);
                 b = c.transform.TransformPoint(centre + dir);
             }

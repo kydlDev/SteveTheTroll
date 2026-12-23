@@ -30,6 +30,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const int MostWoodStacks = 500;
+
     private const int WoodPerStack = 20;
     private const float HalfMetre = 0.5f;
 
@@ -359,7 +361,7 @@ internal static partial class TestHooks
     {
         ZDO z = TrollTaming.Zdo(troll.GetComponent<Character>());
         int n = 0;
-        while (n < 500 && BackpackStore.TryAdd(z, Item("Wood", WoodPerStack), null) >= 0)
+        while (n < MostWoodStacks && BackpackStore.TryAdd(z, Item("Wood", WoodPerStack), null) >= 0)
         {
             n++;
         }

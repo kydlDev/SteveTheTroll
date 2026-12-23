@@ -31,11 +31,11 @@ internal sealed partial class TrollRecovery
         _pipeline.BeginCycle(Book.Failed(_troll, ka, kb));
         _meter.NewAttempt(d);
         string goalKind = "a resource";
-        if (ka == -2L)
+        if (ka == RecoveryKeys.HubKind)
         {
             goalKind = "the hub";
         }
-        else if (ka == -3L)
+        else if (ka == RecoveryKeys.PlaceKind)
         {
             goalKind = "a far place";
         }

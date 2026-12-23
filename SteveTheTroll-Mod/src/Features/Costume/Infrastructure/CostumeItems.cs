@@ -36,6 +36,8 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 /// </summary>
 internal static partial class CostumeItems
 {
+    private const double BestArmor = 35d;
+
     private const int UpgradesToBest = 3;
     private const int BerriesNeeded = 6;
     private const int PieceCount = 4;
@@ -240,10 +242,10 @@ internal static partial class CostumeItems
             -SetStaggerResistance;
         bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("CostumeItems: set effect " + SetEffectName + " added " + added + " (icon " +
-                       (se.m_icon != null) + ", speed +" + SetSpeed * Percent + " %, carry +" + SetCarryPercent * 100f +
+                       (se.m_icon != null) + ", speed +" + SetSpeed * Percent + " %, carry +" + SetCarryPercent * Percent +
                        " %, stamina use " + SetStamina * Percent + " %, trolls " + SetTrollLimit + ", stagger " +
                        (se.m_staggerModifier * Percent).ToString("0", CultureInfo.InvariantCulture) + " %)");
-        ModLog.Check("CostumeItems: set stagger modifier", se.m_staggerModifier, -StaggerResistance, 0.0001, "");
+        ModLog.Check("CostumeItems: set stagger modifier", se.m_staggerModifier, -StaggerResistance, CheckTolerance, "");
         ModLog.Check("CostumeItems: set effect registered", added ? 1 : 0, 1, 0, "");
         return se;
     }
@@ -346,7 +348,7 @@ internal static partial class CostumeItems
                            + (type == ItemDrop.ItemData.ItemType.Helmet
                                ? ", hair " + s.m_helmetHideHair + ", beard " + s.m_helmetHideBeard
                                : ""));
-            ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor + s.m_armorPerLevel * UpgradesToBest, 35f, 0.001,
+            ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor + s.m_armorPerLevel * UpgradesToBest, BestArmor, CheckTolerance,
                 "");
         }
 
@@ -520,14 +522,11 @@ internal sealed class ClubPose : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (ModLog.IsDue("ClubPose.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClubPose.status", StatusPause, "ClubPose: " + name + " outward " + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
-                                                     _u.ToString("F0", CultureInfo.InvariantCulture) + " deg, twist " +
-                                                     _t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide " + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
-            }
+            ModLog.Every("ClubPose.status", StatusPause, "ClubPose: " + name + " outward " + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
+                                                 _u.ToString("F0", CultureInfo.InvariantCulture) + " deg, twist " +
+                                                 _t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide " + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
         }
 
         float o = ModSettings.ClubOutward.Value,

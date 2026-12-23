@@ -442,14 +442,11 @@ internal static partial class TrollDepot
     /// checked again every 5 s until it can go.
     internal static void Tick()
     {
-        if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.retry", RetryLogSeconds))
+        if (RuleLog.IsOn() && Retry.Count > 0 && ModLog.IsDue("TrollDepot.retry", RetryLogSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollDepot.retry", RetryLogSeconds, "TrollDepot: " + Retry.Count +
-                                                      " empty structure(s) waiting to be removed, next check in " +
-                                                      Math.Max(0f, _nextRetry - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
-            }
+            ModLog.Every("TrollDepot.retry", RetryLogSeconds, "TrollDepot: " + Retry.Count +
+                                                  " empty structure(s) waiting to be removed, next check in " +
+                                                  Math.Max(0f, _nextRetry - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         if (Retry.Count == 0 || Time.time < _nextRetry)

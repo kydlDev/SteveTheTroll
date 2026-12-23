@@ -204,7 +204,7 @@ internal static class ArenaTestHooks
             float steep = 0f;
             float prev = wg.GetHeight(_spot.x, _spot.z);
             bool wet = false;
-            for (float d = RingMetres; d <= metres + 0.1f; d += 10f)
+            for (float d = RingMetres; d <= metres; d += RingMetres)
             {
                 Vector3 q = _spot + dir * d;
                 float h = wg.GetHeight(q.x, q.z);

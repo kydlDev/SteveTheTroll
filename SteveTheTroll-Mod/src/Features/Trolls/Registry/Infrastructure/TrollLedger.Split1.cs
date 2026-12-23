@@ -222,7 +222,7 @@ internal static partial class TrollLedger
         }
 
         List<LedgerEntry> all =
-            LedgerRules.Merge(_previous, live, KnownOrNull(loaded), DateTime.UtcNow);
+            LedgerRules.Merge(_previous, live, KnownOrNull(loaded), KyClock.UtcNow.UtcDateTime);
         _previous = all;
         return LedgerRules.Format(ZNet.instance != null ? ZNet.instance.GetWorldName() : "",
             ZNet.instance != null ? ZNet.instance.GetWorldUID() : 0L,

@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Fit;
 
 /// <summary>The player's foot the slipper goes on: its bones, the player's forward and which foot it is.</summary>
-public readonly struct FootRig
+public readonly record struct FootRig
 {
     public FootRig(Transform foot, Transform toe, Vector3 playerForward, bool left)
     {
@@ -26,7 +26,7 @@ public readonly struct FootRig
 }
 
 /// <summary>Where the slipper sits in the foot's frame: offsets (m), yaw (degrees), scale and width factor.</summary>
-public readonly struct SlipperPose
+public readonly record struct SlipperPose
 {
     public SlipperPose(float forward, float side, float up, float yawDeg, float scale, float width)
     {
@@ -58,11 +58,16 @@ public readonly struct SlipperPose
 /// </summary>
 public static class SlipperFit
 {
-    public const float BlendWidth = FitGeometry.ToeBlendWidth; // m, foot -> toe weight blend around the toe joint
-    public const string RootName = "SteveTheTroll_Slipper";
+    private const int Fourth = 3;
+    private const int Third = 2;
+    private const int BonesPerPoint = 4;
+    private const float MostlyToe = 0.5f;
 
-    public const string
-        SocketName = "TrollSocket"; // D-147: the prefab child that says where and which way the mini troll stands
+    internal const float BlendWidth = FitGeometry.ToeBlendWidth; // m, foot -> toe weight blend around the toe joint
+    internal const string RootName = "SteveTheTroll_Slipper";
+
+    // D-147: the child of the prefab that says where and which way the mini troll stands
+    internal const string SocketName = "TrollSocket";
 
     public static readonly Quaternion MeshToFoot = Quaternion.Euler(0f, 180f, 0f); // mesh toe -Z -> foot forward +Z
 
@@ -206,7 +211,7 @@ public static class SlipperFit
         int toeVerts = 0;
         for (int i = 0; i < weights.Length; i++)
         {
-            if (toeIndex >= 0 && Weight(weights[i], toeIndex) > 0.5f)
+            if (toeIndex >= 0 && Weight(weights[i], toeIndex) > MostlyToe)
             {
                 toeVerts++;
             }
@@ -263,7 +268,7 @@ public static class SlipperFit
             }
 
             System.Array.Clear(index, 0, index.Length);   // slots not set below stay on bone 0 (the foot)
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < BonesPerPoint; k++)
             {
                 if (k >= n)
                 {
@@ -292,10 +297,10 @@ public static class SlipperFit
                 weight0 = w[0],
                 boneIndex1 = index[1],
                 weight1 = w[1],
-                boneIndex2 = index[2],
-                weight2 = w[2],
-                boneIndex3 = index[3],
-                weight3 = w[3]
+                boneIndex2 = index[Third],
+                weight2 = w[Third],
+                boneIndex3 = index[Fourth],
+                weight3 = w[Fourth]
             };
         }
 
@@ -330,8 +335,8 @@ public static class SlipperFit
 
     public sealed class Part
     {
-        public string Name;
-        public SkinnedMeshRenderer Renderer;
-        public int ToeWeighted;
+        public string Name { get; set; }
+        public SkinnedMeshRenderer Renderer { get; set; }
+        public int ToeWeighted { get; set; }
     }
 }

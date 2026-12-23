@@ -138,20 +138,17 @@ internal sealed partial class HalterVisual : MonoBehaviour
         }
 
         // T-217 R8: the status text is only built when it is due (it was formatted every frame)
-        if (ModLog.IsDue("HalterVisual.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HalterVisual.status", StatusPause,
-                    $"HalterVisual: halter on {_troll.name}, seat " +
-                    $"offset" +
-                    $" {ModSettings.RideSeatX.Value:F2}/{ModSettings.RideSeatY.Value:F2}/" +
-                    $"{ModSettings.RideSeatZ.Value:F2} m, " +
-                    $"seat off the bone {AnchorGap * 100f:F1} cm, follows exactly {FollowsExactly}, " +
-                    $"glued to the chair {ModSettings.RideSeatGlue.Value}, rider lean {LeanDeg:F1} deg " +
-                    $"(weight {_tiltWeight:F2}, share {ModSettings.RideSeatTilt.Value:F2}), " +
-                    $"leash sag {ModSettings.RideLeashSag.Value:F2} of its length");
-            }
+            ModLog.Every("HalterVisual.status", StatusPause,
+                $"HalterVisual: halter on {_troll.name}, seat " +
+                $"offset" +
+                $" {ModSettings.RideSeatX.Value:F2}/{ModSettings.RideSeatY.Value:F2}/" +
+                $"{ModSettings.RideSeatZ.Value:F2} m, " +
+                $"seat off the bone {AnchorGap * CentimetresPerMetre:F1} cm, follows exactly {FollowsExactly}, " +
+                $"glued to the chair {ModSettings.RideSeatGlue.Value}, rider lean {LeanDeg:F1} deg " +
+                $"(weight {_tiltWeight:F2}, share {ModSettings.RideSeatTilt.Value:F2}), " +
+                $"leash sag {ModSettings.RideLeashSag.Value:F2} of its length");
         }
     }
 

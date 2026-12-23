@@ -24,6 +24,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class RecoveryTestHooks
 {
+    private const long SomebodysId = 4711L;
+
     private const float HealthTolerance = 0.01f;
     private const float LayerMetres = 2f;
     private const int Layers = 2;
@@ -90,7 +92,7 @@ internal static class RecoveryTestHooks
         ModLog.Info("RecoveryTestHooks: walled tree created, " + TreeHealth(tree));
         ModLog.Info("RecoveryTestHooks: tree at " + centre.ToString("F0", CultureInfo.InvariantCulture) + " inside a ring of " + n +
                     " x 2 player-built walls, radius " + radius.ToString("F0", CultureInfo.InvariantCulture) + " m, creator " +
-                    (Me != 0L ? Me : 4711L));
+                    (Me != 0L ? Me : SomebodysId));
         return tree;
     }
 
@@ -108,7 +110,7 @@ internal static class RecoveryTestHooks
         float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
             Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + tangent * 2f),
                 ZoneSystem.instance.GetGroundHeight(at - tangent * 2f)));
-        at.y = low - BelowLowest + layer * 2f;
+        at.y = low - BelowLowest + layer * LayerMetres;
         GameObject wall = Object.Instantiate(wallPrefab, at, Quaternion.LookRotation(radial));
         Own(wall, i);
         if (k == 0) // one line is enough, they are all built the same way
@@ -126,7 +128,7 @@ internal static class RecoveryTestHooks
     {
         ZNetView view = wall.GetComponent<ZNetView>();
         Piece piece = wall.GetComponent<Piece>();
-        long creator = Me != 0L ? Me : 4711L; // 0 would mean "not built by a player"
+        long creator = Me != 0L ? Me : SomebodysId; // 0 would mean "not built by a player"
         if (view == null || !view.IsValid())
         {
             ModLog.Warn("RecoveryTestHooks: wall " + i + " has no valid ZNetView - creator not set in the ZDO");
@@ -351,7 +353,7 @@ internal static class RecoveryTestHooks
         GameObject wallPrefab = ZNetScene.instance.GetPrefab("stone_wall_4x2");
         int n = Mathf.CeilToInt(length / 4f);
         int made = 0;
-        long creator = Me != 0L ? Me : 4711L;
+        long creator = Me != 0L ? Me : SomebodysId;
         for (int layer = 0; layer < Layers; layer++)
         {
             for (int i = 0; i < n; i++)
@@ -360,7 +362,7 @@ internal static class RecoveryTestHooks
                 float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
                     Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + side * 2f),
                         ZoneSystem.instance.GetGroundHeight(at - side * 2f)));
-                at.y = low - 0.3f + layer * LayerMetres;
+                at.y = low - BelowLowest + layer * LayerMetres;
                 GameObject wall = Object.Instantiate(wallPrefab, at, Quaternion.LookRotation(fwd));
                 ZNetView view = wall.GetComponent<ZNetView>();
                 Piece piece = wall.GetComponent<Piece>();

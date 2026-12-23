@@ -176,9 +176,9 @@ internal static class HubPlacement
 
         float lo = float.MaxValue;
         float hi = float.MinValue;
-        for (int ix = -SampleSteps; ix <= 4; ix++)
+        for (int ix = -SampleSteps; ix <= SampleSteps; ix++)
         {
-            for (int iz = -SampleSteps; iz <= 4; iz++)
+            for (int iz = -SampleSteps; iz <= SampleSteps; iz++)
             {
                 float h;
                 if (!zs.GetGroundHeight(at + new Vector3(ix, 0f, iz) * (HubData.Radius / SamplesPerSide), out h))

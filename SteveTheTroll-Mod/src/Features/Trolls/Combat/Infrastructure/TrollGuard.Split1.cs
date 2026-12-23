@@ -93,9 +93,9 @@ internal static partial class TrollGuard
         Vector3 trollPos = troll.transform.position;
         Vector3 ownerPos = owner.transform.position;
         float range = ModSettings.DefendRange.Value;
-        float keep2 = KeepRange * KeepRange,
-            range2 = range * range,
-            guard2 = ModSettings.GuardOwnerRange.Value * ModSettings.GuardOwnerRange.Value;
+        const float keep2 = KeepRange * KeepRange;
+        float range2 = range * range;
+        float guard2 = ModSettings.GuardOwnerRange.Value * ModSettings.GuardOwnerRange.Value;
         foreach (Character m in Hunters)
         {
             // Hunters were collected this tick; one may have died / been tamed since

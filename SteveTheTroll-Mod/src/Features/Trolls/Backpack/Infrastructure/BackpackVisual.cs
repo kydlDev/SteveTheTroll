@@ -90,13 +90,10 @@ internal sealed class BackpackVisual : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (ModLog.IsDue("BackpackVisual.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BackpackVisual.status", StatusPause,
-                    "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
-            }
+            ModLog.Every("BackpackVisual.status", StatusPause,
+                "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
         }
 
         if (_root == null)

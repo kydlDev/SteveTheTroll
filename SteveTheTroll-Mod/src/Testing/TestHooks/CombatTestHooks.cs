@@ -57,7 +57,7 @@ internal static partial class CombatTestHooks
         GameObject pf = ZNetScene.instance.GetPrefab(prefab);
         if (pf == null)
         {
-            throw new InvalidOperationException(prefab + " prefab missing");
+            throw new InvalidOperationException(prefab + " is missing in the game");
         }
 
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(dx, 0f, dz);

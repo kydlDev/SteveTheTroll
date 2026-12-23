@@ -13,6 +13,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CliffTestHooks
 {
+    private const float RunSteps = 3f;
+
     private const float AboveGround = 0.5f;
     private const float ShortRun = 3f;
     private const int Directions = 8;
@@ -254,7 +256,7 @@ internal static partial class CliffTestHooks
         string found = null;
         for (float m = shape.MinRun;
              found == null && m <= shape.MaxRun;
-             m += Mathf.Max(ShortRun, (shape.MaxRun - shape.MinRun) / 3f))
+             m += Mathf.Max(ShortRun, (shape.MaxRun - shape.MinRun) / RunSteps))
         {
             found = TryRun(zs, a, dir, m, shape);
         }

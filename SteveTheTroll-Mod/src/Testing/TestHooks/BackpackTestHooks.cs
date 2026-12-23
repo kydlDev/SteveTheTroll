@@ -28,7 +28,7 @@ internal static class BackpackTestHooks
         GameObject p = ZNetScene.instance.GetPrefab(prefab);
         if (p == null)
         {
-            throw new InvalidOperationException(prefab + " prefab missing");
+            throw new InvalidOperationException(prefab + " is missing in the game");
         }
 
         int n = 0;

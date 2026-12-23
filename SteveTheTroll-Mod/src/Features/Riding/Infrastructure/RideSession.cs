@@ -71,15 +71,12 @@ internal static class RideSession
         Vector3 glued = c.transform.position + Vector3.up * _visual.TopOffset;
         float sideways = Vector2.Distance(
             new Vector2(top.x, top.z), new Vector2(c.transform.position.x, c.transform.position.z));
-        if (ModLog.IsDue("RideNameTag", NameTagLogSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("RideNameTag", NameTagLogSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RideNameTag", NameTagLogSeconds,
-                    $"RideNameTag: the game's anchor is {top.y - c.transform.position.y:F2} m above the troll's root " +
-                    $"(sideways" +
-                    $" {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
-            }
+            ModLog.Every("RideNameTag", NameTagLogSeconds,
+                $"RideNameTag: the game's anchor is {top.y - c.transform.position.y:F2} m above the troll's root " +
+                $"(sideways" +
+                $" {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
         }
 
         top = glued;

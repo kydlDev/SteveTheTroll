@@ -11,6 +11,9 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// <summary>The test sampling of the saddle (a part of TrollSaddle, split out of it, release gate G04).</summary>
 internal sealed partial class TrollSaddle
 {
+    private const float WorthJudging = 0.004f;
+    private const float StallFactor = 0.25f;
+
     private const float JumpFactor = 2.5f;
 
     /// Lab only: start / stop collecting (LateUpdate, after the rider was pinned to the seat).
@@ -122,7 +125,7 @@ internal sealed partial class TrollSaddle
         for (int i = 30; i < _camSteps.Count; i++)
         {
             float d = _camSteps[i];
-            if (median > 0.004f && (d < median * 0.25f || d > median * JumpFactor))
+            if (median > WorthJudging && (d < median * StallFactor || d > median * JumpFactor))
             {
                 stutter++;
             }

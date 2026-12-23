@@ -79,7 +79,7 @@ internal sealed partial class TrollRage
             ModLog.Every("TrollRage.AuraColor", RuleLog.StatusSeconds, $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
         }
 
-        return new Color(ModSettings.RageAuraRed.Value / ColorChannel, ModSettings.RageAuraGreen.Value / 255f,
+        return new Color(ModSettings.RageAuraRed.Value / ColorChannel, ModSettings.RageAuraGreen.Value / ColorChannel,
             ModSettings.RageAuraBlue.Value / ColorChannel);
     }
 

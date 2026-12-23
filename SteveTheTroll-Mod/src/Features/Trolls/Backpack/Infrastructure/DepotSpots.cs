@@ -16,6 +16,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static class DepotSpots
 {
+    private const float RoofMetres = 40f;
+
     private const float EdgeMetres = 0.3f;
     private const float GapMetres = 0.1f;
     private const int Passes = 2;
@@ -274,7 +276,7 @@ internal static class DepotSpots
         {
             if (Physics.Raycast(
                     ground + q * new Vector3(k * (DepotData.HalfX - EdgeMetres), 0f, 0f) +
-                    Vector3.up * (DepotPrefab.Height + EdgeMetres), Vector3.up, 40f, _roofMask))
+                    Vector3.up * (DepotPrefab.Height + EdgeMetres), Vector3.up, RoofMetres, _roofMask))
             {
                 if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered:310", RuleLog.StatusSeconds))
                 {

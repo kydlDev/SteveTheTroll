@@ -13,6 +13,13 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 // unchanged.
 internal sealed partial class HalterVisual
 {
+    private const float CheekWidth = 1.05f;
+    private const float CheekHeight = 6.6f;
+    private const float CheekForward = 0.55f;
+    private const float MouthWidth = 0.7f;
+    private const float MouthHeight = 6.85f;
+    private const float MouthForward = 0.28f;
+
     private const int MouthPoint = 3;
     private const float SagShape = 4f;
     private const int LastPoint = 4;
@@ -113,8 +120,8 @@ internal sealed partial class HalterVisual
             Vector3[] way = _way;
             way[0] = a;
             way[1] = _head.TransformPoint(new Vector3(side * NeckWidth * wide, 6.25f, 1.25f));
-            way[CheekPoint] = _head.TransformPoint(new Vector3(side * 1.05f * wide, 6.6f, 0.55f));
-            way[MouthPoint] = _head.TransformPoint(new Vector3(side * 0.7f * wide, 6.85f, 0.28f));
+            way[CheekPoint] = _head.TransformPoint(new Vector3(side * CheekWidth * wide, CheekHeight, CheekForward));
+            way[MouthPoint] = _head.TransformPoint(new Vector3(side * MouthWidth * wide, MouthHeight, MouthForward));
             way[LastPoint] = b;
             int lastWay = way.Length - 1;
             float sag = ModSettings.RideLeashSag.Value * (b - way[lastWay - 1]).magnitude;

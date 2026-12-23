@@ -16,6 +16,17 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal sealed class SignStyle
 {
+    private const float WidestSpacing = 50f;
+    private const int DigitsPerChannel = 2;
+    private const int FirstArrow = 0x2190;
+    private const int FirstPictograph = 0x1F000;
+
+    private const float Percent = 100f;
+    private const int Channels = 3;
+    private const int HexBase = 16;
+    private const float TightestSpacing = 20f;
+    private const int Third = 2;
+
     internal const int Version = 1;
 
     internal readonly SortedDictionary<int, string>
@@ -144,14 +155,30 @@ internal sealed class SignStyle
     {
         switch (key)
         {
-            case "font": s.Font = val; break;
-            case "size": break; // old pool-sign styles carry a size: ignored
-            case "b": s.Bold = val == "1"; break;
-            case "i": s.Italic = val == "1"; break;
-            case "u": s.Underline = val == "1"; break;
-            case "s": s.Strike = val == "1"; break;
-            case "up": s.Upper = val == "1"; break;
-            case "al": s.Align = val == "l" || val == "r" ? val[0] : 'c'; break;
+            case "font":
+                s.Font = val;
+                break;
+            case "size":
+                // old pool-sign styles carry a size: ignored
+                break;
+            case "b":
+                s.Bold = val == "1";
+                break;
+            case "i":
+                s.Italic = val == "1";
+                break;
+            case "u":
+                s.Underline = val == "1";
+                break;
+            case "s":
+                s.Strike = val == "1";
+                break;
+            case "up":
+                s.Upper = val == "1";
+                break;
+            case "al":
+                s.Align = val == "l" || val == "r" ? val[0] : 'c';
+                break;
             case "col":
                 string hex = Hex(val);
                 if (hex != null)
@@ -164,9 +191,15 @@ internal sealed class SignStyle
                 }
 
                 break;
-            case "sp": s.Spacing = Num(val, 0f, problems, key); break;
-            case "lc": ReadLetters(s, val, problems); break;
-            default: problems?.Add("unknown key '" + key + "'"); break;
+            case "sp":
+                s.Spacing = Num(val, 0f, problems, key);
+                break;
+            case "lc":
+                ReadLetters(s, val, problems);
+                break;
+            default:
+                problems?.Add("unknown key '" + key + "'");
+                break;
         }
     }
 
@@ -216,7 +249,7 @@ internal sealed class SignStyle
         v = v.Trim().TrimStart('#');
         if (v.Length == 3)
         {
-            v = new string(new[] { v[0], v[0], v[1], v[1], v[2], v[2] });
+            v = new string(new[] { v[0], v[0], v[1], v[1], v[Third], v[Third] });
         }
 
         if (v.Length != 6)
@@ -238,7 +271,7 @@ internal sealed class SignStyle
     /// Keeps the numbers in range (a hand-edited or old value must not make the sign unreadable).
     internal void Clamp()
     {
-        Spacing = Math.Max(-20f, Math.Min(50f, Spacing));
+        Spacing = Math.Max(-TightestSpacing, Math.Min(WidestSpacing, Spacing));
         if (Align != 'l' && Align != 'r')
         {
             Align = 'c';
@@ -291,13 +324,13 @@ internal sealed class SignStyle
 
     private static int Channel(string hex, int k)
     {
-        return Convert.ToInt32(hex.Substring(1 + k * 2, 2), 16);
+        return Convert.ToInt32(hex.Substring(1 + k * DigitsPerChannel, DigitsPerChannel), HexBase);
     }
 
     private static string Mix(string a, string b, float t)
     {
         var sb = new StringBuilder("#");
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < Channels; k++)
         {
             sb.Append(((int)Math.Round(Channel(a, k) + (Channel(b, k) - Channel(a, k)) * t)).ToString("X2"));
         }
@@ -317,9 +350,8 @@ internal sealed class SignStyle
             cp = char.IsSurrogatePair(letter, 0) ? char.ConvertToUtf32(letter, 0) : letter[0];
         }
 
-        return cp > 0 && (cp >= 0x1F000 || letter.IndexOf('\uFE0F') >= 0 ||
-                          (cp >= 0x2190 && CharUnicodeInfo.GetUnicodeCategory(letter, 0) ==
-                              UnicodeCategory.OtherSymbol));
+        bool symbol = cp >= FirstArrow && CharUnicodeInfo.GetUnicodeCategory(letter, 0) == UnicodeCategory.OtherSymbol;
+        return cp >= FirstPictograph || symbol || (cp > 0 && letter.IndexOf('\uFE0F') >= 0);
     }
 
     /// The name with this style as TextMeshPro rich text. ' < ' and ' > ' typed by a player are shown as letters, never
@@ -336,7 +368,7 @@ internal sealed class SignStyle
         sb.Append("<align=").Append(AlignName()).Append('>');
         if (Spacing != 0f)
         {
-            sb.Append("<cspace=").Append((Spacing / 100f).ToString("0.###", CultureInfo.InvariantCulture))
+            sb.Append("<cspace=").Append((Spacing / Percent).ToString("0.###", CultureInfo.InvariantCulture))
                 .Append("em>");
         }
 
@@ -379,6 +411,10 @@ internal sealed class SignStyle
             {
                 letter = "›";
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             AppendLetter(sb, i, letter);
         }
@@ -402,6 +438,10 @@ internal sealed class SignStyle
 
         {
             name = "right";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
 

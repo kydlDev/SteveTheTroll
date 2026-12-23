@@ -138,14 +138,11 @@ internal static class TrollTamingPatch
     // One taming tick of one troll (this client owns its ZDO).
     private static void Tick(Tameable t)
     {
-        if (t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause))
+        if (RuleLog.IsOn() && t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollTamingPatch.status", StatusPause,
-                    "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
-                    (TCharacter(t) != null && TCharacter(t).IsTamed()));
-            }
+            ModLog.Every("TrollTamingPatch.status", StatusPause,
+                "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
+                (TCharacter(t) != null && TCharacter(t).IsTamed()));
         }
 
         ZNetView nview = TView(t);

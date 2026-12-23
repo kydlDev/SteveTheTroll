@@ -10,6 +10,12 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 /// <summary>Keys of the places a troll gave up on (split out of TrollRecovery, release gate G04).</summary>
 internal static class RecoveryKeys
 {
+    /// The first half of the key of the hub, and of a far place without an object.
+    internal const long HubKind = -2L;
+
+    internal const long PlaceKind = -3L;
+    private const long CellsPerRow = 100000L;
+
     private const float CellMetres = 10f;
 
     /// The resource is blacklisted for this troll (farm search skips it). Expected outcome: false for a resource the
@@ -83,8 +89,8 @@ internal static class RecoveryKeys
             ModLog.Every("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfPlace(p={p})");
         }
 
-        a = -3L;
-        b = Mathf.RoundToInt(p.x / CellMetres) * 100000L + Mathf.RoundToInt(p.z / 10f);
+        a = PlaceKind;
+        b = Mathf.RoundToInt(p.x / CellMetres) * CellsPerRow + Mathf.RoundToInt(p.z / CellMetres);
     }
 
     /// The hub: kind -2, 10 m cell. A hub is never abandoned.
@@ -95,7 +101,7 @@ internal static class RecoveryKeys
             ModLog.Every("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfHub(p={p})");
         }
 
-        a = -2L;
-        b = Mathf.RoundToInt(p.x / CellMetres) * 100000L + Mathf.RoundToInt(p.z / 10f);
+        a = HubKind;
+        b = Mathf.RoundToInt(p.x / CellMetres) * CellsPerRow + Mathf.RoundToInt(p.z / CellMetres);
     }
 }

@@ -17,6 +17,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class RidingTestHooks
 {
+    private const float ShortestLine = 0.3f;
+
     private const float CentimetresPerMetre = 100f;
     private const float LongestLine = 8f;
     private const int FewestPoints = 2;
@@ -222,7 +224,7 @@ internal static partial class RidingTestHooks
 
             float len = Vector3.Distance(lr.GetPosition(0), lr.GetPosition(lr.positionCount - 1));
             sb.Append($"{n} {lr.positionCount} points, {len:F2} m; ");
-            if (len > 0.3f && len < LongestLine)
+            if (len > ShortestLine && len < LongestLine)
             {
                 ok++;
             }

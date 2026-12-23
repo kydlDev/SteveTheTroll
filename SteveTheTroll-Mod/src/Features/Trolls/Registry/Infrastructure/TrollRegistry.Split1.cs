@@ -84,7 +84,7 @@ internal static partial class TrollRegistry
             BackpackStore.Fill(zdo, out t.BackpackUsed, out t.BackpackSlots); // D-096
         }
 
-        t.LastSeenTicks = DateTime.UtcNow.Ticks;
+        t.LastSeenTicks = KyClock.UtcNow.UtcTicks;
     }
 
 

@@ -32,16 +32,13 @@ internal sealed partial class TrollFarmer
     private void Update()
     {
         _statusKey ??= "TrollFarmer.status." + GetInstanceID();
-        if (Target != null && ModLog.IsDue(_statusKey, StatusPause))
+        if (RuleLog.IsOn() && Target != null && ModLog.IsDue(_statusKey, StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every(_statusKey, StatusPause, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
-                                             ", last farming step " + (_lastStep < 0f
-                                                 ? "never"
-                                                 : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s ago") +
-                                             ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture));
-            }
+            ModLog.Every(_statusKey, StatusPause, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
+                                         ", last farming step " + (_lastStep < 0f
+                                             ? "never"
+                                             : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s ago") +
+                                         ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture));
         }
 
         bool stalled = Stalled();

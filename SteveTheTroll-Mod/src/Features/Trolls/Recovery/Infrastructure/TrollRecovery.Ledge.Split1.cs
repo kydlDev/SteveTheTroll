@@ -28,16 +28,13 @@ internal sealed partial class TrollRecovery
         {
             // no move this frame: the stall counter of LedgeDone ends the walk
             string key = "TrollRecovery.ledgestep." + TrollTaming.Tag(this);
-            if (ModLog.IsDue(key, 1d))
+            if (RuleLog.IsOn() && ModLog.IsDue(key, 1d))
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1", CultureInfo.InvariantCulture) +
-                                          " towards " + next.ToString("F1", CultureInfo.InvariantCulture) + ": " +
-                                          (zoneLoaded
-                                              ? "something solid at chest height is in the way (" + _lastBlocker + ")"
-                                              : "the zone ahead is not loaded"));
-                }
+                ModLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1", CultureInfo.InvariantCulture) +
+                                      " towards " + next.ToString("F1", CultureInfo.InvariantCulture) + ": " +
+                                      (zoneLoaded
+                                          ? "something solid at chest height is in the way (" + _lastBlocker + ")"
+                                          : "the zone ahead is not loaded"));
             }
         }
         else

@@ -14,7 +14,7 @@ namespace SteveTheTroll.Fit;
 /// </summary>
 public static class TrollFur
 {
-    public const string ShellPrefix = "FurShell_";
+    internal const string ShellPrefix = "FurShell_";
 
     /// Expected outcome: `shells` shell renderers exist next to the body (returns how many were made).
     public static List<SkinnedMeshRenderer> AddShells(SkinnedMeshRenderer body, Material template, int shells)

@@ -9,6 +9,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>D-166: TestLab hooks for the baked slipper skin (suite slipper-skin).</summary>
 internal static class SlipperTestHooks
 {
+    private const double SkinHeight = 0.5;
+
     private const float SkinTolerance = 0.1f;
     private const double BottomTolerance = 0.08;
     private const double HeightTolerance = 0.3;
@@ -125,9 +127,9 @@ internal static class SlipperTestHooks
             MeshSpan(r, out lo, out hi);
             float h = hi - lo;
             float bottom = lo - p.transform.position.y;
-            ModLog.Check("TestHooks: slipper skin height (slippers + baked trolls)", h, 0.5, HeightTolerance, "m");
+            ModLog.Check("TestHooks: slipper skin height (slippers + baked trolls)", h, SkinHeight, HeightTolerance, "m");
             ModLog.Check("TestHooks: slipper skin bottom above the feet", bottom, 0.0, BottomTolerance, "m");
-            if (h < 0.2f || h > 0.8f || Mathf.Abs(bottom) > SkinTolerance || !r.enabled || !r.gameObject.activeInHierarchy)
+            if (Mathf.Abs(h - (float)SkinHeight) > (float)HeightTolerance || Mathf.Abs(bottom) > SkinTolerance || !r.enabled || !r.gameObject.activeInHierarchy)
             {
                 ok = false;
             }

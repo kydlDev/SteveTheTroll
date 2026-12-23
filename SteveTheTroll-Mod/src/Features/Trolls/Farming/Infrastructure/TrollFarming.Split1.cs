@@ -16,6 +16,9 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 // unchanged.
 internal static partial class TrollFarming
 {
+    private const int LogKind = 2;
+    private const int OtherKind = 4;
+
     private const int TreeKind = 3;
 
     // The text of the last search (the debug one carries the counts: seen, too small, logs/rocks, trees, other).
@@ -25,7 +28,7 @@ internal static partial class TrollFarming
         string bestText = best != null ? best.name : "none";
         if (ModLog.DebugOn)
         {
-            LastScan = "sources " + n[0] + ", logs/rocks " + n[2] + ", trees " + n[TreeKind] + ", other " + n[4] +
+            LastScan = "sources " + n[0] + ", logs/rocks " + n[LogKind] + ", trees " + n[TreeKind] + ", other " + n[OtherKind] +
                        ", too small " + n[1] + ", best " +
                        (best != null ? bestText + " (" + KindOf(best) + ")" : bestText);
             if (best != null)

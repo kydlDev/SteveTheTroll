@@ -142,7 +142,7 @@ internal sealed class BuildDumpCommand : SttCommand
         centreOfAll.y = minY;
         var sb = new StringBuilder();
         sb.AppendLine(
-            $"# stt_dumpbuild {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", c)}, {found.Count} object(s): {pieces} " +
+            $"# stt_dumpbuild {KyClock.Now.ToString("yyyy-MM-dd HH:mm:ss", c)}, {found.Count} object(s): {pieces} " +
             $"piece(s), {found.Count - pieces} dropped item(s)");
         sb.AppendLine(
             $"# player at {player:F3}; capture " +
@@ -160,7 +160,7 @@ internal sealed class BuildDumpCommand : SttCommand
         }
 
         string text = sb.ToString();
-        string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", c);
+        string stamp = KyClock.Now.ToString("yyyyMMdd_HHmmss", c);
         string path = ModCache.File(Plugin.ModName, $"build_dump_{stamp}.txt");
         File.WriteAllText(path, text);
         File.WriteAllText(ModCache.File(Plugin.ModName, "build_dump.txt"), text);

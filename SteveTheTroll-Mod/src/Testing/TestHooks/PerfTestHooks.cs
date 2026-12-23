@@ -17,6 +17,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class PerfTestHooks
 {
+    private const float MillisecondsPerSecond = 1000f;
+    private const float ShortestFrame = 0.0001f;
+    private const double NinetyFive = 95d;
+    private const double NinetyNine = 99d;
+
     private const double MicrosecondsPerMs = 1000d;
 
     private static PerfMeter _meter;
@@ -75,7 +80,7 @@ internal static class PerfTestHooks
         float fps = AverageFps();
         ModLog.Info(
             $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - average {fps:F1} fps, 1 % " +
-            $"low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} " +
+            $"low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * MillisecondsPerSecond : 0f):F0} " +
             $"ms, {(_meter != null ? _meter.Frames.Count : 0)} frames " +
             $"in {(_meter != null ? _meter.Elapsed : 0f):F1} s, " +
             $"baseline {(_baselineFps > 0f ? _baselineFps.ToString("F1", CultureInfo.InvariantCulture) + " fps" : "not set")}, " +
@@ -103,7 +108,7 @@ internal static class PerfTestHooks
         ModLog.Info(
             $"PerfTestHooks: {(what.Length > 0 ? what : "measurement")} - {fps:F1} fps = {percent} % of the " +
             $"baseline {_baselineFps:F1} fps (1 % low {OnePercentLowFps():F1} fps, worst " +
-            $"frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} ms)");
+            $"frame {(_meter != null ? _meter.Worst * MillisecondsPerSecond : 0f):F0} ms)");
         return percent;
     }
 
@@ -152,7 +157,7 @@ internal static class PerfTestHooks
         List<string> names = TickStatsBook.Names();
         ModLog.Info(
             $"PerfTestHooks: tick statistics - {(what.Length > 0 ? what : "measurement")} ({names.Count} tick " +
-            $"name(s), {Mathf.RoundToInt(1f / Mathf.Max(0.0001f, Time.smoothDeltaTime))} fps now)");
+            $"name(s), {Mathf.RoundToInt(1f / Mathf.Max(ShortestFrame, Time.smoothDeltaTime))} fps now)");
         foreach (string n in names)
         {
             ModLog.Info($"PerfTestHooks: tick {n}: {TickStatsBook.Get(n)}");
@@ -174,7 +179,7 @@ internal static class PerfTestHooks
     private static int TickP95Us(string tick)
     {
         TickStats s = TickStatsBook.Get(tick);
-        return s == null ? -1 : (int)(s.Percentile(95d) * MicrosecondsPerMs);
+        return s == null ? -1 : (int)(s.Percentile(NinetyFive) * MicrosecondsPerMs);
     }
 
     /// The 99th percentile tick time of `tick` in MICROSECONDS (-1 when it never ran).
@@ -182,7 +187,7 @@ internal static class PerfTestHooks
     private static int TickP99Us(string tick)
     {
         TickStats s = TickStatsBook.Get(tick);
-        return s == null ? -1 : (int)(s.Percentile(99d) * MicrosecondsPerMs);
+        return s == null ? -1 : (int)(s.Percentile(NinetyNine) * MicrosecondsPerMs);
     }
 
     /// The slowest recorded tick of `tick` in MICROSECONDS (-1 when it never ran).

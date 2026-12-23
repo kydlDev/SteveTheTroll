@@ -173,17 +173,14 @@ internal sealed partial class TrollRecovery
     private void SayNotJudged(ZoneSystem zs, Vector3 p, float flat)
     {
         string key = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
-        if (ModLog.IsDue(key, FactsLogSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue(key, FactsLogSeconds))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every(key, FactsLogSeconds, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
-                                          ? "no zone system"
-                                          : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
-                                            ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
-                                      ", " +
-                                      flat.ToString("F1", CultureInfo.InvariantCulture) + " m flat to the goal");
-            }
+            ModLog.Every(key, FactsLogSeconds, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
+                                      ? "no zone system"
+                                      : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
+                                        ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
+                                  ", " +
+                                  flat.ToString("F1", CultureInfo.InvariantCulture) + " m flat to the goal");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SayNotJudged:0", RuleLog.StatusSeconds))

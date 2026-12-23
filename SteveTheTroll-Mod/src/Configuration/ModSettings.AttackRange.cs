@@ -23,6 +23,8 @@ internal enum AttackRangeLimit
 
 internal static partial class ModSettings
 {
+    private const float NearMetres = 20f;
+
     private const float FarMetres = 30f;
 
     /// [Trolls] AttackRange (F6): the longest distance from you to the creature you look at AND to the troll that gets
@@ -40,7 +42,7 @@ internal static partial class ModSettings
                 return 15f;
             }
 
-            return limit == AttackRangeLimit.Metres20 ? 20f : FarMetres;
+            return limit == AttackRangeLimit.Metres20 ? NearMetres : FarMetres;
         }
     }
 

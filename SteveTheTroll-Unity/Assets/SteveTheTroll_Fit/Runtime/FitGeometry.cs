@@ -15,14 +15,23 @@ namespace SteveTheTroll.Fit;
 /// </summary>
 public static class FitGeometry
 {
+    private const int UpperZ = 4;
+    private const float TinyAxis = 1e-8f;
+    private const float TinyDirection = 1e-6f;
+    private const float OnOneLine = 1e-12f;
+    private const float Half = 0.5f;
+    private const float LeastHeight = 0.0001f;
+    private const float LeastLength = 0.00001f;
+    private const float TinyToe = 1e-10f;
+
     /// Feet never turn further than this from the player's forward (D-029 clamp; the idle stance measured 16 / 64 deg).
-    public const float MaxFootTurnDeg = 75f;
+    internal const float MaxFootTurnDeg = 75f;
 
     /// D-029 flip detector: a figure turning more than this between two frames counts as a jump (CHECK in TrollFigure).
-    public const float JumpDeg = 45f;
+    internal const float JumpDeg = 45f;
 
     /// m, foot -> toe weight blend around the toe joint (D-025).
-    public const float ToeBlendWidth = 0.03f;
+    internal const float ToeBlendWidth = 0.03f;
 
     private const float MinSqr = 0.0001f;
 
@@ -30,7 +39,7 @@ public static class FitGeometry
 
     /// A source vertex counts 1 / (distance + this) when blending weights (m): close vertices dominate, a vertex AT the
     /// point cannot divide by 0.
-    public const float SkinBlendEps = 0.002f;
+    internal const float SkinBlendEps = 0.002f;
 
     /// A direction flattened to the ground and normalised; `fallback` (flattened) when it is (nearly) vertical or zero,
     /// then +Z.
@@ -70,7 +79,7 @@ public static class FitGeometry
         Vector3 pf = Flat(playerForward, Vector3.forward);
         // Stryker disable once Equality :
         // < vs <= differ only at exactly 1e-10, both answers are fine for a zero-length toe
-        if (toeDir.sqrMagnitude < 1e-10f)
+        if (toeDir.sqrMagnitude < TinyToe)
         {
             return pf;
         }
@@ -134,13 +143,13 @@ public static class FitGeometry
     {
         float worldLong = Mathf.Max(meshSize.x, Mathf.Max(meshSize.y, meshSize.z)) * lossyScale;
         // Stryker disable once Equality : > vs >= differ only at exactly 1e-5 m
-        return worldLong > 0.00001f ? lengthRatio * height / worldLong : 1f;
+        return worldLong > LeastLength ? lengthRatio * height / worldLong : 1f;
     }
 
     /// The fitted log offset (in figure heights) plus the in-game fine tune in metres (D-019); height 0 is guarded.
     public static Vector3 LogOffsetRatio(Vector3 offsetRatio, Vector3 extraOffset, float height)
     {
-        return offsetRatio + extraOffset / Mathf.Max(0.0001f, height);
+        return offsetRatio + extraOffset / Mathf.Max(LeastHeight, height);
     }
 
     /// D-029 flip detector step: degrees the figure turned since the last frame (0 on the first frame, last = zero).
@@ -161,7 +170,7 @@ public static class FitGeometry
     /// `gap` between.
     public static float PairOffset(float width, float gap)
     {
-        return width * 0.5f + gap * 0.5f;
+        return width * Half + gap * Half;
     }
 
     /// The `k` points of `pts` nearest to p, closest first: their indices in idx and distances (m) in dist (both at
@@ -310,7 +319,7 @@ public static class FitGeometry
         forward = b - a;
         up = Vector3.Cross(forward, c - a);
         // Stryker disable once Equality : < vs <= differ only at exactly 1e-12, which no float input reaches
-        if (forward.sqrMagnitude < 1e-12f || up.sqrMagnitude < 1e-12f)
+        if (forward.sqrMagnitude < OnOneLine || up.sqrMagnitude < OnOneLine)
         {
             forward = Vector3.forward;
             up = Vector3.up;
@@ -359,17 +368,17 @@ public static class FitGeometry
     {
         up.Normalize();
         var f = Vector3.ProjectOnPlane(socketForward, up);
-        if (f.sqrMagnitude < 1e-6f)
+        if (f.sqrMagnitude < TinyDirection)
         {
             f = Vector3.ProjectOnPlane(fallback, up);
         }
 
-        if (f.sqrMagnitude < 1e-6f)
+        if (f.sqrMagnitude < TinyDirection)
         {
             f = Vector3.ProjectOnPlane(Vector3.forward, up);
         }
 
-        if (f.sqrMagnitude < 1e-6f)
+        if (f.sqrMagnitude < TinyDirection)
         {
             f = Vector3.ProjectOnPlane(Vector3.right, up);
         }
@@ -384,7 +393,7 @@ public static class FitGeometry
     /// for a zero `prev` (first frame).
     public static Vector3 StepHeading(Vector3 prev, Vector3 target, float maxDegrees, Vector3 up)
     {
-        if (prev.sqrMagnitude < 1e-6f)
+        if (prev.sqrMagnitude < TinyDirection)
         {
             return target;
         }
@@ -408,7 +417,7 @@ public static class FitGeometry
     public static Vector3 LeanUp(Vector3 playerUp, Vector3 socketUp, float maxDegrees)
     {
         playerUp.Normalize();
-        if (socketUp.sqrMagnitude < 1e-6f)
+        if (socketUp.sqrMagnitude < TinyDirection)
         {
             return playerUp;
         }
@@ -422,7 +431,7 @@ public static class FitGeometry
         }
 
         var axis = Vector3.Cross(playerUp, socketUp);
-        if (axis.sqrMagnitude < 1e-8f)
+        if (axis.sqrMagnitude < TinyAxis)
         {
             return playerUp;
         }
@@ -443,6 +452,6 @@ public static class FitGeometry
     public static Vector3 BoxCorner(Bounds b, int i)
     {
         return b.center + Vector3.Scale(b.extents,
-            new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+            new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & UpperZ) == 0 ? -1f : 1f));
     }
 }

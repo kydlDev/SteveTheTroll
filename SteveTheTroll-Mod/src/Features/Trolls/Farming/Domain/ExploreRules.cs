@@ -153,7 +153,7 @@ internal static class ExploreRules
     /// The turn (degrees) of the i-th candidate: 0, then +60, -60, +120, -120, 180. Expected outcome: 0 for i = 0.
     private static float TurnFor(int i)
     {
-        float side = i % 2 == 1 ? 1f : -1f;
+        float side = i % 2 != 0 ? 1f : -1f;
         float turn = i == 0 ? 0f : (i + 1) / 2 * TurnDegrees * side;
         if (RuleLog.Due("ExploreRules.TurnFor:155", RuleLog.StatusSeconds))
         {

@@ -248,13 +248,10 @@ internal sealed class HubSignMenu : ISignMenuHost
     /// Plugin.Update: Escape closes, so does the sign being gone.
     internal static void Tick()
     {
-        if (_open != null && ModLog.IsDue("HubSignMenu.status", StatusPause))
+        if (RuleLog.IsOn() && _open != null && ModLog.IsDue("HubSignMenu.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HubSignMenu.status", StatusPause,
-                    $"HubSignMenu: the sign menu is open (tick {Environment.TickCount})");
-            }
+            ModLog.Every("HubSignMenu.status", StatusPause,
+                $"HubSignMenu: the sign menu is open (tick {Environment.TickCount})");
         }
 
         HubSignMenu m = _open;

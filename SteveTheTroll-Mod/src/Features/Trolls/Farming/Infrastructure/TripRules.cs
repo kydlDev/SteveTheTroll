@@ -186,10 +186,10 @@ internal static class TripGrammar
                 next = phase == 0 || phase == 1 ? PhaseUnload : -1;
                 break;
             case Unloaded:
-                next = phase == PhaseUnload ? 3 : -1;
+                next = phase == PhaseUnload ? PhaseSpot : -1;
                 break;
             case SpotWalk:
-                next = phase == 3 ? PhaseDone : -1;
+                next = phase == PhaseSpot ? PhaseDone : -1;
                 break;
             case SpotSkipped:
             case TripDone:

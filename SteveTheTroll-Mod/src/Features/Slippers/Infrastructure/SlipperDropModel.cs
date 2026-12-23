@@ -19,6 +19,8 @@ namespace SteveTheTroll.Features.Slippers.Infrastructure;
 /// </summary>
 internal static class SlipperDropModel
 {
+    private const double LongestCollider = 0.6;
+
     private const int BoxCorners = 8;
     private const double ShortestCollider = 0.1;
 
@@ -90,7 +92,7 @@ internal static class SlipperDropModel
         box.size = all.size;
         ModLog.Verbose("SlipperDropModel: 2 slippers (width " + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
                        box.center.ToString("F3", CultureInfo.InvariantCulture) + " size " + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
-        ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, 0.6, "m");
+        ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, LongestCollider, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
         bool build = ok;
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Build:85", RuleLog.StatusSeconds))

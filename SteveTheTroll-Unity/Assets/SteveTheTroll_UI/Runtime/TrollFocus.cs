@@ -12,6 +12,8 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal static class TrollFocus
 {
+    private const int BiomeField = 2;
+
     internal const string None = "";
 
     /// Choices in menu order (the default priority order, each item once): value, text key.
@@ -87,7 +89,7 @@ internal static class TrollFocus
 
         foreach (string[] b in BiomeChoices)
         {
-            if (string.Equals(b[2], biome, StringComparison.OrdinalIgnoreCase) && !list.Contains(b[0]))
+            if (string.Equals(b[BiomeField], biome, StringComparison.OrdinalIgnoreCase) && !list.Contains(b[0]))
             {
                 list.Add(b[0]);
             }
@@ -204,7 +206,7 @@ internal static class TrollFocus
     /// them, any
     /// case;
     /// empty = any source that drops the item).
-    internal struct Goal
+    internal record struct Goal
     {
         internal readonly string Item;
         internal readonly string[] Sources;

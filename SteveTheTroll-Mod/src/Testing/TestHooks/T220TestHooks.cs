@@ -15,6 +15,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const float NearestTroll = 45f;
+    private const float FarthestTroll = 56f;
+
     private const float MillimetresPerMetre = 1000f;
     private const float TenthsPerDegree = 10f;
     private const float NearPlayerMetres = 80f;
@@ -38,7 +41,7 @@ internal static partial class TestHooks
             Vector3 to = c.transform.position - p.transform.position;
             to.y = 0f;
             float d = to.magnitude;
-            if (d >= 45f && d <= 56f && Vector3.Angle(fwd, to) <= ViewDegrees)
+            if (d >= NearestTroll && d <= FarthestTroll && Vector3.Angle(fwd, to) <= ViewDegrees)
             {
                 ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1", CultureInfo.InvariantCulture) + " m from the player, " +
                             Vector3.Angle(fwd, to).ToString("F0", CultureInfo.InvariantCulture) + " degrees off his view");

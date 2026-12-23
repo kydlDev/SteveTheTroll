@@ -152,12 +152,24 @@ public class TripPropertyTests
             list.Add(e);
             switch (e)
             {
-                case TripGrammar.Full: phase = 1; break;
-                case TripGrammar.DepotWalk: phase = 2; break;
-                case TripGrammar.Unloaded: phase = 3; break;
-                case TripGrammar.SpotWalk: phase = 4; break;
-                case TripGrammar.SpotRemembered: break;
-                default: phase = 0; break; // SpotSkipped, TripDone and the four spot ends
+                case TripGrammar.Full:
+                    phase = 1;
+                    break;
+                case TripGrammar.DepotWalk:
+                    phase = 2;
+                    break;
+                case TripGrammar.Unloaded:
+                    phase = 3;
+                    break;
+                case TripGrammar.SpotWalk:
+                    phase = 4;
+                    break;
+                case TripGrammar.SpotRemembered:
+                    break;
+                default:
+                    // SpotSkipped, TripDone and the four spot ends
+                    phase = 0;
+                    break;
             }
         }
 

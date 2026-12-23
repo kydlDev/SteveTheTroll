@@ -16,6 +16,8 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 /// </summary>
 internal sealed class CostumeBareFeet : MonoBehaviour
 {
+    private const int MostTriangles = 20000;
+
     private const int TriangleCorners = 3;
     private const int ThirdCorner = 2;
     private const int FewestTriangles = 20;
@@ -37,14 +39,11 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (ModLog.IsDue("CostumeBareFeet.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CostumeBareFeet.status", StatusPause, "CostumeBareFeet: " + name + " body hidden " +
-                                                            (_body != null && _body.forceRenderingOff) +
-                                                            ", feet built " + (_feet != null) + ", failed " + _failed);
-            }
+            ModLog.Every("CostumeBareFeet.status", StatusPause, "CostumeBareFeet: " + name + " body hidden " +
+                                                        (_body != null && _body.forceRenderingOff) +
+                                                        ", feet built " + (_feet != null) + ", failed " + _failed);
         }
 
         if (_vis == null)
@@ -175,7 +174,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             ModLog.Verbose("CostumeBareFeet: " + name + " feet from '" + src.name + "': " + footBones +
                            " foot / toe bone(s), " + kept + " of " + weights.Length + " vertices, " + tris +
                            " triangle(s)");
-            ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, FewestTriangles, 20000, "");
+            ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, FewestTriangles, MostTriangles, "");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.BuildFeet:0", RuleLog.StatusSeconds))
@@ -252,7 +251,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         {
             int[] t = src.GetTriangles(s);
             var outT = new List<int>(t.Length / 8);
-            for (int i = 0; i + ThirdCorner < t.Length; i += 3)
+            for (int i = 0; i + ThirdCorner < t.Length; i += TriangleCorners)
             {
                 if (keep[t[i]] && keep[t[i + 1]] && keep[t[i + ThirdCorner]])
                 {

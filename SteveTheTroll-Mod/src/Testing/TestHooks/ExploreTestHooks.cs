@@ -143,7 +143,7 @@ internal static class ExploreTestHooks
 
         ZNetView inst = ZNetScene.instance.FindInstance(best);
         bool live = inst != null;
-        if (bestD > 40f && Time.time - _depotTeleportAt > TeleportSeconds)
+        if (bestD > DepotMetres && Time.time - _depotTeleportAt > TeleportSeconds)
         {
             _depotTeleportAt = Time.time;
             Vector3 to = best.GetPosition() + new Vector3(6f, 0f, 0f);

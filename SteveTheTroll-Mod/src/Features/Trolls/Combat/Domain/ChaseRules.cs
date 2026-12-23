@@ -72,7 +72,7 @@ internal static class ChaseRules
             return true;
         }
 
-        bool useDownwardSwing = heightDifference < SlightlyLowTargetMetres && drySwings % 2 == 1;
+        bool useDownwardSwing = heightDifference < SlightlyLowTargetMetres && drySwings % 2 != 0;
         if (RuleLog.Due("ChaseRules.UseDownwardSwing:41", RuleLog.StatusSeconds))
         {
             RuleLog.Every("ChaseRules.UseDownwardSwing:41", RuleLog.StatusSeconds,

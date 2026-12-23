@@ -16,7 +16,7 @@ namespace SteveTheTroll.Fit;
 /// </summary>
 public sealed class SkinTransfer : System.IDisposable
 {
-    public const int Neighbours = 4;
+    internal const int Neighbours = 4;
     private readonly HashSet<Transform> _allowed;
 
     private readonly SkinnedMeshRenderer _body;

@@ -52,6 +52,8 @@ namespace SteveTheTroll.Bootstrap;
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
+    private const double WorthListingMs = 5.0;
+
     private const float ErrorPauseSeconds = 60f;
     private const double WorthATenth = 0.1;
     private const float StatsSeconds = 5f;
@@ -95,7 +97,7 @@ public class Plugin : BaseUnityPlugin
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (architecture V" + Architecture.Version + " " +
                     Architecture.Marker + ", dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
                     ")");
 
         RuleLog.Sink =
@@ -148,8 +150,7 @@ public class Plugin : BaseUnityPlugin
 
         ModLog.Verbose("Plugin: set up slippers " + slippers + ", costume " + costume + ", trolls " + trolls +
                        ", hubs " + hubs);
-        new Harmony(ModGuid).PatchAll(Assembly
-            .GetExecutingAssembly()); // the patches are declared in src/Integrations/Harmony (MIGRATION_DECISIONS A5)
+        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly); // the patches are declared in src/Integrations/Harmony (MIGRATION_DECISIONS A5)
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(slippers, costume, trolls, hubs, riding); // the KY hub page (F6) + the five features
@@ -305,7 +306,7 @@ public class Plugin : BaseUnityPlugin
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = Assembly.GetExecutingAssembly();
+        var asm = typeof(Plugin).Assembly;
         AssetBundle bundle = FromResources(asm) ?? FromFile(asm);
         if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:297", RuleLog.StatusSeconds))
         {
@@ -426,7 +427,7 @@ public class Plugin : BaseUnityPlugin
 
         foreach (KeyValuePair<string, double> kv in TickTotal)
         {
-            if (kv.Value >= all * WorthATenth || TickWorst[kv.Key] > 5.0)
+            if (kv.Value >= all * WorthATenth || TickWorst[kv.Key] > WorthListingMs)
             {
                 sb.Append(' ').Append(kv.Key).Append(' ').Append(kv.Value.ToString("F1", CultureInfo.InvariantCulture)).Append(" ms (worst ")
                     .Append(TickWorst[kv.Key].ToString("F1", CultureInfo.InvariantCulture)).Append(')');

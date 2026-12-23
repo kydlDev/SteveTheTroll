@@ -33,15 +33,12 @@ internal sealed class TrollArrival : MonoBehaviour
 
     private void Update()
     {
-        if (ModLog.IsDue("TrollArrival.status", StatusPause))
+        if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.status", StatusPause))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollArrival.status", StatusPause,
-                    "TrollArrival: " + TrollTaming.Tag(this) + " walking to its player, " +
-                    (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after " + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
-                    " s)");
-            }
+            ModLog.Every("TrollArrival.status", StatusPause,
+                "TrollArrival: " + TrollTaming.Tag(this) + " walking to its player, " +
+                (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after " + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                " s)");
         }
 
         if (Time.time >= _next)

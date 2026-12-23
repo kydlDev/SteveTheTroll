@@ -157,7 +157,7 @@ internal static partial class GapTestHooks
         GameObject pf = ZNetScene.instance.GetPrefab(prefab);
         if (pf == null)
         {
-            throw new InvalidOperationException("no prefab " + prefab);
+            throw new InvalidOperationException("missing in the game: " + prefab);
         }
 
         GameObject go = Object.Instantiate(pf, at, Quaternion.identity);

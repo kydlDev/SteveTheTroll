@@ -35,6 +35,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal static class TrollCounter
 {
+
     private const float IgnoredLogSeconds = 5f;
     private const int MostRemembered = 200;
 
@@ -290,6 +291,7 @@ internal sealed partial class TrollChase : MonoBehaviour
     private const float NoteSeconds = 2f;
     private const float Percent = 100f;
     private const float SphereMetres = 15f;
+    private const float BodyRadius = 0.7f;
     private const float RayMetres = 4f;
 
     private const float ChaseRange = 40f;
@@ -610,7 +612,7 @@ internal sealed partial class TrollChase : MonoBehaviour
             blocker = hit.collider.name + " of " + hit.collider.transform.root.name + " at " +
                       hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
         }
-        else if (Physics.SphereCast(chest, 0.7f, dir, out hit, SphereMetres))
+        else if (Physics.SphereCast(chest, BodyRadius, dir, out hit, SphereMetres))
         {
             blocker = "nothing within 4 m, a body-wide cast finds " + hit.collider.name + " of " +
                       hit.collider.transform.root.name + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";

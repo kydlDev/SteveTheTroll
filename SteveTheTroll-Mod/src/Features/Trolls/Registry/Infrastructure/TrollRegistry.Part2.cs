@@ -154,7 +154,7 @@ internal static partial class TrollRegistry
         t.Status = "stevethetroll_status_dead";
         t.Health = 0f;
         t.Loaded = false;
-        t.LastSeenTicks = DateTime.UtcNow.Ticks;
+        t.LastSeenTicks = KyClock.UtcNow.UtcTicks;
         t.DiedTicks = t.LastSeenTicks;
         Save();
         string shown = t.Shown(k => Loc.T(k));
@@ -211,7 +211,7 @@ internal static partial class TrollRegistry
     private static int RemoveDead()
     {
         long keep = (long)(ModSettings.DeadKeepSeconds.Value * TimeSpan.TicksPerSecond);
-        long now = DateTime.UtcNow.Ticks;
+        long now = KyClock.UtcNow.UtcTicks;
         int removed = 0;
         for (int i = Known.Count - 1; i >= 0; i--)
         {
