@@ -6,6 +6,7 @@ using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Core;
 using UnityEngine;
 using Plugin = SteveTheTroll.Bootstrap.Plugin;
+using SteveTheTroll.Configuration;
 
 namespace SteveTheTroll.Integrations.KydlCore;
 
@@ -132,7 +133,7 @@ internal static class ItemKit
             };
         }
 
-        KyResult r = KyItems.Contribute(new KyContribution
+        var contribution = new KyContribution
         {
             Id = KyItemsContributions.IdOf(key),
             ModGuid = Plugin.ModGuid,
@@ -142,7 +143,12 @@ internal static class ItemKit
             Recipe = recipe,
             RegisterInGame = true,
             Tags = new[] { "SteveTheTroll" }
-        });
+        };
+
+        // station, level, amount and ingredients are settings the server's admin decides; these values are the defaults
+        bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution, "Recipe - " + key);
+        ModLog.Verbose($"ItemKit.Publish: the recipe of {key} is a setting: {recipeBound}");
+        KyResult r = KyItems.Contribute(contribution);
         if (!r.Accepted)
         {
             ModLog.Warn($"ItemKit.Publish: KY-Items refused {key} ({prefab.name}): {r.Reason}");
