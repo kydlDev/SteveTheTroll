@@ -14,6 +14,7 @@ namespace SteveTheTroll.Benchmarks;
 ///     Comparison axis: scale (the number of chests / goals) and, after a change, builds (before / after). Inputs are
 ///     seeded and kept in fields so the JIT cannot fold them.
 /// </summary>
+// Runs: every frame
 [MemoryDiagnoser]
 public class DepotPlannerBenchmarks
 {
@@ -41,6 +42,7 @@ public class DepotPlannerBenchmarks
     }
 }
 
+// Runs: every frame
 [MemoryDiagnoser]
 public class TargetSelectionBenchmarks
 {
@@ -80,6 +82,7 @@ public class TargetSelectionBenchmarks
     }
 }
 
+// Runs: every frame
 public class ExploreRulesBenchmarks
 {
     private Func<float, float, bool> _blockedMost;
@@ -129,6 +132,7 @@ public class ExploreRulesBenchmarks
     }
 }
 
+// Runs: every frame
 public class StuckRulesBenchmarks
 {
     private float _angle;
@@ -167,6 +171,7 @@ public class StuckRulesBenchmarks
     }
 }
 
+// Runs: every frame
 public class ProgressMeterBenchmarks
 {
     private float _distance;
@@ -190,6 +195,7 @@ public class ProgressMeterBenchmarks
     }
 }
 
+// Runs: every frame
 public class PathRulesBenchmarks
 {
     private float _metres;
@@ -224,6 +230,7 @@ public class PathRulesBenchmarks
 ///     Keep-out detour (2.0.5): runs per tick for every troll that stands inside the keep-out circle, so its cost is
 ///     the per-tick price of the feature. Comparison axis: the troll is outside the circle (early exit) or inside it.
 /// </summary>
+// Runs: every frame
 [MemoryDiagnoser]
 public class KeepOutRulesBenchmarks
 {
