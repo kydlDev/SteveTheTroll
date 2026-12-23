@@ -1,5 +1,6 @@
 // TrollTaming.cs - T-008a (D-037 / D-038): the game's Troll gets the game's own Tameable (copied from the ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -235,20 +236,11 @@ internal static partial class TrollTaming
         int dropped = 0;
         if (donor != null && donor.m_effectPrefabs != null)
         {
-            foreach (EffectList.EffectData e in donor.m_effectPrefabs)
-            {
-                if (e != null && e.m_prefab != null)
-                {
-                    if (e.m_prefab.name.StartsWith("sfx", StringComparison.OrdinalIgnoreCase))
-                    {
-                        dropped++;
-                    }
-                    else
-                    {
-                        list.Add(e);
-                    }
-                }
-            }
+            List<EffectList.EffectData> real = donor.m_effectPrefabs.Where(e => e != null && e.m_prefab != null).ToList();
+            List<EffectList.EffectData> kept = real.FindAll(e =>
+                !e.m_prefab.name.StartsWith("sfx", StringComparison.OrdinalIgnoreCase));
+            list.AddRange(kept);
+            dropped = real.Count - kept.Count;
         }
 
         if (RuleLog.Due("TrollTaming.KeepDonor:255", RuleLog.StatusSeconds))

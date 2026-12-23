@@ -1,5 +1,6 @@
 // GapTestHooks.cs - D-177 (fix10 review, user: "add tests first"): hooks for the features that had no ...
 
+using System.Linq;
 using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
@@ -285,31 +286,15 @@ internal static partial class GapTestHooks
     private static string SpawnBoostDecision()
     {
         Player p = Player.m_localPlayer;
-        SpawnSystem best = null;
-        float bestD = float.MaxValue;
-        foreach (SpawnSystem s in Object.FindObjectsByType<SpawnSystem>(FindObjectsSortMode.None))
-        {
-            float d = Vector3.Distance(s.transform.position, p.transform.position);
-            if (d < bestD)
-            {
-                bestD = d;
-                best = s;
-            }
-        }
-
+        SpawnSystem best = Object.FindObjectsByType<SpawnSystem>(FindObjectsSortMode.None)
+            .OrderBy(s => Vector3.Distance(s.transform.position, p.transform.position)).FirstOrDefault();
         if (best == null)
         {
             return "no spawn system loaded";
         }
 
-        var spawners = new List<SpawnSystem.SpawnData>();
-        foreach (SpawnSystemList l in best.m_spawnLists)
-        {
-            spawners.AddRange(l.m_spawners);
-        }
-
-        SpawnSystem.SpawnData troll = spawners.Find(s =>
-            s != null && s.m_enabled && s.m_prefab != null && s.m_prefab.name == TrollTaming.TrollPrefab);
+        List<SpawnSystem.SpawnData> spawners = best.m_spawnLists.SelectMany(l => l.m_spawners).ToList();
+        SpawnSystem.SpawnData troll = spawners.Find(IsTrollEntry);
         if (troll == null)
         {
             return "no troll entry";
@@ -345,6 +330,12 @@ internal static partial class GapTestHooks
                     result + ", living tamed trolls " + TrollRegistry.LivingCount() +
                     ", game values restored " + restored);
         return restored ? result : result + " - NOT RESTORED";
+    }
+
+    private static bool IsTrollEntry(SpawnSystem.SpawnData s)
+    {
+        bool troll = s != null && s.m_enabled && s.m_prefab != null && s.m_prefab.name == TrollTaming.TrollPrefab;
+        return RuleLog.Decision("GapTestHooks.IsTrollEntry", troll);
     }
 
     // ---- hub speed (D-135)

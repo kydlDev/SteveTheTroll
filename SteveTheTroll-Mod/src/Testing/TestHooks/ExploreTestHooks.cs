@@ -111,31 +111,7 @@ internal static class ExploreTestHooks
     private static bool NearDepot()
     {
         Player p = Player.m_localPlayer;
-        var list = new List<ZDO>();
-        int idx = 0;
-        int guard = 0;
-        bool scanDone;
-        do
-        {
-            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
-        } while (!scanDone && guard++ < MaxScanSteps);
-
-        ZDO best = null;
-        float bestD = float.MaxValue;
-        foreach (ZDO z in list)
-        {
-            if (!z.GetBool(TrollDepot.FlagKey) || z.GetLong(TrollDepot.OwnerKey) != p.GetPlayerID())
-            {
-                continue;
-            }
-
-            float d = Vector3.Distance(p.transform.position, z.GetPosition());
-            if (d < bestD)
-            {
-                bestD = d;
-                best = z;
-            }
-        }
+        ZDO best = NearestChest(p, out float bestD);
 
         if (best == null)
         {
@@ -158,6 +134,38 @@ internal static class ExploreTestHooks
         ModLog.Info("ExploreTestHooks: nearDepot - nearest depot chest " + bestD.ToString("F0", CultureInfo.InvariantCulture) +
                     " m away, scene object " + live);
         return bestD <= DepotMetres && live;
+    }
+
+    /// The nearest depot chest of that player, loaded or not.
+    private static ZDO NearestChest(Player p, out float bestD)
+    {
+        var list = new List<ZDO>();
+        int idx = 0;
+        int guard = 0;
+        bool scanDone;
+        do
+        {
+            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
+        } while (!scanDone && guard++ < MaxScanSteps);
+
+        ZDO best = null;
+        bestD = float.MaxValue;
+        foreach (ZDO z in list)
+        {
+            if (!z.GetBool(TrollDepot.FlagKey) || z.GetLong(TrollDepot.OwnerKey) != p.GetPlayerID())
+            {
+                continue;
+            }
+
+            float d = Vector3.Distance(p.transform.position, z.GetPosition());
+            if (d < bestD)
+            {
+                bestD = d;
+                best = z;
+            }
+        }
+
+        return RuleLog.Decision("ExploreTestHooks.NearestChest", best);
     }
 
     /// Run 152341: stt.clearSources destroyed 11 sources and 0.5 s later 43 were back in Gather (rocks and a stump

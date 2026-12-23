@@ -438,15 +438,7 @@ internal sealed partial class TrollRage : MonoBehaviour
         Vector3 flat = point - transform.position;
         flat.y = 0f;
         float d = flat.magnitude;
-        if (Time.time >= _nextLog)
-        {
-            _nextLog = Time.time + LogSeconds;
-            ModLog.Verbose("TrollRage: " + TrollTaming.Tag(this) + " -> " +
-                           (target != null
-                               ? target.name + " " + d.ToString("F1", CultureInfo.InvariantCulture) + " m"
-                               : "no creature near - stays by the player") + ", " + _swings + " swing(s), ends in " +
-                           (state.EndsAt - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
-        }
+        LogFight(target, d, state);
 
         // D-084 (TEST-036: 0 swings - a wild troll's centre stays 5-9 m away, the old 3.5 m reach was never met): reach
         // = both body radii + the weapon
@@ -469,6 +461,19 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         return RuleLog.Decision("TrollRage.Fight:436", true);
+    }
+
+    private void LogFight(Character target, float d, RageState state)
+    {
+        if (Time.time >= _nextLog)
+        {
+            _nextLog = Time.time + LogSeconds;
+            ModLog.Verbose("TrollRage: " + TrollTaming.Tag(this) + " -> " +
+                           (target != null
+                               ? target.name + " " + d.ToString("F1", CultureInfo.InvariantCulture) + " m"
+                               : "no creature near - stays by the player") + ", " + _swings + " swing(s), ends in " +
+                           (state.EndsAt - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
+        }
     }
 
     // Where the rage goes: the target, else the player, else straight ahead.

@@ -1,5 +1,6 @@
 // TestHooks.cs - D-160: hooks for DrakesTestLab suites (Tests/suites/SteveTheTroll). Actions call the ...
 
+using System.Linq;
 using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
@@ -152,27 +153,28 @@ internal static partial class TestHooks
         RecoveryTestHooks.ClearWalled(); // D-167: the walled tree of the recovery scenario
         FarmingTestHooks.ClearPlanted(); // D-170: the trees of farm-chops-tree
         ExploreTestHooks.Reset(); // D-189: default farm ranges, no exploration steps
-        int gone = 0;
-        foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-        {
-            if (v == null || !v.IsValid())
-            {
-                continue;
-            }
-
-            string n = Utils.GetPrefabName(v.gameObject);
-            bool depot = n == DepotPrefab.Name ||
-                         (n == DepotData.ChestPrefab && v.GetZDO().GetBool(TrollDepot.FlagKey));
-            if (depot)
-            {
-                v.ClaimOwnership();
-                ZNetScene.instance.Destroy(v.gameObject);
-                gone++;
-            }
-        }
-
+        int gone = RemoveDepots();
         return "bed at " + p.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + gone + " depot piece(s) removed, " + trolls +
                " troll(s) removed";
+    }
+
+    private static int RemoveDepots()
+    {
+        List<ZNetView> depots = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(IsDepot).ToList();
+        foreach (ZNetView v in depots)
+        {
+            v.ClaimOwnership();
+            ZNetScene.instance.Destroy(v.gameObject);
+        }
+
+        return RuleLog.Decision("TestHooks.RemoveDepots", depots.Count);
+    }
+
+    private static bool IsDepot(ZNetView v)
+    {
+        string name = v.IsValid() ? Utils.GetPrefabName(v.gameObject) : "";
+        bool chest = name == DepotData.ChestPrefab && v.GetZDO().GetBool(TrollDepot.FlagKey);
+        return RuleLog.Decision("TestHooks.IsDepot", chest || name == DepotPrefab.Name);
     }
 
     /// D-171 (user: "sometimes troll walks into me ... spawn him further from player"): a tamed troll `dx`,`dz` metres

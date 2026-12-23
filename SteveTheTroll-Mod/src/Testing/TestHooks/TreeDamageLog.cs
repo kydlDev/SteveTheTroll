@@ -28,37 +28,19 @@ internal static class TreeDamageLog
         }
 
         GameObject g = __instance.gameObject;
-        string which = null;
-        if (RecoveryTestHooks.IsWalledTree(g))
-        {
-            which = "walled tree";
-        }
-        else if (FarmingTestHooks.IsPlanted(g))
-        {
-            which = "planted tree";
-        }
-        else
-        {
-            // nothing else to do for this case
-        }
-
-        if (which == null)
+        bool planted = FarmingTestHooks.IsPlanted(g);
+        if (!planted && !RecoveryTestHooks.IsWalledTree(g))
         {
             return;
         }
 
+        string which = planted ? "planted tree" : "walled tree";
         Character a = hit.GetAttacker();
-        if (which == "planted tree" && a != null && a.IsTamed())
-        {
-            TrollHitsOnPlanted++;
-        }
-
         string who = "no attacker";
         if (a != null)
         {
-            string tamed = a.IsTamed() ? " (tamed)" : "";
-            who = a.name + tamed + ", " + Vector3.Distance(a.transform.position, g.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
-                  " m away";
+            TrollHitsOnPlanted += planted && a.IsTamed() ? 1 : 0;
+            who = $"{a.name} (tamed {a.IsTamed()}), {Vector3.Distance(a.transform.position, g.transform.position):F1} m away";
         }
 
         ModLog.Info("TreeDamageLog: " + which + " takes " + hit.GetTotalDamage().ToString("F1", CultureInfo.InvariantCulture) + " (chop " +

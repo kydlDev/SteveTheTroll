@@ -1,5 +1,7 @@
 // MobSpawnBlock.cs - 2026-11-09 (il-mob1..4, the user: "why does the mob-clearing guard not prevent mobs ...
 
+using System.Collections.Generic;
+using System.Linq;
 using SteveTheTroll.Core;
 using System.Diagnostics;
 using System.Reflection;
@@ -81,29 +83,9 @@ internal static class MobSpawnBlock
         }
 
         _reports++;
-        var frames = new StringBuilder();
-        var trace = new StackTrace(2, false);
-        int shown = 0;
-        foreach (StackFrame f in trace.GetFrames() ?? new StackFrame[0])
-        {
-            MethodBase m = f.GetMethod();
-            if (m == null)
-            {
-                continue;
-            }
-
-            if (shown++ > 0)
-            {
-                frames.Append(" <- ");
-            }
-
-            frames.Append(m.DeclaringType?.Name).Append('.').Append(m.Name);
-            if (shown >= MostShown)
-            {
-                break;
-            }
-        }
-
+        IEnumerable<string> callers = new StackTrace(2, false).GetFrames().Select(f => f.GetMethod())
+            .Where(m => m != null).Take(MostShown).Select(m => m.DeclaringType?.Name + "." + m.Name);
+        string frames = string.Join(" <- ", callers);
         ModLog.Info(
             $"MobSpawnBlock: creature appeared while armed: {c.name} at {c.transform.position:F0}, {d.magnitude:F0} " +
             $"m from the player, frame {Time.frameCount}, created by {frames}");

@@ -253,19 +253,16 @@ internal sealed partial class TrollFarmer
             waiting = Time.time < _nextAttack,
             looking = Movement.IsLookingAt(v.Point, LookAngle);
         bool held = inAttack || waiting || !looking;
-        if (held)
+        if (RuleLog.IsOn() && held)
         {
             // 2026-11-06 (run 144859: a troll stood 2.6 m from a stump for 30 s without one swing and no line said
             // why): every reason that holds the swing back, with its value
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), SwingLogSeconds,
-                    "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1", CultureInfo.InvariantCulture) +
-                    " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture) + " m) but does not swing: InAttack " + inAttack +
-                    ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2", CultureInfo.InvariantCulture) + " s, looking at it " +
-                    looking + " (limit " + LookAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg), " + Attacks + " attack(s) so far, " +
-                    _ladder);
-            }
+            ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), SwingLogSeconds,
+                "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1", CultureInfo.InvariantCulture) +
+                " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture) + " m) but does not swing: InAttack " + inAttack +
+                ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2", CultureInfo.InvariantCulture) + " s, looking at it " +
+                looking + " (limit " + LookAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg), " + Attacks + " attack(s) so far, " +
+                _ladder);
         }
 
         if (RuleLog.Due("TrollFarmer.SwingHeldBack:271", RuleLog.StatusSeconds))

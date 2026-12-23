@@ -67,8 +67,7 @@ internal static class RageTestHooks
     {
         Transform aura = troll != null ? troll.transform.Find("StT_RageAura") : null;
         Light light = aura != null ? aura.GetComponent<Light>() : null;
-        bool lit = light != null && light.enabled && light.intensity >= AuraMinIntensity &&
-                   light.color.r > light.color.g;
+        bool lit = IsRed(light);
         TrollRage rageView = troll != null ? troll.GetComponent<TrollRage>() : null;
         int glowing = rageView != null ? rageView.OutlineRenderers : 0;
         float width = ModSettings.RageOutlineWidth;
@@ -83,6 +82,13 @@ internal static class RageTestHooks
               $"intensity {shownIntensity:F2}, outline renderers {glowing}, outline width {width:F1}";
         ModLog.Info($"RageTestHooks: rage aura of {RuleLog.Shown(troll)} - {verdict}");
         return verdict;
+    }
+
+    /// Shines, bright enough, and more red than green.
+    private static bool IsRed(Light light)
+    {
+        bool shines = light != null && light.enabled && light.intensity >= AuraMinIntensity;
+        return RuleLog.Decision("RageTestHooks.IsRed", shines && light.color.r > light.color.g);
     }
 
     /// "ok" when the run speed the game applied matches the rage rule: the calm tamed factor (HubSpeed) times

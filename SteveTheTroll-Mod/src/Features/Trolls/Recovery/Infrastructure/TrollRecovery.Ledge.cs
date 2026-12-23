@@ -445,19 +445,16 @@ internal sealed partial class TrollRecovery
         float d = flat.magnitude;
         float step = LedgeRules.StepMetres(dt, d);
         string moveKey = "TrollRecovery.ledgemove." + TrollTaming.Tag(this);
-        if (ModLog.IsDue(moveKey, FactsLogSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue(moveKey, FactsLogSeconds))
         {
             // Diagnosis of the forced ledge walks that sometimes move the troll 0 m: is dt zero, is the step zero, or
             // does something else move the troll back?
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every(moveKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
-                                          step.ToString("F3", CultureInfo.InvariantCulture) + " m, " + d.ToString("F1", CultureInfo.InvariantCulture) + " m to " +
-                                          LedgeGoal.ToString("F1", CultureInfo.InvariantCulture) +
-                                          ", at " + pos.ToString("F1", CultureInfo.InvariantCulture) + ", game move dir " +
-                                          GetComponent<Character>().GetMoveDir().ToString("F1", CultureInfo.InvariantCulture) + ", time scale " +
-                                          Time.timeScale.ToString("F2", CultureInfo.InvariantCulture));
-            }
+            ModLog.Every(moveKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
+                                      step.ToString("F3", CultureInfo.InvariantCulture) + " m, " + d.ToString("F1", CultureInfo.InvariantCulture) + " m to " +
+                                      LedgeGoal.ToString("F1", CultureInfo.InvariantCulture) +
+                                      ", at " + pos.ToString("F1", CultureInfo.InvariantCulture) + ", game move dir " +
+                                      GetComponent<Character>().GetMoveDir().ToString("F1", CultureInfo.InvariantCulture) + ", time scale " +
+                                      Time.timeScale.ToString("F2", CultureInfo.InvariantCulture));
         }
 
         if (zs != null && step > 0f && d >= TinyMetres)

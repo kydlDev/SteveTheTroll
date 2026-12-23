@@ -1,5 +1,6 @@
 // ArenaTestHooks.cs - The arena hooks of the suite (D-171 / D-172). Where the player stands comes from the ...
 
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
@@ -338,30 +339,36 @@ internal static class ArenaTestHooks
             if (wild && Flat(c.transform.position - p.transform.position) <= radius)
             {
                 n++;
-                // D-206 (g16d-1 ledger-readback: a creature was found 110 ms after stt.clearMobs removed 0, while
-                // MobSpawnBlock was armed and logged no skipped spawn): WHICH creature, where, how old, who owns it -
-                // the log line is the only way to tell a creature that came out of a saved ZDO, a spawner or a walk-in
-                // from a SpawnSystem spawn
-                ZNetView v = c.GetComponent<ZNetView>();
-                string age = "?";
-                BaseAI ai = c.GetComponent<BaseAI>();
-                if (ai != null)
-                {
-                    age = ai.GetTimeSinceSpawned().TotalSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
-                }
-
-                ModLog.Info(
-                    $"ArenaTestHooks: wild creature left within {radius:F0} m: {c.name} " +
-                    $"at {c.transform.position:F1}, {Flat(c.transform.position - p.transform.position):F1} m " +
-                    $"from the player, " +
-                    $"view valid {v != null && v.IsValid()}, owner {v != null && v.IsValid() && v.IsOwner()}, since " +
-                    $"spawn {age}, " +
-                    $"ZDO {(v != null && v.IsValid() ? v.GetZDO().m_uid.ToString() : "-")}, block " +
-                    $"active {MobSpawnBlock.Active} ({MobSpawnBlock.Blocked} skipped), frame {Time.frameCount}");
+                SayWild(c, p, radius);
             }
         }
 
         return n;
+    }
+
+    /// Which creature, where, how old, who owns it.
+    private static void SayWild(Character c, Player p, float radius)
+    {
+        // D-206 (g16d-1 ledger-readback: a creature was found 110 ms after stt.clearMobs removed 0, while
+        // MobSpawnBlock was armed and logged no skipped spawn): WHICH creature, where, how old, who owns it -
+        // the log line is the only way to tell a creature that came out of a saved ZDO, a spawner or a walk-in
+        // from a SpawnSystem spawn
+        ZNetView v = c.GetComponent<ZNetView>();
+        string age = "?";
+        BaseAI ai = c.GetComponent<BaseAI>();
+        if (ai != null)
+        {
+            age = ai.GetTimeSinceSpawned().TotalSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
+        }
+
+        ModLog.Info(
+            $"ArenaTestHooks: wild creature left within {radius:F0} m: {c.name} " +
+            $"at {c.transform.position:F1}, {Flat(c.transform.position - p.transform.position):F1} m " +
+            $"from the player, " +
+            $"owner here {TrollIs.Ours(v)}, since " +
+            $"spawn {age}, " +
+            $"ZDO {TrollTaming.Zdo(c)?.m_uid}, block " +
+            $"active {MobSpawnBlock.Active} ({MobSpawnBlock.Blocked} skipped), frame {Time.frameCount}");
     }
 
     /// D-172 (run 143014: the lab's face step looks at the tree's ROOT; the real camera ray grazed the ground and the

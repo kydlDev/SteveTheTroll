@@ -467,19 +467,16 @@ internal sealed partial class FarmHomeTrip
         long ka;
         long kb;
         RecoveryKeys.KeyOfPlace(_unloadAt, out ka, out kb);
-        if (ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds))
         {
             // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit, whether
             // recovery is busy
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds,
-                    TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1", CultureInfo.InvariantCulture) + ": " +
-                    flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m to go (unloads within " + UnloadMetres.ToString("F0", CultureInfo.InvariantCulture) +
-                    " m), walked " +
-                    (Time.time - _unloadStart).ToString("F0", CultureInfo.InvariantCulture) + " of " + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture) +
-                    " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1", CultureInfo.InvariantCulture));
-            }
+            ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds,
+                TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1", CultureInfo.InvariantCulture) + ": " +
+                flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m to go (unloads within " + UnloadMetres.ToString("F0", CultureInfo.InvariantCulture) +
+                " m), walked " +
+                (Time.time - _unloadStart).ToString("F0", CultureInfo.InvariantCulture) + " of " + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         if (!TrollRecovery.Of(_f).Tick(dt, _unloadAt, ka, kb, false, true, null))

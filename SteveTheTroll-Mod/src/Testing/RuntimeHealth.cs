@@ -130,6 +130,21 @@ internal static class RuntimeHealth
                 (hub != null ? hub.Name : "none") + ")", text);
         }
 
+        problems += CheckLeash(c, farmer, following, hub, text);
+
+        int assigned = zdo.GetInt(HubRegistry.AssignKey);
+        if (assigned > 0 && HealthRules.StaleAssignment(assigned, HubRegistry.Find(me, assigned) != null))
+        {
+            problems += Report(c, "stale-hub", "assigned to hub " + assigned + " which does not exist", text);
+        }
+
+        return problems;
+    }
+
+    /// A farming troll that is further from its hub than the leash.
+    private static int CheckLeash(Character c, TrollFarmer farmer, bool following, HubInfo hub, StringBuilder text)
+    {
+        int problems = 0;
         if (hub != null && HealthRules.FarmingBeyondLeash(farmer != null && !farmer.Unloading, following, true,
                 HubGeometry.FromEdge(hub.Pos, c.transform.position), HubRules.FarmLeash))
         {
@@ -139,13 +154,7 @@ internal static class RuntimeHealth
                 hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0", CultureInfo.InvariantCulture) + " m)", text);
         }
 
-        int assigned = zdo.GetInt(HubRegistry.AssignKey);
-        if (assigned > 0 && HealthRules.StaleAssignment(assigned, HubRegistry.Find(me, assigned) != null))
-        {
-            problems += Report(c, "stale-hub", "assigned to hub " + assigned + " which does not exist", text);
-        }
-
-        return problems;
+        return RuleLog.Decision("RuntimeHealth.CheckLeash", problems);
     }
 
     // A depot that stays empty and unremoved for too long: reported now and then. Returns 0 or 1.

@@ -1,9 +1,11 @@
 // SlipperTestHooks.cs - D-166: TestLab hooks for the baked slipper skin (suite slipper-skin)
 
+using System;
 using SteveTheTroll.Core;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
@@ -115,27 +117,23 @@ internal static class SlipperTestHooks
             }
 
             n++;
-            foreach (Transform b in r.bones)
-            {
-                if (b == null)
-                {
-                    ok = false;
-                }
-            }
-
-            float lo;
-            float hi;
-            MeshSpan(r, out lo, out hi);
-            float h = hi - lo;
-            float bottom = lo - p.transform.position.y;
-            ModLog.Check("TestHooks: slipper skin height (slippers + baked trolls)", h, SkinHeight, HeightTolerance, "m");
-            ModLog.Check("TestHooks: slipper skin bottom above the feet", bottom, 0.0, BottomTolerance, "m");
-            if (Mathf.Abs(h - (float)SkinHeight) > (float)HeightTolerance || Mathf.Abs(bottom) > SkinTolerance || !r.enabled || !r.gameObject.activeInHierarchy)
-            {
-                ok = false;
-            }
+            ok = SkinOk(r, p) && ok;
         }
 
         return n == 1 && ok;
+    }
+
+    /// Every bone is there, the skin is as high as slippers with their trolls, stands on the ground and is shown.
+    private static bool SkinOk(SkinnedMeshRenderer r, Player p)
+    {
+        MeshSpan(r, out float lo, out float hi);
+        float h = hi - lo;
+        float bottom = lo - p.transform.position.y;
+        bool height = ModLog.Check("TestHooks: slipper skin height (slippers + baked trolls)", h, SkinHeight,
+            HeightTolerance, "m");
+        ModLog.Check("TestHooks: slipper skin bottom above the feet", bottom, 0.0, BottomTolerance, "m");
+        bool shown = r.enabled && r.gameObject.activeInHierarchy;
+        bool whole = Array.TrueForAll(r.bones, bone => bone != null);
+        return RuleLog.Decision("SlipperTestHooks.SkinOk", height && whole && shown && Mathf.Abs(bottom) <= SkinTolerance);
     }
 }

@@ -160,16 +160,9 @@ internal static class RecoveryTestHooks
     {
         ZNetView view = wall.GetComponent<ZNetView>();
         Piece piece = wall.GetComponent<Piece>();
-        ModLog.Info("RecoveryTestHooks: wall 0 creator in ZDO " + (view != null && view.IsValid()
-                                                                    ? view.GetZDO().GetLong(ZDOVars.s_creator)
-                                                                        .ToString()
-                                                                    : "no valid ZDO")
-                                                                + ", Piece found " + (piece != null) +
-                                                                ", GetCreator " +
-                                                                (piece != null
-                                                                    ? piece.GetCreator().ToString()
-                                                                    : "-") + ", IsPlacedByPlayer " +
-                                                                (piece != null && piece.IsPlacedByPlayer()));
+        string stored = view != null && view.IsValid() ? view.GetZDO().GetLong(ZDOVars.s_creator).ToString() : "no ZDO";
+        string built = piece != null ? $"creator {piece.GetCreator()}, by a player {piece.IsPlacedByPlayer()}" : "no piece";
+        ModLog.Info($"RecoveryTestHooks: wall 0 creator in ZDO {stored}, {built}");
     }
 
     /// D-171: how many walls of the ring still stand (diagnosis of the flaky runs where the troll walked straight
@@ -412,35 +405,38 @@ internal static class RecoveryTestHooks
     private static string WalledOutcome(GameObject troll)
     {
         Character ch = troll != null ? troll.GetComponent<Character>() : null;
-        if (_tree != null && _tree.activeInHierarchy && ch != null && RecoveryKeys.IsBlacklisted(ch, _tree))
+        string outcome;
+        if (_tree == null || !_tree.activeInHierarchy)
         {
+            outcome = Felled(troll);
+        }
+        else if (ch != null && RecoveryKeys.IsBlacklisted(ch, _tree))
+        {
+            outcome = "blacklisted";
             ModLog.Info("RecoveryTestHooks: walled tree outcome - blacklisted, " + TreeHealth(_tree));
-            return "blacklisted";
         }
-
-        if (_tree != null && _tree.activeInHierarchy)
+        else
         {
-            return "waiting";
+            outcome = "waiting";
         }
 
-        int alive = 0;
-        foreach (GameObject w in Walls)
+        return outcome;
+    }
+
+    /// The tree is down: what of the walls stands, and where the troll is.
+    private static string Felled(GameObject troll)
+    {
+        int alive = Walls.FindAll(w => w != null && w.activeInHierarchy).Count;
+        string why = $"tree felled, walls standing {alive} of {Walls.Count}, walls hit {WallsHit()}";
+        if (troll != null)
         {
-            if (w != null && w.activeInHierarchy)
-            {
-                alive++;
-            }
+            TrollRecovery r = troll.GetComponent<TrollRecovery>();
+            Vector3 way = troll.transform.position - _centre;
+            way.y = 0f;
+            why += $", stage {(r == null ? "none" : r.Stage.ToString())}, troll {way.magnitude:F1} m from the tree " +
+                   $"(ring {_radius:F0} m)";
         }
 
-        TrollRecovery r = troll != null ? troll.GetComponent<TrollRecovery>() : null;
-        string why = "tree felled, walls standing " + alive + " of " + Walls.Count + ", walls hit " + WallsHit() +
-                     ", stage " + (r == null ? "none" : r.Stage.ToString())
-                     + (troll != null
-                         ? ", troll " +
-                           Vector3.Distance(new Vector3(troll.transform.position.x, 0f, troll.transform.position.z),
-                               new Vector3(_centre.x, 0f, _centre.z)).ToString("F1", CultureInfo.InvariantCulture) + " m from the tree (ring " +
-                           _radius.ToString("F0", CultureInfo.InvariantCulture) + " m)"
-                         : "");
         ModLog.Info("RecoveryTestHooks: walled tree outcome - " + why);
         return why;
     }

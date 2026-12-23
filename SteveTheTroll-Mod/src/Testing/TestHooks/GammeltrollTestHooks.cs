@@ -1,5 +1,6 @@
 // GammeltrollTestHooks.cs - T-220 (user 2026-12-11): hooks of attack-key-gammeltroll. The Petrified Gammeltroll ...
 
+using System.Linq;
 using SteveTheTroll.Core;
 using System.Globalization;
 using KydlCore.Common;
@@ -28,15 +29,8 @@ internal static class GammeltrollTestHooks
     private static string StandNearLeg(GameObject target, float metres, float height)
     {
         Player p = Player.m_localPlayer;
-        Collider col = null;
-        foreach (Collider c in target.GetComponentsInChildren<Collider>())
-        {
-            if (c != null && !c.isTrigger && (col == null || c.bounds.size.sqrMagnitude > col.bounds.size.sqrMagnitude))
-            {
-                col = c;
-            }
-        }
-
+        Collider col = target.GetComponentsInChildren<Collider>().Where(c => !c.isTrigger)
+            .OrderByDescending(c => c.bounds.size.sqrMagnitude).FirstOrDefault();
         if (col == null)
         {
             ModLog.Warn("GammeltrollTestHooks: " + target.name + " has no collider");

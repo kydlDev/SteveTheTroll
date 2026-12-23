@@ -68,19 +68,8 @@ internal static partial class TrollDepot
             float ringMax = MaxFrom(bed);
             foreach (ZNetView bottom in frames)
             {
-                if (!placed && StackCandidate(bottom, bed, ringMin, ringMax, avoidFor))
-                {
-                    int levels;
-                    Transform top = ColumnTop(frames, bottom, out levels);
-                    if (levels < DepotData.MaxStack)
-                    {
-                        at = top.position + Vector3.up * DepotPrefab.Height;
-                        rot = top.rotation;
-                        placed = true;
-                        ModLog.Info("TrollDepot: stacks level " + (levels + 1) + " of " + DepotData.MaxStack + " at " +
-                                    at.ToString("F1", CultureInfo.InvariantCulture));
-                    }
-                }
+                placed = placed || (StackCandidate(bottom, bed, ringMin, ringMax, avoidFor) &&
+                                    TopOf(frames, bottom, ref at, ref rot));
             }
         }
 
@@ -92,6 +81,21 @@ internal static partial class TrollDepot
         }
 
         return placed;
+    }
+
+    /// The place on top of that stack. Expected outcome: false when the stack is full.
+    private static bool TopOf(List<ZNetView> frames, ZNetView bottom, ref Vector3 at, ref Quaternion rot)
+    {
+        Transform top = ColumnTop(frames, bottom, out int levels);
+        bool room = levels < DepotData.MaxStack;
+        if (room)
+        {
+            at = top.position + Vector3.up * DepotPrefab.Height;
+            rot = top.rotation;
+            ModLog.Info($"TrollDepot: stacks level {levels + 1} of {DepotData.MaxStack} at {at:F1}");
+        }
+
+        return RuleLog.Decision("TrollDepot.TopOf", room);
     }
 
     // The owner's depot frames near the bed.

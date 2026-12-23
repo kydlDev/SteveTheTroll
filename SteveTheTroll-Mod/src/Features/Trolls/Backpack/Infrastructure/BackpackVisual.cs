@@ -1,5 +1,6 @@
 // BackpackVisual.cs - T-008b (D-053, D-054, D-057): the backpack on every tamed Troll, on every client ...
 
+using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System;
@@ -252,17 +253,7 @@ internal sealed class BackpackVisual : MonoBehaviour
         var lowerLods = new HashSet<Renderer>();
         foreach (LODGroup lod in src.GetComponentsInChildren<LODGroup>(true))
         {
-            LOD[] lods = lod.GetLODs();
-            for (int i = 1; i < lods.Length; i++)
-            {
-                foreach (Renderer r in lods[i].renderers)
-                {
-                    if (r != null)
-                    {
-                        lowerLods.Add(r);
-                    }
-                }
-            }
+            lowerLods.UnionWith(lod.GetLODs().Skip(1).SelectMany(level => level.renderers).Where(r => r != null));
         }
 
         if (RuleLog.Due("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds))

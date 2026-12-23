@@ -1,5 +1,6 @@
 // TrollSaddle.cs - T-213: put on a ridden troll (modelled on the game's Sadle). The player's controls ...
 
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -326,27 +327,8 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         bool thrown = _troll.IsStaggering() || !_troll.IsOnGround() || _troll.IsSwimming();
         bool movementExpected = driven || thrown;
         StillVerdict still = Still.Tick(_troll, movementExpected, Time.time);
-        if (ModLog.IsDue("TrollSaddle.detail", RuleLog.StatusSeconds))
-        {
-            ZNetView view = _troll.GetComponent<ZNetView>();
-
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TrollSaddle.detail", RuleLog.StatusSeconds,
-                    $"TrollSaddle: detail - owner {view != null && view.IsValid() && view.IsOwner()}, move dir in " +
-                    $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
-                    $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
-                    $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
-                    $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
-                    $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
-                    $"(flat {Still.SpeedXZCm / CentimetresPerMetre:F2} m/s), standing verdict {still} (biggest " +
-                    $"drift with no input {Still.DriftCm:F0} cm), foreign move " +
-                    $"sets {ForeignMoveSets}, swimming {_troll.IsSwimming()}, " +
-                    $"tamed {_troll.IsTamed()}");
-            }
-        }
-
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.status", StatusPause))
+        LogDetail(still);
+        if (ModLog.IsDue("TrollSaddle.status", StatusPause))
         {
             ModLog.Every("TrollSaddle.status", StatusPause,
                 $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
@@ -355,6 +337,24 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         if (RuleLog.Due("TrollSaddle.Watch:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollSaddle.Watch:0", RuleLog.StatusSeconds, $"TrollSaddle.Watch: done - verdict {still}");
+        }
+    }
+
+    // everything that decides whether the troll moves, in one line
+    private void LogDetail(StillVerdict still)
+    {
+        if (RuleLog.Due("TrollSaddle.detail", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollSaddle.detail", RuleLog.StatusSeconds,
+                $"TrollSaddle: detail - owner {TrollIs.Ours(_troll.GetComponent<ZNetView>())}, move dir in " +
+                $"effect {_troll.GetMoveDir():F2}, last asked {LastMove:F2}, run asked {_lastRun}, " +
+                $"autorun {AutoRunOn}, running {_troll.IsRunning()}, run speed in use {_troll.m_runSpeed:F1} " +
+                $"jog {_troll.m_speed:F1} m/s, can move {_troll.CanMove()}, " +
+                $"staggering {_troll.IsStaggering()}, in attack {_human.InAttack()}, on " +
+                $"ground {_troll.IsOnGround()}, speed {_troll.GetVelocity().magnitude:F2} m/s " +
+                $"(flat {Still.SpeedXZCm / CentimetresPerMetre:F2} m/s), standing verdict {still} (biggest " +
+                $"drift with no input {Still.DriftCm:F0} cm), foreign move sets {ForeignMoveSets}, " +
+                $"swimming {_troll.IsSwimming()}, tamed {_troll.IsTamed()}");
         }
     }
 

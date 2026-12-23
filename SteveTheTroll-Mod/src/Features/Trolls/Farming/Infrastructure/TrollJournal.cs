@@ -1,5 +1,6 @@
 // TrollJournal.cs - 2026-11-09 (agent24, full12 + the spot-return history): tests that POLL a state ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
@@ -167,30 +168,13 @@ internal static class TrollJournal
             RuleLog.Verbose($"Item.DetailOf(key={key}, name={name})");
         }
 
-        List<Item> list;
-        if (key != null && ByTroll.TryGetValue(key, out list))
+        string detail = null;
+        if (key != null && ByTroll.TryGetValue(key, out List<Item> list))
         {
-            for (int i = list.Count - 1; i >= 0; i--)
-            {
-                if (list[i].Name == name)
-                {
-                    string detailOf = list[i].Detail;
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"Item.DetailOf: returns {detailOf}");
-                    }
-
-                    return detailOf;
-                }
-            }
+            detail = list.Where(item => item.Name == name).Select(item => item.Detail).LastOrDefault();
         }
 
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"Item.DetailOf: returns \"\" - inputs (key={key}, name={name})");
-        }
-
-        return "";
+        return RuleLog.Decision("TrollJournal.DetailOf", detail ?? "");
     }
 
     /// One line per event for a log or a failing hook: "Full | DepotWalk (12.0 m) | Unloaded (96 moved, 0 left)".

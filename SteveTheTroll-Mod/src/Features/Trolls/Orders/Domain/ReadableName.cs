@@ -135,20 +135,19 @@ internal static class ReadableName
 
         var words = new List<string>();
         var cur = new StringBuilder();
+        char before = 'X';
         foreach (char ch in p)
         {
             bool between = Array.IndexOf(Separators, ch) >= 0 || char.IsDigit(ch);
-            bool capital = char.IsUpper(ch) && cur.Length > 0 && !char.IsUpper(cur[cur.Length - 1]);
+            bool capital = char.IsUpper(ch) && !char.IsUpper(before);
+            before = ch;
             if (between || capital)
             {
                 words.Add(cur.ToString());
                 cur.Length = 0;
             }
 
-            if (!between)
-            {
-                cur.Append(ch);
-            }
+            cur.Append(between ? "" : ch.ToString());
         }
 
         words.Add(cur.ToString());

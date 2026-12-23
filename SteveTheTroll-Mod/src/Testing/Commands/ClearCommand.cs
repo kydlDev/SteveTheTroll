@@ -1,5 +1,6 @@
 // ClearCommand.cs - D-093 (user: "a command that kills all (players not included) in a 500m circular area ...
 
+using System.Linq;
 using SteveTheTroll.Core;
 using System;
 using System.Collections.Generic;
@@ -97,31 +98,20 @@ internal sealed class ClearCommand : SttCommand
     {
         killed = 0;
         removed = 0;
-        foreach (Character c in new List<Character>(Character.GetAllCharacters()))
+        foreach (Character c in Character.GetAllCharacters().Where(c => c != null && !(c is Player)).ToList())
         {
-            if (c != null && !(c is Player))
+            ZNetView view = c.GetComponent<ZNetView>();
+            if (view != null && view.GetZDO() != null)
             {
-                ZNetView view = c.GetComponent<ZNetView>();
-                if (view != null && view.GetZDO() != null)
-                {
-                    loaded.Add(view.GetZDO());
-                }
-
-                int how = Within(at, c.transform.position, radius) ? Discard(c, view, drops) : 0;
-                if (how == 1)
-                {
-                    killed++;
-                }
-                else if (how == ByRemoving)
-                {
-                    removed++;
-                }
-                else
-                {
-                    // nothing else to do for this case
-                }
+                loaded.Add(view.GetZDO());
             }
+
+            int how = Within(at, c.transform.position, radius) ? Discard(c, view, drops) : 0;
+            killed += how == 1 ? 1 : 0;
+            removed += how == ByRemoving ? 1 : 0;
         }
+
+        ModLog.Verbose($"ClearCommand.ClearLoaded: {killed} killed, {removed} removed");
     }
 
     // Kills the creature (1) when asked to and it is alive, else removes it from the world (2); 0 = nothing done.

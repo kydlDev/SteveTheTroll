@@ -1,5 +1,6 @@
 // TrollListKyPages.cs - T-098: the "My trolls" and "Troll work" tabs as described pages (replaces MyTrollsTab ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -24,35 +25,7 @@ internal static class TrollListKyPages
 {
     private static bool AnyLiving(IList<TrollInfo> trolls)
     {
-        if (RuleLog.Due("TrollListKyPages.AnyLiving", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollListKyPages.AnyLiving", RuleLog.StatusSeconds, $"TrollListKyPages.AnyLiving(trolls={trolls})");
-        }
-
-        if (trolls != null)
-        {
-            foreach (TrollInfo t in trolls)
-            {
-                if (t.DiedTicks <= 0)
-                {
-                    if (RuleLog.Due("TrollListKyPages.AnyLiving:43", RuleLog.StatusSeconds))
-                    {
-                        RuleLog.Every("TrollListKyPages.AnyLiving:43", RuleLog.StatusSeconds,
-                            $"TrollListKyPages.AnyLiving: returns true - inputs (trolls={trolls})");
-                    }
-
-                    return true;
-                }
-            }
-        }
-
-        if (RuleLog.Due("TrollListKyPages.AnyLiving:56", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollListKyPages.AnyLiving:56", RuleLog.StatusSeconds,
-                $"TrollListKyPages.AnyLiving: returns false - inputs (trolls={trolls})");
-        }
-
-        return false;
+        return RuleLog.Decision("TrollListKyPages.AnyLiving", trolls != null && trolls.Any(t => t.DiedTicks <= 0));
     }
 
     private static KyPage None(Func<string, string> text)
