@@ -1,5 +1,6 @@
 // TrollHover.cs - D-060 (TEST-025 screenshot: "Troll ( Tame, Happy ) [E] Pet"): the hover text of a ...
 
+using SteveTheTroll.Presentation.Notifications;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
@@ -42,7 +43,7 @@ internal static class TrollHover
         bool following = ai != null && ai.GetFollowTarget() != null;
         if (lines.Length > 1)
         {
-            lines[1] = Localization.instance.Localize("[<color=yellow><b>$KEY_Use</b></color>] ") +
+            lines[1] = GameText.Of("[<color=yellow><b>$KEY_Use</b></color>] ") +
                        Loc.T(following ? "stevethetroll_hover_stay" : "stevethetroll_hover_follow");
         }
 

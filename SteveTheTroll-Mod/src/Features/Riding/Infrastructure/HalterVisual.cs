@@ -18,9 +18,10 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 ///     leather line from each ring to the rider's hand. All placement offsets are Tunables (KydlTools, F7) read every
 ///     frame. Local only: other players do not see the halter yet.
 /// </summary>
-[DefaultExecutionOrder(-1000)]
+[DefaultExecutionOrder(BeforeOtherScripts)]
 internal sealed partial class HalterVisual : MonoBehaviour
 {
+        private const int BeforeOtherScripts = -1000;
     private const float CentimetresPerMetre = 100f;
     private const int Sides = 2;
     private const int LinePoints = 28;

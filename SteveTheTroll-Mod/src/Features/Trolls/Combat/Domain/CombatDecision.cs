@@ -62,35 +62,17 @@ internal static class DefencePolicy
 
         if (!(i.OwnerWears || i.Raid))
         {
-            const string noSlippers = NoSlippers;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DefencePolicy.WhyNot: returns {noSlippers}");
-            }
-
-            return noSlippers;
+            return RuleLog.Decision("DefencePolicy.WhyNot.NoSlippers", NoSlippers);
         }
 
         if (!(i.ToOwner <= i.Range))
         {
-            const string tooFar = TooFar;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DefencePolicy.WhyNot: returns {tooFar}");
-            }
-
-            return tooFar;
+            return RuleLog.Decision("DefencePolicy.WhyNot.TooFar", TooFar);
         }
 
         if (!i.TrollOwner)
         {
-            const string notOwner = NotOwner;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DefencePolicy.WhyNot: returns {notOwner}");
-            }
-
-            return notOwner;
+            return RuleLog.Decision("DefencePolicy.WhyNot.NotOwner", NotOwner);
         }
 
         if (RuleLog.IsOn())

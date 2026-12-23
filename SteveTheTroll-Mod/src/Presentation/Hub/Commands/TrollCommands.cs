@@ -29,17 +29,8 @@ namespace SteveTheTroll.Presentation.Hub.Commands;
 /// </summary>
 internal static class TrollCommands
 {
-    private const int MaxScanSteps = 10000;
+    private const float PendingSeconds = 20f;
     private const float Overkill = 10f;
-
-    private const float BehindMetres = 4f,
-        SideMetres = 2f,
-        PendingSeconds = 20f,
-        LandingRayAbove = 3f,
-        LandingRayBelow = 8f;
-
-    private static readonly int LandingMask =
-        LayerMask.GetMask("piece", "static_solid", "Default", "Default_small", "terrain");
 
     private static readonly Dictionary<string, float> PendingKill = new(); // id -> give-up time
 
@@ -132,7 +123,7 @@ internal static class TrollCommands
     // Not loaded or far away: the troll is brought to the player and follows.
     private static bool BringToFollow(string id, Player p, string shown)
     {
-        bool moved = Bring(id, p, shown, true);
+        bool moved = TrollSummon.Bring(id, p, shown, true);
         if (moved)
         {
             Notify.Show(Loc.T("stevethetroll_follow_brought", shown), Notify.Kind.Good);
@@ -165,7 +156,7 @@ internal static class TrollCommands
             {
                 result = Die(troll, shown);
             }
-            else if (Bring(id, p, shown, false))
+            else if (TrollSummon.Bring(id, p, shown, false))
             {
                 PendingKill[id] = Time.time + PendingSeconds;
                 Notify.Show(Loc.T("stevethetroll_kill_brought", shown), Notify.Kind.Death);
@@ -204,170 +195,11 @@ internal static class TrollCommands
         return dieResult;
     }
 
-    /// A troll that is not near: its saved data is put next to the player (follow set, or nothing for a kill); a loaded
-    /// one far away is moved as an object. Expected outcome: whether it was moved.
-    private static bool Bring(string id, Player p, string shown, bool follow)
-    {
-        Vector3 spot = Spot(p);
-        Character troll = TrollRegistry.FindLoaded(id);
-        bool ok = troll != null
-            ? BringLoaded(troll, id, p, shown, follow, spot)
-            : BringStored(id, p, shown, follow, spot);
-        if (RuleLog.Due("TrollCommands.Bring:207", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.Bring:207", RuleLog.StatusSeconds,
-                $"TrollCommands.Bring: returns {ok} - inputs (id={id}, p={p}, shown={shown}, " +
-                $"follow={follow})");
-        }
-
-        return ok;
-    }
-
-    // A troll in the loaded area is moved to the spot (when this game owns it) and told to follow or to die.
-    private static bool BringLoaded(Character troll, string id, Player p, string shown, bool follow, Vector3 spot)
-    {
-        bool ok;
-        ZNetView view = troll.GetComponent<ZNetView>();
-        if (view == null || !view.IsOwner())
-        {
-            ok = Other(shown);
-        }
-        else
-        {
-            Vector3 was = troll.transform.position;
-            troll.transform.position = spot;
-            Rigidbody body = troll.GetComponent<Rigidbody>();
-            if (body != null)
-            {
-                body.position = spot;
-            }
-
-            view.GetZDO().SetPosition(spot);
-            MonsterAI ai = troll.GetComponent<MonsterAI>();
-            if (follow && ai != null)
-            {
-                ai.SetFollowTarget(p.gameObject);
-                TrollFollowTimeout.Touch(troll);
-            }
-
-            TrollRegistry.MovedTo(id, spot);
-            ModLog.Info("TrollCommands: " + shown + " (loaded, outside the player's area) moved from " +
-                        was.ToString("F0", CultureInfo.InvariantCulture) + " to " + spot.ToString("F1", CultureInfo.InvariantCulture) + (follow ? ", follows" : ", to die"));
-            ok = true;
-        }
-
-        if (RuleLog.Due("TrollCommands.BringLoaded:248", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.BringLoaded:248", RuleLog.StatusSeconds,
-                $"TrollCommands.BringLoaded: returns {ok} - inputs (id={id}, shown={shown})");
-        }
-
-        return ok;
-    }
-
-    // A troll that is not loaded: its ZDO gets the new position and the follow or patrol data.
-    private static bool BringStored(string id, Player p, string shown, bool follow, Vector3 spot)
-    {
-        bool ok = false;
-        ZDO z = Find(id);
-        if (z == null)
-        {
-            Notify.Show(Loc.T("stevethetroll_order_unknown"), Notify.Kind.Warn);
-            ModLog.Warn("TrollCommands: no troll data with id " + id + " in this world");
-        }
-        else if (z.HasOwner() && !z.IsOwner())
-        {
-            ok = Other(shown);
-        }
-        else
-        {
-            Vector3 from = z.GetPosition();
-            z.SetPosition(spot);
-            z.Set(ZDOVars.s_follow, follow ? p.GetPlayerName() : "");
-            z.Set(ZDOVars.s_patrol, !follow);
-            if (!follow)
-            {
-                z.Set(ZDOVars.s_patrolPoint, spot);
-            }
-
-            TrollRegistry.MovedTo(id, spot);
-            ModLog.Info("TrollCommands: " + shown + " (not loaded) moved from " + from.ToString("F0", CultureInfo.InvariantCulture) + " (" +
-                        Vector3.Distance(from, p.transform.position).ToString("F0", CultureInfo.InvariantCulture) + " m) to " + spot.ToString("F1", CultureInfo.InvariantCulture)
-                        + (follow ? ", follow target '" + p.GetPlayerName() + "'" : ", to die when loaded"));
-            ok = true;
-        }
-
-        if (RuleLog.Due("TrollCommands.BringStored:288", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.BringStored:288", RuleLog.StatusSeconds,
-                $"TrollCommands.BringStored: returns {ok} - inputs (id={id}, shown={shown})");
-        }
-
-        return ok;
-    }
-
-    private static bool Other(string shown)
+    internal static bool Other(string shown)
     {
         Notify.Show(Loc.T("stevethetroll_order_other", shown), Notify.Kind.Warn);
         ModLog.Info("TrollCommands: " + shown + " is run by another client - not moved");
         return false;
-    }
-
-    /// Next to the player: a few metres behind and to the side, on the ground.
-    private static Vector3 Spot(Player p)
-    {
-        if (RuleLog.Due("TrollCommands.Spot", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.Spot", RuleLog.StatusSeconds, $"TrollCommands.Spot(p={p})");
-        }
-
-        Transform t = p.transform;
-        Vector3 s = t.position - t.forward * BehindMetres + t.right * SideMetres;
-        float ground = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(s) : s.y;
-        // user 2026-12-11: a ray from above finds a Troll Hub's top platform (a piece) that the terrain height does not
-        // know about
-        bool hit = Physics.Raycast(new Vector3(s.x, t.position.y + LandingRayAbove, s.z), Vector3.down,
-            out RaycastHit top, LandingRayAbove + LandingRayBelow, LandingMask);
-        s.y = LandingRules.StandY(hit, hit ? top.point.y : 0f, ground, t.position.y);
-        Vector3 spotResult = s;
-        if (RuleLog.Due("TrollCommands.Spot:321", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.Spot:321", RuleLog.StatusSeconds, $"TrollCommands.Spot: returns {spotResult}");
-        }
-
-        return spotResult;
-    }
-
-    private static ZDO Find(string id)
-    {
-        if (RuleLog.Due("TrollCommands.Find", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.Find", RuleLog.StatusSeconds, $"TrollCommands.Find(id={id})");
-        }
-
-        ZDO found = null;
-        ZDOMan zm = ZDOMan.instance;
-        if (zm != null)
-        {
-            var list = new List<ZDO>();
-            int index = 0;
-            int guard = 0;
-            bool scanDone;
-            do
-            {
-                scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-            } while (!scanDone && guard++ < MaxScanSteps);
-
-            found = list.Find(z => z != null && z.GetString(TrollRegistry.IdKey) == id);
-        }
-
-        if (RuleLog.Due("TrollCommands.Find:353", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollCommands.Find:353", RuleLog.StatusSeconds,
-                $"TrollCommands.Find: returns {found} - inputs (id={id})");
-        }
-
-        return found;
     }
 
     /// Metres from the player to the troll (live position when loaded, else the last known one); -1 unknown.

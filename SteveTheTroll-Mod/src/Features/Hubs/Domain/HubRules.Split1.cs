@@ -9,7 +9,7 @@ internal static partial class HubRules
 {
     /// D-173 (P7): a troll STARTS walking back when ShouldReturn says so and nothing else has it: no follow order, not
     /// arriving at its tamer, the owner wears the slippers, not fighting / raging, not on its way to unload (the old
-    /// checks of TrollReturn.Check, in their order). Expected outcome: true = start now.
+    /// checks of ReturnStart.Check, in their order). Expected outcome: true = start now.
     internal static bool ShouldStartReturn(bool hasHub, float distance, bool followOrder, bool arriving,
         bool ownerWears, bool fighting, bool unloading)
     {

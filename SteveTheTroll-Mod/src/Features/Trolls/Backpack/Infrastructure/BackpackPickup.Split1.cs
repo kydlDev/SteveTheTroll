@@ -67,7 +67,7 @@ internal static partial class BackpackPickup
     }
 
 
-    private sealed class Job
+    internal sealed class Job
     {
         internal readonly List<ItemDrop> Near = new();
         internal Vector3 At;

@@ -35,15 +35,15 @@ internal sealed class ModInstaller
     internal FeatureRegistry Features { get; }
 
     /// Expected outcome: true when the mod page is registered and every switched-on feature started.
-    internal bool Install(bool slippers, bool costume, bool trolls, bool hubs, bool riding)
+    internal bool Install(ModContent made)
     {
         Current = this;
         bool page = HubTabs.RegisterModPage(_config);
         int added = 0;
         foreach (IFeature f in new IFeature[]
                  {
-                     new SlippersFeature(slippers), new CostumeFeature(costume), new TrollsFeature(trolls),
-                     new HubsFeature(hubs), new RidingFeature(riding)
+                     new SlippersFeature(made.Slippers), new CostumeFeature(made.Costume), new TrollsFeature(made.Trolls),
+                     new HubsFeature(made.Hubs), new RidingFeature(made.Riding)
                  })
         {
             OperationResponse<int> r = Features.Add(f);

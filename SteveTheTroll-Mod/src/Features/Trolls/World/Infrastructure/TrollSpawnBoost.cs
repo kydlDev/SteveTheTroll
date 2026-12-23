@@ -410,7 +410,7 @@ internal static partial class TrollSpawnBoost
 
             __result = false;
             _ringRejects++;
-            if (_ringRejects % LogEveryRejects == 1)
+            if ((_ringRejects - 1) % LogEveryRejects == 0)
             {
                 ModLog.Verbose("TrollSpawnBoost: spawn point " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " is " +
                                flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m from the bed - outside "

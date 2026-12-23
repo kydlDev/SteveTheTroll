@@ -22,6 +22,6 @@ internal sealed class ComingPreviewCommand : SttCommand
         string who = args != null && args.Length > 0 && args[0].Length > 0 ? string.Join(" ", args) : "Spencer";
         bool shown = Notify.Big(Loc.T("stevethetroll_troll_coming", who), Notify.Kind.Good);
         ModLog.Info($"ComingPreviewCommand: '{who} is coming!' preview shown {shown}");
-        Console.instance.Print($"stt_coming: {(shown ? "shown" : "no player in the world")}");
+        Say($"stt_coming: {(shown ? "shown" : "no player in the world")}");
     }
 }

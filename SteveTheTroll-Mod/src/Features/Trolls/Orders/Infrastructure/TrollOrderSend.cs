@@ -88,7 +88,7 @@ internal static class TrollOrderSend
         {
             Notify.Show(
                 Loc.T("stevethetroll_order_break", shown,
-                    Localization.instance.Localize(TrollOrderTarget.Name(scene.Source))),
+                    Localization.instance.Localize(OrderTargetKind.Name(scene.Source))),
                 Notify.Kind.Farm);
         }
 

@@ -13,7 +13,7 @@ namespace SteveTheTroll.Testing.TestHooks;
 ///     120 m way home chopped one in its stuck rage (full11: a beech, whose loose Wood then landed in the depot). The
 ///     zones near the hub are not loaded when the test starts, so one clearing at the start cannot reach them. This
 ///     component sits on the local player (armed by stt.keepRouteClear, removed by stt.reset) and once a second removes
-///     every farm source - what the troll could target, TrollFarming.Gather - within the half-width of the line from
+///     every farm source - what the troll could target, FarmGather.Gather - within the half-width of the line from
 ///     the player to the arena spot (the hub), in whatever part of that line is loaded at that moment. Player-built
 ///     pieces are no farm sources and are never touched.
 /// </summary>
@@ -104,7 +104,7 @@ internal sealed class RouteClearWatch : MonoBehaviour
         Vector3 to = ArenaTestHooks.Spot;
         Vector3 middle = (from + to) * 0.5f;
         float reach = Vector3.Distance(from, to) * 0.5f + _halfWidth + 1f;
-        TrollFarming.Gather(middle, reach, _found);
+        FarmGather.Gather(middle, reach, _found);
         _gone.Clear();
         int n = 0;
         foreach (TrollFarming.Candidate c in _found)

@@ -66,11 +66,11 @@ internal sealed class ClearCommand : SttCommand
         Player p = Player.m_localPlayer;
         if (p == null || ZNetScene.instance == null || ZDOMan.instance == null)
         {
-            Console.instance.Print("stt_clear: no player / world");
+            Say("stt_clear: no player / world");
         }
         else if (!Terminal.m_cheat)
         {
-            Console.instance.Print("stt_clear: needs devcommands");
+            Say("stt_clear: needs devcommands");
         }
         else
         {
@@ -89,7 +89,7 @@ internal sealed class ClearCommand : SttCommand
         string msg =
             $"stt_clear: {(drops ? $"{killed} killed, " : "")}{removed} removed nearby, {far} removed in unloaded " +
             $"areas (radius {radius.ToString("0", CultureInfo.InvariantCulture)} m, players kept)";
-        Console.instance.Print(msg);
+        Say(msg);
         ModLog.Info($"ClearCommand: {msg}");
     }
 

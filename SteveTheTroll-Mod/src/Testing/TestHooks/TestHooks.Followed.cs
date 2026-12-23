@@ -195,7 +195,7 @@ internal static partial class TestHooks
             }
         }
 
-        int gained = DepotQuantity("Wood") - _depotWoodAtFollow;
+        int gained = DepotCountHooks.DepotQuantity("Wood") - _depotWoodAtFollow;
         ModLog.Info("TestHooks: conservation - filled " + filled + " Wood, backpack " + inPack + ", depots gained " +
                     gained + (filled <= inPack + gained ? " - conserved" : " - MISMATCH"));
         return filled > 0 && filled <= inPack + gained;

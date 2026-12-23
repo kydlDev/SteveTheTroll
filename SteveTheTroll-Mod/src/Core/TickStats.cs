@@ -269,7 +269,7 @@ internal sealed class TickStats
 }
 
 /// <summary>
-///     The named <see cref="TickStats" /> of every hot path (Plugin.Run records each tick here while
+///     The named <see cref="TickStats" /> of every hot path (TickRunner.Run records each tick here while
 ///     <see cref="Enabled" />). Off by default: the production path pays one bool test.
 /// </summary>
 internal static class TickStatsBook
@@ -278,7 +278,7 @@ internal static class TickStatsBook
 
     private static readonly Dictionary<string, TickStats> Books = new();
 
-    /// Whether Plugin.Run records. Set by the test hooks (stt.tickStatsStart / Stop).
+    /// Whether TickRunner.Run records. Set by the test hooks (stt.tickStatsStart / Stop).
     internal static bool Enabled { get; set; }
 
     /// Records one tick of `name`. Expected outcome: the stats of `name` (created at the first tick) hold the sample.

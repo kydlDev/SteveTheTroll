@@ -13,8 +13,9 @@ namespace SteveTheTroll.Fit;
 ///     TrollFitMath / SlipperFit feed it engine data. That the engine-side wrappers give the same answers is checked by
 ///     the Unity EditMode tests (Assets/SteveTheTroll_Fit/Tests).
 /// </summary>
-public static class FitGeometry
+internal static class FitGeometry
 {
+    private const int UpperY = 2;
     private const int UpperZ = 4;
     private const float TinyAxis = 1e-8f;
     private const float TinyDirection = 1e-6f;
@@ -452,6 +453,6 @@ public static class FitGeometry
     public static Vector3 BoxCorner(Bounds b, int i)
     {
         return b.center + Vector3.Scale(b.extents,
-            new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & UpperZ) == 0 ? -1f : 1f));
+            new Vector3((i & 1) == 0 ? -1f : 1f, (i & UpperY) == 0 ? -1f : 1f, (i & UpperZ) == 0 ? -1f : 1f));
     }
 }

@@ -40,33 +40,9 @@ internal static class TrollDetailsBuilder
         g.Add(text("stevethetroll_troll_farming"), TrollFocus.Shown(t.Farming, text));
         g.Add(text("stevethetroll_troll_backpack"), Backpack(t, text));
         groups.Add(g);
-        var dmg = new DetailGroup(text("stevethetroll_troll_attacks"));
-        foreach (KeyValuePair<string, string> row in Attacks(t.Attacks, text))
-        {
-            dmg.Add(row.Key, row.Value);
-        }
-
-        if (dmg.Rows.Count == 0)
-        {
-            dmg.Add("-", text("stevethetroll_troll_noattacks"));
-        }
-
+        DetailGroup dmg = Damage(t, text);
         groups.Add(dmg);
-        var res = new DetailGroup(text("stevethetroll_troll_resists"));
-        foreach (string part in (t.Resists ?? "").Split(','))
-        {
-            int eq = part.IndexOf('=');
-            if (eq > 0)
-            {
-                res.Add(part.Substring(0, eq), part.Substring(eq + 1));
-            }
-        }
-
-        if (res.Rows.Count == 0)
-        {
-            res.Add("-", text("stevethetroll_troll_noattacks"));
-        }
-
+        DetailGroup res = Resists(t, text);
         groups.Add(res);
         var p = new DetailGroup(text("stevethetroll_troll_position"));
         p.Add("X / Y / Z", t.X.ToString("0", c) + " / " + t.Y.ToString("0", c) + " / " + t.Z.ToString("0", c));
@@ -77,6 +53,42 @@ internal static class TrollDetailsBuilder
             t.BedDistance >= 0f ? t.BedDistance.ToString("0", c) + " m" : text("stevethetroll_troll_nobed"));
         groups.Add(p);
         return groups;
+    }
+
+    private static DetailGroup Damage(TrollInfo t, Func<string, string> text)
+    {
+        var group = new DetailGroup(text("stevethetroll_troll_attacks"));
+        foreach (KeyValuePair<string, string> row in Attacks(t.Attacks, text))
+        {
+            group.Add(row.Key, row.Value);
+        }
+
+        return WithNone(group, text);
+    }
+
+    private static DetailGroup Resists(TrollInfo t, Func<string, string> text)
+    {
+        var group = new DetailGroup(text("stevethetroll_troll_resists"));
+        foreach (string part in (t.Resists ?? "").Split(','))
+        {
+            int eq = part.IndexOf('=');
+            if (eq > 0)
+            {
+                group.Add(part.Substring(0, eq), part.Substring(eq + 1));
+            }
+        }
+
+        return WithNone(group, text);
+    }
+
+    private static DetailGroup WithNone(DetailGroup group, Func<string, string> text)
+    {
+        if (group.Rows.Count == 0)
+        {
+            group.Add("-", text("stevethetroll_troll_noattacks"));
+        }
+
+        return group;
     }
 
     /// D-044: "name~Blunt=60,Chop=100~4;..." -> (name, "60 Blunt, 100 Chop (every 4 s)"). Broken parts are skipped.

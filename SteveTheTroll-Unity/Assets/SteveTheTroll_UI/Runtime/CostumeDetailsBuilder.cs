@@ -1,5 +1,6 @@
 // CostumeDetailsBuilder.cs - D-080 Costume tab: detail blocks - the set (worn x / 4, effects), one block per piece ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -33,43 +34,53 @@ internal static class CostumeDetailsBuilder
             d.SetEffects.Count > 0 ? string.Join(", ", d.SetEffects.ToArray()) : "-");
         groups.Add(set);
 
-        foreach (CostumeData.Piece p in d.Pieces)
-        {
-            int maxQ = Math.Max(1, p.MaxQuality);
-            var g = new DetailGroup(p.Name);
-            g.Add(text("stevethetroll_details_slot"), text(p.SlotKey));
-            g.Add(text("stevethetroll_details_armor"), N(Armor(p, 1)), maxQ > 1 ? N(Armor(p, maxQ)) : "");
-            g.Add(text("stevethetroll_details_worn"),
-                p.WornQuality > 0
-                    ? text("stevethetroll_details_quality") + " " + p.WornQuality
-                    : text("stevethetroll_details_not_worn"));
-            g.Add(text("stevethetroll_details_recipe"), Lines(p.Recipe, false));
-            if (maxQ > 1)
-            {
-                g.Add(text("stevethetroll_details_upgrade"), Lines(p.Recipe, true));
-            }
+        groups.AddRange(d.Pieces.Select(p => PieceGroup(p, text)));
+        groups.Add(ClubGroup(d, text));
+        return groups;
+    }
 
-            groups.Add(g);
+    private static DetailGroup PieceGroup(CostumeData.Piece p, Func<string, string> text)
+    {
+        int maxQ = Math.Max(1, p.MaxQuality);
+        var g = new DetailGroup(p.Name);
+        g.Add(text("stevethetroll_details_slot"), text(p.SlotKey));
+        g.Add(text("stevethetroll_details_armor"), N(Armor(p, 1)), maxQ > 1 ? N(Armor(p, maxQ)) : "");
+        g.Add(text("stevethetroll_details_worn"),
+            p.WornQuality > 0
+                ? text("stevethetroll_details_quality") + " " + p.WornQuality
+                : text("stevethetroll_details_not_worn"));
+        g.Add(text("stevethetroll_details_recipe"), Lines(p.Recipe, false));
+        if (maxQ > 1)
+        {
+            g.Add(text("stevethetroll_details_upgrade"), Lines(p.Recipe, true));
         }
 
-        int clubQ = Math.Max(1, d.ClubMaxQuality);
+        return g;
+    }
+
+    private static DetailGroup ClubGroup(CostumeData d, Func<string, string> text)
+    {
+        int upgrades = Math.Max(1, d.ClubMaxQuality) - 1;
         var club = new DetailGroup(d.ClubName);
-        club.Add(text("stevethetroll_details_blunt"), N(d.ClubBlunt),
-            clubQ > 1 ? N(d.ClubBlunt + d.ClubBluntPerLevel * (clubQ - 1)) : "");
-        club.Add(text("stevethetroll_details_chop"), N(d.ClubChop),
-            clubQ > 1 ? N(d.ClubChop + d.ClubChopPerLevel * (clubQ - 1)) : "");
+        club.Add(text("stevethetroll_details_blunt"), N(d.ClubBlunt), Best(d.ClubBlunt, d.ClubBluntPerLevel, upgrades));
+        club.Add(text("stevethetroll_details_chop"), N(d.ClubChop), Best(d.ClubChop, d.ClubChopPerLevel, upgrades));
         club.Add(text("stevethetroll_details_pickaxe"), N(d.ClubPickaxe),
-            clubQ > 1 ? N(d.ClubPickaxe + d.ClubPickaxePerLevel * (clubQ - 1)) : "");
+            Best(d.ClubPickaxe, d.ClubPickaxePerLevel, upgrades));
         club.Add(text("stevethetroll_details_recipe"), Lines(d.ClubRecipe, false));
-        if (clubQ > 1)
+        if (upgrades > 0)
         {
             club.Add(text("stevethetroll_details_upgrade"), Lines(d.ClubRecipe, true));
         }
 
         club.Add(text("stevethetroll_details_station"),
             d.Station + " (" + text("stevethetroll_details_level") + " " + d.StationLevel + ")");
-        groups.Add(club);
-        return groups;
+        return club;
+    }
+
+    /// The value at the best quality; empty when the item cannot be upgraded.
+    private static string Best(float first, float perLevel, int upgrades)
+    {
+        return upgrades > 0 ? N(first + perLevel * upgrades) : "";
     }
 
     /// Armor at that quality (1 = base): base + perLevel x (quality - 1).

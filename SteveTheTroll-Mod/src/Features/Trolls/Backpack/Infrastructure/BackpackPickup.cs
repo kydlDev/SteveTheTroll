@@ -46,8 +46,8 @@ internal static partial class BackpackPickup
         InstancesField =
             AccessTools.Field(typeof(ItemDrop), "s_instances"); // static: FieldInfo, not a FieldRef (MISTAKES)
 
-    private static readonly List<Character> Trolls = new();
-    private static readonly List<Job> Jobs = new();
+    internal static readonly List<Character> Trolls = new();
+    internal static readonly List<Job> Jobs = new();
 
     private static readonly Dictionary<int, bool>
         AllowedDrop = new(); // per ItemDrop instance: is its prefab one of Allowed (the name needs string work)
@@ -64,7 +64,7 @@ internal static partial class BackpackPickup
     private static int _cursor; // where the drop scan stopped last tick (ScanBudget.StartIndex / NextCursor)
 
     // D-173: built once; the executor's delegates act on the drop / troll being worked on (no closure per item)
-    private static readonly PickupPipeline Pipeline = new();
+    internal static readonly PickupPipeline Pipeline = new();
     private static readonly PickupExecutor Executor = new(RequestCurrent, TakeCurrent);
     private static readonly ViewOwnership TrollOwner = new();
     private static ItemDrop _drop;
@@ -158,8 +158,8 @@ internal static partial class BackpackPickup
         _next = Time.time + 1f;
         Clock.Reset();
         Clock.Start();
-        FindTrolls();
-        MakeJobs();
+        PickupJobs.FindTrolls();
+        PickupJobs.MakeJobs();
         int picked = 0;
         List<ItemDrop> all = InstancesField != null ? InstancesField.GetValue(null) as List<ItemDrop> : null;
         if (Jobs.Count > 0 && all != null)
@@ -176,62 +176,6 @@ internal static partial class BackpackPickup
         }
 
         return passResult;
-    }
-
-    // Every living tamed troll of the world.
-    private static void FindTrolls()
-    {
-        Trolls.Clear();
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c))
-            {
-                Trolls.Add(c);
-            }
-        }
-
-        if (RuleLog.Due("BackpackPickup.FindTrolls:0", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("BackpackPickup.FindTrolls:0", RuleLog.StatusSeconds, $"BackpackPickup.FindTrolls: {Trolls.Count} troll(s)");
-        }
-    }
-
-    // One job per troll that collects at all.
-    private static void MakeJobs()
-    {
-        Jobs.Clear();
-        foreach (Character t in Trolls)
-        {
-            ZNetView view = t.GetComponent<ZNetView>();
-            if (view != null && view.IsValid() && Collects(t, view))
-            {
-                Jobs.Add(new Job { Troll = t, At = t.transform.position });
-            }
-        }
-
-        if (RuleLog.Due("BackpackPickup.MakeJobs:0", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("BackpackPickup.MakeJobs:0", RuleLog.StatusSeconds,
-                $"BackpackPickup.MakeJobs: {Jobs.Count} job(s) for {Trolls.Count} troll(s)");
-        }
-    }
-
-    // D-173: the troll-level checks are the pipeline's validation (owner / chest open / full); a drop-less probe
-    // answers whether the troll collects at all. D-144: a full backpack takes nothing.
-    private static bool Collects(Character t, ZNetView view)
-    {
-        bool owner = view.IsOwner();
-        OperationResponse<PickupAction> probe = Pipeline.Evaluate(new PickupInput(owner,
-            owner && BackpackStore.Busy(BackpackStore.Store(t)),
-            owner && BackpackStore.IsFullCached(view.GetZDO()), false, false, false));
-        bool collects = probe.Status == ResponseStatus.Success;
-        if (RuleLog.Due("BackpackPickup.Collects:229", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("BackpackPickup.Collects:229", RuleLog.StatusSeconds,
-                $"BackpackPickup.Collects: returns {collects} - owner {owner}, status {probe.Status}");
-        }
-
-        return collects;
     }
 
     // The scan of the dropped items under the frame budget, then the collect phase. Returns how many were picked up.

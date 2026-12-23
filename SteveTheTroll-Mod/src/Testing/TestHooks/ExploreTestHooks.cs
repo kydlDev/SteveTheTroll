@@ -56,18 +56,18 @@ internal static class ExploreTestHooks
     [TestHook("stt.exploreStats")]
     private static string ExploreStats()
     {
-        return "explore steps " + TrollFarmer.ExploreStepsTotal;
+        return "explore steps " + FarmExplorer.StepsTotal;
     }
 
     /// At least `min` exploration steps were taken since stt.reset. Expected outcome: true once.
     [TestHook("stt.exploredAtLeast")]
     private static bool ExploredAtLeast(int min)
     {
-        return TrollFarmer.ExploreStepsTotal >= min;
+        return FarmExplorer.StepsTotal >= min;
     }
 
     /// Destroys every source the troll's farmer could target (trees, stumps, logs, rocks, bushes - what
-    /// TrollFarming.Gather finds) within `radius` m of the player, in the loaded scene; stt.clearAround leaves stumps,
+    /// FarmGather.Gather finds) within `radius` m of the player, in the loaded scene; stt.clearAround leaves stumps,
     /// bushes and old logs (run 143626: the "farmed out" troll still found them). Expected outcome: how many were
     /// destroyed.
     [TestHook("stt.clearSources")]
@@ -78,7 +78,7 @@ internal static class ExploreTestHooks
         int n = 0;
         for (int pass = 0; pass < Passes; pass++)
         {
-            TrollFarming.Gather(p.transform.position, radius, list);
+            FarmGather.Gather(p.transform.position, radius, list);
             foreach (TrollFarming.Candidate c in list)
             {
                 if (c.G == null)
@@ -178,7 +178,7 @@ internal static class ExploreTestHooks
     {
         Player p = Player.m_localPlayer;
         var list = new List<TrollFarming.Candidate>();
-        TrollFarming.Gather(p.transform.position, radius, list);
+        FarmGather.Gather(p.transform.position, radius, list);
         int alive = 0;
         foreach (TrollFarming.Candidate c in list)
         {
@@ -207,7 +207,7 @@ internal static class ExploreTestHooks
         return quiet >= seconds;
     }
 
-    /// How many farm sources (what TrollFarming.Gather finds, so stumps, bushes and old logs too) are still within
+    /// How many farm sources (what FarmGather.Gather finds, so stumps, bushes and old logs too) are still within
     /// `radius` m of the player, in the loaded scene; the first five are logged with name, position and ZDO owner. Run
     /// 144859: a stump was found by the troll right after stt.clearSources - this tells whether it survived the
     /// clearing or appeared afterwards. Expected outcome: 0 after stt.clearSources.
@@ -216,7 +216,7 @@ internal static class ExploreTestHooks
     {
         Player p = Player.m_localPlayer;
         var list = new List<TrollFarming.Candidate>();
-        TrollFarming.Gather(p.transform.position, radius, list);
+        FarmGather.Gather(p.transform.position, radius, list);
         int shown = 0;
         foreach (TrollFarming.Candidate c in list)
         {
@@ -233,7 +233,7 @@ internal static class ExploreTestHooks
                 viewText = v.IsValid() ? "valid, owner here " + v.IsOwner() : "invalid";
             }
 
-            ModLog.Info("ExploreTestHooks: source left: " + c.G.name + " (" + TrollFarming.KindOf(c.G) + ") at " +
+            ModLog.Info("ExploreTestHooks: source left: " + c.G.name + " (" + FarmTiers.KindOf(c.G) + ") at " +
                         c.Pos.ToString("F0", CultureInfo.InvariantCulture) + ", " + Vector3.Distance(p.transform.position, c.Pos).ToString("F0", CultureInfo.InvariantCulture) +
                         " m from the player, ZNetView " +
                         viewText);
@@ -249,6 +249,6 @@ internal static class ExploreTestHooks
     {
         ModSettings.FarmMaxRange.Reset();
         ModSettings.FarmLongRange.Reset();
-        TrollFarmer.ExploreStepsTotal = 0;
+        FarmExplorer.StepsTotal = 0;
     }
 }

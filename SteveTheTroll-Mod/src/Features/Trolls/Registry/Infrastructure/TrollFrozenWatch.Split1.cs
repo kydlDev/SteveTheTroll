@@ -23,7 +23,7 @@ internal static partial class TrollFrozenWatch
     /// Removes the troll's scene object but keeps its ZDO (position, inventory, owner, tame state): the view lets go of
     /// the ZDO, the scene forgets the instance, then only the GameObject is destroyed. Expected outcome: true when
     /// done; false (nothing changed) when the scene's instance table cannot be reached.
-    private static bool DropInstanceKeepZdo(ZNetView view)
+    internal static bool DropInstanceKeepZdo(ZNetView view)
     {
         if (RuleLog.Due("Watch.DropInstanceKeepZdo", RuleLog.StatusSeconds))
         {
@@ -57,7 +57,7 @@ internal static partial class TrollFrozenWatch
     }
 
 
-    private static void CatchUp(ZDO z, Character c, Watch w, Vector3 pos, long me)
+    internal static void CatchUp(ZDO z, Character c, Watch w, Vector3 pos, long me)
     {
         float d;
         HubInfo hub = HubRegistry.Nearest(me, pos, out d);
@@ -104,7 +104,7 @@ internal static partial class TrollFrozenWatch
     }
 
 
-    private static void Tell(Watch w, Vector3 pos, float still)
+    internal static void Tell(Watch w, Vector3 pos, float still)
     {
         if (RuleLog.Due("Watch.Tell", RuleLog.StatusSeconds))
         {
@@ -119,7 +119,7 @@ internal static partial class TrollFrozenWatch
     }
 
 
-    private sealed class Watch
+    internal sealed class Watch
     {
         internal Vector3 Pos;
         internal FrozenStage Stage;

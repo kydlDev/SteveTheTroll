@@ -10,7 +10,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 ///     the Troll Club and tamed trolls may break, the boosted spawns' item set, the global taming cap, the set's
 ///     stagger resistance and the tamed trolls' swim speed.
 /// </summary>
-public static partial class BreakRules
+internal static partial class BreakRules
 {
     /// D-120: prefab name starts the Troll Club breaks (case-insensitive): Yggdrasil shoots, scorched (Ashlands) trees,
     /// giant remains, petrified Gammeltrolls. Timberwood trees are found by their drops (TimberDrop) because their
@@ -275,14 +275,7 @@ public static partial class BreakRules
 
         if (!setActive)
         {
-            const string logSet = LogSet;
-            if (RuleLog.Due("BreakRules.BoostedSet:136", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("BreakRules.BoostedSet:136", RuleLog.StatusSeconds,
-                    $"BreakRules.BoostedSet: returns {logSet}");
-            }
-
-            return logSet;
+            return RuleLog.Decision("BreakRules.BoostedSet.LogSet", LogSet);
         }
 
         string boostedSet = roll < 0.5f ? UnarmedSet : LogSet;

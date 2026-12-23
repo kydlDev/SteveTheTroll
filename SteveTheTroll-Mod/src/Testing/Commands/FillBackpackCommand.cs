@@ -29,7 +29,7 @@ internal sealed class FillBackpackCommand : SttCommand
         ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
         if (p == null || drop == null)
         {
-            Console.instance.Print($"stt_fillbackpack: no player / no item '{item}'");
+            Say($"stt_fillbackpack: no player / no item '{item}'");
         }
         else
         {
@@ -44,7 +44,7 @@ internal sealed class FillBackpackCommand : SttCommand
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
         if (view == null || !view.IsValid() || !view.IsOwner())
         {
-            Console.instance.Print("stt_fillbackpack: no tamed troll of yours within 30 m");
+            Say("stt_fillbackpack: no tamed troll of yours within 30 m");
         }
         else
         {
@@ -53,7 +53,7 @@ internal sealed class FillBackpackCommand : SttCommand
                         TrollOrderService.Send(new FarmFocusCommand(troll, "", true));
             ModLog.Info(
                 $"FillBackpackCommand: {TrollTaming.Tag(troll)} got {stacks} stack(s) of {item}, farming {sent}");
-            Console.instance.Print($"stt_fillbackpack: {stacks} stack(s) of {item} added; the troll heads home");
+            Say($"stt_fillbackpack: {stacks} stack(s) of {item} added; the troll heads home");
         }
     }
 

@@ -16,6 +16,10 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// <summary>Part 2 of TrollFarmer (split out so the class stays under the size limit).</summary>
 internal sealed partial class TrollFarmer
 {
+    private readonly ApproachMeter _approach = new();
+    private readonly FarmFriendDetour _friend = new();
+    private readonly SwingLadder _ladder = new();
+
     private const double SwingLogSeconds = 3.0;
     private const float ReachShare = 0.7f;
     private const float AroundMetres = 0.6f;
@@ -146,7 +150,7 @@ internal sealed partial class TrollFarmer
         {
             _nextLog = Time.time + LogSeconds;
             ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " -> " + Target.name + " (" +
-                           TrollFarming.KindOf(Target) + ", " + CurrentItem + ") " + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
+                           FarmTiers.KindOf(Target) + ", " + CurrentItem + ") " + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
                            v.Reach.ToString("F1", CultureInfo.InvariantCulture)
                            + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1", CultureInfo.InvariantCulture) + " m, " + _ladder +
                            ", attacks " + Attacks + ", stuck " + _approach.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");

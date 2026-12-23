@@ -60,15 +60,11 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     // re-created, the new TrollFarmer knew nothing of the walk and farmed where it stood, 60 m short): the walk is
     // flagged in the troll's ZDO (owner write); a new farm job with the flag set resumes the walk.
     internal const string SpotWalkKey = "stt_spot_walk";
-    private readonly ApproachMeter _approach = new();
 
     private readonly Dictionary<GameObject, float> _bad = new();
     private readonly List<TrollFarming.Candidate> _cands = new();
-    private readonly FarmFriendDetour _friend = new();
-    private readonly SwingLadder _ladder = new();
     private MonsterAI _ai;
     private bool _announce;
-    private bool _saidNothing;
     private bool _toSpot;
     private TrollContext _ctx;
 
@@ -78,10 +74,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
 
     private FarmingExecutor _executor;
 
-    private float
-        _exploreHeading = float.NaN; // D-189: the direction a farmed-out troll walks on in (NaN = not exploring)
-
-    private int _exploreSteps;
     private Collider _hit;
     private Humanoid _me;
     private float _nextSearch;
@@ -90,7 +82,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private float _stepUntil;
     private float _nextFullCheck;
     private float _travelStart;
-    private float _nextNothingLog;
     private GameObject _ordered; // the source an order named (Force) - kept across fights (Retarget)
     private FarmingPipeline _pipeline;
 
@@ -99,8 +90,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private Vector3 _travelTo;
     private FarmTool _tool;
     private FarmHomeTrip _trip;
+    private FarmExplorer _explorer;
     private ItemDrop.ItemData _weapon;
-    internal static int ExploreStepsTotal { get; set; } // D-189: the lab reads it
 
     /// The source this farmer works on now (null = none). D-177: read by the stt.farmersOn test hook.
     internal GameObject Target { get; private set; }
@@ -110,6 +101,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     internal bool GoingHome { get; private set; }
 
     internal FarmSpotMemory Spots { get; private set; }
+    internal Humanoid Body => _ctx.Humanoid;
+    private string KindOfTarget => FarmTiers.KindOf(Target);
     internal ITrollMovement Movement => _ctx.Capabilities.Movement;
 
     /// Full backpack: on its way to unload (D-062).
@@ -141,6 +134,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         _ctx = new TrollContext(GetComponent<Character>());
         Spots = new FarmSpotMemory(this);
         _trip = new FarmHomeTrip(this);
+        _explorer = new FarmExplorer(this);
         _tool = new FarmTool(this);
         _pipeline = new FarmingPipeline();
         // the executor owns the actions: bound once here (method groups), never per frame
@@ -306,18 +300,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
             return force;
         }
 
-        string item =
-            ReadableName.FromPrefab(
-                Utils.GetPrefabName(source)); // D-214: English words when it yields none of the known items
-        foreach (TrollFocus.Goal g in TrollFocus.DefaultOrder)
-        {
-            if (TrollFarming.Yields(source, g.Item))
-            {
-                item = g.Item;
-                break;
-            }
-        }
-
+        string item = FarmOrderItem.Of(source);
         Target = source;
         _ordered = source;
         _hit = col;
@@ -328,7 +311,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         ResetTries();
         _nextSearch = Time.time + SearchSeconds;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " ordered to break " + source.name + " (" +
-                    TrollFarming.KindOf(source) + ", " + item + ")");
+                    KindOfTarget + ", " + item + ")");
         bool forceResult = Target == source;
         if (RuleLog.Due("TrollFarmer.Force:329", RuleLog.StatusSeconds))
         {
@@ -338,9 +321,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         return forceResult;
     }
 
-    /// The facts the farming gate decides on (D-170), read in one place for Step and for PeekGate. Expected outcome:
+    /// The facts the farming gate decides on (D-170), read in one place for Step and for FarmGatePeek. Expected outcome:
     /// the input as Step has always built it.
-    private FarmGateInput GateInput(bool alive, bool follow, bool fighting, TrollRecovery rec, bool hasWeapon)
+    internal FarmGateInput GateInput(bool alive, bool follow, bool fighting, TrollRecovery rec, bool hasWeapon)
     {
         if (RuleLog.Due("TrollFarmer.GateInput", RuleLog.StatusSeconds))
         {
@@ -361,44 +344,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
             Home = GoingHome,
             HasWeapon = hasWeapon
         };
-    }
-
-    /// 2026-11-09 (analysis of instruction-latency: "home flag set" is not "the troll is allowed to walk home"): what
-    /// the farming gate would decide for this troll now, and the facts behind it, WITHOUT driving anything (read-only,
-    /// for the stt.gateGoesHome test hook). A fight target, a follow order or a running recovery manoeuvre come before
-    /// GoHome in FarmGateRules.Decide, so a home order given then is accepted and the flag is set, but the troll does
-    /// not walk - this tells a test which of the two failed. Expected outcome: "GoHome (...)" when the troll walks
-    /// home.
-    internal string PeekGate()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"TrollFarmer.PeekGate: entered (tick {Environment.TickCount})");
-        }
-
-        MonsterAI ai = GetComponent<MonsterAI>();
-        Humanoid me = _ctx.Humanoid;
-        bool alive = me != null && !me.IsDead() && ai != null;
-        Character target = alive ? ai.GetTargetCreature() : null;
-        FarmGateInput input = GateInput(alive, alive && ai.GetFollowTarget() != null, target != null,
-            GetComponent<TrollRecovery>(), true);
-        FarmAction action = FarmGateRules.Decide(input);
-        if (action == FarmAction.CheckFull)
-        {
-            input = input
-                // a full check that finds the backpack not full changes nothing else (Step does the same)
-                .Without(action);
-            action = FarmGateRules.Decide(input);
-        }
-
-        string peekGate = action + " (" + input + ", target " + (target != null ? target.name : "none") + ")";
-        if (RuleLog.Due("TrollFarmer.PeekGate:394", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarmer.PeekGate:394", RuleLog.StatusSeconds,
-                $"TrollFarmer.PeekGate: returns {peekGate}");
-        }
-
-        return peekGate;
     }
 
     /// One AI step. Expected outcome: returns whether farming drove the troll this frame (true = the game's AI is
@@ -426,25 +371,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         }
 
         return result;
-    }
-
-    // Says when the farming step runs again after a stall.
-    private void LogResumed()
-    {
-        if (_stallLogged)
-        {
-            _stallLogged = false;
-            ZNetView view = GetComponent<ZNetView>();
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farming step RESUMED after " +
-                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s without one - target " +
-                        (Target != null ? Target.name : "none") +
-                        ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
-        }
-
-        if (RuleLog.Due("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds, $"TrollFarmer.LogResumed: done - stall logged {_stallLogged}");
-        }
     }
 
     // The gate input of this step, then the passes of decide / perform.

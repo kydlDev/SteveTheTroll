@@ -7,7 +7,7 @@ namespace SteveTheTroll.Fit;
 
 /// <summary>The foot the figure stands on: its world position, its forward (FootForward) and which foot it
 /// is.</summary>
-public readonly record struct FootFrame
+internal readonly record struct FootFrame
 {
     public FootFrame(Vector3 position, Vector3 forward, bool left)
     {
@@ -23,7 +23,7 @@ public readonly record struct FootFrame
 
 /// <summary>Where the figure stands in the foot frame: offsets (m), yaw (degrees) and the lowest vertex below the
 /// pivot.</summary>
-public readonly record struct FigureOffset
+internal readonly record struct FigureOffset
 {
     public FigureOffset(float forward, float side, float up, float yawDeg, float bottomBelowPivot)
     {
@@ -42,7 +42,7 @@ public readonly record struct FigureOffset
 }
 
 /// <summary>The troll's log: its root and the mesh that gives its size.</summary>
-public readonly record struct LogParts
+internal readonly record struct LogParts
 {
     public LogParts(Transform root, MeshFilter mesh)
     {
@@ -56,7 +56,7 @@ public readonly record struct LogParts
 
 /// <summary>The fitted log placement: figure height, length ratio, offset ratio (figure frame) and euler
 /// angles.</summary>
-public readonly record struct LogFit
+internal readonly record struct LogFit
 {
     public LogFit(float height, float lengthRatio, Vector3 offsetRatio, Vector3 euler)
     {
@@ -80,7 +80,7 @@ public readonly record struct LogFit
 ///     lowest vertex sits `up` metres above the foot bone; `forward` / `side` move it in that frame (side + = outward
 ///     from the body, mirrored per foot).
 /// </summary>
-public static class TrollFitMath
+internal static class TrollFitMath
 {
     /// Feet never turn further than this from the player's forward (D-029 clamp; the idle stance measured 16 / 64 deg).
     internal const float MaxFootTurnDeg = FitGeometry.MaxFootTurnDeg;

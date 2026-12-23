@@ -36,10 +36,9 @@ public class TargetRulesTests
         return (bool)ModAssembly.Call(T, "Blocked", P(0f, 0f), P(0f, gz), P(ox, oz), Prod("Ahead"), Prod("HalfWidth"));
     }
 
-    private static bool BlockedAt(float mx, float mz, float gx, float gz, float ox, float oz, float ahead = float.NaN,
-        float half = float.NaN)
+    private static bool BlockedAt(object me, object goal, object other, float ahead = float.NaN, float half = float.NaN)
     {
-        return (bool)ModAssembly.Call(T, "Blocked", P(mx, mz), P(gx, gz), P(ox, oz),
+        return (bool)ModAssembly.Call(T, "Blocked", me, goal, other,
             float.IsNaN(ahead) ? Prod("Ahead") : ahead, float.IsNaN(half) ? Prod("HalfWidth") : half);
     }
 
@@ -48,37 +47,37 @@ public class TargetRulesTests
     [Test]
     public void Blocked_DiagonalApproach_FriendOnTheLine()
     {
-        Assert.That(BlockedAt(0f, 0f, 10f, 10f, 2f, 2f), Is.True);
+        Assert.That(BlockedAt(P(0f, 0f), P(10f, 10f), P(2f, 2f)), Is.True);
     }
 
     [Test]
     public void NotBlocked_DiagonalApproach_FriendBesideTheLine()
     {
-        Assert.That(BlockedAt(0f, 0f, 10f, 10f, 6f, 0f), Is.False);
+        Assert.That(BlockedAt(P(0f, 0f), P(10f, 10f), P(6f, 0f)), Is.False);
     }
 
     [Test]
     public void Blocked_OffsetStart_FriendOnTheLine()
     {
-        Assert.That(BlockedAt(-30f, 47f, -30f, 60f, -30.5f, 49.5f), Is.True);
+        Assert.That(BlockedAt(P(-30f, 47f), P(-30f, 60f), P(-30.5f, 49.5f)), Is.True);
     }
 
     [Test]
     public void NotBlocked_FriendBehindTheFarmer()
     {
-        Assert.That(BlockedAt(0f, 0f, 0f, 10f, 0f, -2f), Is.False);
+        Assert.That(BlockedAt(P(0f, 0f), P(0f, 10f), P(0f, -2f)), Is.False);
     }
 
     [Test]
     public void NotBlocked_FriendBeyondTheLookAhead()
     {
-        Assert.That(BlockedAt(0f, 0f, 0f, 20f, 0f, 6f), Is.False);
+        Assert.That(BlockedAt(P(0f, 0f), P(0f, 20f), P(0f, 6f)), Is.False);
     }
 
     [Test]
     public void NotBlocked_FriendPastTheGoal()
     {
-        Assert.That(BlockedAt(0f, 0f, 0f, 2f, 0f, 3f), Is.False,
+        Assert.That(BlockedAt(P(0f, 0f), P(0f, 2f), P(0f, 3f)), Is.False,
             "a friend past the goal is not in the way (the walker stops at the goal)");
     }
 
@@ -96,9 +95,8 @@ public class TargetRulesTests
                          new[] { 0f, 6f }
                      })
             {
-                bool straight = BlockedAt(0f, 0f, 0f, 10f, f[0], f[1]);
-                bool turned = BlockedAt(100f, -50f, 100f + -s * 10f, -50f + c * 10f, 100f + (c * f[0] - s * f[1]),
-                    -50f + (s * f[0] + c * f[1]));
+                bool straight = BlockedAt(P(0f, 0f), P(0f, 10f), P(f[0], f[1]));
+                bool turned = BlockedAt(P(100f, -50f), P(100f + -s * 10f, -50f + c * 10f), P(100f + (c * f[0] - s * f[1]), -50f + (s * f[0] + c * f[1])));
                 Assert.That(turned, Is.EqualTo(straight),
                     "friend at (" + f[0] + "," + f[1] + ") turned by " + deg + " degrees");
             }

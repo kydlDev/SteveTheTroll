@@ -162,7 +162,7 @@ internal sealed class FarmSpotMemory
                                            || TrollNoHit.InsideAny(noHitCircles, p)
                                            || (hub != null &&
                                                !HubRules.FarmAllowed(true, HubGeometry.FromEdge(hub.Pos, p)));
-        bool found = TrollFarming.FindFar(from,
+        bool found = FarSources.FindFar(from,
             new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), tier,
             goals, farSkip, out pos, out item);
         ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(_troll) + " long-range search: " + TrollFarming.LastFar);

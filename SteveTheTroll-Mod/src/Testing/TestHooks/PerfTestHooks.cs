@@ -126,9 +126,9 @@ internal static class PerfTestHooks
     }
 
     // ---- 2026-11-27 (user: p95 / p99 tick time and allocations per tick asserted by a lab suite): the per-tick
-    // statistics Plugin.Run records while this is on ----
+    // statistics TickRunner.Run records while this is on ----
 
-    /// Starts recording every Plugin.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book. Expected
+    /// Starts recording every TickRunner.Run tick (TickStats: time, allocated bytes, GC flag) from a clean book. Expected
     /// outcome: 0 names recorded.
     [TestHook("stt.tickStatsStart")]
     private static int TickStatsStart()
@@ -136,7 +136,7 @@ internal static class PerfTestHooks
         TickStatsBook.Reset();
         TickStatsBook.Enabled = true;
         ModLog.Info(
-            $"PerfTestHooks: tick statistics started - every Plugin.Run tick is recorded now (ring " +
+            $"PerfTestHooks: tick statistics started - every TickRunner.Run tick is recorded now (ring " +
             $"of {TickStats.Capacity} per tick name)");
         return TickStatsBook.Names().Count;
     }

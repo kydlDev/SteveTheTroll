@@ -98,7 +98,19 @@ internal sealed class SignMenuView
     private void Build()
     {
         _content.Clear();
+        AddNamePart();
+        AddFontPart();
+        AddStylePart();
+        AddPlacePart();
+        AddColourPart();
+        AddPreferredPart();
+        AddBottomPart();
+        UiLog.Verbose("SignMenuView.Build: page built");
+    }
 
+    // The name and the emoji buttons.
+    private void AddNamePart()
+    {
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_name")));
         _content.Add(UiControls.TextField(Name, _host.MaxLetters * Double, v =>
         {
@@ -118,7 +130,12 @@ internal sealed class SignMenuView
 
         _content.Add(UiControls.Row(_host.T("stevethetroll_sign_emoji"), emo));
         _content.Add(UiControls.Note(_host.T("stevethetroll_sign_emoji_note")));
+        UiLog.Verbose("SignMenuView.AddNamePart: added");
+    }
 
+    // The font of the whole text.
+    private void AddFontPart()
+    {
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_text")));
         var fonts = new List<string> { "" };
         fonts.AddRange(_host.Fonts);
@@ -128,6 +145,12 @@ internal sealed class SignMenuView
                 Style.Font = f;
                 Changed("font");
             })));
+        UiLog.Verbose("SignMenuView.AddFontPart: added");
+    }
+
+    // Bold, italic, underline, strike-through and upper case.
+    private void AddStylePart()
+    {
         _content.Add(UiControls.Row(_host.T("stevethetroll_sign_style"), UiControls.Line(
             UiControls.Toggle(_host.T("stevethetroll_sign_bold"), Style.Bold, on =>
             {
@@ -154,6 +177,12 @@ internal sealed class SignMenuView
                 Style.Upper = on;
                 Changed("upper case");
             }))));
+        UiLog.Verbose("SignMenuView.AddStylePart: added");
+    }
+
+    // Alignment and the space between the letters.
+    private void AddPlacePart()
+    {
         var aligns = new List<string> { "l", "c", "r" };
         _content.Add(UiControls.Row(_host.T("stevethetroll_sign_align"), UiControls.Dropdown(aligns,
             Style.Align.ToString(), AlignName, a =>
@@ -167,7 +196,12 @@ internal sealed class SignMenuView
                 Style.Spacing = v;
                 Changed("spacing");
             })));
+        UiLog.Verbose("SignMenuView.AddPlacePart: added");
+    }
 
+    // The colour of the whole text and of single letters.
+    private void AddColourPart()
+    {
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_colour")));
         (VisualElement baseRoot, _) = UiControls.ColorPicker(Style.Color, BaseColour);
         _content.Add(baseRoot);
@@ -193,7 +227,12 @@ internal sealed class SignMenuView
             UiControls.Button(_host.T("stevethetroll_sign_clear"), ClearLetters)));
         (VisualElement letterRoot, _) = UiControls.ColorPicker(_letterColour, LetterColour);
         _content.Add(letterRoot);
+        UiLog.Verbose("SignMenuView.AddColourPart: added");
+    }
 
+    // The player's own saved look.
+    private void AddPreferredPart()
+    {
         _content.Add(UiControls.Heading(_host.T("stevethetroll_sign_pref")));
         _content.Add(UiControls.Line(
             UiControls.Button(_host.T("stevethetroll_sign_pref_save"), () =>
@@ -203,7 +242,12 @@ internal sealed class SignMenuView
             }),
             UiControls.Button(_host.T("stevethetroll_sign_pref_use"), UsePreferred),
             UiControls.Button(_host.T("stevethetroll_sign_reset"), ResetStyle)));
+        UiLog.Verbose("SignMenuView.AddPreferredPart: added");
+    }
 
+    // The status line, Save and Cancel.
+    private void AddBottomPart()
+    {
         _status = UiControls.Note("");
         _content.Add(_status);
         VisualElement bottom = UiControls.Line(
@@ -212,6 +256,7 @@ internal sealed class SignMenuView
         bottom.style.justifyContent = Justify.FlexEnd;
         bottom.style.marginTop = BottomGap;
         _content.Add(bottom);
+        UiLog.Verbose("SignMenuView.AddBottomPart: added");
     }
 
     internal static VisualElement Grow(VisualElement e)

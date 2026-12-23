@@ -33,9 +33,12 @@ public class CoreFoundationTests
     public void NonSuccess_HasDefaultValue_AndIsNotSuccess(string kind)
     {
         var s = (ResponseStatus)Enum.Parse(typeof(ResponseStatus), kind);
-        OperationResponse<string> r = s == ResponseStatus.Rejected ? OperationResponse<string>.Rejected("no") :
-            s == ResponseStatus.Ignored ? OperationResponse<string>.Ignored("no") :
-            OperationResponse<string>.Failed("no");
+        OperationResponse<string> r = s switch
+        {
+            ResponseStatus.Rejected => OperationResponse<string>.Rejected("no"),
+            ResponseStatus.Ignored => OperationResponse<string>.Ignored("no"),
+            _ => OperationResponse<string>.Failed("no")
+        };
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(s));

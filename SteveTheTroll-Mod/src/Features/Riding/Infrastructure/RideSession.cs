@@ -327,17 +327,17 @@ internal static class RideSession
 
     /// Writes the mount file (relog recovery). Expected outcome: true when the file holds `text`; a failed write is
     /// logged and the ride goes on without the file.
-    private static bool WriteMountFile(string text)
+    private static bool WriteMountFile(string line)
     {
         string path = FilePath();
         try
         {
-            File.WriteAllText(path, text);
+            File.WriteAllText(path, line);
         }
         catch (IOException ex)
         {
             ModLog.Warn(
-                $"RideSession.WriteMountFile: {ex.GetType().FullName}: {ex.Message} while writing {text.Length} " +
+                $"RideSession.WriteMountFile: {ex.GetType().FullName}: {ex.Message} while writing {line.Length} " +
                 $"character(s) to {MountFile.FileName} - the file is in use or the disk refused it; the ride " +
                 $"continues, only the relog recovery of this ride is missing");
         }
@@ -349,7 +349,7 @@ internal static class RideSession
                 $"without relog recovery");
         }
 
-        bool writeMountFile = File.Exists(path) && new FileInfo(path).Length == text.Length;
+        bool writeMountFile = File.Exists(path) && new FileInfo(path).Length == line.Length;
         if (RuleLog.Due("RideSession.WriteMountFile:386", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RideSession.WriteMountFile:386", RuleLog.StatusSeconds,

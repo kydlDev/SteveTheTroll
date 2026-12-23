@@ -26,8 +26,6 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static partial class TrollDepot
 {
-    private const int NobodysId = 424242;
-    private const int MostReserved = 100;
     private const float BeyondMetres = 15f;
 
     internal const string FlagKey = "stt_depot";
@@ -54,7 +52,7 @@ internal static partial class TrollDepot
     // D-149 (review: two trolls could pick the same chest before either is within BusyRadius): a troll that gets a
     // chest from Plan reserves it for ReserveSeconds (a stuck / dead / given-up troll frees it by time); Unload frees
     // the troll's reservations.
-    private const float ReserveSeconds = 90f;
+    internal const float ReserveSeconds = 90f;
 
     private const float HubAnchorMetres = 1f;
 
@@ -64,7 +62,7 @@ internal static partial class TrollDepot
     private static readonly List<Container> PlanChests = new();
     private static readonly List<DepotCandidate> PlanFacts = new();
     private static readonly UnloadPipeline Unloads = new();
-    private static readonly Dictionary<int, KeyValuePair<int, float>> Reserved = new();
+    internal static readonly Dictionary<int, KeyValuePair<int, float>> Reserved = new();
 
     private static readonly Dictionary<int, Container> Retry = new();
     private static float _nextRetry;
@@ -278,7 +276,7 @@ internal static partial class TrollDepot
             PlanChests.Add(c);
             bool room = c.GetInventory().HaveEmptySlot();
             bool crowded = room && Busy(c.transform.position, troll);
-            bool reserved = room && ReservedByOther(c, troll);
+            bool reserved = room && DepotReservations.ReservedByOther(c, troll);
             // #30: only a chest the troll could actually walk to is asked about (the path search is the expensive part)
             bool reachable = !room || crowded || reserved || DepotSpots.CanReach(troll, c.transform.position);
             if (!reachable)
@@ -306,7 +304,7 @@ internal static partial class TrollDepot
         bool chosenReachable = PlanFacts[plan.Chosen].Reachable;
         int busy = plan.Skipped;
         Vector3 at = chosen.transform.position;
-        Reserve(chosen, troll);
+        DepotReservations.Reserve(chosen, troll);
         PlanChests.Clear();
         string noPathText = chosenReachable ? "" : " - this one has none either, walking there anyway";
         ModLog.Info($"TrollDepot: {TrollTaming.Tag(troll)} unloads at the depot chest {best:F1} m away" +
@@ -358,67 +356,6 @@ internal static partial class TrollDepot
         }
 
         return false;
-    }
-
-    private static bool ReservedByOther(Container c, Character me)
-    {
-        if (RuleLog.Due("TrollDepot.ReservedByOther", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.ReservedByOther", RuleLog.StatusSeconds, $"TrollDepot.ReservedByOther(c={c}, me={me})");
-        }
-
-        KeyValuePair<int, float> r;
-        return Reserved.TryGetValue(c.GetInstanceID(), out r) &&
-               DepotRules.ReservedByOther(r.Key, r.Value, me.GetInstanceID(), Time.time, ReserveSeconds);
-    }
-
-    private static void Reserve(Container c, Character me)
-    {
-        if (RuleLog.Due("TrollDepot.Reserve", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.Reserve", RuleLog.StatusSeconds, $"TrollDepot.Reserve(c={c}, me={me})");
-        }
-
-        if (Reserved.Count > MostReserved)
-        {
-            Reserved.Clear();
-        }
-
-        Reserved[c.GetInstanceID()] = new KeyValuePair<int, float>(me.GetInstanceID(), Time.time);
-    }
-
-    /// D-160 (test hooks): reserves a chest for a troll that does not exist, as a troll on its way would.
-    internal static void ReserveForTest(Container c)
-    {
-        if (RuleLog.Due("TrollDepot.ReserveForTest", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.ReserveForTest", RuleLog.StatusSeconds, $"TrollDepot.ReserveForTest(c={c})");
-        }
-
-        Reserved[c.GetInstanceID()] = new KeyValuePair<int, float>(-NobodysId, Time.time);
-    }
-
-    private static void Release(Character me)
-    {
-        if (RuleLog.Due("TrollDepot.Release", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.Release", RuleLog.StatusSeconds, $"TrollDepot.Release(me={me})");
-        }
-
-        int id = me.GetInstanceID();
-        var mine = new List<int>();
-        foreach (KeyValuePair<int, KeyValuePair<int, float>> kv in Reserved)
-        {
-            if (kv.Value.Key == id)
-            {
-                mine.Add(kv.Key);
-            }
-        }
-
-        foreach (int k in mine)
-        {
-            Reserved.Remove(k);
-        }
     }
 
     /// Moves everything from the troll's backpack into the owner's depot chests near the bed, building more depots when

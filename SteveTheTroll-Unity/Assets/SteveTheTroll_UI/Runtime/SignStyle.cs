@@ -16,6 +16,19 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal sealed class SignStyle
 {
+    // the keys whose value is taken as it is
+    private static readonly Dictionary<string, Action<SignStyle, string>> Setters = new()
+    {
+        { "font", (s, val) => s.Font = val },
+        { "size", (_, _) => { } }, // old pool-sign styles carry a size: ignored
+        { "b", (s, val) => s.Bold = val == "1" },
+        { "i", (s, val) => s.Italic = val == "1" },
+        { "u", (s, val) => s.Underline = val == "1" },
+        { "s", (s, val) => s.Strike = val == "1" },
+        { "up", (s, val) => s.Upper = val == "1" },
+        { "al", (s, val) => s.Align = val == "l" || val == "r" ? val[0] : 'c' }
+    };
+
     private const float WidestSpacing = 50f;
     private const int DigitsPerChannel = 2;
     private const int FirstArrow = 0x2190;
@@ -153,53 +166,38 @@ internal sealed class SignStyle
 
     private static void ApplyKey(SignStyle s, string key, string val, List<string> problems)
     {
-        switch (key)
+        if (Setters.TryGetValue(key, out Action<SignStyle, string> set))
         {
-            case "font":
-                s.Font = val;
-                break;
-            case "size":
-                // old pool-sign styles carry a size: ignored
-                break;
-            case "b":
-                s.Bold = val == "1";
-                break;
-            case "i":
-                s.Italic = val == "1";
-                break;
-            case "u":
-                s.Underline = val == "1";
-                break;
-            case "s":
-                s.Strike = val == "1";
-                break;
-            case "up":
-                s.Upper = val == "1";
-                break;
-            case "al":
-                s.Align = val == "l" || val == "r" ? val[0] : 'c';
-                break;
-            case "col":
-                string hex = Hex(val);
-                if (hex != null)
-                {
-                    s.Color = hex;
-                }
-                else
-                {
-                    problems?.Add("bad colour '" + val + "'");
-                }
+            set(s, val);
+        }
+        else if (key == "sp")
+        {
+            s.Spacing = Num(val, 0f, problems, key);
+        }
+        else if (key == "lc")
+        {
+            ReadLetters(s, val, problems);
+        }
+        else if (key == "col")
+        {
+            ApplyColour(s, val, problems);
+        }
+        else
+        {
+            problems?.Add("unknown key '" + key + "'");
+        }
+    }
 
-                break;
-            case "sp":
-                s.Spacing = Num(val, 0f, problems, key);
-                break;
-            case "lc":
-                ReadLetters(s, val, problems);
-                break;
-            default:
-                problems?.Add("unknown key '" + key + "'");
-                break;
+    private static void ApplyColour(SignStyle s, string val, List<string> problems)
+    {
+        string hex = Hex(val);
+        if (hex != null)
+        {
+            s.Color = hex;
+        }
+        else
+        {
+            problems?.Add("bad colour '" + val + "'");
         }
     }
 

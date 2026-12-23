@@ -19,27 +19,12 @@ namespace SteveTheTroll.Tests.Unit;
 public class FarmingV2Tests
 {
     // ---- FarmGateRules: every branch in priority order ----
-    private static FarmGateInput G(bool alive = true, bool owner = true, bool follow = false, bool unloading = false,
-        bool fighting = false, bool recovery = false, bool fullDue = false, bool home = false, bool weapon = true)
-    {
-        return new FarmGateInput
-        {
-            Alive = alive,
-            IsOwner = owner,
-            FollowOrder = follow,
-            Unloading = unloading,
-            Fighting = fighting,
-            RecoveryBusy = recovery,
-            FullCheckDue = fullDue,
-            Home = home,
-            HasWeapon = weapon
-        };
-    }
+    private static readonly FarmGateInput Free = new() { Alive = true, IsOwner = true, HasWeapon = true };
 
     [Test]
     public void Gate_Dead_Stops_BeforeEverything()
     {
-        Assert.That(FarmGateRules.Decide(G(false, follow: true, fighting: true, recovery: true)),
+        Assert.That(FarmGateRules.Decide(Free with { Alive = false, FollowOrder = true, Fighting = true, RecoveryBusy = true }),
             Is.EqualTo(FarmAction.Stop));
     }
 
@@ -48,8 +33,8 @@ public class FarmingV2Tests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(FarmGateRules.Decide(G(follow: true, fighting: true)), Is.EqualTo(FarmAction.StopFollow));
-            Assert.That(FarmGateRules.Decide(G(follow: true, unloading: true, home: true)),
+            Assert.That(FarmGateRules.Decide(Free with { FollowOrder = true, Fighting = true }), Is.EqualTo(FarmAction.StopFollow));
+            Assert.That(FarmGateRules.Decide(Free with { FollowOrder = true, Unloading = true, Home = true }),
                 Is.EqualTo(FarmAction.GoHome), "D-149: a full troll on its way to the depot ignores the follow order");
         }
     }
@@ -57,25 +42,25 @@ public class FarmingV2Tests
     [Test]
     public void Gate_Fight_BeforeRecovery()
     {
-        Assert.That(FarmGateRules.Decide(G(fighting: true, recovery: true)), Is.EqualTo(FarmAction.YieldToFight));
+        Assert.That(FarmGateRules.Decide(Free with { Fighting = true, RecoveryBusy = true }), Is.EqualTo(FarmAction.YieldToFight));
     }
 
     [Test]
     public void Gate_Recovery_BeforeFullCheck()
     {
-        Assert.That(FarmGateRules.Decide(G(recovery: true, fullDue: true)), Is.EqualTo(FarmAction.RecoveryDrives));
+        Assert.That(FarmGateRules.Decide(Free with { RecoveryBusy = true, FullCheckDue = true }), Is.EqualTo(FarmAction.RecoveryDrives));
     }
 
     [Test]
     public void Gate_FullCheck_BeforeHome_D159()
     {
-        Assert.That(FarmGateRules.Decide(G(fullDue: true, home: true)), Is.EqualTo(FarmAction.CheckFull));
+        Assert.That(FarmGateRules.Decide(Free with { FullCheckDue = true, Home = true }), Is.EqualTo(FarmAction.CheckFull));
     }
 
     [Test]
     public void Gate_Home_BeforeWeapon()
     {
-        Assert.That(FarmGateRules.Decide(G(home: true, weapon: false)), Is.EqualTo(FarmAction.GoHome));
+        Assert.That(FarmGateRules.Decide(Free with { Home = true, HasWeapon = false }), Is.EqualTo(FarmAction.GoHome));
     }
 
     [Test]
@@ -83,15 +68,15 @@ public class FarmingV2Tests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(FarmGateRules.Decide(G(weapon: false)), Is.EqualTo(FarmAction.NoWeapon));
-            Assert.That(FarmGateRules.Decide(G()), Is.EqualTo(FarmAction.Work));
+            Assert.That(FarmGateRules.Decide(Free with { HasWeapon = false }), Is.EqualTo(FarmAction.NoWeapon));
+            Assert.That(FarmGateRules.Decide(Free), Is.EqualTo(FarmAction.Work));
         }
     }
 
     [Test]
     public void Gate_FallThrough_ClearsOnlyThatFlag()
     {
-        FarmGateInput i = G(recovery: true, fullDue: true, home: true);
+        FarmGateInput i = (Free with { RecoveryBusy = true, FullCheckDue = true, Home = true });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(FarmGateRules.MayFallThrough(FarmAction.RecoveryDrives), Is.True);
@@ -161,7 +146,7 @@ public class FarmingV2Tests
                 continue; // unloading = home && full
             }
 
-            FarmGateInput input = G(alive, true, follow, unloading, fighting, recovery, fullDue, home, weapon);
+            FarmGateInput input = (Free with { Alive = alive, IsOwner = true, FollowOrder = follow, Unloading = unloading, Fighting = fighting, RecoveryBusy = recovery, FullCheckDue = fullDue, Home = home, HasWeapon = weapon });
             // the new loop: falls through RecoveryDrives / CheckFull when they do not drive (here: recovery always
             // drives, the full check finds "full")
             Assert.That(FarmGateRules.Decide(input),
@@ -402,7 +387,7 @@ public class FarmingV2Tests
     [Test]
     public void Pipeline_NotOwner_Rejected()
     {
-        OperationResponse<FarmAction> r = new FarmingPipeline().Evaluate(G(owner: false));
+        OperationResponse<FarmAction> r = new FarmingPipeline().Evaluate(Free with { IsOwner = false });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Rejected));
@@ -413,7 +398,7 @@ public class FarmingV2Tests
     [Test]
     public void Pipeline_Owner_Decides()
     {
-        Assert.That(new FarmingPipeline().Evaluate(G(home: true)).Value, Is.EqualTo(FarmAction.GoHome));
+        Assert.That(new FarmingPipeline().Evaluate(Free with { Home = true }).Value, Is.EqualTo(FarmAction.GoHome));
     }
 
     [Test]

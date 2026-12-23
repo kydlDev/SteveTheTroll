@@ -16,4 +16,11 @@ internal abstract class SttCommand : KyCommand
     }
 
     protected abstract void Execute(string[] args);
+
+    /// One line in the game's console.
+    protected static void Say(string line)
+    {
+        Console.instance.Print(line);
+        ModLog.Verbose($"SttCommand.Say: {line}");
+    }
 }

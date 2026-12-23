@@ -1,5 +1,6 @@
 // BackpackChest.cs - T-008c (D-062): one chest of the backpack on the troll - hover "Steve 1's backpack - ...
 
+using SteveTheTroll.Presentation.Notifications;
 using System.Collections.Generic;
 using System.Globalization;
 using System;
@@ -52,7 +53,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         }
 
         return GetHoverName() +
-               Localization.instance.Localize("\n[<color=yellow><b>$KEY_Use</b></color>] $piece_container_open");
+               GameText.Of("\n[<color=yellow><b>$KEY_Use</b></color>] $piece_container_open");
     }
 
     /// The backpack sits high on the troll: the player may hover it from a bit further away than usual.

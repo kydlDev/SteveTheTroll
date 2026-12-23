@@ -108,7 +108,7 @@ internal static class ModelKyPages
         var page = new KyPage();
         var state = new StringBuilder("slippers|");
         KySection top = page.Section("");
-        top.Hosted(() => View(d != null ? SlipperMenuData.MakeModel : (Func<string, GameObject>)null, SlippersModel, d != null ? d.Name : "", viewer));
+        top.Hosted(() => View(d != null ? SlipperModel.MakeModel : (Func<string, GameObject>)null, SlippersModel, d != null ? d.Name : "", viewer));
         if (d == null)
         {
             top.Note(text("stevethetroll_details_unavailable"));

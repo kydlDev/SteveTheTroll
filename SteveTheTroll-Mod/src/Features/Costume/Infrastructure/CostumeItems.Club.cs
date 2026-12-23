@@ -20,9 +20,11 @@ internal static partial class CostumeItems
     private const int WoodNeeded = 15;
 
     private const double CheckTolerance = 0.001;
-    private const float ColorChannel = 255f;
+    private const float BestBlunt = 255f;
+    private const float BestChop = 110f;
     private const int BestQuality = 4;
-    private const int TwoPieces = 2;
+    private const int IronToolTier = 2;
+    private const int HidesNeeded = 2;
     private const int ThistlesNeeded = 10;
     private const int WoodPerUpgrade = 5;
 
@@ -31,28 +33,11 @@ internal static partial class CostumeItems
         GameObject part = Part(BundleAssets.ClubParts, "attach/model");
         if (part == null)
         {
-            if (RuleLog.Due("CostumeItems.AddClub:25", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("CostumeItems.AddClub:25", RuleLog.StatusSeconds,
-                    $"CostumeItems.AddClub: returns false (tick {Environment.TickCount})");
-            }
-
-            return false;
+            return RuleLog.Decision("CostumeItems.AddClub.NoModel", false);
         }
 
-        var cfg = new ItemSpec
-        {
-            Name = "$stevethetroll_club",
-            Description = "$stevethetroll_club_desc",
-            CraftingStation = "piece_workbench",
-            MinStationLevel = 1
-        };
-        cfg.AddRequirement("RoundLog", WoodNeeded, WoodPerUpgrade); // D-071: core wood
-        cfg.AddRequirement("FineWood", WoodNeeded, WoodPerUpgrade);
-        cfg.AddRequirement("Thistle", ThistlesNeeded);
-        cfg.AddRequirement("TrollHide", TwoPieces);
-        Icon(cfg, BundleAssets.TrollClubIcon);
-        ClonedItem item = ItemKit.Clone(ClubName, "SledgeIron", cfg);
+        ItemSpec recipe = ClubRecipe();
+        ClonedItem item = ItemKit.Clone(ClubName, "SledgeIron", recipe);
         if (item.ItemPrefab == null || item.ItemDrop == null)
         {
             ModLog.Error($"CostumeItems: could not clone SledgeIron for the club (tick {Environment.TickCount})");
@@ -66,67 +51,101 @@ internal static partial class CostumeItems
             return false;
         }
 
-        // the sledge's own meshes go (trail / effects / colliders stay), ours comes in
-        int hidden = 0;
-        foreach (MeshRenderer mr in attach.GetComponentsInChildren<MeshRenderer>(true))
+        int hidden = SwapClubMeshes(attach, part);
+        ItemDrop.ItemData.SharedData club = item.ItemDrop.m_itemData.m_shared;
+        string changes = SetClubStats(club);
+        string secondary = ClubSecondary(club);
+        bool added = ItemKit.Publish("club", item, recipe, KyKind.Item);
+        SlipperUpgradeCostPatch.Track(ClubName, BestQuality);
+        ModLog.Verbose($"CostumeItems: {ClubName} (from SledgeIron) added {added}: {hidden} sledge mesh(es) removed, " +
+                       $"{changes}, secondary {secondary}");
+        CheckBestClub(club);
+        return RuleLog.Decision("CostumeItems.AddClub", added);
+    }
+
+    // What the club costs and where it is made.
+    private static ItemSpec ClubRecipe()
+    {
+        var recipe = new ItemSpec
         {
-            if (mr.GetComponent<ParticleSystem>() != null)
+            Name = "$stevethetroll_club",
+            Description = "$stevethetroll_club_desc",
+            CraftingStation = "piece_workbench",
+            MinStationLevel = 1
+        };
+        recipe.AddRequirement("RoundLog", WoodNeeded, WoodPerUpgrade); // D-071: core wood
+        recipe.AddRequirement("FineWood", WoodNeeded, WoodPerUpgrade);
+        recipe.AddRequirement("Thistle", ThistlesNeeded);
+        recipe.AddRequirement("TrollHide", HidesNeeded);
+        Icon(recipe, BundleAssets.TrollClubIcon);
+        ModLog.Verbose($"CostumeItems.ClubRecipe: made at {recipe.CraftingStation}");
+        return recipe;
+    }
+
+    // The sledge's own meshes go (trail, effects and colliders stay), the club's model comes in. Returns how many went.
+    private static int SwapClubMeshes(Transform attach, GameObject part)
+    {
+        int hidden = 0;
+        foreach (MeshRenderer mesh in attach.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (mesh.GetComponent<ParticleSystem>() != null)
             {
                 continue;
             }
 
-            Object.DestroyImmediate(mr.GetComponent<MeshFilter>(), true);
-            Object.DestroyImmediate(mr, true);
+            Object.DestroyImmediate(mesh.GetComponent<MeshFilter>(), true);
+            Object.DestroyImmediate(mesh, true);
             hidden++;
         }
 
         GameObject model = Object.Instantiate(part, attach, false);
         model.name = "stt_club_model";
         model.AddComponent<ClubPose>();
-        ItemDrop.ItemData.SharedData s = item.ItemDrop.m_itemData.m_shared;
-        HitData.DamageTypes v = s.m_damages;
-        s.m_damages = new HitData.DamageTypes { m_blunt = ClubBlunt, m_chop = ClubChop, m_pickaxe = ClubPickaxe };
-        s.m_damagesPerLevel = new HitData.DamageTypes
+        ModLog.Verbose($"CostumeItems.SwapClubMeshes: {hidden} mesh(es) of the sledge removed, {model.name} added");
+        return hidden;
+    }
+
+    // Damage, knockback, durability and speed of the club; returns a text with the sledge's values and the new ones.
+    private static string SetClubStats(ItemDrop.ItemData.SharedData club)
+    {
+        string before = StatsText(club);
+        club.m_damages = new HitData.DamageTypes { m_blunt = ClubBlunt, m_chop = ClubChop, m_pickaxe = ClubPickaxe };
+        club.m_damagesPerLevel = new HitData.DamageTypes
         {
             m_blunt = ClubBluntPerLevel,
             m_chop = ClubChopPerLevel,
             m_pickaxe = ClubPickaxePerLevel
         };
-        float knock = s.m_attackForce;
-        s.m_attackForce = knock * ClubKnockbackFactor;
-        s.m_maxQuality = MaxQuality;
-        s.m_toolTier = Mathf.Max(s.m_toolTier, TwoPieces); // mines copper / tin / silver like an iron pickaxe
-        float slow = s.m_movementModifier;
-        s.m_movementModifier = 0f; // D-081 (user: 'no slowing down' - the sledge's -15 %)
-        float dur = s.m_maxDurability;
-        s.m_maxDurability = ClubDurability; // D-082 (user: 'club durability, set that to 500')
-        string secondary = ClubSecondary(s);
-        bool added = ItemKit.Publish("club", item, cfg, KyKind.Item);
-        SlipperUpgradeCostPatch.Track(ClubName, BestQuality);
-        ModLog.Verbose("CostumeItems: " + ClubName + " (from SledgeIron) added " + added + ": sledge meshes removed " +
-                       hidden + ", damage blunt " + s.m_damages.m_blunt + " chop " + s.m_damages.m_chop
-                       + " pickaxe " + s.m_damages.m_pickaxe + " (+" + ClubBluntPerLevel + "/" + ClubChopPerLevel +
-                       "/" + ClubPickaxePerLevel + "), vanilla blunt " + v.m_blunt + ", knockback " + knock + " -> " +
-                       s.m_attackForce
-                       + ", secondary " + secondary + ", durability " + dur + " -> " + s.m_maxDurability +
-                       ", movement " + (slow * Percent).ToString("0", CultureInfo.InvariantCulture) + " % -> 0 %, stagger x" +
-                       (s.m_attack != null ? s.m_attack.m_staggerMultiplier.ToString("F2", CultureInfo.InvariantCulture) : "?") + ", tool tier " +
-                       s.m_toolTier + ", skill " + s.m_skillType + ", two-handed " +
-                       (s.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon));
-        ModLog.Check("CostumeItems: club blunt at quality 4", s.m_damages.m_blunt + s.m_damagesPerLevel.m_blunt * UpgradesToBest,
-            ColorChannel, CheckTolerance, "");
-        ModLog.Check("CostumeItems: club chop at quality 4", s.m_damages.m_chop + s.m_damagesPerLevel.m_chop * UpgradesToBest, 110f,
-            CheckTolerance, "");
-        ModLog.Check("CostumeItems: club pickaxe at quality 4",
-            s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance, "");
-        bool addClub = added;
-        if (RuleLog.Due("CostumeItems.AddClub:103", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("CostumeItems.AddClub:103", RuleLog.StatusSeconds,
-                $"CostumeItems.AddClub: returns {addClub}");
-        }
+        club.m_attackForce *= ClubKnockbackFactor;
+        club.m_maxQuality = MaxQuality;
+        club.m_toolTier = Mathf.Max(club.m_toolTier, IronToolTier); // mines copper, tin and silver
+        club.m_movementModifier = 0f; // D-081 (user: 'no slowing down' - the sledge's -15 %)
+        club.m_maxDurability = ClubDurability; // D-082 (user: 'club durability, set that to 500')
+        string changes = $"sledge {before} -> club {StatsText(club)}";
+        ModLog.Verbose($"CostumeItems.SetClubStats: {changes}");
+        return changes;
+    }
 
-        return addClub;
+    private static string StatsText(ItemDrop.ItemData.SharedData item)
+    {
+        string slower = (item.m_movementModifier * Percent).ToString("0", CultureInfo.InvariantCulture);
+        string text = $"(blunt {item.m_damages.m_blunt}, chop {item.m_damages.m_chop}, " +
+                      $"pickaxe {item.m_damages.m_pickaxe}, knockback {item.m_attackForce}, " +
+                      $"durability {item.m_maxDurability}, movement {slower} %, tool tier {item.m_toolTier}, " +
+                      $"skill {item.m_skillType})";
+        ModLog.Verbose($"CostumeItems.StatsText: {text}");
+        return text;
+    }
+
+    // The damage of a club of the best quality is the one that was asked for.
+    private static void CheckBestClub(ItemDrop.ItemData.SharedData club)
+    {
+        ModLog.Check("CostumeItems: club blunt at quality 4",
+            club.m_damages.m_blunt + club.m_damagesPerLevel.m_blunt * UpgradesToBest, BestBlunt, CheckTolerance, "");
+        ModLog.Check("CostumeItems: club chop at quality 4",
+            club.m_damages.m_chop + club.m_damagesPerLevel.m_chop * UpgradesToBest, BestChop, CheckTolerance, "");
+        ModLog.Check("CostumeItems: club pickaxe at quality 4",
+            club.m_damages.m_pickaxe + club.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance, "");
     }
 
     /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no

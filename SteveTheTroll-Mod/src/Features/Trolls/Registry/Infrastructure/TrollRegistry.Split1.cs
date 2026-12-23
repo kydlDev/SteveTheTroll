@@ -59,8 +59,8 @@ internal static partial class TrollRegistry
         if (ScanDue(SlowAt, t.Id, now, SlowSeconds))
         {
             SlowAt[t.Id] = now;
-            t.Attacks = AttacksOf(c);
-            t.Resists = ResistsOf(c);
+            t.Attacks = TrollCombatFacts.AttacksOf(c);
+            t.Resists = TrollCombatFacts.ResistsOf(c);
         }
 
         t.Health = c.GetHealth();

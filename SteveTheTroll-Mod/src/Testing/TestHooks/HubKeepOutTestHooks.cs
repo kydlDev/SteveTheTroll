@@ -54,7 +54,7 @@ internal static partial class TestHooks
     {
         Vector3 at = hub.transform.position + new Vector3(east, 0.3f, 0f);
         ModLog.Info("TestHooks: troll put inside the hub stone at " + at.ToString("F1", CultureInfo.InvariantCulture));
-        return SpawnTrollAt(at);
+        return SpawnTestHooks.SpawnTrollAt(at);
     }
 
     /// The troll's height over the hub's lowest stairs in centimetres (the top platform measured about 200).

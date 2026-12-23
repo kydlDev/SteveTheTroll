@@ -19,135 +19,7 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 2 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
-    private const int MaxScanSteps = 10000;
-
-    /// Quantity of `prefab` in every depot chest of this player (from the chests' ZDOs: works where the depot area is
-    /// not loaded).
-    private static int DepotQuantity(string prefab)
-    {
-        GameObject drop = ObjectDB.instance.GetItemPrefab(prefab);
-        string shared = drop != null ? drop.GetComponent<ItemDrop>().m_itemData.m_shared.m_name : prefab;
-        int loaded;
-        int chests;
-        int mine;
-        int fromZdo;
-        var seen = new HashSet<ZDOID>();
-        int n = CountLoaded(shared, seen, out loaded);
-        n += CountSaved(shared, seen, out chests, out mine, out fromZdo);
-        ModLog.Info("TestHooks: depot " + prefab + " " + n + " (chest ZDOs " + chests +
-                    ", this player's depot chests " + mine + ", loaded " + loaded + ", read from ZDO " + fromZdo + ")");
-        return n;
-    }
-
-    private static int StackOf(Inventory inv, string shared)
-    {
-        int n = 0;
-        foreach (ItemDrop.ItemData it in inv.GetAllItems())
-        {
-            if (it.m_shared.m_name == shared)
-            {
-                n += it.m_stack;
-            }
-        }
-
-        return n;
-    }
-
-    private static bool IsMyDepot(ZDO z)
-    {
-        return z.GetBool(TrollDepot.FlagKey) && z.GetLong(TrollDepot.OwnerKey) == Me;
-    }
-
-    // Loaded depot chests: their live inventory (what TrollDepot.Unload wrote, saved or not).
-    private static int CountLoaded(string shared, HashSet<ZDOID> seen, out int loaded)
-    {
-        int n = 0;
-        loaded = 0;
-        foreach (Container c in Object.FindObjectsByType<Container>(FindObjectsSortMode.None))
-        {
-            ZNetView v = c != null ? c.GetComponent<ZNetView>() : null;
-            if (v != null && v.IsValid() && IsMyDepot(v.GetZDO()))
-            {
-                seen.Add(v.GetZDO().m_uid);
-                loaded++;
-                n += StackOf(c.GetInventory(), shared);
-            }
-        }
-
-        return n;
-    }
-
-    // Unloaded ones: the inventory the game saved in the chest's ZDO.
-    private static int CountSaved(string shared, HashSet<ZDOID> seen, out int chests, out int mine, out int fromZdo)
-    {
-        int n = 0;
-        chests = 0;
-        mine = 0;
-        fromZdo = 0;
-        var list = new List<ZDO>();
-        int idx = 0;
-        int guard = 0;
-        bool scanDone;
-        do
-        {
-            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
-        } while (!scanDone && guard++ < MaxScanSteps);
-
-        foreach (ZDO z in list)
-        {
-            chests++;
-            if (IsMyDepot(z))
-            {
-                mine++;
-                if (!seen.Contains(z.m_uid))
-                {
-                    n += CountOne(z, shared, ref fromZdo);
-                }
-            }
-        }
-
-        return n;
-    }
-
-    // 2026-11-06 (run 144859: 8 chests, all read 0 while the next test found 4800 Wood in them): one line per chest
-    // says whether it is empty because nothing was saved, or because it was never read.
-    private static int CountOne(ZDO z, string shared, ref int fromZdo)
-    {
-        int n = 0;
-        string data = z.GetString(ZDOVars.s_items);
-        ZNetView inst = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(z) : null;
-        Container inner = inst != null ? inst.GetComponentInChildren<Container>() : null;
-        string containerText = "none on it/children";
-        if (inner != null)
-        {
-            containerText = inner.GetInventory().GetAllItems().Count + " stack(s), " +
-                            inner.GetInventory().CountItems(shared) + " of it";
-        }
-
-        string sceneText = inst != null ? "yes, Container " + containerText : "no";
-        ModLog.Info("TestHooks: depot chest ZDO " + z.m_uid + " at " + z.GetPosition().ToString("F1", CultureInfo.InvariantCulture) +
-                    ", saved items string " + data.Length + " chars, object loaded false, owner " + z.GetOwner() +
-                    ", persistent " + z.Persistent + ", scene instance " + sceneText + ", ZDO keys: items " +
-                    data.Length + " / ZDO owner sector " + z.GetSector());
-        if (data.Length > 0)
-        {
-            var inv = new Inventory("depot", null, 8, 8);
-            inv.Load(new ZPackage(data));
-            fromZdo++;
-            n = StackOf(inv, shared);
-        }
-        else if (inner != null)
-        {
-            n = inner.GetInventory()
-                .CountItems(shared); // a live chest the scan above missed (Container below the ZNetView)
-        }
-        else
-        {
-            // nothing else to do for this case
-        }
-
-        return n;
-    }
+    internal const int MaxScanSteps = 10000;
 
     /// D-174 (review): the hub exists and is the troll's, and the troll stands `min` .. `max` flat metres from it - a
     /// missing hub fails the setup at once.
@@ -211,7 +83,7 @@ internal static partial class TestHooks
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
         Vector3 pos;
         string item;
-        bool found = TrollFarming.FindFar(p.transform.position,
+        bool found = FarSources.FindFar(p.transform.position,
             new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, q => HubGeometry.Flat(q - at) > 3f, out pos, out item);
         int d = found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) : -1;
@@ -282,129 +154,6 @@ internal static partial class TestHooks
                (Filled.Count > 0 ? "filled " + Filled.Count : "");
     }
 
-    [TestHook("stt.backpackSlots")]
-    private static int BackpackSlots(GameObject troll)
-    {
-        int used;
-        int slots;
-        BackpackStore.Fill(TrollTaming.Zdo(troll.GetComponent<Character>()), out used, out slots);
-        return slots;
-    }
-
-    [TestHook("stt.backpackAllUsed")]
-    private static bool BackpackAllUsed(GameObject troll)
-    {
-        int used;
-        int slots;
-        BackpackStore.Fill(TrollTaming.Zdo(troll.GetComponent<Character>()), out used, out slots);
-        ModLog.Info("TestHooks: backpack of " + troll.name + " - " + used + " of " + slots +
-                    " slot(s) used"); // D-172: the failing run said only 'False'
-        return slots > 0 && used == slots;
-    }
-
-    /// Total quantity of an item over all four chests, read back from the ZDO.
-    [TestHook("stt.backpackCount")]
-    private static int BackpackCount(GameObject troll, string prefab)
-    {
-        ZDO z = TrollTaming.Zdo(troll.GetComponent<Character>());
-        string shared = ObjectDB.instance.GetItemPrefab(prefab).GetComponent<ItemDrop>().m_itemData.m_shared.m_name;
-        int n = 0;
-        for (int i = 0; i < BackpackStore.ChestCount; i++)
-        {
-            foreach (ItemDrop.ItemData it in BackpackStore.Read(z, i).GetAllItems())
-            {
-                if (it.m_shared.m_name == shared)
-                {
-                    n += it.m_stack;
-                }
-            }
-        }
-
-        return n;
-    }
-
-    /// The (uncached) full state and the cached one - they must agree right after a change.
-    [TestHook("stt.backpackFull")]
-    private static bool BackpackFull(GameObject troll)
-    {
-        return BackpackStore.IsFull(TrollTaming.Zdo(troll.GetComponent<Character>()));
-    }
-
-    [TestHook("stt.backpackFullCached")]
-    private static bool BackpackFullCached(GameObject troll)
-    {
-        return BackpackStore.IsFullCached(TrollTaming.Zdo(troll.GetComponent<Character>()));
-    }
-
-    /// Takes everything out of chest 0 through the real store (Read / Write).
-    [TestHook("stt.unpackChest0")]
-    private static int UnpackChest0(GameObject troll)
-    {
-        ZDO z = TrollTaming.Zdo(troll.GetComponent<Character>());
-        Inventory inv = BackpackStore.Read(z, 0);
-        int n = inv.NrOfItems();
-        foreach (ItemDrop.ItemData it in new List<ItemDrop.ItemData>(inv.GetAllItems()))
-        {
-            inv.RemoveItem(it);
-        }
-
-        BackpackStore.Write(z, 0, inv);
-        return n;
-    }
-
-    /// D-173: the whole storage / cache cycle of backpack-full-cache IN ONE FRAME - fill, full, cached full, every slot
-    /// used, a write through the real store, cache dropped. Between separate lab steps the troll's own AI may unload
-    /// (D-173: a full troll near home unloads there), which is the plugin working, not a storage fault - so the storage
-    /// test does not leave it a frame. Expected outcome: "ok", else the first check that failed with its numbers.
-    [TestHook("stt.backpackCacheCycle")]
-    private static string BackpackCacheCycle(GameObject troll)
-    {
-        ZDO z = TrollTaming.Zdo(troll.GetComponent<Character>());
-        if (z == null)
-        {
-            return "no ZDO";
-        }
-
-        if (BackpackStore.IsFullCached(z))
-        {
-            return "cached full before the fill";
-        }
-
-        int added = FillBackpack(troll);
-        if (!BackpackStore.IsFull(z))
-        {
-            return "not full after " + added + " stack(s)";
-        }
-
-        if (!BackpackStore.IsFullCached(z))
-        {
-            return "cache says not full right after the fill";
-        }
-
-        int used;
-        int slots;
-        BackpackStore.Fill(z, out used, out slots);
-        if (slots <= 0 || used != slots)
-        {
-            return "slots used " + used + " of " + slots;
-        }
-
-        int moved = UnpackChest0(troll);
-        if (moved <= 0)
-        {
-            return "chest 0 was empty";
-        }
-
-        if (BackpackStore.IsFullCached(z))
-        {
-            return "cache not dropped by the write";
-        }
-
-        ModLog.Info("TestHooks: backpack cache cycle ok - " + added + " stack(s) added, " + used + " of " + slots +
-                    " slots, " + moved + " taken out of chest 1, cache dropped");
-        return "ok";
-    }
-
     /// What the troll is doing now: farming / unloading / free, its hub and the distance to it.
     [TestHook("stt.state")]
     private static string State(GameObject troll)
@@ -465,7 +214,7 @@ internal static partial class TestHooks
     }
 
     [TestHook("stt.clearFarTrees")]
-    private static int ClearFarTrees()
+    internal static int ClearFarTrees()
     {
         int n = FakeTrees.Count;
         foreach (ZDO z in FakeTrees)

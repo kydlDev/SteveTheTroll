@@ -20,10 +20,6 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 3 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
-    private const float SameHeightMetres = 15f;
-    private const int WoodStack = 50;
-    private const int MostStacks = 1000;
-
     /// The long-range search from the player for wood: "none" or "&lt;flat metres&gt; m &lt;item&gt;".
     [TestHook("stt.farSearch")]
     private static string FarSearch()
@@ -31,7 +27,7 @@ internal static partial class TestHooks
         Player p = Player.m_localPlayer;
         Vector3 pos;
         string item;
-        bool found = TrollFarming.FindFar(p.transform.position,
+        bool found = FarSources.FindFar(p.transform.position,
             new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         return found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) + " m " + item : "none";
@@ -45,7 +41,7 @@ internal static partial class TestHooks
         Player p = Player.m_localPlayer;
         Vector3 pos;
         string item;
-        bool found = TrollFarming.FindFar(p.transform.position,
+        bool found = FarSources.FindFar(p.transform.position,
             new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         return found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) : -1;
@@ -95,8 +91,8 @@ internal static partial class TestHooks
             return 0;
         }
 
-        FillBackpack(troll);
-        int stacks = BackpackStacks(troll);
+        BackpackFillHooks.FillBackpack(troll);
+        int stacks = BackpackFillHooks.BackpackStacks(troll);
         ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + _spotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", player at " +
                     Player.m_localPlayer.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + stacks + " stack(s) in the pack");
         return stacks;
@@ -132,32 +128,6 @@ internal static partial class TestHooks
     // ---- depot
     // -----------------------------------------------------------------------------------------------------------------
 
-    [TestHook("stt.spawnDepot")]
-    private static GameObject SpawnDepot(Vector3 position)
-    {
-        GameObject frame = TrollDepotBuild.Place(position, Quaternion.identity, Me);
-        if (frame == null)
-        {
-            throw new InvalidOperationException("depot prefab missing");
-        }
-
-        return frame;
-    }
-
-    [TestHook("stt.depotChests")]
-    private static int DepotChests(GameObject frame)
-    {
-        return TrollDepotBuild.ChestsOf(frame).Count;
-    }
-
-    /// Items in chest `index` of the depot (the chests are the real Containers).
-    [TestHook("stt.depotPut")]
-    private static bool DepotPut(GameObject frame, int index, string prefab, int count)
-    {
-        List<Container> c = TrollDepotBuild.ChestsOf(frame);
-        return index < c.Count && c[index].GetInventory().AddItem(Item(prefab, count));
-    }
-
     [TestHook("stt.depotTake")]
     private static int DepotTake(GameObject frame, int index = -1)
     {
@@ -175,30 +145,6 @@ internal static partial class TestHooks
             foreach (ItemDrop.ItemData it in new List<ItemDrop.ItemData>(inv.GetAllItems()))
             {
                 inv.RemoveItem(it);
-                n++;
-            }
-        }
-
-        return n;
-    }
-
-    /// D-174 (review: depot fallback in a live world): every chest of the depot filled to the last slot with Wood.
-    /// Expected outcome: stacks added.
-    [TestHook("stt.depotFill")]
-    private static int DepotFill(GameObject frame)
-    {
-        int n = 0;
-        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
-        {
-            ZNetView v = c.GetComponent<ZNetView>();
-            if (v != null && !v.IsOwner())
-            {
-                v.ClaimOwnership();
-            }
-
-            while (c.GetInventory().HaveEmptySlot() && n < MostStacks)
-            {
-                c.GetInventory().AddItem(Item("Wood", WoodStack));
                 n++;
             }
         }
@@ -225,166 +171,11 @@ internal static partial class TestHooks
         return d <= metres;
     }
 
-    [TestHook("stt.depotItems")]
-    private static int DepotItems(GameObject frame)
-    {
-        int n = 0;
-        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
-        {
-            n += c.GetInventory().NrOfItems();
-        }
-
-        return n;
-    }
-
-    /// A player's chest window opening / closing (Container.SetInUse, the same call the game makes).
-    [TestHook("stt.depotWindow")]
-    private static string DepotWindow(GameObject frame, bool open)
-    {
-        List<Container> c = TrollDepotBuild.ChestsOf(frame);
-        if (c.Count == 0)
-        {
-            throw new InvalidOperationException("no chests");
-        }
-
-        AccessTools.Method(typeof(Container), "SetInUse").Invoke(c[0], new object[] { open });
-        return open ? "open" : "closed";
-    }
-
-    [TestHook("stt.depotReserve")]
-    private static string DepotReserve(GameObject frame)
-    {
-        foreach (Container c in TrollDepotBuild.ChestsOf(frame))
-        {
-            TrollDepot.ReserveForTest(c);
-        }
-
-        return "reserved";
-    }
-
-    [TestHook("stt.depotAlive")]
-    private static bool DepotAlive(GameObject frame)
-    {
-        return frame != null;
-    }
-
-    /// Frames of troll depots in the world (flagged chests are counted too).
-    [TestHook("stt.depotCount")]
-    private static int DepotCount()
-    {
-        int n = 0;
-        foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-        {
-            if (v != null && v.IsValid() && Utils.GetPrefabName(v.gameObject) == DepotPrefab.Name)
-            {
-                n++;
-            }
-        }
-
-        return n;
-    }
-
     // ---- hubs
     // -----------------------------------------------------------------------------------------------------------------
 
-    /// A hub of the player at a place relative to the player (no building: only its ZDO, which is all the registry
-    /// reads).
-    [TestHook("stt.addHub")]
-    internal static int AddHub(int number, float dx, float dz, string owner)
-    {
-        Player p = Player.m_localPlayer;
-        long who = owner == "other" ? Me + 777 : Me;
-        // 2026-11-09 (analysis of instruction-latency): the player's height was copied, so on sloping ground the hub
-        // floated up to ~1.8 m above the terrain; the troll's home goal then had no navmesh path while the ground
-        // beneath had one. The hub stands on the ground like a built one. Where the zone is not loaded the game has no
-        // ground height to give (-10000, or 0): an answer more than 15 m from the player's height is not taken, the
-        // player's height stays as before.
-        Vector3 hubAt = p.transform.position + new Vector3(dx, 0f, dz);
-        float ground = ZoneSystem.instance.GetGroundHeight(hubAt);
-        if (Mathf.Abs(ground - hubAt.y) < SameHeightMetres)
-        {
-            hubAt.y = ground;
-        }
-
-        ZDO z = ZDOMan.instance.CreateNewZDO(hubAt, HubData.PrefabName.GetStableHashCode());
-        z.SetPrefab(HubData.PrefabName
-            .GetStableHashCode()); // CreateNewZDO ignores its prefab argument in this game version
-        z.Persistent =
-            // D-173 (run 161451): a raw ZDO is not persistent - when the player went 400 m away its zone unloaded and
-            // the game DELETED the test hub ("0 Troll Hub(s) known")
-            true;
-        z.Set(HubRegistry.OwnerKey, who);
-        z.Set(HubRegistry.OwnerNameKey, owner == "other" ? "Other" : p.GetPlayerName());
-        z.Set(HubRegistry.NumberKey,
-            number); // D-174 (review): the old "z.Persistent = false" here undid the line above - removed
-        FakeHubs.Add(z);
-        int known = HubRegistry.All(true).Count;
-        var scan = new List<ZDO>();
-        int idx = 0;
-        int guard = 0;
-        bool scanDone;
-        do
-        {
-            scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(HubData.PrefabName, scan, ref idx);
-        } while (!scanDone && guard++ < MaxScanSteps);
-
-        ModLog.Info("TestHooks: addHub " + number + " owner " + who + " prefab " + z.GetPrefab() + " (want " +
-                    HubData.PrefabName.GetStableHashCode() + "), no " + z.GetInt(HubRegistry.NumberKey, -1) +
-                    ", sector " + z.GetSector() + ", registry knows " + known + ", raw scan finds " + scan.Count +
-                    ", ZDOMan.GetZDO " + (ZDOMan.instance.GetZDO(z.m_uid) != null));
-        return known;
-    }
-
-    [TestHook("stt.clearHubs")]
-    private static int ClearHubs()
-    {
-        int n = FakeHubs.Count;
-        foreach (ZDO z in FakeHubs)
-        {
-            z.SetOwner(ZDOMan.GetSessionID());
-            ZDOMan.instance.DestroyZDO(z);
-        }
-
-        FakeHubs.Clear();
-        HubRegistry.All(true);
-        return n;
-    }
-
-    /// The hub number the troll would use now (0 = the bed).
-    [TestHook("stt.hubFor")]
-    private static int HubFor(GameObject troll)
-    {
-        HubRegistry.All(true);
-        HubInfo h = HubRegistry.For(troll.GetComponent<Character>());
-        return h != null ? h.Number : 0;
-    }
-
     // ---- walk back to the hub (D-162)
     // --------------------------------------------------------------------------------------------------------------
-
-    /// The idle check's walk-back decision now: 1 = the troll walks back (already or newly), 0 = not.
-    [TestHook("stt.returnCheck")]
-    private static int ReturnCheck(GameObject troll)
-    {
-        HubRegistry.All(true);
-        Character c = troll.GetComponent<Character>();
-        return TrollReturn.Check(c, troll.GetComponent<MonsterAI>()) ? 1 : 0;
-    }
-
-    [TestHook("stt.returning")]
-    private static bool Returning(GameObject troll)
-    {
-        return troll != null && troll.GetComponent<TrollReturn>() != null;
-    }
-
-    /// Flat metres from the troll to the hub it would walk back to (-1 = none).
-    [TestHook("stt.returnDistance")]
-    private static int ReturnDistance(GameObject troll)
-    {
-        float d;
-        HubRegistry.All(true);
-        return TrollReturn.Target(troll.GetComponent<Character>(), out d) != null ? Mathf.RoundToInt(d) : -1;
-    }
 
     /// A follow order for the local player (on) or none (off).
     [TestHook("stt.follow")]

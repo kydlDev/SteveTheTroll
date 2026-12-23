@@ -47,7 +47,7 @@ internal sealed class BuildDumpCommand : SttCommand
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            Console.instance.Print("stt_dumpbuild: no player");
+            Say("stt_dumpbuild: no player");
             return;
         }
 
@@ -57,14 +57,14 @@ internal sealed class BuildDumpCommand : SttCommand
             _anchor = p.transform.position;
             string text = $"stt_dumpbuild: anchor set to {_anchor.Value:F2}";
             ModLog.Info($"BuildDump: {text}");
-            Console.instance.Print(text);
+            Say(text);
             return;
         }
 
         if (first == "clear")
         {
             _anchor = null;
-            Console.instance.Print("stt_dumpbuild: anchor cleared (the next capture centres on you)");
+            Say("stt_dumpbuild: anchor cleared (the next capture centres on you)");
             return;
         }
 
@@ -75,7 +75,7 @@ internal sealed class BuildDumpCommand : SttCommand
         }
 
         radius = Mathf.Clamp(radius, SmallestRadius, MaxRadius);
-        Console.instance.Print(
+        Say(
             $"stt_dumpbuild: {Dump(_anchor ?? p.transform.position, _anchor.HasValue, p.transform.position, radius)}");
     }
 

@@ -77,7 +77,7 @@ internal static partial class GapTestHooks
         Player p = Player.m_localPlayer;
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
         at.y = ZoneSystem.instance.m_waterLevel - 1f;
-        return TestHooks.SpawnTrollAt(at);
+        return SpawnTestHooks.SpawnTrollAt(at);
     }
 
     /// D-131: flat metres from the troll to the player, and whether TrollWaterKeep says the troll keeps its distance

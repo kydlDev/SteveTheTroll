@@ -14,7 +14,7 @@ namespace SteveTheTroll.Fit;
 ///     Neighbours nearest source vertices (FitGeometry.NearestK / BlendWeights). Shared by the mod and the Unity fit
 ///     scene.
 /// </summary>
-public sealed class SkinTransfer : System.IDisposable
+internal sealed class SkinTransfer : System.IDisposable
 {
     internal const int Neighbours = 4;
     private readonly HashSet<Transform> _allowed;
@@ -53,18 +53,12 @@ public sealed class SkinTransfer : System.IDisposable
     public int Refresh()
     {
         _pos = new Vector3[0];
-        if (_body == null || _body.sharedMesh == null || _allowed.Count == 0)
+        BoneWeight[] src = _body != null && _body.sharedMesh != null ? _body.sharedMesh.boneWeights : new BoneWeight[0];
+        _bones = _body != null ? _body.bones : new Transform[0];
+        if (src.Length == 0 || _allowed.Count == 0 || _bones.Length == 0)
         {
-            TrollFitMath.Warn(
-                "SkinTransfer: no body mesh or no allowed bones - slipper falls back to foot + toe weights");
-            return 0;
-        }
-
-        BoneWeight[] src = _body.sharedMesh.boneWeights;
-        _bones = _body.bones;
-        if (src.Length == 0 || _bones == null || _bones.Length == 0)
-        {
-            TrollFitMath.Warn("SkinTransfer: body '" + _body.name + "' has no bone weights");
+            TrollFitMath.Warn($"SkinTransfer: {src.Length} bone weights, {_allowed.Count} allowed bones, " +
+                              $"{_bones.Length} bones - slipper falls back to foot + toe weights");
             return 0;
         }
 
@@ -140,7 +134,7 @@ public sealed class SkinTransfer : System.IDisposable
 }
 
 /// <summary>A world point bound to up to 4 bones with weights (linear blend skinning, like a mesh vertex).</summary>
-public sealed class SkinPoint
+internal sealed class SkinPoint
 {
     private readonly Transform[] _bones;
     private readonly Vector3[] _local;

@@ -212,7 +212,7 @@ internal static partial class CombatTestHooks
                 continue;
             }
 
-            if (!TestHooks.MadeByTest(v.GetZDO().m_uid) &&
+            if (!SpawnTestHooks.MadeByTest(v.GetZDO().m_uid) &&
                 !ArenaTestHooks.InArena(c.transform.position, ArenaClearMetres))
             {
                 kept++;
@@ -246,7 +246,7 @@ internal static partial class CombatTestHooks
         int n = 0;
         foreach (ZDO z in all)
         {
-            if (!TestHooks.MadeByTest(z.m_uid) || ZNetScene.instance.FindInstance(z) != null)
+            if (!SpawnTestHooks.MadeByTest(z.m_uid) || ZNetScene.instance.FindInstance(z) != null)
             {
                 continue;
             }

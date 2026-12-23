@@ -1,5 +1,6 @@
 // RideInteract.cs - T-213: the alternative interact key (Shift + E) on a tamed troll mounts it when the ...
 
+using SteveTheTroll.Presentation.Notifications;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -145,9 +146,9 @@ internal static class RideInteract
     // The hover text with the ride line: it replaces the rename line, or is added at the end.
     private static string WithRideLine(string text, MountVerdict v)
     {
-        string key = Localization.instance.Localize("[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ");
+        string key = GameText.Of("[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ");
         string line = key + (v == MountVerdict.Mount ? "Ride" : "Get off");
-        string rename = Localization.instance.Localize("$hud_rename");
+        string rename = GameText.Of("$hud_rename");
         string[] lines = text.Split('\n');
         int at = rename.Length > 0 ? Array.FindIndex(lines, l => l.Contains(rename)) : -1;
         string result;

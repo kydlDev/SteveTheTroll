@@ -124,7 +124,7 @@ internal static class ArenaTestHooks
                 continue;
             }
 
-            bool veg = GapTestHooks.IsNatural(g);
+            bool veg = ClearGroundHooks.IsNatural(g);
             if (!veg)
             {
                 continue;

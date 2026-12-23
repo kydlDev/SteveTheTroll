@@ -58,7 +58,7 @@ internal static partial class TrollDepot
             BackpackStore.Write(zdo, i, inv);
         }
 
-        Release(troll);
+        DepotReservations.Release(troll);
         double tookMs = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " moved " + moved + " stack(s) into the depot, " + left +
                     " left, " + st.Built + " depot(s) built, " + st.InReach.Count + " depot chest(s) in reach, took " +

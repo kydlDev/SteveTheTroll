@@ -28,8 +28,6 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollHome
 {
-    private const int MaxScanSteps = 10000;
-
     private static readonly Action<BaseAI, Vector3> SetPatrolAt =
         AccessTools.MethodDelegate<Action<BaseAI, Vector3>>(AccessTools.Method(typeof(BaseAI), "SetPatrolPoint",
             new[] { typeof(Vector3) }));
@@ -38,7 +36,7 @@ internal static class TrollHome
     private static float _next;
     private static bool _wore = true;
 
-    private static readonly HashSet<ZDOID> Done = new();
+    internal static readonly HashSet<ZDOID> Done = new();
 
     /// The owner wears the slippers (no owner online here -> true: nothing to decide on this client).
     internal static bool OwnerWears(Character troll)
@@ -192,111 +190,6 @@ internal static class TrollHome
         return RuleLog.Decision("TrollHome.SendOne:198", sentNow);
     }
 
-    /// D-081 (TEST-034: 2 of 5 trolls, 110 m and 180 m from the bed, stayed where they were): own tamed trolls that are
-    /// not loaded around the player are moved through their saved data (ZDO position, follow cleared, patrol point at
-    /// the bed) - the next load puts them at the bed. Only the trolls this client may write (single player / own).
-    /// Expected outcome: how many were moved.
-    private static int Unloaded(long me, Vector3 bed, bool hasBed, int already)
-    {
-        ZDOMan zm = ZDOMan.instance;
-        int moved = 0;
-        if (zm != null)
-        {
-            var list = new List<ZDO>();
-            int index = 0;
-            int guard = 0;
-            bool scanDone;
-            do
-            {
-                scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-            } while (!scanDone && guard++ < MaxScanSteps);
-
-            foreach (ZDO z in list)
-            {
-                if (Relocate(z, me, bed, hasBed, already + moved))
-                {
-                    moved++;
-                }
-            }
-
-            ModLog.Verbose("TrollHome: logout - " + list.Count + " troll ZDO(s) known here, " + moved +
-                           " unloaded own one(s) moved");
-        }
-
-        if (RuleLog.Due("TrollHome.Unloaded:239", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollHome.Unloaded:239", RuleLog.StatusSeconds,
-                $"TrollHome.Unloaded: returns {moved} - inputs (me={me}, bed={bed}, hasBed={hasBed}, " +
-                $"already={already})");
-        }
-
-        return moved;
-    }
-
-    // One unloaded troll ZDO: when it is an own, tamed, living troll that no other client runs, it is moved to its hub
-    // (else the bed). Expected outcome: true when it was moved.
-    private static bool Relocate(ZDO z, long me, Vector3 bed, bool hasBed, int slot)
-    {
-        bool moved = false;
-        if (z != null && !Done.Contains(z.m_uid) && z.GetBool(ZDOVars.s_tamed) &&
-            z.GetLong(TrollTaming.OwnerKey) == me)
-        {
-            if (z.HasOwner() && !z.IsOwner())
-            {
-                ModLog.Info("TrollHome: logout - unloaded troll " + z.GetString(ZDOVars.s_tamedName, "?") +
-                            " is run by another client - left");
-            }
-            else if (z.GetFloat(ZDOVars.s_health, 1f) > 0f)
-            {
-                moved = Place(z, me, bed, hasBed, slot);
-            }
-            else
-            {
-                // nothing else to do for this case
-            }
-        }
-
-        if (RuleLog.Due("TrollHome.Relocate:266", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollHome.Relocate:266", RuleLog.StatusSeconds,
-                $"TrollHome.Relocate: returns {moved} - inputs (z={z}, slot={slot})");
-        }
-
-        return moved;
-    }
-
-    // Moves the troll ZDO to a spot near its hub (else the bed). Expected outcome: false when it has neither.
-    private static bool Place(ZDO z, long me, Vector3 bed, bool hasBed, int slot)
-    {
-        Vector3 was = z.GetPosition();
-        HubInfo hub = HubRegistry.For(me, was, z.GetInt(HubRegistry.AssignKey)); // D-135: its Troll Hub, else the bed
-        bool placed = hub != null || hasBed;
-        if (placed)
-        {
-            Vector3 anchor = hub != null ? hub.Pos : bed;
-            Vector3 spot = TrollHomeSpot.Spot(anchor, slot); // D-097: 15 m out, not in the house
-            z.SetPosition(spot);
-            z.Set(ZDOVars.s_follow, "");
-            z.Set(ZDOVars.s_patrolPoint, spot);
-            z.Set(ZDOVars.s_patrol,
-                // D-144: no patrol order - an unloaded troll stands at its spot (user saw Steve 1 run around the hub
-                // for 9 min); a full backpack goes to the depot by TrollIdle
-                false);
-            TrollRegistry.MovedTo(z.GetString(TrollRegistry.IdKey), spot);
-            ModLog.Info("TrollHome: logout - unloaded " + z.GetString(ZDOVars.s_tamedName, "?") + " moved from " +
-                        was.ToString("F0", CultureInfo.InvariantCulture) + " (" + Vector3.Distance(was, anchor).ToString("F0", CultureInfo.InvariantCulture) + " m from the " +
-                        (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1", CultureInfo.InvariantCulture));
-        }
-
-        if (RuleLog.Due("TrollHome.Place:297", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollHome.Place:297", RuleLog.StatusSeconds,
-                $"TrollHome.Place: returns {placed} - inputs (z={z}, slot={slot})");
-        }
-
-        return placed;
-    }
-
     // Harmony hook: src/Integrations/Harmony/TrollsHomePatches.cs, TrollHome_Logout (MIGRATION_DECISIONS A5)
     internal static class Logout
     {
@@ -309,7 +202,7 @@ internal static class TrollHome
             {
                 Vector3 bed = hasBed ? profile.GetCustomSpawnPoint() : Vector3.zero;
                 int moved = MoveTrolls(p, bed, hasBed);
-                Unloaded(p.GetPlayerID(), bed, hasBed, moved);
+                TrollRelocation.Unloaded(p.GetPlayerID(), bed, hasBed, moved);
                 Done.Clear();
             }
 

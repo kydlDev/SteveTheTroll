@@ -32,13 +32,13 @@ internal sealed class LevelGroundCommand : SttCommand
         Player p = Player.m_localPlayer;
         if (p == null || ZNetScene.instance == null)
         {
-            Console.instance.Print("stt_levelground: no player / world");
+            Say("stt_levelground: no player / world");
             return;
         }
 
         if (!Terminal.m_cheat)
         {
-            Console.instance.Print("stt_levelground: needs devcommands");
+            Say("stt_levelground: needs devcommands");
             return;
         }
 
@@ -61,7 +61,7 @@ internal sealed class LevelGroundCommand : SttCommand
             ? $"stt_levelground: levelled {(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} " +
               $"x {(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} m {where} at height {height:F1}"
             : "stt_levelground: the level op is not available";
-        Console.instance.Print(msg);
+        Say(msg);
         ModLog.Info($"LevelGroundCommand: {msg}");
     }
 

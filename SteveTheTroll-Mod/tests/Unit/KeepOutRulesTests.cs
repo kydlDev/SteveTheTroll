@@ -14,11 +14,11 @@ public class KeepOutRulesTests
 {
     private const float R = 5f;
 
-    private static (bool changed, float x, float z) Go(float tx, float tz, float gx, float gz, float px = 0f,
-        float pz = 0f, float radius = R, float spread = 0f)
+    private static (bool changed, float x, float z) Go((float X, float Z) troll, (float X, float Z) goal,
+        (float X, float Z) player = default, float radius = R, float spread = 0f)
     {
-        bool c = KeepOutRules.Detour(new KeepOutRules.Flat(tx, tz), new KeepOutRules.Flat(px, pz),
-            new KeepOutRules.Flat(gx, gz), radius, spread, out KeepOutRules.Flat walk);
+        bool c = KeepOutRules.Detour(new KeepOutRules.Flat(troll.X, troll.Z), new KeepOutRules.Flat(player.X, player.Z),
+            new KeepOutRules.Flat(goal.X, goal.Z), radius, spread, out KeepOutRules.Flat walk);
         return (c, walk.X, walk.Z);
     }
 
@@ -30,7 +30,7 @@ public class KeepOutRulesTests
     [Test]
     public void Detour_FreeWay_GoalUnchanged()
     {
-        (bool changed, float x, float z) = Go(20f, 0f, 20f, 15f);
+        (bool changed, float x, float z) = Go((20f, 0f), (20f, 15f));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.False);
@@ -41,14 +41,14 @@ public class KeepOutRulesTests
     [Test]
     public void Detour_RadiusZero_IsOff()
     {
-        (bool changed, float x, _) = Go(10f, 0f, -10f, 0f, radius: 0f);
+        (bool changed, float x, _) = Go((10f, 0f), (-10f, 0f), radius: 0f);
         Assert.That((changed, x), Is.EqualTo((false, -10f)));
     }
 
     [Test]
     public void Detour_GoalIsThePlayer_StopsAtTheEdgeOnTheTrollsSide()
     {
-        (bool changed, float x, float z) = Go(20f, 0f, 0f, 0f);
+        (bool changed, float x, float z) = Go((20f, 0f), (0f, 0f));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
@@ -60,7 +60,7 @@ public class KeepOutRulesTests
     [Test]
     public void Detour_GoalInsideTheCircle_StopsAtTheEdgeTowardsTheGoal()
     {
-        (bool changed, float x, float z) = Go(0f, 20f, 3f, 0f);
+        (bool changed, float x, float z) = Go((0f, 20f), (3f, 0f));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
@@ -73,7 +73,7 @@ public class KeepOutRulesTests
     public void Detour_WayCrossesTheCircle_WalksRoundTheEdge()
     {
         // troll at (-20, 0), goal (20, 0): straight through the player
-        (bool changed, float x, float z) = Go(-20f, 0f, 20f, 0f);
+        (bool changed, float x, float z) = Go((-20f, 0f), (20f, 0f));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
@@ -86,7 +86,7 @@ public class KeepOutRulesTests
     public void Detour_NearTheEdge_StepsAlongTheArcTowardsTheGoalSide()
     {
         // troll on the edge at (-6, 0), goal beyond at (20, 4): goes on the +z side
-        (bool changed, float x, float z) = Go(-6f, 0f, 20f, 4f);
+        (bool changed, float x, float z) = Go((-6f, 0f), (20f, 4f));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(changed, Is.True);
@@ -98,8 +98,8 @@ public class KeepOutRulesTests
     [Test]
     public void Detour_TrollInsideTheCircle_BacksOutToTheEdge_OrWalksOn()
     {
-        (bool deeper, float x, float z) = Go(3f, 0f, 1f, 0f);
-        (bool outward, float ox, _) = Go(3f, 0f, 20f, 0f);
+        (bool deeper, float x, float z) = Go((3f, 0f), (1f, 0f));
+        (bool outward, float ox, _) = Go((3f, 0f), (20f, 0f));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(deeper, Is.True, "goal deeper inside: backs out");
@@ -113,15 +113,15 @@ public class KeepOutRulesTests
     [Test]
     public void Detour_GoalOnTheTrollsSideOfThePlayer_IsFree()
     {
-        (bool changed, float x, _) = Go(30f, 0f, 12f, 0f);
+        (bool changed, float x, _) = Go((30f, 0f), (12f, 0f));
         Assert.That((changed, x), Is.EqualTo((false, 12f)));
     }
 
     [Test]
     public void Detour_Spread_TurnsTheEdgePointAlongTheCircle()
     {
-        (_, float x0, float z0) = Go(0f, 20f, 0f, 0f);
-        (_, float x1, float z1) = Go(0f, 20f, 0f, 0f, spread: 0.35f);
+        (_, float x0, float z0) = Go((0f, 20f), (0f, 0f));
+        (_, float x1, float z1) = Go((0f, 20f), (0f, 0f), spread: 0.35f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(FromPlayer(x1, z1), Is.EqualTo(6f).Within(0.01f), "still on the edge");

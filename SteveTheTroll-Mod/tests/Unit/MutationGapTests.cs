@@ -367,20 +367,18 @@ public class MutationGapTests
 
     /// The side step and the waypoint, from the cross product, in doubles (an independent reference for the float
     /// code).
-    private static void Reference(double mx, double mz, double gx, double gz, double ox, double oz, double side,
-        out double sx, out double sz, out double wx, out double wz)
+    private static (double Sx, double Sz, double Wx, double Wz) Reference((double X, double Z) me,
+        (double X, double Z) goal, (double X, double Z) other, double side)
     {
-        double dx = gx - mx;
-        double dz = gz - mz;
+        double dx = goal.X - me.X;
+        double dz = goal.Z - me.Z;
         double len = Math.Sqrt(dx * dx + dz * dz);
         dx /= len;
         dz /= len;
-        double lateral = dx * (oz - mz) - dz * (ox - mx);
+        double lateral = dx * (other.Z - me.Z) - dz * (other.X - me.X);
         double sgn = lateral > 0 ? -1 : 1;
-        sx = mx - dz * sgn * side;
-        sz = mz + dx * sgn * side;
-        wx = ox - dz * sgn * side + dx;
-        wz = oz + dx * sgn * side + dz;
+        double across = sgn * side;
+        return (me.X - dz * across, me.Z + dx * across, other.X - dz * across + dx, other.Z + dx * across + dz);
     }
 
     [Test]
@@ -401,7 +399,7 @@ public class MutationGapTests
             }
 
             double side = 1 + rnd.Next(0, 6);
-            Reference(mx, mz, gx, gz, ox, oz, side, out double sx, out double sz, out double wx, out double wz);
+            (double sx, double sz, double wx, double wz) = Reference((mx, mz), (gx, gz), (ox, oz), side);
             GroundPoint w = TargetRules.Waypoint(new GroundPoint((float)mx, (float)mz),
                 new GroundPoint((float)gx, (float)gz), new GroundPoint((float)ox, (float)oz), (float)side);
             GroundPoint s = TargetRules.SideStep(new GroundPoint((float)mx, (float)mz),

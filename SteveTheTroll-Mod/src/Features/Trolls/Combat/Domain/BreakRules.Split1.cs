@@ -7,7 +7,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 
 // Size split of BreakRules (PROJECT_RULES 7): the members of BreakRules.cs that did not fit the 500-line limit,
 // unchanged.
-public static partial class BreakRules
+internal static partial class BreakRules
 {
     /// D-129: the movement factor on the vanilla speeds - `wadeFactor` while wading ("3x faster than normal walking
     /// speed"), else the tamed factor (D-111). Expected outcome: wadeFactor or tamedFactor.
@@ -36,7 +36,7 @@ public static partial class BreakRules
     /// speed) + `advantage`, rising towards the full speed when the troll is 3 - 8 m behind (`distance`); never above
     /// baseRun x maxFactor. With distance 0 and advantage 0 this is the D-122 rule. Expected outcome: a speed in m/s.
     public static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed,
-        float distance = 0f, float advantage = 0f)
+                float distance, float advantage)
     {
         float max = baseRun * maxFactor;
         if (max < baseSwim)
@@ -54,5 +54,12 @@ public static partial class BreakRules
         t = Math.Max(0f, Math.Min(1f, t));
         float s = pace + (max - pace) * t;
         return s < max ? s : max;
+    }
+
+    /// The D-122 rule alone: right behind the player, without an advantage.
+    public static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed)
+    {
+                return RuleLog.Decision("BreakRules.SwimSpeed.Alone",
+            SwimSpeed(baseSwim, baseRun, maxFactor, following, playerSpeed, 0f, 0f));
     }
 }

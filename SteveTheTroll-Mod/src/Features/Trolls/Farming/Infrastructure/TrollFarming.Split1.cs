@@ -30,7 +30,7 @@ internal static partial class TrollFarming
         {
             LastScan = "sources " + n[0] + ", logs/rocks " + n[LogKind] + ", trees " + n[TreeKind] + ", other " + n[OtherKind] +
                        ", too small " + n[1] + ", best " +
-                       (best != null ? bestText + " (" + KindOf(best) + ")" : bestText);
+                       (best != null ? bestText + " (" + FarmTiers.KindOf(best) + ")" : bestText);
             if (best != null)
             {
                 ModLog.Verbose("TrollFarming: search '" + goal.Item + "'" +
@@ -54,7 +54,7 @@ internal static partial class TrollFarming
 
     // Is the candidate one this troll may farm for the goal: not skipped by the caller, within its tier, and it yields
     // the item and matches the goal's sources?
-    private static bool Wanted(GameObject g, FarmSourceCache src, TrollFocus.Goal goal, int tier,
+    internal static bool Wanted(GameObject g, FarmSourceCache src, TrollFocus.Goal goal, int tier,
         Func<GameObject, bool> skip)
     {
         bool fits = src.MinTier <= tier && src.Yields(goal.Item) && TrollFocus.SourceMatches(goal, src.PrefabName);
@@ -70,7 +70,7 @@ internal static partial class TrollFarming
 
 
     // Too small to farm: no tier, a young tree when those are skipped, or the petrified Gammeltroll.
-    private static bool TooSmall(FarmSourceCache src)
+    internal static bool TooSmall(FarmSourceCache src)
     {
         bool young = src.Young && ModSettings.FarmSkipYoung.Value;
         bool left = !ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName);
@@ -85,7 +85,7 @@ internal static partial class TrollFarming
     }
 
 
-    private static FarInfo FarOf(int hash)
+    internal static FarInfo FarOf(int hash)
     {
         if (RuleLog.Due("SearchRange.FarOf", RuleLog.StatusSeconds))
         {
@@ -107,7 +107,7 @@ internal static partial class TrollFarming
             {
                 fi.IsSource = true;
                 fi.Name = Utils.GetPrefabName(prefab);
-                fi.NeedTier = MinTier(prefab);
+                fi.NeedTier = FarmTiers.MinTier(prefab);
                 fi.IsYoung = !log && !rock && TamingRules.IsYoungGrowth(fi.Name);
             }
         }

@@ -113,4 +113,23 @@ internal sealed partial class TrollFarmer
             RuleLog.Every("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds, $"TrollFarmer.ReportStall: ai {aiState}");
         }
     }
+
+    // Says when the farming step runs again after a stall.
+    private void LogResumed()
+    {
+        if (_stallLogged)
+        {
+            _stallLogged = false;
+            ZNetView view = GetComponent<ZNetView>();
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farming step RESUMED after " +
+                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s without one - target " +
+                        (Target != null ? Target.name : "none") +
+                        ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
+        }
+
+        if (RuleLog.Due("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollFarmer.LogResumed:0", RuleLog.StatusSeconds, $"TrollFarmer.LogResumed: done - stall logged {_stallLogged}");
+        }
+    }
 }

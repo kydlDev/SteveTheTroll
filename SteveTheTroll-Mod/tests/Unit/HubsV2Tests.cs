@@ -64,33 +64,22 @@ public class HubsV2Tests
             Is.EqualTo(HubAssignmentPipeline.NoOwner));
     }
 
-    private static HubReturnInput R(bool owner = true, bool hub = true, float d = 2100f, bool follow = false,
-        bool arriving = false, bool wears = true, bool fighting = false, bool unloading = false)
+    private static readonly HubReturnInput Away = new()
     {
-        return new HubReturnInput
-        {
-            TrollOwner = owner,
-            HasHub = hub,
-            Distance = d,
-            FollowOrder = follow,
-            Arriving = arriving,
-            OwnerWears = wears,
-            Fighting = fighting,
-            Unloading = unloading
-        };
-    }
+        TrollOwner = true, HasHub = true, Distance = 2100f, OwnerWears = true
+    };
 
     [Test]
     public void Start_FarFromHub_Starts()
     {
-        OperationResponse<bool> r = new HubReturnPipeline().Start(R());
+        OperationResponse<bool> r = new HubReturnPipeline().Start(Away);
         Assert.That(r.IsSuccess && r.Value, Is.True);
     }
 
     [Test]
     public void Start_InsideReach_DoesNot()
     {
-        Assert.That(new HubReturnPipeline().Start(R(d: 1900f)).Value, Is.False);
+        Assert.That(new HubReturnPipeline().Start(Away with { Distance = 1900f }).Value, Is.False);
     }
 
     [TestCase(true, false, true, false, false)]
@@ -101,20 +90,19 @@ public class HubsV2Tests
     public void Start_SomethingElseHasIt_DoesNot(bool follow, bool arriving, bool wears, bool fighting, bool unloading)
     {
         Assert.That(
-            new HubReturnPipeline().Start(R(follow: follow, arriving: arriving, wears: wears, fighting: fighting,
-                unloading: unloading)).Value, Is.False);
+            new HubReturnPipeline().Start(Away with { FollowOrder = follow, Arriving = arriving, OwnerWears = wears, Fighting = fighting, Unloading = unloading }).Value, Is.False);
     }
 
     [Test]
     public void Start_NotOwner_Rejected()
     {
-        Assert.That(new HubReturnPipeline().Start(R(false)).Status, Is.EqualTo(ResponseStatus.Rejected));
+        Assert.That(new HubReturnPipeline().Start(Away with { TrollOwner = false }).Status, Is.EqualTo(ResponseStatus.Rejected));
     }
 
     [Test]
     public void Start_NoHub_DoesNot()
     {
-        Assert.That(new HubReturnPipeline().Start(R(hub: false, d: -1f)).Value, Is.False);
+        Assert.That(new HubReturnPipeline().Start(Away with { HasHub = false, Distance = -1f }).Value, Is.False);
     }
 
     [Test]
@@ -123,17 +111,17 @@ public class HubsV2Tests
         var p = new HubReturnPipeline();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(p.Step(R(follow: true)).Value, Is.EqualTo(HubRules.ReturnStep.Cancel));
-            Assert.That(p.Step(R(fighting: true)).Value, Is.EqualTo(HubRules.ReturnStep.Yield));
-            Assert.That(p.Step(R(d: HubRules.FarmLeash)).Value, Is.EqualTo(HubRules.ReturnStep.Done));
-            Assert.That(p.Step(R(d: 2000f)).Value, Is.EqualTo(HubRules.ReturnStep.Walk));
+            Assert.That(p.Step(Away with { FollowOrder = true }).Value, Is.EqualTo(HubRules.ReturnStep.Cancel));
+            Assert.That(p.Step(Away with { Fighting = true }).Value, Is.EqualTo(HubRules.ReturnStep.Yield));
+            Assert.That(p.Step(Away with { Distance = HubRules.FarmLeash }).Value, Is.EqualTo(HubRules.ReturnStep.Done));
+            Assert.That(p.Step(Away with { Distance = 2000f }).Value, Is.EqualTo(HubRules.ReturnStep.Walk));
         }
     }
 
     [Test]
     public void Step_LostHub_Ignored()
     {
-        OperationResponse<HubRules.ReturnStep> r = new HubReturnPipeline().Step(R(hub: false, d: -1f));
+        OperationResponse<HubRules.ReturnStep> r = new HubReturnPipeline().Step(Away with { HasHub = false, Distance = -1f });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Ignored));
@@ -144,6 +132,6 @@ public class HubsV2Tests
     [Test]
     public void Step_NotOwner_Rejected()
     {
-        Assert.That(new HubReturnPipeline().Step(R(false)).Status, Is.EqualTo(ResponseStatus.Rejected));
+        Assert.That(new HubReturnPipeline().Step(Away with { TrollOwner = false }).Status, Is.EqualTo(ResponseStatus.Rejected));
     }
 }

@@ -28,19 +28,19 @@ public class FitGeometrySkinTests
         return (float)ModAssembly.GetStatic(T, name);
     }
 
-    private static BoneWeight W(int b0, float w0, int b1 = 0, float w1 = 0f, int b2 = 0, float w2 = 0f, int b3 = 0,
-        float w3 = 0f)
+    private static BoneWeight W(params (int Bone, float Weight)[] given)
     {
+        (int Bone, float Weight)[] four = given.Concat(new (int, float)[4]).Take(4).ToArray();
         return new BoneWeight
         {
-            boneIndex0 = b0,
-            weight0 = w0,
-            boneIndex1 = b1,
-            weight1 = w1,
-            boneIndex2 = b2,
-            weight2 = w2,
-            boneIndex3 = b3,
-            weight3 = w3
+            boneIndex0 = four[0].Bone,
+            weight0 = four[0].Weight,
+            boneIndex1 = four[1].Bone,
+            weight1 = four[1].Weight,
+            boneIndex2 = four[2].Bone,
+            weight2 = four[2].Weight,
+            boneIndex3 = four[3].Bone,
+            weight3 = four[3].Weight
         };
     }
 
@@ -175,7 +175,7 @@ public class FitGeometrySkinTests
         float[] w;
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Blend(new[] { W(3, 0.7f, 5, 0.3f) }, new[] { 0 }, new[] { 0.01f }, 1, 4, out b, out w),
+            Assert.That(Blend(new[] { W((3, 0.7f), (5, 0.3f)) }, new[] { 0 }, new[] { 0.01f }, 1, 4, out b, out w),
                 Is.EqualTo(2));
             Assert.That(b.Take(2), Is.EqualTo(new[] { 3, 5 }));
             Assert.That(w[0], Is.EqualTo(0.7f).Within(Eps));
@@ -189,7 +189,7 @@ public class FitGeometrySkinTests
         Assert.That(Const("SkinBlendEps"), Is.EqualTo(0.002f));
         int[] b;
         float[] w;
-        BoneWeight[] src = new[] { W(9, 1f), W(1, 1f), W(2, 1f) };
+        BoneWeight[] src = new[] { W((9, 1f)), W((1, 1f)), W((2, 1f)) };
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Blend(src, new[] { 1, 2 }, new[] { 0f, 0.018f }, 2, 4, out b, out w), Is.EqualTo(2));
@@ -207,7 +207,7 @@ public class FitGeometrySkinTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                Blend(new[] { W(1, 0.5f, 2, 0.5f), W(1, 1f) }, new[] { 0, 1 }, new[] { 0f, 0f }, 2, 4, out b, out w),
+                Blend(new[] { W((1, 0.5f), (2, 0.5f)), W((1, 1f)) }, new[] { 0, 1 }, new[] { 0f, 0f }, 2, 4, out b, out w),
                 Is.EqualTo(2));
             Assert.That(b.Take(2), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(w[0], Is.EqualTo(0.75f).Within(Eps));
@@ -218,7 +218,7 @@ public class FitGeometrySkinTests
     [Test]
     public void BlendWeights_KeepsTheFourStrongest_OrFewerSlots_Renormalised()
     {
-        BoneWeight[] src = new[] { W(1, 0.4f, 2, 0.3f, 3, 0.2f, 4, 0.1f), W(5, 0.05f, 6, 0.95f) };
+        BoneWeight[] src = new[] { W((1, 0.4f), (2, 0.3f), (3, 0.2f), (4, 0.1f)), W((5, 0.05f), (6, 0.95f)) };
         int[] b;
         float[] w;
         using (Assert.EnterMultipleScope())
@@ -243,7 +243,7 @@ public class FitGeometrySkinTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                Blend(new[] { W(1, 0.25f, 2, 0.25f, 3, 0.25f, 4, 0.25f) }, new[] { 0 }, new[] { 0.01f }, 1, 4, out b,
+                Blend(new[] { W((1, 0.25f), (2, 0.25f), (3, 0.25f), (4, 0.25f)) }, new[] { 0 }, new[] { 0.01f }, 1, 4, out b,
                     out w), Is.EqualTo(4));
             Assert.That(b, Is.EqualTo(new[] { 1, 2, 3, 4 }), "equal weights: in the order met");
             Assert.That(w, Is.EqualTo(new[] { 0.25f, 0.25f, 0.25f, 0.25f }).Within(Eps));
@@ -257,10 +257,10 @@ public class FitGeometrySkinTests
         float[] w;
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Blend(new[] { W(0, 1f) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(1));
+            Assert.That(Blend(new[] { W((0, 1f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(1));
             Assert.That(b[0], Is.EqualTo(0));
             Assert.That(w[0], Is.EqualTo(1f).Within(Eps));
-            Assert.That(Blend(new[] { W(2, 0.5f, 0, 0.5f) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w),
+            Assert.That(Blend(new[] { W((2, 0.5f), (0, 0.5f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w),
                 Is.EqualTo(2));
             Assert.That(b.Take(2), Is.EqualTo(new[] { 2, 0 }));
         }
@@ -273,9 +273,9 @@ public class FitGeometrySkinTests
         float[] w;
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Blend(new[] { W(1, 0f) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(0));
-            Assert.That(Blend(new[] { W(1, 1f) }, new int[0], new float[0], 0, 4, out b, out w), Is.EqualTo(0));
-            Assert.That(Blend(new[] { W(1, 0.6f, 7) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(1),
+            Assert.That(Blend(new[] { W((1, 0f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(0));
+            Assert.That(Blend(new[] { W((1, 1f)) }, new int[0], new float[0], 0, 4, out b, out w), Is.EqualTo(0));
+            Assert.That(Blend(new[] { W((1, 0.6f), (7, 0f)) }, new[] { 0 }, new[] { 0f }, 1, 4, out b, out w), Is.EqualTo(1),
                 "a 0 weight is no bone");
         }
     }
@@ -289,7 +289,7 @@ public class FitGeometrySkinTests
                              from w0 in Gen.Choose(1, 100)
                              from w1 in Gen.Choose(0, 100)
                              from w2 in Gen.Choose(0, 100)
-                             select W(b0, w0, b1, w1, b2, w2);
+                             select W((b0, w0), (b1, w1), (b2, w2));
         Gen<Tuple<BoneWeight[], float[], int>> gen = from src in Gen.ArrayOf(4, bw)
                                                      from d in Gen.ArrayOf(4, Gen.Choose(0, 100).Select(i => i / 1000f))
                                                      from n in Gen.Choose(1, 4)
@@ -318,16 +318,16 @@ public class FitGeometrySkinTests
 
     // ---------------- StrongestBone ----------------
 
-    [TestCase(1, 0.5f, 2, 0.3f, 3, 0.1f, 4, 0.1f, 1)]
-    [TestCase(1, 0.2f, 2, 0.5f, 3, 0.2f, 4, 0.1f, 2)]
-    [TestCase(1, 0.2f, 2, 0.1f, 3, 0.6f, 4, 0.1f, 3)]
-    [TestCase(1, 0.1f, 2, 0.2f, 3, 0.3f, 4, 0.4f, 4)]
-    [TestCase(1, 0.4f, 2, 0.4f, 3, 0.1f, 4, 0.1f, 1)]
-    [TestCase(1, 0.1f, 2, 0.3f, 3, 0.3f, 4, 0.3f, 2)]
-    public void StrongestBone_LargestWeight_FirstOnATie(int b0, float w0, int b1, float w1, int b2, float w2, int b3,
-        float w3, int want)
+    [TestCase(1, new[] { 0.5f, 0.3f, 0.1f, 0.1f })]
+    [TestCase(2, new[] { 0.2f, 0.5f, 0.2f, 0.1f })]
+    [TestCase(3, new[] { 0.2f, 0.1f, 0.6f, 0.1f })]
+    [TestCase(4, new[] { 0.1f, 0.2f, 0.3f, 0.4f })]
+    [TestCase(1, new[] { 0.4f, 0.4f, 0.1f, 0.1f })]
+    [TestCase(2, new[] { 0.1f, 0.3f, 0.3f, 0.3f })]
+    public void StrongestBone_LargestWeight_FirstOnATie(int want, float[] weights)
     {
-        Assert.That((int)C("StrongestBone", W(b0, w0, b1, w1, b2, w2, b3, w3)), Is.EqualTo(want));
+        Assert.That((int)C("StrongestBone", W((1, weights[0]), (2, weights[1]), (3, weights[2]), (4, weights[3]))),
+            Is.EqualTo(want));
     }
 
     // ---------------- FrameAxes ----------------

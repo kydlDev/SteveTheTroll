@@ -119,9 +119,9 @@ public class LabSuiteGeometryTests
     [Test]
     public void TheHook_UsesTheSameMinimum()
     {
-        // the class is split over TestHooks*.cs (class-size gate), so read all its parts
+        // the class is split over *TestHooks*.cs (class-size gate), so read all its parts
         string hooks = string.Concat(Directory
-            .GetFiles(Path.Combine(TestPaths.Src, "Testing", "TestHooks"), "TestHooks*.cs").Select(File.ReadAllText));
+            .GetFiles(Path.Combine(TestPaths.Src, "Testing", "TestHooks"), "*TestHooks*.cs").Select(File.ReadAllText));
         Assert.That(hooks, Does.Contain("const float MinFromPlayer = 16f;"));
         Assert.That(hooks, Does.Contain("is not in front of the player"));
     }

@@ -87,7 +87,8 @@ internal static class HubTab
         KySection hubSection = page.Section("");
         foreach (HubInfo h in hubs)
         {
-            AddHub(hubSection, h, p, byHub, state);
+                        List<string> names = byHub.TryGetValue(h.Number, out List<string> living) ? living : new List<string>();
+            AddHub(hubSection, h, p, names, state);
         }
 
         KySection assign = page.Section(Loc.T("stevethetroll_hub_tab_assign"));
@@ -152,8 +153,7 @@ internal static class HubTab
     }
 
     // The table row of a hub and the note with its trolls; both go into the page state.
-    private static void AddHub(KySection hubSection, HubInfo hub, Player p, Dictionary<int, List<string>> byHub,
-        StringBuilder state)
+    private static void AddHub(KySection hubSection, HubInfo hub, Player p, IReadOnlyList<string> names, StringBuilder state)
     {
         string styled = Styled(hub);
         var rows = new List<IList<KyCell>>
@@ -167,9 +167,8 @@ internal static class HubTab
             }
         };
         hubSection.Table(new string[0], rows.ConvertAll(r => new List<KyCell>(r).ToArray()));
-        List<string> names;
-        string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (byHub.TryGetValue(hub.Number, out names)
-            ? string.Join(", ", names.ToArray())
+                string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (names.Count > 0
+            ? string.Join(", ", names)
             : Loc.T("stevethetroll_hub_tab_no_trolls"));
         hubSection.Note(trollText);
         state.Append(hub.Number).Append(':').Append(styled).Append(':').Append(trollText).Append('|');

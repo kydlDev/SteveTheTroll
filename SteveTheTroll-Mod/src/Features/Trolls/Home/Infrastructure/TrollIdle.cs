@@ -200,7 +200,7 @@ internal static class TrollIdle
         else
         {
             TrollRegistry.IdOf(c); // D-145: every own troll has its permanent id (normally given at taming)
-            if (TrollReturn.Check(c, c.GetComponent<MonsterAI>()))
+            if (ReturnStart.Check(c, c.GetComponent<MonsterAI>()))
             {
                 Since.Remove(id); // D-162: beyond the hub's reach -> walks back first
             }

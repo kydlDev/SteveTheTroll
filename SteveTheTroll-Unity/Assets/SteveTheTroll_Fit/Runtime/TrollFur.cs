@@ -12,7 +12,7 @@ namespace SteveTheTroll.Fit;
 ///     shells. The base body keeps the game's own material. Shells cast no shadows (cost). Values are pushed live with
 ///     Apply (Tunables in game, rig fields in Unity).
 /// </summary>
-public static class TrollFur
+internal static class TrollFur
 {
     internal const string ShellPrefix = "FurShell_";
 
@@ -22,13 +22,7 @@ public static class TrollFur
         var list = new List<SkinnedMeshRenderer>();
         if (body == null || template == null || shells <= 0)
         {
-            string missing = template == null ? "fur material" : "shells";
-            if (body == null)
-            {
-                missing = "body";
-            }
-
-            TrollFitMath.Warn("TrollFur: AddShells without " + missing);
+            TrollFitMath.Warn($"TrollFur: AddShells - body {body != null}, fur material {template != null}, {shells} shells");
             return list;
         }
 
@@ -37,33 +31,40 @@ public static class TrollFur
             : null;
         for (int i = 1; i <= shells; i++)
         {
-            var go = new GameObject(ShellPrefix + i);
-            go.layer = body.gameObject.layer;
-            go.transform.SetParent(body.transform.parent, false);
-            go.transform.localPosition = body.transform.localPosition;
-            go.transform.localRotation = body.transform.localRotation;
-            go.transform.localScale = body.transform.localScale;
-            SkinnedMeshRenderer smr = go.AddComponent<SkinnedMeshRenderer>();
-            smr.sharedMesh = body.sharedMesh;
-            smr.bones = body.bones;
-            smr.rootBone = body.rootBone;
-            smr.localBounds = body.localBounds;
-            smr.updateWhenOffscreen = body.updateWhenOffscreen;
-            smr.shadowCastingMode = ShadowCastingMode.Off;
-            var m = new Material(template) { name = "TrollFur_" + i };
-            if (albedo != null)
-            {
-                m.SetTexture("_MainTex", albedo);
-            }
-
-            m.SetFloat("_Shell", i / (float)shells);
-            smr.sharedMaterial = m;
-            list.Add(smr);
+            list.Add(AddShell(body, template, albedo, i, i / (float)shells));
         }
 
         TrollFitMath.Log("TrollFur: " + list.Count + " shell(s) on " + body.name + " (" + body.sharedMesh.vertexCount +
                          " verts each), albedo " + (albedo != null ? albedo.name : "none"));
         return list;
+    }
+
+    /// One shell: a copy of the body, drawn with the fur material at that height (0 - 1).
+    private static SkinnedMeshRenderer AddShell(SkinnedMeshRenderer body, Material template, Texture albedo, int i,
+        float height)
+    {
+        var go = new GameObject(ShellPrefix + i);
+        go.layer = body.gameObject.layer;
+        go.transform.SetParent(body.transform.parent, false);
+        go.transform.localPosition = body.transform.localPosition;
+        go.transform.localRotation = body.transform.localRotation;
+        go.transform.localScale = body.transform.localScale;
+        SkinnedMeshRenderer smr = go.AddComponent<SkinnedMeshRenderer>();
+        smr.sharedMesh = body.sharedMesh;
+        smr.bones = body.bones;
+        smr.rootBone = body.rootBone;
+        smr.localBounds = body.localBounds;
+        smr.updateWhenOffscreen = body.updateWhenOffscreen;
+        smr.shadowCastingMode = ShadowCastingMode.Off;
+        var m = new Material(template) { name = "TrollFur_" + i };
+        if (albedo != null)
+        {
+            m.SetTexture("_MainTex", albedo);
+        }
+
+        m.SetFloat("_Shell", height);
+        smr.sharedMaterial = m;
+        return smr;
     }
 
     /// D-027 smooth plush (user's choice "D"): a ShellFur material at _Shell 0 (no strands, no root darkening) with the

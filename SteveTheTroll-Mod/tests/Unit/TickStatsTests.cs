@@ -11,7 +11,7 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class TickStatsTests
 {
-    private static TickStats Filled(params double[] ms)
+    internal static TickStats Filled(params double[] ms)
     {
         var s = new TickStats();
         foreach (double m in ms)

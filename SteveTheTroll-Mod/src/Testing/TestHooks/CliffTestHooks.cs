@@ -47,7 +47,7 @@ internal static partial class CliffTestHooks
         Vector3 d = _goal + _dir * HubBeyond - Player.m_localPlayer.transform.position;
         ModLog.Info("CliffTestHooks: hub " + HubBeyond.ToString("F0", CultureInfo.InvariantCulture) + " m beyond the cliff's far side (cliff goal " +
                     _goal.ToString("F0", CultureInfo.InvariantCulture) + ")");
-        return TestHooks.AddHub(1, d.x, d.z, "");
+        return HubReturnHooks.AddHub(1, d.x, d.z, "");
     }
 
     /// Looks for a cliff in the loaded terrain within `radius` m of the player: two points 6 - 12 m apart whose ground
@@ -332,7 +332,7 @@ internal static partial class CliffTestHooks
         _dir = dir.normalized;
         Vector3 at = from - dir.normalized * 1.5f;
         at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
-        return TestHooks.SpawnTrollAt(at);
+        return SpawnTestHooks.SpawnTrollAt(at);
     }
 
     /// Flat metres from the followed troll (stt.followTroll, by ZDO) to the far side of the cliff. Expected outcome:

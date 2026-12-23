@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace SteveTheTroll.Fit;
 
 /// <summary>The player's foot the slipper goes on: its bones, the player's forward and which foot it is.</summary>
-public readonly record struct FootRig
+internal readonly record struct FootRig
 {
     public FootRig(Transform foot, Transform toe, Vector3 playerForward, bool left)
     {
@@ -26,7 +26,7 @@ public readonly record struct FootRig
 }
 
 /// <summary>Where the slipper sits in the foot's frame: offsets (m), yaw (degrees), scale and width factor.</summary>
-public readonly record struct SlipperPose
+internal readonly record struct SlipperPose
 {
     public SlipperPose(float forward, float side, float up, float yawDeg, float scale, float width)
     {
@@ -56,7 +56,7 @@ public readonly record struct SlipperPose
 ///     Mesh axes (FBX from Blender, see slipper_export.py): up = +Y, origin on the ground under the middle, TOE = -Z
 ///     (checked in Unity).
 /// </summary>
-public static class SlipperFit
+internal static class SlipperFit
 {
     private const int Fourth = 3;
     private const int Third = 2;
@@ -105,49 +105,56 @@ public static class SlipperFit
     public static List<Part> Build(GameObject partsPrefab, Transform parent, FootRig rig, SlipperPose pose,
         SkinTransfer skin, out Transform root)
     {
-        Transform foot = rig.Foot, toe = rig.Toe;
-        Vector3 playerForward = rig.PlayerForward;
-        bool left = rig.Left;
-        float forward = pose.Forward, side = pose.Side, up = pose.Up, yawDeg = pose.YawDeg, scale = pose.Scale;
-        float width = pose.Width;
-        var parts = new List<Part>();
         root = null;
-        if (partsPrefab == null || foot == null)
+        if (partsPrefab == null || rig.Foot == null)
         {
             TrollFitMath.Warn("SlipperFit: Build without " + (partsPrefab == null ? "parts prefab" : "foot"));
-            return parts;
+            return new List<Part>();
         }
 
-        var go = new GameObject(RootName + (left ? "_L" : "_R"));
-        root = go.transform;
+        Vector3 ahead = TrollFitMath.FootForward(rig.Foot, rig.Toe, rig.PlayerForward);
+        root = PlaceRoot(parent, rig, pose, ahead);
+        SkinTransfer source = skin != null && skin.Count > 0 ? skin : null;
+        List<Part> parts = BuildParts(partsPrefab, root, rig, ahead, source);
+        AddSocket(partsPrefab, root);
+        string weights = source != null ? $"the player's skin ({source.Count} source verts)" : "foot + toe";
+        List<string> texts = parts.ConvertAll(p =>
+            $"{p.Name} ({p.ToeWeighted} toe verts, {p.Renderer.bones.Length} bones)");
+        TrollFitMath.Log($"SlipperFit: {root.name} at {root.position:F3}, foot forward {ahead:F2}, " +
+                         $"scale {pose.Scale:F2} x width {pose.Width:F2}, weights from {weights}, " +
+                         $"{parts.Count} part(s): {string.Join(", ", texts)}");
+        return parts;
+    }
+
+    // The slipper's root next to the player, placed in the frame of the foot.
+    private static Transform PlaceRoot(Transform parent, FootRig rig, SlipperPose pose, Vector3 ahead)
+    {
+        Transform root = new GameObject(RootName + (rig.Left ? "_L" : "_R")).transform;
         root.SetParent(parent, false);
-        Vector3 fwd = TrollFitMath.FootForward(foot, toe, playerForward);
-        Vector3 pos = FitGeometry.FootFramePosition(foot.position, fwd, left, forward, side, up, 0f);
-        root.SetPositionAndRotation(pos, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(fwd, yawDeg), 0f) * MeshToFoot);
-        root.localScale = new Vector3(scale * width, scale, scale); // the mesh is left/right symmetric: no mirroring
-        bool fromSkin = skin != null && skin.Count > 0;
+        Vector3 pos = FitGeometry.FootFramePosition(rig.Foot.position, ahead, rig.Left, pose.Forward, pose.Side,
+            pose.Up, 0f);
+        Quaternion turn = Quaternion.Euler(0f, FitGeometry.FigureYawDeg(ahead, pose.YawDeg), 0f);
+        root.SetPositionAndRotation(pos, turn * MeshToFoot);
+
+        // the mesh is left/right symmetric: no mirroring
+        root.localScale = new Vector3(pose.Scale * pose.Width, pose.Scale, pose.Scale);
+        return root;
+    }
+
+    // One skinned part for every prefab child with a mesh and a renderer.
+    private static List<Part> BuildParts(GameObject partsPrefab, Transform root, FootRig rig, Vector3 ahead,
+        SkinTransfer skin)
+    {
+        var parts = new List<Part>();
         foreach (MeshFilter mf in partsPrefab.GetComponentsInChildren<MeshFilter>(true))
         {
             MeshRenderer mr = mf.GetComponent<MeshRenderer>();
-            if (mf.sharedMesh == null || mr == null)
+            if (mf.sharedMesh != null && mr != null)
             {
-                continue;
+                parts.Add(BuildPart(root, mf, mr, rig, ahead, skin));
             }
-
-            parts.Add(BuildPart(root, mf, mr, foot, toe, fwd, fromSkin ? skin : null));
         }
 
-        AddSocket(partsPrefab, root);
-        TrollFitMath.Log("SlipperFit: " + root.name + " at " + pos.ToString("F3") + ", foot forward " +
-                         fwd.ToString("F2") + ", scale " + scale.ToString("F2") + " x width " + width.ToString("F2")
-                         + ", weights from " +
-                         (fromSkin ? "the player's skin (" + skin.Count + " source verts)" : "foot + toe") + ", " +
-                         parts.Count + " part(s): "
-                         + string.Join(", ",
-                             parts.ConvertAll(p =>
-                                     p.Name + " (" + p.ToeWeighted + " toe verts, " + p.Renderer.bones.Length +
-                                     " bones)")
-                                 .ToArray()));
         return parts;
     }
 
@@ -187,9 +194,10 @@ public static class SlipperFit
         return socket != null;
     }
 
-    private static Part BuildPart(Transform root, MeshFilter mf, MeshRenderer mr, Transform foot, Transform toe,
-        Vector3 fwd, SkinTransfer skin)
+    private static Part BuildPart(Transform root, MeshFilter mf, MeshRenderer mr, FootRig rig, Vector3 fwd,
+        SkinTransfer skin)
     {
+        Transform foot = rig.Foot, toe = rig.Toe;
         var go = new GameObject(mf.name);
         go.transform.SetParent(root, false);
         go.transform.localPosition = mf.transform.localPosition;

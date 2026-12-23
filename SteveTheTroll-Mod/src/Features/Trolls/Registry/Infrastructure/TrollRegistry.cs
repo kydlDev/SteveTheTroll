@@ -58,7 +58,7 @@ internal static partial class TrollRegistry
     private static readonly Dictionary<string, Vector3> BiomeFrom = new();
     private static bool _forceRead;
 
-    private static readonly string[] DamageNames =
+    internal static readonly string[] DamageNames =
         { "Blunt", "Slash", "Pierce", "Chop", "Pickaxe", "Fire", "Frost", "Lightning", "Poison", "Spirit" };
 
     /// The list (refreshed first). Expected outcome: never null.
@@ -179,7 +179,7 @@ internal static partial class TrollRegistry
         return tickResult;
     }
 
-    /// 2026-11-27 (user: "15 ms is a lot"; Plugin.Meter warned 15 - 31 ms for this tick): when one frame of the tick
+    /// 2026-11-27 (user: "15 ms is a lot"; TickRunner.Meter warned 15 - 31 ms for this tick): when one frame of the tick
     /// took 5 ms or more, ONE line names the slow stage, so the next run shows whether it is the ledger scan slice, the
     /// frozen watch, the ledger tick or the refresh (and its save).
     private static void SlowStages(long start, long scanDone, long frozenDone, long ledgerDone, long refreshDone)

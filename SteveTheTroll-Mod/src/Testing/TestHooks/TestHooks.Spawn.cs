@@ -21,7 +21,7 @@ internal static partial class TestHooks
     private const float AboveGround = 0.3f;
     private const float TinySquare = 0.01f;
 
-    private static GameObject Spawn(float dx, float dz, float minMetres)
+    internal static GameObject Spawn(float dx, float dz, float minMetres)
     {
         Player p = Player.m_localPlayer;
         var off = new Vector3(dx, 0f, dz);
@@ -54,7 +54,7 @@ internal static partial class TestHooks
         }
 
         bool ground = SpawnHold.GroundReady(at);
-        GameObject troll = SpawnTrollAt(at);
+        GameObject troll = SpawnTestHooks.SpawnTrollAt(at);
         if (!ground)
         {
             troll.AddComponent<SpawnHold>();
@@ -81,7 +81,7 @@ internal static partial class TestHooks
                      QueryTriggerInteraction.Ignore))
         {
             ZNetView v = c.GetComponentInParent<ZNetView>();
-            if (v == null || !v.IsValid() || done.Contains(v) || !GapTestHooks.IsNatural(v.gameObject))
+            if (v == null || !v.IsValid() || done.Contains(v) || !ClearGroundHooks.IsNatural(v.gameObject))
             {
                 continue;
             }

@@ -30,8 +30,7 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal static partial class TrollFarming
 {
-    private const int VerdictTaken = 2;
-    private const float GatherLogPause = 5f;
+    internal const int VerdictTaken = 2;
     private const int MaxDepth = 4;
 
     private const float MinOtherHeight = 1.2f;
@@ -41,30 +40,17 @@ internal static partial class TrollFarming
 
     private static readonly Action<BaseAI, Vector3> LookAt = ValheimTrollMovement.LookAtFn;
 
-    // D-051: the search walks the game's list of loaded networked objects (ZNetScene) instead of a physics overlap: no
-    // buffer to fill up (TEST-021), any radius up to the loaded area (150 m)
-    private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
-        AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
-
     private static readonly Dictionary<int, FarmSourceCache> Known = new();
 
-    private static long _gatherTicks;
-    private static long _gatherWorst;
-    private static int _gatherCalls;
-    private static int _gatherScene;
-    private static int _gatherCands;
-    private static int _gatherNear;
-    private static float _nextGatherLog;
-
-    private static readonly Dictionary<int, FarInfo> FarKnown = new();
-    private static readonly Dictionary<long, bool> FarYields = new();
-    private static readonly List<ZDO> FarZdos = new();
+    internal static readonly Dictionary<int, FarInfo> FarKnown = new();
+    internal static readonly Dictionary<long, bool> FarYields = new();
+    internal static readonly List<ZDO> FarZdos = new();
 
     // ZDOMan.FindObjects(sector, list, visitedSectorIndices) is private in the game: the ZDOs of ONE zone (loaded or
     // not), whatever this session knows of it
-    private static readonly MethodInfo FindObjectsMethod = AccessTools.Method(typeof(ZDOMan), "FindObjects");
+    internal static readonly MethodInfo FindObjectsMethod = AccessTools.Method(typeof(ZDOMan), "FindObjects");
 
-    private static bool _farWarned;
+    internal static bool _farWarned;
 
     private static readonly FieldInfo HitAreas = AccessTools.Field(typeof(MineRock5), "m_hitAreas");
 
@@ -209,228 +195,10 @@ internal static partial class TrollFarming
         return found;
     }
 
-    internal static string KindOf(GameObject g)
-    {
-        if (RuleLog.Due("TrollFarming.KindOf", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.KindOf", RuleLog.StatusSeconds, $"TrollFarming.KindOf(g={g})");
-        }
-
-        string kind = "other";
-        if (g.GetComponent<TreeLog>() != null)
-        {
-            kind = "log";
-        }
-        else if (g.GetComponent<TreeBase>() != null)
-        {
-            kind = "tree";
-        }
-        else if (g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null)
-        {
-            kind = "rock";
-        }
-        else
-        {
-            // nothing else to do for this case
-        }
-
-        if (RuleLog.Due("TrollFarming.KindOf:228", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.KindOf:228", RuleLog.StatusSeconds,
-                $"TrollFarming.KindOf: returns \"{kind}\" - inputs (g={g})");
-        }
-
-        return kind;
-    }
-
-    private static int MinTier(GameObject g)
-    {
-        if (RuleLog.Due("TrollFarming.MinTier", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.MinTier", RuleLog.StatusSeconds, $"TrollFarming.MinTier(g={g})");
-        }
-
-        int tier = TreeTier(g);
-        if (tier < 0)
-        {
-            tier = RockTier(g);
-        }
-
-        if (tier < 0)
-        {
-            Destructible d = g.GetComponent<Destructible>();
-            tier = d != null ? d.m_minToolTier : 0;
-        }
-
-        if (RuleLog.Due("TrollFarming.MinTier:255", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.MinTier:255", RuleLog.StatusSeconds, $"TrollFarming.MinTier: returns {tier}");
-        }
-
-        return tier;
-    }
-
-    // The tool tier of a tree or a log; -1 when the object is neither.
-    private static int TreeTier(GameObject g)
-    {
-        int tier = -1;
-        TreeBase tree = g.GetComponent<TreeBase>();
-        TreeLog log = tree == null ? g.GetComponent<TreeLog>() : null;
-        if (tree != null)
-        {
-            tier = tree.m_minToolTier;
-        }
-        else if (log != null)
-        {
-            tier = log.m_minToolTier;
-        }
-        else
-        {
-            // nothing else to do for this case
-        }
-
-        if (RuleLog.Due("TrollFarming.TreeTier:278", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.TreeTier:278", RuleLog.StatusSeconds,
-                $"TrollFarming.TreeTier: returns {tier} - inputs (g={g})");
-        }
-
-        return tier;
-    }
-
-    // The tool tier of a rock (big or small); -1 when the object is neither.
-    private static int RockTier(GameObject g)
-    {
-        int tier = -1;
-        MineRock5 r5 = g.GetComponent<MineRock5>();
-        MineRock r = r5 == null ? g.GetComponent<MineRock>() : null;
-        if (r5 != null)
-        {
-            tier = r5.m_minToolTier;
-        }
-        else if (r != null)
-        {
-            tier = r.m_minToolTier;
-        }
-        else
-        {
-            // nothing else to do for this case
-        }
-
-        if (RuleLog.Due("TrollFarming.RockTier:301", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.RockTier:301", RuleLog.StatusSeconds,
-                $"TrollFarming.RockTier: returns {tier} - inputs (g={g})");
-        }
-
-        return tier;
-    }
-
-    /// D-084 performance: every farm source within range of center in ONE pass over the scene (a search used to walk
-    /// all networked objects once per goal and range - up to 30 passes over ~5000 objects). Expected outcome: the list
-    /// filled (cleared first).
-    internal static List<Candidate> Gather(Vector3 center, float range, List<Candidate> into)
-    {
-        into.Clear();
-        ZNetScene scene = ZNetScene.instance;
-        Dictionary<ZDO, ZNetView> all = scene != null ? Instances(scene) : null;
-        if (all != null)
-        {
-            long t0 = Stopwatch.GetTimestamp();
-            int near = Collect(all, center, range, into);
-            TimeGather(Stopwatch.GetTimestamp() - t0, all.Count, into.Count, near);
-        }
-
-        if (RuleLog.Due("TrollFarming.Gather:324", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.Gather:324", RuleLog.StatusSeconds,
-                $"TrollFarming.Gather: returns {into} - inputs (center={center}, range={range})");
-        }
-
-        return into;
-    }
-
-    // The farmable objects within the range. Returns how many objects lay within the coarse range by their ZDO
-    // position. T-217 O5 (manual test 20261110: 13 .. 25 ms per call with 24,000 .. 29,000 scene objects): the far
-    // objects are thrown out by their ZDO position - a plain field, no call into the engine - before the object itself
-    // is touched; only what lies within the range (plus the slack for an object that moved since its last sync, e.g. a
-    // rolling log) pays for the Unity null check and transform.position.
-    private static int Collect(Dictionary<ZDO, ZNetView> all, Vector3 center, float range, List<Candidate> into)
-    {
-        const float GatherSlackMetres = 4f;
-        float r2 = range * range;
-        List<NoHitCircle> noHitCircles = TrollNoHit.Circles(); // D-214: the bed's circle and every Troll Hub's
-        bool noHit = noHitCircles.Count > 0;
-        float coarse2 = (range + GatherSlackMetres) * (range + GatherSlackMetres);
-        int near = 0;
-        foreach (KeyValuePair<ZDO, ZNetView> kv in all)
-        {
-            ZNetView v = kv.Value;
-            if ((kv.Key.GetPosition() - center).sqrMagnitude <= coarse2 && v != null)
-            {
-                near++;
-                Vector3 pos = v.transform.position;
-                FarmSourceCache src =
-                    (pos - center).sqrMagnitude > r2 || (noHit && TrollNoHit.InsideAny(noHitCircles, pos))
-                        ? null // D-097 / D-214: nothing near the house or a hub is farmed
-                        : Source(v);
-                if (src != null && src.Collider != null)
-                {
-                    into.Add(new Candidate { G = v.gameObject, Src = src, Pos = pos });
-                }
-            }
-        }
-
-        if (RuleLog.Due("TrollFarming.Collect:362", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.Collect:362", RuleLog.StatusSeconds,
-                $"TrollFarming.Collect: returns {near} - {into.Count} candidate(s) - inputs " +
-                $"(center={center}, range={range})");
-        }
-
-        return near;
-    }
-
-    // D-141 (review: Gather was never timed): every 5 s, how often it ran, how long it took and how big the scene
-    // dictionary was.
-    private static void TimeGather(long took, int scene, int cands, int near)
-    {
-        _gatherTicks += took;
-        _gatherCalls++;
-        _gatherScene += scene;
-        _gatherCands += cands;
-        _gatherNear += near;
-        if (took > _gatherWorst)
-        {
-            _gatherWorst = took;
-        }
-
-        if (ModLog.DebugOn && Time.time >= _nextGatherLog)
-        {
-            _nextGatherLog = Time.time + GatherLogPause;
-            double perMs = 1000.0 / Stopwatch.Frequency;
-            ModLog.Verbose("TrollFarming: last 5 s - Gather " + _gatherCalls + "x, total " +
-                           (_gatherTicks * perMs).ToString("F2", CultureInfo.InvariantCulture) + " ms, avg " +
-                           (_gatherTicks * perMs / _gatherCalls).ToString("F3", CultureInfo.InvariantCulture) + " ms, worst " +
-                           (_gatherWorst * perMs).ToString("F2", CultureInfo.InvariantCulture)
-                           + " ms; scene " + _gatherScene / _gatherCalls + " object(s), " + _gatherNear / _gatherCalls +
-                           " within range by their ZDO position, " +
-                           _gatherCands / _gatherCalls + " candidate(s) per call");
-            _gatherTicks = _gatherWorst = 0;
-            _gatherCalls = _gatherScene = _gatherCands = _gatherNear = 0;
-        }
-
-        if (RuleLog.Due("TrollFarming.TimeGather:0", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.TimeGather:0", RuleLog.StatusSeconds,
-                $"TrollFarming.TimeGather: done - took {took}, scene {scene}, cands {cands}, near {near}");
-        }
-    }
-
     internal static GameObject Find(Vector3 center, Vector3 from, TrollFocus.Goal goal, int tier, float range,
         out Collider hit, Func<GameObject, bool> skip = null)
     {
-        return FindIn(Gather(center, range, new List<Candidate>()), new SearchSphere(center, range), from, goal, tier,
+        return FindIn(FarmGather.Gather(center, range, new List<Candidate>()), new SearchSphere(center, range), from, goal, tier,
             out hit, skip);
     }
 
@@ -448,7 +216,7 @@ internal static partial class TrollFarming
             if (c.G != null && (c.Pos - center).sqrMagnitude <= r2)
             {
                 seen++;
-                int verdict = Consider(c, from, goal, tier, skip, ref scan);
+                int verdict = FarmGather.Consider(c, from, goal, tier, skip, ref scan);
                 skipped += verdict == 1 ? 1 : 0;
             }
         }
@@ -467,42 +235,8 @@ internal static partial class TrollFarming
         return best;
     }
 
-    // One candidate in range: 0 = not wanted, 1 = too small, 2 = counted (and the best one so far when it scores best).
-    private static int Consider(Candidate c, Vector3 from, TrollFocus.Goal goal, int tier, Func<GameObject, bool> skip,
-        ref ScanBest scan)
-    {
-        int verdict = 0;
-        FarmSourceCache src = c.Src;
-        if (Wanted(c.G, src, goal, tier, skip))
-        {
-            verdict = TooSmall(src) ? 1 : VerdictTaken;
-            if (verdict == VerdictTaken)
-            {
-                scan.Counts[src.Tier]++;
-                float d = TamingRules.SourceScore(src.Tier,
-                    Vector3.Distance(from,
-                        src.IsTree ? c.Pos : src.Collider.bounds.ClosestPoint(from))); // trees: the trunk (TEST-020)
-                if (d < scan.BestD)
-                {
-                    scan.BestD = d;
-                    scan.Best = c.G;
-                    scan.Hit = src.Collider;
-                }
-            }
-        }
-
-        if (RuleLog.Due("TrollFarming.Consider:463", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.Consider:463", RuleLog.StatusSeconds,
-                $"TrollFarming.Consider: returns {verdict} - inputs (c={c.G}, tier={tier}, " +
-                $"best={scan.Best})");
-        }
-
-        return verdict;
-    }
-
     /// The best source of one search so far: its score, the source, the collider to hit, and the counts per tier.
-    private record struct ScanBest
+    internal record struct ScanBest
     {
         internal int[] Counts;
         internal float BestD;

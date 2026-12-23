@@ -72,9 +72,9 @@ public class TripPropertyTests
         Props.Check(Prop.ForAll(gen.ToArbitrary(), q =>
         {
             ResumeDecision d = TripRules.Resume(q.Item1, q.Item3, q.Item2);
-            ResumeDecision want = !q.Item1 ? ResumeDecision.NoSpot :
-                q.Item3 < 40f ? ResumeDecision.TooClose :
-                q.Item2 ? ResumeDecision.Walk : ResumeDecision.OutsideLeash;
+            ResumeDecision leash = q.Item2 ? ResumeDecision.Walk : ResumeDecision.OutsideLeash;
+            ResumeDecision spot = q.Item3 < 40f ? ResumeDecision.TooClose : leash;
+            ResumeDecision want = q.Item1 ? spot : ResumeDecision.NoSpot;
             return d == want;
         }));
     }
@@ -247,45 +247,9 @@ public class TripPropertyTests
             }
 
             string[] core = seq.Where(e => e != TripGrammar.SpotRemembered).ToArray();
-            for (int i = 0; i < core.Length; i++)
+            if (core.Where((e, i) => !MayFollow(i > 0 ? core[i - 1] : "", e)).Any())
             {
-                string prev = i > 0 ? core[i - 1] : "";
-                switch (core[i])
-                {
-                    case TripGrammar.Unloaded:
-                        if (prev != TripGrammar.DepotWalk)
-                        {
-                            return false;
-                        }
-
-                        break;
-                    case TripGrammar.SpotWalk:
-                    case TripGrammar.SpotSkipped:
-                    case TripGrammar.TripDone:
-                        if (prev != TripGrammar.Unloaded)
-                        {
-                            return false;
-                        }
-
-                        break;
-                    case TripGrammar.SpotArrived:
-                    case TripGrammar.SpotGaveUp:
-                    case TripGrammar.SpotCancelled:
-                    case TripGrammar.SpotSource:
-                        if (prev != TripGrammar.SpotWalk)
-                        {
-                            return false;
-                        }
-
-                        break;
-                    case TripGrammar.DepotWalk:
-                        if (prev != "" && prev != TripGrammar.Full && !IsEnd(prev))
-                        {
-                            return false;
-                        }
-
-                        break;
-                }
+                return false;
             }
 
             int unloads = core.Count(e => e == TripGrammar.Unloaded);
@@ -303,6 +267,23 @@ public class TripPropertyTests
             TripGrammar.SpotCancelled, TripGrammar.SpotSource
         };
         return ends.Contains(e);
+    }
+
+    private static bool MayFollow(string before, string e)
+    {
+        var needed = new Dictionary<string, string>
+        {
+            { TripGrammar.Unloaded, TripGrammar.DepotWalk },
+            { TripGrammar.SpotWalk, TripGrammar.Unloaded },
+            { TripGrammar.SpotSkipped, TripGrammar.Unloaded },
+            { TripGrammar.TripDone, TripGrammar.Unloaded },
+            { TripGrammar.SpotArrived, TripGrammar.SpotWalk },
+            { TripGrammar.SpotGaveUp, TripGrammar.SpotWalk },
+            { TripGrammar.SpotCancelled, TripGrammar.SpotWalk },
+            { TripGrammar.SpotSource, TripGrammar.SpotWalk }
+        };
+        bool start = before.Length == 0 || before == TripGrammar.Full || IsEnd(before);
+        return needed.TryGetValue(e, out string want) ? before == want : e != TripGrammar.DepotWalk || start;
     }
 
     [Test]

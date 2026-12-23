@@ -25,7 +25,6 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal sealed partial class TrollFarmer
 {
-    private const float NothingLogPause = 60f;
 
     // D-051: focus first, then the other allowed items, within QuickRange -> FarmRange -> MaxRange of the troll
     // (TargetSelection decides the order); then the long range.
@@ -58,7 +57,7 @@ internal sealed partial class TrollFarmer
         // D-058: focus item first, then the default priority
         List<TrollFocus.Goal> goals = TrollFocus.SearchOrder(Focus);
         // D-084: one pass over the scene per search
-        TrollFarming.Gather(transform.position, ModSettings.FarmMaxRange.Value, _cands);
+        FarmGather.Gather(transform.position, ModSettings.FarmMaxRange.Value, _cands);
         HubInfo hub = HubRegistry.For(GetComponent<Character>());
         float[] ranges = new[]
             { ModSettings.FarmQuickRange.Value, ModSettings.FarmRange.Value, ModSettings.FarmMaxRange.Value };
@@ -119,7 +118,7 @@ internal sealed partial class TrollFarmer
         }
 
         Travelling = false;
-        EndExploring();
+        _explorer.Found();
         // the spot is remembered with the first swing on it (OnSwing), not when the source is only picked
         FarmReservations.Hold(Target, Me);
         SayFarms(item, was, range);
@@ -135,30 +134,12 @@ internal sealed partial class TrollFarmer
         }
     }
 
-    private void EndExploring()
-    {
-        if (!float.IsNaN(_exploreHeading))
-        {
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " found a source after exploring " +
-                        _exploreSteps + " step(s)");
-        }
-
-        _exploreHeading = float.NaN;
-        _exploreSteps = 0;
-        _saidNothing = false;
-        if (RuleLog.Due("TrollFarmer.EndExploring", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarmer.EndExploring", RuleLog.StatusSeconds,
-                $"TrollFarmer.EndExploring: {ExploreStepsTotal} step(s) explored in total");
-        }
-    }
-
     private void SayFarms(string item, string was, float range)
     {
         string other = Focus.Length > 0 && item != Focus ? " (no " + Focus + " found, farming something else)" : "";
         string before = was != item && was.Length > 0 ? ", was " + was : "";
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farms " + item + other + " from " + Target.name + " (" +
-                    TrollFarming.KindOf(Target) + ") within " + range + " m" + before);
+                    KindOfTarget + ") within " + range + " m" + before);
         if (RuleLog.Due("TrollFarmer.SayFarms", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.SayFarms", RuleLog.StatusSeconds, $"TrollFarmer.SayFarms: {item} from {Target.name}");
@@ -196,90 +177,26 @@ internal sealed partial class TrollFarmer
         CurrentItem = "";
         _announce = false;
         _nextSearch = Time.time + NothingWaitSeconds;
-        // D-149 (user: "when no suitable resource exists, wait and search again" - not home, and not to the depot):
-        // stays where it is
-        if (Time.time >= _nextNothingLog)
-        {
-            _nextNothingLog = Time.time + NothingLogPause;
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing to farm within " +
-                        ModSettings.FarmMaxRange.Value + " m - waits here and searches again in " +
-                        NothingWaitSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
-        }
-
-        // D-189 (user: the message says 1950 m and suggests planting trees / moving the hub): once per farmed-out
-        // period, for ordered and automatic trolls alike
-        if (IsMine() && !_saidNothing)
-        {
-            _saidNothing = true;
-            float reach = hub != null
-                ? HubRules.FarmLeash
-                : Mathf.Max(ModSettings.FarmMaxRange.Value, ModSettings.FarmLongRange.Value);
-            Notify.Show(Loc.T("stevethetroll_farm_nothing", Shown(), reach.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Farm);
-        }
-
+        _explorer.NothingHere(hub, NothingWaitSeconds);
         if (RuleLog.Due("TrollFarmer.NothingFound", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.NothingFound", RuleLog.StatusSeconds,
-                $"TrollFarmer.NothingFound: said nothing {_saidNothing}, next search in {NothingWaitSeconds} s");
+                $"TrollFarmer.NothingFound: next search in {NothingWaitSeconds} s");
         }
     }
 
-    // D-189 (user 2026-11-06): nothing within the near and long range -> the troll walks on (150 m at a time along its
-    // heading, turning at the 1950 m leash round its hub), the zones load around it (TrollZones keeps them), and the
-    // near search on the way takes over as soon as a source is in range. Only with a hub. Expected outcome: true = it
-    // walks to the next exploration point.
+    // D-189: nothing within the near and long range. Expected outcome: true = it walks to the next exploration point.
     private bool ExploreStep(HubInfo hub)
     {
-        if (hub == null || !IsMine() || !TrollHome.OwnerWears(GetComponent<Character>()))
+        Vector3? to = _explorer.Next(hub);
+        if (to == null)
         {
-            // no hub, not this client's troll, or slippers off (the trolls walk back to the bed then)
-            return RuleLog.Decision("TrollFarmer.ExploreStep:227", false);
+            return RuleLog.Decision("TrollFarmer.ExploreStep.None", false);
         }
 
-        Vector3 p = transform.position;
-        if (float.IsNaN(_exploreHeading))
-        {
-            Vector3 fwd = transform.forward;
-            _exploreHeading = ExploreRules.StartHeading(p.x, p.z, hub.Pos.x, hub.Pos.z,
-                Mathf.Atan2(fwd.z, fwd.x) * Mathf.Rad2Deg);
-            _exploreSteps = 0;
-        }
-
-        float tx;
-        float tz;
-        float used;
-        if (!ExploreRules.Next(new ExploreStart(p.x, p.z, _exploreHeading),
-                new ExploreHub(hub.Pos.x, hub.Pos.z, HubRules.RadiusFromMiddle(HubRules.FarmLeash)),
-                (x, z) => Spots.IsBad(new Vector3(x, p.y, z)), out tx,
-                out tz, out used))
-        {
-            if (Time.time >= _nextNothingLog)
-            {
-                ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " explored " + _exploreSteps +
-                            " step(s) and every direction up to " + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
-                            " m from the hub is spent");
-            }
-
-            return RuleLog.Decision("TrollFarmer.ExploreStep:259", false);
-        }
-
-        _exploreHeading = used;
-        _exploreSteps++;
-        ExploreStepsTotal++;
-        var to = new Vector3(tx, p.y, tz);
-        if (ZoneSystem.instance != null)
-        {
-            to.y = ZoneSystem.instance.GetGroundHeight(to);
-        }
-
-        TrollZones.KeepAround(to);
-        ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing to farm - explores on (step " +
-                    _exploreSteps + ", heading " + used.ToString("F0", CultureInfo.InvariantCulture) + " deg) to " + to.ToString("F0", CultureInfo.InvariantCulture) + ", " +
-                    HubGeometry.Flat(to - hub.Pos).ToString("F0", CultureInfo.InvariantCulture) + " m from the hub");
         CurrentItem = "";
-        StartTravel(to);
-        bool travelling = Travelling;
-        return RuleLog.Decision("TrollFarmer.ExploreStep:286", travelling);
+        StartTravel(to.Value);
+        return RuleLog.Decision("TrollFarmer.ExploreStep", Travelling);
     }
 
     // D-163: the long-range search. Expected outcome: true = the troll now walks to a far source.

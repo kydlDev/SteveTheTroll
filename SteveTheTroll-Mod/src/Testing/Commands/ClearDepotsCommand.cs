@@ -41,11 +41,11 @@ internal sealed class ClearDepotsCommand : SttCommand
         Player p = Player.m_localPlayer;
         if (p == null || ZNetScene.instance == null || ZDOMan.instance == null)
         {
-            Console.instance.Print("stt_cleardepots: no player / world");
+            Say("stt_cleardepots: no player / world");
         }
         else if (!Terminal.m_cheat)
         {
-            Console.instance.Print("stt_cleardepots: needs devcommands");
+            Say("stt_cleardepots: needs devcommands");
         }
         else
         {
@@ -87,7 +87,7 @@ internal sealed class ClearDepotsCommand : SttCommand
             $"loaded, {gone.Count - loaded} far " +
             $"away" +
             $"){radiusText}";
-        Console.instance.Print(msg);
+        Say(msg);
         ModLog.Info($"ClearDepotsCommand: {msg}");
     }
 
