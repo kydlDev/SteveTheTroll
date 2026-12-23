@@ -1,7 +1,8 @@
 // TrollBedHeal.cs - D-085 (user: "when trolls are within 50m of bed, have their hp regen 50HP/s"): every ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -23,7 +24,8 @@ internal static class TrollBedHeal
 {
     private const float TickSeconds = 1f;
 
-    private static float _next, _nextLog;
+    private static float _next;
+    private static float _nextLog;
 
     // Within `range2` (squared, flat) of the bed or of any of the hubs.
     private static bool InRange(Vector3 at, Vector3 bed, bool hasBed, IList<HubInfo> hubs, float range2)
@@ -142,9 +144,9 @@ internal static class TrollBedHeal
                 if (Time.time >= _nextLog && ModLog.DebugOn)
                 {
                     _nextLog = Time.time + 10f;
-                    ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +" + add.ToString("F0") +
-                                   " HP at the bed (" + c.GetHealth().ToString("F0") + " / " +
-                                   c.GetMaxHealth().ToString("F0") + ")");
+                    ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +" + add.ToString("F0", CultureInfo.InvariantCulture) +
+                                   " HP at the bed (" + c.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
+                                   c.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + ")");
                 }
             }
         }

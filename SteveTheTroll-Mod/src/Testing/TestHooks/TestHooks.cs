@@ -1,7 +1,8 @@
 // TestHooks.cs - D-160: hooks for DrakesTestLab suites (Tests/suites/SteveTheTroll). Actions call the ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -164,7 +165,7 @@ internal static partial class TestHooks
             }
         }
 
-        return "bed at " + p.transform.position.ToString("F0") + ", " + gone + " depot piece(s) removed, " + trolls +
+        return "bed at " + p.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + gone + " depot piece(s) removed, " + trolls +
                " troll(s) removed";
     }
 
@@ -249,7 +250,7 @@ internal static partial class TestHooks
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
         at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
         troll.transform.position = at;
-        return at.ToString("F0");
+        return at.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     /// The player teleports `dx`,`dz` metres from where they stand (the game's own TeleportTo: zones load around the
@@ -265,9 +266,9 @@ internal static partial class TestHooks
         // its ground height read 0, the player arrived inside the ground and the game put it back at the spawn point.
         // distantTeleport = true: the game finds the floor itself once the area is loaded.
         p.TeleportTo(at, p.transform.rotation, true);
-        ModLog.Info("TestHooks: teleport " + dx.ToString("F0") + ", " + dz.ToString("F0") + " m to " +
-                    at.ToString("F0") + " (the game finds the floor there)");
-        return at.ToString("F0");
+        ModLog.Info("TestHooks: teleport " + dx.ToString("F0", CultureInfo.InvariantCulture) + ", " + dz.ToString("F0", CultureInfo.InvariantCulture) + " m to " +
+                    at.ToString("F0", CultureInfo.InvariantCulture) + " (the game finds the floor there)");
+        return at.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     /// Remembers where the troll stands now (see stt.moved).
@@ -275,7 +276,7 @@ internal static partial class TestHooks
     private static string Mark(GameObject troll)
     {
         Marks[troll.GetInstanceID()] = troll.transform.position;
-        return troll.transform.position.ToString("F0");
+        return troll.transform.position.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     /// Flat metres the troll has moved since stt.mark.
@@ -317,7 +318,7 @@ internal static partial class TestHooks
         }
 
         troll.transform.position = position;
-        return position.ToString("F0");
+        return position.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     // ---- backpack
@@ -366,7 +367,8 @@ internal static partial class TestHooks
         // 2026-11-08 (agent24-w1: "240 stack(s) filled" - n counts the ADDS of 20 Wood, a stack holds 50, so the 96
         // slots took 240 adds): the stacks the pack really holds after the fill are what an unload must deliver (the
         // ledger counts stacks moved)
-        int usedAfter, slotsAfter;
+        int usedAfter;
+        int slotsAfter;
         BackpackStore.Fill(z, out usedAfter, out slotsAfter);
         FilledStacks[z.m_uid] = usedAfter;
         return n;
@@ -375,7 +377,8 @@ internal static partial class TestHooks
     [TestHook("stt.backpackStacks")]
     private static int BackpackStacks(GameObject troll)
     {
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(TrollTaming.Zdo(troll.GetComponent<Character>()), out used, out slots);
         return used;
     }

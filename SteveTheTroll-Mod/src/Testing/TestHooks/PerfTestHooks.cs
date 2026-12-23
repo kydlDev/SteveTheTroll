@@ -1,6 +1,7 @@
 // PerfTestHooks.cs - User 2026-11-10 ("I want this mod to reach at least 140 fps on all high ... vsync on, ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using UnityEngine;
@@ -75,7 +76,7 @@ internal static class PerfTestHooks
             $"low {OnePercentLowFps():F1} fps, worst frame {(_meter != null ? _meter.Worst * 1000f : 0f):F0} " +
             $"ms, {(_meter != null ? _meter.Frames.Count : 0)} frames " +
             $"in {(_meter != null ? _meter.Elapsed : 0f):F1} s, " +
-            $"baseline {(_baselineFps > 0f ? _baselineFps.ToString("F1") + " fps" : "not set")}, " +
+            $"baseline {(_baselineFps > 0f ? _baselineFps.ToString("F1", CultureInfo.InvariantCulture) + " fps" : "not set")}, " +
             $"debug log {(ModLog.DebugOn ? "ON" : "off")}, vsync " +
             $"count {QualitySettings.vSyncCount}");
         return Mathf.RoundToInt(fps);
@@ -202,9 +203,10 @@ internal static class PerfTestHooks
     internal sealed class PerfMeter : MonoBehaviour
     {
         internal readonly List<float> Frames = new(16384);
-        internal float Elapsed, Worst;
+        internal float Elapsed;
+        internal float Worst;
 
-        public void Update()
+        internal void Update()
         {
             float dt = Time.unscaledDeltaTime;
             Elapsed += dt;

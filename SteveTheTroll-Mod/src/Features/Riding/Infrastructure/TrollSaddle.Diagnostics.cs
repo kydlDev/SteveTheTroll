@@ -88,7 +88,8 @@ internal sealed partial class TrollSaddle
     // swing). Expected outcome: the deviation, and how many frames were counted.
     private float Deviation(out int counted)
     {
-        float sum = 0f, sumSq = 0f;
+        float sum = 0f;
+        float sumSq = 0f;
         counted = 0;
         for (int i = 30; i < _camSteps.Count; i++)
         {

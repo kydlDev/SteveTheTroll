@@ -19,7 +19,8 @@ internal static class TargetRules
     // runs agent24-full1/full3, farm-friend-detour): a friend 2.6 m beside the line was judged "not in the way" and was
     // shoved 2 m, then 10 m, before the tree - two troll bodies need about 3 m between their centres, so the corridor
     // is 3.2 m each side (the detour waypoint, 4 m beside the friend, stays clear of the corridor).
-    internal const float Ahead = 5f, HalfWidth = 3.2f;
+    internal const float Ahead = 5f;
+    internal const float HalfWidth = 3.2f;
 
     /// How far beside the other troll (m) the detour point lies.
     internal const float Side = 4f;
@@ -28,7 +29,9 @@ internal static class TargetRules
     // the turn and the start) about 1.8 s, so it always ran out of time 0.7 m short and the walker turned forward 3.3 m
     // beside the friend - 0.1 m from touching it. A leg gets the time its length needs at a slow walk, plus a margin;
     // it still ends early on arrival.
-    internal const float SlowWalkMetresPerSecond = 1.5f, LegMarginSeconds = 0.5f, MinLegSeconds = 1.5f;
+    internal const float SlowWalkMetresPerSecond = 1.5f;
+    internal const float LegMarginSeconds = 0.5f;
+    internal const float MinLegSeconds = 1.5f;
 
     /// A reservation of a target is kept this long (s) after its holder last refreshed it.
     internal const float HoldSeconds = 6f;
@@ -72,8 +75,14 @@ internal static class TargetRules
                 $"TargetRules.Blocked(me={me}, goal={goal}, other={other}, ahead={ahead}, halfWidth={halfWidth})");
         }
 
-        float mx = me.X, mz = me.Z, gx = goal.X, gz = goal.Z, ox = other.X, oz = other.Z;
-        float dx = gx - mx, dz = gz - mz;
+        float mx = me.X;
+        float mz = me.Z;
+        float gx = goal.X;
+        float gz = goal.Z;
+        float ox = other.X;
+        float oz = other.Z;
+        float dx = gx - mx;
+        float dz = gz - mz;
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
         // Stryker disable once Equality : a length of exactly 0.5 m ends in `along >= len - 0.5` = false below anyway
         // (same result)
@@ -91,7 +100,8 @@ internal static class TargetRules
 
         dx /= len;
         dz /= len;
-        float rx = ox - mx, rz = oz - mz;
+        float rx = ox - mx;
+        float rz = oz - mz;
         float along = rx * dx + rz * dz;
         if (along <= 0f || along > ahead || along >= len - 0.5f)
         {
@@ -125,8 +135,14 @@ internal static class TargetRules
                 $"TargetRules.Waypoint(me={me}, goal={goal}, other={other}, side={side})");
         }
 
-        float mx = me.X, mz = me.Z, gx = goal.X, gz = goal.Z, ox = other.X, oz = other.Z;
-        float dx = gx - mx, dz = gz - mz;
+        float mx = me.X;
+        float mz = me.Z;
+        float gx = goal.X;
+        float gz = goal.Z;
+        float ox = other.X;
+        float oz = other.Z;
+        float dx = gx - mx;
+        float dz = gz - mz;
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
         // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no
         // observable difference)
@@ -169,8 +185,14 @@ internal static class TargetRules
                 $"TargetRules.SideStep(me={me}, goal={goal}, other={other}, side={side})");
         }
 
-        float mx = me.X, mz = me.Z, gx = goal.X, gz = goal.Z, ox = other.X, oz = other.Z;
-        float dx = gx - mx, dz = gz - mz;
+        float mx = me.X;
+        float mz = me.Z;
+        float gx = goal.X;
+        float gz = goal.Z;
+        float ox = other.X;
+        float oz = other.Z;
+        float dx = gx - mx;
+        float dz = gz - mz;
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
         // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no
         // observable difference)

@@ -77,7 +77,8 @@ internal static class LedgerTestHooks
 
         string text = File.ReadAllText(path);
         string world;
-        long uid, player;
+        long uid;
+        long player;
         LedgerRules.Parse(text, out world, out uid, out player);
         string changed = text.Replace("\"worldUid\": " + uid, "\"worldUid\": " + (uid + 1));
         File.WriteAllText(path, changed);

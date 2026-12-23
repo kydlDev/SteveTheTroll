@@ -21,7 +21,9 @@ internal static class TrollCensus
 {
     private const float RecountSeconds = 5f;
     private static readonly List<ZDO> Scan = new();
-    private static int _index, _count = -1, _extra;
+    private static int _index;
+    private static int _count = -1;
+    private static int _extra;
     private static float _nextStart;
     private static bool _scanning;
     private static ZDOMan _for;

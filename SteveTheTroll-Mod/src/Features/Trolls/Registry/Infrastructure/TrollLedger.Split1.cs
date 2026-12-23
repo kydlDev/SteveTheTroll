@@ -1,9 +1,10 @@
 // TrollLedger.Split1.cs - Troll Ledger
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
@@ -127,14 +128,14 @@ internal static partial class TrollLedger
             {
                 LedgerEntry e = fresh[i];
                 text.Append(i == 0 ? "" : "; ").Append(e.Name).Append(" [").Append(e.Id).Append("] last seen at ")
-                    .Append(e.X.ToString("0")).Append(" / ").Append(e.Z.ToString("0"));
+                    .Append(e.X.ToString("0", CultureInfo.InvariantCulture)).Append(" / ").Append(e.Z.ToString("0", CultureInfo.InvariantCulture));
             }
 
             ModLog.Info(text.ToString());
             LedgerEntry first = fresh[0];
             Notify.Show(
-                Loc.T("stevethetroll_ledger_missing", fresh.Count.ToString(), first.Name, first.X.ToString("0"),
-                    first.Z.ToString("0")), Notify.Kind.Farm);
+                Loc.T("stevethetroll_ledger_missing", fresh.Count.ToString(), first.Name, first.X.ToString("0", CultureInfo.InvariantCulture),
+                    first.Z.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Farm);
         }
 
         if (ModLog.DebugOn)

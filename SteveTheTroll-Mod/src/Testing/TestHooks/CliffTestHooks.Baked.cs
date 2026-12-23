@@ -16,7 +16,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 internal static partial class CliffTestHooks
 {
     /// World z of every baked cliff's foot (lab start z 1 minus 119 m) and the flat ground height of the template.
-    private const float BakedFootZ = -118f, BakedGround = 53f;
+    private const float BakedFootZ = -118f;
+    private const float BakedGround = 53f;
 
     private static float _bakedRise;
 
@@ -28,7 +29,9 @@ internal static partial class CliffTestHooks
     [TestHook("stt.bakedCliff")]
     private static string BakedCliff(string kind)
     {
-        float x, rise, run;
+        float x;
+        float rise;
+        float run;
         switch (kind)
         {
             case "small":
@@ -67,10 +70,12 @@ internal static partial class CliffTestHooks
     [TestHook("stt.bakedCliffOk")]
     private static bool BakedCliffOk()
     {
-        float low = Height(_bottom), high = Height(_top), measured = high - low;
-        ModLog.Info("CliffTestHooks: baked cliff bottom " + Format(_bottom) + " ground " + low.ToString("F2") +
-                    " m, top " + Format(_top) + " ground " + high.ToString("F2") +
-                    " m, measured rise " + measured.ToString("F2") + " m, expected " + _bakedRise.ToString("F2") +
+        float low = Height(_bottom);
+        float high = Height(_top);
+        float measured = high - low;
+        ModLog.Info("CliffTestHooks: baked cliff bottom " + Format(_bottom) + " ground " + low.ToString("F2", CultureInfo.InvariantCulture) +
+                    " m, top " + Format(_top) + " ground " + high.ToString("F2", CultureInfo.InvariantCulture) +
+                    " m, measured rise " + measured.ToString("F2", CultureInfo.InvariantCulture) + " m, expected " + _bakedRise.ToString("F2", CultureInfo.InvariantCulture) +
                     " m");
         ModLog.Check("CliffTestHooks: measured rise of the baked cliff", measured, _bakedRise, 0.3, "m");
         return Mathf.Abs(measured - _bakedRise) <= 0.3f;

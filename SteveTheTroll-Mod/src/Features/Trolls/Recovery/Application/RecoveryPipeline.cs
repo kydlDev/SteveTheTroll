@@ -14,7 +14,8 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Application;
 /// </summary>
 internal sealed class RecoveryPipeline
 {
-    internal const string NotAlive = "the troll is dead or gone", NotOwner = "another client owns the troll";
+    internal const string NotAlive = "the troll is dead or gone";
+    internal const string NotOwner = "another client owns the troll";
 
     private readonly OperationPipeline<RecoveryInput, RecoveryDecision> _pipeline;
 

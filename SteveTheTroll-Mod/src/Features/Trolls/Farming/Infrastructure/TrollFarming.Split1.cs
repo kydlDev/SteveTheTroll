@@ -1,5 +1,6 @@
 // TrollFarming.Split1.cs - Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.cs that did ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -29,8 +30,8 @@ internal static partial class TrollFarming
             {
                 ModLog.Verbose("TrollFarming: search '" + goal.Item + "'" +
                                (goal.Sources.Length > 0 ? " from " + string.Join(" / ", goal.Sources) : "") +
-                               " within " + area.Range + " m of " + area.Center.ToString("F0") + ": " + LastScan +
-                               " score " + bestD.ToString("F1"));
+                               " within " + area.Range + " m of " + area.Center.ToString("F0", CultureInfo.InvariantCulture) + ": " + LastScan +
+                               " score " + bestD.ToString("F1", CultureInfo.InvariantCulture));
             }
         }
         else
@@ -100,7 +101,8 @@ internal static partial class TrollFarming
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
         if (prefab != null)
         {
-            bool tree = prefab.GetComponent<TreeBase>() != null, log = prefab.GetComponent<TreeLog>() != null;
+            bool tree = prefab.GetComponent<TreeBase>() != null;
+            bool log = prefab.GetComponent<TreeLog>() != null;
             bool rock = prefab.GetComponent<MineRock5>() != null || prefab.GetComponent<MineRock>() != null;
             if (tree || log || rock)
             {

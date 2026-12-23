@@ -87,7 +87,9 @@ public class TargetRulesTests
     {
         for (int deg = 0; deg < 360; deg += 15)
         {
-            float a = deg * 0.0174533f, c = (float)Math.Cos(a), s = (float)Math.Sin(a);
+            float a = deg * 0.0174533f;
+            float c = (float)Math.Cos(a);
+            float s = (float)Math.Sin(a);
             foreach (float[] f in new[]
                      {
                          new[] { 0f, 2f }, new[] { 1.5f, 2f }, new[] { 2.6f, 2f }, new[] { 4f, 2f }, new[] { 0f, -2f },

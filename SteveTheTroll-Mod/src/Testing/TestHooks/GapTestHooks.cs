@@ -1,7 +1,8 @@
 // GapTestHooks.cs - D-177 (fix10 review, user: "add tests first"): hooks for the features that had no ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
@@ -77,7 +78,7 @@ internal static partial class GapTestHooks
         }
 
         ModLog.Info("GapTestHooks: " + n + " tree(s) / log(s) / bush(es) / rock(s) removed within " +
-                    radius.ToString("F0") + " m of the troll");
+                    radius.ToString("F0", CultureInfo.InvariantCulture) + " m of the troll");
         return n;
     }
 
@@ -101,9 +102,9 @@ internal static partial class GapTestHooks
         to.y = ZoneSystem.instance.GetGroundHeight(to) + 0.2f;
         ArenaTestHooks.Place(p, to, Quaternion.identity);
 
-        ModLog.Info("GapTestHooks: the player watches from " + to.ToString("F0") + " (" + back.ToString("F0") +
+        ModLog.Info("GapTestHooks: the player watches from " + to.ToString("F0", CultureInfo.InvariantCulture) + " (" + back.ToString("F0", CultureInfo.InvariantCulture) +
                     " m back, out of the trolls' way)");
-        return to.ToString("F0");
+        return to.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     /// D-180 (instruction-latency, analysis option A: the order's latency is a STATE, not a distance): the troll's
@@ -165,8 +166,8 @@ internal static partial class GapTestHooks
             TestHooks.MarkMade(v.GetZDO().m_uid);
         }
 
-        ModLog.Info("GapTestHooks: wild troll spawned at " + at.ToString("F0") + " (" +
-                    new Vector2(dx, dz).magnitude.ToString("F1") + " m from the player)");
+        ModLog.Info("GapTestHooks: wild troll spawned at " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" +
+                    new Vector2(dx, dz).magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the player)");
         return go;
     }
 
@@ -203,7 +204,7 @@ internal static partial class GapTestHooks
         bool follows = ai != null && ai.GetFollowTarget() != null;
         return d <= Math.Max(6f, ModSettings.PlayerKeepOutRange.Value + 2f) && !follows
             ? "arrived"
-            : "not arrived (" + d.ToString("F1") + " m, follows " + follows + ")";
+            : "not arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m, follows " + follows + ")";
     }
 
     // ---- spawn boost cap (D-042 / D-085)
@@ -224,7 +225,8 @@ internal static partial class GapTestHooks
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, all, ref index);
         } while (!scanDone);
 
-        int n = 0, kept = 0;
+        int n = 0;
+        int kept = 0;
         foreach (ZDO z in all)
         {
             Vector3 d = z.GetPosition() - bed;
@@ -255,7 +257,7 @@ internal static partial class GapTestHooks
             n++;
         }
 
-        ModLog.Info("GapTestHooks: " + n + " troll ZDO(s) within " + radius.ToString("F0") + " m of the bed removed, " +
+        ModLog.Info("GapTestHooks: " + n + " troll ZDO(s) within " + radius.ToString("F0", CultureInfo.InvariantCulture) + " m of the bed removed, " +
                     kept + " tamed troll(s) of the player kept");
         return n;
     }
@@ -326,7 +328,7 @@ internal static partial class GapTestHooks
         }
 
         bool restored = Mathf.Approximately(troll.m_spawnChance, chance) && troll.m_maxSpawned == max;
-        ModLog.Info("GapTestHooks: spawn decision of the zone at " + best.transform.position.ToString("F0") + " - " +
+        ModLog.Info("GapTestHooks: spawn decision of the zone at " + best.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - " +
                     result + ", living tamed trolls " + TrollRegistry.LivingCount() +
                     ", game values restored " + restored);
         return restored ? result : result + " - NOT RESTORED";
@@ -359,8 +361,8 @@ internal static partial class GapTestHooks
         Character c = troll.GetComponent<Character>();
         Character prefab = ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab).GetComponent<Character>();
         int v = Mathf.RoundToInt(c.m_runSpeed / prefab.m_runSpeed * 1000f);
-        ModLog.Info("GapTestHooks: run speed " + c.m_runSpeed.ToString("F2") + " m/s (prefab " +
-                    prefab.m_runSpeed.ToString("F2") + ") = " + v + " per mille");
+        ModLog.Info("GapTestHooks: run speed " + c.m_runSpeed.ToString("F2", CultureInfo.InvariantCulture) + " m/s (prefab " +
+                    prefab.m_runSpeed.ToString("F2", CultureInfo.InvariantCulture) + ") = " + v + " per mille");
         return v;
     }
 
@@ -386,7 +388,7 @@ internal static partial class GapTestHooks
             if (kv.Value > most)
             {
                 most = kv.Value;
-                _maxWhere = kv.Key.name + " at " + kv.Key.transform.position.ToString("F0");
+                _maxWhere = kv.Key.name + " at " + kv.Key.transform.position.ToString("F0", CultureInfo.InvariantCulture);
             }
         }
 

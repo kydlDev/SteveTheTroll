@@ -1,11 +1,12 @@
 // Plugin.cs - SteveTheTroll: Steve the Troll plush slippers (utility item, troll powers) and later a ...
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System;
 using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
@@ -89,7 +90,7 @@ public class Plugin : BaseUnityPlugin
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (architecture V" + Architecture.Version + " " +
                     Architecture.Marker + ", dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
                     ")");
 
         RuleLog.Sink =
@@ -118,7 +119,9 @@ public class Plugin : BaseUnityPlugin
             ModSettings.CostumeOn &&
             CostumeItems
                 .Install(); // T-009d: costume helmet / chest / legs + Troll Club (bundle parts, vanilla prefabs)
-        bool trolls = false, hubs = false, riding = false;
+        bool trolls = false;
+        bool hubs = false;
+        bool riding = false;
         if (ModSettings.TrollsOn)
         {
             DepotPrefab.Install(); // D-064: troll depot frame prefab (vanilla prefabs)
@@ -309,7 +312,7 @@ public class Plugin : BaseUnityPlugin
         AssetBundle loaded = null;
         foreach (string res in asm.GetManifestResourceNames())
         {
-            if (loaded != null || (res != BundleName && !res.EndsWith("." + BundleName)))
+            if (loaded != null || (res != BundleName && !res.EndsWith("." + BundleName, StringComparison.Ordinal)))
             {
                 continue;
             }
@@ -378,7 +381,8 @@ public class Plugin : BaseUnityPlugin
 
     private static void Meter(string name, double ms)
     {
-        double t, w;
+        double t;
+        double w;
         TickTotal.TryGetValue(name, out t);
         TickWorst.TryGetValue(name, out w);
         TickTotal[name] = t + ms;
@@ -389,7 +393,7 @@ public class Plugin : BaseUnityPlugin
 
         if (ms > SlowTickMs)
         {
-            ModLog.Warn("Plugin: tick " + name + " took " + ms.ToString("F1") + " ms in one frame");
+            ModLog.Warn("Plugin: tick " + name + " took " + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms in one frame");
         }
 
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
@@ -415,12 +419,12 @@ public class Plugin : BaseUnityPlugin
         {
             if (kv.Value >= all * 0.1 || TickWorst[kv.Key] > 5.0)
             {
-                sb.Append(' ').Append(kv.Key).Append(' ').Append(kv.Value.ToString("F1")).Append(" ms (worst ")
-                    .Append(TickWorst[kv.Key].ToString("F1")).Append(')');
+                sb.Append(' ').Append(kv.Key).Append(' ').Append(kv.Value.ToString("F1", CultureInfo.InvariantCulture)).Append(" ms (worst ")
+                    .Append(TickWorst[kv.Key].ToString("F1", CultureInfo.InvariantCulture)).Append(')');
             }
         }
 
-        ModLog.Verbose("Plugin: ticks of the last 5 s took " + all.ToString("F1") + " ms in total;" + sb);
+        ModLog.Verbose("Plugin: ticks of the last 5 s took " + all.ToString("F1", CultureInfo.InvariantCulture) + " ms in total;" + sb);
         TickTotal.Clear();
         TickWorst.Clear();
     }

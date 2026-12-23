@@ -19,7 +19,8 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, SetTooltipPatchHook (MIGRATION_DECISIONS A5)
 internal static class SetTooltipPatch
 {
-    internal const string StaminaLabel = "$stevethetroll_se_stamina", CarryLabel = "$stevethetroll_se_carry";
+    internal const string StaminaLabel = "$stevethetroll_se_stamina";
+    internal const string CarryLabel = "$stevethetroll_se_carry";
 
     internal static void Postfix(SE_Stats __instance, ref string __result)
     {

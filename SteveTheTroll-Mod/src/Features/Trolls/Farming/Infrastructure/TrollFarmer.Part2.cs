@@ -1,5 +1,6 @@
 // TrollFarmer.Part2.cs - Part 2 of TrollFarmer (split out so the class stays under the size limit)
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -140,10 +141,10 @@ internal sealed partial class TrollFarmer
         {
             _nextLog = Time.time + LogSeconds;
             ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " -> " + Target.name + " (" +
-                           TrollFarming.KindOf(Target) + ", " + CurrentItem + ") " + v.D.ToString("F1") + " m, reach " +
-                           v.Reach.ToString("F1")
-                           + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1") + " m, " + _ladder +
-                           ", attacks " + Attacks + ", stuck " + _approach.StuckSeconds.ToString("F1") + " s");
+                           TrollFarming.KindOf(Target) + ", " + CurrentItem + ") " + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
+                           v.Reach.ToString("F1", CultureInfo.InvariantCulture)
+                           + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1", CultureInfo.InvariantCulture) + " m, " + _ladder +
+                           ", attacks " + Attacks + ", stuck " + _approach.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogApproach", RuleLog.StatusSeconds))
@@ -159,7 +160,8 @@ internal sealed partial class TrollFarmer
     {
         // D-167 (user spec): stuck detection, rage, detours and the 120 s blacklist per troll + resource are
         // TrollRecovery (replaces the 8 s give-up of D-063)
-        long ka, kb;
+        long ka;
+        long kb;
         RecoveryKeys.KeyOf(Target, out ka, out kb);
         var rec = TrollRecovery.Of(this);
         bool result = true;
@@ -168,7 +170,7 @@ internal sealed partial class TrollFarmer
         {
             if (rec.TakeAbandon())
             {
-                GiveUp("cannot reach it (" + v.D.ToString("F1") + " m, two complete recovery cycles failed)");
+                GiveUp("cannot reach it (" + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, two complete recovery cycles failed)");
                 result = Target == null;
             }
             else
@@ -253,10 +255,10 @@ internal sealed partial class TrollFarmer
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), 3.0,
-                    "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1") +
-                    " m, reach " + v.Reach.ToString("F1") + " m) but does not swing: InAttack " + inAttack +
-                    ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2") + " s, looking at it " +
-                    looking + " (limit " + LookAngle.ToString("F0") + " deg), " + Attacks + " attack(s) so far, " +
+                    "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1", CultureInfo.InvariantCulture) +
+                    " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture) + " m) but does not swing: InAttack " + inAttack +
+                    ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2", CultureInfo.InvariantCulture) + " s, looking at it " +
+                    looking + " (limit " + LookAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg), " + Attacks + " attack(s) so far, " +
                     _ladder);
             }
         }
@@ -328,7 +330,7 @@ internal sealed partial class TrollFarmer
         }
 
         GiveUp(SwingLadder.Tries + " tries of " + SwingLadder.SwingsPerTry + " swings without damage (height diff " +
-               _aimDy.ToString("F1") + " m)");
+               _aimDy.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         bool onGiveUpDry = Target == null;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGiveUpDry:345", RuleLog.StatusSeconds))
         {
@@ -421,7 +423,9 @@ internal sealed partial class TrollFarmer
     /// Where the troll aims, how far that is and how far it may be to swing.
     private struct WorkView
     {
-        internal Vector3 Point, Flat;
-        internal float D, Reach;
+        internal Vector3 Point;
+        internal Vector3 Flat;
+        internal float D;
+        internal float Reach;
     }
 }

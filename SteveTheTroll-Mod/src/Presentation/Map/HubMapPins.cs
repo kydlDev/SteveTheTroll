@@ -1,8 +1,9 @@
 // HubMapPins.cs - 2026-11-06 (user: "add a map marker for the hub, the word HUB, even the hub's icon; ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -125,7 +126,7 @@ internal static class HubMapPins
     // The pin of one hub: made when it is not on the map (any more), else moved and renamed. Returns the pin's key.
     private static string SyncHub(Minimap map, HubInfo h, Sprite icon)
     {
-        string key = h.Zdo != null ? h.Zdo.m_uid.ToString() : h.Number + "@" + h.Pos.ToString("F0");
+        string key = h.Zdo != null ? h.Zdo.m_uid.ToString() : h.Number + "@" + h.Pos.ToString("F0", CultureInfo.InvariantCulture);
         string label = h.Name;
         Minimap.PinData pin;
         bool known = Pins.TryGetValue(key, out pin) && pin != null;
@@ -167,7 +168,7 @@ internal static class HubMapPins
             }
 
             Pins[key] = pin;
-            ModLog.Info("HubMapPins: pin '" + h.Name + "' at " + h.Pos.ToString("F0") + " (icon " + (icon != null) +
+            ModLog.Info("HubMapPins: pin '" + h.Name + "' at " + h.Pos.ToString("F0", CultureInfo.InvariantCulture) + " (icon " + (icon != null) +
                         ")");
         }
 

@@ -1,7 +1,8 @@
 // CostumeItems.cs - T-009d (D-069 .. D-072, D-075): the troll mascot costume (helmet, chest, legs) and the ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
@@ -35,52 +36,54 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 /// </summary>
 internal static partial class CostumeItems
 {
-    public const string HelmetName = "STT_CostumeHelmet",
+    internal const string HelmetName = "STT_CostumeHelmet",
         ChestName = "STT_CostumeChest",
         LegsName = "STT_CostumeLegs",
         ClubName = "STT_TrollClub";
 
-    public const float Armor = 20f, ArmorPerLevel = 5f;
+    internal const float Armor = 20f;
+    internal const float ArmorPerLevel = 5f;
 
-    public const int MaxQuality = 4;
+    internal const int MaxQuality = 4;
 
     // D-113 (user 2026-10-28): 150 blunt + 50 chop + 50 pickaxe, +35 / +20 / +20 per upgrade -> 255 / 110 / 110 at
     // quality 4
-    public const float ClubBlunt = 150f,
+    internal const float ClubBlunt = 150f,
         ClubChop = 50f,
         ClubPickaxe = 50f,
         ClubBluntPerLevel = 35f,
         ClubChopPerLevel = 20f,
         ClubPickaxePerLevel = 20f;
 
-    public const float ClubKnockbackFactor = 1.5f;
+    internal const float ClubKnockbackFactor = 1.5f;
 
     /// D-114 (user 2026-10-28: "2nd attack ... similar to the swipe attack of the troll, does 2x dmg"; chose: reuse the
     /// battleaxe swing): the secondary attack is the iron Battleaxe's wide horizontal swing (one swing, first clip of
     /// its chain) at ClubSecondaryDamage x damage.
-    public const string ClubSecondaryFrom = "Battleaxe", ClubSecondaryAnimation = "battleaxe_attack0";
+    internal const string ClubSecondaryFrom = "Battleaxe";
+    internal const string ClubSecondaryAnimation = "battleaxe_attack0";
 
-    public const float ClubSecondaryDamage = 2f;
-    public const float ClubDurability = 500f;
+    internal const float ClubSecondaryDamage = 2f;
+    internal const float ClubDurability = 500f;
 
     /// D-076: the set "Steve The Troll" = helmet + chest + legs + Fluffy Slippers (the game counts the utility slot in
     /// a set).
-    public const string SetName = "stevethetroll_set";
+    internal const string SetName = "stevethetroll_set";
 
-    public const int SetSize = 4;
-    public const string SetEffectName = "SE_STT_SteveTheTroll";
-    public const float SetSpeed = 0.5f; // run 50 % faster
+    internal const int SetSize = 4;
+    internal const string SetEffectName = "SE_STT_SteveTheTroll";
+    internal const float SetSpeed = 0.5f; // run 50 % faster
 
-    public const float
+    internal const float
         SetCarryPercent = 0.25f; // D-112: carry weight x 1.25 of the TOTAL (Megingjord included; SetCarryPatch)
 
-    public const int SetTrollLimit = 5;
+    internal const int SetTrollLimit = 5;
 
-    public const float
+    internal const float
         SetStaggerResistance =
             BreakRules.SetStaggerResistance; // D-125: 75 % less stagger (SE_Stats.m_staggerModifier -0.75)
 
-    public const float
+    internal const float
         SetStamina = -0.5f; // D-077: -50 % stamina use (run, jump, attack, block, dodge, swim, sneak, tools)
 
     private static StatusEffect _set;
@@ -89,11 +92,11 @@ internal static partial class CostumeItems
     private static bool _added;
 
     /// The set effect's name hash (0 until added); the taming limit reads it (TrollTaming.TrollLimit).
-    public static int SetEffectHash => _set != null ? _set.NameHash() : 0;
+    internal static int SetEffectHash => _set != null ? _set.NameHash() : 0;
 
-    public static int LegsHash { get; private set; }
+    internal static int LegsHash { get; private set; }
 
-    public static bool Install()
+    internal static bool Install()
     {
         KyPrefabs.WhenVanillaAvailable(Add);
         ModLog.Verbose(
@@ -233,7 +236,7 @@ internal static partial class CostumeItems
         ModLog.Verbose("CostumeItems: set effect " + SetEffectName + " added " + added + " (icon " +
                        (se.m_icon != null) + ", speed +" + SetSpeed * 100f + " %, carry +" + SetCarryPercent * 100f +
                        " %, stamina use " + SetStamina * 100f + " %, trolls " + SetTrollLimit + ", stagger " +
-                       (se.m_staggerModifier * 100f).ToString("0") + " %)");
+                       (se.m_staggerModifier * 100f).ToString("0", CultureInfo.InvariantCulture) + " %)");
         ModLog.Check("CostumeItems: set stagger modifier", se.m_staggerModifier, -0.75f, 0.0001, "");
         ModLog.Check("CostumeItems: set effect registered", added ? 1 : 0, 1, 0, "");
         return se;
@@ -489,7 +492,10 @@ internal sealed class ClubPose : MonoBehaviour
     private static readonly Vector3
         SideAxis = -new Vector3(0.64f, 0.77f, 0f).normalized; // rotating about it lifts the tip
 
-    private float _o = float.NaN, _u, _t, _s;
+    private float _o = float.NaN;
+    private float _u;
+    private float _t;
+    private float _s;
     private Quaternion _rest;
     private Vector3 _restPos;
 
@@ -510,9 +516,9 @@ internal sealed class ClubPose : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClubPose.status", 10d, "ClubPose: " + name + " outward " + _o.ToString("F0") + ", up " +
-                                                     _u.ToString("F0") + " deg, twist " +
-                                                     _t.ToString("F0") + " deg, slide " + _s.ToString("F2") + " m");
+                ModLog.Every("ClubPose.status", 10d, "ClubPose: " + name + " outward " + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
+                                                     _u.ToString("F0", CultureInfo.InvariantCulture) + " deg, twist " +
+                                                     _t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide " + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
             }
         }
 
@@ -539,7 +545,7 @@ internal sealed class ClubPose : MonoBehaviour
         Quaternion turn = Quaternion.AngleAxis(o, UpAxis) * Quaternion.AngleAxis(u, SideAxis);
         transform.localRotation = turn * _rest * Quaternion.AngleAxis(t, Vector3.up); // the model's own +Y is the trunk
         transform.localPosition = _restPos + turn * Vector3.forward * sl;
-        ModLog.Verbose("ClubPose: " + name + " outward " + o.ToString("F0") + ", up " + u.ToString("F0") + ", twist " +
-                       t.ToString("F0") + " deg, slide " + sl.ToString("F2") + " m");
+        ModLog.Verbose("ClubPose: " + name + " outward " + o.ToString("F0", CultureInfo.InvariantCulture) + ", up " + u.ToString("F0", CultureInfo.InvariantCulture) + ", twist " +
+                       t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide " + sl.ToString("F2", CultureInfo.InvariantCulture) + " m");
     }
 }

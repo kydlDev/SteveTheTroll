@@ -16,7 +16,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal static class RagePreview
 {
-    private const float Ahead = 8f, RetrySeconds = 2f;
+    private const float Ahead = 8f;
+    private const float RetrySeconds = 2f;
 
     private static Character _troll;
     private static float _nextTry;

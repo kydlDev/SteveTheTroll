@@ -1,8 +1,9 @@
 // HubSign.cs - D-135 (user: "a new sign like the one in WaterAndPools, without the font size ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -257,14 +258,15 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         // MaxName letters, never from the name itself; a short name just sits centred on the same board
         _text.text = style.Render(ReferenceLine, SignFonts.EmojiFont);
         _text.ForceMeshUpdate();
-        float need = _text.preferredWidth, have = _text.rectTransform.rect.width;
+        float need = _text.preferredWidth;
+        float have = _text.rectTransform.rect.width;
         float k = have > 0.001f ? Mathf.Clamp(need / (have * 0.95f), 1f, 40f) : 1f;
         transform.localScale = _baseScale * k;
         _text.text = style.Render(name, SignFonts.EmojiFont);
         _text.ForceMeshUpdate();
-        ModLog.Verbose("HubSign: drawn '" + name + "' (" + how + "), reference line " + need.ToString("0.0") + " of " +
-                       have.ToString("0.0") + " -> sign x" + k.ToString("0.00") +
-                       " (the same for every name), this name " + _text.preferredWidth.ToString("0.0"));
+        ModLog.Verbose("HubSign: drawn '" + name + "' (" + how + "), reference line " + need.ToString("0.0", CultureInfo.InvariantCulture) + " of " +
+                       have.ToString("0.0", CultureInfo.InvariantCulture) + " -> sign x" + k.ToString("0.00", CultureInfo.InvariantCulture) +
+                       " (the same for every name), this name " + _text.preferredWidth.ToString("0.0", CultureInfo.InvariantCulture));
     }
 
     internal void Preview(string name, SignStyle style)
@@ -320,7 +322,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         _previewStyle = null;
         _lastRev = uint.MaxValue;
         Refresh();
-        ModLog.Info("HubSign: saved '" + name + "' for hub " + Number + " at " + transform.position.ToString("0.0"));
+        ModLog.Info("HubSign: saved '" + name + "' for hub " + Number + " at " + transform.position.ToString("0.0", CultureInfo.InvariantCulture));
         return SignName;
     }
 

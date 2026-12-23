@@ -1,7 +1,8 @@
 // TrollCommands.cs - D-119 (user 2026-10-28): the game side of the F6 "My trolls" tab - Follow, Kill and ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -111,7 +112,7 @@ internal static class TrollCommands
                 TrollFollowTimeout.Touch(troll);
                 Notify.Show(Loc.T("stevethetroll_follow_now", shown), Notify.Kind.Good);
                 ModLog.Info("TrollCommands: " + shown + " follows " + p.GetPlayerName() + " (near, " +
-                            Vector3.Distance(troll.transform.position, p.transform.position).ToString("F0") + " m)");
+                            Vector3.Distance(troll.transform.position, p.transform.position).ToString("F0", CultureInfo.InvariantCulture) + " m)");
                 ok = ai.GetFollowTarget() == p.gameObject;
             }
         }
@@ -185,8 +186,8 @@ internal static class TrollCommands
         hit.m_damage.m_damage = Mathf.Max(troll.GetMaxHealth(), before) * 10f;
         troll.Damage(hit);
         Notify.Show(Loc.T("stevethetroll_kill_done", shown), Notify.Kind.Death);
-        ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health " + before.ToString("F0") +
-                    ", hit " + hit.m_damage.m_damage.ToString("F0") + " true damage)");
+        ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health " + before.ToString("F0", CultureInfo.InvariantCulture) +
+                    ", hit " + hit.m_damage.m_damage.ToString("F0", CultureInfo.InvariantCulture) + " true damage)");
         bool dieResult = hit.m_damage.m_damage > before;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Die:190", RuleLog.StatusSeconds))
         {
@@ -244,7 +245,7 @@ internal static class TrollCommands
 
             TrollRegistry.MovedTo(id, spot);
             ModLog.Info("TrollCommands: " + shown + " (loaded, outside the player's area) moved from " +
-                        was.ToString("F0") + " to " + spot.ToString("F1") + (follow ? ", follows" : ", to die"));
+                        was.ToString("F0", CultureInfo.InvariantCulture) + " to " + spot.ToString("F1", CultureInfo.InvariantCulture) + (follow ? ", follows" : ", to die"));
             ok = true;
         }
 
@@ -283,8 +284,8 @@ internal static class TrollCommands
             }
 
             TrollRegistry.MovedTo(id, spot);
-            ModLog.Info("TrollCommands: " + shown + " (not loaded) moved from " + from.ToString("F0") + " (" +
-                        Vector3.Distance(from, p.transform.position).ToString("F0") + " m) to " + spot.ToString("F1")
+            ModLog.Info("TrollCommands: " + shown + " (not loaded) moved from " + from.ToString("F0", CultureInfo.InvariantCulture) + " (" +
+                        Vector3.Distance(from, p.transform.position).ToString("F0", CultureInfo.InvariantCulture) + " m) to " + spot.ToString("F1", CultureInfo.InvariantCulture)
                         + (follow ? ", follow target '" + p.GetPlayerName() + "'" : ", to die when loaded"));
             ok = true;
         }
@@ -342,7 +343,8 @@ internal static class TrollCommands
         if (zm != null)
         {
             var list = new List<ZDO>();
-            int index = 0, guard = 0;
+            int index = 0;
+            int guard = 0;
             bool scanDone;
             do
             {

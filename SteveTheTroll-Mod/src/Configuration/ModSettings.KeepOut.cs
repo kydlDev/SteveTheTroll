@@ -10,7 +10,7 @@ namespace SteveTheTroll.Configuration;
 /// </summary>
 internal static partial class ModSettings
 {
-    public static readonly Tunable<float> PlayerKeepOutRange = new("TrollTamed", "KeepOutRange", 5f, 0f, 15f,
+    internal static readonly Tunable<float> PlayerKeepOutRange = new("TrollTamed", "KeepOutRange", 5f, 0f, 15f,
         "2026-12-12: metres around you that no tamed troll walks into (it stops at the edge or walks around it). You " +
         "can walk closer than this to a troll, it does not walk away. 0 = off. A troll fighting a creature is not " +
         "held back.");

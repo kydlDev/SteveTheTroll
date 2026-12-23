@@ -67,7 +67,8 @@ public class BackpackDataTests
     public void Heights_FromTheFloorToTheRoof()
     {
         // pivot y 1.5 in the dump: the floor beams (dump y 0.5) are 1 m below the pivot, the roof beams (2.5) 1 m above
-        float minY = 1e9f, maxY = -1e9f;
+        float minY = 1e9f;
+        float maxY = -1e9f;
         foreach (object o in Pieces())
         {
             float y = (float)F(o, "Y");
@@ -97,11 +98,13 @@ public class BackpackDataTests
     [Test]
     public void StrutsAtPivot_CageReachesAway()
     {
-        float maxZ = -1e9f, minZ = 1e9f;
+        float maxZ = -1e9f;
+        float minZ = 1e9f;
         int struts = 0;
         foreach (object o in Pieces())
         {
-            float y = (float)F(o, "Y"), z = (float)F(o, "Z");
+            float y = (float)F(o, "Y");
+            float z = (float)F(o, "Z");
             if ((string)F(o, "Prefab") == "woodiron_beam_45")
             {
                 struts++;
@@ -136,7 +139,8 @@ public class BackpackDataTests
                 continue;
             }
 
-            float x = (float)F(o, "X"), z = (float)F(o, "Z");
+            float x = (float)F(o, "X");
+            float z = (float)F(o, "Z");
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(Math.Abs(x - Math.Round(x)), Is.LessThan(1e-3), (string)F(o, "Prefab") + " x " + x);
@@ -155,7 +159,9 @@ public class BackpackDataTests
         foreach (object o in all)
         {
             string prefab = (string)F(o, "Prefab");
-            float x = (float)F(o, "X"), y = (float)F(o, "Y"), z = (float)F(o, "Z");
+            float x = (float)F(o, "X");
+            float y = (float)F(o, "Y");
+            float z = (float)F(o, "Z");
             bool strap = prefab == "woodiron_beam_45" || (prefab == "woodiron_beam" && Math.Abs(z) < 1e-4);
             if (prefab != "piece_chest" && !strap)
             {

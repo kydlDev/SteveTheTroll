@@ -48,7 +48,9 @@ internal static partial class StuckRules
 
     /// A detour leg ends after this long, or when the troll moved less than LegStallMetres for LegStallSeconds (walked
     /// into something).
-    internal const float LegMaxSeconds = 8f, LegStallSeconds = 1.5f, LegStallMetres = 0.3f;
+    internal const float LegMaxSeconds = 8f;
+    internal const float LegStallSeconds = 1.5f;
+    internal const float LegStallMetres = 0.3f;
 
     /// Two trolls that turned away from each other are clear of each other from this distance (spec 4: shorter than 10
     /// m is fine).
@@ -56,11 +58,14 @@ internal static partial class StuckRules
 
     /// Another troll counts as "facing me, in my way" within this distance ahead / this far off my line, and when its
     /// facing points against mine (dot product at most HeadOnOpposed).
-    internal const float HeadOnAhead = 3.5f, HeadOnHalfWidth = 1.8f, HeadOnOpposed = -0.5f;
+    internal const float HeadOnAhead = 3.5f;
+    internal const float HeadOnHalfWidth = 1.8f;
+    internal const float HeadOnOpposed = -0.5f;
 
     /// A step of a detour is valid when the ground rises or falls at most this much per metre and the liquid is at most
     /// this deep.
-    internal const float StepMaxRise = 0.9f, MaxWaterDepth = 0.4f;
+    internal const float StepMaxRise = 0.9f;
+    internal const float MaxWaterDepth = 0.4f;
 
     /// Walking speed a leg is given time for (m/s): a long candidate leg must not be cut by LegMaxSeconds.
     internal const float MinLegSpeed = 2.5f;
@@ -301,7 +306,8 @@ internal static partial class StuckRules
         ix /= len;
         iz /= len;
         double a = (side == Side.Right ? angleDeg : -angleDeg) * Math.PI / 180.0;
-        float c = (float)Math.Cos(a), sn = (float)Math.Sin(a);
+        float c = (float)Math.Cos(a);
+        float sn = (float)Math.Sin(a);
         dx = ix * c + iz * sn;
         dz = -ix * sn + iz * c;
     }

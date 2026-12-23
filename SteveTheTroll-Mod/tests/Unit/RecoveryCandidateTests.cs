@@ -15,7 +15,10 @@ public class RecoveryCandidateTests
     [Test]
     public void Rotate90_IsDirection()
     {
-        float rx, rz, dx, dz;
+        float rx;
+        float rz;
+        float dx;
+        float dz;
         foreach (Side side in new[] { Side.Right, Side.Left })
         {
             StuckRules.Rotate(0.6f, 0.8f, side, 90f, out rx, out rz);
@@ -31,7 +34,8 @@ public class RecoveryCandidateTests
     [Test]
     public void Rotate45Right_FromNorth_IsNorthEast()
     {
-        float x, z;
+        float x;
+        float z;
         StuckRules.Rotate(0f, 1f, Side.Right, 45f, out x, out z);
         using (Assert.EnterMultipleScope())
         {
@@ -43,7 +47,8 @@ public class RecoveryCandidateTests
     [Test]
     public void Rotate135Left_FromNorth_IsSouthWest()
     {
-        float x, z;
+        float x;
+        float z;
         StuckRules.Rotate(0f, 1f, Side.Left, 135f, out x, out z);
         using (Assert.EnterMultipleScope())
         {
@@ -55,7 +60,8 @@ public class RecoveryCandidateTests
     [Test]
     public void Rotate_ZeroInput_Zero()
     {
-        float x, z;
+        float x;
+        float z;
         StuckRules.Rotate(0f, 0f, Side.Right, 70f, out x, out z);
         using (Assert.EnterMultipleScope())
         {

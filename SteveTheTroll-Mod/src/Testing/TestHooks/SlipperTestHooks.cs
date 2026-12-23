@@ -1,5 +1,6 @@
 // SlipperTestHooks.cs - D-166: TestLab hooks for the baked slipper skin (suite slipper-skin)
 
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -20,7 +21,8 @@ internal static class SlipperTestHooks
         }
 
         int n = 0;
-        float lo = float.MaxValue, hi = float.MinValue;
+        float lo = float.MaxValue;
+        float hi = float.MinValue;
         int bones = 0;
         foreach (SkinnedMeshRenderer r in p.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
@@ -31,7 +33,8 @@ internal static class SlipperTestHooks
 
             n++;
             bones = r.bones.Length;
-            float l, h;
+            float l;
+            float h;
             MeshSpan(r, out l, out h);
             lo = Mathf.Min(lo, l);
             hi = Mathf.Max(hi, h);
@@ -39,8 +42,8 @@ internal static class SlipperTestHooks
 
         return n == 0
             ? "no slipper skin"
-            : n + " skin(s), " + bones + " bones, " + (hi - lo).ToString("F3") + " m high, bottom " +
-              (lo - p.transform.position.y).ToString("F3") + " m above the feet";
+            : n + " skin(s), " + bones + " bones, " + (hi - lo).ToString("F3", CultureInfo.InvariantCulture) + " m high, bottom " +
+              (lo - p.transform.position.y).ToString("F3", CultureInfo.InvariantCulture) + " m above the feet";
     }
 
     /// World-space lowest / highest point of the skinned mesh AS POSED NOW (BakeMesh without scale, then the renderer's
@@ -73,9 +76,9 @@ internal static class SlipperTestHooks
             }
 
             Bounds b = r.bounds;
-            ModLog.Verbose("TestHooks: slipper skin baked y " + lo.ToString("F3") + " .. " + hi.ToString("F3") +
-                           " m (" + baked.vertexCount + " verts, renderer lossyScale " + t.lossyScale.ToString("F3") +
-                           "); renderer bounds y " + b.min.y.ToString("F3") + " .. " + b.max.y.ToString("F3") +
+            ModLog.Verbose("TestHooks: slipper skin baked y " + lo.ToString("F3", CultureInfo.InvariantCulture) + " .. " + hi.ToString("F3", CultureInfo.InvariantCulture) +
+                           " m (" + baked.vertexCount + " verts, renderer lossyScale " + t.lossyScale.ToString("F3", CultureInfo.InvariantCulture) +
+                           "); renderer bounds y " + b.min.y.ToString("F3", CultureInfo.InvariantCulture) + " .. " + b.max.y.ToString("F3", CultureInfo.InvariantCulture) +
                            " m (not used)");
         }
         finally
@@ -113,9 +116,11 @@ internal static class SlipperTestHooks
                 }
             }
 
-            float lo, hi;
+            float lo;
+            float hi;
             MeshSpan(r, out lo, out hi);
-            float h = hi - lo, bottom = lo - p.transform.position.y;
+            float h = hi - lo;
+            float bottom = lo - p.transform.position.y;
             ModLog.Check("TestHooks: slipper skin height (slippers + baked trolls)", h, 0.5, 0.3, "m");
             ModLog.Check("TestHooks: slipper skin bottom above the feet", bottom, 0.0, 0.08, "m");
             if (h < 0.2f || h > 0.8f || Mathf.Abs(bottom) > 0.1f || !r.enabled || !r.gameObject.activeInHierarchy)

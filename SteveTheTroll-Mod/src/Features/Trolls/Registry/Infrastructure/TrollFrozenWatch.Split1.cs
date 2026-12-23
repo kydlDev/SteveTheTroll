@@ -1,6 +1,7 @@
 // TrollFrozenWatch.Split1.cs - Troll Frozen Watch
 
 using System.Collections;
+using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -95,9 +96,9 @@ internal static partial class TrollFrozenWatch
 
         w.Pos = to; // our own move does not end the freeze: the ladder goes on until the troll moves by itself
         ModLog.Decision("TrollFrozenWatch.catchUp",
-            "moved " + FrozenRules.CatchUpStep(d).ToString("F0") + " m toward " + hub.Name, "from " +
-            pos.ToString("F0") + " to " + to.ToString("F0") +
-            ", " + d.ToString("F0") + " m from the hub");
+            "moved " + FrozenRules.CatchUpStep(d).ToString("F0", CultureInfo.InvariantCulture) + " m toward " + hub.Name, "from " +
+            pos.ToString("F0", CultureInfo.InvariantCulture) + " to " + to.ToString("F0", CultureInfo.InvariantCulture) +
+            ", " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub");
     }
 
 
@@ -111,7 +112,7 @@ internal static partial class TrollFrozenWatch
         TrollInfo info = TrollRegistry.Peek().Find(k => k.Id == w.SttId);
         string name = info != null ? info.Shown(k => Loc.T(k)) : "Troll";
         Notify.Show(
-            Loc.T("stevethetroll_troll_stuck", name, pos.x.ToString("0"), pos.z.ToString("0"), still.ToString("0")),
+            Loc.T("stevethetroll_troll_stuck", name, pos.x.ToString("0", CultureInfo.InvariantCulture), pos.z.ToString("0", CultureInfo.InvariantCulture), still.ToString("0", CultureInfo.InvariantCulture)),
             Notify.Kind.Farm);
     }
 
@@ -120,7 +121,8 @@ internal static partial class TrollFrozenWatch
     {
         internal Vector3 Pos;
         internal FrozenStage Stage;
-        internal float StillSince, NextCatchUp;
+        internal float StillSince;
+        internal float NextCatchUp;
         internal string SttId = "";
     }
 }

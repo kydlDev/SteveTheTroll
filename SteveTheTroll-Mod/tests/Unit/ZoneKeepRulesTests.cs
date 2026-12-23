@@ -53,7 +53,8 @@ public class ZoneKeepRulesTests
     public void SmallSimulationDistance_LeavesTheZoneBetweenUnsimulatedWithoutTheFix()
     {
         // a zone 2 away: the old active-area test says "game runs it", the near-1 band does not -> now kept
-        bool inActive = true, inNear = ZoneKeepRules.InClassicBand(2, 0, 1);
+        bool inActive = true;
+        bool inNear = ZoneKeepRules.InClassicBand(2, 0, 1);
         Assert.That(ZoneKeepRules.GameRunsZone(inActive, inNear), Is.False);
     }
 }

@@ -1,8 +1,9 @@
 // RecoveryTestHooks.cs - D-167: TestLab hooks for the stuck detection and recovery (suite ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
@@ -40,7 +41,8 @@ internal static class RecoveryTestHooks
     // player's piece): every hit that reaches a ring wall's RPC_Damage (where the damage is applied) is counted by its
     // source; PlayerPieceGuard drops troll hits before that, so a troll count above 0 means a hit got through.
     private static readonly HashSet<int> WallIds = new();
-    private static int _trollHits, _otherHits;
+    private static int _trollHits;
+    private static int _otherHits;
     private static string _lastTrollHit = "";
     private static long Me => Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : 0L;
 
@@ -79,8 +81,8 @@ internal static class RecoveryTestHooks
         }
 
         ModLog.Info("RecoveryTestHooks: walled tree created, " + TreeHealth(tree));
-        ModLog.Info("RecoveryTestHooks: tree at " + centre.ToString("F0") + " inside a ring of " + n +
-                    " x 2 player-built walls, radius " + radius.ToString("F0") + " m, creator " +
+        ModLog.Info("RecoveryTestHooks: tree at " + centre.ToString("F0", CultureInfo.InvariantCulture) + " inside a ring of " + n +
+                    " x 2 player-built walls, radius " + radius.ToString("F0", CultureInfo.InvariantCulture) + " m, creator " +
                     (Me != 0L ? Me : 4711L));
         return tree;
     }
@@ -88,10 +90,12 @@ internal static class RecoveryTestHooks
     // One wall of the ring (k runs over both layers) at the lowest ground of its length.
     private static void BuildWall(int k, int n, Vector3 centre, float radius, GameObject wallPrefab)
     {
-        int i = k % n, layer = k / n;
+        int i = k % n;
+        int layer = k / n;
         float a = i * 2f * Mathf.PI / n;
         var radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-        float tanX = -radial.z, tanZ = radial.x;
+        float tanX = -radial.z;
+        float tanZ = radial.x;
         var tangent = new Vector3(tanX, 0f, tanZ);
         Vector3 at = centre + radial * radius;
         float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
@@ -276,8 +280,8 @@ internal static class RecoveryTestHooks
                 float cur = wv != null && wv.IsValid()
                     ? wv.GetZDO().GetFloat(ZDOVars.s_health, wnt.m_health)
                     : pct * wnt.m_health;
-                detail.Append(" #" + k + " (layer " + layer + ") " + ((1f - pct) * 100f).ToString("F0") +
-                              "% damage, health " + cur.ToString("F0") + " of " + wnt.m_health.ToString("F0") + ";");
+                detail.Append(" #" + k + " (layer " + layer + ") " + ((1f - pct) * 100f).ToString("F0", CultureInfo.InvariantCulture) +
+                              "% damage, health " + cur.ToString("F0", CultureInfo.InvariantCulture) + " of " + wnt.m_health.ToString("F0", CultureInfo.InvariantCulture) + ";");
             }
         }
 
@@ -303,8 +307,8 @@ internal static class RecoveryTestHooks
         }
 
         float h = v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health);
-        return "health " + h.ToString("F1") + " of " + t.m_health.ToString("F1") + (h < t.m_health - 0.01f
-            ? " (damaged " + (t.m_health - h).ToString("F1") + ")"
+        return "health " + h.ToString("F1", CultureInfo.InvariantCulture) + " of " + t.m_health.ToString("F1", CultureInfo.InvariantCulture) + (h < t.m_health - 0.01f
+            ? " (damaged " + (t.m_health - h).ToString("F1", CultureInfo.InvariantCulture) + ")"
             : " (untouched)");
     }
 
@@ -333,11 +337,13 @@ internal static class RecoveryTestHooks
         Vector3 to = hub.Pos - troll.transform.position;
         to.y = 0f;
         Vector3 fwd = to.normalized;
-        float sideX = fwd.z, sideZ = -fwd.x;
+        float sideX = fwd.z;
+        float sideZ = -fwd.x;
         var side = new Vector3(sideX, 0f, sideZ);
         Vector3 centre = troll.transform.position + fwd * ahead;
         GameObject wallPrefab = ZNetScene.instance.GetPrefab("stone_wall_4x2");
-        int n = Mathf.CeilToInt(length / 4f), made = 0;
+        int n = Mathf.CeilToInt(length / 4f);
+        int made = 0;
         long creator = Me != 0L ? Me : 4711L;
         for (int layer = 0; layer < 2; layer++)
         {
@@ -375,8 +381,8 @@ internal static class RecoveryTestHooks
             }
         }
 
-        ModLog.Info("RecoveryTestHooks: wall line of " + n + " x 2 player-built walls (" + length.ToString("F0") +
-                    " m) " + ahead.ToString("F0") + " m in front of " +
+        ModLog.Info("RecoveryTestHooks: wall line of " + n + " x 2 player-built walls (" + length.ToString("F0", CultureInfo.InvariantCulture) +
+                    " m) " + ahead.ToString("F0", CultureInfo.InvariantCulture) + " m in front of " +
                     TrollTaming.Tag(troll.GetComponent<Character>()) + ", across its way to " + hub.Name);
         return made;
     }
@@ -422,8 +428,8 @@ internal static class RecoveryTestHooks
                      + (troll != null
                          ? ", troll " +
                            Vector3.Distance(new Vector3(troll.transform.position.x, 0f, troll.transform.position.z),
-                               new Vector3(_centre.x, 0f, _centre.z)).ToString("F1") + " m from the tree (ring " +
-                           _radius.ToString("F0") + " m)"
+                               new Vector3(_centre.x, 0f, _centre.z)).ToString("F1", CultureInfo.InvariantCulture) + " m from the tree (ring " +
+                           _radius.ToString("F0", CultureInfo.InvariantCulture) + " m)"
                          : "");
         ModLog.Info("RecoveryTestHooks: walled tree outcome - " + why);
         return why;
@@ -486,7 +492,7 @@ internal static class RecoveryTestHooks
             if (a != null && a.IsTamed() && TrollTaming.IsTroll(a))
             {
                 _trollHits++;
-                _lastTrollHit = a.name + " " + hit.GetTotalDamage().ToString("F0");
+                _lastTrollHit = a.name + " " + hit.GetTotalDamage().ToString("F0", CultureInfo.InvariantCulture);
             }
             else
             {

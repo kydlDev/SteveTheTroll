@@ -30,7 +30,8 @@ internal static partial class HubRules
         AutoReach = 2000f,
         FarmLeash = 1950f;
 
-    internal const float FarSpeedShare = 0.5f, HubSpeedFactor = 1.5f;
+    internal const float FarSpeedShare = 0.5f;
+    internal const float HubSpeedFactor = 1.5f;
 
     internal static float NoSpawnRadius(float configured)
     {

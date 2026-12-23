@@ -1,6 +1,7 @@
 // TrollDepotBuild.cs - Building and finding the depot chest frame (split out of TrollDepot, release gate G04)
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -24,7 +25,7 @@ internal static class TrollDepotBuild
         if (!TrollDepot.OnStack(bed, owner, out at, out rot, avoidBusy ? troll : null) &&
             !DepotSpots.FindSpot(troll, bed, out at, out rot, out level))
         {
-            ModLog.Warn("TrollDepot: no spot for a troll depot near the bed at " + bed.ToString("F0"));
+            ModLog.Warn("TrollDepot: no spot for a troll depot near the bed at " + bed.ToString("F0", CultureInfo.InvariantCulture));
         }
         else
         {
@@ -37,7 +38,7 @@ internal static class TrollDepotBuild
             built = Place(at, rot, owner) != null;
             if (built)
             {
-                ModLog.Info("TrollDepot: depot built at " + at.ToString("F1") + " (" + DepotData.Chests.Length +
+                ModLog.Info("TrollDepot: depot built at " + at.ToString("F1", CultureInfo.InvariantCulture) + " (" + DepotData.Chests.Length +
                             " chests) for " + TrollTaming.Tag(troll));
             }
         }
@@ -62,7 +63,8 @@ internal static class TrollDepotBuild
     {
         int unseen = 0;
         var known = new List<ZDO>();
-        int zi = 0, zg = 0;
+        int zi = 0;
+        int zg = 0;
         bool scanDone;
         do
         {
@@ -80,7 +82,7 @@ internal static class TrollDepotBuild
 
         if (unseen > 0)
         {
-            ModLog.Warn("TrollDepot: " + TrollTaming.Tag(troll) + " builds a depot at " + at.ToString("F1") +
+            ModLog.Warn("TrollDepot: " + TrollTaming.Tag(troll) + " builds a depot at " + at.ToString("F1", CultureInfo.InvariantCulture) +
                         " although " + unseen +
                         " depot chest(s) of this owner already exist there as saved objects that are not loaded (the " +
                         "player is too far) - a DUPLICATE, the old chests keep their items");

@@ -1,5 +1,6 @@
 // TrollKeepOut.cs - 2026-12-12 (user: "trolls get far too close to the player ... pathfind around the ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -37,18 +38,20 @@ internal static class TrollKeepOut
                        !FightsCreature(ai);
         if (applies)
         {
-            Vector3 me = body.transform.position, p = player.transform.position;
+            Vector3 me = body.transform.position;
+            Vector3 p = player.transform.position;
             if (KeepOutRules.Detour(new KeepOutRules.Flat(me.x, me.z), new KeepOutRules.Flat(p.x, p.z),
                     new KeepOutRules.Flat(point.x, point.z), radius, Spread(body), out KeepOutRules.Flat walk))
             {
-                float wx = walk.X, wz = walk.Z;
+                float wx = walk.X;
+                float wz = walk.Z;
                 if (Time.time >= _nextLog)
                 {
                     _nextLog = Time.time + 5f;
-                    ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of " + radius.ToString("F1") +
-                                   " m around " + player.GetPlayerName() + " - walks to (" + wx.ToString("F1") + ", " +
-                                   wz.ToString("F1") + ") instead of (" + point.x.ToString("F1") + ", " +
-                                   point.z.ToString("F1") + ")");
+                    ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of " + radius.ToString("F1", CultureInfo.InvariantCulture) +
+                                   " m around " + player.GetPlayerName() + " - walks to (" + wx.ToString("F1", CultureInfo.InvariantCulture) + ", " +
+                                   wz.ToString("F1", CultureInfo.InvariantCulture) + ") instead of (" + point.x.ToString("F1", CultureInfo.InvariantCulture) + ", " +
+                                   point.z.ToString("F1", CultureInfo.InvariantCulture) + ")");
                 }
 
                 point = new Vector3(wx, point.y, wz);

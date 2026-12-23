@@ -18,7 +18,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal static class TrollJournal
 {
-    internal const int MaxPerTroll = 64, MaxTrolls = 128;
+    internal const int MaxPerTroll = 64;
+    internal const int MaxTrolls = 128;
 
     private static readonly Dictionary<string, List<Item>> ByTroll = new();
     private static int _seq;
@@ -249,6 +250,7 @@ internal static class TrollJournal
     {
         internal int Seq;
         internal float Time;
-        internal string Name, Detail;
+        internal string Name;
+        internal string Detail;
     }
 }

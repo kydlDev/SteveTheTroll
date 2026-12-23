@@ -1,9 +1,10 @@
 // InGameTestsChecks.cs - D-100 (user: "we have to make sure it all works as it should"): in-game checks of the ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
@@ -136,7 +137,7 @@ internal static partial class InGameTests
 
         float r = ModSettings.HomeRadius.Value;
         var spots = new List<Vector3>();
-        var sb = new StringBuilder("home radius " + r.ToString("0") + " m; ");
+        var sb = new StringBuilder("home radius " + r.ToString("0", CultureInfo.InvariantCulture) + " m; ");
         bool ok = true;
         int roofMask = LayerMask.GetMask("piece");
         bool loaded = ZoneSystem.instance != null && ZoneSystem.instance.IsZoneLoaded(bed);
@@ -148,7 +149,7 @@ internal static partial class InGameTests
             bool roof = loaded && Physics.Raycast(s + Vector3.up, Vector3.up, 40f, roofMask);
             bool good = d >= r - 0.01f && apart && !roof;
             ok &= good;
-            sb.Append("#" + (i + 1) + " " + d.ToString("0.0") + " m" + (roof ? " UNDER A ROOF" : "") +
+            sb.Append("#" + (i + 1) + " " + d.ToString("0.0", CultureInfo.InvariantCulture) + " m" + (roof ? " UNDER A ROOF" : "") +
                       (apart ? "" : " TOO CLOSE TO ANOTHER") + "; ");
             spots.Add(s);
         }
@@ -182,7 +183,8 @@ internal static partial class InGameTests
         bool outside = !TrollNoHit.InZone(bed + new Vector3(0f, 0f, r + 5f));
         Patches info = Harmony.GetPatchInfo(AccessTools.Method(typeof(Humanoid), nameof(Humanoid.StartAttack)));
         bool patched = info != null && info.Owners.Contains(Plugin.ModGuid);
-        int own = 0, ownInside = 0;
+        int own = 0;
+        int ownInside = 0;
         Player p = Player.m_localPlayer;
         foreach (Character c in Character.GetAllCharacters())
         {
@@ -197,7 +199,7 @@ internal static partial class InGameTests
             }
         }
 
-        string detail = "radius " + r.ToString("0") + " m: inside " + inside + ", outside " + outside +
+        string detail = "radius " + r.ToString("0", CultureInfo.InvariantCulture) + " m: inside " + inside + ", outside " + outside +
                         ", swing patch " + patched + "; own trolls loaded " + own + ", in the zone now " + ownInside;
         ModLog.Verbose("InGameTests: World_NoHitZone " + detail);
         return (inside && outside && patched ? "PASS: " : "FAIL: ") + detail;
@@ -207,7 +209,8 @@ internal static partial class InGameTests
     // spirit Immune), pierce / slash at least Resistant.
     internal static string World_TrollElementalImmune()
     {
-        int n = 0, bad = 0;
+        int n = 0;
+        int bad = 0;
         var sb = new StringBuilder();
         foreach (Character c in Character.GetAllCharacters())
         {

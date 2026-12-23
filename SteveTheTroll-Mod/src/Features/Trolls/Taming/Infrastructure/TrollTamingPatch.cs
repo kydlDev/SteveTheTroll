@@ -1,7 +1,8 @@
 // TrollTamingPatch.cs - T-008a: Tameable.TamingUpdate (InvokeRepeating, owner of the ZDO only) is replaced for ...
 
-using System;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -194,7 +195,7 @@ internal static class TrollTamingPatch
             if (diag)
             {
                 Diag(troll, WildText(wearer, wearerDist, own, ownDist) + "(limit " + ModSettings.OwnTrollRange.Value +
-                            " m: " + ownNear + " of " + limit + " allowed), left " + before.ToString("F1") + " s (" +
+                            " m: " + ownNear + " of " + limit + " allowed), left " + before.ToString("F1", CultureInfo.InvariantCulture) + " s (" +
                             TamingRules.Percent(before, t.m_tamingTime) + " %), step " + step);
             }
 
@@ -218,8 +219,8 @@ internal static class TrollTamingPatch
     private static string WildText(Player wearer, float wearerDist, Character own, float ownDist)
     {
         string text = "wild, nearest wearer " + (wearer != null ? wearer.GetPlayerName() : "none") + " at " +
-                      wearerDist.ToString("F1") + " m (range " + ModSettings.TameRange.Value + "), own tamed troll " +
-                      (own != null ? own.name : "none") + " at " + ownDist.ToString("F1") + " m ";
+                      wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m (range " + ModSettings.TameRange.Value + "), own tamed troll " +
+                      (own != null ? own.name : "none") + " at " + ownDist.ToString("F1", CultureInfo.InvariantCulture) + " m ";
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds))
         {
             ModLog.Every("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds,
@@ -238,7 +239,7 @@ internal static class TrollTamingPatch
         float stored = GetRemaining(t);
         ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " stored taming time", stored, left, 0.01, "s");
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming by " + wearer.GetPlayerName() + " at " +
-                       wearerDist.ToString("F1") + " m: " + before.ToString("F1") + " -> " + left.ToString("F1") +
+                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: " + before.ToString("F1", CultureInfo.InvariantCulture) + " -> " + left.ToString("F1", CultureInfo.InvariantCulture) +
                        " s left");
         if (TamingRules.Done(left))
         {
@@ -360,7 +361,7 @@ internal static class TrollTamingPatch
     {
         _nextDiag = Time.time + DiagEverySeconds;
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " at " +
-                       troll.transform.position.ToString("F0") + " " + what);
+                       troll.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " " + what);
     }
 
     // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TrollTamingPatch_TamingUpdate (MIGRATION_DECISIONS

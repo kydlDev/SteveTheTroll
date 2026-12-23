@@ -26,7 +26,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static partial class TrollDepot
 {
-    internal const string FlagKey = "stt_depot", OwnerKey = "stt_depot_owner";
+    internal const string FlagKey = "stt_depot";
+    internal const string OwnerKey = "stt_depot_owner";
 
     // MaxSlope: ground this even is used as is; MaxSlopeLevelled: what the level op (DepotGround) flattens first;
     // MaxSlopeAsIs: the old limit (depot on the highest point) when the game has no level op. Reach: the troll's path
@@ -162,7 +163,8 @@ internal static partial class TrollDepot
         // T-217 O4 / O5: the prefab and the distance are read from the ZDO first (plain fields); only objects of that
         // prefab near the place are touched in the engine. Before, every networked object of the scene (13,000 ..
         // 29,000) paid for a Unity null check, transform.position and a prefab-name string per call
-        float r2 = SearchRadius * SearchRadius, coarse2 = (SearchRadius + 4f) * (SearchRadius + 4f);
+        float r2 = SearchRadius * SearchRadius;
+        float coarse2 = (SearchRadius + 4f) * (SearchRadius + 4f);
         int hash = prefab.GetStableHashCode();
         foreach (KeyValuePair<ZDO, ZNetView> kv in all)
         {
@@ -449,11 +451,12 @@ internal static partial class TrollDepot
     // was built).
     private sealed class UnloadState
     {
-        public Vector3 Bed, From;
-        public int Built;
-        public List<Container> InReach;
-        public long Owner;
-        public Character Troll;
-        public bool TrollOwner;
+        internal Vector3 Bed;
+        internal Vector3 From;
+        internal int Built;
+        internal List<Container> InReach;
+        internal long Owner;
+        internal Character Troll;
+        internal bool TrollOwner;
     }
 }

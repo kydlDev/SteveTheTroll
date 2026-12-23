@@ -344,7 +344,8 @@ public class FitGeometrySkinTests
     [Test]
     public void FrameAxes_AheadAndRight_GiveForwardAndUp()
     {
-        Vector3 f, u;
+        Vector3 f;
+        Vector3 u;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
@@ -358,7 +359,8 @@ public class FitGeometrySkinTests
     [Test]
     public void FrameAxes_TiltedSlipper_UpTiltsWithIt()
     {
-        Vector3 f, u;
+        Vector3 f;
+        Vector3 u;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Frame(Vector3.zero, new Vector3(0f, -1f, 1f), new Vector3(1f, 0f, 0f), out f, out u),
@@ -371,7 +373,8 @@ public class FitGeometrySkinTests
     [Test]
     public void FrameAxes_PointsInALine_FalseAndDefaults()
     {
-        Vector3 f, u;
+        Vector3 f;
+        Vector3 u;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Frame(Vector3.zero, Vector3.forward, Vector3.forward * 2f, out f, out u), Is.False);
@@ -391,7 +394,8 @@ public class FitGeometrySkinTests
         Gen<Vector3[]> gen = from a in vec from b in vec from c in vec select new[] { a, b, c };
         Props.Check(Prop.ForAll(gen.ToArbitrary(), p =>
         {
-            Vector3 f, u;
+            Vector3 f;
+            Vector3 u;
             if (Vector3.Cross(p[1] - p[0], p[2] - p[0]).magnitude < 1e-3f)
             {
                 return true; // (nearly) one line: covered above

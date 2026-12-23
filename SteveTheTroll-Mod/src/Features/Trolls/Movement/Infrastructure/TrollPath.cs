@@ -1,8 +1,9 @@
 // TrollPath.cs - D-179 (user 2026-11-05 "do 1-2 and 4 now, 3 later"): a troll's own way through ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
@@ -20,7 +21,9 @@ namespace SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 /// </summary>
 internal static class TrollPath
 {
-    private const float ChestHeight = 1.5f, CastRadius = 0.8f, ProbeMetres = 4f;
+    private const float ChestHeight = 1.5f;
+    private const float CastRadius = 0.8f;
+    private const float ProbeMetres = 4f;
     private static readonly List<KeyValuePair<Vector3, float>> BadSpots = new();
     private static int _mask;
 
@@ -57,8 +60,8 @@ internal static class TrollPath
         }
 
         BadSpots.Add(new KeyValuePair<Vector3, float>(at, Time.time));
-        ModLog.Info("TrollPath: bad spot at " + at.ToString("F0") + " (" + who + ") - " + BadSpots.Count +
-                    " remembered for " + PathRules.BadSpotSeconds.ToString("0") + " s");
+        ModLog.Info("TrollPath: bad spot at " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" + who + ") - " + BadSpots.Count +
+                    " remembered for " + PathRules.BadSpotSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
         return BadSpots.Count;
     }
 
@@ -122,7 +125,7 @@ internal static class TrollPath
                 $"TrollPath.SmallBlocker(troll={troll}, goal={goal}, ignore={ignore})");
         }
 
-        what = "nothing within " + ProbeMetres.ToString("0") + " m";
+        what = "nothing within " + ProbeMetres.ToString("0", CultureInfo.InvariantCulture) + " m";
         Vector3 dir = goal - troll.transform.position;
         dir.y = 0f;
         GameObject small = null;
@@ -188,7 +191,7 @@ internal static class TrollPath
             size = "a piece";
         }
 
-        what = prefab + " at " + hit.distance.ToString("F1") + " m (" + size + ")";
+        what = prefab + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m (" + size + ")";
         GameObject small = push ? root : null;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Classify:200", RuleLog.StatusSeconds))
         {
@@ -239,7 +242,8 @@ internal static class TrollPath
         Vector3 chest = pos + Vector3.up * ChestHeight;
         float best = float.MinValue;
         bool found = false; // Sonar S1244: no float equality on the sentinel
-        float bestAngle = 0f, bestFree = 0f;
+        float bestAngle = 0f;
+        float bestFree = 0f;
         var sb = new StringBuilder();
         foreach (float a in PathRules.FeelerAngles)
         {
@@ -251,7 +255,7 @@ internal static class TrollPath
             Vector3 end = pos + dir * Mathf.Min(free, stepMetres);
             bool bad = PassesBadSpot(pos, end);
             float score = PathRules.FeelerScore(free, a, bad);
-            sb.Append(a.ToString("+0;-0;0")).Append(':').Append(free.ToString("F0")).Append(bad ? "b" : "").Append(' ');
+            sb.Append(a.ToString("+0;-0;0", CultureInfo.InvariantCulture)).Append(':').Append(free.ToString("F0", CultureInfo.InvariantCulture)).Append(bad ? "b" : "").Append(' ');
             if (score > best)
             {
                 found = true;
@@ -266,13 +270,13 @@ internal static class TrollPath
             Vector3 go = Quaternion.Euler(0f, bestAngle, 0f) * line;
             point = pos + go * Mathf.Min(bestFree - 1f, stepMetres);
             point.y = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(point) : point.y;
-            log = "feelers (deg:free m, b = bad spot) " + sb + "- takes " + bestAngle.ToString("+0;-0;0") + " deg (" +
-                  bestFree.ToString("F1") + " m free)";
+            log = "feelers (deg:free m, b = bad spot) " + sb + "- takes " + bestAngle.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " deg (" +
+                  bestFree.ToString("F1", CultureInfo.InvariantCulture) + " m free)";
         }
         else
         {
             log = "feelers (deg:free m, b = bad spot) " + sb + "- no heading free for " +
-                  PathRules.MinUsefulRun.ToString("0") + " m";
+                  PathRules.MinUsefulRun.ToString("0", CultureInfo.InvariantCulture) + " m";
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollPath.Sweep:287", RuleLog.StatusSeconds))

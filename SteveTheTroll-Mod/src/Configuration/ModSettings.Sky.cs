@@ -10,22 +10,22 @@ namespace SteveTheTroll.Configuration;
 /// </summary>
 internal static partial class ModSettings
 {
-    public static readonly Tunable<float> SkyMinHeight = new("TrollTamed", "SkyMinHeight", 3.5f, 1f, 20f,
+    internal static readonly Tunable<float> SkyMinHeight = new("TrollTamed", "SkyMinHeight", 3.5f, 1f, 20f,
         "2026-12-12: metres above the ground from which a creature counts as flying for the troll's stone / club.");
 
-    public static readonly Tunable<float> SkyThrowRange = new("TrollTamed", "SkyThrowRange", 28f, 5f, 60f,
+    internal static readonly Tunable<float> SkyThrowRange = new("TrollTamed", "SkyThrowRange", 28f, 5f, 60f,
         "2026-12-12: metres (flat) from which a troll without a club throws a stone at a flying creature.");
 
-    public static readonly Tunable<float> SkyThrowDamage = new("TrollTamed", "SkyThrowDamage", 80f, 0f, 500f,
+    internal static readonly Tunable<float> SkyThrowDamage = new("TrollTamed", "SkyThrowDamage", 80f, 0f, 500f,
         "2026-12-12: blunt damage of the stone a troll throws at a flying creature.");
 
-    public static readonly Tunable<float> SkyClubReach = new("TrollTamed", "SkyClubReach", 4f, 1f, 10f,
+    internal static readonly Tunable<float> SkyClubReach = new("TrollTamed", "SkyClubReach", 4f, 1f, 10f,
         "2026-12-12: metres (flat) under a flying creature at which a troll with a club swings up at it.");
 
-    public static readonly Tunable<float> SkyClubMaxHeight = new("TrollTamed", "SkyClubMaxHeight", 9f, 3f, 20f,
+    internal static readonly Tunable<float> SkyClubMaxHeight = new("TrollTamed", "SkyClubMaxHeight", 9f, 3f, 20f,
         "2026-12-12: the club reaches a creature up to this many metres above the troll's feet; higher = the swing " +
         "misses.");
 
-    public static readonly Tunable<float> SkyClubDamage = new("TrollTamed", "SkyClubDamage", 120f, 0f, 500f,
+    internal static readonly Tunable<float> SkyClubDamage = new("TrollTamed", "SkyClubDamage", 120f, 0f, 500f,
         "2026-12-12: blunt damage of the club swing at a flying creature.");
 }

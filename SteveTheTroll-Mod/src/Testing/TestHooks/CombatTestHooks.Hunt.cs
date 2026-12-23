@@ -1,5 +1,6 @@
 // CombatTestHooks.Hunt.cs - 2026-12-12: TestLab hooks for the rage rules of the user (tests rage-protects-owner*, ...
 
+using System;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ internal static partial class CombatTestHooks
         int alive = 0;
         foreach (Character ch in Character.GetAllCharacters())
         {
-            if (ch != null && !ch.IsDead() && ch.name.StartsWith(prefab))
+            if (ch != null && !ch.IsDead() && ch.name.StartsWith(prefab, StringComparison.Ordinal))
             {
                 alive++;
             }

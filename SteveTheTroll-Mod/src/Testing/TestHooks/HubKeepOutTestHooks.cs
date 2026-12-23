@@ -1,5 +1,6 @@
 // HubKeepOutTestHooks.cs - Hooks for the hub landing tests (user 2026-12-11): a REAL Troll Hub (the prefab with ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -39,7 +40,7 @@ internal static partial class TestHooks
         Vector3 at = p.transform.position + off;
         at.y = ZoneSystem.instance.GetGroundHeight(at);
         GameObject hub = Object.Instantiate(prefab, at, Quaternion.identity);
-        ModLog.Info("TestHooks: real hub built at " + at.ToString("F1"));
+        ModLog.Info("TestHooks: real hub built at " + at.ToString("F1", CultureInfo.InvariantCulture));
         return hub;
     }
 
@@ -49,7 +50,7 @@ internal static partial class TestHooks
     private static GameObject SpawnTrollInHub(GameObject hub, float east)
     {
         Vector3 at = hub.transform.position + new Vector3(east, 0.3f, 0f);
-        ModLog.Info("TestHooks: troll put inside the hub stone at " + at.ToString("F1"));
+        ModLog.Info("TestHooks: troll put inside the hub stone at " + at.ToString("F1", CultureInfo.InvariantCulture));
         return SpawnTrollAt(at);
     }
 

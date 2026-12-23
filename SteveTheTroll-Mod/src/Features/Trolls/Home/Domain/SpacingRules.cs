@@ -49,7 +49,8 @@ internal static class SpacingRules
     internal static bool Push(float x, float z, SpacingNeighbours others, int tieBreak, out float dirX,
         out float dirZ)
     {
-        float[] otherX = others.X, otherZ = others.Z;
+        float[] otherX = others.X;
+        float[] otherZ = others.Z;
         int count = others.Count;
         if (RuleLog.IsOn())
         {

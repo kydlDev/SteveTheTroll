@@ -53,7 +53,10 @@ internal readonly struct ExploreHub
 /// </summary>
 internal static class ExploreRules
 {
-    internal const float StepMetres = 150f, EdgeMargin = 25f, MinProgress = 40f, TurnDegrees = 60f;
+    internal const float StepMetres = 150f;
+    internal const float EdgeMargin = 25f;
+    internal const float MinProgress = 40f;
+    internal const float TurnDegrees = 60f;
     internal const int Candidates = 6;
 
     /// The next flat point to walk to from (px, pz) with a hub at (hx, hz): along `headingDeg` (0 = +x, 90 = +z),
@@ -64,8 +67,12 @@ internal static class ExploreRules
     internal static bool Next(ExploreStart start, ExploreHub hub, Func<float, float, bool> blocked, out float tx,
         out float tz, out float usedHeading)
     {
-        float px = start.X, pz = start.Z, headingDeg = start.HeadingDeg;
-        float hx = hub.X, hz = hub.Z, leash = hub.Leash;
+        float px = start.X;
+        float pz = start.Z;
+        float headingDeg = start.HeadingDeg;
+        float hx = hub.X;
+        float hz = hub.Z;
+        float leash = hub.Leash;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
@@ -81,8 +88,10 @@ internal static class ExploreRules
         {
             float h = headingDeg + TurnFor(i);
             float rad = h * (float)Math.PI / 180f;
-            float x = px + (float)Math.Cos(rad) * StepMetres, z = pz + (float)Math.Sin(rad) * StepMetres;
-            float dx = x - hx, dz = z - hz;
+            float x = px + (float)Math.Cos(rad) * StepMetres;
+            float z = pz + (float)Math.Sin(rad) * StepMetres;
+            float dx = x - hx;
+            float dz = z - hz;
             float dist = (float)Math.Sqrt(dx * dx + dz * dz);
             if (dist > limit && dist > 0f)
             {
@@ -90,7 +99,8 @@ internal static class ExploreRules
                 z = hz + dz / dist * limit;
             }
 
-            float gx = x - px, gz = z - pz;
+            float gx = x - px;
+            float gz = z - pz;
             if (!Usable(gx, gz, x, z, blocked))
             {
                 continue;
@@ -128,7 +138,8 @@ internal static class ExploreRules
             RuleLog.Verbose($"ExploreRules.StartHeading(px={px}, pz={pz}, hx={hx}, hz={hz}, forwardDeg={forwardDeg})");
         }
 
-        float dx = px - hx, dz = pz - hz;
+        float dx = px - hx;
+        float dz = pz - hz;
         float startHeading =
             dx * dx + dz * dz < 25f ? forwardDeg : (float)Math.Atan2(dz, dx) * 180f / (float)Math.PI;
         if (RuleLog.IsOn())

@@ -1,5 +1,6 @@
 // GammeltrollTestHooks.cs - T-220 (user 2026-12-11): hooks of attack-key-gammeltroll. The Petrified Gammeltroll ...
 
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -12,7 +13,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class GammeltrollTestHooks
 {
-    private const float RayStart = 40f, LegDirections = 24f;
+    private const float RayStart = 40f;
+    private const float LegDirections = 24f;
 
     private static Vector3 _leg;
 
@@ -60,7 +62,7 @@ internal static class GammeltrollTestHooks
 
         if (bestDot < -1f)
         {
-            ModLog.Warn("GammeltrollTestHooks: no surface of " + target.name + " at " + height.ToString("F1") + " m");
+            ModLog.Warn("GammeltrollTestHooks: no surface of " + target.name + " at " + height.ToString("F1", CultureInfo.InvariantCulture) + " m");
             return "no surface";
         }
 
@@ -68,9 +70,9 @@ internal static class GammeltrollTestHooks
         Vector3 stand = best + bestDir * metres;
         stand.y = ZoneSystem.instance.GetGroundHeight(stand) + 0.5f;
         p.TeleportTo(stand, Quaternion.LookRotation(-bestDir), false);
-        ModLog.Info("GammeltrollTestHooks: player stands " + metres.ToString("F1") + " m from the leg of " +
-                    target.name + " at " + best.ToString("F1") + " (ground " + stand.ToString("F1") + ")");
-        return best.ToString("F1");
+        ModLog.Info("GammeltrollTestHooks: player stands " + metres.ToString("F1", CultureInfo.InvariantCulture) + " m from the leg of " +
+                    target.name + " at " + best.ToString("F1", CultureInfo.InvariantCulture) + " (ground " + stand.ToString("F1", CultureInfo.InvariantCulture) + ")");
+        return best.ToString("F1", CultureInfo.InvariantCulture);
     }
 
     /// The player looks at the leg point of stt.standNearLeg with the real look direction. Expected outcome: the pitch
@@ -82,8 +84,8 @@ internal static class GammeltrollTestHooks
         Vector3 dir = (_leg - p.GetEyePoint()).normalized;
         p.SetLookDir(dir);
         float pitch = Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;
-        ModLog.Info("GammeltrollTestHooks: player looks at the leg point " + _leg.ToString("F1") + ", pitch " +
-                    pitch.ToString("F0"));
+        ModLog.Info("GammeltrollTestHooks: player looks at the leg point " + _leg.ToString("F1", CultureInfo.InvariantCulture) + ", pitch " +
+                    pitch.ToString("F0", CultureInfo.InvariantCulture));
         return pitch;
     }
 
@@ -96,9 +98,9 @@ internal static class GammeltrollTestHooks
         Player p = Player.m_localPlayer;
         string text = cam == null
             ? "no camera"
-            : "camera " + cam.position.ToString("F1") + " forward " + cam.forward.ToString("F2") + ", eyes " +
-              p.GetEyePoint().ToString("F1") + ", look " + p.GetLookDir().ToString("F2") + ", player " +
-              p.transform.position.ToString("F1");
+            : "camera " + cam.position.ToString("F1", CultureInfo.InvariantCulture) + " forward " + cam.forward.ToString("F2", CultureInfo.InvariantCulture) + ", eyes " +
+              p.GetEyePoint().ToString("F1", CultureInfo.InvariantCulture) + ", look " + p.GetLookDir().ToString("F2", CultureInfo.InvariantCulture) + ", player " +
+              p.transform.position.ToString("F1", CultureInfo.InvariantCulture);
         ModLog.Info("GammeltrollTestHooks: " + text);
         return text;
     }

@@ -17,7 +17,8 @@ public class FitGeometrySafeFrameTests
     // Quaternion.Euler / AngleAxis call into the engine, which a unit test does not have: build the rotation by hand.
     private static Quaternion About(float x, float y, float z, float degrees)
     {
-        float h = degrees * Mathf.Deg2Rad * 0.5f, s = Mathf.Sin(h);
+        float h = degrees * Mathf.Deg2Rad * 0.5f;
+        float s = Mathf.Sin(h);
         return new Quaternion(x * s, y * s, z * s, Mathf.Cos(h));
     }
 

@@ -177,7 +177,9 @@ public class LoggingRulesTests
     private static List<string> Arguments(string text, int start, out int end)
     {
         var args = new List<string>();
-        int depth = 1, argStart = start, i = start;
+        int depth = 1;
+        int argStart = start;
+        int i = start;
         bool inString = false;
         for (; i < text.Length && depth > 0; i++)
         {
@@ -232,12 +234,12 @@ public class LoggingRulesTests
     /// </summary>
     private static bool HasValue(string message)
     {
-        if (!message.StartsWith("\"") && !message.StartsWith("$\"") && !message.StartsWith("@\""))
+        if (!message.StartsWith("\"", StringComparison.Ordinal) && !message.StartsWith("$\"", StringComparison.Ordinal) && !message.StartsWith("@\"", StringComparison.Ordinal))
         {
             return message.Length > 0;
         }
 
-        if (message.StartsWith("$\""))
+        if (message.StartsWith("$\"", StringComparison.Ordinal))
         {
             return message.Contains("{");
         }

@@ -1,5 +1,6 @@
 // LevelGroundCommand.cs - D-105 (TEST-044: the depot levelling made a spike and a pit): console command ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using UnityEngine;
@@ -57,7 +58,7 @@ internal sealed class LevelGroundCommand : SttCommand
             best = d;
             centre = v.transform.position;
             height = v.transform.position.y;
-            where = $"at the troll depot {d.ToString("0")} m away";
+            where = $"at the troll depot {d.ToString("0", CultureInfo.InvariantCulture)} m away";
         }
 
         foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
@@ -71,8 +72,8 @@ internal sealed class LevelGroundCommand : SttCommand
 
         bool ok = DepotGround.Repair(centre, height);
         string msg = ok
-            ? $"stt_levelground: levelled {(2f * DepotGround.RepairRadius).ToString("0")} " +
-              $"x {(2f * DepotGround.RepairRadius).ToString("0")} m {where} at height {height:F1}"
+            ? $"stt_levelground: levelled {(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} " +
+              $"x {(2f * DepotGround.RepairRadius).ToString("0", CultureInfo.InvariantCulture)} m {where} at height {height:F1}"
             : "stt_levelground: the level op is not available";
         Console.instance.Print(msg);
         ModLog.Info($"LevelGroundCommand: {msg}");

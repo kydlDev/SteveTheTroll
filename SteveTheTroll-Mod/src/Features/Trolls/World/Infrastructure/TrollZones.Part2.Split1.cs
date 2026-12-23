@@ -242,11 +242,11 @@ internal static partial class TrollZones
         // How many zones of the cache fell into each band, and how many ZDOs were handed over.
         private sealed class Tally
         {
-            public int Added;
-            public int FarZones;
-            public int NearZones;
-            public int NotLoaded;
-            public int OutZones;
+            internal int Added;
+            internal int FarZones;
+            internal int NearZones;
+            internal int NotLoaded;
+            internal int OutZones;
         }
     }
 }

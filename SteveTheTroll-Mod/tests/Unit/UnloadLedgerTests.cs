@@ -31,7 +31,8 @@ public class UnloadLedgerTests
         Assert.That(FarmUnloadLedger.Record("1:1", 60, 36), Is.EqualTo(60));
         Assert.That(FarmUnloadLedger.Record("1:1", 36, 0), Is.EqualTo(96));
         Assert.That(FarmUnloadLedger.Record("2:2", 5, 0), Is.EqualTo(5));
-        FarmUnloadLedger.Entry a, b;
+        FarmUnloadLedger.Entry a;
+        FarmUnloadLedger.Entry b;
         Assert.That(FarmUnloadLedger.Of("1:1", out a), Is.True);
         Assert.That(FarmUnloadLedger.Of("2:2", out b), Is.True);
         Assert.That(a.Unloads, Is.EqualTo(2));

@@ -1,6 +1,8 @@
 // CostumeItems.Split1.cs - Size split of CostumeItems (PROJECT_RULES 7): the members of CostumeItems.cs that did ...
 
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using UnityEngine;
@@ -85,7 +87,7 @@ internal static partial class CostumeItems
         BoxCollider box = item.AddComponent<BoxCollider>();
         box.center = b.center;
         box.size = Vector3.Max(b.size, Vector3.one * 0.1f);
-        string text = "box collider " + box.size.ToString("F2") + " m at " + box.center.ToString("F2") +
+        string text = "box collider " + box.size.ToString("F2", CultureInfo.InvariantCulture) + " m at " + box.center.ToString("F2", CultureInfo.InvariantCulture) +
                       " (vanilla colliders removed " + removed + ")";
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))
         {
@@ -103,7 +105,7 @@ internal static partial class CostumeItems
         var doomed = new List<GameObject>();
         foreach (Transform c in prefab.transform)
         {
-            if (c.name == "attach" || c.name.StartsWith("attach_"))
+            if (c.name == "attach" || c.name.StartsWith("attach_", StringComparison.Ordinal))
             {
                 doomed.Add(c.gameObject);
             }

@@ -1,6 +1,7 @@
 // MountFile.cs - T-213 (user 2026-11-06, multiplayer): each client keeps track of which troll its ...
 
 using System.Globalization;
+using System;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
@@ -64,7 +65,7 @@ internal static class MountFile
             string line = text.Trim();
             int cut = line.IndexOfAny(new[] { '\r', '\n' });
             string[] parts = (cut >= 0 ? line.Substring(0, cut) : line).Split(';');
-            bool mine = parts.Length == 2 && parts[0].StartsWith("player=") && parts[1].StartsWith("troll=") &&
+            bool mine = parts.Length == 2 && parts[0].StartsWith("player=", StringComparison.Ordinal) && parts[1].StartsWith("troll=", StringComparison.Ordinal) &&
                         long.TryParse(parts[0].Substring(7), NumberStyles.Integer, CultureInfo.InvariantCulture,
                             out long who) && who == playerId;
             string id = mine ? parts[1].Substring(6).Trim() : "";

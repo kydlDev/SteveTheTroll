@@ -81,7 +81,10 @@ internal static class FirstTrollRules
     internal static void AheadPoint(AheadStart from, float ahead, float turnDegrees, out float outX,
         out float outZ)
     {
-        float x = from.X, z = from.Z, forwardX = from.ForwardX, forwardZ = from.ForwardZ;
+        float x = from.X;
+        float z = from.Z;
+        float forwardX = from.ForwardX;
+        float forwardZ = from.ForwardZ;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(

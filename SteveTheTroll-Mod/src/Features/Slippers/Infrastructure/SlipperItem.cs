@@ -24,24 +24,25 @@ namespace SteveTheTroll.Features.Slippers.Infrastructure;
 /// </summary>
 internal static class SlipperItem
 {
-    public const string PrefabName = "STT_TrollSlippers";
-    public const string TokenName = "$stevethetroll_slippers";
+    internal const string PrefabName = "STT_TrollSlippers";
+    internal const string TokenName = "$stevethetroll_slippers";
     private const string BasePrefab = "BeltStrength";
     private const string IconName = BundleAssets.SlipperIcon;
-    public const float BaseArmor = 5f, ArmorPerLevel = 1f;
-    public const int MaxQuality = 4;
+    internal const float BaseArmor = 5f;
+    internal const float ArmorPerLevel = 1f;
+    internal const int MaxQuality = 4;
 
     /// D-034 (user 2026-10-27): 5 TrollHide (was 10).
-    public const int TrollHideCost = 5;
+    internal const int TrollHideCost = 5;
 
     /// TrollHide, DeerHide, Blueberries (SlipperUpgradeCostPatch tracks them).
-    public const int RequirementCount = 3;
+    internal const int RequirementCount = 3;
 
     /// D-035: each upgrade costs this much TrollHide and Blueberries, the same at every quality
     /// (SlipperUpgradeCostPatch).
-    public const int UpgradeCostPerItem = 2;
+    internal const int UpgradeCostPerItem = 2;
 
-    public const string FrostEffectName = "SE_STT_SlipperFrost";
+    internal const string FrostEffectName = "SE_STT_SlipperFrost";
 
     /// Expected outcome: the item is queued for when the vanilla prefabs exist (returns true once subscribed).
     private static bool _added;
@@ -50,9 +51,9 @@ internal static class SlipperItem
     internal static ItemDrop.ItemData.SharedData Shared { get; set; }
 
     /// The utility hash VisEquipment uses for this item (prefab name hash; 0 until the item is added).
-    public static int Hash { get; private set; }
+    internal static int Hash { get; private set; }
 
-    public static bool Install()
+    internal static bool Install()
     {
         KyPrefabs.WhenVanillaAvailable(Add);
         ModLog.Verbose("SlipperItem: waiting for vanilla prefabs to clone " + BasePrefab + " as " + PrefabName);
@@ -198,7 +199,7 @@ internal static class SlipperItem
         var doomed = new List<GameObject>();
         foreach (Transform child in prefab.transform)
         {
-            if (child.name.StartsWith("attach_"))
+            if (child.name.StartsWith("attach_", StringComparison.Ordinal))
             {
                 doomed.Add(child.gameObject);
             }

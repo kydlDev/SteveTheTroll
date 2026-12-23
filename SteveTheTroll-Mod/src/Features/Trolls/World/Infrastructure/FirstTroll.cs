@@ -1,5 +1,6 @@
 // FirstTroll.cs - D-237 (user 2026-12-11): a player with no tamed troll gets one WILD troll 50 m in ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -81,7 +82,7 @@ internal static class FirstTroll
                 }
 
                 ModLog.Verbose("FirstTroll: " + (spawned ? "wild troll spawned" : "no usable spot ahead, will retry") +
-                               " at " + bedDistance.ToString("0") + " m from the bed");
+                               " at " + bedDistance.ToString("0", CultureInfo.InvariantCulture) + " m from the bed");
             }
         }
 

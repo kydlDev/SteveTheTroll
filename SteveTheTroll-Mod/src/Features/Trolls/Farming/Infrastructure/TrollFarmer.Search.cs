@@ -1,7 +1,8 @@
 // TrollFarmer.Search.cs - The search for the next job of the farming troll (a part of TrollFarmer, split out of ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
@@ -196,7 +197,7 @@ internal sealed partial class TrollFarmer
             _nextNothingLog = Time.time + 60f;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing to farm within " +
                         ModSettings.FarmMaxRange.Value + " m - waits here and searches again in " +
-                        NothingWaitSeconds.ToString("0") + " s");
+                        NothingWaitSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
         }
 
         // D-189 (user: the message says 1950 m and suggests planting trees / moving the hub): once per farmed-out
@@ -207,7 +208,7 @@ internal sealed partial class TrollFarmer
             float reach = hub != null
                 ? HubRules.FarmLeash
                 : Mathf.Max(ModSettings.FarmMaxRange.Value, ModSettings.FarmLongRange.Value);
-            Notify.Show(Loc.T("stevethetroll_farm_nothing", Shown(), reach.ToString("0")), Notify.Kind.Farm);
+            Notify.Show(Loc.T("stevethetroll_farm_nothing", Shown(), reach.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Farm);
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.NothingFound", RuleLog.StatusSeconds))
@@ -244,7 +245,9 @@ internal sealed partial class TrollFarmer
             _exploreSteps = 0;
         }
 
-        float tx, tz, used;
+        float tx;
+        float tz;
+        float used;
         if (!ExploreRules.Next(new ExploreStart(p.x, p.z, _exploreHeading),
                 new ExploreHub(hub.Pos.x, hub.Pos.z, HubRules.RadiusFromMiddle(HubRules.FarmLeash)),
                 (x, z) => Spots.IsBad(new Vector3(x, p.y, z)), out tx,
@@ -253,7 +256,7 @@ internal sealed partial class TrollFarmer
             if (Time.time >= _nextNothingLog)
             {
                 ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " explored " + _exploreSteps +
-                            " step(s) and every direction up to " + HubRules.FarmLeash.ToString("0") +
+                            " step(s) and every direction up to " + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
                             " m from the hub is spent");
             }
 
@@ -277,8 +280,8 @@ internal sealed partial class TrollFarmer
 
         TrollZones.KeepAround(to);
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing to farm - explores on (step " +
-                    _exploreSteps + ", heading " + used.ToString("F0") + " deg) to " + to.ToString("F0") + ", " +
-                    HubGeometry.Flat(to - hub.Pos).ToString("F0") + " m from the hub");
+                    _exploreSteps + ", heading " + used.ToString("F0", CultureInfo.InvariantCulture) + " deg) to " + to.ToString("F0", CultureInfo.InvariantCulture) + ", " +
+                    HubGeometry.Flat(to - hub.Pos).ToString("F0", CultureInfo.InvariantCulture) + " m from the hub");
         CurrentItem = "";
         StartTravel(to);
         bool travelling = Travelling;
@@ -326,8 +329,8 @@ internal sealed partial class TrollFarmer
         Vector3 away = farPos - transform.position;
         away.y = 0f;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing within " +
-                    ModSettings.FarmMaxRange.Value + " m - walks " + away.magnitude.ToString("F0") + " m to a " +
-                    farItem + " source at " + farPos.ToString("F0"));
+                    ModSettings.FarmMaxRange.Value + " m - walks " + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m to a " +
+                    farItem + " source at " + farPos.ToString("F0", CultureInfo.InvariantCulture));
         if (_announce && IsMine())
         {
             Notify.Show(Loc.T("stevethetroll_farm_auto", Shown(), Loc.T(TrollFocus.KeyOf(farItem))), Notify.Kind.Farm);

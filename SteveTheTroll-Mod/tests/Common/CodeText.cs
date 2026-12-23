@@ -182,7 +182,8 @@ internal sealed class CodeText
 
     private void BlankString()
     {
-        bool interpolated = false, verbatim = false;
+        bool interpolated = false;
+        bool verbatim = false;
         while (_text[_i] == '$' || _text[_i] == '@')
         {
             interpolated |= _text[_i] == '$';

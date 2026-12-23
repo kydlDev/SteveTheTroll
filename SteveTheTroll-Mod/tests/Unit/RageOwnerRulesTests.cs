@@ -12,7 +12,8 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class RageOwnerRulesTests
 {
-    private const float Range = 15f, OwnerRange = 20f;
+    private const float Range = 15f;
+    private const float OwnerRange = 20f;
 
     [Test]
     public void Protects_EnemyNearOwner_TrollNearOwner_True()

@@ -1,5 +1,6 @@
 // HubPlacement.cs - D-135: the hammer side of the Troll Hub. Unlock: the hub shows in the build menu once ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -169,7 +170,8 @@ internal static class HubPlacement
             return 0f;
         }
 
-        float lo = float.MaxValue, hi = float.MinValue;
+        float lo = float.MaxValue;
+        float hi = float.MinValue;
         for (int ix = -4; ix <= 4; ix++)
         {
             for (int iz = -4; iz <= 4; iz++)
@@ -243,8 +245,8 @@ internal static class HubPlacement
             }
             else if (verdict == HubRules.Verdict.TooClose)
             {
-                refuse = Loc.T("stevethetroll_hub_msg_tooclose", nearest.ToString("0"),
-                    HubRules.MinSpacing.ToString("0"));
+                refuse = Loc.T("stevethetroll_hub_msg_tooclose", nearest.ToString("0", CultureInfo.InvariantCulture),
+                    HubRules.MinSpacing.ToString("0", CultureInfo.InvariantCulture));
             }
             else if (Uneven(pos) > MaxUneven)
             {

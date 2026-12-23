@@ -1,7 +1,8 @@
 // TrollHome.cs - T-008e (D-038 / D-065, user: "slippers off or logout -> the troll waits at the bed, ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -207,7 +208,8 @@ internal static class TrollHome
         if (zm != null)
         {
             var list = new List<ZDO>();
-            int index = 0, guard = 0;
+            int index = 0;
+            int guard = 0;
             bool scanDone;
             do
             {
@@ -283,8 +285,8 @@ internal static class TrollHome
                 false);
             TrollRegistry.MovedTo(z.GetString(TrollRegistry.IdKey), spot);
             ModLog.Info("TrollHome: logout - unloaded " + z.GetString(ZDOVars.s_tamedName, "?") + " moved from " +
-                        was.ToString("F0") + " (" + Vector3.Distance(was, anchor).ToString("F0") + " m from the " +
-                        (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1"));
+                        was.ToString("F0", CultureInfo.InvariantCulture) + " (" + Vector3.Distance(was, anchor).ToString("F0", CultureInfo.InvariantCulture) + " m from the " +
+                        (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Place:297", RuleLog.StatusSeconds))
@@ -390,7 +392,7 @@ internal static class TrollHome
             }
 
             ModLog.Info("TrollHome: logout - " + TrollTaming.Tag(c) + " put near the bed at " +
-                        spot.ToString("F1") + " (" + Vector3.Distance(spot, bed).ToString("F0") + " m)");
+                        spot.ToString("F1", CultureInfo.InvariantCulture) + " (" + Vector3.Distance(spot, bed).ToString("F0", CultureInfo.InvariantCulture) + " m)");
             ZDO z = view.GetZDO();
             if (z != null)
             {

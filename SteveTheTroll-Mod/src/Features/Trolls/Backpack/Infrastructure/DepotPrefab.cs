@@ -1,5 +1,6 @@
 // DepotPrefab.cs - D-064: the troll depot frame as our own networked prefab "STT_TrollDepot" (built once ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -20,7 +21,8 @@ internal static class DepotPrefab
     internal const string Name = "STT_TrollDepot";
 
     private const string FloorPrefab = "wood_floor";
-    private const float Clearance = 0.02f, MaxLift = 0.15f;
+    private const float Clearance = 0.02f;
+    private const float MaxLift = 0.15f;
 
     /// Level height (m): the next depot of a stack stands here (top of the wood floors); measured when the prefab is
     /// built.
@@ -53,7 +55,10 @@ internal static class DepotPrefab
             return 0f;
         }
 
-        float chestBottom, chestTop, floorBottom, floorTop;
+        float chestBottom;
+        float chestTop;
+        float floorBottom;
+        float floorTop;
         MeshSpan(chest, out chestBottom, out chestTop);
         MeshSpan(floor, out floorBottom, out floorTop);
         float floorY = 0f;
@@ -72,14 +77,14 @@ internal static class DepotPrefab
         float lift = DepotData.FloorLift(chestTop, floorY + floorTop, Clearance);
         if (lift > MaxLift)
         {
-            ModLog.Warn("DepotPrefab: floor lift " + lift.ToString("F3") + " m is more than " + MaxLift +
+            ModLog.Warn("DepotPrefab: floor lift " + lift.ToString("F3", CultureInfo.InvariantCulture) + " m is more than " + MaxLift +
                         " m - measuring went wrong, capped");
             lift = MaxLift;
         }
 
-        ModLog.Info("DepotPrefab: chest lid at " + chestTop.ToString("F3") + " m, floor top at " +
-                    (floorY + floorTop).ToString("F3") + " m (underside " + (floorY + floorBottom).ToString("F3") +
-                    ") -> floors lifted " + lift.ToString("F3") + " m");
+        ModLog.Info("DepotPrefab: chest lid at " + chestTop.ToString("F3", CultureInfo.InvariantCulture) + " m, floor top at " +
+                    (floorY + floorTop).ToString("F3", CultureInfo.InvariantCulture) + " m (underside " + (floorY + floorBottom).ToString("F3", CultureInfo.InvariantCulture) +
+                    ") -> floors lifted " + lift.ToString("F3", CultureInfo.InvariantCulture) + " m");
         float floorLift = lift;
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.FloorLift:89", RuleLog.StatusSeconds))
         {
@@ -223,7 +228,9 @@ internal static class DepotPrefab
         }
 
         view.m_persistent = true;
-        int parts = 0, cols = 0, missing = 0;
+        int parts = 0;
+        int cols = 0;
+        int missing = 0;
         float top = 0f;
         // D-090 (user: "the top of the chest structure is flickering"): the reinforced chests' lids reached the floors'
         // top face (z-fighting). The floors are lifted until their underside clears the chest lids by Clearance.
@@ -256,7 +263,7 @@ internal static class DepotPrefab
         piece.m_resources = new Piece.Requirement[0];
         KyPrefabs.Add(go);
         ModLog.Info("DepotPrefab: " + Name + " built: " + parts + " part(s), " + cols + " collider(s), " + missing +
-                    " missing, level height " + Height.ToString("F2") + " m");
+                    " missing, level height " + Height.ToString("F2", CultureInfo.InvariantCulture) + " m");
         ModLog.Check("DepotPrefab: frame parts", parts, DepotData.Frame.Length, 0, "");
         if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.BuildNew:0", RuleLog.StatusSeconds))
         {
@@ -274,7 +281,8 @@ internal static class DepotPrefab
         copy.transform.localPosition = new Vector3(p.X, p.Y + (p.Prefab == FloorPrefab ? lift : 0f), p.Z);
         if (p.Prefab != FloorPrefab && lift > 0f)
         {
-            float pb, pt;
+            float pb;
+            float pt;
             MeshSpan(prefab, out pb, out pt);
             if (pt - pb > 0.1f)
             {

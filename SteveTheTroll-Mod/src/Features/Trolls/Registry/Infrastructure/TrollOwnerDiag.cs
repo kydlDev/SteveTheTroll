@@ -48,8 +48,10 @@ internal static class TrollOwnerDiag
             return describe;
         }
 
-        Vector3 reference = net.GetReferencePosition(), at = z.GetPosition();
-        Vector2s tz = ZoneSystem.GetZone(at), pz = ZoneSystem.GetZone(reference);
+        Vector3 reference = net.GetReferencePosition();
+        Vector3 at = z.GetPosition();
+        Vector2s tz = ZoneSystem.GetZone(at);
+        Vector2s pz = ZoneSystem.GetZone(reference);
         bool active = ZNetScene.InActiveArea(ZoneSystem.GetZonePos(tz), reference);
         SimulationDistance sim = net.GetSyncedSimulationDistance();
         float flat = Vector2.Distance(new Vector2(at.x, at.z), new Vector2(reference.x, reference.z));

@@ -330,7 +330,8 @@ public class RecoveryMachineTests
 [TestFixture]
 public class RecoveryBookTests
 {
-    private const string Steve1 = "Steve 1", Steve2 = "Steve 2";
+    private const string Steve1 = "Steve 1";
+    private const string Steve2 = "Steve 2";
 
     private static void Fail(RecoveryBook b, string troll, long res, float now, bool can = true)
     {
@@ -523,7 +524,8 @@ public class RecoveryBookTests
         meter.Reset(30f);
         float now = 0f;
         int cycles = 0;
-        bool blacklisted = false, raged = false;
+        bool blacklisted = false;
+        bool raged = false;
         for (int tick = 0; tick < 10000 && !blacklisted; tick++)
         {
             now += 0.1f;

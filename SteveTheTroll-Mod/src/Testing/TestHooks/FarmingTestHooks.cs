@@ -1,7 +1,8 @@
 // FarmingTestHooks.cs - D-170: TestLab hooks for the farming slice (suite test farm-chops-tree): a ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using UnityEngine;
@@ -38,8 +39,8 @@ internal static class FarmingTestHooks
         GameObject tree = Object.Instantiate(prefab, at, Quaternion.identity);
         Planted.Add(tree);
         PlantedAt.Add(at);
-        ModLog.Info("FarmingTestHooks: tree planted at " + at.ToString("F0") + " (" +
-                    new Vector2(dx, dz).magnitude.ToString("F1") + " m from the player)");
+        ModLog.Info("FarmingTestHooks: tree planted at " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" +
+                    new Vector2(dx, dz).magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the player)");
         return tree;
     }
 
@@ -223,7 +224,7 @@ internal static class FarmingTestHooks
         if (PlantedAt.Count > 0)
         {
             ModLog.Info("FarmingTestHooks: " + n + " planted tree(s) removed, " + debris +
-                        " stump / log / debris object(s) within " + DebrisRadius.ToString("F0") +
+                        " stump / log / debris object(s) within " + DebrisRadius.ToString("F0", CultureInfo.InvariantCulture) +
                         " m of the planting spots removed");
         }
 

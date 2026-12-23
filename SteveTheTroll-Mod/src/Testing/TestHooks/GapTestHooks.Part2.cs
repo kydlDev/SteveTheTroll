@@ -1,7 +1,8 @@
 // GapTestHooks.Part2.cs - D-177 (class size): GapTestHooks continued - the water ring and ships (D-131) and the ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
@@ -49,8 +50,8 @@ internal static partial class GapTestHooks
 
                 q.y = water + 0.5f;
                 p.TeleportTo(q, Quaternion.identity, true);
-                string info = "open water " + r.ToString("F0") + " m away at " + q.ToString("F0") + ", ground " +
-                              (wg.GetHeight(q.x, q.z) - water).ToString("F1") + " m under the surface";
+                string info = "open water " + r.ToString("F0", CultureInfo.InvariantCulture) + " m away at " + q.ToString("F0", CultureInfo.InvariantCulture) + ", ground " +
+                              (wg.GetHeight(q.x, q.z) - water).ToString("F1", CultureInfo.InvariantCulture) + " m under the surface";
                 ModLog.Info("GapTestHooks: " + info);
                 return info;
             }
@@ -83,7 +84,7 @@ internal static partial class GapTestHooks
         Character c = troll.GetComponent<Character>();
         Vector3 d = troll.transform.position - Player.m_localPlayer.transform.position;
         d.y = 0f;
-        string s = d.magnitude.ToString("F1") + " m, keeps " + TrollWaterKeep.Keeps(c) + ", swimming " + c.IsSwimming();
+        string s = d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m, keeps " + TrollWaterKeep.Keeps(c) + ", swimming " + c.IsSwimming();
         return s;
     }
 
@@ -105,7 +106,7 @@ internal static partial class GapTestHooks
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
         at.y = ZoneSystem.instance.m_waterLevel;
         GameObject go = Object.Instantiate(ZNetScene.instance.GetPrefab("Karve"), at, Quaternion.identity);
-        ModLog.Info("GapTestHooks: Karve spawned at " + at.ToString("F0"));
+        ModLog.Info("GapTestHooks: Karve spawned at " + at.ToString("F0", CultureInfo.InvariantCulture));
         return go;
     }
 
@@ -155,7 +156,7 @@ internal static partial class GapTestHooks
         }
 
         GameObject go = Object.Instantiate(pf, at, Quaternion.identity);
-        ModLog.Info("GapTestHooks: " + prefab + " spawned at " + at.ToString("F0"));
+        ModLog.Info("GapTestHooks: " + prefab + " spawned at " + at.ToString("F0", CultureInfo.InvariantCulture));
         return go;
     }
 

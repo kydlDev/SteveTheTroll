@@ -1,5 +1,6 @@
 // TrollChase.Step.cs - One AI step of the chase (T-220, S3776: Step was one method of cognitive complexity ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -58,7 +59,7 @@ internal sealed partial class TrollChase
         {
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " done (" +
                         (Target == null || Target.IsDead() ? "enemy dead" : "enemy gone / too long") + ", " +
-                        Swings + " swing(s), " + _detours + " detour(s), " + (Time.time - _start).ToString("F1") +
+                        Swings + " swing(s), " + _detours + " detour(s), " + (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) +
                         " s, last blocker '" + LastBlocker + "')");
             if (_guard)
             {
@@ -133,8 +134,8 @@ internal sealed partial class TrollChase
             _detourOpen = false;
             _lastDetourFailed = !(view.Flat.magnitude < _detourFromDistance - 0.5f);
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " detour " + _detours + " over - " + Target.name +
-                        " was " + _detourFromDistance.ToString("F1") + " m away, is " +
-                        view.Flat.magnitude.ToString("F1") + " m now (" +
+                        " was " + _detourFromDistance.ToString("F1", CultureInfo.InvariantCulture) + " m away, is " +
+                        view.Flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m now (" +
                         (_lastDetourFailed ? "NOT closer - the other side is preferred next" : "closer") + ")");
         }
 
@@ -270,8 +271,8 @@ internal sealed partial class TrollChase
     private string StuckReason(bool windowStuck)
     {
         string reason = windowStuck
-            ? "moved only " + _windowMoved.ToString("F1") + " m in " + WindowSeconds.ToString("F0") + " s"
-            : "speed under " + StuckSpeed.ToString("F1") + " m/s for " + StuckSeconds.ToString("F1") + " s";
+            ? "moved only " + _windowMoved.ToString("F1", CultureInfo.InvariantCulture) + " m in " + WindowSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s"
+            : "speed under " + StuckSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s for " + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.StuckReason:281", RuleLog.StatusSeconds))
         {
             ModLog.Every("TrollChase.StuckReason:281", RuleLog.StatusSeconds, $"TrollChase.StuckReason: returns {reason}");
@@ -350,12 +351,12 @@ internal sealed partial class TrollChase
     // "swings that do not hurt" case could not be told from a wrong type)
     private void NoteSwing(Humanoid me, ItemDrop.ItemData weapon, bool low, float dy)
     {
-        LastSwing = (low ? "downward" : "level") + " swing, target " + (-dy).ToString("F1") + " m below, " +
+        LastSwing = (low ? "downward" : "level") + " swing, target " + (-dy).ToString("F1", CultureInfo.InvariantCulture) + " m below, " +
                     _drySwings + " dry swing(s) before";
         if ((low || _drySwings > 0) && Time.time >= _nextLowLog)
         {
             _nextLowLog = Time.time + 2f;
-            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is " + (-dy).ToString("F1") +
+            ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is " + (-dy).ToString("F1", CultureInfo.InvariantCulture) +
                         " m below, " + _drySwings + " dry swing(s): " + (low ? "downward" : "level") +
                         " swing (" + (weapon != null ? weapon.m_shared.m_name : "no weapon") + ")");
         }
@@ -410,8 +411,10 @@ internal sealed partial class TrollChase
     /// chase walks up to.
     private readonly struct ChaseView
     {
-        internal readonly Vector3 Point, Flat;
-        internal readonly float Reach, Approach;
+        internal readonly Vector3 Point;
+        internal readonly Vector3 Flat;
+        internal readonly float Reach;
+        internal readonly float Approach;
 
         internal ChaseView(Vector3 point, Vector3 flat, float reach, float approach)
         {

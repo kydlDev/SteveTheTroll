@@ -1,6 +1,7 @@
 // TrollGuard.Split1.cs - Troll Guard
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -47,7 +48,8 @@ internal static partial class TrollGuard
     private static bool Guard(Character troll, MonsterAI ai, Player owner)
     {
         float range = ModSettings.DefendRange.Value;
-        bool wears = TrollTaming.Wears(owner), raid = !wears && TrollHome.Raid();
+        bool wears = TrollTaming.Wears(owner);
+        bool raid = !wears && TrollHome.Raid();
         // D-078 (TEST-032: Spencer at the house stayed 'fighting' while the player hunted 80 m away - a target near the
         // player was set, dropped as too far (KeepRange) and set again 4x a second, so he never farmed): the player's
         // attackers count only while the troll itself is within DefendRange of the player (as TrollDefend), and no
@@ -209,7 +211,7 @@ internal static partial class TrollGuard
 
         bool onTroll = Target(nearest.GetComponent<MonsterAI>()) == troll;
         string attacked = onTroll ? TrollOrders.Shown(troll) : owner.GetPlayerName();
-        ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " (" + best.ToString("F1") +
+        ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " (" + best.ToString("F1", CultureInfo.InvariantCulture) +
                     " m) - it targets " + (onTroll ? "the troll" : owner.GetPlayerName())
                     + ", " + Attackers.Count + " attacker(s)" + (farmer != null ? ", farming paused" : "") +
                     chaseText);

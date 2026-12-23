@@ -18,7 +18,9 @@ internal sealed class ItemSpec
     internal readonly List<KyResource> Resources = new();
     internal Sprite[] Icons;
     internal int MinStationLevel = 1;
-    internal string Name = "", Description = "", CraftingStation = "";
+    internal string Name = "";
+    internal string Description = "";
+    internal string CraftingStation = "";
 
     /// <summary>One recipe line. Expected outcome: the line is in the recipe.</summary>
     internal bool AddRequirement(string item, int amount, int perLevel = 0, bool recover = true)

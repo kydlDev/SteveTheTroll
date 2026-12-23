@@ -16,7 +16,8 @@ internal static class LandingRules
     ///     A hub surface this much or more above the feet means the troll is under / in the platform; more than
     ///     MaxUnder is a roof or beam, not the floor.
     /// </summary>
-    internal const float MinUnder = 0.5f, MaxUnder = 2.5f;
+    internal const float MinUnder = 0.5f;
+    internal const float MaxUnder = 2.5f;
 
     /// <summary>
     ///     The hub's platform surface above its lowest stairs (metres): measured in the lab (hub-landing): 2.0 m, the

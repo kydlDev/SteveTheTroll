@@ -1,6 +1,7 @@
 // DepotSpots.cs - Where a NEW depot stack may stand (D-095 / D-097 / D-106 / TEST-043, user 2026-10-31 ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -17,7 +18,8 @@ internal static class DepotSpots
 {
     private static readonly List<Vector3> Path = new();
 
-    private static int _blockMask, _roofMask;
+    private static int _blockMask;
+    private static int _roofMask;
 
     private static int _pieceMask;
 
@@ -44,11 +46,12 @@ internal static class DepotSpots
         // and the unload does not need the troll to stand next to the chest. D-225 (user 2026-11-10): around a Troll
         // Hub the ring counts from the hub's outer edge (30.5 .. 65.5 m from its middle for 15 .. 50 m), around the bed
         // from the bed
-        float ringMin = TrollDepot.MinFrom(bed), ringMax = TrollDepot.MaxFrom(bed);
-        ModLog.Verbose("DepotSpots: depot ring around " + bed.ToString("F0") + " = " + ringMin.ToString("F1") + " .. " +
-                       ringMax.ToString("F1") + " m from its middle (" +
-                       TrollDepot.MinFromBed.ToString("F0") + " .. " + TrollDepot.MaxFromBed.ToString("F0") +
-                       " m from its outer edge, which is " + TrollDepot.AnchorOuter(bed).ToString("F1") + " m out)");
+        float ringMin = TrollDepot.MinFrom(bed);
+        float ringMax = TrollDepot.MaxFrom(bed);
+        ModLog.Verbose("DepotSpots: depot ring around " + bed.ToString("F0", CultureInfo.InvariantCulture) + " = " + ringMin.ToString("F1", CultureInfo.InvariantCulture) + " .. " +
+                       ringMax.ToString("F1", CultureInfo.InvariantCulture) + " m from its middle (" +
+                       TrollDepot.MinFromBed.ToString("F0", CultureInfo.InvariantCulture) + " .. " + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
+                       " m from its outer edge, which is " + TrollDepot.AnchorOuter(bed).ToString("F1", CultureInfo.InvariantCulture) + " m out)");
         for (int pass = 0; pass < 2 && !q.Found; pass++)
         {
             bool relaxed = pass == 1;
@@ -131,8 +134,8 @@ internal static class DepotSpots
             q.Rot = rot;
             q.IsLevel = flatten;
             q.Found = true;
-            ModLog.Info("TrollDepot: new stack at " + ground.ToString("F1") + ", " + r.ToString("0") +
-                        " m from the bed, ground uneven by " + slope.ToString("F2") + " m" +
+            ModLog.Info("TrollDepot: new stack at " + ground.ToString("F1", CultureInfo.InvariantCulture) + ", " + r.ToString("0", CultureInfo.InvariantCulture) +
+                        " m from the bed, ground uneven by " + slope.ToString("F2", CultureInfo.InvariantCulture) + " m" +
                         (flatten ? " -> levelled" : "") +
                         (relaxed ? " (relaxed search: reachability not checked)" : "") + " (" + q.Tried +
                         " spot(s) checked)");
@@ -160,7 +163,9 @@ internal static class DepotSpots
             return false;
         }
 
-        float lo = float.MaxValue, hi = float.MinValue, sum = 0f;
+        float lo = float.MaxValue;
+        float hi = float.MinValue;
+        float sum = 0f;
         int n = 0;
         for (int ix = -1; ix <= 1; ix++)
         {

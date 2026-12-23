@@ -31,7 +31,7 @@ internal static class ReadableName
         {
             string p = prefab.Replace("(Clone)", "").Trim();
             string lower = p.ToLowerInvariant();
-            if (lower.StartsWith("stubbe") || lower.Contains("stump"))
+            if (lower.StartsWith("stubbe", StringComparison.Ordinal) || lower.Contains("stump"))
             {
                 result = "Stump";
             }

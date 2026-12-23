@@ -1,5 +1,6 @@
 // TrollHover.cs - D-060 (TEST-025 screenshot: "Troll ( Tame, Happy ) [E] Pet"): the hover text of a ...
 
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -39,7 +40,7 @@ internal static class TrollHover
         string[] lines = __result.Split('\n');
         string name = __instance.GetHoverName();
         string game = __instance.GetName();
-        if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(game) && lines[0].StartsWith(game))
+        if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(game) && lines[0].StartsWith(game, StringComparison.Ordinal))
         {
             lines[0] = name + lines[0].Substring(game.Length);
         }

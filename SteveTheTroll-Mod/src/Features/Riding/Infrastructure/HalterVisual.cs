@@ -32,7 +32,10 @@ internal sealed partial class HalterVisual : MonoBehaviour
     private readonly Vector3[]
         _way = new Vector3[5]; // T-217 R8: the rein waypoints, reused (two new arrays per frame before)
 
-    private Vector3 _bodyBase, _headBase, _seatSmooth, _lastPos;
+    private Vector3 _bodyBase;
+    private Vector3 _headBase;
+    private Vector3 _seatSmooth;
+    private Vector3 _lastPos;
 
     // 2026-11-15 (user: "force the player's position always to be centered on the chair at the moment of mounting",
     // "the back of the player goes through the chair"): see HalterCentring
@@ -56,7 +59,9 @@ internal sealed partial class HalterVisual : MonoBehaviour
             // during one)
             .identity;
 
-    private Transform _rider, _body, _head;
+    private Transform _rider;
+    private Transform _body;
+    private Transform _head;
 
     private float
         _tiltWeight; // T-217 R3: fade weight of the lean (0..1) and the lean applied to the rider this frame (degrees)
@@ -165,7 +170,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
     private static HalterVisual AttachParts(GameObject prefab, Character troll, Player rider)
     {
         HalterVisual v = null;
-        Transform spine, head;
+        Transform spine;
+        Transform head;
         bool hasSpine = TryFindDeep(troll.transform, "Spine1", out spine);
         bool hasHead = TryFindDeep(troll.transform, "Head", out head);
         if (!hasSpine || !hasHead)
@@ -396,8 +402,11 @@ internal sealed partial class HalterVisual : MonoBehaviour
             float side = i == 0 ? -1f : 1f; // 0 = left hand
             Vector3 target = SeatPoint.TransformPoint(new Vector3(side * ModSettings.RideHandX.Value,
                 ModSettings.RideHandY.Value, ModSettings.RideHandZ.Value));
-            Vector3 a = upper.position, b = fore.position, c = hand.position;
-            float l1 = Vector3.Distance(a, b), l2 = Vector3.Distance(b, c);
+            Vector3 a = upper.position;
+            Vector3 b = fore.position;
+            Vector3 c = hand.position;
+            float l1 = Vector3.Distance(a, b);
+            float l2 = Vector3.Distance(b, c);
             Vector3 toT = target - a;
             float d = Mathf.Clamp(toT.magnitude, Mathf.Abs(l1 - l2) + 0.01f, l1 + l2 - 0.005f);
             Vector3 dir = toT.sqrMagnitude > 1e-6f ? toT.normalized : SeatPoint.forward;
@@ -441,7 +450,8 @@ internal sealed partial class HalterVisual : MonoBehaviour
                 $"HalterVisual.CatmullRom(p0={p0}, p1={p1}, p2={p2}, p3={p3}, t={t})");
         }
 
-        float t2 = t * t, t3 = t2 * t;
+        float t2 = t * t;
+        float t3 = t2 * t;
         Vector3 catmullRom = 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
                                      (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.CatmullRom:454", RuleLog.StatusSeconds))

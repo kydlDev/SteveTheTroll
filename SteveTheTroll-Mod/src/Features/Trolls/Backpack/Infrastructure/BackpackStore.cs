@@ -22,7 +22,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 internal static partial class BackpackStore
 {
     internal const int ChestCount = 4;
-    private const string ChestPrefab = "piece_chest", StoreName = "STT_BackpackStore";
+    private const string ChestPrefab = "piece_chest";
+    private const string StoreName = "STT_BackpackStore";
 
     private static readonly int[] Keys =
     {
@@ -49,7 +50,8 @@ internal static partial class BackpackStore
         AccessTools.MethodDelegate<Func<Container, bool>>(AccessTools.Method(typeof(Container), "Load"));
 
     private static readonly Dictionary<Container, int> Active = new();
-    private static int _w = 6, _h = 4;
+    private static int _w = 6;
+    private static int _h = 4;
     private static Sprite _bkg;
     private static Container _source;
 

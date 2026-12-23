@@ -26,7 +26,8 @@ internal enum SwingAction
 /// </summary>
 internal sealed class SwingLadder
 {
-    internal const int SwingsPerTry = 2, Tries = 4;
+    internal const int SwingsPerTry = 2;
+    internal const int Tries = 4;
 
     internal int Try { get; private set; } = 1;
     internal int SwingsThisTry { get; private set; }

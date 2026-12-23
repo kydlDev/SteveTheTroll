@@ -1,10 +1,11 @@
 // TrollFarming.Part2.cs - Part 2 of TrollFarming (split out so the class stays under the size limit)
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Collections;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -59,7 +60,8 @@ internal static partial class TrollFarming
     internal static bool FindFar(Vector3 from, SearchRange band, int tier,
         IEnumerable<TrollFocus.Goal> goals, Func<Vector3, bool> skip, out Vector3 pos, out string item)
     {
-        float range = band.Range, nearRange = band.NearRange;
+        float range = band.Range;
+        float nearRange = band.NearRange;
         pos = Vector3.zero;
         item = "";
         bool found = false;
@@ -79,14 +81,14 @@ internal static partial class TrollFarming
             {
                 int sources = ScanFar(from, band, tier, gl, skip, bestD, bestP);
                 double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
-                LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0") +
-                          " .. " + range.ToString("0") + " m, " + ms.ToString("F1") + " ms";
+                LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0", CultureInfo.InvariantCulture) +
+                          " .. " + range.ToString("0", CultureInfo.InvariantCulture) + " m, " + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms";
                 int win = FarWinner(bestD);
                 if (win >= 0)
                 {
                     pos = bestP[win];
                     item = gl[win].Item;
-                    LastFar += ", best " + item + " " + Mathf.Sqrt(bestD[win]).ToString("F0") + " m away";
+                    LastFar += ", best " + item + " " + Mathf.Sqrt(bestD[win]).ToString("F0", CultureInfo.InvariantCulture) + " m away";
                     found = true;
                 }
             }
@@ -150,8 +152,10 @@ internal static partial class TrollFarming
     private static int ScanFar(Vector3 from, SearchRange band, int tier, List<TrollFocus.Goal> gl,
         Func<Vector3, bool> skip, float[] bestD, Vector3[] bestP)
     {
-        float range = band.Range, nearRange = band.NearRange;
-        float r2 = range * range, n2 = nearRange * nearRange;
+        float range = band.Range;
+        float nearRange = band.NearRange;
+        float r2 = range * range;
+        float n2 = nearRange * nearRange;
         bool skipYoung = ModSettings.FarmSkipYoung.Value;
         int sources = 0;
         foreach (ZDO z in FarZdos)
@@ -159,7 +163,9 @@ internal static partial class TrollFarming
             if (z != null)
             {
                 Vector3 zp = z.GetPosition();
-                float dx = zp.x - from.x, dz = zp.z - from.z, d2 = dx * dx + dz * dz;
+                float dx = zp.x - from.x;
+                float dz = zp.z - from.z;
+                float d2 = dx * dx + dz * dz;
                 int hash = z.GetPrefab();
                 if (d2 <= r2 && d2 > n2 && FarAccepts(FarOf(hash), tier, skipYoung))
                 {
@@ -266,7 +272,8 @@ internal static partial class TrollFarming
     private static FarmSourceCache Classify(ZNetView v, int id)
     {
         GameObject g = v.gameObject;
-        bool tree = g.GetComponent<TreeBase>() != null, log = g.GetComponent<TreeLog>() != null;
+        bool tree = g.GetComponent<TreeBase>() != null;
+        bool log = g.GetComponent<TreeLog>() != null;
         bool rock = g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null;
         bool other = !tree && !log && !rock && g.GetComponent<Destructible>() != null;
         if (Known.Count > 20000)
@@ -414,7 +421,8 @@ internal static partial class TrollFarming
     // over.
     internal struct FarInfo
     {
-        internal bool IsSource, IsYoung;
+        internal bool IsSource;
+        internal bool IsYoung;
         internal string Name;
         internal int NeedTier;
     }

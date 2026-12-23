@@ -84,7 +84,12 @@ public class ExploreRulesBenchmarks
 {
     private Func<float, float, bool> _blockedMost;
     private Func<float, float, bool> _blockedNone;
-    private float _px, _pz, _hx, _hz, _heading, _leash;
+    private float _px;
+    private float _pz;
+    private float _hx;
+    private float _hz;
+    private float _heading;
+    private float _leash;
 
     [GlobalSetup]
     public void Setup()
@@ -102,7 +107,9 @@ public class ExploreRulesBenchmarks
     [Benchmark(Baseline = true)]
     public float Next_NothingBlocked()
     {
-        float tx, tz, used;
+        float tx;
+        float tz;
+        float used;
         return ExploreRules.Next(new ExploreStart(_px, _pz, _heading), new ExploreHub(_hx, _hz, _leash), _blockedNone,
             out tx, out tz, out used)
             ? tx + tz + used
@@ -112,7 +119,9 @@ public class ExploreRulesBenchmarks
     [Benchmark]
     public float Next_MostDirectionsBlocked()
     {
-        float tx, tz, used;
+        float tx;
+        float tz;
+        float used;
         return ExploreRules.Next(new ExploreStart(_px, _pz, _heading), new ExploreHub(_hx, _hz, _leash), _blockedMost,
             out tx, out tz, out used)
             ? tx + tz + used
@@ -122,7 +131,9 @@ public class ExploreRulesBenchmarks
 
 public class StuckRulesBenchmarks
 {
-    private float _angle, _ix, _iz;
+    private float _angle;
+    private float _ix;
+    private float _iz;
     private List<float> _metres;
 
     [GlobalSetup]
@@ -149,7 +160,8 @@ public class StuckRulesBenchmarks
     [Benchmark]
     public float Rotate()
     {
-        float dx, dz;
+        float dx;
+        float dz;
         StuckRules.Rotate(_ix, _iz, Side.Left, _angle, out dx, out dz);
         return dx + dz;
     }
@@ -180,7 +192,8 @@ public class ProgressMeterBenchmarks
 
 public class PathRulesBenchmarks
 {
-    private float _metres, _angle;
+    private float _metres;
+    private float _angle;
     private int _next;
     private string[] _prefabs;
 

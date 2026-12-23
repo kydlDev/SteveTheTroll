@@ -11,14 +11,16 @@ namespace SteveTheTroll.Features.Trolls.Taming.Domain;
 internal static partial class TamingRules
 {
     /// D-059: where on the segment a..b (x / z, metres) the point p is nearest, as 0..1 (0 for a zero-length segment).
-    public static float SegmentT(float ax, float az, float bx, float bz, float px, float pz)
+    internal static float SegmentT(float ax, float az, float bx, float bz, float px, float pz)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"TamingRules.SegmentT(ax={ax}, az={az}, bx={bx}, bz={bz}, px={px}, pz={pz})");
         }
 
-        float dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
+        float dx = bx - ax;
+        float dz = bz - az;
+        float len2 = dx * dx + dz * dz;
         if (len2 < 1e-6f)
         {
             if (RuleLog.IsOn())
@@ -44,7 +46,7 @@ internal static partial class TamingRules
 
     /// D-044: "Steve 1", "Spencer 2", ...: the lowest number of `baseName` not used by a living troll's name in
     /// `taken`.
-    public static string NextName(string baseName, IEnumerable<string> taken)
+    internal static string NextName(string baseName, IEnumerable<string> taken)
     {
         if (RuleLog.Due("TamingRules.NextName", RuleLog.StatusSeconds))
         {
@@ -92,7 +94,7 @@ internal static partial class TamingRules
 
     /// D-050 (user: "focus the fallen trees before going for trees that are still up"): a lower tier ALWAYS wins,
     /// distance (m) only decides inside a tier. Expected outcome: the score (lower = better), or MaxValue for TierNone.
-    public static float SourceScore(int tier, float distance)
+    internal static float SourceScore(int tier, float distance)
     {
         if (RuleLog.IsOn())
         {
@@ -122,7 +124,7 @@ internal static partial class TamingRules
 
     /// D-050: "other" sources (Destructible stumps, saplings, bushes) only count when at least minHeight metres tall -
     /// bushes and ground debris made the troll slap the ground (TEST-021). Logs, rocks and trees always count.
-    public static int Tier(bool log, bool rock, bool tree, float height, float minHeight)
+    internal static int Tier(bool log, bool rock, bool tree, float height, float minHeight)
     {
         if (RuleLog.IsOn())
         {
@@ -166,7 +168,7 @@ internal static partial class TamingRules
     /// bushes by prefab name - Bush01, Bush02_en, shrub_2, Beech_small1, FirTree_small, ...sapling... A yggdrasil shoot
     /// ("YggaShoot_small1") is NOT young growth: it is the top of the default priority. Expected outcome: false for
     /// blank names.
-    public static bool IsYoungGrowth(string prefabName)
+    internal static bool IsYoungGrowth(string prefabName)
     {
         if (RuleLog.IsOn())
         {
@@ -203,7 +205,7 @@ internal static partial class TamingRules
 
 
     /// Progress 0..100 % for logs (total &lt;= 0 counts as done).
-    public static int Percent(float remaining, float total)
+    internal static int Percent(float remaining, float total)
     {
         if (RuleLog.Due("TamingRules.Percent", RuleLog.StatusSeconds))
         {

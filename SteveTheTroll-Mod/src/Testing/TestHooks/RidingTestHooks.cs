@@ -1,5 +1,6 @@
 // RidingTestHooks.cs - T-213: TestLab hooks of the rideable troll (suite ride-mount-dismount). They drive the ...
 
+using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Domain;
@@ -80,7 +81,7 @@ internal static partial class RidingTestHooks
         Character c = _relogTrollId.Length > 0 ? TrollRegistry.FindLoaded(_relogTrollId) : null;
         ModLog.Info("RidingTestHooks: rememberedTroll - troll " +
                     (_relogTrollId.Length > 0 ? _relogTrollId : "(none remembered)") +
-                    (c != null ? " found at " + c.transform.position.ToString("F0") : " NOT loaded"));
+                    (c != null ? " found at " + c.transform.position.ToString("F0", CultureInfo.InvariantCulture) : " NOT loaded"));
         return c != null ? c.gameObject : null;
     }
 
@@ -266,8 +267,8 @@ internal static partial class RidingTestHooks
         }
 
         float back = v.HipsIntoBackCm();
-        ModLog.Info("RidingTestHooks: rideIntoBackCm - hips " + back.ToString("0.0") +
-                    " cm off the chair line front/back, " + v.HipsSideCm().ToString("0.0") +
+        ModLog.Info("RidingTestHooks: rideIntoBackCm - hips " + back.ToString("0.0", CultureInfo.InvariantCulture) +
+                    " cm off the chair line front/back, " + v.HipsSideCm().ToString("0.0", CultureInfo.InvariantCulture) +
                     " cm sideways (live; re-centres this ride: " + v.Recentres + ")");
         return Mathf.RoundToInt(back);
     }

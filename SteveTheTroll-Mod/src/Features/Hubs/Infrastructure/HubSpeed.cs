@@ -1,7 +1,8 @@
 // HubSpeed.cs - D-135 (user 2026-10-30): with Troll Hubs on and the set bonus active, a tamed troll ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -23,7 +24,8 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 internal static class HubSpeed
 {
     private static readonly Dictionary<int, Seen> Cache = new();
-    private static float _nextNotice, _nextTick;
+    private static float _nextNotice;
+    private static float _nextTick;
 
     private static bool SetActiveFor(long owner)
     {
@@ -193,7 +195,7 @@ internal static class HubSpeed
         if (slow > 0 && Time.time >= _nextNotice)
         {
             _nextNotice = Time.time + 30f;
-            Notify.Timed(Loc.T("stevethetroll_hub_msg_half", HubRules.FarRadius.ToString("0")), Notify.Kind.Bad, 5f);
+            Notify.Timed(Loc.T("stevethetroll_hub_msg_half", HubRules.FarRadius.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Bad, 5f);
             ModLog.Info("HubSpeed: " + slow + " own troll(s) work at half speed - no Troll Hub within " +
                         HubRules.FarRadius + " m");
         }
@@ -211,6 +213,7 @@ internal static class HubSpeed
 
     private sealed class Seen
     {
-        public float At, NearestM;
+        internal float At;
+        internal float NearestM;
     }
 }

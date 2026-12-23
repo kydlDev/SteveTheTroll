@@ -1,6 +1,7 @@
 // TrollGuard.Diagnose.cs - The diagnosis half of TrollGuard (D-180): why the creatures after the owner are not ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -70,13 +71,13 @@ internal static partial class TrollGuard
 
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " does not take on " + Hunters.Count +
                     " creature(s) after " + owner.GetPlayerName() + " - troll " +
-                    Vector3.Distance(trollPos, ownerPos).ToString("F1") + " m from the owner (defend range " +
-                    range.ToString("F0") + ", near " + ownerNear + "), defends " + defends +
+                    Vector3.Distance(trollPos, ownerPos).ToString("F1", CultureInfo.InvariantCulture) + " m from the owner (defend range " +
+                    range.ToString("F0", CultureInfo.InvariantCulture) + ", near " + ownerNear + "), defends " + defends +
                     (near != null
-                        ? ", nearest " + near.name + " " + best.ToString("F1") + " m from the troll and " +
-                          Vector3.Distance(near.transform.position, ownerPos).ToString("F1") +
-                          " m from the owner (guard range " + ModSettings.GuardOwnerRange.Value.ToString("F0") +
-                          ", keep range " + KeepRange.ToString("F0") + ")"
+                        ? ", nearest " + near.name + " " + best.ToString("F1", CultureInfo.InvariantCulture) + " m from the troll and " +
+                          Vector3.Distance(near.transform.position, ownerPos).ToString("F1", CultureInfo.InvariantCulture) +
+                          " m from the owner (guard range " + ModSettings.GuardOwnerRange.Value.ToString("F0", CultureInfo.InvariantCulture) +
+                          ", keep range " + KeepRange.ToString("F0", CultureInfo.InvariantCulture) + ")"
                         : ""));
     }
 }

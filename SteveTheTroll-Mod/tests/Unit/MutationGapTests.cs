@@ -1,7 +1,8 @@
 // MutationGapTests.cs - 2026-11-15 (user: every testable file has to reach 80 % in line coverage AND mutation ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -182,13 +183,13 @@ public class MutationGapTests
             IsAlive = true,
             IsOwner = true
         };
-        Assert.That(all.ToString(), Is.EqualTo("t " + 1.5f.ToString("F1") + " s, stuck " + 2.5f.ToString("F1") +
-                                               " s, progress " + 3.5f.ToString("F1")
+        Assert.That(all.ToString(), Is.EqualTo("t " + 1.5f.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck " + 2.5f.ToString("F1", CultureInfo.InvariantCulture) +
+                                               " s, progress " + 3.5f.ToString("F1", CultureInfo.InvariantCulture)
                                                + " s, rageable True, head-on True, leg done True, alive True, owner " +
                                                "True"));
-        Assert.That(default(RecoveryInput).ToString(), Is.EqualTo("t " + 0f.ToString("F1") + " s, stuck " +
-                                                                  0f.ToString("F1") + " s, progress " +
-                                                                  0f.ToString("F1")
+        Assert.That(default(RecoveryInput).ToString(), Is.EqualTo("t " + 0f.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck " +
+                                                                  0f.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+                                                                  0f.ToString("F1", CultureInfo.InvariantCulture)
                                                                   + " s, rageable False, head-on False, leg done " +
                                                                   "False, alive False, owner False"));
     }
@@ -369,7 +370,8 @@ public class MutationGapTests
     private static void Reference(double mx, double mz, double gx, double gz, double ox, double oz, double side,
         out double sx, out double sz, out double wx, out double wz)
     {
-        double dx = gx - mx, dz = gz - mz;
+        double dx = gx - mx;
+        double dz = gz - mz;
         double len = Math.Sqrt(dx * dx + dz * dz);
         dx /= len;
         dz /= len;

@@ -21,7 +21,10 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 internal sealed class TrollSlam : MonoBehaviour
 {
     private const int SlamCount = 4;
-    private const float Gap = 0.1f, LookAngle = 30f, MaxSeconds = 16f, PlayerAimRange = 15f;
+    private const float Gap = 0.1f;
+    private const float LookAngle = 30f;
+    private const float MaxSeconds = 16f;
+    private const float PlayerAimRange = 15f;
     private Vector3 _aim;
     private int _count = SlamCount;
     private bool _counter; // D-084: started by TrollCounter (3 slams, then back to farming)
@@ -31,7 +34,8 @@ internal sealed class TrollSlam : MonoBehaviour
     private TrollContext _ctx;
 
     private int _left = SlamCount;
-    private float _start, _next;
+    private float _start;
+    private float _next;
     private Player _towards;
 
     /// Expected outcome: the started slam (null when one runs already).

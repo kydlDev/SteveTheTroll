@@ -1,5 +1,6 @@
 // TrollWalls.cs - D-124 (user 2026-10-28: "2 star break Ashlands fortress walls"; "They can go for the ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -29,7 +30,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 internal static class TrollWalls
 {
     private const float AssistSeconds = 5f;
-    private static float _nextAssist, _nextLog;
+    private static float _nextAssist;
+    private static float _nextLog;
 
     /// The troll may break fortress walls (tamed, level 3+). Expected outcome: true for a tamed 2-star troll.
     internal static bool Breaks(Character troll)
@@ -190,7 +192,7 @@ internal static class TrollWalls
                 _nextLog = Time.time + 3f;
                 ModLog.Info("TrollWalls: " + attacker.name + " (level " + attacker.GetLevel() +
                             ") hits fortress wall " + wall.name + ": tool tier " + before + " -> " +
-                            hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0"));
+                            hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
             }
 
             if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Boost:0", RuleLog.StatusSeconds))

@@ -1,5 +1,6 @@
 // TrollOrderHandlers.cs - D-170: the handlers of the troll orders - the bodies of the old TrollFarming.Begin / ...
 
+using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -96,7 +97,7 @@ internal static class TrollOrderHandlers
             ModLog.Info("TrollFarming: " + TrollTaming.Tag(c.Troll) + " farms '" +
                         (c.Focus.Length > 0 ? c.Focus : "default priority") +
                         (c.Announce ? " (no orders for a while)" : "") + "' around " +
-                        c.Troll.transform.position.ToString("F0"));
+                        c.Troll.transform.position.ToString("F0", CultureInfo.InvariantCulture));
             var success = OperationResponse<bool>.Success(c.Troll.GetComponent<TrollFarmer>() != null);
             if (RuleLog.IsOn() && ModLog.IsDue("FarmFocus.Handle:69", RuleLog.StatusSeconds))
             {

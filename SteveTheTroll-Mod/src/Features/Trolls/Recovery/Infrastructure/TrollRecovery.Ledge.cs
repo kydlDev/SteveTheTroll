@@ -1,5 +1,6 @@
 // TrollRecovery.Ledge.cs - Item 5 (user 2026-11-06): the LEDGE WALK of TrollRecovery - the troll walks the ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -22,11 +23,16 @@ internal sealed partial class TrollRecovery
 {
     private static readonly RaycastHit[] LedgeHits = new RaycastHit[8];
 
-    private bool _forcedLedge, _forcedStarted, _ledgeActive, _ledgeFar;
+    private bool _forcedLedge;
+    private bool _forcedStarted;
+    private bool _ledgeActive;
+    private bool _ledgeFar;
     private string _lastBlocker = "";
-    private float _ledgeBegan, _ledgeStalled;
+    private float _ledgeBegan;
+    private float _ledgeStalled;
     private Vector3 _ledgeGoal;
-    private Vector3 _ledgeStart, _ledgeLast;
+    private Vector3 _ledgeStart;
+    private Vector3 _ledgeLast;
 
     /// Counters of every ledge walk of this session (the cliff tests read them): started, and how each one ended.
     internal static int LedgeStarted { get; set; }
@@ -173,7 +179,7 @@ internal sealed partial class TrollRecovery
                                           : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
                                             ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
                                       ", " +
-                                      flat.ToString("F1") + " m flat to the goal");
+                                      flat.ToString("F1", CultureInfo.InvariantCulture) + " m flat to the goal");
             }
         }
 
@@ -188,7 +194,8 @@ internal sealed partial class TrollRecovery
     private void JudgeLedge(ZoneSystem zs, Vector3 p, Vector3 dir, float flat, out bool cliff, out bool ok)
     {
         float h0 = zs.GetGroundHeight(p);
-        float worst, steepestMetre;
+        float worst;
+        float steepestMetre;
         ProbeAhead(zs, p, dir, h0, out worst, out steepestMetre);
         cliff = LedgeRules.IsCliff(worst);
         // 2026-11-06 (lab run 171219, cliff-walk-mountain-down: "zone of the goal loaded False", the ledge was never
@@ -209,18 +216,18 @@ internal sealed partial class TrollRecovery
             {
                 ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
                                            (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
-                                           .ToString("F0") + " deg over " + (int)LedgeRules.CliffProbeMetres +
-                                           " m, steepest metre " + steepestMetre.ToString("F1") + " m (" +
-                                           (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0") +
+                                           .ToString("F0", CultureInfo.InvariantCulture) + " deg over " + (int)LedgeRules.CliffProbeMetres +
+                                           " m, steepest metre " + steepestMetre.ToString("F1", CultureInfo.InvariantCulture) + " m (" +
+                                           (Mathf.Atan2(Mathf.Abs(steepestMetre), 1f) * Mathf.Rad2Deg).ToString("F0", CultureInfo.InvariantCulture) +
                                            " deg), verdict: " + why + "; " +
-                                           "the ground changes " + worst.ToString("F1") + " m within " +
+                                           "the ground changes " + worst.ToString("F1", CultureInfo.InvariantCulture) + " m within " +
                                            (int)LedgeRules.CliffProbeMetres + " m ahead (cliff from " +
-                                           LedgeRules.CliffRise.ToString("F1") + " m) = cliff " + cliff + ", goal " +
-                                           flat.ToString("F1") + " m flat and " + toGoalHeight.ToString("F1") +
+                                           LedgeRules.CliffRise.ToString("F1", CultureInfo.InvariantCulture) + " m) = cliff " + cliff + ", goal " +
+                                           flat.ToString("F1", CultureInfo.InvariantCulture) + " m flat and " + toGoalHeight.ToString("F1", CultureInfo.InvariantCulture) +
                                            " m higher (goal height from " +
                                            (goalLoaded ? "the loaded ground" : "its known position, zone not loaded") +
-                                           ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0") +
-                                           " m / " + LedgeRules.MaxHeightDifference.ToString("F0") + " m) = " + ok);
+                                           ", ledge walk possible within " + LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) +
+                                           " m / " + LedgeRules.MaxHeightDifference.ToString("F0", CultureInfo.InvariantCulture) + " m) = " + ok);
             }
         }
 
@@ -272,20 +279,20 @@ internal sealed partial class TrollRecovery
     // Which rule allowed or refused the walk, in words.
     private static string Verdict(bool cliff, bool ok, float flat, float toGoalHeight)
     {
-        string why = "cliff but the goal is out of reach (" + flat.ToString("F0") + " m flat, " +
-                     toGoalHeight.ToString("F0") + " m height difference, limits " +
-                     LedgeRules.MaxFlatMetres.ToString("F0") + " m / " +
-                     LedgeRules.MaxHeightDifference.ToString("F0") + " m)";
+        string why = "cliff but the goal is out of reach (" + flat.ToString("F0", CultureInfo.InvariantCulture) + " m flat, " +
+                     toGoalHeight.ToString("F0", CultureInfo.InvariantCulture) + " m height difference, limits " +
+                     LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) + " m / " +
+                     LedgeRules.MaxHeightDifference.ToString("F0", CultureInfo.InvariantCulture) + " m)";
         if (!cliff)
         {
-            why = "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1") +
+            why = "NOT a cliff: the ground changes less than " + LedgeRules.CliffRise.ToString("F1", CultureInfo.InvariantCulture) +
                   " m within " + (int)LedgeRules.CliffProbeMetres + " m";
         }
         else if (ok)
         {
             why = LedgeRules.IsFar(flat)
-                ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0") + " m so the walk goes " +
-                  LedgeRules.FarWalkMetres.ToString("F0") + " m ahead only"
+                ? "cliff, goal beyond " + LedgeRules.MaxFlatMetres.ToString("F0", CultureInfo.InvariantCulture) + " m so the walk goes " +
+                  LedgeRules.FarWalkMetres.ToString("F0", CultureInfo.InvariantCulture) + " m ahead only"
                 : "cliff, goal within reach";
         }
 
@@ -332,10 +339,10 @@ internal sealed partial class TrollRecovery
         _ledgeGoal = _ledgeFar ? _ledgeStart + toGoal.normalized * LedgeRules.FarWalkMetres : _goal;
         LedgeStarted++;
         ModLog.Decision("TrollRecovery.ledge", "start",
-            TrollTaming.Tag(this) + " at " + _ledgeStart.ToString("F0") + ", goal " + _goal.ToString("F0") + ", " +
-            _d.ToString("F1") + " m to go, stuck " +
-            _meter.StuckSeconds.ToString("F1") + " s, detours done " + M.DetoursDone);
-        ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " cannot reach its goal " + _d.ToString("F1") +
+            TrollTaming.Tag(this) + " at " + _ledgeStart.ToString("F0", CultureInfo.InvariantCulture) + ", goal " + _goal.ToString("F0", CultureInfo.InvariantCulture) + ", " +
+            _d.ToString("F1", CultureInfo.InvariantCulture) + " m to go, stuck " +
+            _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, detours done " + M.DetoursDone);
+        ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " cannot reach its goal " + _d.ToString("F1", CultureInfo.InvariantCulture) +
                     " m away on the game's path - walks it over the ground itself (ledge walk, down / up a cliff)");
     }
 
@@ -361,9 +368,9 @@ internal sealed partial class TrollRecovery
         float elapsed = Time.time - _ledgeBegan;
         LedgeArrived++;
         ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " ledge walk over after " +
-                    Flat2(_ledgeStart).ToString("F1") + " m and " + elapsed.ToString("F1") +
-                    " s - the walk reached its destination (" + Flat(_goal).ToString("F1") +
-                    " m from the goal point), height change " + (transform.position.y - _ledgeStart.y).ToString("F1") +
+                    Flat2(_ledgeStart).ToString("F1", CultureInfo.InvariantCulture) + " m and " + elapsed.ToString("F1", CultureInfo.InvariantCulture) +
+                    " s - the walk reached its destination (" + Flat(_goal).ToString("F1", CultureInfo.InvariantCulture) +
+                    " m from the goal point), height change " + (transform.position.y - _ledgeStart.y).ToString("F1", CultureInfo.InvariantCulture) +
                     " m - RESULT arrived (" + LedgeStats() + ")");
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.EndLedgeReached:374", RuleLog.StatusSeconds))
         {
@@ -377,7 +384,8 @@ internal sealed partial class TrollRecovery
     private void OnEndLedge()
     {
         _ledgeActive = false;
-        float left = Flat(LedgeGoal), elapsed = Time.time - _ledgeBegan;
+        float left = Flat(LedgeGoal);
+        float elapsed = Time.time - _ledgeBegan;
         string outcome = LedgeRules.Outcome(left, elapsed, _ledgeStalled);
         if (outcome == "arrived")
         {
@@ -393,9 +401,9 @@ internal sealed partial class TrollRecovery
         }
 
         ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " ledge walk over after " +
-                    Flat2(_ledgeStart).ToString("F1") + " m and " + elapsed.ToString("F1") +
-                    " s - " + left.ToString("F1") + " m from its goal, height change " +
-                    (transform.position.y - _ledgeStart.y).ToString("F1") + " m - RESULT " + outcome + " (" +
+                    Flat2(_ledgeStart).ToString("F1", CultureInfo.InvariantCulture) + " m and " + elapsed.ToString("F1", CultureInfo.InvariantCulture) +
+                    " s - " + left.ToString("F1", CultureInfo.InvariantCulture) + " m from its goal, height change " +
+                    (transform.position.y - _ledgeStart.y).ToString("F1", CultureInfo.InvariantCulture) + " m - RESULT " + outcome + " (" +
                     LedgeStats() + ")");
         _meter.Reset(_d);
     }
@@ -439,12 +447,12 @@ internal sealed partial class TrollRecovery
             // does something else move the troll back?
             if (RuleLog.IsOn())
             {
-                ModLog.Every(moveKey, 2d, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4") + " s, step " +
-                                          step.ToString("F3") + " m, " + d.ToString("F1") + " m to " +
-                                          LedgeGoal.ToString("F1") +
-                                          ", at " + pos.ToString("F1") + ", game move dir " +
-                                          GetComponent<Character>().GetMoveDir().ToString("F1") + ", time scale " +
-                                          Time.timeScale.ToString("F2"));
+                ModLog.Every(moveKey, 2d, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
+                                          step.ToString("F3", CultureInfo.InvariantCulture) + " m, " + d.ToString("F1", CultureInfo.InvariantCulture) + " m to " +
+                                          LedgeGoal.ToString("F1", CultureInfo.InvariantCulture) +
+                                          ", at " + pos.ToString("F1", CultureInfo.InvariantCulture) + ", game move dir " +
+                                          GetComponent<Character>().GetMoveDir().ToString("F1", CultureInfo.InvariantCulture) + ", time scale " +
+                                          Time.timeScale.ToString("F2", CultureInfo.InvariantCulture));
             }
         }
 

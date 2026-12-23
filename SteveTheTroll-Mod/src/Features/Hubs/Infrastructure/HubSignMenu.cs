@@ -20,7 +20,8 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal sealed class HubSignMenu : ISignMenuHost
 {
-    private const string WindowId = "hubsign", LockName = "HubSignMenu";
+    private const string WindowId = "hubsign";
+    private const string LockName = "HubSignMenu";
 
     private readonly HubSign
         _sign; // null while the hub is not loaded (F6 pen from far away): no preview on the sign then

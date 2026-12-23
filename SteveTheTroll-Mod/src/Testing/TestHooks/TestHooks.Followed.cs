@@ -1,5 +1,6 @@
 // TestHooks.Followed.cs - Part of TestHooks: the hooks that read the FOLLOWED troll (split out so the class ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
@@ -76,7 +77,8 @@ internal static partial class TestHooks
             return z != null;
         }
 
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(z, out used, out slots);
         if (used > stacks)
         {
@@ -152,13 +154,14 @@ internal static partial class TestHooks
         }
 
         Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(z, out used, out slots);
         HubInfo hub = c != null ? HubRegistry.For(c) : null;
         string s = "followed troll " + _followId + ": " + (c != null ? "loaded" : "not loaded") + ", at " +
-                   z.GetPosition().ToString("F0") + ", backpack " + used + " of " + slots + ", " + UnloadLedgerText()
+                   z.GetPosition().ToString("F0", CultureInfo.InvariantCulture) + ", backpack " + used + " of " + slots + ", " + UnloadLedgerText()
                    + (hub != null
-                       ? ", " + HubGeometry.Flat(hub.Pos - z.GetPosition()).ToString("F0") + " m from " + hub.Name
+                       ? ", " + HubGeometry.Flat(hub.Pos - z.GetPosition()).ToString("F0", CultureInfo.InvariantCulture) + " m from " + hub.Name
                        : "");
         ModLog.Info("TestHooks: " + s);
         return s;

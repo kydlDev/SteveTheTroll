@@ -148,8 +148,8 @@ internal sealed partial class TrollSaddle
         foreach (MonoBehaviour mb in _troll.GetComponents<MonoBehaviour>())
         {
             string ns = mb.GetType().Namespace;
-            if (mb.enabled && ns != null && ns.StartsWith("SteveTheTroll.Features.Trolls.") &&
-                !mb.GetType().Name.StartsWith("Backpack"))
+            if (mb.enabled && ns != null && ns.StartsWith("SteveTheTroll.Features.Trolls.", StringComparison.Ordinal) &&
+                !mb.GetType().Name.StartsWith("Backpack", StringComparison.Ordinal))
             {
                 mb.enabled = false;
                 if (!_suspended.Contains(mb))

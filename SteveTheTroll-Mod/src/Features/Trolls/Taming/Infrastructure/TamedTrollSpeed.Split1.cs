@@ -1,5 +1,6 @@
 // TamedTrollSpeed.Split1.cs - Size split of TamedTrollSpeed (PROJECT_RULES 7): the members of TamedTrollSpeed.cs ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
@@ -45,7 +46,7 @@ internal static partial class TamedTrollSpeed
 
             anim.speed = TamingRules.AttackAnimSpeed(speedScale, FactorOf(c));
             ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " attack clip speed " +
-                           speedScale.ToString("F2") + " -> " + anim.speed.ToString("F2"));
+                           speedScale.ToString("F2", CultureInfo.InvariantCulture) + " -> " + anim.speed.ToString("F2", CultureInfo.InvariantCulture));
         }
     }
 }

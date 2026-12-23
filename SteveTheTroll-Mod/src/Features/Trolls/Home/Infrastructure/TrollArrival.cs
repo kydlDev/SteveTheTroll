@@ -1,5 +1,6 @@
 // TrollArrival.cs - D-043: a newly tamed troll walks to the player who tamed it (follow) and, once within ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -19,10 +20,13 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal sealed class TrollArrival : MonoBehaviour
 {
-    private const float ArriveMetres = 5f, GiveUpSeconds = 180f, CheckSeconds = 0.5f;
+    private const float ArriveMetres = 5f;
+    private const float GiveUpSeconds = 180f;
+    private const float CheckSeconds = 0.5f;
     private MonsterAI _ai;
     private Player _player;
-    private float _start, _next;
+    private float _start;
+    private float _next;
 
     private void Update()
     {
@@ -32,7 +36,7 @@ internal sealed class TrollArrival : MonoBehaviour
             {
                 ModLog.Every("TrollArrival.status", 5d,
                     "TrollArrival: " + TrollTaming.Tag(this) + " walking to its player, " +
-                    (Time.time - _start).ToString("F1") + " s so far (gives up after " + GiveUpSeconds.ToString("F0") +
+                    (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after " + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                     " s)");
             }
         }
@@ -69,7 +73,7 @@ internal sealed class TrollArrival : MonoBehaviour
             ModLog.Info("TrollArrival: " + TrollTaming.Tag(this) +
                         (late
                             ? " gave up walking after " + GiveUpSeconds + " s"
-                            : " arrived (" + d.ToString("F1") + " m)") + " - stays and waits for orders");
+                            : " arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)") + " - stays and waits for orders");
             if (!late && _player == Player.m_localPlayer)
             {
                 Notify.Show(Loc.T("stevethetroll_troll_waits", Shown()), Notify.Kind.Good);
@@ -101,7 +105,7 @@ internal sealed class TrollArrival : MonoBehaviour
         ai.SetFollowTarget(player.gameObject);
         TrollFollowTimeout.Touch(troll);
         ModLog.Info("TrollArrival: " + TrollTaming.Tag(troll) + " walks to " + player.GetPlayerName() + " (" +
-                    Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1") + " m)");
+                    Vector3.Distance(troll.transform.position, player.transform.position).ToString("F1", CultureInfo.InvariantCulture) + " m)");
         TrollArrival begin = a;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollArrival.Begin:105", RuleLog.StatusSeconds))
         {

@@ -18,7 +18,9 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 internal static class BackpackData
 {
     /// Dump origin -> pivot (the cage centre line = the struts' centre, x 0.02, y 1.5, z -2.675 in the dump).
-    internal const float PivotX = 0.02f, PivotY = 1.5f, PivotZ = -2.675f;
+    internal const float PivotX = 0.02f;
+    internal const float PivotY = 1.5f;
+    internal const float PivotZ = -2.675f;
 
     /// prefab, x, y, z (metres, dump frame), yaw (degrees). All pieces were placed upright (x / z rotation 0), scale 1.
     internal static readonly Piece[] Pieces =
@@ -72,7 +74,10 @@ internal static class BackpackData
     internal struct Piece
     {
         internal readonly string Prefab;
-        internal readonly float X, Y, Z, Yaw;
+        internal readonly float X;
+        internal readonly float Y;
+        internal readonly float Z;
+        internal readonly float Yaw;
 
         internal Piece(string prefab, float x, float y, float z, float yaw)
         {

@@ -1,7 +1,8 @@
 // TrollSpawnBoost.cs - D-042 / D-084: within SpawnBedRadius (500 m) of the local slipper wearer's bed (cap 2 ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -23,7 +24,8 @@ namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 internal static partial class TrollSpawnBoost
 {
     private const string LogSet = "Log";
-    private const float PendingSeconds = 10f, PendingMatchMetres = 3f;
+    private const float PendingSeconds = 10f;
+    private const float PendingMatchMetres = 3f;
 
     /// D-063: the item set a troll must keep, saved in its ZDO ("Log" = Steve's club). The game picks the set again on
     /// every load from the troll's seed; a set we forced (boosted spawn) or a tamed Steve lost its log after leaving
@@ -32,11 +34,13 @@ internal static partial class TrollSpawnBoost
 
     private static readonly List<Saved> Changed = new();
     private static readonly List<KeyValuePair<Vector3, float>> Pending = new();
-    private static bool _active, _loggedEntry;
+    private static bool _active;
+    private static bool _loggedEntry;
 
     private static float _nextLog;
     private static Vector3 _bed;
-    private static int _ringRejects, _ringOk;
+    private static int _ringRejects;
+    private static int _ringOk;
 
     /// D-094: every land biome (not the ocean) - boosted trolls spawn wherever the bed is; the ring around the bed
     /// decides where.
@@ -121,7 +125,7 @@ internal static partial class TrollSpawnBoost
             bool set = TrollTaming.TrollLimit(p) > 1;
             int tamed = TrollRegistry.LivingCount();
             cap = TamingRules.SpawnCap(true, set, tamed, flat.magnitude, ModSettings.SpawnBedRadius.Value);
-            why = "bed " + flat.magnitude.ToString("0") + " m (radius " + ModSettings.SpawnBedRadius.Value + "), set " +
+            why = "bed " + flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m (radius " + ModSettings.SpawnBedRadius.Value + "), set " +
                   set + ", tamed " + tamed;
             result = cap > 0 ? p : null;
         }
@@ -160,7 +164,7 @@ internal static partial class TrollSpawnBoost
         bool log = false;
         foreach (ItemDrop.ItemData it in h.GetInventory().GetAllItems())
         {
-            if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log"))
+            if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log", StringComparison.Ordinal))
             {
                 log = true;
             }
@@ -187,8 +191,10 @@ internal static partial class TrollSpawnBoost
         internal Heightmap.BiomeArea Area;
         internal Heightmap.Biome Biome;
         internal SpawnSystem.SpawnData Data;
-        internal bool Day, Night;
-        internal float Interval, Chance;
+        internal bool Day;
+        internal bool Night;
+        internal float Interval;
+        internal float Chance;
         internal int Max;
     }
 
@@ -333,7 +339,7 @@ internal static partial class TrollSpawnBoost
             if (Time.time >= _nextLog && Changed.Count > 0)
             {
                 _nextLog = Time.time + 30f;
-                ModLog.Verbose("TrollSpawnBoost: zone at " + zone.transform.position.ToString("F0") +
+                ModLog.Verbose("TrollSpawnBoost: zone at " + zone.transform.position.ToString("F0", CultureInfo.InvariantCulture) +
                                ", wearer " + wearer.GetPlayerName() + " (" + why + ", cap " + cap +
                                ", trolls around the bed " + count + (full ? " - FULL, no troll spawns" : "") + "): "
                                + Changed.Count + " troll entr(y/ies) boosted (first: interval " + Changed[0].Interval +
@@ -413,10 +419,10 @@ internal static partial class TrollSpawnBoost
             __result = false;
             if (++_ringRejects % 50 == 1)
             {
-                ModLog.Verbose("TrollSpawnBoost: spawn point " + spawnPoint.ToString("F0") + " is " +
-                               flat.magnitude.ToString("0") + " m from the bed - outside "
-                               + ModSettings.SpawnBedMinRadius.Value.ToString("0") + " .. " +
-                               ModSettings.SpawnBedRadius.Value.ToString("0") + " m (" + _ringRejects + " rejected, " +
+                ModLog.Verbose("TrollSpawnBoost: spawn point " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " is " +
+                               flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m from the bed - outside "
+                               + ModSettings.SpawnBedMinRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " .. " +
+                               ModSettings.SpawnBedRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m (" + _ringRejects + " rejected, " +
                                _ringOk + " good so far)");
             }
         }
@@ -443,7 +449,7 @@ internal static partial class TrollSpawnBoost
 
             Pending.Add(new KeyValuePair<Vector3, float>(spawnPoint, Time.time));
             TrollCensus.Spawned(); // D-085: counted at once (bursts)
-            ModLog.Info("TrollSpawnBoost: boosted troll spawn at " + spawnPoint.ToString("F0") + " in " +
+            ModLog.Info("TrollSpawnBoost: boosted troll spawn at " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " in " +
                         (WorldGenerator.instance != null
                             ? WorldGenerator.instance.GetBiome(spawnPoint).ToString()
                             : "?") + " (item set picked when it gets its items)");

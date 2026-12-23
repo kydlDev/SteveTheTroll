@@ -42,7 +42,8 @@ internal readonly struct UnloadInput
 /// </summary>
 internal sealed class UnloadPipeline
 {
-    internal const string NotOwner = "another client owns the troll", NoData = "the troll has no backpack data";
+    internal const string NotOwner = "another client owns the troll";
+    internal const string NoData = "the troll has no backpack data";
 
     private readonly OperationPipeline<UnloadInput, UnloadStep> _pipeline;
 

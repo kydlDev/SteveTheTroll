@@ -91,7 +91,8 @@ internal static partial class InGameTests
         }
 
         long me = p.GetPlayerID();
-        int n = 0, bad = 0;
+        int n = 0;
+        int bad = 0;
         var sb = new StringBuilder();
         foreach (Character c in Character.GetAllCharacters())
         {

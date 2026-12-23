@@ -17,7 +17,8 @@ internal static class DepotData
     internal const int MaxStack = 5;
 
     /// Footprint half sizes (m) with a little room around it, for the free-space check.
-    internal const float HalfX = 2.3f, HalfZ = 1.3f;
+    internal const float HalfX = 2.3f;
+    internal const float HalfZ = 1.3f;
 
     internal const string ChestPrefab = "piece_chest";
 
@@ -66,7 +67,10 @@ internal static class DepotData
     internal struct Part
     {
         internal readonly string Prefab;
-        internal readonly float X, Y, Z, Yaw;
+        internal readonly float X;
+        internal readonly float Y;
+        internal readonly float Z;
+        internal readonly float Yaw;
 
         internal Part(string prefab, float x, float y, float z, float yaw)
         {

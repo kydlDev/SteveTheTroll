@@ -1,6 +1,7 @@
 // TestHooks.FollowedSpot.cs - Part of TestHooks: the followed troll's remembered-spot and journal hooks (split out ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
@@ -35,7 +36,7 @@ internal static partial class TestHooks
         float d = HubGeometry.Flat(_spotTarget - z.GetPosition());
         if (d <= metres)
         {
-            ModLog.Info("TestHooks: the followed troll reached its remembered spot (" + d.ToString("F1") + " m)");
+            ModLog.Info("TestHooks: the followed troll reached its remembered spot (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         }
 
         return d <= metres;
@@ -237,8 +238,8 @@ internal static partial class TestHooks
         int drift = Mathf.RoundToInt(HubGeometry.Flat(s - _spotTarget));
         if (drift != 0)
         {
-            ModLog.Info("TestHooks: stt.followedSpotDrift " + drift + " m - remembered " + s.ToString("F0") +
-                        ", injected " + _spotTarget.ToString("F0") + ", journal: " + TrollJournal.Text(FollowedKey()));
+            ModLog.Info("TestHooks: stt.followedSpotDrift " + drift + " m - remembered " + s.ToString("F0", CultureInfo.InvariantCulture) +
+                        ", injected " + _spotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", journal: " + TrollJournal.Text(FollowedKey()));
         }
 
         return drift;

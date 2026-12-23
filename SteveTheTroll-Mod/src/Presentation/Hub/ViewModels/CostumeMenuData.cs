@@ -1,7 +1,8 @@
 // CostumeMenuData.cs - D-080 game side of the F6 Costume tab: the three costume pieces, the set and the Troll ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -74,14 +75,14 @@ internal static class CostumeMenuData
             ModLog.Every("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds, $"CostumeMenuData.AddSetEffects(d={d})");
         }
 
-        d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * 100f).ToString("0")));
+        d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * 100f).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_carry"),
-            (CostumeItems.SetCarryPercent * 100f).ToString("0")));
+            (CostumeItems.SetCarryPercent * 100f).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_stamina"),
-            (CostumeItems.SetStamina * 100f).ToString("0")));
+            (CostumeItems.SetStamina * 100f).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_trolls"), CostumeItems.SetTrollLimit));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_stagger"),
-            (CostumeItems.SetStaggerResistance * 100f).ToString("0"))); // D-125
+            (CostumeItems.SetStaggerResistance * 100f).ToString("0", CultureInfo.InvariantCulture))); // D-125
     }
 
     // The club's name, damage and recipe (nothing when the club is not in the ObjectDB).

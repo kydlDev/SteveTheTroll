@@ -1,5 +1,6 @@
 // TrollWeapons.cs - The troll's melee attacks (punch / log swing, never the throw): the one of the wanted ...
 
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 
@@ -85,7 +86,7 @@ internal static class TrollWeapons
         {
             foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
             {
-                if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log"))
+                if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log", StringComparison.Ordinal))
                 {
                     has = true;
                     break;

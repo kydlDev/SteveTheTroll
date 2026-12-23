@@ -1,6 +1,7 @@
 // HubTab.cs - D-135 (user: "players will have a list of hubs and which trolls go to each hub", "a ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -161,7 +162,7 @@ internal static class HubTab
             {
                 KyCell.Rich(styled),
                 KyCell.Label(Loc.T("stevethetroll_hub_tab_where",
-                    HubGeometry.FromEdge(hub.Pos, p.transform.position).ToString("0"))),
+                    HubGeometry.FromEdge(hub.Pos, p.transform.position).ToString("0", CultureInfo.InvariantCulture))),
                 KyCell.Button("\u270E", () => HubSignMenu.Open(hub))
             }
         };

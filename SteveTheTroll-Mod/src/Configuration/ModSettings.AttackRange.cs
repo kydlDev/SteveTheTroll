@@ -25,10 +25,10 @@ internal static partial class ModSettings
 {
     /// [Trolls] AttackRange (F6): the longest distance from you to the creature you look at AND to the troll that gets
     /// the attack order.
-    public static ConfigEntry<AttackRangeLimit> AttackRange { get; set; }
+    internal static ConfigEntry<AttackRangeLimit> AttackRange { get; set; }
 
     /// The attack key range in metres: 30 (default), 20 or 15.
-    public static float AttackRangeMetres
+    internal static float AttackRangeMetres
     {
         get
         {

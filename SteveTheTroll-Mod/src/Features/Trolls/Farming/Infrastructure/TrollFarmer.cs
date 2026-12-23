@@ -1,7 +1,8 @@
 // TrollFarmer.cs - The farming state of one tamed troll (owner client; T-008d, D-048..D-051). Search ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
@@ -43,7 +44,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         StepSeconds = 2.5f,
         FullCheckSeconds = 2f;
 
-    private const float TravelArriveMetres = 12f, TravelMaxSeconds = 420f, NothingWaitSeconds = 20f;
+    private const float TravelArriveMetres = 12f;
+    private const float TravelMaxSeconds = 420f;
+    private const float NothingWaitSeconds = 20f;
     internal const float FarWalkMetres = 80f;
 
     /// D-163: the remembered farm spot (ZDO key; FarmSpotMemory reads / writes it).
@@ -64,7 +67,9 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private readonly FarmFriendDetour _friend = new();
     private readonly SwingLadder _ladder = new();
     private MonsterAI _ai;
-    private bool _announce, _saidNothing, _toSpot;
+    private bool _announce;
+    private bool _saidNothing;
+    private bool _toSpot;
     private TrollContext _ctx;
 
     private float
@@ -79,12 +84,19 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private int _exploreSteps;
     private Collider _hit;
     private Humanoid _me;
-    private float _nextSearch, _nextAttack, _nextLog, _stepUntil, _nextFullCheck, _travelStart, _nextNothingLog;
+    private float _nextSearch;
+    private float _nextAttack;
+    private float _nextLog;
+    private float _stepUntil;
+    private float _nextFullCheck;
+    private float _travelStart;
+    private float _nextNothingLog;
     private GameObject _ordered; // the source an order named (Force) - kept across fights (Retarget)
     private FarmingPipeline _pipeline;
 
     private GameObject _rememberedFor; // the source whose place was written as the spot (once per source)
-    private Vector3 _stepTo, _travelTo;
+    private Vector3 _stepTo;
+    private Vector3 _travelTo;
     private FarmTool _tool;
     private FarmHomeTrip _trip;
     private ItemDrop.ItemData _weapon;
@@ -424,7 +436,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
             _stallLogged = false;
             ZNetView view = GetComponent<ZNetView>();
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farming step RESUMED after " +
-                        (Time.time - _lastStep).ToString("F1") + " s without one - target " +
+                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s without one - target " +
                         (Target != null ? Target.name : "none") +
                         ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
         }

@@ -1,5 +1,6 @@
 // RidingTestHooks.Steer.cs - Steering and drive hooks of the rideable troll (split from RidingTestHooks.cs for the ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using UnityEngine;
@@ -46,7 +47,7 @@ internal static partial class RidingTestHooks
         }
 
         s.ApplyControlls(new Vector3(0f, 0f, 1f), lookEast != 0 ? Vector3.right : Vector3.back, false, false, false);
-        return s.LastMove.ToString("F2");
+        return s.LastMove.ToString("F2", CultureInfo.InvariantCulture);
     }
 
     /// S alone (local 0,0,-1): the troll stops instead of walking backwards. Returns the move direction as text.
@@ -60,7 +61,7 @@ internal static partial class RidingTestHooks
         }
 
         s.ApplyControlls(new Vector3(0f, 0f, -1f), Vector3.right, false, false, false);
-        return s.LastMove.ToString("F2");
+        return s.LastMove.ToString("F2", CultureInfo.InvariantCulture);
     }
 
     /// Steers the ridden troll by itself: 0 = off, 1 = forward (what W does). Expected outcome: the saddle drives the

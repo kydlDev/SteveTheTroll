@@ -1,8 +1,9 @@
 // TrollZones.Part2.cs - Part 2 of TrollZones (split out so the class stays under the size limit)
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -40,21 +41,21 @@ internal static partial class TrollZones
 
         _nextStats = Time.time + 5f;
         ModLog.Verbose("TrollZones: last 5 s - Tick " + _tickCount + "x avg " +
-                       (_tickCount > 0 ? _tickMs / _tickCount : 0).ToString("F2") + " ms, max " +
-                       _tickMaxMs.ToString("F2") + " ms; CreateObjects prefix " + _createCount
-                       + "x avg " + (_createCount > 0 ? _createMs / _createCount : 0).ToString("F3") + " ms, max " +
-                       _createMaxMs.ToString("F3") + " ms; " + Kept.Count + " zone(s), " + _scanned +
+                       (_tickCount > 0 ? _tickMs / _tickCount : 0).ToString("F2", CultureInfo.InvariantCulture) + " ms, max " +
+                       _tickMaxMs.ToString("F2", CultureInfo.InvariantCulture) + " ms; CreateObjects prefix " + _createCount
+                       + "x avg " + (_createCount > 0 ? _createMs / _createCount : 0).ToString("F3", CultureInfo.InvariantCulture) + " ms, max " +
+                       _createMaxMs.ToString("F3", CultureInfo.InvariantCulture) + " ms; " + Kept.Count + " zone(s), " + _scanned +
                        " object(s) scanned, "
                        + _claimedTotal + " claimed (" + _reclaimed + " of them again after the game gave them back)");
         ModLog.Verbose("TrollZones: last 5 s - the game's whole CreateObjects (with our prefix) " + _fullCount +
-                       "x avg " + (_fullCount > 0 ? _fullMs / _fullCount : 0).ToString("F2") + " ms, max " +
-                       _fullMaxMs.ToString("F2") + " ms; zone cache " + CachePool.Count + " entr(ies) for " +
+                       "x avg " + (_fullCount > 0 ? _fullMs / _fullCount : 0).ToString("F2", CultureInfo.InvariantCulture) + " ms, max " +
+                       _fullMaxMs.ToString("F2", CultureInfo.InvariantCulture) + " ms; zone cache " + CachePool.Count + " entr(ies) for " +
                        Kept.Count + " kept zone(s)");
         _fullMs = _fullMaxMs = 0;
         _fullCount = 0;
         double perMs = 1000.0 / Stopwatch.Frequency;
-        ModLog.Verbose("TrollZones: last 5 s - of the Tick time " + (_findTicks * perMs).ToString("F1") +
-                       " ms went into FindObjects and " + (_claimTicks * perMs).ToString("F1") +
+        ModLog.Verbose("TrollZones: last 5 s - of the Tick time " + (_findTicks * perMs).ToString("F1", CultureInfo.InvariantCulture) +
+                       " ms went into FindObjects and " + (_claimTicks * perMs).ToString("F1", CultureInfo.InvariantCulture) +
                        " ms into the claim / cache loop");
         _findTicks = _claimTicks = 0;
         _tickMs = _tickMaxMs = _createMs = _createMaxMs = 0;
@@ -124,7 +125,7 @@ internal static partial class TrollZones
 
         ModLog.Info("TrollZones: troll " + id + " dropped from the zone keeper - " + why + "; last known: " +
                     (last ?? "never seen here") +
-                    (z != null ? "; ZDO now at " + z.GetPosition().ToString("F0") + ", owner " + z.GetOwner() : ""));
+                    (z != null ? "; ZDO now at " + z.GetPosition().ToString("F0", CultureInfo.InvariantCulture) + ", owner " + z.GetOwner() : ""));
         LastKnown.Remove(id);
     }
 
@@ -152,11 +153,11 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every(key, 3d, "TrollZones: troll " + z.m_uid + " decision " + decision + " - at " + pos.ToString("F0") +
+            ModLog.Every(key, 3d, "TrollZones: troll " + z.m_uid + " decision " + decision + " - at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
                                   ", " +
                                   Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(refPos.x, refPos.z))
-                                      .ToString("F0") + " m from the player, zone " + zone.x + "," + zone.y + " (centre " +
-                                  zc.ToString("F0") + "), inside the game's active area: troll position " +
+                                      .ToString("F0", CultureInfo.InvariantCulture) + " m from the player, zone " + zone.x + "," + zone.y + " (centre " +
+                                  zc.ToString("F0", CultureInfo.InvariantCulture) + "), inside the game's active area: troll position " +
                                   ZNetScene.InActiveArea(pos, refPos) + " / zone centre " +
                                   ZNetScene.InActiveArea(zc, refPos) +
                                   ", near band " + Within(centre, zone, sim.Near, sim.Classic, false) +
@@ -220,7 +221,8 @@ internal static partial class TrollZones
 
         for (int i = 0; i < Centres.Count; i++)
         {
-            float dx = at.x - Centres[i].x, dz = at.z - Centres[i].z;
+            float dx = at.x - Centres[i].x;
+            float dz = at.z - Centres[i].z;
             if (dx * dx + dz * dz <= reach2)
             {
                 if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NearTroll:234", RuleLog.StatusSeconds))

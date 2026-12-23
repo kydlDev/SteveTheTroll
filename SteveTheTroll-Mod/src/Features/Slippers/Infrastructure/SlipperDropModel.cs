@@ -1,6 +1,7 @@
 // SlipperDropModel.cs - The look of the item lying on the ground: the cloned belt keeps its ground model in ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -24,7 +25,7 @@ internal static class SlipperDropModel
     private const float PairToeIn = 8f; // deg each slipper turns inwards (looks placed, not lined up)
 
     /// Expected outcome: "attach" holds 2 slippers and a collider (returns that check; false keeps whatever was there).
-    public static bool Build(GameObject itemPrefab)
+    internal static bool Build(GameObject itemPrefab)
     {
         GameObject parts = BundleAssets.Load<GameObject>(PartsPrefab);
         Transform ground = itemPrefab != null ? itemPrefab.transform.Find(GroundChild) : null;
@@ -84,8 +85,8 @@ internal static class SlipperDropModel
 
         box.center = all.center;
         box.size = all.size;
-        ModLog.Verbose("SlipperDropModel: 2 slippers (width " + width.size.x.ToString("F3") + " m), collider centre " +
-                       box.center.ToString("F3") + " size " + box.size.ToString("F3") + " m");
+        ModLog.Verbose("SlipperDropModel: 2 slippers (width " + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
+                       box.center.ToString("F3", CultureInfo.InvariantCulture) + " size " + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
         ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, 0.1, 0.6, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
         bool build = ok;
@@ -167,7 +168,7 @@ internal static class SlipperDropModel
         Color c = src.GetColor("_Color");
         copy.SetColor("_Color", new Color(c.r * k, c.g * k, c.b * k, c.a));
         mats[src] = copy;
-        ModLog.Verbose("SlipperDropModel: material " + copy.name + " x" + k.ToString("F2"));
+        ModLog.Verbose("SlipperDropModel: material " + copy.name + " x" + k.ToString("F2", CultureInfo.InvariantCulture));
         return copy;
     }
 

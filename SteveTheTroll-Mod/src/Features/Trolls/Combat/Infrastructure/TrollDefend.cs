@@ -1,7 +1,8 @@
 // TrollDefend.cs - D-042: when a player is hit by a creature, that player's own tamed trolls within ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -38,7 +39,8 @@ internal static class TrollDefend
 
     private static readonly DefencePipeline Defence = new();
     private static readonly CombatExecutor Executor = new(ForceCurrent, SetCurrent);
-    private static Character _troll, _attacker;
+    private static Character _troll;
+    private static Character _attacker;
     private static MonsterAI _ai;
 
     /// In-game test Startup_TamingReflection: runs this class's reflection lookup. Expected outcome: whether it was
@@ -157,7 +159,8 @@ internal static class TrollDefend
         }
 
         int set = 0;
-        bool wears = TrollTaming.Wears(owner), raid = !wears && TrollHome.Raid();
+        bool wears = TrollTaming.Wears(owner);
+        bool raid = !wears && TrollHome.Raid();
         foreach (Character troll in Near)
         {
             if (Attack(troll, owner, attacker, wears, raid))
@@ -207,12 +210,12 @@ internal static class TrollDefend
             if (sent)
             {
                 ModLog.Info("TrollDefend: " + owner.GetPlayerName() + " hit by " + attacker.name + " - " +
-                            TrollTaming.Tag(troll) + " (" + d.ToString("F1") + " m) attacks it (" + done.Value + ")");
+                            TrollTaming.Tag(troll) + " (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m) attacks it (" + done.Value + ")");
             }
         }
         else
         {
-            ModLog.Verbose("TrollDefend: " + TrollTaming.Tag(troll) + " (" + d.ToString("F1") + " m from " +
+            ModLog.Verbose("TrollDefend: " + TrollTaming.Tag(troll) + " (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m from " +
                            owner.GetPlayerName() + ") does not defend - " + decision.Reason);
         }
 

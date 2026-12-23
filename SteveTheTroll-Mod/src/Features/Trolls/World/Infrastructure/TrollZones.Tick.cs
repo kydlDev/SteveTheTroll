@@ -1,7 +1,8 @@
 // TrollZones.Tick.cs - The one-second tick (T-220, S3776: TickInner was one method of cognitive complexity ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -155,8 +156,8 @@ internal static partial class TrollZones
     private static void KeepAround(ZDOID id, ZDO z, in Pass pass)
     {
         Vector3 pos = z.GetPosition();
-        LastKnown[id] = pos.ToString("F0") + ", owner " + z.GetOwner() + ", health " +
-                        z.GetFloat(ZDOVars.s_health, 1f).ToString("F0");
+        LastKnown[id] = pos.ToString("F0", CultureInfo.InvariantCulture) + ", owner " + z.GetOwner() + ", health " +
+                        z.GetFloat(ZDOVars.s_health, 1f).ToString("F0", CultureInfo.InvariantCulture);
         // 2026-11-06 (diagnostics review): an own troll NOBODY owns is claimed here, before the zone decision. The zone
         // test below judges a whole 64 m zone and could skip a troll the game had already released; the claim loop
         // further down then never saw it.
@@ -274,15 +275,21 @@ internal static partial class TrollZones
         internal Sim Sim;
         internal Vector2s Centre;
         internal Vector3 RefPos;
-        internal float Radius, ClaimReach2;
+        internal float Radius;
+        internal float ClaimReach2;
         internal long Session;
-        internal bool Debug, ClaimNear, ZoneLog;
-        internal int Claimed, Scanned, Reclaimed;
+        internal bool Debug;
+        internal bool ClaimNear;
+        internal bool ZoneLog;
+        internal int Claimed;
+        internal int Scanned;
+        internal int Reclaimed;
     }
 
     /// What one zone found: objects without an owner and how many of them this client claimed.
     private struct ZoneTally
     {
-        internal int Unowned, Claimed;
+        internal int Unowned;
+        internal int Claimed;
     }
 }

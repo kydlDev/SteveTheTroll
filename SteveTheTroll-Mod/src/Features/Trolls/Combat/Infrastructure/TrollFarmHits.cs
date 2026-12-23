@@ -1,8 +1,9 @@
 // TrollFarmHits.cs - D-059 (user: "with the current damage of the troll, he should be able to break them ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -77,7 +78,7 @@ internal static class TrollFarmHits
         {
             _nextLog = Time.time + 5f;
             ModLog.Verbose("TrollFarmHits: " + attacker.name + " hits " + (c != null ? TrollTaming.Tag(c) : "?") +
-                           ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0"));
+                           ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Boost:0", RuleLog.StatusSeconds))

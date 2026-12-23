@@ -1,5 +1,6 @@
 // WorldReadyTestHooks.cs - D-231 (2026-11-15, runs kydlflat320-stt-full3 / -four): a test step ran before the ...
 
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -21,7 +22,8 @@ internal static class WorldReadyTestHooks
     /// World x / z of the middle of the lake the KydlFlat world template holds (baked by KydlTools' WorldBaker,
     /// LakePlan: 200 m north of the lab start (50, 1), a 50 x 50 m floor 12 m under the water;
     /// Claude\shared\TestLab\templates\KydlFlat\bake.txt).
-    private const float LakeX = 50f, LakeZ = 201f;
+    private const float LakeX = 50f;
+    private const float LakeZ = 201f;
 
     private static readonly Vector3[] Probes =
         { Vector3.zero, Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
@@ -60,7 +62,7 @@ internal static class WorldReadyTestHooks
         string heights = "";
         for (int i = 0; i < Probes.Length; i++)
         {
-            heights += ZoneSystem.instance.GetGroundHeight(at + Probes[i] * radius).ToString("F2") + " ";
+            heights += ZoneSystem.instance.GetGroundHeight(at + Probes[i] * radius).ToString("F2", CultureInfo.InvariantCulture) + " ";
         }
 
         if (heights != _lastHeights)
@@ -75,9 +77,9 @@ internal static class WorldReadyTestHooks
             return false;
         }
 
-        ModLog.Info("WorldReadyTestHooks: world ready at " + at.ToString("F0") + " after " +
-                    (now - _askedSince).ToString("F1") + " s (ground " + heights.Trim() + " m, " +
-                    radius.ToString("F0") + " m around)");
+        ModLog.Info("WorldReadyTestHooks: world ready at " + at.ToString("F0", CultureInfo.InvariantCulture) + " after " +
+                    (now - _askedSince).ToString("F1", CultureInfo.InvariantCulture) + " s (ground " + heights.Trim() + " m, " +
+                    radius.ToString("F0", CultureInfo.InvariantCulture) + " m around)");
         _askedSince = -1f;
         _lastHeights = "";
         _sameSince = -1f;
@@ -93,8 +95,8 @@ internal static class WorldReadyTestHooks
         Player p = Player.m_localPlayer;
         var at = new Vector3(LakeX, ZoneSystem.instance.m_waterLevel + 0.5f, LakeZ);
         p.TeleportTo(at, Quaternion.identity, true);
-        ModLog.Info("WorldReadyTestHooks: player sent to the baked lake at " + at.ToString("F0"));
-        return "lake at " + at.ToString("F0");
+        ModLog.Info("WorldReadyTestHooks: player sent to the baked lake at " + at.ToString("F0", CultureInfo.InvariantCulture));
+        return "lake at " + at.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     /// True when the REAL ground under the player (the loaded terrain, not the world generator's height) is at least
@@ -106,9 +108,9 @@ internal static class WorldReadyTestHooks
         Player p = Player.m_localPlayer;
         float water = ZoneSystem.instance.m_waterLevel;
         float ground = ZoneSystem.instance.GetGroundHeight(p.transform.position);
-        ModLog.Info("WorldReadyTestHooks: real ground under the player " + ground.ToString("F1") +
-                    " m, water surface " + water.ToString("F1") + " m, wanted depth " +
-                    depth.ToString("F1") + " m");
+        ModLog.Info("WorldReadyTestHooks: real ground under the player " + ground.ToString("F1", CultureInfo.InvariantCulture) +
+                    " m, water surface " + water.ToString("F1", CultureInfo.InvariantCulture) + " m, wanted depth " +
+                    depth.ToString("F1", CultureInfo.InvariantCulture) + " m");
         return ground < water - depth;
     }
 }

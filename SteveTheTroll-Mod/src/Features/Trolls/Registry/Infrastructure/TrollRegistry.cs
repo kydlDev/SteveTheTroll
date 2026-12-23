@@ -1,8 +1,9 @@
 // TrollRegistry.cs - D-043: the local player's tamed trolls for the F6 tabs, kept in the player's profile ...
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -22,16 +23,18 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// </summary>
 internal static partial class TrollRegistry
 {
-    public const string DataKey = "stevethetroll_trolls";
-    public const string IdKey = "stt_id";
-    public const string FocusKey = "stt_focus";
+    internal const string DataKey = "stevethetroll_trolls";
+    internal const string IdKey = "stt_id";
+    internal const string FocusKey = "stt_focus";
     private const float RefreshSeconds = 2f;
 
     // D-142 (test run 235053: the refresh took 20 - 38 ms every 2 s with six trolls): the cheap values (health,
     // position, status, focus, name) are read every refresh, the costly ones only now and then - attack / resistance
     // texts (localised strings) every SlowSeconds, the backpack fill every BackpackSeconds, the biome when the troll
     // moved BiomeMoveMeters. Opening a tab (force) reads everything.
-    private const float SlowSeconds = 30f, BackpackSeconds = 6f, BiomeMoveMeters = 48f;
+    private const float SlowSeconds = 30f;
+    private const float BackpackSeconds = 6f;
+    private const float BiomeMoveMeters = 48f;
 
     // 2026-11-27 (perf run t121-perf, 20 trolls: "refresh + save" 12 - 20 ms every ~30 s): every troll's attack /
     // resistance texts fell due in the SAME refresh (they all started together), so 20 trolls' localised strings were
@@ -40,13 +43,15 @@ internal static partial class TrollRegistry
     // few refreshes by themselves. A forced refresh reads everything.
     private const double HeavyBudgetMs = 2.0;
     private static readonly Stopwatch RefreshClock = new();
-    private static double _lastReadMs, _lastSaveMs;
+    private static double _lastReadMs;
+    private static double _lastSaveMs;
     private static readonly List<TrollInfo> Known = new();
     private static readonly Dictionary<string, string> PendingFocus = new();
     private static long _loadedFor;
     private static float _next;
     private static int _lastLiveCount = -1;
-    private static readonly Dictionary<string, float> SlowAt = new(), PackAt = new();
+    private static readonly Dictionary<string, float> SlowAt = new();
+    private static readonly Dictionary<string, float> PackAt = new();
     private static readonly Dictionary<string, Vector3> BiomeFrom = new();
     private static bool _forceRead;
 
@@ -210,7 +215,7 @@ internal static partial class TrollRegistry
         ZNetView view = troll.GetComponent<ZNetView>();
         if (id.Length == 0 && view != null && view.IsOwner())
         {
-            id = Guid.NewGuid().ToString("N").Substring(0, 12);
+            id = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture).Substring(0, 12);
             zdo.Set(IdKey, id);
             ModLog.Verbose("TrollRegistry: " + TrollTaming.Tag(troll) + " got id " + id);
         }

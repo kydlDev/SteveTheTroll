@@ -1,7 +1,8 @@
 // TrollIdle.cs - D-062 (user: the 2-minute check "for any moment when no job was given and the backpack ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -33,7 +34,8 @@ internal static class TrollIdle
         FullTried = new();
 
     private static readonly Dictionary<int, float> WhySaid = new();
-    private static float _next, _dueUntil;
+    private static float _next;
+    private static float _dueUntil;
     private static Player _player;
 
     private static readonly Dictionary<int, KeyValuePair<float, Vector3>> Seen = new();
@@ -63,7 +65,7 @@ internal static class TrollIdle
         _dueUntil = Time.time + ResumeWindowSeconds;
         FullTried.Clear();
         ModLog.Info("TrollIdle: " + why + " - idle own trolls start farming at once (next " +
-                    ResumeWindowSeconds.ToString("0") + " s)");
+                    ResumeWindowSeconds.ToString("0", CultureInfo.InvariantCulture) + " s)");
     }
 
     /// D-160: a full troll that found no place for a depot tries again in 20 s, not after the whole RetryFullSeconds (a
@@ -283,7 +285,7 @@ internal static class TrollIdle
         if (why == IdleRules.FightReason && wt != null)
         {
             note = " (target " + wt.name + ", " +
-                   Vector3.Distance(wt.transform.position, c.transform.position).ToString("F0") +
+                   Vector3.Distance(wt.transform.position, c.transform.position).ToString("F0", CultureInfo.InvariantCulture) +
                    " m away, tamed " + wt.IsTamed() + ", dead " + wt.IsDead() + ")";
         }
 
@@ -368,7 +370,7 @@ internal static class TrollIdle
     // Why the troll starts farming, for the log.
     private static string IdleWhy(bool resume, bool wasFarming)
     {
-        string text = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0") + " s";
+        string text = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0", CultureInfo.InvariantCulture) + " s";
         if (resume)
         {
             text = " goes back to work (login / slippers on)";
@@ -471,8 +473,8 @@ internal static class TrollIdle
         {
             ZDO z = c.GetComponent<ZNetView>() != null ? c.GetComponent<ZNetView>().GetZDO() : null;
             bool hasPatrol = z != null && z.GetBool(ZDOVars.s_patrol);
-            ModLog.Warn("TrollIdle: " + Shown(c) + " wanders - moved " + d.magnitude.ToString("F0") + " m in " +
-                        dt.ToString("F0") + " s with no job (at " + c.transform.position.ToString("F0")
+            ModLog.Warn("TrollIdle: " + Shown(c) + " wanders - moved " + d.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m in " +
+                        dt.ToString("F0", CultureInfo.InvariantCulture) + " s with no job (at " + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
                         + ", patrol point " + (hasPatrol ? "set" : "none") + ", slippers " + TrollHome.OwnerWears(c) +
                         ")");
         }

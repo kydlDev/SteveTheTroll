@@ -136,7 +136,8 @@ internal static class FeatureTestHooks
         HashSet<string> recipes = AccessTools.FieldRefAccess<Player, HashSet<string>>("m_knownRecipes")(p);
         HashSet<string> materials = AccessTools.FieldRefAccess<Player, HashSet<string>>("m_knownMaterial")(p);
         CostumeUnlock.Forget(p);
-        int removed = 0, mats = 0;
+        int removed = 0;
+        int mats = 0;
         foreach (string prefab in CostumePrefabs)
         {
             ForgetPrefab(prefab, recipes, materials, ref removed, ref mats);

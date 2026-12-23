@@ -1,6 +1,7 @@
 // RuntimeHealth.cs - D-160: read-only runtime health monitor. Every 10 s it looks at the local player's own ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -22,8 +23,10 @@ namespace SteveTheTroll.Testing;
 /// </summary>
 internal static class RuntimeHealth
 {
-    private const float EverySeconds = 10f, RepeatSeconds = 60f;
-    private static float _next, _depotSaid = -999f;
+    private const float EverySeconds = 10f;
+    private const float RepeatSeconds = 60f;
+    private static float _next;
+    private static float _depotSaid = -999f;
     private static readonly Dictionary<int, float> FullSince = new();
     private static readonly Dictionary<string, float> Said = new();
     internal static int Checked { get; set; }
@@ -53,7 +56,8 @@ internal static class RuntimeHealth
 
     private static void Run(long me)
     {
-        int checkedNow = 0, problems = 0;
+        int checkedNow = 0;
+        int problems = 0;
         var text = new StringBuilder();
         foreach (Character c in Character.GetAllCharacters())
         {
@@ -113,7 +117,7 @@ internal static class RuntimeHealth
         if (HealthRules.FullNotUnloading(full, farmer != null && farmer.Unloading, fighting, Time.time - since))
         {
             problems += Report(c, "full-not-unloading",
-                "backpack full for " + (Time.time - since).ToString("F0") + " s but not unloading (" +
+                "backpack full for " + (Time.time - since).ToString("F0", CultureInfo.InvariantCulture) + " s but not unloading (" +
                 (farmer != null ? "farming" : "no job") + ", follow " + following + ", hub " +
                 (hub != null ? hub.Name : "none") + ")", text);
         }
@@ -122,9 +126,9 @@ internal static class RuntimeHealth
                 HubGeometry.FromEdge(hub.Pos, c.transform.position), HubRules.FarmLeash))
         {
             problems += Report(c, "farm-leash",
-                "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0") +
+                "farming " + HubGeometry.FromEdge(hub.Pos, c.transform.position).ToString("F0", CultureInfo.InvariantCulture) +
                 " m from the outer edge of " +
-                hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0") + " m)", text);
+                hub.Name + " (leash " + HubRules.FarmLeash.ToString("F0", CultureInfo.InvariantCulture) + " m)", text);
         }
 
         int assigned = zdo.GetInt(HubRegistry.AssignKey);
@@ -145,9 +149,9 @@ internal static class RuntimeHealth
         {
             _depotSaid = Time.time;
             problems = 1;
-            ModLog.Warn("RuntimeHealth: an empty troll depot has waited " + wait.ToString("F0") +
+            ModLog.Warn("RuntimeHealth: an empty troll depot has waited " + wait.ToString("F0", CultureInfo.InvariantCulture) +
                         " s to be removed (window open / reservation / frame above?)");
-            text.Append("empty depot waiting ").Append(wait.ToString("F0")).Append(" s; ");
+            text.Append("empty depot waiting ").Append(wait.ToString("F0", CultureInfo.InvariantCulture)).Append(" s; ");
         }
 
         return problems;

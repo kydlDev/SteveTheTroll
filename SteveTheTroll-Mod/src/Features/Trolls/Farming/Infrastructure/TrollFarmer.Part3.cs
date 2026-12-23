@@ -1,5 +1,6 @@
 // TrollFarmer.Part3.cs - Troll Farmer
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
@@ -18,8 +19,10 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// step, at most once per LogSeconds. Diagnostics only - it changes nothing.
 internal sealed partial class TrollFarmer
 {
-    private const float StepStallSeconds = 5f, StepStallLogSeconds = 10f;
-    private float _lastStep = -1f, _nextStepStallLog;
+    private const float StepStallSeconds = 5f;
+    private const float StepStallLogSeconds = 10f;
+    private float _lastStep = -1f;
+    private float _nextStepStallLog;
     private bool _stallLogged;
 
     private string _statusKey; // performance: built once (it was concatenated every frame for every farming troll)
@@ -34,8 +37,8 @@ internal sealed partial class TrollFarmer
                 ModLog.Every(_statusKey, 5d, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
                                              ", last farming step " + (_lastStep < 0f
                                                  ? "never"
-                                                 : (Time.time - _lastStep).ToString("F1") + " s ago") +
-                                             ", position " + transform.position.ToString("F0"));
+                                                 : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s ago") +
+                                             ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture));
             }
         }
 
@@ -75,7 +78,7 @@ internal sealed partial class TrollFarmer
         _stallLogged = true;
         FlightRecorder.Dump("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                             " but its farming step has not run for " +
-                            (Time.time - _lastStep).ToString("F1") + " s (limit " + StepStallSeconds.ToString("F0") +
+                            (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s (limit " + StepStallSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                             " s)");
         MonsterAI ai = GetComponent<MonsterAI>();
         ZNetView view = GetComponent<ZNetView>();
@@ -92,13 +95,13 @@ internal sealed partial class TrollFarmer
 
         ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                        " but its farming step has not run for " +
-                       (Time.time - _lastStep).ToString("F1") + " s - AI " + aiState +
+                       (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s - AI " + aiState +
                        ", owner here " + (view != null && view.IsValid() && view.IsOwner()) + ", kinematic " +
                        (body != null && body.isKinematic) +
                        ", dead " + (me != null && me.IsDead()) + ", in attack " + (me != null && me.InAttack()) +
                        ", chase " + (GetComponent<TrollChase>() != null) + ", rage " +
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
-                       ", position " + transform.position.ToString("F0") + ", " +
+                       ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ReportStall:0", RuleLog.StatusSeconds))
         {

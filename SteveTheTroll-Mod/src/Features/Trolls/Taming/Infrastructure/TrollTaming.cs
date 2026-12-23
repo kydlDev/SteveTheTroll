@@ -20,10 +20,10 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 /// </summary>
 internal static partial class TrollTaming
 {
-    public const string TrollPrefab = "Troll";
+    internal const string TrollPrefab = "Troll";
     private const string DonorPrefab = "Wolf";
-    public const string OwnerKey = "stt_owner";
-    public const string OwnerNameKey = "stt_owner_name";
+    internal const string OwnerKey = "stt_owner";
+    internal const string OwnerNameKey = "stt_owner_name";
 
     private const int TrollCacheLimit = 4096;
     private static readonly Dictionary<int, KeyValuePair<float, string>> Tags = new();
@@ -129,7 +129,7 @@ internal static partial class TrollTaming
         return tag;
     }
 
-    public static bool Install()
+    internal static bool Install()
     {
         KyPrefabs.WhenVanillaAvailable(AddTameable);
         ModLog.Verbose("TrollTaming: waiting for vanilla prefabs to make '" + TrollPrefab + "' tameable");
@@ -281,7 +281,7 @@ internal static partial class TrollTaming
     }
 
     /// The troll's prefab is Troll (not Troll_Summoned or other mods' trolls).
-    public static bool IsTroll(Component c)
+    internal static bool IsTroll(Component c)
     {
         if (c == null)
         {
@@ -327,7 +327,7 @@ internal static partial class TrollTaming
     /// D-066 (TEST-029: Mouse 4 / Go farm right after E-follow - "got a follow order" again at once): the game keeps
     /// the follow order in the ZDO too (s_follow, the player's name) and puts it back; clearing it means clearing both.
     /// Owner of the ZDO only.
-    public static void StopFollow(MonsterAI ai)
+    internal static void StopFollow(MonsterAI ai)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.StopFollow", RuleLog.StatusSeconds))
         {
@@ -354,7 +354,7 @@ internal static partial class TrollTaming
     }
 
     /// The character's ZDO (null when not networked yet).
-    public static ZDO Zdo(Character c)
+    internal static ZDO Zdo(Character c)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Zdo", RuleLog.StatusSeconds))
         {
@@ -372,7 +372,7 @@ internal static partial class TrollTaming
     }
 
     /// Player id of the troll's owner (0 = none).
-    public static long Owner(Character troll)
+    internal static long Owner(Character troll)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Owner", RuleLog.StatusSeconds))
         {
@@ -390,7 +390,7 @@ internal static partial class TrollTaming
     }
 
     /// Expected outcome: the troll's ZDO names the player as owner (returns that check).
-    public static bool SetOwner(Character troll, Player player)
+    internal static bool SetOwner(Character troll, Player player)
     {
         ZDO zdo = Zdo(troll);
         if (zdo == null || player == null)
@@ -422,7 +422,7 @@ internal static partial class TrollTaming
     }
 
     /// The player wears the slippers (any player: VisEquipment carries the synced utility hash).
-    public static bool Wears(Player p)
+    internal static bool Wears(Player p)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Wears", RuleLog.StatusSeconds))
         {

@@ -29,7 +29,8 @@ public class LabSuiteGeometryTests
             @"""name""\s*:\s*""(stt\.spawnTroll(?:Near)?)""\s*,\s*""args""\s*:\s*\{(?<args>(?:[^{}]|\{\{[^}]*\}\})*)\" +
             @"}");
 
-    private static readonly Regex Dx = new(@"""dx""\s*:\s*(-?[0-9.]+)"), Dz = new(@"""dz""\s*:\s*(-?[0-9.]+)");
+    private static readonly Regex Dx = new(@"""dx""\s*:\s*(-?[0-9.]+)");
+    private static readonly Regex Dz = new(@"""dz""\s*:\s*(-?[0-9.]+)");
 
     private static string SuiteDir => Path.Combine(TestPaths.SuiteDir);
 

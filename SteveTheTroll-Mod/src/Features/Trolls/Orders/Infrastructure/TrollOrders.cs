@@ -1,8 +1,9 @@
 // TrollOrders.cs - T-008d / D-065: the attack key ([Controls] AttackKey, Mouse 4 = the mouse's back ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -35,7 +36,8 @@ internal static class TrollOrders
 
     private static bool _fakeThisFrame;
     private static Character _watch;
-    private static float _watchUntil, _nextWatch;
+    private static float _watchUntil;
+    private static float _nextWatch;
     private static string _watchLast = "";
 
     /// User 2026-12-12: the attack key reaches 30 m (F6 [Trolls] AttackRange: 30 / 20 / 15 m), for the creature you
@@ -132,7 +134,7 @@ internal static class TrollOrders
         string now = TrollGuard.Describe(_watch);
         if (now != _watchLast)
         {
-            ModLog.Info("TrollOrders: watch (" + (_watchUntil - Time.time).ToString("F1") + " s left) - " +
+            ModLog.Info("TrollOrders: watch (" + (_watchUntil - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s left) - " +
                         TrollTaming.Tag(_watch) + " holds: " + now);
             _watchLast = now;
         }
@@ -290,8 +292,20 @@ internal static class TrollOrders
     /// / chase).
     internal sealed class KeyRecord
     {
-        internal bool KeyPressed, Fake, Pad, Alive, Blocked, Camera, Steer, Sent, SentKnown;
-        internal string Troll = "none", Owner = "-", Candidate = "none", Decision = "-", Now = "-";
+        internal bool KeyPressed;
+        internal bool Fake;
+        internal bool Pad;
+        internal bool Alive;
+        internal bool Blocked;
+        internal bool Camera;
+        internal bool Steer;
+        internal bool Sent;
+        internal bool SentKnown;
+        internal string Troll = "none";
+        internal string Owner = "-";
+        internal string Candidate = "none";
+        internal string Decision = "-";
+        internal string Now = "-";
 
         /// Back to the start values (one record is reused every frame instead of a new object per frame - performance
         /// 2026-11-17).

@@ -39,7 +39,9 @@ internal static class HubTabs
     // the character (Player.m_customData), so they survive a relog. A feature's Start only says the tab is WANTED;
     // Tick() adds it as soon as its gate is open.
     internal const string HubBuiltKey = "stt_hub_built";
-    private static bool _wantCostume, _wantTrolls, _wantHub;
+    private static bool _wantCostume;
+    private static bool _wantTrolls;
+    private static bool _wantHub;
     private static float _nextTick;
 
     /// The mod's title and its Settings tab (Bootstrap, once). Expected outcome: the settings tab is registered.

@@ -11,7 +11,9 @@ namespace SteveTheTroll.Features.Trolls.Home.Domain;
 /// </summary>
 internal static class KeepOutRules
 {
-    private const float Margin = 1f, NearEdge = 1.5f, MaxArcDegrees = 50f;
+    private const float Margin = 1f;
+    private const float NearEdge = 1.5f;
+    private const float MaxArcDegrees = 50f;
 
     /// <summary>
     ///     The point the troll walks to on its way to the goal while the circle of `radius` around the player stays
@@ -50,7 +52,8 @@ internal static class KeepOutRules
         float dTroll = Dist(troll, player);
         bool deeper = Dist(goal, player) < dTroll;
         float len = dTroll > 0.05f ? dTroll : 1f;
-        float ax = dTroll > 0.05f ? troll.X - player.X : 1f, az = dTroll > 0.05f ? troll.Z - player.Z : 0f;
+        float ax = dTroll > 0.05f ? troll.X - player.X : 1f;
+        float az = dTroll > 0.05f ? troll.Z - player.Z : 0f;
         walk = deeper ? new Flat(player.X + ax / len * edge, player.Z + az / len * edge) : goal;
         if (RuleLog.IsOn())
         {
@@ -65,14 +68,16 @@ internal static class KeepOutRules
     private static bool Outside(Flat troll, Flat player, Flat goal, float radius, float spread, out Flat walk)
     {
         float edge = radius + Margin;
-        float dTroll = Dist(troll, player), dGoal = Dist(goal, player);
+        float dTroll = Dist(troll, player);
+        float dGoal = Dist(goal, player);
         Flat target = goal;
         bool changed = false;
         if (dGoal < radius)
         {
             // the goal is inside: stop at the edge, on the side the goal lies (the player himself: on the troll's side)
             Flat from = dGoal > 0.05f ? goal : troll;
-            float ax = from.X - player.X, az = from.Z - player.Z;
+            float ax = from.X - player.X;
+            float az = from.Z - player.Z;
             float angle = (float)Math.Atan2(az, ax) + spread;
             target = new Flat(player.X + (float)Math.Cos(angle) * edge, player.Z + (float)Math.Sin(angle) * edge);
             changed = true;
@@ -128,7 +133,8 @@ internal static class KeepOutRules
                 $"KeepOutRules.Crosses(troll=({tx}, {tz}), goal=({gx}, {gz}), player=({px}, {pz}), radius={radius})");
         }
 
-        float dx = gx - tx, dz = gz - tz;
+        float dx = gx - tx;
+        float dz = gz - tz;
         float len2 = dx * dx + dz * dz;
         float u = len2 < 0.0001f ? 0f : ((px - tx) * dx + (pz - tz) * dz) / len2;
         u = Math.Max(0f, Math.Min(1f, u));
@@ -176,7 +182,8 @@ internal static class KeepOutRules
 
     private static float Dist(float ax, float az, float bx, float bz)
     {
-        float dx = ax - bx, dz = az - bz;
+        float dx = ax - bx;
+        float dz = az - bz;
         float d = (float)Math.Sqrt(dx * dx + dz * dz);
         if (RuleLog.IsOn())
         {

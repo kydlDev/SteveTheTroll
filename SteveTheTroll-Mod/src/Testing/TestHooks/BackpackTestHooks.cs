@@ -63,7 +63,8 @@ internal static class BackpackTestHooks
             added++;
         }
 
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(z, out used, out slots);
         KillTroll(troll);
         ModLog.Info("BackpackTestHooks: filled (" + added + " stack(s) added, " + used + " of " + slots +

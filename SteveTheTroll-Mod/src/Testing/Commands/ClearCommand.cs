@@ -21,7 +21,8 @@ namespace SteveTheTroll.Testing.Commands;
 /// </summary>
 internal sealed class ClearCommand : SttCommand
 {
-    internal const float DefaultRadius = 500f, MaxRadius = 5000f;
+    internal const float DefaultRadius = 500f;
+    internal const float MaxRadius = 5000f;
 
     private static readonly AccessTools.FieldRef<ZDOMan, Dictionary<ZDOID, ZDO>> Objects =
         AccessTools.FieldRefAccess<ZDOMan, Dictionary<ZDOID, ZDO>>("m_objectsByID");
@@ -71,7 +72,8 @@ internal sealed class ClearCommand : SttCommand
     // Kills or removes the loaded creatures around the point (players stay), then removes the unloaded ones.
     private static void ClearAround(Vector3 at, float radius, bool drops)
     {
-        int killed, removed;
+        int killed;
+        int removed;
         var loaded = new HashSet<ZDO>();
         ClearLoaded(at, radius, drops, loaded, out killed, out removed);
         int far = ClearUnloaded(at, radius, loaded);
@@ -163,7 +165,8 @@ internal sealed class ClearCommand : SttCommand
     /// Pure: flat (x / z) distance within the radius, inclusive.
     internal static bool Within(Vector3 centre, Vector3 point, float radius)
     {
-        float dx = point.x - centre.x, dz = point.z - centre.z;
+        float dx = point.x - centre.x;
+        float dz = point.z - centre.z;
         return dx * dx + dz * dz <= radius * radius;
     }
 

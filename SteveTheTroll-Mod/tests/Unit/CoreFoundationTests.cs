@@ -205,7 +205,8 @@ public class CoreFoundationTests
     // ---- CommandDispatcher ----
     private sealed class Add : Command<int>
     {
-        internal readonly int A, B;
+        internal readonly int A;
+        internal readonly int B;
 
         internal Add(int a, int b)
         {

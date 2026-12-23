@@ -16,10 +16,13 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed class RideTiltProbe
 {
-    private float _attackStart, _refTime;
+    private float _attackStart;
+    private float _refTime;
     private int _frames;
-    private bool _hasRef, _wasAttacking;
-    private Quaternion _riderRef = Quaternion.identity, _anchorRef = Quaternion.identity;
+    private bool _hasRef;
+    private bool _wasAttacking;
+    private Quaternion _riderRef = Quaternion.identity;
+    private Quaternion _anchorRef = Quaternion.identity;
 
     /// The biggest angle (degrees) between the rider's lean and the seat's lean in attack frames, after the lean's
     /// fade-in.
@@ -72,7 +75,8 @@ internal sealed class RideTiltProbe
         }
 
         var toTroll = Quaternion.Inverse(troll.rotation);
-        Quaternion riderNow = toTroll * rider.rotation, anchorNow = toTroll * anchor.rotation;
+        Quaternion riderNow = toTroll * rider.rotation;
+        Quaternion anchorNow = toTroll * anchor.rotation;
         // lab run a26-t2 (gap 9.4 deg at a seat lean of 95 deg; a26-t1: 4.8 deg): the reference poses were taken again
         // at the start of EVERY swing, in the middle of the recovery from the swing before - the rider was then
         // compared with a pose the seat only passes through. ONE reference per measurement: the first sampled frame

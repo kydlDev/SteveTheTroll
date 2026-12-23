@@ -17,7 +17,10 @@ internal static partial class CliffTestHooks
     /// counts as home and unloads without walking (run 143626: the 6 - 12 m cliffs were never crossed).
     private const float HubBeyond = 70f;
 
-    private static Vector3 _bottom, _top, _goal, _dir;
+    private static Vector3 _bottom;
+    private static Vector3 _top;
+    private static Vector3 _goal;
+    private static Vector3 _dir;
 
     /// The hub of the player at the far side of the cliff (a ZDO, like stt.addHub): the full troll walks home to it,
     /// which is a walk of the shared recovery with a hub goal. Expected outcome: how many hubs are known now.
@@ -25,8 +28,8 @@ internal static partial class CliffTestHooks
     private static int AddHubAtCliff()
     {
         Vector3 d = _goal + _dir * HubBeyond - Player.m_localPlayer.transform.position;
-        ModLog.Info("CliffTestHooks: hub " + HubBeyond.ToString("F0") + " m beyond the cliff's far side (cliff goal " +
-                    _goal.ToString("F0") + ")");
+        ModLog.Info("CliffTestHooks: hub " + HubBeyond.ToString("F0", CultureInfo.InvariantCulture) + " m beyond the cliff's far side (cliff goal " +
+                    _goal.ToString("F0", CultureInfo.InvariantCulture) + ")");
         return TestHooks.AddHub(1, d.x, d.z, "");
     }
 
@@ -196,7 +199,7 @@ internal static partial class CliffTestHooks
         Player p = Player.m_localPlayer;
         string found = zs == null || p == null
             ? "none (no world)"
-            : ScanAround(zs, p.transform.position, radius, shape) ?? "none within " + radius.ToString("F0") + " m";
+            : ScanAround(zs, p.transform.position, radius, shape) ?? "none within " + radius.ToString("F0", CultureInfo.InvariantCulture) + " m";
         return found;
     }
 
@@ -252,7 +255,9 @@ internal static partial class CliffTestHooks
         string found = null;
         if (zs.IsZoneLoaded(ZoneSystem.GetZone(b)) && Fits(zs, a, b, dir, m, shape) && ChestClear(zs, a, b))
         {
-            float ha = zs.GetGroundHeight(a), hb = zs.GetGroundHeight(b), rise = hb - ha;
+            float ha = zs.GetGroundHeight(a);
+            float hb = zs.GetGroundHeight(b);
+            float rise = hb - ha;
             bool upHill = rise > 0f;
             _bottom = new Vector3(upHill ? a.x : b.x, upHill ? ha : hb, upHill ? a.z : b.z);
             _top = new Vector3(upHill ? b.x : a.x, upHill ? hb : ha, upHill ? b.z : a.z);
@@ -264,7 +269,9 @@ internal static partial class CliffTestHooks
 
     private static bool Fits(ZoneSystem zs, Vector3 a, Vector3 b, Vector3 dir, float m, CliffShape shape)
     {
-        float ha = zs.GetGroundHeight(a), hb = zs.GetGroundHeight(b), rise = Mathf.Abs(hb - ha);
+        float ha = zs.GetGroundHeight(a);
+        float hb = zs.GetGroundHeight(b);
+        float rise = Mathf.Abs(hb - ha);
         bool steepEnough = rise >= shape.MinRise && rise <= shape.MaxRise && rise / m >= shape.MinSlope;
         bool endsFlat = !shape.FlatEnds || (Mathf.Abs(zs.GetGroundHeight(b + dir * 2f) - hb) <= 1.5f &&
                                             Mathf.Abs(zs.GetGroundHeight(a - dir * 2f) - ha) <= 1.5f);
@@ -286,13 +293,14 @@ internal static partial class CliffTestHooks
     private static string TeleportToCliff(bool up)
     {
         Player p = Player.m_localPlayer;
-        Vector3 from = up ? _bottom : _top, to = up ? _top : _bottom;
+        Vector3 from = up ? _bottom : _top;
+        Vector3 to = up ? _top : _bottom;
         Vector3 dir = to - from;
         dir.y = 0f;
         Vector3 at = from - dir.normalized * 8f;
         at.y = ZoneSystem.instance.GetGroundHeight(at) + 1f;
         p.TeleportTo(at, p.transform.rotation, true);
-        return at.ToString("F0");
+        return at.ToString("F0", CultureInfo.InvariantCulture);
     }
 
     /// A tamed troll at the foot (`up` = true: it must climb) or on the top (it must go down) of the cliff

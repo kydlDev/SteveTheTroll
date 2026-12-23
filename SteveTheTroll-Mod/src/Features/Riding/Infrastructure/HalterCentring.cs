@@ -20,18 +20,30 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed partial class HalterCentring
 {
-    private const float CentreFrom = 0.3f, CentreUntil = 2.5f, HipsDepth = 0.17f;
+    private const float CentreFrom = 0.3f;
+    private const float CentreUntil = 2.5f;
+    private const float HipsDepth = 0.17f;
 
     private readonly Character _character;
-    private readonly Transform _troll, _rider, _body, _seatAnchor;
+    private readonly Transform _troll;
+    private readonly Transform _rider;
+    private readonly Transform _body;
+    private readonly Transform _seatAnchor;
     private Vector2 _calmAnchor;
     private float _calmSince = -1f;
-    private float _dbgHipsX, _dbgSeatX, _dbgAnchorX;
+    private float _dbgHipsX;
+    private float _dbgSeatX;
+    private float _dbgAnchorX;
     private string _dbgSeatKind = "?";
     private Transform _hips;
     private int _insideInARow;
-    private float _lastYaw, _lastSampleAt = -1f, _turnDegPerSec, _lastTurnAt = -1f, _turnYaw;
-    private float _runStart = -1f, _nextWatch;
+    private float _lastYaw;
+    private float _lastSampleAt = -1f;
+    private float _turnDegPerSec;
+    private float _lastTurnAt = -1f;
+    private float _turnYaw;
+    private float _runStart = -1f;
+    private float _nextWatch;
     private int _settled;
     private int _sideInARow;
     private bool _sideRerun;
@@ -117,7 +129,9 @@ internal sealed partial class HalterCentring
             return 0f;
         }
 
-        float ex, ez, into;
+        float ex;
+        float ez;
+        float into;
         Measure(out ex, out ez, out into);
         float sideCm = ex * 100f;
         if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.SideCm:134", RuleLog.StatusSeconds))
@@ -149,7 +163,9 @@ internal sealed partial class HalterCentring
             return 0f;
         }
 
-        float ex, ez, into;
+        float ex;
+        float ez;
+        float into;
         Measure(out ex, out ez, out into);
         float intoBackCm = into * 100f;
         if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.IntoBackCm:170", RuleLog.StatusSeconds))
@@ -237,7 +253,9 @@ internal sealed partial class HalterCentring
             _runStart = since;
         }
 
-        float ex, ez, into;
+        float ex;
+        float ez;
+        float into;
         Measure(out ex, out ez, out into);
         Sample(since, ex, ez, speed);
         ex = ChairFitRules.SideErrorFor(Recentres > 0 && !_sideRerun,
@@ -306,7 +324,8 @@ internal sealed partial class HalterCentring
                 $"HalterCentring.TrackTurn: entered (turn {_turnDegPerSec:F1} deg/s, tick {Environment.TickCount})");
         }
 
-        float now = Time.time, yaw = _troll.eulerAngles.y;
+        float now = Time.time;
+        float yaw = _troll.eulerAngles.y;
         if (_lastTurnAt >= 0f && now > _lastTurnAt)
         {
             float rate = Mathf.DeltaAngle(_turnYaw, yaw) / (now - _lastTurnAt);
@@ -388,7 +407,9 @@ internal sealed partial class HalterCentring
         // the troll's own idle fidgets (Idle_Smelling_Something sways the chair 25 cm) are not a centring error: the
         // hips lag the chair while it moves, so Watch only judges a calm chair
         bool stands = ChairFitRules.Stands(FlatSpeedMps()) && Calm;
-        float ex, ez, into;
+        float ex;
+        float ez;
+        float into;
         Measure(out ex, out ez, out into);
         Sample(since, ex, ez, FlatSpeedMps());
         _sideInARow = stands && ChairFitRules.SideTooFar(ex) ? _sideInARow + 1 : 0;

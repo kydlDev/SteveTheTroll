@@ -1,5 +1,6 @@
 // CombatTestHooks.cs - D-171: TestLab hooks for combat, orders and unarmed trolls (suite tests defend-*, ...
 
+using System.Globalization;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
@@ -56,7 +57,7 @@ internal static partial class CombatTestHooks
 
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(dx, 0f, dz);
         at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
-        ModLog.Info("CombatTestHooks: " + prefab + " spawned at " + at.ToString("F0"));
+        ModLog.Info("CombatTestHooks: " + prefab + " spawned at " + at.ToString("F0", CultureInfo.InvariantCulture));
         // D-175 (run 192749, guard-mob: the Greydwarf stood with its back to the player - Quaternion.identity - could
         // not see it, and its own AI dropped the target the hook had just set, so no guard scan ever saw a hunter): a
         // wild creature the test sets on the player looks at the player, as an aggressive one would
@@ -109,7 +110,7 @@ internal static partial class CombatTestHooks
         Character a = attacker != null ? attacker.GetComponent<Character>() : null;
         p.Damage(Hit(a, damage));
         ModLog.Info("CombatTestHooks: " + (a != null ? a.name : "?") + " hit the player for " + damage + " - health " +
-                    p.GetHealth().ToString("F0"));
+                    p.GetHealth().ToString("F0", CultureInfo.InvariantCulture));
         return p.GetHealth();
     }
 
@@ -121,7 +122,7 @@ internal static partial class CombatTestHooks
         Character a = attacker != null ? attacker.GetComponent<Character>() : null;
         t.Damage(Hit(a, damage));
         ModLog.Info("CombatTestHooks: " + (a != null ? a.name : "?") + " hit " + TrollTaming.Tag(t) + " for " + damage +
-                    " - health " + t.GetHealth().ToString("F0"));
+                    " - health " + t.GetHealth().ToString("F0", CultureInfo.InvariantCulture));
         return t.GetHealth();
     }
 
@@ -241,8 +242,8 @@ internal static partial class CombatTestHooks
         {
             Vector3 d = m.transform.position - t.transform.position;
             d.y = 0f;
-            mob = "creature " + d.magnitude.ToString("F1") + " m away, health " + m.GetHealth().ToString("F0") + " / " +
-                  m.GetMaxHealth().ToString("F0") + ", creature in no-hit zone " +
+            mob = "creature " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m away, health " + m.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
+                  m.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + ", creature in no-hit zone " +
                   TrollNoHit.InZone(m.transform.position);
         }
 
@@ -251,7 +252,7 @@ internal static partial class CombatTestHooks
         if (ch != null)
         {
             string heightDiff =
-                m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1") + " m" : "-";
+                m != null ? (m.transform.position.y - t.transform.position.y).ToString("F1", CultureInfo.InvariantCulture) + " m" : "-";
             chaseInfo = ", chase swings " + ch.Swings + ", last blocker '" + ch.LastBlocker + "', last swing '" +
                         ch.LastSwing + "', height difference to the creature " + heightDiff;
         }
@@ -259,7 +260,7 @@ internal static partial class CombatTestHooks
         ModLog.Info("CombatTestHooks: snapshot (" + phase + ") - " + TrollGuard.Describe(t) + ", combat state " +
                     CombatState(troll) + ", " + mob + ", troll in no-hit zone " +
                     TrollNoHit.InZone(t.transform.position) + ", troll speed " +
-                    t.GetVelocity().magnitude.ToString("F1") + " m/s" + chaseInfo);
+                    t.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s" + chaseInfo);
     }
 
     /// D-176 (guard-mob-kills: "never hurt" did not say where the chase stopped): true once the troll is within
@@ -280,9 +281,9 @@ internal static partial class CombatTestHooks
         if (Time.time >= _nextNearLog)
         {
             _nextNearLog = Time.time + 1f;
-            ModLog.Info("CombatTestHooks: the troll is " + d.magnitude.ToString("F1") + " m from the creature (wants " +
-                        metres.ToString("F1") + " m), real speed " +
-                        troll.GetComponent<Character>().GetVelocity().magnitude.ToString("F1") + " m/s");
+            ModLog.Info("CombatTestHooks: the troll is " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the creature (wants " +
+                        metres.ToString("F1", CultureInfo.InvariantCulture) + " m), real speed " +
+                        troll.GetComponent<Character>().GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
         }
 
         MobTargetsPlayer(_lastMob);
@@ -314,7 +315,7 @@ internal static partial class CombatTestHooks
             Character t = ai != null ? TargetOf(ai) : null;
             TrollChase chase = troll.GetComponent<TrollChase>();
             ModLog.Info("CombatTestHooks: guard-kill - the " + Utils.GetPrefabName(mob) + " is " +
-                        d.magnitude.ToString("F1") +
+                        d.magnitude.ToString("F1", CultureInfo.InvariantCulture) +
                         " m from the troll, no-hit zone " + TrollNoHit.InZone(troll.transform.position) + ", swings " +
                         (chase != null ? chase.Swings.ToString() : "-") + ", last blocker '" +
                         (chase != null ? chase.LastBlocker : "") + "', its target '" +
@@ -322,7 +323,7 @@ internal static partial class CombatTestHooks
                         TrollGuard.HasForced(troll.GetComponent<Character>()) + ", farmer " +
                         (troll.GetComponent<TrollFarmer>() != null) + ", combat " + CombatState(troll) +
                         ", mob health " +
-                        c.GetHealth().ToString("F0"));
+                        c.GetHealth().ToString("F0", CultureInfo.InvariantCulture));
         }
 
         return "alive";

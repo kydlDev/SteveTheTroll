@@ -1,5 +1,6 @@
 // TreeDamageLog.cs - D-175 (run 185023: noweapon-farm saw its planted tree "not untouched" 0.25 s after ...
 
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -51,13 +52,13 @@ internal static class TreeDamageLog
         if (a != null)
         {
             string tamed = a.IsTamed() ? " (tamed)" : "";
-            who = a.name + tamed + ", " + Vector3.Distance(a.transform.position, g.transform.position).ToString("F1") +
+            who = a.name + tamed + ", " + Vector3.Distance(a.transform.position, g.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
                   " m away";
         }
 
-        ModLog.Info("TreeDamageLog: " + which + " takes " + hit.GetTotalDamage().ToString("F1") + " (chop " +
-                    hit.m_damage.m_chop.ToString("F1") + ", blunt " + hit.m_damage.m_blunt.ToString("F1") + ", type " +
+        ModLog.Info("TreeDamageLog: " + which + " takes " + hit.GetTotalDamage().ToString("F1", CultureInfo.InvariantCulture) + " (chop " +
+                    hit.m_damage.m_chop.ToString("F1", CultureInfo.InvariantCulture) + ", blunt " + hit.m_damage.m_blunt.ToString("F1", CultureInfo.InvariantCulture) + ", type " +
                     hit.m_hitType + ", tool tier " + hit.m_toolTier + ") from " + who + ", hit point " +
-                    hit.m_point.ToString("F1") + ", tree at " + g.transform.position.ToString("F1"));
+                    hit.m_point.ToString("F1", CultureInfo.InvariantCulture) + ", tree at " + g.transform.position.ToString("F1", CultureInfo.InvariantCulture));
     }
 }

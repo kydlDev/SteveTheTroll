@@ -1,5 +1,6 @@
 // FarmHomeTrip.cs - The way home of a farming troll: to the bed / Troll Hub (D-135), with a full backpack ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -36,7 +37,9 @@ internal sealed partial class FarmHomeTrip
         _stage = "GoingHome";
 
     private Vector3 _unloadAt;
-    private float _unloadStart, _homeBest = float.MaxValue, _homeBestAt;
+    private float _unloadStart;
+    private float _homeBest = float.MaxValue;
+    private float _homeBestAt;
     private bool _unloading;
 
     internal FarmHomeTrip(TrollFarmer farmer)
@@ -292,11 +295,11 @@ internal sealed partial class FarmHomeTrip
             _nextArrivalLog = Time.time + 5f;
             // T-214: why a troll walks or does not (a full troll within 25 m never walks)
             ModLog.Decision("FarmHomeTrip.arrival", there ? "home" : "walk", TrollTaming.Tag(_f) + " is " +
-                                                                             d.ToString("F1") + " m from the " +
+                                                                             d.ToString("F1", CultureInfo.InvariantCulture) + " m from the " +
                                                                              (atHub ? "hub" : "bed") + ", full " +
                                                                              _f.IsFull + ", counts as home within " +
-                                                                             (home + 1f).ToString("F0") +
-                                                                             " m (full: " + ringMax.ToString("F0") +
+                                                                             (home + 1f).ToString("F0", CultureInfo.InvariantCulture) +
+                                                                             " m (full: " + ringMax.ToString("F0", CultureInfo.InvariantCulture) +
                                                                              " m), stuck-home " + stuck);
         }
     }
@@ -305,7 +308,8 @@ internal sealed partial class FarmHomeTrip
     // detours are TrollRecovery, a hub is never abandoned.
     private void WalkHome(float dt, Vector3 bed, float d, float home)
     {
-        long ka, kb;
+        long ka;
+        long kb;
         RecoveryKeys.KeyOfHub(bed, out ka, out kb);
         var rec = TrollRecovery.Of(_f);
         bool recoveryDrives = rec.Tick(dt, bed, ka, kb, false, true, null);
@@ -341,7 +345,7 @@ internal sealed partial class FarmHomeTrip
 
         if (IsStuck(d, TrollDepot.MaxFrom(bed)) && d > ModSettings.HomeRadius.Value + 1f && !_f.IsFull)
         {
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " gets no closer to the bed than " + d.ToString("F1") +
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " gets no closer to the bed than " + d.ToString("F1", CultureInfo.InvariantCulture) +
                         " m - counts as home");
         }
 
@@ -382,8 +386,8 @@ internal sealed partial class FarmHomeTrip
             _unloadAt = at;
             _unloadStart = Time.time;
             Stage("WalkingToDepot",
-                "reached the " + (atHub ? "hub" : "bed") + " area (" + d.ToString("F1") + " m), depot spot " +
-                at.ToString("F1") + " is " + HubGeometry.Flat(at - _f.transform.position).ToString("F1") +
+                "reached the " + (atHub ? "hub" : "bed") + " area (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m), depot spot " +
+                at.ToString("F1", CultureInfo.InvariantCulture) + " is " + HubGeometry.Flat(at - _f.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
                 " m away");
         }
 
@@ -398,7 +402,7 @@ internal sealed partial class FarmHomeTrip
     private void NoDepotSpot(Character me, bool atHub, float d)
     {
         ModLog.Verbose("FarmHomeTrip: " + TrollTaming.Tag(_f) + " is at the " + (atHub ? "hub" : "bed") + " (" +
-                       d.ToString("F1") +
+                       d.ToString("F1", CultureInfo.InvariantCulture) +
                        " m) with a full backpack but TrollDepot.Plan found no depot spot - retries soon");
         TrollIdle.RetrySoon(me);
         if (_f.IsMine())
@@ -413,7 +417,7 @@ internal sealed partial class FarmHomeTrip
         _f.Movement.Stop();
         ai.SetPatrolPoint();
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " is at its destination (" +
-                    HubRegistry.DestinationName(me) + ", " + d.ToString("F1") + " m) - waits");
+                    HubRegistry.DestinationName(me) + ", " + d.ToString("F1", CultureInfo.InvariantCulture) + " m) - waits");
         if (!_f.Auto)
         {
             Notify.Show(Loc.T("stevethetroll_farm_home", _f.Shown(), HubRegistry.DestinationName(me)),
@@ -452,7 +456,8 @@ internal sealed partial class FarmHomeTrip
     // limit ends it)
     private bool WalkToDepot(float dt, Vector3 flat)
     {
-        long ka, kb;
+        long ka;
+        long kb;
         RecoveryKeys.KeyOfPlace(_unloadAt, out ka, out kb);
         if (ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0))
         {
@@ -461,11 +466,11 @@ internal sealed partial class FarmHomeTrip
             if (RuleLog.IsOn())
             {
                 ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0,
-                    TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1") + ": " +
-                    flat.magnitude.ToString("F1") + " m to go (unloads within " + UnloadMetres.ToString("F0") +
+                    TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1", CultureInfo.InvariantCulture) + ": " +
+                    flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m to go (unloads within " + UnloadMetres.ToString("F0", CultureInfo.InvariantCulture) +
                     " m), walked " +
-                    (Time.time - _unloadStart).ToString("F0") + " of " + UnloadWalkSeconds.ToString("F0") +
-                    " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1"));
+                    (Time.time - _unloadStart).ToString("F0", CultureInfo.InvariantCulture) + " of " + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                    " s, recovery busy " + TrollRecovery.Of(_f).Busy + ", at " + _f.transform.position.ToString("F1", CultureInfo.InvariantCulture));
             }
         }
 

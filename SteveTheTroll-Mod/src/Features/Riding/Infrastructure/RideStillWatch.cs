@@ -19,7 +19,9 @@ internal sealed class RideStillWatch
 {
     private float _expectedAt;
     private Vector3 _settledAt;
-    private bool _started, _hasSettled, _dumped;
+    private bool _started;
+    private bool _hasSettled;
+    private bool _dumped;
 
     /// The biggest flat distance (cm) of the troll's root from its settled place in any still period since Reset.
     internal float DriftCm { get; private set; }

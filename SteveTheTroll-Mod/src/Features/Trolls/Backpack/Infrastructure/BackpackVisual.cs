@@ -1,7 +1,8 @@
 // BackpackVisual.cs - T-008b (D-053, D-054, D-057): the backpack on every tamed Troll, on every client ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -20,14 +21,17 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal sealed class BackpackVisual : MonoBehaviour
 {
-    private const string RootName = "STT_Backpack", Bone = "Spine2";
+    private const string RootName = "STT_Backpack";
+    private const string Bone = "Spine2";
     private const float ScanSeconds = 2f;
     private static float _nextScan;
     private static readonly List<Character> Trolls = new();
     private float _nextLog;
-    private int _pieces, _chests;
+    private int _pieces;
+    private int _chests;
 
-    private Transform _root, _spine;
+    private Transform _root;
+    private Transform _spine;
 
     private void Start()
     {
@@ -35,7 +39,9 @@ internal sealed class BackpackVisual : MonoBehaviour
         var root = new GameObject(RootName);
         _root = root.transform;
         _root.SetParent(transform, false);
-        int missing = 0, renderers = 0, empty = 0;
+        int missing = 0;
+        int renderers = 0;
+        int empty = 0;
         for (int idx = 0; idx < BackpackData.Pieces.Length; idx++)
         {
             BackpackData.Piece p = BackpackData.Pieces[idx];
@@ -329,10 +335,10 @@ internal sealed class BackpackVisual : MonoBehaviour
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + 10f;
-            ModLog.Verbose("BackpackVisual: " + name + " backpack at " + _root.position.ToString("F2") + ", " +
-                           (anchor - transform.position).y.ToString("F2") + " m above the troll's feet (spine), scale "
-                           + ModSettings.BackpackScale.Value + " (parent " + parent.ToString("F3") +
-                           "), offset side / up / back " + offset.ToString("F2"));
+            ModLog.Verbose("BackpackVisual: " + name + " backpack at " + _root.position.ToString("F2", CultureInfo.InvariantCulture) + ", " +
+                           (anchor - transform.position).y.ToString("F2", CultureInfo.InvariantCulture) + " m above the troll's feet (spine), scale "
+                           + ModSettings.BackpackScale.Value + " (parent " + parent.ToString("F3", CultureInfo.InvariantCulture) +
+                           "), offset side / up / back " + offset.ToString("F2", CultureInfo.InvariantCulture));
         }
     }
 }

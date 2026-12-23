@@ -1,5 +1,6 @@
 // TrollRecovery.Part2.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Part2.cs ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -115,7 +116,7 @@ internal sealed partial class TrollRecovery
         _kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(), playerBuilt,
             breakable && !plain);
         GameObject root = RootObject(c, ch, piece);
-        _obstacleName = root.name + " (" + c.name + ", " + bestD.ToString("F1") + " m)";
+        _obstacleName = root.name + " (" + c.name + ", " + bestD.ToString("F1", CultureInfo.InvariantCulture) + " m)";
         rageable = StuckRules.Rageable(_kind);
         LogPiece(piece, c);
         if (rageable)

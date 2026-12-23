@@ -1,8 +1,9 @@
 // DepotGround.cs - D-095 / D-103 / D-105 (user: "flatten the ground a bit where the structure is to go"): ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -41,7 +42,9 @@ internal static class DepotGround
     /// D-135: the Troll Hub's ground (one square op over the whole building).
     internal const string HubOp = "STT_HubLevel";
 
-    private static GameObject _depot, _repair, _hub;
+    private static GameObject _depot;
+    private static GameObject _repair;
+    private static GameObject _hub;
 
     // User 2026-10-31 (SmarterHoe, idea only): a terrain op that reaches over several terrain tiles (a TerrainComp
     // each, 64 m zones) can only change the tiles this client has initialised, loaded and owns (the likely reason a
@@ -147,7 +150,7 @@ internal static class DepotGround
         s.m_paintRadius = radius;
         op.m_spawnOnPlaced = null;
         ModLog.Info("DepotGround: own level op '" + name + "' made from " + OwnBase + " (level, square, half side " +
-                    radius.ToString("F2") + " m, paint " + s.m_paintCleared + ")");
+                    radius.ToString("F2", CultureInfo.InvariantCulture) + " m, paint " + s.m_paintCleared + ")");
         GameObject make = clone;
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Make:160", RuleLog.StatusSeconds))
         {
@@ -332,7 +335,7 @@ internal static class DepotGround
         Object.Instantiate(op, at, Quaternion.identity);
         Flush(views);
         ModLog.Verbose("DepotGround: " + tiles + " terrain tile(s) prepared and sent for " + op.name + " at " +
-                       at.ToString("F1"));
+                       at.ToString("F1", CultureInfo.InvariantCulture));
     }
 
     /// Levels the depot's footprint around `ground` to ground.y with ONE op. Expected outcome: true when it was
@@ -352,8 +355,8 @@ internal static class DepotGround
 
         Apply(_depot, ground);
         ModLog.Info("DepotGround: levelled a " +
-                    (2f * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1") + " m square at " +
-                    ground.ToString("F1"));
+                    (2f * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
+                    ground.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:372", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepotGround.Flatten:260", RuleLog.StatusSeconds,
@@ -379,7 +382,7 @@ internal static class DepotGround
         }
 
         Apply(_hub, ground);
-        ModLog.Info("DepotGround: levelled the Troll Hub square at " + ground.ToString("F1"));
+        ModLog.Info("DepotGround: levelled the Troll Hub square at " + ground.ToString("F1", CultureInfo.InvariantCulture));
         return true;
     }
 
@@ -399,8 +402,8 @@ internal static class DepotGround
         }
 
         Apply(_repair, new Vector3(centre.x, height, centre.z));
-        ModLog.Info("DepotGround: repaired a " + (2f * RepairRadius).ToString("0") + " m square at " +
-                    centre.ToString("F1") + " to height " + height.ToString("F2"));
+        ModLog.Info("DepotGround: repaired a " + (2f * RepairRadius).ToString("0", CultureInfo.InvariantCulture) + " m square at " +
+                    centre.ToString("F1", CultureInfo.InvariantCulture) + " to height " + height.ToString("F2", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:425", RuleLog.StatusSeconds))
         {
             ModLog.Every("DepotGround.Repair:287", RuleLog.StatusSeconds,

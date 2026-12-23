@@ -149,7 +149,9 @@ public class SeatFollowTests
     /// the same rule HalterVisual uses.
     private static float WorstGapDuringSwing(bool deliberate, float dt)
     {
-        float bone = 0f, seat = 0f, worst = 0f;
+        float bone = 0f;
+        float seat = 0f;
+        float worst = 0f;
         for (float t = 0f; t < 0.6f; t += dt)
         {
             bone = t < 0.3f ? t / 0.3f : 1f;

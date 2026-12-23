@@ -27,7 +27,9 @@ namespace SteveTheTroll.Testing.Commands;
 /// </summary>
 internal sealed class BuildDumpCommand : SttCommand
 {
-    private const float DefaultRadius = 12f, MaxRadius = 40f, VerticalWindow = 30f;
+    private const float DefaultRadius = 12f;
+    private const float MaxRadius = 40f;
+    private const float VerticalWindow = 30f;
     private static Vector3? _anchor { get; set; }
 
     public override string Name => "stt_dumpbuild";
@@ -171,7 +173,8 @@ internal sealed class BuildDumpCommand : SttCommand
 
     private static bool Inside(Vector3 at, Vector3 centre, float radius)
     {
-        float dx = at.x - centre.x, dz = at.z - centre.z;
+        float dx = at.x - centre.x;
+        float dz = at.z - centre.z;
         return dx * dx + dz * dz <= radius * radius && Mathf.Abs(at.y - centre.y) <= VerticalWindow;
     }
 }

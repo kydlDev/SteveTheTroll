@@ -1,7 +1,8 @@
 // TrollDepot.Part2.cs - Part 2 of TrollDepot (split out so the class stays under the size limit)
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -59,7 +60,8 @@ internal static partial class TrollDepot
         if (frames.Count > 0)
         {
             frames.Sort((a, b) => Flat(a.transform.position - bed).CompareTo(Flat(b.transform.position - bed)));
-            float ringMin = MinFrom(bed), ringMax = MaxFrom(bed);
+            float ringMin = MinFrom(bed);
+            float ringMax = MaxFrom(bed);
             foreach (ZNetView bottom in frames)
             {
                 if (!placed && StackCandidate(bottom, bed, ringMin, ringMax, avoidFor))
@@ -72,7 +74,7 @@ internal static partial class TrollDepot
                         rot = top.rotation;
                         placed = true;
                         ModLog.Info("TrollDepot: stacks level " + (levels + 1) + " of " + DepotData.MaxStack + " at " +
-                                    at.ToString("F1"));
+                                    at.ToString("F1", CultureInfo.InvariantCulture));
                     }
                 }
             }
@@ -218,7 +220,8 @@ internal static partial class TrollDepot
         if (hasSaved)
         {
             int empty = CountEmpty(mine);
-            bool inUse = AnyInUse(mine), reserved = AnyReserved(mine);
+            bool inUse = AnyInUse(mine);
+            bool reserved = AnyReserved(mine);
             bool above = FrameAbove(f, frames);
             if (DepotRules.Dismantle(mine.Count, empty, inUse, reserved, above))
             {
@@ -378,14 +381,14 @@ internal static partial class TrollDepot
             }
         }
 
-        ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1") + " kept (chests " +
+        ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture) + " kept (chests " +
                        chests + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
                        ", frameAbove " + above + ")");
     }
 
     private static void Dismantle(ZNetView f, List<Container> mine)
     {
-        ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1") + " is empty - removed (" +
+        ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture) + " is empty - removed (" +
                     mine.Count + " chests + frame)");
         foreach (Container c in mine)
         {
@@ -441,7 +444,7 @@ internal static partial class TrollDepot
             {
                 ModLog.Every("TrollDepot.retry", 10d, "TrollDepot: " + Retry.Count +
                                                       " empty structure(s) waiting to be removed, next check in " +
-                                                      Math.Max(0f, _nextRetry - Time.time).ToString("F1") + " s");
+                                                      Math.Max(0f, _nextRetry - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
             }
         }
 

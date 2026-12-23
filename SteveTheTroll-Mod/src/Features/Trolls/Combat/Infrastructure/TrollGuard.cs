@@ -1,8 +1,9 @@
 // TrollGuard.cs - D-065 (user: "if a mob, any mob is attacking either the tamed troll or the player, ...
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -33,7 +34,8 @@ internal static partial class TrollGuard
 
     // Item 2: a forced target the troll cannot chase (bed no-hit zone) is released after ReleaseSeconds and not taken
     // again for IgnoreSeconds.
-    private const float ReleaseSeconds = 5f, IgnoreSeconds = 60f;
+    private const float ReleaseSeconds = 5f;
+    private const float IgnoreSeconds = 60f;
 
     private static readonly Action<MonsterAI, Character> SetTarget =
         AccessTools.MethodDelegate<Action<MonsterAI, Character>>(AccessTools.Method(typeof(MonsterAI), "SetTarget"));
@@ -51,13 +53,17 @@ internal static partial class TrollGuard
     private static readonly Dictionary<int, KeyValuePair<int, float>>
         Ignored = new(); // troll -> (creature instance id, until)
 
-    private static float _next, _nextDropLog;
+    private static float _next;
+    private static float _nextDropLog;
     private static int _dropped;
 
     private static readonly List<KeyValuePair<Character, MonsterAI>> Mine = new();
     private static readonly List<Character> Hunters = new();
 
-    private static int _ticks, _chars, _trolls, _hunters;
+    private static int _ticks;
+    private static int _chars;
+    private static int _trolls;
+    private static int _hunters;
     private static long _scanTicks;
     private static float _nextStats;
 
@@ -190,11 +196,11 @@ internal static partial class TrollGuard
         {
             _nextStats = Time.time + 5f;
             ModLog.Verbose("TrollGuard: last 5 s - " + _ticks + " tick(s), avg " + (_ticks > 0 ? _chars / _ticks : 0) +
-                           " character(s), " + (_ticks > 0 ? _trolls / (float)_ticks : 0).ToString("F1") +
+                           " character(s), " + (_ticks > 0 ? _trolls / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
                            " own troll(s), "
-                           + (_ticks > 0 ? _hunters / (float)_ticks : 0).ToString("F1") +
+                           + (_ticks > 0 ? _hunters / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
                            " creature(s) after the owner; one pass took " +
-                           (_ticks > 0 ? _scanTicks * 1000.0 / Stopwatch.Frequency / _ticks : 0).ToString("F3") +
+                           (_ticks > 0 ? _scanTicks * 1000.0 / Stopwatch.Frequency / _ticks : 0).ToString("F3", CultureInfo.InvariantCulture) +
                            " ms on average");
             _ticks = _chars = _trolls = _hunters = 0;
             _scanTicks = 0;
@@ -248,7 +254,7 @@ internal static partial class TrollGuard
         }
 
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " ordered / hit - attacks " + creature.name + " (" +
-                    Vector3.Distance(troll.transform.position, creature.transform.position).ToString("F1") + " m)" +
+                    Vector3.Distance(troll.transform.position, creature.transform.position).ToString("F1", CultureInfo.InvariantCulture) + " m)" +
                     (applied ? "" : " - the AI did not take the target"));
         bool orderResult = applied;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Order:261", RuleLog.StatusSeconds))
@@ -439,8 +445,8 @@ internal static partial class TrollGuard
                 Target(ai) = null;
                 ModLog.Decision("TrollGuard.forcedTarget", "released (cannot chase)",
                     TrollTaming.Tag(ai) + ": " + t.name + " in the bed no-hit zone for " +
-                    (Time.time - since).ToString("F0") + " s, not taken again for " +
-                    IgnoreSeconds.ToString("F0") + " s");
+                    (Time.time - since).ToString("F0", CultureInfo.InvariantCulture) + " s, not taken again for " +
+                    IgnoreSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s");
                 released = true;
             }
         }

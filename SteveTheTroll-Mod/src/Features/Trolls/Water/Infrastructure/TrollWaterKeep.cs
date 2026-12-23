@@ -1,5 +1,6 @@
 // TrollWaterKeep.cs - D-131 (user 2026-10-29: "when they enter water, they are to keep 15m away from the ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -27,7 +28,8 @@ internal static class TrollWaterKeep
     private static readonly Func<BaseAI, float, Vector3, float, bool, bool>
         MoveTo = ValheimTrollMovement.MoveToFn; // D-171 (P9): one definition
 
-    private static float _nextLog, _nextShipLog;
+    private static float _nextLog;
+    private static float _nextShipLog;
     private static string _lastState = "";
 
     /// In-game test Startup_TamingReflection: BaseAI.MoveTo was found. Expected outcome: true.
@@ -155,8 +157,8 @@ internal static class TrollWaterKeep
                 _lastState = state;
                 _nextLog = Time.time + 5f;
                 ModLog.Verbose("TrollWaterKeep: " + TrollTaming.Tag(c) + " in water (swimming " + c.IsSwimming() +
-                               ") " + state + " the " + keep.ToString("0") + " m ring around "
-                               + go.GetComponent<Player>().GetPlayerName() + " (now " + d.ToString("F1") + " m)");
+                               ") " + state + " the " + keep.ToString("0", CultureInfo.InvariantCulture) + " m ring around "
+                               + go.GetComponent<Player>().GetPlayerName() + " (now " + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
             }
 
             if (RuleLog.IsOn() && ModLog.IsDue("KeepAway.Keep:0", RuleLog.StatusSeconds))

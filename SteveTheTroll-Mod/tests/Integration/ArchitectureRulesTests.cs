@@ -113,7 +113,7 @@ public class ArchitectureRulesTests
     {
         string harmonyDir = Path.Combine(Src, "Integrations", "Harmony") + Path.DirectorySeparatorChar;
         var outside = Directory.GetFiles(Src, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.StartsWith(harmonyDir) && Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""),
+            .Where(f => !f.StartsWith(harmonyDir, StringComparison.Ordinal) && Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""),
                 @"\[HarmonyPatch\b|\.Patch\("))
             .Select(Path.GetFileName).ToList();
         Assert.That(outside, Is.Empty, "MIGRATION_DECISIONS A5: Harmony patches go into src/Integrations/Harmony");
@@ -192,13 +192,13 @@ public class ArchitectureRulesTests
         }
 
         var commands = types.Where(t =>
-            t.Namespace == "SteveTheTroll.Features.Trolls.Orders.Commands" && t.Name.EndsWith("Command") &&
+            t.Namespace == "SteveTheTroll.Features.Trolls.Orders.Commands" && t.Name.EndsWith("Command", StringComparison.Ordinal) &&
             !t.IsInterface).ToList();
         Assert.That(commands, Has.Count.EqualTo(6));
         foreach (Type c in commands)
         {
             int handlers = types.Count(h => h.GetInterfaces().Any(i =>
-                i.IsGenericType && i.Name.StartsWith("ICommandHandler") && i.GetGenericArguments()[0] == c));
+                i.IsGenericType && i.Name.StartsWith("ICommandHandler", StringComparison.Ordinal) && i.GetGenericArguments()[0] == c));
             Assert.That(handlers, Is.EqualTo(1), c.Name);
         }
     }

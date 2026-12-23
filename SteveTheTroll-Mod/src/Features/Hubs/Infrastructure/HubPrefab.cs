@@ -1,5 +1,6 @@
 // HubPrefab.cs - D-135: the Troll Hub as our own networked prefab "STT_TrollHub" and as a hammer piece ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -92,7 +93,9 @@ internal static class HubPrefab
         }
 
         view.m_persistent = true;
-        int parts = 0, cols = 0, missing = 0;
+        int parts = 0;
+        int cols = 0;
+        int missing = 0;
         foreach (HubData.Part p in HubData.Parts)
         {
             GameObject prefab = KyPrefabs.Get(p.Prefab);
@@ -222,8 +225,8 @@ internal static class HubPrefab
         SphereCollider sphere = copy.AddComponent<SphereCollider>();
         sphere.isTrigger = true;
         sphere.radius = radius;
-        ModLog.Info("HubPrefab: no-spawn area " + radius.ToString("F1") + " m from the middle = " +
-                    (radius - HubData.OuterRadius).ToString("F0") +
+        ModLog.Info("HubPrefab: no-spawn area " + radius.ToString("F1", CultureInfo.InvariantCulture) + " m from the middle = " +
+                    (radius - HubData.OuterRadius).ToString("F0", CultureInfo.InvariantCulture) +
                     " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type +
                     ", its own collider: " +
                     (had.Length > 0 ? had.Trim() : "none") + ", layer " + LayerMask.LayerToName(copy.layer) + ")");

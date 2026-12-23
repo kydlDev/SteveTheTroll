@@ -1,6 +1,7 @@
 // TrollFollowTimeout.cs - D-239 (user 2026-12-11): a troll that follows the player for FollowSeconds without ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -110,8 +111,8 @@ internal static class TrollFollowTimeout
             TrollTaming.StopFollow(ai);
             ended = true;
             ModLog.Info("TrollFollowTimeout: " + TrollTaming.Tag(c) + " followed for " +
-                        (Time.time - start).ToString("F0") + " s without another command - follow ended, back to " +
-                        "its routine (timeout " + timeout.ToString("F0") + " s)");
+                        (Time.time - start).ToString("F0", CultureInfo.InvariantCulture) + " s without another command - follow ended, back to " +
+                        "its routine (timeout " + timeout.ToString("F0", CultureInfo.InvariantCulture) + " s)");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Judge:121", RuleLog.StatusSeconds))

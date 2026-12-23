@@ -18,7 +18,8 @@ internal enum IdleGate
 /// </summary>
 internal static class IdleRules
 {
-    internal const float WanderSeconds = 10f, WanderMetres = 6f;
+    internal const float WanderSeconds = 10f;
+    internal const float WanderMetres = 6f;
 
     /// The busy reason a follow order gives (TrollIdle.BusyReason). A full backpack beats it (D-149).
     internal const string FollowReason = "has a follow target";

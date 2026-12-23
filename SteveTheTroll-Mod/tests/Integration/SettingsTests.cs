@@ -102,7 +102,8 @@ public class SettingsTests
 
         foreach (Match m in Regex.Matches(src, @"\.Bind\(\s*""(?<s>[^""]+)""\s*,\s*""(?<k>[^""]+)"""))
         {
-            string s = m.Groups["s"].Value, k = m.Groups["k"].Value;
+            string s = m.Groups["s"].Value;
+            string k = m.Groups["k"].Value;
             if (k.StartsWith("Enable", StringComparison.Ordinal) && s != "DebugLog")
             {
                 Assert.That(s, Is.EqualTo("General"),

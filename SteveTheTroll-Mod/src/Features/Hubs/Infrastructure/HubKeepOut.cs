@@ -1,5 +1,6 @@
 // HubKeepOut.cs - User 2026-12-11: trolls cannot walk into the hub's stone, they take the stairs. A ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -16,7 +17,9 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal static class HubKeepOut
 {
-    private const float TickSeconds = 1f, RayAbove = 3f, RayBelow = 1f;
+    private const float TickSeconds = 1f;
+    private const float RayAbove = 3f;
+    private const float RayBelow = 1f;
     private static readonly int PieceMask = LayerMask.GetMask("piece", "static_solid", "Default");
     private static float _next;
 
@@ -117,8 +120,8 @@ internal static class HubKeepOut
 
         view.GetZDO().SetPosition(to);
         Lifts++;
-        ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at " + feet.ToString("F1") +
-                    " - put on its platform at " + to.ToString("F1"));
+        ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at " + feet.ToString("F1", CultureInfo.InvariantCulture) +
+                    " - put on its platform at " + to.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"HubKeepOut.Lift: returns true - {troll} moved to {to}");

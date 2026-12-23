@@ -1,8 +1,9 @@
 // ClubBreaks.cs - D-120 (user 2026-10-28: "Troll Club (even at higher levels) can chop / pickaxe: ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -212,7 +213,7 @@ internal static class ClubBreaks
                 _nextLog = Time.time + 3f;
                 ModLog.Info("ClubBreaks: Troll Club hits " + c.name + " (" + c.GetType().Name +
                             (timber ? ", timber" : "") + "): tool tier " + before + " -> " + hit.m_toolTier +
-                            ", chop / pickaxe " + dmg.ToString("0"));
+                            ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
             }
         }
 

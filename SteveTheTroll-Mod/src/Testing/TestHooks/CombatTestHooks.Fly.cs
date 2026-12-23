@@ -1,6 +1,7 @@
 // CombatTestHooks.Fly.cs - 2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using HarmonyLib;
 using KydlCore.Common;
@@ -100,7 +101,7 @@ internal static partial class CombatTestHooks
             if (n.Contains("hand") || n.Contains("weapon") || n.Contains("rock") || n.Contains("stone") ||
                 n.Contains("attach") || n.Contains("item"))
             {
-                bones.Add(t.name + "@" + t.position.y.ToString("F1"));
+                bones.Add(t.name + "@" + t.position.y.ToString("F1", CultureInfo.InvariantCulture));
             }
         }
 

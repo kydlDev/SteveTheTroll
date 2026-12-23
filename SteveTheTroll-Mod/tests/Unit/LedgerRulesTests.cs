@@ -102,7 +102,8 @@ public class LedgerRulesTests
         list[0].Name = "Spen\"cer \\ 2";
         string json = LedgerRules.Format("My \"World\"", 8372649182736L, 42L, list);
         string world;
-        long uid, player;
+        long uid;
+        long player;
         List<LedgerEntry> back = LedgerRules.Parse(json, out world, out uid, out player);
         Assert.That(world, Is.EqualTo("My \"World\""));
         Assert.That(uid, Is.EqualTo(8372649182736L));
@@ -127,7 +128,8 @@ public class LedgerRulesTests
     public void Parse_GarbageNeverThrows(string text)
     {
         string world;
-        long uid, player;
+        long uid;
+        long player;
         Assert.DoesNotThrow(() => LedgerRules.Parse(text, out world, out uid, out player));
     }
 

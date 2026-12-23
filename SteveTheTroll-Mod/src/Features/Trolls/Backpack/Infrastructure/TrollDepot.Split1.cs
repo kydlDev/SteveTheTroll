@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
@@ -59,7 +60,7 @@ internal static partial class TrollDepot
         double tookMs = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         ModLog.Info("TrollDepot: " + TrollTaming.Tag(troll) + " moved " + moved + " stack(s) into the depot, " + left +
                     " left, " + st.Built + " depot(s) built, " + st.InReach.Count + " depot chest(s) in reach, took " +
-                    tookMs.ToString("F1") + " ms");
+                    tookMs.ToString("F1", CultureInfo.InvariantCulture) + " ms");
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.MoveAll:518", RuleLog.StatusSeconds))
         {
             ModLog.Every("TrollDepot.MoveAll:518", RuleLog.StatusSeconds, $"TrollDepot.MoveAll: returns {moved} - left {left}");

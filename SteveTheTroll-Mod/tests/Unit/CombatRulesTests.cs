@@ -11,7 +11,9 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class CombatRulesTests
 {
-    private const float G2 = 30f * 30f, K2 = 70f * 70f, R2 = 20f * 20f;
+    private const float G2 = 30f * 30f;
+    private const float K2 = 70f * 70f;
+    private const float R2 = 20f * 20f;
 
     [Test]
     public void Guard_NoDefence_NoOwnerNear_Never()

@@ -1,8 +1,9 @@
 // TrollSaddle.cs - T-213: put on a ridden troll (modelled on the game's Sadle). The player's controls ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
@@ -31,10 +32,14 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
     private int _bigCount;
 
     private Rigidbody _body;
-    private int _camFrames, _camStutter;
+    private int _camFrames;
+    private int _camStutter;
     private Vector3 _camLast;
-    private float _camSum, _camSumSq, _camMax;
-    private float _gapMax, _stepMax;
+    private float _camSum;
+    private float _camSumSq;
+    private float _camMax;
+    private float _gapMax;
+    private float _stepMax;
     private Humanoid _human;
     private Vector3 _lastLocal;
     private bool _lastRun;
@@ -194,7 +199,8 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         // T-217 R7: only what THIS saddle switched off comes back on (each was enabled when it was caught, so "on" is
         // its state from before the ride); a component that is gone, or that something else has switched on again
         // meanwhile, is left alone and said so
-        int restored = 0, leftAlone = 0;
+        int restored = 0;
+        int leftAlone = 0;
         foreach (MonoBehaviour mb in _suspended)
         {
             if (mb != null && !mb.enabled)
@@ -234,7 +240,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
     public void OnUseStop(Player player)
     {
         string seatDistance = player != null && Seat != null
-            ? Vector3.Distance(player.transform.position, Seat.position).ToString("F1")
+            ? Vector3.Distance(player.transform.position, Seat.position).ToString("F1", CultureInfo.InvariantCulture)
             : "?";
         ModLog.Info(
             $"TrollSaddle: the game released the rider's control (Use key or too far from the " +

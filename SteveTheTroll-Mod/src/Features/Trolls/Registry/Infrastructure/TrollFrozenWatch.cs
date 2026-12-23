@@ -1,7 +1,8 @@
 // TrollFrozenWatch.cs - NEXT_STEPS item 4 (user 09:45 / 09:48): frozen-troll protection, ALWAYS on (not ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using SteveTheTroll.Configuration;
@@ -207,7 +208,7 @@ internal static partial class TrollFrozenWatch
             string leaveWhy = "it no longer belongs to this player";
             if (z == null)
             {
-                leaveWhy = "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0") +
+                leaveWhy = "its ZDO no longer exists (last known at " + dropped.Pos.ToString("F0", CultureInfo.InvariantCulture) +
                            ", stage " + dropped.Stage + ")";
             }
             else if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
@@ -315,7 +316,7 @@ internal static partial class TrollFrozenWatch
             if (w.Stage != FrozenStage.None)
             {
                 ModLog.State("troll " + z.m_uid, "frozen (" + w.Stage + ")", "moving",
-                    "moved " + flat.ToString("F1") + " m after " + (Time.time - w.StillSince).ToString("F0") + " s");
+                    "moved " + flat.ToString("F1", CultureInfo.InvariantCulture) + " m after " + (Time.time - w.StillSince).ToString("F0", CultureInfo.InvariantCulture) + " s");
             }
 
             w.Pos = pos;
@@ -410,18 +411,18 @@ internal static partial class TrollFrozenWatch
     {
         float still = Time.time - w.StillSince;
         string who = c != null ? TrollTaming.Tag(c) : "troll " + z.m_uid;
-        ModLog.State("troll " + z.m_uid, w.Stage.ToString(), stage.ToString(), "not moved for " + still.ToString("F0") +
-                                                                               " s at " + pos.ToString("F0") +
+        ModLog.State("troll " + z.m_uid, w.Stage.ToString(), stage.ToString(), "not moved for " + still.ToString("F0", CultureInfo.InvariantCulture) +
+                                                                               " s at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
                                                                                ", loaded " + (c != null) +
                                                                                ", owner here " + z.IsOwner());
         w.Stage = stage;
         switch (stage)
         {
             case FrozenStage.Reclaim:
-                ModLog.Info("TrollFrozenWatch: " + who + " has not moved for " + still.ToString("F0") +
+                ModLog.Info("TrollFrozenWatch: " + who + " has not moved for " + still.ToString("F0", CultureInfo.InvariantCulture) +
                             " s although it should be travelling - evidence dumped, player told");
-                FlightRecorder.Dump("TrollFrozenWatch: " + who + " has not moved for " + still.ToString("F0") +
-                                    " s although it should be travelling (at " + pos.ToString("F0") + ")");
+                FlightRecorder.Dump("TrollFrozenWatch: " + who + " has not moved for " + still.ToString("F0", CultureInfo.InvariantCulture) +
+                                    " s although it should be travelling (at " + pos.ToString("F0", CultureInfo.InvariantCulture) + ")");
                 Tell(w, pos, still);
                 if (!z.IsOwner())
                 {
@@ -442,7 +443,7 @@ internal static partial class TrollFrozenWatch
                     ModLog.Warn("TrollFrozenWatch: " + who +
                                 (dropped
                                     ? " rebuilt from its ZDO (frozen for "
-                                    : " could NOT be rebuilt, left as it is (frozen for ") + still.ToString("F0") +
+                                    : " could NOT be rebuilt, left as it is (frozen for ") + still.ToString("F0", CultureInfo.InvariantCulture) +
                                 " s); its ZDO " +
                                 (zdo != null && ZDOMan.instance.GetZDO(zdo.m_uid) != null
                                     ? "is still there"
@@ -455,7 +456,7 @@ internal static partial class TrollFrozenWatch
 
                 break;
             case FrozenStage.CatchUp:
-                ModLog.Warn("TrollFrozenWatch: " + who + " still frozen after " + still.ToString("F0") +
+                ModLog.Warn("TrollFrozenWatch: " + who + " still frozen after " + still.ToString("F0", CultureInfo.InvariantCulture) +
                             " s - it is moved along its route");
                 break;
         }

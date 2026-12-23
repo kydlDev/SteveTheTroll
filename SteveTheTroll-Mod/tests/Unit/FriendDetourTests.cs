@@ -10,7 +10,8 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class FriendDetourTests
 {
-    private static readonly GroundPoint Me = new(0f, 0f), Goal = new(0f, 20f);
+    private static readonly GroundPoint Me = new(0f, 0f);
+    private static readonly GroundPoint Goal = new(0f, 20f);
 
     [Test]
     public void A_friend_on_the_line_ahead_is_in_the_way()

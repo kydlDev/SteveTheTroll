@@ -20,9 +20,11 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollSpacing
 {
-    private const float RefreshSeconds = 0.5f, StepMetres = 2f;
+    private const float RefreshSeconds = 0.5f;
+    private const float StepMetres = 2f;
     private static readonly List<Character> Followers = new();
-    private static readonly float[] OtherX = new float[24], OtherZ = new float[24];
+    private static readonly float[] OtherX = new float[24];
+    private static readonly float[] OtherZ = new float[24];
     private static float _nextRefresh;
 
     /// <summary>
@@ -62,7 +64,8 @@ internal static class TrollSpacing
             }
         }
 
-        float dx, dz;
+        float dx;
+        float dz;
         bool pushed = SpacingRules.Push(pos.x, pos.z, new SpacingNeighbours(OtherX, OtherZ, n), self.GetInstanceID(),
             out dx, out dz);
         if (pushed)

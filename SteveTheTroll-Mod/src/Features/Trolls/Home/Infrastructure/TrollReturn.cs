@@ -1,6 +1,7 @@
 // TrollReturn.cs - D-162 (user 2026-10-31): a tamed troll that ends up further than 2000 m from its hub ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Diagnostics.Contracts;
@@ -50,7 +51,8 @@ internal sealed class TrollReturn : MonoBehaviour
     private TrollContext _ctx;
 
     private HubInfo _hub;
-    private float _nextLog, _start;
+    private float _nextLog;
+    private float _start;
 
     /// The hub the troll should walk back to: the one chosen by hand if it still exists, else its owner's nearest (any
     /// distance). `distance` = flat metres (-1 = none).
@@ -187,16 +189,16 @@ internal sealed class TrollReturn : MonoBehaviour
             Character prey = ai.GetTargetCreature();
             bool follow = ai.GetFollowTarget() != null;
             ModLog.Decision("TrollReturn.start", "no walk back", "troll " + TrollTaming.Tag(c) + ", " +
-                                                                 d.ToString("F0") + " m from hub, owner here " +
+                                                                 d.ToString("F0", CultureInfo.InvariantCulture) + " m from hub, owner here " +
                                                                  facts[0] + ", follow order " + follow +
                                                                  ", pipeline ok " + facts[2]);
             if (!facts[2] && facts[0])
             {
                 FlightRecorder.Dump("TrollReturn: the start pipeline failed for " + TrollTaming.Tag(c) +
-                                    " although this client owns it (" + d.ToString("F0") + " m from the hub)");
+                                    " although this client owns it (" + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub)");
             }
 
-            ModLog.Verbose("TrollReturn: " + TrollTaming.Tag(c) + " is " + d.ToString("F0") + " m from " +
+            ModLog.Verbose("TrollReturn: " + TrollTaming.Tag(c) + " is " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " +
                            hub.Name + " but does not walk back - owner here " + facts[0] + ", follow order " + follow +
                            ", arriving " + (c.GetComponent<TrollArrival>() != null) + ", owner wears slippers " +
                            TrollHome.OwnerWears(c) + ", AI target " + (prey != null ? prey.name : "none") +
@@ -222,15 +224,15 @@ internal sealed class TrollReturn : MonoBehaviour
         r._hub = hub;
         r._start = Time.time;
         ai.SetPatrolPoint();
-        ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is " + d.ToString("F0") + " m from " + hub.Name +
-                    " (more than " + HubRules.AutoReach.ToString("0") +
-                    " m) and has no follow order - walks back to the " + HubRules.FarmLeash.ToString("0") +
+        ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " + hub.Name +
+                    " (more than " + HubRules.AutoReach.ToString("0", CultureInfo.InvariantCulture) +
+                    " m) and has no follow order - walks back to the " + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
                     " m farm zone");
         if (Player.m_localPlayer != null && TrollTaming.Owner(c) == Player.m_localPlayer.GetPlayerID())
         {
             Notify.Show(
-                Loc.T("stevethetroll_hub_return", TrollTaming.ShownName(r), d.ToString("0"), hub.Name,
-                    HubRules.FarmLeash.ToString("0")), Notify.Kind.Farm);
+                Loc.T("stevethetroll_hub_return", TrollTaming.ShownName(r), d.ToString("0", CultureInfo.InvariantCulture), hub.Name,
+                    HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Farm);
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.BeginReturn:0", RuleLog.StatusSeconds))
@@ -348,8 +350,8 @@ internal sealed class TrollReturn : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TrollReturn.walk." + c.GetInstanceID(), 30d,
-                    TrollTaming.Tag(c) + " " + d.ToString("F0") + " m from " + _hub.Name +
-                    ", walking back for " + (Time.time - _start).ToString("F0") + " s");
+                    TrollTaming.Tag(c) + " " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " + _hub.Name +
+                    ", walking back for " + (Time.time - _start).ToString("F0", CultureInfo.InvariantCulture) + " s");
             }
         }
 
@@ -358,7 +360,8 @@ internal sealed class TrollReturn : MonoBehaviour
         Vector3 ahead = transform.position + dir.normalized * Mathf.Min(WaypointMetres, dir.magnitude);
         // D-167: the walk back had no stuck detection at all; a hub is never abandoned, so a failed cycle only starts
         // the next one (turning the other way first)
-        long ka, kb;
+        long ka;
+        long kb;
         RecoveryKeys.KeyOfHub(_hub.Pos, out ka, out kb);
         if (!rec.Tick(dt, _hub.Pos, ka, kb, false, true, null))
         {
@@ -390,7 +393,7 @@ internal sealed class TrollReturn : MonoBehaviour
             rr.Reached();
         }
         ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is back inside the farm zone of " + _hub.Name + " (" +
-                    d.ToString("F0") + " m, " + (Time.time - _start).ToString("F0") + " s) - farms again");
+                    d.ToString("F0", CultureInfo.InvariantCulture) + " m, " + (Time.time - _start).ToString("F0", CultureInfo.InvariantCulture) + " s) - farms again");
         string name = _hub.Name;
         if (Player.m_localPlayer != null && TrollTaming.Owner(c) == Player.m_localPlayer.GetPlayerID())
         {

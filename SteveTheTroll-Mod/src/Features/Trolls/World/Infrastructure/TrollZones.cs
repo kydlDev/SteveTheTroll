@@ -29,7 +29,8 @@ namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 /// </summary>
 internal static partial class TrollZones
 {
-    private const float TickSeconds = 1f, ZoneSize = 64f;
+    private const float TickSeconds = 1f;
+    private const float ZoneSize = 64f;
 
     private const int
         MaxClaimsPerTick =
@@ -63,7 +64,8 @@ internal static partial class TrollZones
     private static readonly List<ZoneObjects> Cached = new();
     private static readonly Dictionary<Vector2s, ZoneObjects> CachePool = new();
     private static readonly HashSet<ZDO> CacheSeen = new();
-    private static readonly HashSet<ZDOID> LastClaimed = new(), NowClaimed = new();
+    private static readonly HashSet<ZDOID> LastClaimed = new();
+    private static readonly HashSet<ZDOID> NowClaimed = new();
     private static readonly object[] FindArgs = new object[3];
     private static readonly object[] PokeArgs = new object[1];
     private static object _visited;
@@ -72,12 +74,22 @@ internal static partial class TrollZones
         VisitedType != null ? VisitedType.GetMethod("Clear", Type.EmptyTypes) : null;
 
     private static readonly Stopwatch Clock = new();
-    private static double _tickMs, _tickMaxMs, _createMs, _createMaxMs;
-    private static int _tickCount, _createCount, _scanned, _claimedTotal, _reclaimed;
-    private static float _nextStats, _nextZoneLog;
-    private static double _fullMs, _fullMaxMs;
+    private static double _tickMs;
+    private static double _tickMaxMs;
+    private static double _createMs;
+    private static double _createMaxMs;
+    private static int _tickCount;
+    private static int _createCount;
+    private static int _scanned;
+    private static int _claimedTotal;
+    private static int _reclaimed;
+    private static float _nextStats;
+    private static float _nextZoneLog;
+    private static double _fullMs;
+    private static double _fullMaxMs;
     private static int _fullCount;
-    private static long _findTicks, _claimTicks;
+    private static long _findTicks;
+    private static long _claimTicks;
     private static readonly StringBuilder _zoneLines = new();
 
     private static int _scanIndex;
@@ -180,7 +192,8 @@ internal static partial class TrollZones
 
     private readonly struct Sim
     {
-        internal readonly int Near, Total;
+        internal readonly int Near;
+        internal readonly int Total;
         internal readonly bool Classic;
 
         internal Sim(int near, int total, bool classic)

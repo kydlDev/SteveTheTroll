@@ -84,7 +84,9 @@ internal sealed class RouteClearWatch : MonoBehaviour
     /// Flat distance of `point` from the segment a-b.
     internal static float DistanceToSegment(Vector3 point, Vector3 a, Vector3 b)
     {
-        Vector2 p = new(point.x, point.z), s = new(a.x, a.z), e = new(b.x, b.z);
+        Vector2 p = new(point.x, point.z);
+        Vector2 s = new(a.x, a.z);
+        Vector2 e = new(b.x, b.z);
         Vector2 line = e - s;
         float length2 = line.sqrMagnitude;
         float t = length2 < 0.0001f ? 0f : Mathf.Clamp01(Vector2.Dot(p - s, line) / length2);
@@ -98,7 +100,8 @@ internal sealed class RouteClearWatch : MonoBehaviour
             return 0;
         }
 
-        Vector3 from = transform.position, to = ArenaTestHooks.Spot;
+        Vector3 from = transform.position;
+        Vector3 to = ArenaTestHooks.Spot;
         Vector3 middle = (from + to) * 0.5f;
         float reach = Vector3.Distance(from, to) * 0.5f + _halfWidth + 1f;
         TrollFarming.Gather(middle, reach, _found);

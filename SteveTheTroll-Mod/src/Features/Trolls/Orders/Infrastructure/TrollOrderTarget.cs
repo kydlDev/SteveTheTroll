@@ -1,5 +1,6 @@
 // TrollOrderTarget.cs - Which troll the player is looking at (split out of TrollOrders, release gate G04)
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -126,7 +127,7 @@ internal static class TrollOrderTarget
             dir = (at - cam.position).normalized;
             TrollOrders._lastRay = "aimed by a test at " + TrollOrders.AimOverride.name + "; ";
             ModLog.Info("TrollOrders: attack-key ray aimed at " + TrollOrders.AimOverride.name + " by a test (" +
-                        Vector3.Distance(cam.position, at).ToString("F1") + " m)");
+                        Vector3.Distance(cam.position, at).ToString("F1", CultureInfo.InvariantCulture) + " m)");
             TrollOrders.AimOverride = null;
         }
 
@@ -182,7 +183,7 @@ internal static class TrollOrderTarget
 
         if (!done)
         {
-            TrollOrders._lastRay += "nothing hit within " + TrollOrders.RayMetres.ToString("F0") + " m";
+            TrollOrders._lastRay += "nothing hit within " + TrollOrders.RayMetres.ToString("F0", CultureInfo.InvariantCulture) + " m";
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.RayLook:192", RuleLog.StatusSeconds))
@@ -212,15 +213,15 @@ internal static class TrollOrderTarget
             if (IsSource(g))
             {
                 source = g;
-                TrollOrders._lastRay += "hit source " + g.name + " at " + hit.distance.ToString("F1") + " m";
+                TrollOrders._lastRay += "hit source " + g.name + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
                 ModLog.Info(TrollOrders.KeyLog + g.name + " (" + TrollFarming.KindOf(g) + ") at " +
-                            hit.distance.ToString("F1") + " m");
+                            hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m");
             }
             else
             {
                 TrollOrders._lastRay += "hit " + col.name + " of " + col.transform.root.name + " at " +
-                                        hit.distance.ToString("F1") + " m (nothing to attack)";
-                ModLog.Info(TrollOrders.KeyLog + col.name + " (nothing to attack) at " + hit.distance.ToString("F1") +
+                                        hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m (nothing to attack)";
+                ModLog.Info(TrollOrders.KeyLog + col.name + " (nothing to attack) at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) +
                             " m");
             }
         }
@@ -247,14 +248,14 @@ internal static class TrollOrderTarget
                 ignoredWhy = "dead";
             }
 
-            TrollOrders._lastRay += "first hit " + ch.name + " at " + distance.ToString("F1") + " m ignored (" +
+            TrollOrders._lastRay += "first hit " + ch.name + " at " + distance.ToString("F1", CultureInfo.InvariantCulture) + " m ignored (" +
                                     ignoredWhy + ")";
         }
         else
         {
-            TrollOrders._lastRay += "hit creature " + ch.name + " (" + col.name + ") at " + distance.ToString("F1") +
+            TrollOrders._lastRay += "hit creature " + ch.name + " (" + col.name + ") at " + distance.ToString("F1", CultureInfo.InvariantCulture) +
                                     " m";
-            ModLog.Info(TrollOrders.KeyLog + ch.name + " at " + distance.ToString("F1") + " m");
+            ModLog.Info(TrollOrders.KeyLog + ch.name + " at " + distance.ToString("F1", CultureInfo.InvariantCulture) + " m");
             target = ch;
         }
 

@@ -100,8 +100,10 @@ internal sealed partial class HalterVisual
         LineRenderer lr = _lines[i];
         if (lr != null && _leashFrom[i] != null && _leashTo[i] != null)
         {
-            Vector3 a = _leashFrom[i].position, b = _leashTo[i].position;
-            float side = i == 0 ? -1f : 1f, wide = ModSettings.RideReinWiden.Value;
+            Vector3 a = _leashFrom[i].position;
+            Vector3 b = _leashTo[i].position;
+            float side = i == 0 ? -1f : 1f;
+            float wide = ModSettings.RideReinWiden.Value;
             Vector3[] way = _way;
             way[0] = a;
             way[1] = _head.TransformPoint(new Vector3(side * 1.25f * wide, 6.25f, 1.25f));

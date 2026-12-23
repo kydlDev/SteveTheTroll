@@ -1,5 +1,6 @@
 // TrollHomeSpot.cs - D-097 (user: "when you log out, they are brought as close as 15m from the bed, not ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -16,9 +17,14 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollHomeSpot
 {
-    internal const int PerRing = 24, Rings = 6;
-    internal const float RingStep = 3f, Lift = 0.5f, FarLift = 1.5f, TrollRadius = 1.6f;
-    private static int _pieceMask, _roofMask;
+    internal const int PerRing = 24;
+    internal const int Rings = 6;
+    internal const float RingStep = 3f;
+    internal const float Lift = 0.5f;
+    internal const float FarLift = 1.5f;
+    internal const float TrollRadius = 1.6f;
+    private static int _pieceMask;
+    private static int _roofMask;
 
     /// Pure: the n-th candidate around the bed (0 = first), flat offset from the bed. Ring k = n / PerRing at radius +
     /// k *
@@ -36,7 +42,8 @@ internal static class TrollHomeSpot
             n = 0;
         }
 
-        int ring = n / PerRing, k = n % PerRing;
+        int ring = n / PerRing;
+        int k = n % PerRing;
         float a = (k + ring % 2 * 0.5f) * Mathf.PI * 2f / PerRing;
         float r = radius + ring * RingStep;
         var candidateResult = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
@@ -79,7 +86,7 @@ internal static class TrollHomeSpot
         Vector3 plain = bed + Candidate(index, radius);
         plain.y = Ground(plain, out bool _) + FarLift;
         ModLog.Warn("TrollHomeSpot: no free spot around the bed for troll " + (index + 1) + " - plain ring point " +
-                    plain.ToString("F1"));
+                    plain.ToString("F1", CultureInfo.InvariantCulture));
         Vector3 plainResult = plain;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Spot:92", RuleLog.StatusSeconds))
         {

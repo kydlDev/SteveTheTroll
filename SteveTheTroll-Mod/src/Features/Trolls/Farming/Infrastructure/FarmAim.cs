@@ -32,7 +32,9 @@ internal static class FarmAim
         }
 
         Bounds b = hit.bounds;
-        Vector3 p, a, e;
+        Vector3 p;
+        Vector3 a;
+        Vector3 e;
         if (target.GetComponent<TreeBase>() != null)
         {
             p = target.transform.position;
@@ -71,7 +73,8 @@ internal static class FarmAim
         }
 
         a = b = Vector3.zero;
-        Vector3 centre, size;
+        Vector3 centre;
+        Vector3 size;
         bool longAxis;
         if (Shape(c, out centre, out size))
         {
@@ -83,7 +86,8 @@ internal static class FarmAim
                 k = 0;
             }
 
-            float longest = world[k], other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
+            float longest = world[k];
+            float other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
             longAxis = longest >= 1.5f * other;
             if (longAxis)
             {

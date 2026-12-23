@@ -1,9 +1,10 @@
 // TrollFarming.cs - T-008d step 1 (D-038 / D-044, "Go farm"): a tamed troll gathers its focus item. It ...
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -43,8 +44,12 @@ internal static partial class TrollFarming
 
     private static readonly Dictionary<int, FarmSourceCache> Known = new();
 
-    private static long _gatherTicks, _gatherWorst;
-    private static int _gatherCalls, _gatherScene, _gatherCands, _gatherNear;
+    private static long _gatherTicks;
+    private static long _gatherWorst;
+    private static int _gatherCalls;
+    private static int _gatherScene;
+    private static int _gatherCands;
+    private static int _gatherNear;
     private static float _nextGatherLog;
 
     private static readonly Dictionary<int, FarInfo> FarKnown = new();
@@ -389,9 +394,9 @@ internal static partial class TrollFarming
             _nextGatherLog = Time.time + 5f;
             double perMs = 1000.0 / Stopwatch.Frequency;
             ModLog.Verbose("TrollFarming: last 5 s - Gather " + _gatherCalls + "x, total " +
-                           (_gatherTicks * perMs).ToString("F2") + " ms, avg " +
-                           (_gatherTicks * perMs / _gatherCalls).ToString("F3") + " ms, worst " +
-                           (_gatherWorst * perMs).ToString("F2")
+                           (_gatherTicks * perMs).ToString("F2", CultureInfo.InvariantCulture) + " ms, avg " +
+                           (_gatherTicks * perMs / _gatherCalls).ToString("F3", CultureInfo.InvariantCulture) + " ms, worst " +
+                           (_gatherWorst * perMs).ToString("F2", CultureInfo.InvariantCulture)
                            + " ms; scene " + _gatherScene / _gatherCalls + " object(s), " + _gatherNear / _gatherCalls +
                            " within range by their ZDO position, " +
                            _gatherCands / _gatherCalls + " candidate(s) per call");
@@ -420,7 +425,8 @@ internal static partial class TrollFarming
         hit = null;
         float r2 = area.Range * area.Range;
         var scan = new ScanBest { Counts = new int[3], BestD = float.MaxValue };
-        int seen = 0, skipped = 0;
+        int seen = 0;
+        int skipped = 0;
         foreach (Candidate c in cands)
         {
             if (c.G != null && (c.Pos - center).sqrMagnitude <= r2)
@@ -496,7 +502,8 @@ internal sealed class FarmSourceCache : MonoBehaviour
     private readonly Dictionary<string, bool> _yields = new();
     internal Collider Collider;
     internal bool IsTree;
-    internal int MinTier, Tier = TamingRules.TierNone;
+    internal int MinTier;
+    internal int Tier = TamingRules.TierNone;
     internal string PrefabName = "";
     internal bool Young; // D-153: sapling / bush by name
 

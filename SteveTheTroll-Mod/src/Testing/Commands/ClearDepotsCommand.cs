@@ -58,7 +58,9 @@ internal sealed class ClearDepotsCommand : SttCommand
     {
         int frameHash = DepotPrefab.Name.GetStableHashCode();
         List<ZDO> gone = Ours(at, radius, frameHash);
-        int frames = 0, chests = 0, loaded = 0;
+        int frames = 0;
+        int chests = 0;
+        int loaded = 0;
         long me = ZDOMan.GetSessionID();
         foreach (ZDO z in gone)
         {

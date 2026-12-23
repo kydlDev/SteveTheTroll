@@ -1,7 +1,8 @@
 // TestHooks.Part3.cs - Part 3 of TestHooks (split out so the class stays under the size limit)
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -92,8 +93,8 @@ internal static partial class TestHooks
 
         FillBackpack(troll);
         int stacks = BackpackStacks(troll);
-        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + _spotTarget.ToString("F0") + ", player at " +
-                    Player.m_localPlayer.transform.position.ToString("F0") + ", " + stacks + " stack(s) in the pack");
+        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + _spotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", player at " +
+                    Player.m_localPlayer.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + stacks + " stack(s) in the pack");
         return stacks;
     }
 
@@ -156,7 +157,8 @@ internal static partial class TestHooks
     [TestHook("stt.depotTake")]
     private static int DepotTake(GameObject frame, int index = -1)
     {
-        int n = 0, i = -1;
+        int n = 0;
+        int i = -1;
         foreach (Container c in TrollDepotBuild.ChestsOf(frame))
         {
             i++;
@@ -213,7 +215,7 @@ internal static partial class TestHooks
         float d = HubGeometry.Flat(_spotTarget - troll.transform.position);
         if (d <= metres)
         {
-            ModLog.Info("TestHooks: the troll reached its remembered spot (" + d.ToString("F1") + " m)");
+            ModLog.Info("TestHooks: the troll reached its remembered spot (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         }
 
         return d <= metres;
@@ -314,7 +316,8 @@ internal static partial class TestHooks
         FakeHubs.Add(z);
         int known = HubRegistry.All(true).Count;
         var scan = new List<ZDO>();
-        int idx = 0, guard = 0;
+        int idx = 0;
+        int guard = 0;
         bool scanDone;
         do
         {
@@ -431,9 +434,9 @@ internal static partial class TestHooks
         float gained = hub != null
             ? HubGeometry.Flat(hub.Pos - was) - HubGeometry.Flat(hub.Pos - troll.transform.position)
             : float.NaN;
-        string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1") + " m, " +
-                   gained.ToString("F1") + " m closer to the hub, real speed " +
-                   c.GetVelocity().magnitude.ToString("F1") + " m/s";
+        string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1", CultureInfo.InvariantCulture) + " m, " +
+                   gained.ToString("F1", CultureInfo.InvariantCulture) + " m closer to the hub, real speed " +
+                   c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s";
         ModLog.Info("TestHooks: moveSample - " + s);
         return s;
     }

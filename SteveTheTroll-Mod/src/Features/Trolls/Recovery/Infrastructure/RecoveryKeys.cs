@@ -32,7 +32,8 @@ internal static class RecoveryKeys
             return false;
         }
 
-        long a, b;
+        long a;
+        long b;
         KeyOf(resource, out a, out b);
         bool isBlacklisted = TrollRecovery.Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time);
         if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds))

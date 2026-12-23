@@ -11,7 +11,8 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class HubSelectionTests
 {
-    private const long Me = 1, Other = 2;
+    private const long Me = 1;
+    private const long Other = 2;
 
     private static int Nearest(long owner, long[] owners, float[] dists, out float d)
     {

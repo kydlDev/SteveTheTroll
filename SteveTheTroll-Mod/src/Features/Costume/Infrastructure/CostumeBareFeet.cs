@@ -21,8 +21,10 @@ internal sealed class CostumeBareFeet : MonoBehaviour
     internal const float MinFootWeight = 0.3f;
 
     private MaterialPropertyBlock _block;
-    private SkinnedMeshRenderer _body, _feet;
-    private Mesh _builtFrom, _mesh;
+    private SkinnedMeshRenderer _body;
+    private SkinnedMeshRenderer _feet;
+    private Mesh _builtFrom;
+    private Mesh _mesh;
     private bool _failed;
     private int _logged = -1;
 

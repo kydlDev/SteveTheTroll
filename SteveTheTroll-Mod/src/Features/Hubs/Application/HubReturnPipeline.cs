@@ -32,7 +32,8 @@ internal struct HubReturnInput
 /// </summary>
 internal sealed class HubReturnPipeline
 {
-    internal const string NotOwner = "another client owns the troll", NoHub = "the troll has no hub";
+    internal const string NotOwner = "another client owns the troll";
+    internal const string NoHub = "the troll has no hub";
 
     private readonly OperationPipeline<HubReturnInput, bool> _start;
     private readonly OperationPipeline<HubReturnInput, HubRules.ReturnStep> _step;

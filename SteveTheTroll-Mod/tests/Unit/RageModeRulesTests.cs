@@ -12,7 +12,9 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class RageModeRulesTests
 {
-    private const float Extend = 5f, Max = 30f, Lock = 30f;
+    private const float Extend = 5f;
+    private const float Max = 30f;
+    private const float Lock = 30f;
 
     private static RageState Raging(float startedAt, float endsAt)
     {

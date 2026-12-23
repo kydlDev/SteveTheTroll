@@ -134,8 +134,8 @@ public class ModContentTests
         }
 
         // item descriptions are built as token + "_desc"
-        var unused = Texts().Keys.Where(k => !used.Contains(k) && !all.Any(p => p.EndsWith("_") && k.StartsWith(p))
-                                                               && !(k.EndsWith("_desc") &&
+        var unused = Texts().Keys.Where(k => !used.Contains(k) && !all.Any(p => p.EndsWith("_", StringComparison.Ordinal) && k.StartsWith(p, StringComparison.Ordinal))
+                                                               && !(k.EndsWith("_desc", StringComparison.Ordinal) &&
                                                                     used.Contains(k.Substring(0, k.Length - 5))))
             .ToList();
         if (unused.Count > 0)
@@ -158,7 +158,7 @@ public class ModContentTests
         int at = Array.IndexOf(lines, "Assets:");
         Assert.That(at, Is.GreaterThanOrEqualTo(0), "manifest has an Assets list");
         var list = new List<string>();
-        for (int i = at + 1; i < lines.Length && lines[i].StartsWith("- "); i++)
+        for (int i = at + 1; i < lines.Length && lines[i].StartsWith("- ", StringComparison.Ordinal); i++)
         {
             list.Add(lines[i].Substring(2).Trim());
         }
@@ -170,7 +170,7 @@ public class ModContentTests
     public void Bundle_CodeLoadsOnlyThroughBundleAssets()
     {
         var direct = CodeFiles()
-            .Where(f => Path.GetFileName(f) != "BundleAssets.cs" && f.StartsWith(Src) &&
+            .Where(f => Path.GetFileName(f) != "BundleAssets.cs" && f.StartsWith(Src, StringComparison.Ordinal) &&
                         File.ReadAllText(f).Contains("LoadAsset<")).Select(Path.GetFileName).ToList();
         Assert.That(direct, Is.Empty,
             "LoadAsset outside BundleAssets: its name would not be checked against the bundle");

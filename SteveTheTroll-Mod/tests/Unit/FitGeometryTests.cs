@@ -1,5 +1,6 @@
 // FitGeometryTests.cs - SteveTheTroll.Fit.FitGeometry: the pure fit maths shared by the mod and the Unity fit ...
 
+using System.Globalization;
 using System;
 using FsCheck;
 using UnityEngine;
@@ -46,7 +47,7 @@ public class FitGeometryTests
     private static void Near(Vector3 expected, Vector3 actual, float eps = Eps)
     {
         Assert.That((expected - actual).magnitude, Is.LessThan(eps),
-            "expected " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
+            "expected " + expected.ToString("F4", CultureInfo.InvariantCulture) + ", got " + actual.ToString("F4", CultureInfo.InvariantCulture));
     }
 
     private static float Yaw(Vector3 v)
@@ -366,7 +367,8 @@ public class FitGeometryTests
                                        select Tuple.Create(Math.Min(a, b), Math.Max(a, b));
         Props.Check(Prop.ForAll(gen.ToArbitrary(), p =>
         {
-            float lo = F("ToeWeight", p.Item1), hi = F("ToeWeight", p.Item2);
+            float lo = F("ToeWeight", p.Item1);
+            float hi = F("ToeWeight", p.Item2);
             return lo >= 0f && hi <= 1f && lo <= hi + 1e-6f &&
                    Mathf.Abs(F("ToeWeight", p.Item1) + F("ToeWeight", -p.Item1) - 1f) < 1e-4f;
         }));

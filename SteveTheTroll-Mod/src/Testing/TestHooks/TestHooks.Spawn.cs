@@ -1,8 +1,9 @@
 // TestHooks.Spawn.cs - Spawn helpers of the test hooks (split from TestHooks.cs: class-size gate G04)
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using System;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -21,7 +22,7 @@ internal static partial class TestHooks
         {
             throw new InvalidOperationException("troll offset (" + dx + ", " + dz +
                                                 ") is not in front of the player (facing " +
-                                                fwd.normalized.ToString("F2") + ") - spawn trolls in front (D-172)");
+                                                fwd.normalized.ToString("F2", CultureInfo.InvariantCulture) + ") - spawn trolls in front (D-172)");
         }
 
         if (off.magnitude < minMetres)
@@ -31,8 +32,8 @@ internal static partial class TestHooks
 
         Vector3 at = p.transform.position + off;
         at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
-        ModLog.Info("TestHooks: troll spawned " + off.magnitude.ToString("F1") + " m from the player at " +
-                    at.ToString("F0") + (off.magnitude > new Vector2(dx, dz).magnitude + 0.1f
+        ModLog.Info("TestHooks: troll spawned " + off.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the player at " +
+                    at.ToString("F0", CultureInfo.InvariantCulture) + (off.magnitude > new Vector2(dx, dz).magnitude + 0.1f
                         ? " (pushed out to " + minMetres + " m)"
                         : ""));
         ModLog.Info("TestHooks: ground under the spawn " + GroundProbe(at));
@@ -104,11 +105,11 @@ internal static partial class TestHooks
     {
         var sb = new StringBuilder();
         sb.Append("terrain ").Append(WorldGenerator.instance != null
-                ? WorldGenerator.instance.GetHeight(at.x, at.z).ToString("F1")
+                ? WorldGenerator.instance.GetHeight(at.x, at.z).ToString("F1", CultureInfo.InvariantCulture)
                 : "?")
-            .Append(", GetGroundHeight ").Append(ZoneSystem.instance.GetGroundHeight(at).ToString("F1"))
-            .Append(", liquid ").Append(Floating.GetLiquidLevel(at).ToString("F1"))
-            .Append(", sea ").Append(ZoneSystem.instance.m_waterLevel.ToString("F0")).Append("; hits down from +30 m:");
+            .Append(", GetGroundHeight ").Append(ZoneSystem.instance.GetGroundHeight(at).ToString("F1", CultureInfo.InvariantCulture))
+            .Append(", liquid ").Append(Floating.GetLiquidLevel(at).ToString("F1", CultureInfo.InvariantCulture))
+            .Append(", sea ").Append(ZoneSystem.instance.m_waterLevel.ToString("F0", CultureInfo.InvariantCulture)).Append("; hits down from +30 m:");
         RaycastHit[] hits = Physics.RaycastAll(at + Vector3.up * 30f, Vector3.down, 120f, ~0,
             QueryTriggerInteraction.Collide);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -122,7 +123,7 @@ internal static partial class TestHooks
 
             sb.Append(' ').Append(h.collider.transform.root.name).Append('/').Append(h.collider.name).Append('[')
                 .Append(LayerMask.LayerToName(h.collider.gameObject.layer))
-                .Append(h.collider.isTrigger ? ",trigger" : "").Append("]@").Append(h.point.y.ToString("F1"));
+                .Append(h.collider.isTrigger ? ",trigger" : "").Append("]@").Append(h.point.y.ToString("F1", CultureInfo.InvariantCulture));
         }
 
         if (hits.Length == 0)

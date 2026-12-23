@@ -17,7 +17,10 @@ internal sealed class ThrownRock : MonoBehaviour
 {
     private const string PrefabName = "troll_throw_projectile";
     private Vector3 _start;
-    private float _startedAt, _seconds, _apex, _damage;
+    private float _startedAt;
+    private float _seconds;
+    private float _apex;
+    private float _damage;
     private Character _target;
     private Character _thrower;
 

@@ -1,10 +1,11 @@
 // TrollLedger.cs - NEXT_STEPS item 4, step 4: the troll ledger, ...
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
+using System;
 using BepInEx;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -28,7 +29,8 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// </summary>
 internal static partial class TrollLedger
 {
-    private const float WriteSeconds = 30f, ReconcileDelay = 20f;
+    private const float WriteSeconds = 30f;
+    private const float ReconcileDelay = 20f;
 
     // Performance (user 2026-11-17): the troll ZDOs of the world are gathered by a background scan, at most
     // ScanBudgetMs per frame (ScanStep, called every frame by TrollRegistry.Tick), a new pass every WriteSeconds.
@@ -39,9 +41,12 @@ internal static partial class TrollLedger
     private static int _scanIndex;
     private static HashSet<string> _scanIds;
     private static float _scanDoneAt = -1f;
-    private static float _next, _joinedAt = -1f;
-    private static string _last = "", _worldKey = "";
-    private static bool _reconciled, _read;
+    private static float _next;
+    private static float _joinedAt = -1f;
+    private static string _last = "";
+    private static string _worldKey = "";
+    private static bool _reconciled;
+    private static bool _read;
     private static List<LedgerEntry> _previous = new();
 
     private static bool _lastWritten;
@@ -268,7 +273,8 @@ internal static partial class TrollLedger
         try
         {
             string world;
-            long uid, player;
+            long uid;
+            long player;
             List<LedgerEntry> list =
                 LedgerRules.Parse(File.ReadAllText(path, Encoding.UTF8), out world, out uid, out player);
             if (!LedgerRules.Matches(world, uid, ZNet.instance.GetWorldName(), ZNet.instance.GetWorldUID()))
@@ -368,7 +374,7 @@ internal static partial class TrollLedger
             {
                 ModLog.Every("TrollLedger.scan", 300d,
                     "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
-                    " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00") + " ms)");
+                    " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " ms)");
             }
 
             _scan = null;

@@ -1,5 +1,6 @@
 // TrollFarmer.Travel.cs - Part of TrollFarmer: the long walk to a remembered spot or home (split out so the ...
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -83,7 +84,7 @@ internal sealed partial class TrollFarmer
 
         StartTravel(spot, true);
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " walks on to its remembered spot " +
-                    spot.ToString("F0") + " (" + HubGeometry.Flat(spot - transform.position).ToString("F0") +
+                    spot.ToString("F0", CultureInfo.InvariantCulture) + " (" + HubGeometry.Flat(spot - transform.position).ToString("F0", CultureInfo.InvariantCulture) +
                     " m, the walk survived a reload)");
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:97", RuleLog.StatusSeconds))
         {
@@ -130,7 +131,7 @@ internal sealed partial class TrollFarmer
         if (d <= TravelArriveMetres)
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " arrived at the far farm place " +
-                        _travelTo.ToString("F0") + " (" + (Time.time - _travelStart).ToString("F0") +
+                        _travelTo.ToString("F0", CultureInfo.InvariantCulture) + " (" + (Time.time - _travelStart).ToString("F0", CultureInfo.InvariantCulture) +
                         " s) - searches there");
             TrollRecovery rr = GetComponent<TrollRecovery>();
             if (rr != null)
@@ -143,9 +144,9 @@ internal sealed partial class TrollFarmer
         }
         else if (Time.time - _travelStart > TravelMaxSeconds)
         {
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to " + _travelTo.ToString("F0") +
-                        " (" + d.ToString("F0") + " m left, walked too long) - gives that place up for " +
-                        FarmSpotMemory.FarBadSeconds.ToString("0") + " s");
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to " + _travelTo.ToString("F0", CultureInfo.InvariantCulture) +
+                        " (" + d.ToString("F0", CultureInfo.InvariantCulture) + " m left, walked too long) - gives that place up for " +
+                        FarmSpotMemory.FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
             EndTravel(true);
             result = !Travelling;
         }
@@ -168,7 +169,8 @@ internal sealed partial class TrollFarmer
     private bool Walk(float dt, float d)
     {
         // D-167: stuck detection, rage and detours are TrollRecovery
-        long ka, kb;
+        long ka;
+        long kb;
         RecoveryKeys.KeyOfPlace(_travelTo, out ka, out kb);
         var rec = TrollRecovery.Of(this);
         bool drove = rec.Tick(dt, _travelTo, ka, kb, true, true, null);
@@ -179,10 +181,10 @@ internal sealed partial class TrollFarmer
         }
         else if (rec.TakeAbandon())
         {
-            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to " + _travelTo.ToString("F0") +
-                        " (" + d.ToString("F0") +
+            ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to " + _travelTo.ToString("F0", CultureInfo.InvariantCulture) +
+                        " (" + d.ToString("F0", CultureInfo.InvariantCulture) +
                         " m left, two complete recovery cycles failed) - gives that place up for " +
-                        FarmSpotMemory.FarBadSeconds.ToString("0") + " s");
+                        FarmSpotMemory.FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
             EndTravel(true);
             result = !Travelling;
         }

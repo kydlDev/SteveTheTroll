@@ -1,5 +1,6 @@
 // SpawnHold.cs - / 2026-11-05 (gate run 1 + ecosystem run, instruction-latency): a troll spawned 70 m ...
 
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -49,9 +50,9 @@ internal sealed class SpawnHold : MonoBehaviour
 
         ModLog.Info("SpawnHold: " + name +
                     (ready
-                        ? " set down on the terrain collider at " + transform.position.ToString("F0")
+                        ? " set down on the terrain collider at " + transform.position.ToString("F0", CultureInfo.InvariantCulture)
                         : " released WITHOUT a terrain collider under it") +
-                    " after " + (Time.time - _since).ToString("F1") + " s");
+                    " after " + (Time.time - _since).ToString("F1", CultureInfo.InvariantCulture) + " s");
         Destroy(this);
     }
 

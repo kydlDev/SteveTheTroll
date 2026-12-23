@@ -18,15 +18,20 @@ public static partial class BreakRules
     /// Frostwood").
     public const string TimberwoodItem = "Frostwood";
 
-    public const string LogSet = "Log", UnarmedSet = "Unarmed";
+    public const string LogSet = "Log";
+    public const string UnarmedSet = "Unarmed";
 
     public const int GlobalTameCap = 15;
 
     public const float SetStaggerResistance = 0.75f;
 
-    public const float WadeDepth = 1.5f, WadeFactor = 3f, WadeLeaveMargin = 0.3f;
+    public const float WadeDepth = 1.5f;
+    public const float WadeFactor = 3f;
+    public const float WadeLeaveMargin = 0.3f;
 
-    public const float WaterKeepDistance = 15f, WaterKeepBand = 1.5f, InWaterDepth = 0.4f;
+    public const float WaterKeepDistance = 15f;
+    public const float WaterKeepBand = 1.5f;
+    public const float InWaterDepth = 0.4f;
 
     public static readonly string[] ClubPrefixes =
     {

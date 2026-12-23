@@ -1,6 +1,7 @@
 // TestProximityWatch.cs - D-178 (user 2026-11-05 01:29: "the problem with trolls walking into my character ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -67,9 +68,9 @@ internal sealed class TestProximityWatch : MonoBehaviour
 
             LastLog[id] = Time.time;
             Contacts++;
-            string contact = "TestProximityWatch: " + TrollTaming.Tag(c) + " is " + m.ToString("F1") +
+            string contact = "TestProximityWatch: " + TrollTaming.Tag(c) + " is " + m.ToString("F1", CultureInfo.InvariantCulture) +
                              " m from the player (contact " + Contacts + " since stt.reset) at " +
-                             c.transform.position.ToString("F0");
+                             c.transform.position.ToString("F0", CultureInfo.InvariantCulture);
             if (Expected)
             {
                 ModLog.Info(contact + " (expected: the test put it there)");

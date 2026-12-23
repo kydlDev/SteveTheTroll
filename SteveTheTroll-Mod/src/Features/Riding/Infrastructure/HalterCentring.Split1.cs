@@ -59,7 +59,8 @@ internal sealed partial class HalterCentring
         }
 
         Vector3 c = _troll.InverseTransformPoint(r.bounds.center);
-        Vector3 e = r.bounds.extents, f = _troll.forward;
+        Vector3 e = r.bounds.extents;
+        Vector3 f = _troll.forward;
         centreZ = c.z;
         centreX = c.x;
         halfDepth = Mathf.Abs(f.x) * e.x + Mathf.Abs(f.y) * e.y + Mathf.Abs(f.z) * e.z;
@@ -86,7 +87,9 @@ internal sealed partial class HalterCentring
 
         Vector3 h = _troll.InverseTransformPoint(_hips.position);
         float seatX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : h.x;
-        float sz, sHalf, sx;
+        float sz;
+        float sHalf;
+        float sx;
         if (PartZ("Seat", out sz, out sHalf, out sx))
         {
             seatX = sx;
@@ -101,7 +104,12 @@ internal sealed partial class HalterCentring
         ex = h.x - seatX;
         ez = 0f;
         into = 0f;
-        float cz, cHalf, cx, pz, pHalf, px;
+        float cz;
+        float cHalf;
+        float cx;
+        float pz;
+        float pHalf;
+        float px;
         if (PartZ("Cantle", out cz, out cHalf, out cx) && PartZ("Pommel", out pz, out pHalf, out px))
         {
             float

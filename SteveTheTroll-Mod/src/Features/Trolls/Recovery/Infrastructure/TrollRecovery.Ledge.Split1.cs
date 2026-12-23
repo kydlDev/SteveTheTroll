@@ -1,5 +1,6 @@
 // TrollRecovery.Ledge.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs ...
 
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
@@ -31,8 +32,8 @@ internal sealed partial class TrollRecovery
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1") +
-                                          " towards " + next.ToString("F1") + ": " +
+                    ModLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at " + pos.ToString("F1", CultureInfo.InvariantCulture) +
+                                          " towards " + next.ToString("F1", CultureInfo.InvariantCulture) + ": " +
                                           (zoneLoaded
                                               ? "something solid at chest height is in the way (" + _lastBlocker + ")"
                                               : "the zone ahead is not loaded"));
@@ -73,7 +74,8 @@ internal sealed partial class TrollRecovery
             _blockMask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "vehicle");
         }
 
-        Vector3 o = from + Vector3.up * ChestHeight, delta = to - from;
+        Vector3 o = from + Vector3.up * ChestHeight;
+        Vector3 delta = to - from;
         float len = delta.magnitude;
         int n = Physics.RaycastNonAlloc(o, delta / Mathf.Max(len, 0.001f), LedgeHits, len + ProbeRadius, _blockMask,
             QueryTriggerInteraction.Ignore);
@@ -87,7 +89,7 @@ internal sealed partial class TrollRecovery
             }
 
             _lastBlocker = c.name + " (" + LayerMask.LayerToName(c.gameObject.layer) + ") " +
-                           LedgeHits[i].distance.ToString("F1") + " m ahead";
+                           LedgeHits[i].distance.ToString("F1", CultureInfo.InvariantCulture) + " m ahead";
             if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Blocked:540", RuleLog.StatusSeconds))
             {
                 ModLog.Every("TrollRecovery.Blocked:298", RuleLog.StatusSeconds,

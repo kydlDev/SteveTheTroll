@@ -12,7 +12,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 internal sealed partial class TrollRage
 {
     /// D-240: the farming job it had when the rage began (focus item, centre, automatic or ordered).
-    private bool _farmBefore, _farmAutoBefore;
+    private bool _farmBefore;
+    private bool _farmAutoBefore;
 
     private Vector3 _farmCentreBefore;
 

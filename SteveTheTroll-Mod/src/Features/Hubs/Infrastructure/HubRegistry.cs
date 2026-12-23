@@ -18,7 +18,8 @@ internal sealed class HubInfo
 {
     internal int Number;
     internal long Owner;
-    internal string OwnerName, Name;
+    internal string OwnerName;
+    internal string Name;
     internal Vector3 Pos;
     internal ZDO Zdo;
 }
@@ -85,7 +86,8 @@ internal static class HubRegistry
         }
 
         Scratch.Clear();
-        int index = 0, guard = 0;
+        int index = 0;
+        int guard = 0;
         bool scanDone;
         do
         {

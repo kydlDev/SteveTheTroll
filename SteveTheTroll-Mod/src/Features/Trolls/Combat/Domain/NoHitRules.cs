@@ -31,7 +31,8 @@ internal static class NoHitRules
             return insideResult;
         }
 
-        float dx = x - bx, dz = z - bz;
+        float dx = x - bx;
+        float dz = z - bz;
         bool insideValue = dx * dx + dz * dz <= radius * radius;
         if (RuleLog.Due("NoHitRules.Inside:22", RuleLog.StatusSeconds))
         {

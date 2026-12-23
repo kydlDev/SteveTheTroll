@@ -12,9 +12,17 @@ namespace SteveTheTroll.Features.Trolls.Registry.Domain;
 /// <summary>One troll of the ledger file (trolls.json). Plain data, no game types.</summary>
 internal sealed class LedgerEntry
 {
-    internal string Id = "", Name = "", MissingSince = "";
-    internal bool Loaded, Frozen, Dead, Missing;
-    internal float X, Y, Z, Health;
+    internal string Id = "";
+    internal string Name = "";
+    internal string MissingSince = "";
+    internal bool Loaded;
+    internal bool Frozen;
+    internal bool Dead;
+    internal bool Missing;
+    internal float X;
+    internal float Y;
+    internal float Z;
+    internal float Health;
 }
 
 /// <summary>

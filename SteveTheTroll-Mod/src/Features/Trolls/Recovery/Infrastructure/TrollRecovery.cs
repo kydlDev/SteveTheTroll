@@ -1,7 +1,8 @@
 // TrollRecovery.cs - D-167 (user spec "Troll Movement - Stuck Detection and Recovery System"): ONE stuck ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Core;
@@ -66,18 +67,30 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     private TrollContext _ctx;
     private float _d; // distance to the goal in the frame being executed (m)
     private RecoveryExecutor _executor;
-    private Vector3 _goal, _intended;
-    private GameObject _goalObject, _rageTarget;
-    private bool _hasCtx, _canAbandon, _abandon;
-    private long _ka, _kb;
+    private Vector3 _goal;
+    private Vector3 _intended;
+    private GameObject _goalObject;
+    private GameObject _rageTarget;
+    private bool _hasCtx;
+    private bool _canAbandon;
+    private bool _abandon;
+    private long _ka;
+    private long _kb;
     private Obstruction _kind;
     private ResponseStatus _lastStatus = ResponseStatus.Success;
-    private float _lastTick, _nextLog, _nextSwing, _rageEnd;
+    private float _lastTick;
+    private float _nextLog;
+    private float _nextSwing;
+    private float _rageEnd;
 
-    private float _legPlanned, _legBegan, _legStalled;
+    private float _legPlanned;
+    private float _legBegan;
+    private float _legStalled;
 
     // the running leg
-    private Vector3 _legStart, _legTarget, _legLast;
+    private Vector3 _legStart;
+    private Vector3 _legTarget;
+    private Vector3 _legLast;
 
     private float _nextSnapshot;
 
@@ -260,7 +273,7 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         if (M.Stage != RecoveryStage.Travel && now - _lastTick > StaleSeconds)
         {
             ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " manoeuvre cut short (" +
-                        (now - _lastTick).ToString("F1") + " s without a step) - walks on");
+                        (now - _lastTick).ToString("F1", CultureInfo.InvariantCulture) + " s without a step) - walks on");
             _pipeline.Abort();
             _meter.Reset(Flat(goal));
         }
@@ -361,7 +374,10 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         if (travel && _meter.StuckSeconds >= StuckRules.StuckTrigger)
         {
-            bool rageable, headOn, cliffAhead, ledgeOk;
+            bool rageable;
+            bool headOn;
+            bool cliffAhead;
+            bool ledgeOk;
             Probe(out rageable, out headOn);
             LedgeFacts(out cliffAhead, out ledgeOk); // item 5
             input.Rageable = rageable;
@@ -435,9 +451,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         if (now >= _nextLog && (M.Stage != RecoveryStage.Travel || _meter.StuckSeconds > 1f))
         {
             _nextLog = now + LogSeconds;
-            ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " " + M.Stage + " goal " + d.ToString("F1") +
-                           " m, stuck " + _meter.StuckSeconds.ToString("F1") + " s, progress " +
-                           _meter.SustainedSeconds.ToString("F1")
+            ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " " + M.Stage + " goal " + d.ToString("F1", CultureInfo.InvariantCulture) +
+                           " m, stuck " + _meter.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+                           _meter.SustainedSeconds.ToString("F1", CultureInfo.InvariantCulture)
                            + " s, cycle failures " + Book.Failed(_troll, _ka, _kb) + ", raged " + M.Raged +
                            ", detours " + M.DetoursDone);
         }

@@ -1,5 +1,6 @@
 // CostumeItems.Club.cs - The Troll Club half of CostumeItems (split out so the class stays under the size limit)
 
+using System.Globalization;
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
@@ -98,8 +99,8 @@ internal static partial class CostumeItems
                        "/" + ClubPickaxePerLevel + "), vanilla blunt " + v.m_blunt + ", knockback " + knock + " -> " +
                        s.m_attackForce
                        + ", secondary " + secondary + ", durability " + dur + " -> " + s.m_maxDurability +
-                       ", movement " + (slow * 100f).ToString("0") + " % -> 0 %, stagger x" +
-                       (s.m_attack != null ? s.m_attack.m_staggerMultiplier.ToString("F2") : "?") + ", tool tier " +
+                       ", movement " + (slow * 100f).ToString("0", CultureInfo.InvariantCulture) + " % -> 0 %, stagger x" +
+                       (s.m_attack != null ? s.m_attack.m_staggerMultiplier.ToString("F2", CultureInfo.InvariantCulture) : "?") + ", tool tier " +
                        s.m_toolTier + ", skill " + s.m_skillType + ", two-handed " +
                        (s.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon));
         ModLog.Check("CostumeItems: club blunt at quality 4", s.m_damages.m_blunt + s.m_damagesPerLevel.m_blunt * 3,
@@ -148,9 +149,9 @@ internal static partial class CostumeItems
         }
 
         club.m_secondaryAttack = a;
-        string d = a.m_attackAnimation + " (" + a.m_attackType + ", range " + a.m_attackRange.ToString("F1") +
-                   " m, angle " + a.m_attackAngle.ToString("F0") + " deg, damage x" + a.m_damageMultiplier
-                   + ", stamina " + a.m_attackStamina.ToString("F0") + ", from " + ClubSecondaryFrom + "'s " +
+        string d = a.m_attackAnimation + " (" + a.m_attackType + ", range " + a.m_attackRange.ToString("F1", CultureInfo.InvariantCulture) +
+                   " m, angle " + a.m_attackAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg, damage x" + a.m_damageMultiplier
+                   + ", stamina " + a.m_attackStamina.ToString("F0", CultureInfo.InvariantCulture) + ", from " + ClubSecondaryFrom + "'s " +
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
         ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, 0.001,
             "x");

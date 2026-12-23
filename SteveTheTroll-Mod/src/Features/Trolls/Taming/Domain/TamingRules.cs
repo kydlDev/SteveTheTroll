@@ -14,20 +14,23 @@ internal static partial class TamingRules
 {
     // HitData.DamageModifier values in 1.0.20 (Cecil): Normal 0, Resistant 1, Weak 2, Immune 3, Ignore 4, VeryResistant
     // 5, VeryWeak 6, SlightlyResistant 7, SlightlyWeak 8.
-    public const int ModResistant = 1;
+    internal const int ModResistant = 1;
 
     /// D-059: a tamed troll's farm hits count as this tool tier (any tree / rock / vein of the game needs less).
-    public const int TamedToolTier = 100;
+    internal const int TamedToolTier = 100;
 
     // D-050 source tiers: 0 = fallen logs and ore rocks, 1 = standing trees, 2 = anything else (stumps, saplings). -1 =
     // not farmed.
-    public const int TierLog = 0, TierTree = 1, TierOther = 2, TierNone = -1;
+    internal const int TierLog = 0;
+    internal const int TierTree = 1;
+    internal const int TierOther = 2;
+    internal const int TierNone = -1;
     private const float TierStep = 1000f;
 
     /// Decision for a WILD troll: wearerDistance = nearest slipper wearer (or -1), ownTrollDistance = that wearer's own
     /// tamed troll from the wearer (or -1). Expected outcome: CountDown only with a wearer in range and no own troll
     /// near; CallOwnTroll when one blocks.
-    public static Step DecideWild(float wearerDistance, float tameRange, float ownTrollDistance, float ownTrollRange)
+    internal static Step DecideWild(float wearerDistance, float tameRange, float ownTrollDistance, float ownTrollRange)
     {
         if (RuleLog.IsOn())
         {
@@ -60,7 +63,7 @@ internal static partial class TamingRules
     /// D-076: as DecideWild, with a troll limit: ownNear = the wearer's own tamed trolls within OwnTrollRange, limit =
     /// how many it may have (1, or 5 with the full costume set). Expected outcome: CountDown while ownNear is below the
     /// limit, else Nothing (D-084: no own troll is called to follow any more).
-    public static Step DecideWildLimit(float wearerDistance, float tameRange, int ownNear, int limit)
+    internal static Step DecideWildLimit(float wearerDistance, float tameRange, int ownNear, int limit)
     {
         if (RuleLog.Due("TamingRules.DecideWildLimit", RuleLog.StatusSeconds))
         {
@@ -90,7 +93,7 @@ internal static partial class TamingRules
     /// D-084 boosted troll spawns around the wearer's bed: the game's max spawned for a zone within BedRadius of the
     /// bed. 0 = no boost (vanilla rates and limits): slippers with 0 or 1 tamed troll(s) in total -> 2; the whole set
     /// (3 pieces + slippers) with at most 5 tamed trolls in total -> 6. Expected outcome: the cap (2 / 6) or 0.
-    public static int SpawnCap(bool slippers, bool fullSet, int tamedTotal, float zoneToBed, float bedRadius)
+    internal static int SpawnCap(bool slippers, bool fullSet, int tamedTotal, float zoneToBed, float bedRadius)
     {
         if (RuleLog.Due("TamingRules.SpawnCap", RuleLog.StatusSeconds))
         {
@@ -137,7 +140,7 @@ internal static partial class TamingRules
     /// D-094 (user: "yes, but not closer than 200m"): a boosted troll may spawn at this flat distance from the bed -
     /// from minRadius to bedRadius, both inclusive. Expected outcome: false nearer the house, beyond the radius or with
     /// no bed (negative distance).
-    public static bool InSpawnRing(float toBed, float minRadius, float bedRadius)
+    internal static bool InSpawnRing(float toBed, float minRadius, float bedRadius)
     {
         if (RuleLog.Due("TamingRules.InSpawnRing", RuleLog.StatusSeconds))
         {
@@ -157,7 +160,7 @@ internal static partial class TamingRules
 
     /// D-085: one more troll may spawn around the bed while the trolls counted there (wild + tamed) are fewer than the
     /// cap. Expected outcome: false at / over the cap or with no count yet (negative).
-    public static bool SpawnAllowed(int trollsAroundBed, int cap)
+    internal static bool SpawnAllowed(int trollsAroundBed, int cap)
     {
         if (RuleLog.Due("TamingRules.SpawnAllowed", RuleLog.StatusSeconds))
         {
@@ -177,7 +180,7 @@ internal static partial class TamingRules
 
     /// D-085: healing of a tamed troll near the bed for dt seconds (rate HP/s, never above the max). Expected outcome:
     /// the HP to add (0 or more).
-    public static float BedHeal(float health, float maxHealth, float rate, float dt)
+    internal static float BedHeal(float health, float maxHealth, float rate, float dt)
     {
         if (RuleLog.Due("TamingRules.BedHeal", RuleLog.StatusSeconds))
         {
@@ -209,7 +212,7 @@ internal static partial class TamingRules
     }
 
     /// Seconds left after one tick (never below 0).
-    public static float CountDown(float remaining, float dt)
+    internal static float CountDown(float remaining, float dt)
     {
         if (RuleLog.Due("TamingRules.CountDown", RuleLog.StatusSeconds))
         {
@@ -228,7 +231,7 @@ internal static partial class TamingRules
     }
 
     /// Taming done when no time is left.
-    public static bool Done(float remaining)
+    internal static bool Done(float remaining)
     {
         if (RuleLog.Due("TamingRules.Done", RuleLog.StatusSeconds))
         {
@@ -246,7 +249,7 @@ internal static partial class TamingRules
 
     /// D-042: a tamed troll is at least Resistant: Normal / Weak / VeryWeak / SlightlyWeak / SlightlyResistant become
     /// Resistant; Resistant, VeryResistant, Immune and Ignore stay. Unknown values stay as they are.
-    public static int AtLeastResistant(int modifier)
+    internal static int AtLeastResistant(int modifier)
     {
         if (RuleLog.Due("TamingRules.AtLeastResistant", RuleLog.StatusSeconds))
         {
@@ -286,7 +289,7 @@ internal static partial class TamingRules
 
     /// D-042: the troll defends its owner when the owner is hit within range (metres; a negative distance = unknown =
     /// no).
-    public static bool Defends(float trollToOwner, float range)
+    internal static bool Defends(float trollToOwner, float range)
     {
         if (RuleLog.IsOn())
         {
@@ -306,7 +309,7 @@ internal static partial class TamingRules
     /// below 1 s), each try with 100 % chance (BoostedChance). seconds &lt;= 0 = off (the game's values). The old
     /// x-factor (D-042 / D-052: interval 4000 s -> 800 s, chance 5 % -> 25 %) still meant about one troll per 53
     /// minutes.
-    public static float BoostedInterval(float interval, float seconds)
+    internal static float BoostedInterval(float interval, float seconds)
     {
         if (RuleLog.Due("TamingRules.BoostedInterval", RuleLog.StatusSeconds))
         {
@@ -337,7 +340,7 @@ internal static partial class TamingRules
         return boostedIntervalResult;
     }
 
-    public static float BoostedChance(float chancePercent, float seconds)
+    internal static float BoostedChance(float chancePercent, float seconds)
     {
         if (RuleLog.Due("TamingRules.BoostedChance", RuleLog.StatusSeconds))
         {
@@ -357,7 +360,7 @@ internal static partial class TamingRules
 
     /// D-059: what a farm hit of a tamed troll carries: the higher of chop / pickaxe in both (so trees, logs, rocks and
     /// ore veins all take the full damage). Expected outcome: (chop, pickaxe) both = max(chop, pickaxe).
-    public static float FarmDamage(float chop, float pickaxe)
+    internal static float FarmDamage(float chop, float pickaxe)
     {
         if (RuleLog.Due("TamingRules.FarmDamage", RuleLog.StatusSeconds))
         {
@@ -376,7 +379,7 @@ internal static partial class TamingRules
 
     /// D-068 (user: "25% for 1 star and 2 star (each) and 50% for 0 star"): stars of a boosted troll spawn from a roll
     /// 0 .. &lt; 1. The game's own roll: 10 % per extra level (about 9 % one star, 1 % two stars).
-    public static int BoostedStars(float roll)
+    internal static int BoostedStars(float roll)
     {
         if (RuleLog.Due("TamingRules.BoostedStars", RuleLog.StatusSeconds))
         {
@@ -407,7 +410,7 @@ internal static partial class TamingRules
     /// D-065: a crowd (at least `crowd` attackers) gets the ground slams, at most every `cooldown` seconds (`sinceLast`
     /// &lt; 0
     /// = never slammed).
-    public static bool Slam(int attackers, int crowd, float sinceLast, float cooldown)
+    internal static bool Slam(int attackers, int crowd, float sinceLast, float cooldown)
     {
         if (RuleLog.IsOn())
         {
@@ -425,7 +428,7 @@ internal static partial class TamingRules
     }
 
     /// T-008e: the troll defends its owner when the owner wears the slippers, or during a raid.
-    public static bool DefendsOwner(bool wears, bool raid)
+    internal static bool DefendsOwner(bool wears, bool raid)
     {
         if (RuleLog.Due("TamingRules.DefendsOwner", RuleLog.StatusSeconds))
         {

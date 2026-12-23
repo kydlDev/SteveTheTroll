@@ -1,7 +1,8 @@
 // BackpackChest.cs - T-008c (D-062): one chest of the backpack on the troll - hover "Steve 1's backpack - ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -134,7 +135,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         c.Index = index;
         c.Troll = troll;
         ModLog.Verbose("BackpackChest: " + TrollTaming.Tag(troll) + " chest " + (index + 1) + " collider " +
-                       b.size.ToString("F2") + " m (local), layer " + layer + ", ignores " + ignored +
+                       b.size.ToString("F2", CultureInfo.InvariantCulture) + " m (local), layer " + layer + ", ignores " + ignored +
                        " troll collider(s)");
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackChest.Make:151", RuleLog.StatusSeconds))
         {

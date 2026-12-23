@@ -46,7 +46,8 @@ internal readonly struct HubAssignmentInput
 /// </summary>
 internal sealed class HubAssignmentPipeline
 {
-    internal const string HubsOff = "Troll Hubs are switched off", NoOwner = "the troll has no owner";
+    internal const string HubsOff = "Troll Hubs are switched off";
+    internal const string NoOwner = "the troll has no owner";
 
     private readonly OperationPipeline<HubAssignmentInput, int> _pipeline;
 

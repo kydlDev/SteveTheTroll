@@ -1,6 +1,7 @@
 // T220TestHooks.cs - Hooks of the T-220 tests (2026-12-11): the first wild troll, the 3 m follow spacing ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -34,8 +35,8 @@ internal static partial class TestHooks
             float d = to.magnitude;
             if (d >= 45f && d <= 56f && Vector3.Angle(fwd, to) <= 60f)
             {
-                ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1") + " m from the player, " +
-                            Vector3.Angle(fwd, to).ToString("F0") + " degrees off his view");
+                ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1", CultureInfo.InvariantCulture) + " m from the player, " +
+                            Vector3.Angle(fwd, to).ToString("F0", CultureInfo.InvariantCulture) + " degrees off his view");
                 return 1;
             }
         }
@@ -170,7 +171,8 @@ internal sealed class CameraSampler : MonoBehaviour
 {
     internal bool Active;
     internal int Frames;
-    internal float MaxRoll, MaxStep;
+    internal float MaxRoll;
+    internal float MaxStep;
     private bool _has;
     private Vector3 _last;
     private Transform _troll;

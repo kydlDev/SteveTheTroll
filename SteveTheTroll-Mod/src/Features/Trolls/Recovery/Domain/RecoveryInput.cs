@@ -1,5 +1,6 @@
 // RecoveryInput.cs - Architecture V2 (D-169): the facts of ONE recovery frame, read from the game by ...
 
+using System.Globalization;
 using System;
 using SteveTheTroll.Core;
 
@@ -53,8 +54,8 @@ internal struct RecoveryInput
                 $"RecoveryInput.ToString: entered (tick {Environment.TickCount})");
         }
 
-        return "t " + Now.ToString("F1") + " s, stuck " + StuckSeconds.ToString("F1") + " s, progress " +
-               SustainedSeconds.ToString("F1") + " s, rageable " + Rageable + ", head-on " + HeadOn
+        return "t " + Now.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck " + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+               SustainedSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, rageable " + Rageable + ", head-on " + HeadOn
                + ", leg done " + LegDone + ", alive " + IsAlive + ", owner " + IsOwner;
     }
 }

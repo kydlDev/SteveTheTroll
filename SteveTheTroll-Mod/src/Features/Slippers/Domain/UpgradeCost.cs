@@ -16,7 +16,7 @@ internal static class UpgradeCost
 {
     /// Amount of one requirement for crafting (quality 1) or upgrading to quality (2+): quality 1 = base amount, every
     /// upgrade = perLevel (+ the base amount when the requirement is an upgrader resource, as vanilla).
-    public static int Amount(int quality, int baseAmount, int perLevel, bool upgraderResource)
+    internal static int Amount(int quality, int baseAmount, int perLevel, bool upgraderResource)
     {
         if (RuleLog.Due("UpgradeCost.Amount", RuleLog.StatusSeconds))
         {
@@ -51,7 +51,7 @@ internal static class UpgradeCost
     /// feature switched off) has no recipe to find, so it expects nothing; 0 = nothing to check (user 2026-11-26: the
     /// old fixed sum gave a false CHECK OFF "requirements 0, expected 3"). Arrays of different length or null count
     /// only the pairs both have.
-    public static int ExpectedRequirements(int[] requirementCounts, bool[] registered)
+    internal static int ExpectedRequirements(int[] requirementCounts, bool[] registered)
     {
         if (RuleLog.Due("UpgradeCost.ExpectedRequirements", RuleLog.StatusSeconds))
         {

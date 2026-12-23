@@ -1,8 +1,9 @@
 // TrollMapPins.cs - D-081 (user: "add icons, of the head piece item, for showing each troll on the map ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -145,7 +146,7 @@ internal static class TrollMapPins
             }
 
             Pins[t.Id] = pin;
-            ModLog.Verbose("TrollMapPins: pin for " + label + " [" + t.Id + "] at " + pos.ToString("F0") +
+            ModLog.Verbose("TrollMapPins: pin for " + label + " [" + t.Id + "] at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
                            (t.Loaded ? " (live)" : " (last seen)") + ", icon " + (icon != null));
         }
 

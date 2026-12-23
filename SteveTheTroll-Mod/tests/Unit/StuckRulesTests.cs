@@ -70,7 +70,8 @@ public class StuckRulesTests
     // ---- turn directions ----
     private static float[] Dir(float ix, float iz, Side s)
     {
-        float x, z;
+        float x;
+        float z;
         StuckRules.Direction(ix, iz, s, out x, out z);
         return new[] { x, z };
     }

@@ -1,6 +1,7 @@
 // TrollRecovery.Part2.cs - Part 2 of TrollRecovery (split out so the class stays under the size limit)
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Core;
@@ -64,7 +65,7 @@ internal sealed partial class TrollRecovery
         string headOnText = decision.HeadOn ? " (head on with " + otherName + ")" : "";
         ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber + headOnText + ", leg 1: " +
                     (pick >= 0
-                        ? "turns " + CandNames[pick] + " degrees, walks " + metres.ToString("F0") + " m"
+                        ? "turns " + CandNames[pick] + " degrees, walks " + metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
                         : "no walkable candidate") + " - candidates:" + why);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.FirstLeg:0", RuleLog.StatusSeconds))
         {
@@ -87,16 +88,17 @@ internal sealed partial class TrollRecovery
             Side sd = pass == 0 ? side : StuckRules.Opposite(side);
             foreach (float a in StuckRules.CandidateAngles)
             {
-                float cx, cz;
+                float cx;
+                float cz;
                 StuckRules.Rotate(_intended.x, _intended.z, sd, a, out cx, out cz);
                 var cdir = new Vector3(cx, 0f, cz);
                 string reason;
                 float m = PlanMetres(from, cdir, StuckRules.CandidateMetres(a), out reason);
                 CandMetres.Add(m);
                 CandDirs.Add(cdir);
-                CandNames.Add(sd + " " + a.ToString("0"));
-                why.Append(" ").Append(sd == Side.Right ? "R" : "L").Append(a.ToString("0")).Append(" ")
-                    .Append(m.ToString("0")).Append(" m");
+                CandNames.Add(sd + " " + a.ToString("0", CultureInfo.InvariantCulture));
+                why.Append(" ").Append(sd == Side.Right ? "R" : "L").Append(a.ToString("0", CultureInfo.InvariantCulture)).Append(" ")
+                    .Append(m.ToString("0", CultureInfo.InvariantCulture)).Append(" m");
                 if (reason.Length > 0)
                 {
                     why.Append(" (").Append(reason).Append(")");
@@ -124,7 +126,7 @@ internal sealed partial class TrollRecovery
         metres = PlanMetres(from, dir, StuckRules.LegMetres, out reason2);
         ModLog.Info("TrollRecovery: " + tag +
                     " detour 2, leg 2: turns back to its intended direction, valid ground " +
-                    metres.ToString("F0") + " m" + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
+                    metres.ToString("F0", CultureInfo.InvariantCulture) + " m" + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SecondLeg:0", RuleLog.StatusSeconds))
         {
             ModLog.Every("TrollRecovery.SecondLeg:0", RuleLog.StatusSeconds,
@@ -139,7 +141,8 @@ internal sealed partial class TrollRecovery
             ModLog.Every("TrollRecovery.LegDir", RuleLog.StatusSeconds, $"TrollRecovery.LegDir(s={s})");
         }
 
-        float dx, dz;
+        float dx;
+        float dz;
         StuckRules.Direction(_intended.x, _intended.z, s, out dx, out dz);
         var legDir = new Vector3(dx, 0f, dz);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LegDir:148", RuleLog.StatusSeconds))
@@ -165,7 +168,8 @@ internal sealed partial class TrollRecovery
 
         int n = Physics.RaycastNonAlloc(new Vector3(p.x, refY + 30f, p.z), Vector3.down, DownHits, 80f, _groundMask,
             QueryTriggerInteraction.Ignore);
-        float best, lowest;
+        float best;
+        float lowest;
         ScanHits(n, refY, out best, out lowest);
         float groundY;
         if (best > float.MinValue)
@@ -305,14 +309,14 @@ internal sealed partial class TrollRecovery
     // Why a step is not ok: blocked, water, or a height change.
     private static string StepWhy(float heightChange, float depth, bool blocked)
     {
-        string why = "height change " + heightChange.ToString("F1") + " m";
+        string why = "height change " + heightChange.ToString("F1", CultureInfo.InvariantCulture) + " m";
         if (blocked)
         {
             why = "blocked";
         }
         else if (depth > StuckRules.MaxWaterDepth)
         {
-            why = "water " + depth.ToString("F1") + " m";
+            why = "water " + depth.ToString("F1", CultureInfo.InvariantCulture) + " m";
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.StepWhy:318", RuleLog.StatusSeconds))
@@ -341,7 +345,7 @@ internal sealed partial class TrollRecovery
         {
             if (metres < ground - 0.01f)
             {
-                reason = "path search shortened it from " + ground.ToString("0") + " m";
+                reason = "path search shortened it from " + ground.ToString("0", CultureInfo.InvariantCulture) + " m";
             }
         }
         else if (Pathfinding.instance.GetPath(from, from + dir * StuckRules.MinLegMetres, path, ai.m_pathAgentType))

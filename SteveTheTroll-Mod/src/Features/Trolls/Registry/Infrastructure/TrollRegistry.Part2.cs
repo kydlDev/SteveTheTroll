@@ -210,7 +210,8 @@ internal static partial class TrollRegistry
 
     private static int RemoveDead()
     {
-        long keep = (long)(ModSettings.DeadKeepSeconds.Value * TimeSpan.TicksPerSecond), now = DateTime.UtcNow.Ticks;
+        long keep = (long)(ModSettings.DeadKeepSeconds.Value * TimeSpan.TicksPerSecond);
+        long now = DateTime.UtcNow.Ticks;
         int removed = 0;
         for (int i = Known.Count - 1; i >= 0; i--)
         {
@@ -258,7 +259,7 @@ internal static partial class TrollRegistry
         {
             foreach (ItemDrop.ItemData it in h.GetInventory().GetAllItems())
             {
-                if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log"))
+                if (it.m_dropPrefab != null && it.m_dropPrefab.name.StartsWith("troll_log", StringComparison.Ordinal))
                 {
                     club = true;
                 }

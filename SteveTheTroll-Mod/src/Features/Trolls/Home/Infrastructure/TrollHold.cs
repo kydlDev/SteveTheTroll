@@ -1,6 +1,7 @@
 // TrollHold.cs - D-063 (user: "hard to interact with the backpack, as the troll keeps moving"): a tamed ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -48,9 +49,9 @@ internal static class TrollHold
         float seen;
         bool looked = LastLook.TryGetValue(c.GetInstanceID(), out seen);
         bool holds = HomeRules.Holds(range, false, false, dist, true, 0f, HoldGraceSeconds);
-        return "hold " + (holds ? "ON" : "off") + " (player " + dist.ToString("F1") + " m away, range " +
-               range.ToString("F1") + " m, looked " +
-               (looked ? (Time.time - seen).ToString("F1") + " s ago" : "never") + ")";
+        return "hold " + (holds ? "ON" : "off") + " (player " + dist.ToString("F1", CultureInfo.InvariantCulture) + " m away, range " +
+               range.ToString("F1", CultureInfo.InvariantCulture) + " m, looked " +
+               (looked ? (Time.time - seen).ToString("F1", CultureInfo.InvariantCulture) + " s ago" : "never") + ")";
     }
 
     /// T-214 B1: is the troll held right now (the local player within range looked at it a moment ago)? Same answer as
@@ -159,7 +160,7 @@ internal static class TrollHold
         {
             _nextLog = Time.time + 10f;
             ModLog.Verbose("TrollHold: " + TrollTaming.Tag(c) + " stands still - " + near.GetPlayerName() +
-                           " is " + dist.ToString("F1") + " m away");
+                           " is " + dist.ToString("F1", CultureInfo.InvariantCulture) + " m away");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHold.Judge:173", RuleLog.StatusSeconds))

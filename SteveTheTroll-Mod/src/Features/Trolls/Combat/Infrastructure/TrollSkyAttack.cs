@@ -18,9 +18,13 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed class TrollSkyAttack : MonoBehaviour
 {
-    private const float ThrowDelay = 0.75f, SwingDelay = 0.7f, Cooldown = 2.6f;
+    private const float ThrowDelay = 0.75f;
+    private const float SwingDelay = 0.7f;
+    private const float Cooldown = 2.6f;
     private bool _clubSwing;
-    private float _nextAt, _releaseAt, _nextLog;
+    private float _nextAt;
+    private float _releaseAt;
+    private float _nextLog;
     private Character _pending;
 
     // The animation starts now, the stone / the club hit comes with the animation's release. Expected outcome: the

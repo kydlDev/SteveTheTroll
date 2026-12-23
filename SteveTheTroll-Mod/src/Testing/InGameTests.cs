@@ -1,9 +1,10 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
+using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -263,13 +264,14 @@ internal static partial class InGameTests
     {
         bool level = DepotGround.CanLevel;
         float lift = DepotPrefab.Lift;
-        float min = TrollDepot.MinFromBed, max = TrollDepot.MaxFromBed;
+        float min = TrollDepot.MinFromBed;
+        float max = TrollDepot.MaxFromBed;
         bool ok = level && lift >= 0f && lift <= 0.15f && min < max;
-        string detail = "level op found " + level + ", floor lift " + lift.ToString("F3") +
-                        " m (max 0.15), depot ring " + min.ToString("0") + " .. " + max.ToString("0") +
+        string detail = "level op found " + level + ", floor lift " + lift.ToString("F3", CultureInfo.InvariantCulture) +
+                        " m (max 0.15), depot ring " + min.ToString("0", CultureInfo.InvariantCulture) + " .. " + max.ToString("0", CultureInfo.InvariantCulture) +
                         " m, home radius "
-                        + ModSettings.HomeRadius.Value.ToString("0") + " m, no-hit radius " +
-                        ModSettings.NoHitRadius.Value.ToString("0") + " m";
+                        + ModSettings.HomeRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m, no-hit radius " +
+                        ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m";
         ModLog.Verbose("InGameTests: World_DepotGround " + detail);
         return (ok ? "PASS: " : "FAIL: ") + detail;
     }
@@ -287,11 +289,11 @@ internal static partial class InGameTests
         string detail = "TrollZones " + zones + "; Minimap.AddPin " + pins + ", Humanoid.GetSetCount " + setCount +
                         ", Player.KnowStationLevel " + station + ", MineRock5.m_hitAreas " + areas;
         ModLog.Verbose("InGameTests: World_ReflectionCalls " + detail);
-        bool ok = !zones.StartsWith("FAIL") && pins && setCount && station && areas;
+        bool ok = !zones.StartsWith("FAIL", StringComparison.Ordinal) && pins && setCount && station && areas;
         string verdict = "FAIL: ";
         if (ok)
         {
-            verdict = zones.StartsWith("SKIP") ? "SKIP: " : "PASS: ";
+            verdict = zones.StartsWith("SKIP", StringComparison.Ordinal) ? "SKIP: " : "PASS: ";
         }
 
         return verdict + detail;
@@ -330,7 +332,7 @@ internal static partial class InGameTests
             bool keep = TrollWaterKeep.SelfCheck(); // D-131
             string more = ", TamedTrollSpeed " + speed + ", TamedTrollStats " + stats + ", TrollDefend " + defend +
                           ", TrollFarming " + farm + ", BackpackStore " + store + ", TrollWaterKeep " + keep;
-            return r.StartsWith("PASS") && speed && stats && defend && farm && store && keep
+            return r.StartsWith("PASS", StringComparison.Ordinal) && speed && stats && defend && farm && store && keep
                 ? r + more
                 : "FAIL: " + r + more;
         }
@@ -384,11 +386,11 @@ internal static partial class InGameTests
             new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
-        string detail = "Wood between " + ModSettings.FarmMaxRange.Value.ToString("0") + " and " +
-                        ModSettings.FarmLongRange.Value.ToString("0") + " m: " + TrollFarming.LastFar + "; " +
-                        ms.ToString("0.0") + " ms (max 250)";
+        string detail = "Wood between " + ModSettings.FarmMaxRange.Value.ToString("0", CultureInfo.InvariantCulture) + " and " +
+                        ModSettings.FarmLongRange.Value.ToString("0", CultureInfo.InvariantCulture) + " m: " + TrollFarming.LastFar + "; " +
+                        ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms (max 250)";
         ModLog.Verbose("InGameTests: World_FarmFar " + detail);
-        if (ms > 250.0 || (TrollFarming.LastFar ?? "").StartsWith("FAILED"))
+        if (ms > 250.0 || (TrollFarming.LastFar ?? "").StartsWith("FAILED", StringComparison.Ordinal))
         {
             return "FAIL: " + detail;
         }
@@ -401,7 +403,7 @@ internal static partial class InGameTests
         float d = Vector2.Distance(new Vector2(pos.x, pos.z),
             new Vector2(p.transform.position.x, p.transform.position.z));
         bool inRange = d >= ModSettings.FarmMaxRange.Value - 1f && d <= ModSettings.FarmLongRange.Value + 1f;
-        return (inRange ? "PASS: " : "FAIL: ") + detail + ", nearest " + item + " at " + d.ToString("0") + " m";
+        return (inRange ? "PASS: " : "FAIL: ") + detail + ", nearest " + item + " at " + d.ToString("0", CultureInfo.InvariantCulture) + " m";
     }
 
     // T-008a: the game's Troll prefab carries a Tameable with the taming time and E commands (follow / stay).

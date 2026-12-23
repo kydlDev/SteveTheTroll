@@ -12,7 +12,7 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 internal static partial class TrollTaming
 {
     /// Nearest slipper wearer to pos (any distance; null if none) and its distance in metres (-1 if none).
-    public static Player NearestWearer(Vector3 pos, out float distance)
+    internal static Player NearestWearer(Vector3 pos, out float distance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.NearestWearer", RuleLog.StatusSeconds))
         {
@@ -48,7 +48,7 @@ internal static partial class TrollTaming
 
 
     /// D-076: how many of the player's own tamed trolls are loaded within range metres of the player.
-    public static int OwnTrollCount(Player p, float range)
+    internal static int OwnTrollCount(Player p, float range)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTrollCount", RuleLog.StatusSeconds))
         {
@@ -90,7 +90,7 @@ internal static partial class TrollTaming
 
     /// D-076: own tamed trolls a wearer may have: 1, or CostumeItems.SetTrollLimit (5) while the set effect "Steve The
     /// Troll" is on.
-    public static int TrollLimit(Player p)
+    internal static int TrollLimit(Player p)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.TrollLimit", RuleLog.StatusSeconds))
         {
@@ -106,7 +106,7 @@ internal static partial class TrollTaming
 
     /// The player's own tamed troll among the loaded characters, nearest to the player (null if none loaded); distance
     /// in metres (-1).
-    public static Character OwnTroll(Player p, out float distance)
+    internal static Character OwnTroll(Player p, out float distance)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.OwnTroll", RuleLog.StatusSeconds))
         {

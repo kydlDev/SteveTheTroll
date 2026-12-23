@@ -195,7 +195,8 @@ internal static partial class CombatTestHooks
         // D-172 (review: "restrict it to the test arena or track test-created trolls"): only trolls a test hook made,
         // or tamed trolls within ArenaClearMetres of the test arena (stt.arenaFurther / stt.teleport places included) -
         // never a player's trolls elsewhere in a normal save
-        int n = 0, kept = 0;
+        int n = 0;
+        int kept = 0;
         foreach (Character c in new List<Character>(Character.GetAllCharacters()))
         {
             if (c == null || !c.IsTamed() || !TrollTaming.IsTroll(c))
@@ -271,7 +272,8 @@ internal static partial class CombatTestHooks
     private static bool Slippers(bool on)
     {
         Player p = Player.m_localPlayer;
-        ItemDrop.ItemData any, worn;
+        ItemDrop.ItemData any;
+        ItemDrop.ItemData worn;
         FindSlippers(p, out any, out worn);
         if (any == null)
         {

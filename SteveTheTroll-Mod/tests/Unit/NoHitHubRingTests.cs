@@ -11,7 +11,8 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class NoHitHubRingTests
 {
-    private const float Ring = 15f, HubRadius = 15.5f;
+    private const float Ring = 15f;
+    private const float HubRadius = 15.5f;
     private static readonly NoHitCircle Bed = new(0f, 0f, Ring);
     private static readonly NoHitCircle Hub1 = new(334f, -311f, NoHitRules.HubCircleRadius(Ring, HubRadius));
 

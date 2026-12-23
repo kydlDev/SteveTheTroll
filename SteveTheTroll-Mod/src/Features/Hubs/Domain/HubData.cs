@@ -22,7 +22,8 @@ internal static class HubData
 
     /// Farthest piece from the centre (flat) and the height of the building, rounded up: placement / levelling use
     /// them.
-    internal const float Radius = 13.6f, Height = 15f;
+    internal const float Radius = 13.6f;
+    internal const float Height = 15f;
 
     /// D-214 (user 2026-11-10: "any distance specific from the hub should be from the outer bound of the hub, not the
     /// centre - the hub is 15-16 m from its centre to its edge"): the OUTER edge of the building from its middle -
@@ -32,7 +33,10 @@ internal static class HubData
     internal const float OuterRadius = 15.5f;
 
     /// The sign: where the user put it (on the roof beam, facing out) - local position and yaw.
-    internal const float SignX = 6.44f, SignY = 11.885f, SignZ = -5.671f, SignYaw = 135f;
+    internal const float SignX = 6.44f;
+    internal const float SignY = 11.885f;
+    internal const float SignZ = -5.671f;
+    internal const float SignYaw = 135f;
 
     internal static readonly Cost[] Recipe =
     {
@@ -408,7 +412,11 @@ internal static class HubData
     internal struct Part
     {
         internal readonly string Prefab;
-        internal readonly float X, Y, Z, Yaw, Scale;
+        internal readonly float X;
+        internal readonly float Y;
+        internal readonly float Z;
+        internal readonly float Yaw;
+        internal readonly float Scale;
 
         internal Part(string prefab, float x, float y, float z, float yaw, float scale)
         {

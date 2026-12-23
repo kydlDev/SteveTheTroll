@@ -29,7 +29,8 @@ public class DepotDataTests
     [Test]
     public void SixPolesTwoFloors_NoStoneFloors()
     {
-        int poles = 0, floors = 0;
+        int poles = 0;
+        int floors = 0;
         foreach (object p in Get("Frame"))
         {
             string n = (string)F(p, "Prefab");
@@ -64,7 +65,8 @@ public class DepotDataTests
                 Assert.That((float)F(c, "Y"), Is.EqualTo(0f));
             }
 
-            float x = (float)F(c, "X"), z = (float)F(c, "Z");
+            float x = (float)F(c, "X");
+            float z = (float)F(c, "Z");
             bool mirror = false;
             foreach (object m in chests)
             {

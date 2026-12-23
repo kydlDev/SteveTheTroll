@@ -1,6 +1,7 @@
 // TrollRage.cs - D-238 (user 2026-12-11), replaces the rage of D-082 and the close-creature rule of ...
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -44,7 +45,9 @@ internal sealed partial class TrollRage : MonoBehaviour
     private GameObject _aura;
     private TrollContext _ctx;
     private Light _light;
-    private float _next, _nextLog, _nextScan;
+    private float _next;
+    private float _nextLog;
+    private float _nextScan;
     private long _owner;
     private int _secondarySwings;
     private float _startedAt;
@@ -168,9 +171,9 @@ internal sealed partial class TrollRage : MonoBehaviour
         rage.NoteBefore(troll);
         rage._engaged.UnionWith(seen);
         ModLog.Info("TrollRage: " + TrollOrders.Shown(troll) + " is ENRAGED - " + first.name + " is " +
-                    Vector3.Distance(troll.transform.position, first.transform.position).ToString("F1") +
+                    Vector3.Distance(troll.transform.position, first.transform.position).ToString("F1", CultureInfo.InvariantCulture) +
                     " m from it, " + Vector3.Distance(owner.transform.position, first.transform.position)
-                        .ToString("F1") + " m from " + owner.GetPlayerName());
+                        .ToString("F1", CultureInfo.InvariantCulture) + " m from " + owner.GetPlayerName());
         return true;
     }
 
@@ -347,10 +350,10 @@ internal sealed partial class TrollRage : MonoBehaviour
             if (me != null)
             {
                 ModLog.Info("TrollRage: " + TrollOrders.Shown(me) + " calms down after " +
-                            (Time.time - _startedAt).ToString("F0") + " s, " + _swings + " swing(s), " +
+                            (Time.time - _startedAt).ToString("F0", CultureInfo.InvariantCulture) + " s, " + _swings + " swing(s), " +
                             _secondarySwings + " secondary" +
                             (Time.time < state.LockedUntil
-                                ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0") + " s"
+                                ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0", CultureInfo.InvariantCulture) + " s"
                                 : ""));
             }
 
@@ -430,9 +433,9 @@ internal sealed partial class TrollRage : MonoBehaviour
             _nextLog = Time.time + LogSeconds;
             ModLog.Verbose("TrollRage: " + TrollTaming.Tag(this) + " -> " +
                            (target != null
-                               ? target.name + " " + d.ToString("F1") + " m"
+                               ? target.name + " " + d.ToString("F1", CultureInfo.InvariantCulture) + " m"
                                : "no creature near - stays by the player") + ", " + _swings + " swing(s), ends in " +
-                           (state.EndsAt - Time.time).ToString("F1") + " s");
+                           (state.EndsAt - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         // D-084 (TEST-036: 0 swings - a wild troll's centre stays 5-9 m away, the old 3.5 m reach was never met): reach

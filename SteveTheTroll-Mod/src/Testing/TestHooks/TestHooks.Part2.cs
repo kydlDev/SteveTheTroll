@@ -1,6 +1,7 @@
 // TestHooks.Part2.cs - Part 2 of TestHooks (split out so the class stays under the size limit)
 
 using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Infrastructure;
@@ -24,7 +25,10 @@ internal static partial class TestHooks
     {
         GameObject drop = ObjectDB.instance.GetItemPrefab(prefab);
         string shared = drop != null ? drop.GetComponent<ItemDrop>().m_itemData.m_shared.m_name : prefab;
-        int loaded, chests, mine, fromZdo;
+        int loaded;
+        int chests;
+        int mine;
+        int fromZdo;
         var seen = new HashSet<ZDOID>();
         int n = CountLoaded(shared, seen, out loaded);
         n += CountSaved(shared, seen, out chests, out mine, out fromZdo);
@@ -79,7 +83,8 @@ internal static partial class TestHooks
         mine = 0;
         fromZdo = 0;
         var list = new List<ZDO>();
-        int idx = 0, guard = 0;
+        int idx = 0;
+        int guard = 0;
         bool scanDone;
         do
         {
@@ -118,7 +123,7 @@ internal static partial class TestHooks
         }
 
         string sceneText = inst != null ? "yes, Container " + containerText : "no";
-        ModLog.Info("TestHooks: depot chest ZDO " + z.m_uid + " at " + z.GetPosition().ToString("F1") +
+        ModLog.Info("TestHooks: depot chest ZDO " + z.m_uid + " at " + z.GetPosition().ToString("F1", CultureInfo.InvariantCulture) +
                     ", saved items string " + data.Length + " chars, object loaded false, owner " + z.GetOwner() +
                     ", persistent " + z.Persistent + ", scene instance " + sceneText + ", ZDO keys: items " +
                     data.Length + " / ZDO owner sector " + z.GetSector());
@@ -152,8 +157,8 @@ internal static partial class TestHooks
         }
 
         float d = HubGeometry.Flat(hub.Pos - troll.transform.position);
-        ModLog.Info("TestHooks: hubDistanceInRange - " + d.ToString("F0") + " m from " + hub.Name + " (want " +
-                    min.ToString("F0") + " .. " + max.ToString("F0") + ")");
+        ModLog.Info("TestHooks: hubDistanceInRange - " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " + hub.Name + " (want " +
+                    min.ToString("F0", CultureInfo.InvariantCulture) + " .. " + max.ToString("F0", CultureInfo.InvariantCulture) + ")");
         return d >= min && d <= max;
     }
 
@@ -204,7 +209,7 @@ internal static partial class TestHooks
             new TrollFarming.SearchRange(ModSettings.FarmLongRange.Value, ModSettings.FarmMaxRange.Value), 10,
             new[] { new TrollFocus.Goal("Wood") }, q => HubGeometry.Flat(q - at) > 3f, out pos, out item);
         int d = found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) : -1;
-        ModLog.Info("TestHooks: far search for the synthetic tree at " + at.ToString("F0") + " - " +
+        ModLog.Info("TestHooks: far search for the synthetic tree at " + at.ToString("F0", CultureInfo.InvariantCulture) + " - " +
                     (found ? "found " + item + " at " + d + " m" : "not found"));
         return d;
     }
@@ -275,7 +280,8 @@ internal static partial class TestHooks
     [TestHook("stt.backpackSlots")]
     private static int BackpackSlots(GameObject troll)
     {
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(TrollTaming.Zdo(troll.GetComponent<Character>()), out used, out slots);
         return slots;
     }
@@ -283,7 +289,8 @@ internal static partial class TestHooks
     [TestHook("stt.backpackAllUsed")]
     private static bool BackpackAllUsed(GameObject troll)
     {
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(TrollTaming.Zdo(troll.GetComponent<Character>()), out used, out slots);
         ModLog.Info("TestHooks: backpack of " + troll.name + " - " + used + " of " + slots +
                     " slot(s) used"); // D-172: the failing run said only 'False'
@@ -369,7 +376,8 @@ internal static partial class TestHooks
             return "cache says not full right after the fill";
         }
 
-        int used, slots;
+        int used;
+        int slots;
         BackpackStore.Fill(z, out used, out slots);
         if (slots <= 0 || used != slots)
         {
@@ -411,7 +419,7 @@ internal static partial class TestHooks
 
         return job + ", hub " +
                (hub != null ? hub.Number.ToString() : "none")
-               + (hub != null ? " " + HubGeometry.Flat(hub.Pos - troll.transform.position).ToString("F0") + " m" : "") +
+               + (hub != null ? " " + HubGeometry.Flat(hub.Pos - troll.transform.position).ToString("F0", CultureInfo.InvariantCulture) + " m" : "") +
                ", full " + BackpackStore.IsFull(TrollTaming.Zdo(c));
     }
 

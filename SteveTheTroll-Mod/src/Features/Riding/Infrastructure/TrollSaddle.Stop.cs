@@ -37,7 +37,8 @@ internal sealed partial class TrollSaddle
     // a38sttfix: the sway read as a centring error, and a rider leaning with a chair that sways like that is not what
     // the user wants either).
     private Animator _idleAnimator;
-    private bool _idleLooked, _hasIdleFloat;
+    private bool _idleLooked;
+    private bool _hasIdleFloat;
 
     /// Stops the troll for the ride (called by RideSession.Mount right after the saddle is set up). Expected outcome:
     /// the troll's flat speed before the stop (m/s) is returned, its move direction is zero, the mod's behaviours are

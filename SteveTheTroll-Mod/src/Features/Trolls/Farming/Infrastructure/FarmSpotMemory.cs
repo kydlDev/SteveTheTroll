@@ -1,7 +1,8 @@
 // FarmSpotMemory.cs - User 2026-10-31 (D-163): (1) beyond FarmMaxRange the troll walks to the nearest source ...
 
-using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
@@ -24,7 +25,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 internal sealed class FarmSpotMemory
 {
     internal const string SpotKey = "stt_spot";
-    internal const float FarBadSeconds = 120f, FarBadRadius = 30f;
+    internal const float FarBadSeconds = 120f;
+    internal const float FarBadRadius = 30f;
     private readonly List<KeyValuePair<Vector3, float>> _badFar = new();
     private readonly Component _troll;
 
@@ -82,16 +84,16 @@ internal sealed class FarmSpotMemory
             {
                 // 2026-11-09 (agent24-y2: an injected spot was replaced 0.1 s later by a swing at a new source and
                 // nothing in the log said so)
-                ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot " + previous.ToString("F0") +
-                               " replaced by " + at.ToString("F0") + " (" +
-                               HubGeometry.Flat(previous - at).ToString("F0") + " m apart)");
+                ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot " + previous.ToString("F0", CultureInfo.InvariantCulture) +
+                               " replaced by " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" +
+                               HubGeometry.Flat(previous - at).ToString("F0", CultureInfo.InvariantCulture) + " m apart)");
             }
 
             view.GetZDO().Set(SpotKey, at);
         }
         else
         {
-            ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot " + at.ToString("F0") +
+            ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " spot " + at.ToString("F0", CultureInfo.InvariantCulture) +
                            " not written (not the owner)");
         }
 
@@ -171,8 +173,8 @@ internal sealed class FarmSpotMemory
     internal int GiveUp(Vector3 p)
     {
         _badFar.Add(new KeyValuePair<Vector3, float>(p, Time.time + FarBadSeconds));
-        ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips " + p.ToString("F0") + " for " +
-                       FarBadSeconds.ToString("0") + " s (" + _badFar.Count + " bad far place(s))");
+        ModLog.Verbose("FarmSpotMemory: " + TrollTaming.Tag(_troll) + " skips " + p.ToString("F0", CultureInfo.InvariantCulture) + " for " +
+                       FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s (" + _badFar.Count + " bad far place(s))");
         int count = _badFar.Count;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmSpotMemory.GiveUp:121", RuleLog.StatusSeconds))
         {

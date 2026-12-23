@@ -219,7 +219,9 @@ public class FarmingV2Tests
     private sealed class OldLadder
     {
         private uint _last;
-        private int _try = 1, _swings, _dry;
+        private int _try = 1;
+        private int _swings;
+        private int _dry;
 
         internal SwingAction Next(uint rev)
         {

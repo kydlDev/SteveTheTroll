@@ -93,12 +93,15 @@ public class TooltipAndClearTests
             halfZ);
         for (int deg = 0; deg < 360; deg += 5)
         {
-            double a = deg * Math.PI / 180.0, cos = Math.Cos(a), sin = Math.Sin(a); // Quaternion.Euler needs the engine
+            double a = deg * Math.PI / 180.0;
+            double cos = Math.Cos(a);
+            double sin = Math.Sin(a); // Quaternion.Euler needs the engine
             foreach (int sx in new[] { -1, 1 })
             {
                 foreach (int sz in new[] { -1, 1 })
                 {
-                    double x = sx * halfX * cos + sz * halfZ * sin, z = -sx * halfX * sin + sz * halfZ * cos;
+                    double x = sx * halfX * cos + sz * halfZ * sin;
+                    double z = -sx * halfX * sin + sz * halfZ * cos;
                     Assert.That(Math.Max(Math.Abs(x), Math.Abs(z)), Is.LessThanOrEqualTo(r + 1e-4), deg + " deg");
                 }
             }

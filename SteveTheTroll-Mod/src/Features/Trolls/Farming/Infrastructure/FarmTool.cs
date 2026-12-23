@@ -1,7 +1,8 @@
 // FarmTool.cs - The farming troll's tool (D-061 / D-149), moved out of TrollFarmer unchanged (D-170, ...
 
-using System;
+using System.Globalization;
 using System.Text;
+using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -111,7 +112,7 @@ internal sealed class FarmTool
             if (!keep)
             {
                 ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " still has no tool after " +
-                            GiveUpNoWeaponSeconds.ToString("0") + " s - stops farming (tries again later)");
+                            GiveUpNoWeaponSeconds.ToString("0", CultureInfo.InvariantCulture) + " s - stops farming (tries again later)");
             }
         }
 
@@ -129,8 +130,8 @@ internal sealed class FarmTool
         var items = new StringBuilder();
         foreach (ItemDrop.ItemData it in me.GetInventory().GetAllItems())
         {
-            items.Append(it.m_shared.m_name).Append(" (chop ").Append(it.m_shared.m_damages.m_chop.ToString("F0"))
-                .Append(", pickaxe ").Append(it.m_shared.m_damages.m_pickaxe.ToString("F0"))
+            items.Append(it.m_shared.m_name).Append(" (chop ").Append(it.m_shared.m_damages.m_chop.ToString("F0", CultureInfo.InvariantCulture))
+                .Append(", pickaxe ").Append(it.m_shared.m_damages.m_pickaxe.ToString("F0", CultureInfo.InvariantCulture))
                 .Append(", attack ")
                 .Append(it.m_shared.m_attack != null ? it.m_shared.m_attack.m_attackType.ToString() : "none")
                 .Append("); ");
@@ -162,7 +163,7 @@ internal sealed class FarmTool
         {
             ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) +
                         " default items gave it no usable farming tool - waits up to " +
-                        GiveUpNoWeaponSeconds.ToString("0") + " s");
+                        GiveUpNoWeaponSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.TryDefaults:0", RuleLog.StatusSeconds))
