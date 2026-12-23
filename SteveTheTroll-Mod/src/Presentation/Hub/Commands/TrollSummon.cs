@@ -10,7 +10,6 @@ using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Presentation.Hub.Commands;

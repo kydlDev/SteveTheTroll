@@ -1,7 +1,6 @@
 // GammeltrollTestHooks.cs - T-220 (user 2026-12-11): hooks of attack-key-gammeltroll. The Petrified Gammeltroll ...
 
 using System.Linq;
-using SteveTheTroll.Core;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;

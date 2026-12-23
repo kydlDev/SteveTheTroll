@@ -1,20 +1,10 @@
 // FarmerTestHooks.cs - Test hooks: what the farming trolls work on
 
-using System.Linq;
-using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
-using SteveTheTroll.Features.Costume.Infrastructure;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

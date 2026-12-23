@@ -4,11 +4,9 @@ using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 

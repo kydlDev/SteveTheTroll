@@ -3,14 +3,12 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.Reflection;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;

@@ -2,11 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;

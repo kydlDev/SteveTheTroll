@@ -1,23 +1,10 @@
 // TrollFarmer.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.cs that did ...
 
 using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Domain;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Hubs.Domain;
-using SteveTheTroll.Configuration;
 using UnityEngine;
 using SteveTheTroll.Ui;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Domain;
-using SteveTheTroll.Features.Trolls.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Execution;
 using SteveTheTroll.Features.Trolls.Farming.Application;
-using SteveTheTroll.Features.Trolls.Core;
-using SteveTheTroll.Features.Trolls.Contracts;
-using System.Globalization;
-using System.Collections.Generic;
 using System;
 using KydlCore.Common;
 using KydlCore.Core;

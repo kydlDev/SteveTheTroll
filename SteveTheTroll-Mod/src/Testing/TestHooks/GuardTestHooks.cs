@@ -2,12 +2,9 @@
 
 using System.Globalization;
 using System;
-using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

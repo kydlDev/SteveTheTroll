@@ -1,18 +1,11 @@
 // InGameTestsChecks.cs - D-100 (user: "we have to make sure it all works as it should"): in-game checks of the ...
 
-using SteveTheTroll.Core;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Reflection;
-using System.Text;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
-using SteveTheTroll.Configuration;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Ui;
 using UnityEngine;

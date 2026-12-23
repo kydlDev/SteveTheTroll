@@ -8,7 +8,6 @@ using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;

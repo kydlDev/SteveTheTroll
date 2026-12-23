@@ -2,10 +2,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using SteveTheTroll.Core;
 using System.Diagnostics;
 using System.Reflection;
-using System.Text;
 using KydlCore.Common;
 using UnityEngine;
 

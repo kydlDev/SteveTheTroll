@@ -1,7 +1,6 @@
 // TrollsWaterPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsWater feature, declared here; ...
 
 using HarmonyLib;
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Water.Infrastructure;
 using UnityEngine;

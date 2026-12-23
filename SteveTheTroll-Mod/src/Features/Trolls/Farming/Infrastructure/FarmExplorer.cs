@@ -11,7 +11,6 @@ using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;

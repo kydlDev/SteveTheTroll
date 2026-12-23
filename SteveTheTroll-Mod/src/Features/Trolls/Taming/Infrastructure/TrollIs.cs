@@ -1,6 +1,5 @@
 // TrollIs.cs - The questions asked about a creature all over the mod: a living tamed troll, mine, is its object ours
 
-using KydlCore.Common;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;

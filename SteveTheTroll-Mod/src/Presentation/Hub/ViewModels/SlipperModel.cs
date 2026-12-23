@@ -5,12 +5,9 @@ using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Slippers.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Commands;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
-using SteveTheTroll.Presentation.Notifications;
-using SteveTheTroll.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

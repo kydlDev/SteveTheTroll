@@ -1,13 +1,10 @@
 // TrollDepot.cs - D-064 (user spec): a troll with a FULL backpack that reaches its owner's bed empties ...
 
 using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Domain;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;

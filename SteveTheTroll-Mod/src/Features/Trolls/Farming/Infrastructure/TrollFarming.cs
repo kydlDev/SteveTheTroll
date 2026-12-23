@@ -1,15 +1,11 @@
 // TrollFarming.cs - T-008d step 1 (D-038 / D-044, "Go farm"): a tamed troll gathers its focus item. It ...
 
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 using System.Reflection;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using SteveTheTroll.Ui;

@@ -3,7 +3,6 @@
 using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using System;
 using HarmonyLib;
@@ -13,8 +12,6 @@ using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Integrations.Unity;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing;

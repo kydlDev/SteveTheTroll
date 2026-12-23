@@ -1,7 +1,6 @@
 // TrollWeapons.cs - The troll's melee attacks (punch / log swing, never the throw): the one of the wanted ...
 
 using System;
-using KydlCore.Common;
 using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;

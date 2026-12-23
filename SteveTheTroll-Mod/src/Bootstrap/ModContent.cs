@@ -7,10 +7,7 @@ using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Features.Trolls.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
 
 namespace SteveTheTroll.Bootstrap;
 

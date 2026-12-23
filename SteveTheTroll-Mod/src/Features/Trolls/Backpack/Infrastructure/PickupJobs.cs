@@ -1,19 +1,11 @@
 // PickupJobs.cs - Which trolls collect things into their backpack now
 
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Reflection;
-using HarmonyLib;
-using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
-using SteveTheTroll.Features.Trolls.Backpack.Execution;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

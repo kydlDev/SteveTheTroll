@@ -1,16 +1,8 @@
 // DepotReservations.cs - Which troll has a depot spot reserved
 
 using System.Collections.Generic;
-using HarmonyLib;
-using KydlCore.Common;
-using KydlCore.Core;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
-using SteveTheTroll.Features.Hubs.Domain;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

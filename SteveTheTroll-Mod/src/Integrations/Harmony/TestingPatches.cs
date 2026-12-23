@@ -1,7 +1,6 @@
 // TestingPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the Testing feature, declared here; ...
 
 using HarmonyLib;
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Testing.TestHooks;
 using UnityEngine;

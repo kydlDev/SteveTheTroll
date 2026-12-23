@@ -3,7 +3,6 @@
 using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using UnityEngine;
 

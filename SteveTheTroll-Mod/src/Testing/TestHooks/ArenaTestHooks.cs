@@ -1,7 +1,6 @@
 // ArenaTestHooks.cs - The arena hooks of the suite (D-171 / D-172). Where the player stands comes from the ...
 
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System;

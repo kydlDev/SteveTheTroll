@@ -1,7 +1,6 @@
 // TrollsRegistryPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsRegistry feature, declared ...
 
 using HarmonyLib;
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 

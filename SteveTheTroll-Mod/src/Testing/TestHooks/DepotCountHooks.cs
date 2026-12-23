@@ -3,14 +3,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
-using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Commands;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

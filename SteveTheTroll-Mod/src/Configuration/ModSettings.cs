@@ -5,7 +5,6 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Ui;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Configuration;

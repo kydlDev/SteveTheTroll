@@ -1,25 +1,10 @@
 // BackpackFillHooks.cs - Test hooks: puts things into a backpack
 
-using System.Linq;
-using SteveTheTroll.Core;
 using System.Collections.Generic;
-using System.Globalization;
 using System;
-using HarmonyLib;
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
-using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
-using SteveTheTroll.Features.Trolls.Orders.Commands;
-using SteveTheTroll.Features.Trolls.Orders.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
-using SteveTheTroll.Presentation.Hub.Registration;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

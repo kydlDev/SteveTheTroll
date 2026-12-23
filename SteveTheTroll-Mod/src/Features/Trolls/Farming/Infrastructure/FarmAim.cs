@@ -1,6 +1,5 @@
 // FarmAim.cs - Where a farming troll aims (D-059 / D-082), moved out of TrollFarmer unchanged (D-170, ...
 
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;

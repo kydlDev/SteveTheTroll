@@ -1,17 +1,10 @@
 // HubReturnHooks.cs - Test hooks: Troll Hubs and the way back to them
 
 using System.Collections.Generic;
-using System.Globalization;
-using System;
-using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
-using SteveTheTroll.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

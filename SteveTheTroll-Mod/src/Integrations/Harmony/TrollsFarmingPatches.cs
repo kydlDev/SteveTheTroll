@@ -1,7 +1,6 @@
 // TrollsFarmingPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsFarming feature, declared ...
 
 using HarmonyLib;
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 

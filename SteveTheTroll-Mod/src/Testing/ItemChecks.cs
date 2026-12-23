@@ -2,25 +2,14 @@
 
 using System.Linq;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 using System.Text;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
-using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
-using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
-using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Water.Infrastructure;
-using SteveTheTroll.Features.Trolls.World.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing;

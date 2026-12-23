@@ -1,6 +1,5 @@
 // TrollCapabilities.cs - Architecture V2 (D-169): the capabilities one troll offers, each behind an interface ...
 
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 

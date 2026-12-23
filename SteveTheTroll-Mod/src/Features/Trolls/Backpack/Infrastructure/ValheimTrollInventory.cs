@@ -1,6 +1,5 @@
 // ValheimTrollInventory.cs - D-173 (Architecture V2, P6): ITrollInventory over the troll's ZDO chests ...
 
-using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 
