@@ -196,8 +196,8 @@ internal static class TrollOrders
     // A menu, the chat or the console is open: the key does not give orders.
     private static bool IsUiBlocked()
     {
-        bool blocked = KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible() || Console.IsVisible() ||
-                       (Chat.instance != null && Chat.instance.HasFocus()) || TextInput.IsVisible();
+        bool writing = Console.IsVisible() || TextInput.IsVisible() || (Chat.instance != null && Chat.instance.HasFocus());
+        bool blocked = writing || KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible();
         if (RuleLog.Due("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds))
         {
             RuleLog.Every("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds, $"KeyRecord.IsUiBlocked: returns {blocked}");

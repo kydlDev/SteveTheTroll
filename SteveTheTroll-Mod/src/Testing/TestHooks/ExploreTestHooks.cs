@@ -46,7 +46,8 @@ internal static class ExploreTestHooks
         string id = TestHooks.FollowedId();
         Character c = id.Length > 0 ? TrollRegistry.FindLoaded(id) : null;
         TrollFarmer f = c != null ? c.GetComponent<TrollFarmer>() : null;
-        return f != null && (f.Travelling || f.CurrentItem.Length > 0 || f.Unloading || f.GoingHome);
+        bool walks = f != null && (f.Travelling || f.GoingHome);
+        return walks || (f != null && (f.CurrentItem.Length > 0 || f.Unloading));
     }
 
     /// Exploration steps taken since stt.reset, and the followed troll's distance to its hub, as text (diagnosis).

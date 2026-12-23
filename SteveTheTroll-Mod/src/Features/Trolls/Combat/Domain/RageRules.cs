@@ -57,8 +57,9 @@ internal static class RageRules
     internal static bool Protects(float toTroll, float toOwner, float trollToOwner, float range, float ownerRange,
         bool raging)
     {
-        bool ownerCovered = toOwner >= 0f && toOwner <= range &&
-                            (raging || (trollToOwner >= 0f && trollToOwner <= ownerRange));
+        bool attackerNear = toOwner >= 0f && toOwner <= range;
+        bool trollNear = trollToOwner >= 0f && trollToOwner <= ownerRange;
+        bool ownerCovered = attackerNear && (raging || trollNear);
         bool protects = range > 0f && (toTroll <= range || ownerCovered);
         if (RuleLog.IsOn())
         {

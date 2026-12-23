@@ -17,6 +17,19 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 // Harmony hooks: src/Integrations/Harmony/RidingPatches.cs (MIGRATION_DECISIONS A5)
 internal static class RideInteract
 {
+    /// A troll, while the trolls of the mod are on.
+    private static bool IsTroll(Tameable tameable)
+    {
+        bool troll = ModSettings.TrollsOn && TrollTaming.IsTroll(tameable);
+        if (RuleLog.Due("RideInteract.IsTroll", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("RideInteract.IsTroll", RuleLog.StatusSeconds,
+                $"RideInteract.IsTroll: returns {troll} for {tameable}");
+        }
+
+        return troll;
+    }
+
     /// What the alt key would do on this troll for this player (RideRules.Decide with the game's facts).
     internal static MountVerdict VerdictFor(Tameable t, Player p)
     {
@@ -56,8 +69,8 @@ internal static class RideInteract
     internal static bool Prefix(Tameable __instance, Humanoid user, bool hold, bool alt, ref bool __result)
     {
         var p = user as Player;
-        bool ours = alt && !hold && ModSettings.TrollsOn && TrollTaming.IsTroll(__instance) && p != null &&
-                    p == Player.m_localPlayer;
+        bool me = p != null && p == Player.m_localPlayer;
+        bool ours = alt && !hold && me && IsTroll(__instance);
         bool runOriginal = !ours || Ride(__instance, p, ref __result);
         if (RuleLog.Due("RideInteract.Prefix:71", RuleLog.StatusSeconds))
         {
@@ -112,8 +125,8 @@ internal static class RideInteract
         }
 
         Player p = Player.m_localPlayer;
-        bool applies = p != null && !string.IsNullOrEmpty(__result) && ModSettings.TrollsOn &&
-                       TrollTaming.IsTroll(__instance) && __instance.IsTamed();
+        bool tamed = IsTroll(__instance) && __instance.IsTamed();
+        bool applies = tamed && p != null && !string.IsNullOrEmpty(__result);
         MountVerdict v = applies ? VerdictFor(__instance, p) : default;
         bool shown = applies && RideRules.PromptVisible(v);
         if (shown)

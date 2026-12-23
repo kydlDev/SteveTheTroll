@@ -13,6 +13,8 @@ namespace SteveTheTroll.Features.Riding.Domain;
 /// </summary>
 internal static class MountFile
 {
+    private const string TrollPart = "troll=";
+
     internal const string FileName = "SteveTheTroll.mount.txt";
 
     /// Expected outcome: the line the file holds for this player riding this troll; an empty string when nobody rides
@@ -65,10 +67,11 @@ internal static class MountFile
             string line = text.Trim();
             int cut = line.IndexOfAny(new[] { '\r', '\n' });
             string[] parts = (cut >= 0 ? line.Substring(0, cut) : line).Split(';');
-            bool mine = parts.Length == 2 && parts[0].StartsWith("player=", StringComparison.Ordinal) && parts[1].StartsWith("troll=", StringComparison.Ordinal) &&
-                        long.TryParse(parts[0].Substring(7), NumberStyles.Integer, CultureInfo.InvariantCulture,
-                            out long who) && who == playerId;
-            string id = mine ? parts[1].Substring(6).Trim() : "";
+            // "player=<id>;troll=<id>", written by this mod: only the line of this very player counts
+            string begin = "player=" + playerId.ToString(CultureInfo.InvariantCulture);
+            bool mine = parts.Length == 2 && parts[0].Trim() == begin &&
+                        parts[1].StartsWith(TrollPart, StringComparison.Ordinal);
+            string id = mine ? parts[1].Substring(TrollPart.Length).Trim() : "";
             ok = id.Length > 0;
             troll = id;
         }

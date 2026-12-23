@@ -45,8 +45,9 @@ internal sealed partial class TrollRage
     private void ResumeBefore(MonsterAI ai)
     {
         bool followLost = _followBefore != null && ai != null && ai.GetFollowTarget() == null;
-        bool farmLost = _farmBefore && GetComponent<TrollFarmer>() == null && GetComponent<TrollArrival>() == null &&
-                        ai != null && ai.GetFollowTarget() == null && !followLost;
+        bool noWork = GetComponent<TrollFarmer>() == null && GetComponent<TrollArrival>() == null;
+        bool noFollow = ai != null && ai.GetFollowTarget() == null && !followLost;
+        bool farmLost = _farmBefore && noWork && noFollow;
         ModLog.Verbose("TrollRage.ResumeBefore: " + TrollTaming.Tag(this) + " follow before the rage " +
                        (_followBefore != null) + ", lost " + followLost + "; farming before " + _farmBefore +
                        ", lost " + farmLost);

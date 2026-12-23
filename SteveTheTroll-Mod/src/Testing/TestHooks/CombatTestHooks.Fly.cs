@@ -1,5 +1,6 @@
 // CombatTestHooks.Fly.cs - 2026-12-12: hooks for the flying-enemy tests and the research of what a troll can do ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -14,6 +15,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CombatTestHooks
 {
+    private static readonly string[] HandNames = { "hand", "weapon", "rock", "stone", "attach", "item" };
+
     private const int MostListed = 120;
     private const float DecimetresPerMetre = 10f;
 
@@ -101,8 +104,7 @@ internal static partial class CombatTestHooks
         foreach (Transform t in troll.GetComponentsInChildren<Transform>())
         {
             string n = t.name.ToLowerInvariant();
-            if (n.Contains("hand") || n.Contains("weapon") || n.Contains("rock") || n.Contains("stone") ||
-                n.Contains("attach") || n.Contains("item"))
+            if (Array.Exists(HandNames, n.Contains))
             {
                 bones.Add(t.name + "@" + t.position.y.ToString("F1", CultureInfo.InvariantCulture));
             }

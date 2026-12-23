@@ -131,7 +131,7 @@ internal sealed class TrollInfo
 
     private static bool KnownFieldCount(int n)
     {
-        return n == DestFields || n == Fields || n == PackFields || n == MidFields || n == OldFields;
+        return Array.IndexOf(new[] { DestFields, Fields, PackFields, MidFields, OldFields }, n) >= 0;
     }
 
     /// The 9 numbers every line version has (fields 5 - 13); false when one is bad.

@@ -461,7 +461,8 @@ internal sealed partial class TrollFarmer : MonoBehaviour
             fighting = alive && ai.GetTargetCreature() != null;
         // the weapon is read only when the gate can get that far (as before D-170: not while dead, following, fighting
         // or going home)
-        _weapon = alive && !home && !follow && !fighting ? _tool.For(_me, Target) : null;
+        bool busy = home || follow || fighting;
+        _weapon = alive && !busy ? _tool.For(_me, Target) : null;
         bool result = RunPasses(GateInput(alive, follow, fighting, rec, _weapon != null));
         if (RuleLog.Due("TrollFarmer.Decide:465", RuleLog.StatusSeconds))
         {

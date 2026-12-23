@@ -307,8 +307,9 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
     // stands). T-217 R8: the two status texts are only built when they are due (they were formatted every frame).
     private void Watch()
     {
-        bool movementExpected = LastMove != Vector3.zero || AutoRunOn || _human.InAttack() || _troll.IsStaggering() ||
-                                !_troll.IsOnGround() || _troll.IsSwimming();
+        bool driven = LastMove != Vector3.zero || AutoRunOn || _human.InAttack();
+        bool thrown = _troll.IsStaggering() || !_troll.IsOnGround() || _troll.IsSwimming();
+        bool movementExpected = driven || thrown;
         StillVerdict still = Still.Tick(_troll, movementExpected, Time.time);
         if (ModLog.IsDue("TrollSaddle.detail", RuleLog.StatusSeconds))
         {

@@ -45,10 +45,9 @@ internal static partial class GapTestHooks
             {
                 float a = k * Mathf.PI * 2f / steps;
                 Vector3 q = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                if (!Deep(wg, q, water, depth) || !Deep(wg, q + Vector3.right * around, water, depth) ||
-                    !Deep(wg, q - Vector3.right * around, water, depth) ||
-                    !Deep(wg, q + Vector3.forward * around, water, depth) ||
-                    !Deep(wg, q - Vector3.forward * around, water, depth))
+                Vector3[] cross = { Vector3.zero, Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
+                Vector3 middle = q;
+                if (!Array.TrueForAll(cross, side => Deep(wg, middle + side * around, water, depth)))
                 {
                     continue;
                 }

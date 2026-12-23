@@ -58,10 +58,11 @@ internal sealed partial class TrollFarmer
     // fight, rage, the walk back to the hub - is not a stall).
     private bool Stalled()
     {
-        bool stalled = !(Target == null || _lastStep < 0f || Time.time - _lastStep < StepStallSeconds ||
-                         Time.time < _nextStepStallLog ||
-                         GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
-                         GetComponent<TrollReturn>() != null);
+        bool working = Target != null && _lastStep >= 0f;
+        bool late = Time.time - _lastStep >= StepStallSeconds && Time.time >= _nextStepStallLog;
+        bool elsewhere = GetComponent<TrollChase>() != null || GetComponent<TrollRage>() != null ||
+                         GetComponent<TrollReturn>() != null;
+        bool stalled = working && late && !elsewhere;
         if (RuleLog.Due("TrollFarmer.Stalled:63", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.Stalled:63", RuleLog.StatusSeconds, $"TrollFarmer.Stalled: returns {stalled}");

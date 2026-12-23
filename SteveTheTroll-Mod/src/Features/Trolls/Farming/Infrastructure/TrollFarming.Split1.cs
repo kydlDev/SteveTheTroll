@@ -57,8 +57,8 @@ internal static partial class TrollFarming
     private static bool Wanted(GameObject g, FarmSourceCache src, TrollFocus.Goal goal, int tier,
         Func<GameObject, bool> skip)
     {
-        bool wanted = !(skip != null && skip(g)) && src.MinTier <= tier && src.Yields(goal.Item) &&
-                      TrollFocus.SourceMatches(goal, src.PrefabName);
+        bool fits = src.MinTier <= tier && src.Yields(goal.Item) && TrollFocus.SourceMatches(goal, src.PrefabName);
+        bool wanted = (skip == null || !skip(g)) && fits;
         if (RuleLog.Due("TrollFarming.Wanted:505", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.Wanted:505", RuleLog.StatusSeconds,
@@ -72,8 +72,9 @@ internal static partial class TrollFarming
     // Too small to farm: no tier, a young tree when those are skipped, or the petrified Gammeltroll.
     private static bool TooSmall(FarmSourceCache src)
     {
-        bool small = src.Tier == TamingRules.TierNone || (src.Young && ModSettings.FarmSkipYoung.Value) ||
-                     (!ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName));
+        bool young = src.Young && ModSettings.FarmSkipYoung.Value;
+        bool left = !ModSettings.GammeltrollOn && BreakRules.PetrifiedGammeltroll(src.PrefabName);
+        bool small = src.Tier == TamingRules.TierNone || young || left;
         if (RuleLog.Due("TrollFarming.TooSmall:518", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.TooSmall:518", RuleLog.StatusSeconds,

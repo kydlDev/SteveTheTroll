@@ -277,7 +277,7 @@ internal static partial class TrollZones
         long me = p.GetPlayerID();
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == me)
+            if (TrollIs.TamedBy(c, me))
             {
                 ZDO z = TrollTaming.Zdo(c);
                 if (z != null)

@@ -165,7 +165,7 @@ internal static partial class TrollGuard
         bool own = TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == myId && !TrollRiding.Is(c);
         ZNetView view = own ? c.GetComponent<ZNetView>() : null;
         MonsterAI ai = own ? c.GetComponent<MonsterAI>() : null;
-        if (ai != null && view != null && view.IsValid() && view.IsOwner() && c.GetComponent<TrollSlam>() == null)
+        if (ai != null && TrollIs.Ours(view) && c.GetComponent<TrollSlam>() == null)
         {
             Mine.Add(new KeyValuePair<Character, MonsterAI>(c, ai));
         }
@@ -230,7 +230,7 @@ internal static partial class TrollGuard
     {
         MonsterAI ai = troll != null ? troll.GetComponent<MonsterAI>() : null;
         ZNetView view = troll != null ? troll.GetComponent<ZNetView>() : null;
-        if (ai == null || creature == null || view == null || !view.IsValid() || !view.IsOwner())
+        if (ai == null || creature == null || !TrollIs.Ours(view))
         {
             if (RuleLog.Due("TrollGuard.Order:222", RuleLog.StatusSeconds))
             {

@@ -334,7 +334,7 @@ internal static partial class TrollDepot
 
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || c == me || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c))
+            if (c == me || !TrollIs.Tamed(c))
             {
                 continue;
             }

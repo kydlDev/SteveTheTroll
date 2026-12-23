@@ -39,7 +39,8 @@ internal static class PathRules
                 $"isCreature={isCreature}, isRock={isRock}, isTreeLog={isTreeLog})");
         }
 
-        if (!destructible || isPiece || isCreature || isRock || string.IsNullOrEmpty(prefab))
+        bool stays = isPiece || isCreature || isRock;
+        if (!destructible || stays || string.IsNullOrEmpty(prefab))
         {
             if (RuleLog.Due("PathRules.PushThrough:28", RuleLog.StatusSeconds))
             {

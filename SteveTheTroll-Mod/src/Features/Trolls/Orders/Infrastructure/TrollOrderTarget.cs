@@ -28,8 +28,7 @@ internal static class TrollOrderTarget
         float bestD = TrollOrders.OrderRange;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c) ||
-                TrollTaming.Owner(c) != p.GetPlayerID() || TrollRiding.Is(c))
+            if (!TrollIs.TamedBy(c, p.GetPlayerID()) || TrollRiding.Is(c))
             {
                 continue;
             }
@@ -275,9 +274,9 @@ internal static class TrollOrderTarget
     // A tree, log, rock, destructible or (D-124) fortress wall: something the troll can farm or break.
     private static bool IsSource(GameObject g)
     {
-        bool source = g != null && (g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null ||
-                                    g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null ||
-                                    g.GetComponent<Destructible>() != null || TrollWalls.IsWall(g));
+        bool tree = g != null && (g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null);
+        bool rock = g != null && (g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null);
+        bool source = tree || rock || (g != null && (g.GetComponent<Destructible>() != null || TrollWalls.IsWall(g)));
         if (RuleLog.Due("TrollOrderTarget.IsSource:271", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollOrderTarget.IsSource:271", RuleLog.StatusSeconds,

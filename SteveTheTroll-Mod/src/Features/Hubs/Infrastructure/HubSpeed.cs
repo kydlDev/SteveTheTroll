@@ -179,7 +179,7 @@ internal static class HubSpeed
         int slow = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            bool own = c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == me;
+            bool own = TrollIs.TamedBy(c, me);
             if (own && Factor(c, ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - SpeedTolerance)
             {
                 slow++;

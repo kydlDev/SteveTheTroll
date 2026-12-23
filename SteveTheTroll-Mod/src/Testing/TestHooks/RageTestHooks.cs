@@ -73,7 +73,9 @@ internal static class RageTestHooks
         int glowing = rageView != null ? rageView.OutlineRenderers : 0;
         float width = ModSettings.RageOutlineWidth;
         float wantLight = ModSettings.RageAuraIntensity.Value;
-        bool bodyOk = (width <= 0f || glowing > 0) && (wantLight <= 0f || lit) && (width > 0f || wantLight > 0f);
+        bool outline = width <= 0f || glowing > 0;
+        bool lightOk = wantLight <= 0f || lit;
+        bool bodyOk = outline && lightOk && (width > 0f || wantLight > 0f);
         float shownIntensity = light != null ? light.intensity : 0f;
         string verdict = bodyOk
             ? "ok"

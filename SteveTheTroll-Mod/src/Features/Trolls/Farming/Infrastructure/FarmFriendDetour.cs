@@ -140,7 +140,7 @@ internal sealed class FarmFriendDetour
         bool found = false;
         foreach (Character c in Character.GetAllCharacters())
         {
-            bool other = c != null && c.gameObject != self && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c);
+            bool other = TrollIs.Tamed(c) && c.gameObject != self;
             if (!found && other)
             {
                 Vector3 o = c.transform.position;

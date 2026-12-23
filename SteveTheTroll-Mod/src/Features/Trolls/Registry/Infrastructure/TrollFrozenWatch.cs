@@ -382,8 +382,8 @@ internal static partial class TrollFrozenWatch
     private static bool IsTravelling(Character c)
     {
         TrollFarmer f = c.GetComponent<TrollFarmer>();
-        bool travelling = TestForceTravelling || c.GetComponent<TrollReturn>() != null ||
-                          (f != null && (f.Travelling || f.GoingHome));
+        bool farmWalk = f != null && (f.Travelling || f.GoingHome);
+        bool travelling = TestForceTravelling || farmWalk || c.GetComponent<TrollReturn>() != null;
         TrollRecovery rec = c.GetComponent<TrollRecovery>();
         if (travelling && !TestForceTravelling && rec != null && rec.Recovering)
         {

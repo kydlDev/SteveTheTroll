@@ -18,7 +18,8 @@ internal static partial class HubRules
             return false;
         }
 
-        return !followOrder && !arriving && ownerWears && !fighting && !unloading;
+        bool busy = followOrder || arriving || fighting || unloading;
+        return ownerWears && !busy;
     }
 
 

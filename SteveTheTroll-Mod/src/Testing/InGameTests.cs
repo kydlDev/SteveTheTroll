@@ -71,7 +71,8 @@ internal static partial class InGameTests
         string detail = "prefab " + (parts != null) + ", skinned mesh " + (smr != null) + " (" + verts + " verts, " +
                         mats + " materials, " + bones + " bones), on the item " + (onItem != null);
         ModLog.Verbose("InGameTests: World_SlipperSkinAsset " + detail);
-        return verts > FewestCorners && mats == SlipperMaterials && bones == SlipperBones && onItem != null ? "PASS: " + detail : "FAIL: " + detail;
+        bool shape = verts > FewestCorners && mats == SlipperMaterials && bones == SlipperBones;
+        return (shape && onItem != null ? "PASS: " : "FAIL: ") + detail;
     }
 
     /// T-007: the slipper item exists with its stats (armor 5, max quality 4, utility, frost resistant) and has a
@@ -109,12 +110,15 @@ internal static partial class InGameTests
                         SlipperItem.UpgradeCostPerItem + " each), name " + s.m_name + " = '" + shown + "' (expected '" +
                         ExpectedName + "')";
         ModLog.Verbose("InGameTests: World_SlipperItem " + detail);
-        bool ok = s.m_itemType == ItemDrop.ItemData.ItemType.Utility &&
-                  Mathf.Approximately(s.m_armor, SlipperItem.BaseArmor) && s.m_maxQuality == SlipperItem.MaxQuality &&
-                  frost && recipe != null && hide == SlipperItem.TrollHideCost && upgradesOk && shown == ExpectedName &&
-                  slippers == 2 && groundCol &&
-                  prefab.transform.Find("attach_skin") !=
-                  null; // D-168: the worn slippers (with the baked trolls) ARE the attach_skin mesh
+        bool[] parts =
+        {
+            s.m_itemType == ItemDrop.ItemData.ItemType.Utility, Mathf.Approximately(s.m_armor, SlipperItem.BaseArmor),
+            s.m_maxQuality == SlipperItem.MaxQuality, frost, recipe != null, hide == SlipperItem.TrollHideCost,
+            upgradesOk, shown == ExpectedName, slippers == 2, groundCol,
+            // D-168: the worn slippers (with the baked trolls) ARE the attach_skin mesh
+            prefab.transform.Find("attach_skin") != null
+        };
+        bool ok = Array.TrueForAll(parts, part => part);
         return (ok ? "PASS: " : "FAIL: ") + detail;
     }
 
@@ -139,7 +143,8 @@ internal static partial class InGameTests
         bool seOk = SetEffectOk(db);
         sb.Append("slippers in the set " + slippersInSet + ", club " + clubOk + ", set effect " + seOk);
         ModLog.Verbose("InGameTests: World_CostumeItems " + sb);
-        return (ok && slippersInSet && clubOk && seOk ? "PASS: " : "FAIL: ") + sb;
+        bool all = ok && slippersInSet && clubOk && seOk;
+        return (all ? "PASS: " : "FAIL: ") + sb;
     }
 
     // One costume piece: present, with the armor / set data of the design, a recipe, a ground collider and an icon.
@@ -156,11 +161,14 @@ internal static partial class InGameTests
         ItemDrop.ItemData.SharedData sh = drop.m_itemData.m_shared;
         bool recipe = db.GetRecipe(drop.m_itemData) != null;
         bool col = drop.GetComponent<BoxCollider>() != null;
-        bool good = Mathf.Approximately(sh.m_armor, CostumeItems.Armor) &&
-                    Mathf.Approximately(sh.m_armorPerLevel, CostumeItems.ArmorPerLevel) &&
-                    sh.m_maxQuality == CostumeItems.MaxQuality
-                    && sh.m_setName == CostumeItems.SetName && sh.m_setSize == CostumeItems.SetSize &&
-                    sh.m_setStatusEffect != null && recipe && col && sh.m_icons != null && sh.m_icons.Length > 0;
+        bool[] parts =
+        {
+            Mathf.Approximately(sh.m_armor, CostumeItems.Armor),
+            Mathf.Approximately(sh.m_armorPerLevel, CostumeItems.ArmorPerLevel),
+            sh.m_maxQuality == CostumeItems.MaxQuality, sh.m_setName == CostumeItems.SetName,
+            sh.m_setSize == CostumeItems.SetSize, sh.m_setStatusEffect != null, recipe, col, sh.m_icons?.Length > 0
+        };
+        bool good = Array.TrueForAll(parts, part => part);
         if (n == CostumeItems.LegsName)
         {
             // 2026-11-04: the costume has no shoes - the legs piece carries the trousers only, the player's own legs /
@@ -179,24 +187,31 @@ internal static partial class InGameTests
     {
         GameObject prefab = db.GetItemPrefab(CostumeItems.ClubName);
         ItemDrop club = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
-        return club != null &&
-               Mathf.Approximately(club.m_itemData.m_shared.m_damages.m_blunt, CostumeItems.ClubBlunt) &&
-               Mathf.Approximately(club.m_itemData.m_shared.m_damages.m_pickaxe, CostumeItems.ClubPickaxe)
-               && club.m_itemData.m_shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon
-               && club.m_itemData.m_shared.m_secondaryAttack != null &&
-               club.m_itemData.m_shared.m_secondaryAttack.m_attackAnimation ==
-               CostumeItems.ClubSecondaryAnimation
-               && Mathf.Approximately(club.m_itemData.m_shared.m_secondaryAttack.m_damageMultiplier,
-                   CostumeItems.ClubSecondaryDamage) && club.transform.Find("attach/stt_club_model") != null &&
-               db.GetRecipe(club.m_itemData) != null;
+        if (club == null || club.m_itemData.m_shared.m_secondaryAttack == null)
+        {
+            return false;
+        }
+
+        ItemDrop.ItemData.SharedData shared = club.m_itemData.m_shared;
+        bool[] parts =
+        {
+            Mathf.Approximately(shared.m_damages.m_blunt, CostumeItems.ClubBlunt),
+            Mathf.Approximately(shared.m_damages.m_pickaxe, CostumeItems.ClubPickaxe),
+            shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon,
+            shared.m_secondaryAttack.m_attackAnimation == CostumeItems.ClubSecondaryAnimation,
+            Mathf.Approximately(shared.m_secondaryAttack.m_damageMultiplier, CostumeItems.ClubSecondaryDamage),
+            club.transform.Find("attach/stt_club_model") != null, db.GetRecipe(club.m_itemData) != null
+        };
+        return Array.TrueForAll(parts, part => part);
     }
 
     private static bool SetEffectOk(ObjectDB db)
     {
         var se = db.GetStatusEffect(CostumeItems.SetEffectName.GetStableHashCode()) as SE_Stats;
-        return se != null && se.m_icon != null && Mathf.Approximately(se.m_speedModifier, CostumeItems.SetSpeed) &&
-               se.m_addMaxCarryWeight == 0f &&
-               Mathf.Approximately(se.m_runStaminaDrainModifier, CostumeItems.SetStamina) &&
+        bool looks = se != null && se.m_icon != null;
+        bool moves = looks && Mathf.Approximately(se.m_speedModifier, CostumeItems.SetSpeed) &&
+                     Mathf.Approximately(se.m_addMaxCarryWeight, 0f);
+        return moves && Mathf.Approximately(se.m_runStaminaDrainModifier, CostumeItems.SetStamina) &&
                Mathf.Approximately(se.m_staggerModifier, -CostumeItems.SetStaggerResistance); // D-125
     }
 
@@ -295,7 +310,8 @@ internal static partial class InGameTests
         string detail = "TrollZones " + zones + "; Minimap.AddPin " + pins + ", Humanoid.GetSetCount " + setCount +
                         ", Player.KnowStationLevel " + station + ", MineRock5.m_hitAreas " + areas;
         ModLog.Verbose("InGameTests: World_ReflectionCalls " + detail);
-        bool ok = !zones.StartsWith("FAIL", StringComparison.Ordinal) && pins && setCount && station && areas;
+        bool zonesOk = !zones.StartsWith("FAIL", StringComparison.Ordinal);
+        bool ok = Array.TrueForAll(new[] { zonesOk, pins, setCount, station, areas }, part => part);
         string verdict = "FAIL: ";
         if (ok)
         {
@@ -338,9 +354,8 @@ internal static partial class InGameTests
             bool keep = TrollWaterKeep.SelfCheck(); // D-131
             string more = ", TamedTrollSpeed " + speed + ", TamedTrollStats " + stats + ", TrollDefend " + defend +
                           ", TrollFarming " + farm + ", BackpackStore " + store + ", TrollWaterKeep " + keep;
-            return r.StartsWith("PASS", StringComparison.Ordinal) && speed && stats && defend && farm && store && keep
-                ? r + more
-                : "FAIL: " + r + more;
+            bool rest = Array.TrueForAll(new[] { speed, stats, defend, farm, store, keep }, part => part);
+            return r.StartsWith("PASS", StringComparison.Ordinal) && rest ? r + more : "FAIL: " + r + more;
         }
         catch (TypeInitializationException e)
         {

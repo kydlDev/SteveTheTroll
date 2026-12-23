@@ -66,7 +66,8 @@ internal static class MobSpawnBlock
     internal static void ReportAppeared(Character c)
     {
         Player player = Player.m_localPlayer;
-        if (!Active || player == null || c == null || c.IsPlayer() || _reports >= MaxReports)
+        bool creature = c != null && !c.IsPlayer();
+        if (!Active || player == null || !creature || _reports >= MaxReports)
         {
             return;
         }

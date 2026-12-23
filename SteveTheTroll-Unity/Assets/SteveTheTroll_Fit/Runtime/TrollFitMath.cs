@@ -223,7 +223,8 @@ public static class TrollFitMath
         MeshFilter logMesh = log.Mesh;
         float height = fit.Height, lengthRatio = fit.LengthRatio;
         Vector3 offsetRatio = fit.OffsetRatio, euler = fit.Euler;
-        if (logRoot == null || logMesh == null || logMesh.sharedMesh == null || figure == null || hand == null)
+        bool noLog = logRoot == null || logMesh == null || logMesh.sharedMesh == null;
+        if (noLog || figure == null || hand == null)
         {
             Warn("TrollFitMath: PlaceLog missing a part");
             return 0f;

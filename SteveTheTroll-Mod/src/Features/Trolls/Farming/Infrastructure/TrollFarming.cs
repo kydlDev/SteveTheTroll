@@ -165,9 +165,9 @@ internal static partial class TrollFarming
         {
             DropOnDestroyed drop = source.GetComponent<DropOnDestroyed>();
             Destructible des = source.GetComponent<Destructible>();
-            yields = (drop != null && Has(drop.m_dropWhenDestroyed, item)) ||
-                     (des != null && des.m_spawnWhenDestroyed != null &&
-                      Yields(des.m_spawnWhenDestroyed, item, depth + 1));
+            bool drops = drop != null && Has(drop.m_dropWhenDestroyed, item);
+            yields = drops || (des != null && des.m_spawnWhenDestroyed != null &&
+                               Yields(des.m_spawnWhenDestroyed, item, depth + 1));
         }
 
         if (RuleLog.Due("TrollFarming.YieldsRock:171", RuleLog.StatusSeconds))

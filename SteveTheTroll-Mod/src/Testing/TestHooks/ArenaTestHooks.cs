@@ -122,10 +122,7 @@ internal static class ArenaTestHooks
                 continue;
             }
 
-            bool veg = g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null ||
-                       g.GetComponent<MineRock>() != null || g.GetComponent<MineRock5>() != null
-                       || (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
-                           g.GetComponent<Character>() == null);
+            bool veg = GapTestHooks.IsNatural(g);
             if (!veg)
             {
                 continue;
@@ -336,8 +333,8 @@ internal static class ArenaTestHooks
         int n = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsPlayer() && !c.IsTamed() && !c.IsDead() &&
-                Flat(c.transform.position - p.transform.position) <= radius)
+            bool wild = c != null && !c.IsPlayer() && !c.IsTamed() && !c.IsDead();
+            if (wild && Flat(c.transform.position - p.transform.position) <= radius)
             {
                 n++;
                 // D-206 (g16d-1 ledger-readback: a creature was found 110 ms after stt.clearMobs removed 0, while
@@ -433,8 +430,8 @@ internal static class ArenaTestHooks
         }
 
         Player p = Player.m_localPlayer;
-        return Flat(at - _spot) <= metres || (_further && Flat(at - _furtherSpot) <= metres) ||
-               (p != null && Flat(at - p.transform.position) <= metres);
+        bool further = _further && Flat(at - _furtherSpot) <= metres;
+        return further || Flat(at - _spot) <= metres || (p != null && Flat(at - p.transform.position) <= metres);
     }
 
     private static float Flat(Vector3 v)

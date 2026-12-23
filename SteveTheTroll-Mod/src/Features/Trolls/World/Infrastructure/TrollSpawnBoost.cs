@@ -207,8 +207,8 @@ internal static partial class TrollSpawnBoost
         {
             Changed.Clear();
             _active = false;
-            bool eligible = ModSettings.On && !eventSpawners && spawners != null &&
-                            ModSettings.SpawnBoostSeconds.Value > 0f && HasTroll(spawners);
+            bool wanted = ModSettings.On && ModSettings.SpawnBoostSeconds.Value > 0f;
+            bool eligible = wanted && !eventSpawners && spawners != null && HasTroll(spawners);
             if (eligible)
             {
                 BoostZone(__instance, spawners);
@@ -391,8 +391,8 @@ internal static partial class TrollSpawnBoost
 
         internal static void Postfix(SpawnSystem.SpawnData spawn, ref Vector3 spawnPoint, ref bool __result)
         {
-            if (!__result || !_active || spawn == null || spawn.m_prefab == null ||
-                spawn.m_prefab.name != TrollTaming.TrollPrefab)
+            bool troll = spawn != null && spawn.m_prefab != null && spawn.m_prefab.name == TrollTaming.TrollPrefab;
+            if (!__result || !_active || !troll)
             {
                 if (RuleLog.Due("SpawnRing.Postfix:396", RuleLog.StatusSeconds))
                 {

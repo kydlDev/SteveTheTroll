@@ -36,7 +36,9 @@ internal static class RagePreview
         bool want = ModSettings.RageAuraPreview.Value;
         bool have = _troll != null && !_troll.IsDead();
         Player player = Player.m_localPlayer;
-        if (want && !have && player != null && ZNetScene.instance != null && Time.time >= _nextTry)
+        bool missing = want && !have;
+        bool inWorld = player != null && ZNetScene.instance != null;
+        if (missing && inWorld && Time.time >= _nextTry)
         {
             _nextTry = Time.time + RetrySeconds;
             _troll = Spawn(player);

@@ -44,8 +44,8 @@ internal static class TrollWeapons
     private static bool Usable(ItemDrop.ItemData it, bool tool)
     {
         ItemDrop.ItemData.SharedData s = it.m_shared;
-        bool usable = s.m_attack != null && (!tool || s.m_damages.m_chop + s.m_damages.m_pickaxe > 0f) &&
-                      s.m_attack.m_attackType != Attack.AttackType.Projectile &&
+        bool works = !tool || s.m_damages.m_chop + s.m_damages.m_pickaxe > 0f;
+        bool usable = works && s.m_attack != null && s.m_attack.m_attackType != Attack.AttackType.Projectile &&
                       s.m_attack.m_attackType != Attack.AttackType.TriggerProjectile;
         if (RuleLog.Due("TrollWeapons.Usable:52", RuleLog.StatusSeconds))
         {
@@ -61,9 +61,8 @@ internal static class TrollWeapons
     private static bool Better(ItemDrop.ItemData best, ItemDrop.ItemData it, Attack.AttackType want)
     {
         Attack.AttackType type = it.m_shared.m_attack.m_attackType;
-        bool better = best == null || type == want || (best.m_shared.m_attack.m_attackType != want &&
-                                                       (type == Attack.AttackType.Horizontal ||
-                                                        type == Attack.AttackType.Vertical));
+        bool swing = type == Attack.AttackType.Horizontal || type == Attack.AttackType.Vertical;
+        bool better = best == null || type == want || (swing && best.m_shared.m_attack.m_attackType != want);
         if (RuleLog.Due("TrollWeapons.Better:68", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollWeapons.Better:68", RuleLog.StatusSeconds,

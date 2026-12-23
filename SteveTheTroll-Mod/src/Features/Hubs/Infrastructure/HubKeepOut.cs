@@ -62,8 +62,7 @@ internal static class HubKeepOut
         long owner = me.GetPlayerID();
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && c.IsTamed() && !c.IsDead() && TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == owner &&
-                Lift(c))
+            if (TrollIs.TamedBy(c, owner) && Lift(c))
             {
                 lifted++;
             }

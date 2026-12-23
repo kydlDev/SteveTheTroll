@@ -48,7 +48,7 @@ internal sealed class TestProximityWatch : MonoBehaviour
         {
             // T-217 O6 (manual test 00:50:02: 9 false "contact" warnings after the mount): the rider sits ON the ridden
             // troll, that is no contact
-            if (c == null || c.IsDead() || !c.IsTamed() || !TrollTaming.IsTroll(c) || TrollRiding.Is(c))
+            if (!TrollIs.Tamed(c) || TrollRiding.Is(c))
             {
                 continue;
             }

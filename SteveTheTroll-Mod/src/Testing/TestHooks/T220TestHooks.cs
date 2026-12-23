@@ -68,8 +68,8 @@ internal static partial class TestHooks
         int n = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsDead() && !c.IsTamed() && TrollTaming.IsTroll(c) &&
-                (c.transform.position - p.transform.position).magnitude <= NearPlayerMetres)
+            bool wild = c != null && !c.IsDead() && !c.IsTamed() && TrollTaming.IsTroll(c);
+            if (wild && (c.transform.position - p.transform.position).magnitude <= NearPlayerMetres)
             {
                 n++;
             }

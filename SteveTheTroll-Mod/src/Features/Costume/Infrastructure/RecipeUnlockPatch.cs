@@ -187,8 +187,8 @@ internal static class RecipeUnlockPatch
 
     internal static void Postfix(Player __instance, Recipe piece, bool discover, ref bool __result)
     {
-        bool relevant = discover && piece != null && piece.m_item != null && Ours.Contains(piece.m_item.name) &&
-                        piece.m_resources != null;
+        bool complete = piece != null && piece.m_item != null && piece.m_resources != null;
+        bool relevant = discover && complete && Ours.Contains(piece.m_item.name);
         if (relevant)
         {
             bool costume = CostumePieces.Contains(piece.m_item.name);

@@ -111,8 +111,8 @@ internal static partial class TrollZones
         internal static void Prefix(List<ZDO> currentNearObjects)
         {
             _started = Stopwatch.GetTimestamp();
-            bool run = !(_broken || Cached.Count == 0 || currentNearObjects == null || ZNet.instance == null ||
-                         ZoneSystem.instance == null);
+            bool inWorld = ZNet.instance != null && ZoneSystem.instance != null;
+            bool run = inWorld && !_broken && Cached.Count > 0 && currentNearObjects != null;
             if (run)
             {
                 try

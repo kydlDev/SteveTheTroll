@@ -46,9 +46,9 @@ internal sealed partial class TrollChase
 
     private bool IsOver(Humanoid me)
     {
-        bool over = me == null || me.IsDead() || Target == null || Target.IsDead() ||
-                    Time.time - _start > ModSettings.CounterChaseSeconds.Value
-                    || Vector3.Distance(transform.position, Target.transform.position) > ChaseRange;
+        bool gone = me == null || me.IsDead() || Target == null || Target.IsDead();
+        bool over = gone || Time.time - _start > ModSettings.CounterChaseSeconds.Value ||
+                    Vector3.Distance(transform.position, Target.transform.position) > ChaseRange;
         if (RuleLog.Due("TrollChase.IsOver:71", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollChase.IsOver:71", RuleLog.StatusSeconds, $"TrollChase.IsOver: returns {over} - swings {Swings}");

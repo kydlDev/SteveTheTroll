@@ -342,8 +342,8 @@ internal static partial class TrollRegistry
 
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && TrollTaming.IsTroll(c) && c.IsTamed() && TrollTaming.Zdo(c) != null &&
-                TrollTaming.Zdo(c).GetString(IdKey) == id)
+            bool tamed = c != null && c.IsTamed() && TrollTaming.IsTroll(c);
+            if (tamed && TrollTaming.Zdo(c)?.GetString(IdKey) == id)
             {
                 Character findLoaded = c;
                 if (RuleLog.Due("TrollRegistry.FindLoaded:369", RuleLog.StatusSeconds))

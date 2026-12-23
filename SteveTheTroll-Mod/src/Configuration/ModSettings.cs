@@ -1,5 +1,6 @@
 // ModSettings.cs - All settings in one place (user rule, every mod):
 
+using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Ui;
@@ -481,8 +482,11 @@ internal static partial class ModSettings
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", slippers " + SlippersOn + ", costume " +
                        CostumeOn + ", trolls " + TrollsOn + ", attack key " + AttackKey.Value + ", debug log " +
                        DebugLog.Value + ")");
-        return EnableMod != null && SlippersEnable != null && CostumeEnable != null && TrollsEnable != null &&
-               HubEnable != null && HubAutoAssign != null && RidingEnable != null && AttackKey != null &&
-               BreakWalls != null && MineGammeltroll != null && DebugLog != null;
+        object[] entries =
+        {
+            EnableMod, SlippersEnable, CostumeEnable, TrollsEnable, HubEnable, HubAutoAssign, RidingEnable, AttackKey,
+            BreakWalls, MineGammeltroll, DebugLog
+        };
+        return Array.TrueForAll(entries, entry => entry != null);
     }
 }

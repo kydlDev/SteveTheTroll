@@ -98,8 +98,9 @@ internal static class ReadableName
 
             bool named = rest.Contains("tree") || rest.Contains("log") || rest.Contains("bush") ||
                          rest.Contains("shrub");
-            if (!named && rest.Count > 0 && Array.IndexOf(Species, rest[0]) >= 0 && rest[0] != "bush" &&
-                rest[0] != "shrub")
+            string first = rest.Count > 0 ? rest[0] : "";
+            bool plant = first == "bush" || first == "shrub";
+            if (!named && !plant && Array.IndexOf(Species, first) >= 0)
             {
                 rest.Add("tree");
             }

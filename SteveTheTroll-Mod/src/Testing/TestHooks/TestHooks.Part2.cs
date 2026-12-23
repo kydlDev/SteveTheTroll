@@ -264,8 +264,7 @@ internal static partial class TestHooks
         int n = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) &&
-                HubGeometry.Flat(c.transform.position - p.transform.position) <= radius)
+            if (TrollIs.Tamed(c) && HubGeometry.Flat(c.transform.position - p.transform.position) <= radius)
             {
                 n++;
             }

@@ -52,8 +52,9 @@ internal static partial class TrollZones
 
     private static bool IsOff(Player p, ZDOMan zm, ZoneSystem zs)
     {
-        bool off = p == null || zm == null || zs == null || ZNetScene.instance == null || ZNet.instance == null ||
-                   !ModSettings.On || ModSettings.TrollZoneRadius.Value <= 0f || !TrollTaming.Wears(p);
+        bool noWorld = zm == null || zs == null || ZNetScene.instance == null || ZNet.instance == null;
+        bool unwanted = !ModSettings.On || ModSettings.TrollZoneRadius.Value <= 0f;
+        bool off = p == null || noWorld || unwanted || !TrollTaming.Wears(p);
         if (RuleLog.Due("TrollZones.IsOff:78", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollZones.IsOff:78", RuleLog.StatusSeconds, $"TrollZones.IsOff: returns {off}");

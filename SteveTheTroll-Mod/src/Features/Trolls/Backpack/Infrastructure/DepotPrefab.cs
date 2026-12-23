@@ -18,6 +18,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static class DepotPrefab
 {
+    private static readonly string[] LowerDetail = { "lod1", "lod2", "lod3" };
+
     private const int BoxCorners = 8;
     private const float ThinnestPart = 0.1f;
     private const float WorthACollider = 0.5f;
@@ -129,8 +131,8 @@ internal static class DepotPrefab
     {
         Renderer r = mf.sharedMesh != null ? mf.GetComponent<Renderer>() : null;
         string n = mf.gameObject.name.ToLowerInvariant();
-        bool counts = r != null && r.enabled && Drawn(mf.transform, prefab.transform) &&
-                      !(n.Contains("lod1") || n.Contains("lod2") || n.Contains("lod3"));
+        bool lower = Array.Exists(LowerDetail, n.Contains);
+        bool counts = r != null && r.enabled && Drawn(mf.transform, prefab.transform) && !lower;
         if (RuleLog.Due("DepotPrefab.Counts:130", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotPrefab.Counts:130", RuleLog.StatusSeconds,

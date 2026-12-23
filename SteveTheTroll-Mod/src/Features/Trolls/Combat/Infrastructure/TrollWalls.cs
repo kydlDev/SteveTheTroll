@@ -41,8 +41,14 @@ internal static class TrollWalls
             RuleLog.Every("TrollWalls.Breaks", RuleLog.StatusSeconds, $"TrollWalls.Breaks(troll={troll})");
         }
 
-        return ModSettings.WallsOn && troll != null && TrollTaming.IsTroll(troll) && troll.IsTamed() &&
-               BreakRules.BreaksWalls(troll.GetLevel());
+        bool tamed = troll != null && troll.IsTamed() && TrollTaming.IsTroll(troll);
+        bool breaks = ModSettings.WallsOn && tamed && BreakRules.BreaksWalls(troll.GetLevel());
+        if (RuleLog.Due("TrollWalls.Breaks:end", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollWalls.Breaks:end", RuleLog.StatusSeconds, $"TrollWalls.Breaks: returns {breaks}");
+        }
+
+        return breaks;
     }
 
     /// The object is an Ashlands fortress wall piece (a WearNTear). Expected outcome: true for Ashlands_Wall_2x2 and
@@ -122,7 +128,7 @@ internal static class TrollWalls
     // A living breaker troll of the player that is in defend range.
     private static bool Joins(Character c, Player p)
     {
-        bool joins = c != null && !c.IsDead() && Breaks(c) && TrollTaming.Owner(c) == p.GetPlayerID() &&
+        bool joins = TrollIs.TamedBy(c, p.GetPlayerID()) && Breaks(c) &&
                      Vector3.Distance(c.transform.position, p.transform.position) <= ModSettings.DefendRange.Value;
         if (RuleLog.Due("TrollWalls.Joins:132", RuleLog.StatusSeconds))
         {
@@ -137,7 +143,7 @@ internal static class TrollWalls
     {
         MonsterAI ai = c.GetComponent<MonsterAI>();
         ZNetView view = c.GetComponent<ZNetView>();
-        bool idle = ai != null && ai.GetTargetCreature() == null && view != null && view.IsValid() && view.IsOwner();
+        bool idle = ai != null && ai.GetTargetCreature() == null && TrollIs.Ours(view);
         bool sent = false;
         if (idle)
         {
@@ -161,10 +167,8 @@ internal static class TrollWalls
 
         internal static void Prefix(WearNTear __instance, HitData hit)
         {
-            Character attacker = hit != null && __instance != null && ModSettings.On &&
-                                 BreakRules.FortressWall(__instance.name)
-                ? hit.GetAttacker()
-                : null;
+            bool wall = ModSettings.On && __instance != null && BreakRules.FortressWall(__instance.name);
+            Character attacker = wall ? hit?.GetAttacker() : null;
             if (attacker != null && attacker == Player.m_localPlayer)
             {
                 Assist(__instance.gameObject);

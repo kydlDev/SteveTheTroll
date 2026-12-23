@@ -148,8 +148,7 @@ internal static class TrollTamingPatch
         ZNetView nview = TView(t);
         Character troll = TCharacter(t);
         // D-145: a tamed troll needs no diagnostic (it was 179 lines per test run)
-        bool wild = nview != null && nview.IsValid() && nview.IsOwner() && troll != null && !troll.IsDead() &&
-                    !troll.IsTamed();
+        bool wild = TrollIs.Ours(nview) && troll != null && !troll.IsDead() && !troll.IsTamed();
         if (wild)
         {
             TickWild(t, nview, troll);

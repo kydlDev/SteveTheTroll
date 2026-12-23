@@ -70,7 +70,7 @@ internal static partial class TrollTaming
         int n = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsDead() && c.IsTamed() && IsTroll(c) && Owner(c) == id &&
+            if (TrollIs.TamedBy(c, id) &&
                 Vector3.Distance(p.transform.position, c.transform.position) <= range)
             {
                 n++;
@@ -98,9 +98,14 @@ internal static partial class TrollTaming
         }
 
         int h = CostumeItems.SetEffectHash;
-        return p != null && h != 0 && p.GetSEMan() != null && p.GetSEMan().HaveStatusEffect(h)
-            ? CostumeItems.SetTrollLimit
-            : 1;
+        bool wears = p != null && h != 0 && p.GetSEMan() != null && p.GetSEMan().HaveStatusEffect(h);
+        int limit = wears ? CostumeItems.SetTrollLimit : 1;
+        if (RuleLog.Due("TrollTaming.TrollLimit:end", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollTaming.TrollLimit:end", RuleLog.StatusSeconds, $"TrollTaming.TrollLimit: returns {limit}");
+        }
+
+        return limit;
     }
 
 
@@ -137,7 +142,7 @@ internal static partial class TrollTaming
         Trolls.Clear();
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && !c.IsDead() && c.IsTamed() && IsTroll(c) && Owner(c) == id)
+            if (TrollIs.TamedBy(c, id))
             {
                 Trolls.Add(c);
             }

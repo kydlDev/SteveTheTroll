@@ -453,8 +453,9 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         Mv().LookAt(point);
-        if (!(me.InAttack() || Time.time < _next || d > reach + 1f) &&
-            !(target != null && !ai.IsLookingAt(point, LookAngle)))
+        bool busy = me.InAttack() || Time.time < _next || d > reach + 1f;
+        bool turned = target == null || ai.IsLookingAt(point, LookAngle);
+        if (!busy && turned)
         {
             Swing(me, target);
         }

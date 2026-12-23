@@ -92,10 +92,11 @@ internal static partial class GapTestHooks
     /// A tree, log, rock or bush (natural clutter) - never a build piece or a creature.
     internal static bool IsNatural(GameObject g)
     {
-        return g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null ||
-               g.GetComponent<MineRock>() != null || g.GetComponent<MineRock5>() != null ||
-               (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
-                g.GetComponent<Character>() == null);
+        bool tree = g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null;
+        bool rock = g.GetComponent<MineRock>() != null || g.GetComponent<MineRock5>() != null;
+        bool small = g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
+                     g.GetComponent<Character>() == null;
+        return tree || rock || small;
     }
 
     /// D-178: the player steps `back` m backwards (still facing +z, the scene in view) once the test has placed

@@ -125,8 +125,15 @@ internal sealed partial class TrollSaddle
             RuleLog.Every("CameraProbe.InputFree", RuleLog.StatusSeconds, $"CameraProbe.InputFree: entered (tick {Environment.TickCount})");
         }
 
-        return !(Chat.instance != null && Chat.instance.HasFocus()) && !Console.IsVisible() && !Menu.IsVisible() &&
-               !(InventoryGui.instance != null && InventoryGui.IsVisible()) && !TextInput.IsVisible();
+        bool writing = Console.IsVisible() || TextInput.IsVisible() || (Chat.instance != null && Chat.instance.HasFocus());
+        bool inMenu = Menu.IsVisible() || (InventoryGui.instance != null && InventoryGui.IsVisible());
+        bool free = !writing && !inMenu;
+        if (RuleLog.Due("TrollSaddle.InputFree:end", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollSaddle.InputFree:end", RuleLog.StatusSeconds, $"TrollSaddle.InputFree: returns {free}");
+        }
+
+        return free;
     }
 
 

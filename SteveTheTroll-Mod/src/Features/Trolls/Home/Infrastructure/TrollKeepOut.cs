@@ -36,8 +36,7 @@ internal static class TrollKeepOut
 
         float radius = ModSettings.PlayerKeepOutRange.Value;
         Player player = Player.m_localPlayer;
-        bool applies = radius > 0f && player != null && body != null && body.IsTamed() && TrollTaming.IsTroll(body) &&
-                       !FightsCreature(ai);
+        bool applies = radius > 0f && player != null && TrollIs.Tamed(body) && !FightsCreature(ai);
         if (applies)
         {
             Vector3 me = body.transform.position;

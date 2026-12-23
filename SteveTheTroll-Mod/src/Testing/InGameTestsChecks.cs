@@ -191,8 +191,7 @@ internal static partial class InGameTests
         Player p = Player.m_localPlayer;
         foreach (Character c in Character.GetAllCharacters())
         {
-            if (c != null && c.IsTamed() && TrollTaming.IsTroll(c) && p != null &&
-                TrollTaming.Owner(c) == p.GetPlayerID())
+            if (p != null && TrollIs.TamedBy(c, p.GetPlayerID()))
             {
                 own++;
                 if (TrollNoHit.InZone(c.transform.position))

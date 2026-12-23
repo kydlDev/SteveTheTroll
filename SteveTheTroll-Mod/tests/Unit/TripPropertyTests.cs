@@ -297,8 +297,12 @@ public class TripPropertyTests
 
     private static bool IsEnd(string e)
     {
-        return e == TripGrammar.SpotSkipped || e == TripGrammar.TripDone || e == TripGrammar.SpotArrived ||
-               e == TripGrammar.SpotGaveUp || e == TripGrammar.SpotCancelled || e == TripGrammar.SpotSource;
+        string[] ends =
+        {
+            TripGrammar.SpotSkipped, TripGrammar.TripDone, TripGrammar.SpotArrived, TripGrammar.SpotGaveUp,
+            TripGrammar.SpotCancelled, TripGrammar.SpotSource
+        };
+        return ends.Contains(e);
     }
 
     [Test]

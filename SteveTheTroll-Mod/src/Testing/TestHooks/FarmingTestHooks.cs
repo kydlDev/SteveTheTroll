@@ -245,9 +245,9 @@ internal static class FarmingTestHooks
             GameObject g = v.gameObject;
             Vector3 d = g.transform.position - at;
             d.y = 0f;
-            bool leftover = g.GetComponent<TreeLog>() != null || g.GetComponent<TreeBase>() != null ||
-                            (g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
-                             g.GetComponent<Character>() == null);
+            bool small = g.GetComponent<Destructible>() != null && g.GetComponent<Piece>() == null &&
+                         g.GetComponent<Character>() == null;
+            bool leftover = small || g.GetComponent<TreeLog>() != null || g.GetComponent<TreeBase>() != null;
             if (d.magnitude <= DebrisRadius && leftover)
             {
                 v.ClaimOwnership();

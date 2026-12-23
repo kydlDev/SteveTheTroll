@@ -86,7 +86,7 @@ internal static class RuntimeHealth
 
     private static bool IsOwnTroll(Character c, long me)
     {
-        return c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == me;
+        return TrollIs.TamedBy(c, me);
     }
 
     // How long the backpack has been full: the time it was first seen full, or now when it is not.

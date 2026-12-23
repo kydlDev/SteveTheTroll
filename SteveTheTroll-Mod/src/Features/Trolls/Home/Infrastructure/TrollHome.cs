@@ -144,8 +144,7 @@ internal static class TrollHome
         int sent = 0;
         foreach (Character c in Character.GetAllCharacters())
         {
-            bool own = c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) &&
-                       TrollTaming.Owner(c) == p.GetPlayerID();
+            bool own = TrollIs.TamedBy(c, p.GetPlayerID());
             if (own && SendOne(c))
             {
                 sent++;
@@ -333,8 +332,7 @@ internal static class TrollHome
             int moved = 0;
             foreach (Character c in Character.GetAllCharacters())
             {
-                bool own = c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) &&
-                           TrollTaming.Owner(c) == p.GetPlayerID();
+                bool own = TrollIs.TamedBy(c, p.GetPlayerID());
                 if (own && MoveOne(c, bed, hasBed, moved))
                 {
                     moved++;

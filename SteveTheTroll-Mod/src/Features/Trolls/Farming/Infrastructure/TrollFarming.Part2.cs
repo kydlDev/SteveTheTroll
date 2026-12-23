@@ -190,8 +190,9 @@ internal static partial class TrollFarming
     // Is the far object a source this troll may farm (tier, young trees, the petrified Gammeltroll)?
     private static bool FarAccepts(FarInfo info, int tier, bool skipYoung)
     {
-        bool ok = info.IsSource && info.NeedTier <= tier && !(info.IsYoung && skipYoung) &&
-                  (ModSettings.GammeltrollOn || !BreakRules.PetrifiedGammeltroll(info.Name));
+        bool allowed = ModSettings.GammeltrollOn || !BreakRules.PetrifiedGammeltroll(info.Name);
+        bool young = info.IsYoung && skipYoung;
+        bool ok = info.IsSource && info.NeedTier <= tier && !young && allowed;
         if (RuleLog.Due("TrollFarming.FarAccepts:194", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarming.FarAccepts:194", RuleLog.StatusSeconds,
@@ -208,9 +209,8 @@ internal static partial class TrollFarming
         FarInfo info = FarOf(hash);
         for (int i = 0; i < gl.Count; i++)
         {
-            bool better = d2 < bestD[i] && FarYieldsItem(hash, gl[i].Item) &&
-                          TrollFocus.SourceMatches(gl[i], info.Name) &&
-                          !(skip != null && skip(zp));
+            bool fits = d2 < bestD[i] && FarYieldsItem(hash, gl[i].Item) && TrollFocus.SourceMatches(gl[i], info.Name);
+            bool better = fits && (skip == null || !skip(zp));
             if (better)
             {
                 bestD[i] = d2;

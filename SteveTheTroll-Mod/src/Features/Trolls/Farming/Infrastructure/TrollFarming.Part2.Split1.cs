@@ -67,8 +67,8 @@ internal static partial class TrollFarming
         /// one of them drove the troll.
         private static bool StepTroll(MonsterAI ai, float dt)
         {
-            bool drove = FirstSteps(ai, dt) || Holding(ai) || Spacing(ai, dt) || WalkingBack(ai, dt) ||
-                         FarmStep(ai, dt);
+            bool held = FirstSteps(ai, dt) || Holding(ai) || Spacing(ai, dt);
+            bool drove = held || WalkingBack(ai, dt) || FarmStep(ai, dt);
             if (RuleLog.Due("Steer.StepTroll:475", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Steer.StepTroll:475", RuleLog.StatusSeconds,
@@ -84,8 +84,9 @@ internal static partial class TrollFarming
             TrollSlam slam = ai.GetComponent<TrollSlam>();
             TrollRage rage = ai.GetComponent<TrollRage>();
             TrollChase chase = ai.GetComponent<TrollChase>();
-            bool stepped = (slam != null && slam.Step(ai)) || (rage != null && rage.Step(ai, dt)) ||
-                           (chase != null && chase.Step(ai, dt));
+            bool slams = slam != null && slam.Step(ai);
+            bool rages = !slams && rage != null && rage.Step(ai, dt);
+            bool stepped = slams || rages || (chase != null && chase.Step(ai, dt));
             if (RuleLog.Due("Steer.FirstSteps:491", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("Steer.FirstSteps:491", RuleLog.StatusSeconds,
