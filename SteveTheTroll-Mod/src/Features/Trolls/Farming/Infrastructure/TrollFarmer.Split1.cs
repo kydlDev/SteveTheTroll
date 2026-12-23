@@ -1,5 +1,23 @@
 // TrollFarmer.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.cs that did ...
 
+using SteveTheTroll.Presentation.Notifications;
+using SteveTheTroll.Features.Trolls.World.Infrastructure;
+using SteveTheTroll.Features.Trolls.Taming.Domain;
+using SteveTheTroll.Features.Trolls.Home.Infrastructure;
+using SteveTheTroll.Features.Hubs.Infrastructure;
+using SteveTheTroll.Features.Hubs.Domain;
+using SteveTheTroll.Configuration;
+using UnityEngine;
+using SteveTheTroll.Ui;
+using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
+using SteveTheTroll.Features.Trolls.Orders.Domain;
+using SteveTheTroll.Features.Trolls.Infrastructure;
+using SteveTheTroll.Features.Trolls.Farming.Execution;
+using SteveTheTroll.Features.Trolls.Farming.Application;
+using SteveTheTroll.Features.Trolls.Core;
+using SteveTheTroll.Features.Trolls.Contracts;
+using System.Globalization;
+using System.Collections.Generic;
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -167,5 +185,44 @@ internal sealed partial class TrollFarmer
         }
 
         return goHome;
+    }
+
+    private FarmingExecutor _executor;
+
+    private FarmingPipeline _pipeline;
+
+    private string KindOfTarget => FarmTiers.KindOf(Target);
+
+    private void SetUpPipeline()
+    {
+        _pipeline = new FarmingPipeline();
+        // the executor owns the actions: bound once here (method groups), never per frame
+        _executor = new FarmingExecutor(_ctx, new FarmingActions
+        {
+            Stop = OnStop,
+            StopFollow = OnStopFollow,
+            YieldToFight = OnYieldToFight,
+            RecoveryDrives = OnRecovery,
+            CheckFull = Full,
+            GoHome = OnGoHome,
+            NoWeapon = OnNoWeapon,
+            Work = Work,
+            Swing = OnSwing,
+            StepForward = OnStepForward,
+            GiveUp = OnGiveUpDry
+        });
+        ModLog.Verbose($"TrollFarmer.SetUpPipeline: done for {TrollTaming.Tag(this)}");
+    }
+
+    /// The owner reads what its troll went farming on its own.
+    private void TellAutoFarm(string item)
+    {
+        if (_announce && IsMine())
+        {
+            Notify.Show(Loc.T("stevethetroll_farm_auto", Shown(), Loc.T(TrollFocus.KeyOf(item))), Notify.Kind.Farm);
+        }
+
+        _announce = false;
+        ModLog.Verbose($"TrollFarmer.TellAutoFarm: {item}");
     }
 }

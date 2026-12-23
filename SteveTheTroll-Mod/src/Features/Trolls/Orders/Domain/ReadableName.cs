@@ -20,6 +20,7 @@ internal static class ReadableName
     private static readonly string[] Ores = { "copper", "tin", "silver", "iron", "obsidian", "scrap", "coal" };
     private static readonly string[] Leads = { "small", "old", "big", "large", "tiny", "young" };
 
+    private static readonly string[] PlantWords = { "tree", "log", "bush", "shrub" };
     private static readonly string[] Species =
         { "beech", "birch", "oak", "pine", "fir", "yggdrasil", "swamp", "ancient", "bush", "shrub" };
 
@@ -110,11 +111,9 @@ internal static class ReadableName
             rest.Remove("tree");
         }
 
-        bool named = rest.Contains("tree") || rest.Contains("log") || rest.Contains("bush") ||
-                     rest.Contains("shrub");
+                bool named = rest.Exists(word => Array.IndexOf(PlantWords, word) >= 0);
         string first = rest.Count > 0 ? rest[0] : "";
-        bool plant = first == "bush" || first == "shrub";
-        if (!named && !plant && Array.IndexOf(Species, first) >= 0)
+        if (!named && Array.IndexOf(Species, first) >= 0)
         {
             rest.Add("tree");
         }

@@ -1,5 +1,6 @@
 // FarmingV2Tests.cs - D-170 farming slice: the gate's priority order, the approach decision, the dry-swing ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using KydlCore.Core;
@@ -92,40 +93,20 @@ public class FarmingV2Tests
     }
 
     // the old TrollFarmer.Step order, as the reference (each "return" of the old code = one action)
-    private static FarmAction OldOrder(bool alive, bool follow, bool homeAndFull, bool fighting, bool recoveryDrove,
-        bool fullNow, bool home, bool weapon)
+    private static FarmAction OldOrder(FarmGateInput i)
     {
-        if (!alive)
+        (bool Ends, FarmAction Action)[] steps =
         {
-            return FarmAction.Stop;
-        }
-
-        if (follow && !homeAndFull)
-        {
-            return FarmAction.StopFollow;
-        }
-
-        if (fighting)
-        {
-            return FarmAction.YieldToFight;
-        }
-
-        if (recoveryDrove)
-        {
-            return FarmAction.RecoveryDrives;
-        }
-
-        if (fullNow)
-        {
-            return FarmAction.CheckFull;
-        }
-
-        if (home)
-        {
-            return FarmAction.GoHome;
-        }
-
-        return weapon ? FarmAction.Work : FarmAction.NoWeapon;
+            (!i.Alive, FarmAction.Stop),
+            (i.FollowOrder && !i.Unloading, FarmAction.StopFollow),
+            (i.Fighting, FarmAction.YieldToFight),
+            (i.RecoveryBusy, FarmAction.RecoveryDrives),
+            (i.FullCheckDue, FarmAction.CheckFull),
+            (i.Home, FarmAction.GoHome),
+            (i.HasWeapon, FarmAction.Work),
+            (true, FarmAction.NoWeapon)
+        };
+        return steps.First(step => step.Ends).Action;
     }
 
     [Test]
@@ -133,25 +114,26 @@ public class FarmingV2Tests
     {
         for (int bits = 0; bits < 256; bits++)
         {
-            bool alive = (bits & 1) != 0,
-                follow = (bits & 2) != 0,
-                unloading = (bits & 4) != 0,
-                fighting = (bits & 8) != 0,
-                recovery = (bits & 16) != 0,
-                fullDue = (bits & 32) != 0,
-                home = (bits & 64) != 0,
-                weapon = (bits & 128) != 0;
-            if (unloading && !home)
+            var input = new FarmGateInput
+            {
+                Alive = (bits & 1) != 0,
+                IsOwner = true,
+                FollowOrder = (bits & 2) != 0,
+                Unloading = (bits & 4) != 0,
+                Fighting = (bits & 8) != 0,
+                RecoveryBusy = (bits & 16) != 0,
+                FullCheckDue = (bits & 32) != 0,
+                Home = (bits & 64) != 0,
+                HasWeapon = (bits & 128) != 0
+            };
+            if (input.Unloading && !input.Home)
             {
                 continue; // unloading = home && full
             }
 
-            FarmGateInput input = (Free with { Alive = alive, IsOwner = true, FollowOrder = follow, Unloading = unloading, Fighting = fighting, RecoveryBusy = recovery, FullCheckDue = fullDue, Home = home, HasWeapon = weapon });
             // the new loop: falls through RecoveryDrives / CheckFull when they do not drive (here: recovery always
             // drives, the full check finds "full")
-            Assert.That(FarmGateRules.Decide(input),
-                Is.EqualTo(OldOrder(alive, follow, unloading, fighting, recovery, fullDue, home, weapon)),
-                "bits " + bits);
+            Assert.That(FarmGateRules.Decide(input), Is.EqualTo(OldOrder(input)), "bits " + bits);
         }
     }
 

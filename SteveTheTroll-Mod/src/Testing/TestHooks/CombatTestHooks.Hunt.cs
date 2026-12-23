@@ -25,9 +25,9 @@ internal static partial class CombatTestHooks
             }
         }
 
-        if (Time.time >= _nextNearLog)
+        if (Time.time >= NextNearLog)
         {
-            _nextNearLog = Time.time + 1f;
+            NextNearLog = Time.time + 1f;
             ModLog.Info($"CombatTestHooks.liveCount: {alive} alive of {prefab}");
         }
 
@@ -50,9 +50,9 @@ internal static partial class CombatTestHooks
             within = flat <= metres;
         }
 
-        if (Time.time >= _nextNearLog)
+        if (Time.time >= NextNearLog)
         {
-            _nextNearLog = Time.time + 1f;
+            NextNearLog = Time.time + 1f;
             ModLog.Info(
                 $"CombatTestHooks.trollWithinOfPlayer: {troll} is {flat:F1} m from the player (limit {metres})");
         }

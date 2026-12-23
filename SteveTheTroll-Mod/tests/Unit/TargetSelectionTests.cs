@@ -1,5 +1,6 @@
 // TargetSelectionTests.cs - 2026-12-12 (test quality G14: TargetSelection.cs coverage 62.5 %): the search ORDER of ...
 
+using System;
 using System.Collections.Generic;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
@@ -65,7 +66,7 @@ public class TargetSelectionTests
         OperationResponse<SelectionHit> r = TargetSelection.FirstHit(Ranges, Goals, (range, goal) =>
         {
             asked.Add(range + "/" + goal);
-            return range == 30f && goal == "log";
+            return Math.Abs(range - 30f) < 0.01f && goal == "log";
         });
         using (Assert.EnterMultipleScope())
         {

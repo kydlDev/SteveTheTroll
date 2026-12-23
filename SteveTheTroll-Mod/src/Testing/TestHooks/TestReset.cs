@@ -94,15 +94,7 @@ internal static class TestReset
         TrollZones.TestNear = -1; // item 1: no simulation-distance override carries over
         TrollZones.TestTotal = -1;
         TrollFrozenWatch.TestForceTravelling = false;
-        TestHooks.Marks.Clear();
-        TestHooks._spotTarget = Vector3.zero;
-        TestHooks._followId = "";
-        TestHooks._follow = ZDOID.None;
-        TestHooks.Filled.Clear();
-        TestHooks.FilledStacks.Clear();
-        FarmUnloadLedger.Clear();
-        TrollJournal.Clear();
-        TestHooks._depotWoodAtFollow = 0;
+        TestHooks.ForgetFollowed();
         Game.instance.GetPlayerProfile().SetCustomSpawnPoint(p.transform.position);
         HubReturnHooks.ClearHubs();
         TestHooks.ClearFarTrees();

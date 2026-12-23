@@ -9,23 +9,23 @@ namespace SteveTheTroll.Fit;
 /// is.</summary>
 internal readonly record struct FootFrame
 {
-    public FootFrame(Vector3 position, Vector3 forward, bool left)
+    internal FootFrame(Vector3 position, Vector3 forward, bool left)
     {
         Position = position;
         Forward = forward;
         Left = left;
     }
 
-    public Vector3 Position { get; }
-    public Vector3 Forward { get; }
-    public bool Left { get; }
+    internal Vector3 Position { get; }
+    internal Vector3 Forward { get; }
+    internal bool Left { get; }
 }
 
 /// <summary>Where the figure stands in the foot frame: offsets (m), yaw (degrees) and the lowest vertex below the
 /// pivot.</summary>
 internal readonly record struct FigureOffset
 {
-    public FigureOffset(float forward, float side, float up, float yawDeg, float bottomBelowPivot)
+    internal FigureOffset(float forward, float side, float up, float yawDeg, float bottomBelowPivot)
     {
         Forward = forward;
         Side = side;
@@ -34,31 +34,31 @@ internal readonly record struct FigureOffset
         BottomBelowPivot = bottomBelowPivot;
     }
 
-    public float Forward { get; }
-    public float Side { get; }
-    public float Up { get; }
-    public float YawDeg { get; }
-    public float BottomBelowPivot { get; }
+    internal float Forward { get; }
+    internal float Side { get; }
+    internal float Up { get; }
+    internal float YawDeg { get; }
+    internal float BottomBelowPivot { get; }
 }
 
 /// <summary>The troll's log: its root and the mesh that gives its size.</summary>
 internal readonly record struct LogParts
 {
-    public LogParts(Transform root, MeshFilter mesh)
+    internal LogParts(Transform root, MeshFilter mesh)
     {
         Root = root;
         Mesh = mesh;
     }
 
-    public Transform Root { get; }
-    public MeshFilter Mesh { get; }
+    internal Transform Root { get; }
+    internal MeshFilter Mesh { get; }
 }
 
 /// <summary>The fitted log placement: figure height, length ratio, offset ratio (figure frame) and euler
 /// angles.</summary>
 internal readonly record struct LogFit
 {
-    public LogFit(float height, float lengthRatio, Vector3 offsetRatio, Vector3 euler)
+    internal LogFit(float height, float lengthRatio, Vector3 offsetRatio, Vector3 euler)
     {
         Height = height;
         LengthRatio = lengthRatio;
@@ -66,10 +66,10 @@ internal readonly record struct LogFit
         Euler = euler;
     }
 
-    public float Height { get; }
-    public float LengthRatio { get; }
-    public Vector3 OffsetRatio { get; }
-    public Vector3 Euler { get; }
+    internal float Height { get; }
+    internal float LengthRatio { get; }
+    internal Vector3 OffsetRatio { get; }
+    internal Vector3 Euler { get; }
 }
 
 /// <summary>
@@ -85,11 +85,11 @@ internal static class TrollFitMath
     /// Feet never turn further than this from the player's forward (D-029 clamp; the idle stance measured 16 / 64 deg).
     internal const float MaxFootTurnDeg = FitGeometry.MaxFootTurnDeg;
 
-    public static Action<string> Log { get; set; } = s => { };
-    public static Action<string> Warn { get; set; } = s => { };
+    internal static Action<string> Log { get; set; } = s => { };
+    internal static Action<string> Warn { get; set; } = s => { };
 
     /// Bones the fit poses (the troll's own names; the player has bones with some of the same names).
-    public static readonly string[] PosedBones =
+    internal static readonly string[] PosedBones =
     {
         "Root", "Spine0", "Spine1", "Spine2", "Head",
         "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
@@ -104,13 +104,13 @@ internal static class TrollFitMath
     };
 
     /// The player's toe bone for a foot bone name (LeftFoot -> LeftToeBase).
-    public static string ToeOf(string footBone)
+    internal static string ToeOf(string footBone)
     {
         return footBone.Replace("Foot", "ToeBase");
     }
 
     /// A direction flattened to the ground; `fallback` (flattened) when it is (nearly) vertical or zero.
-    public static Vector3 Flat(Vector3 dir, Vector3 fallback)
+    internal static Vector3 Flat(Vector3 dir, Vector3 fallback)
     {
         return FitGeometry.Flat(dir, fallback);
     }
@@ -119,7 +119,7 @@ internal static class TrollFitMath
     /// which stays put when the foot pitches while running - the flattened foot->toe direction flipped 180 deg on every
     /// step (TEST-005: "foot turned 178 deg", trolls looked backwards). Sign: a foot never points backwards (dot with
     /// the player's forward > 0); clamped to +-MaxFootTurnDeg.
-    public static Vector3 FootForward(Transform foot, Transform toe, Vector3 playerForward)
+    internal static Vector3 FootForward(Transform foot, Transform toe, Vector3 playerForward)
     {
         if (foot == null || toe == null)
         {
@@ -132,7 +132,7 @@ internal static class TrollFitMath
 
     /// World pose of the figure root in the FOOT's frame (footForward from FootForward). Expected outcome: rotation is
     /// upright.
-    public static void Place(FootFrame foot, FigureOffset offset, out Vector3 position, out Quaternion rotation)
+    internal static void Place(FootFrame foot, FigureOffset offset, out Vector3 position, out Quaternion rotation)
     {
         Vector3 footPos = foot.Position, footForward = foot.Forward;
         bool leftFoot = foot.Left;
@@ -144,7 +144,7 @@ internal static class TrollFitMath
 
     /// bone.localRotation = rest * delta * extra (extra = in-game fine tune, identity when none). Expected outcome:
     /// returns how many bones were posed (= bones.Length when every bone and rest exist).
-    public static int ApplyPose(Transform[] bones, Quaternion[] rest, Quaternion[] delta, Quaternion[] extra)
+    internal static int ApplyPose(Transform[] bones, Quaternion[] rest, Quaternion[] delta, Quaternion[] extra)
     {
         int posed = 0;
         for (int i = 0; i < bones.Length; i++)
@@ -168,7 +168,7 @@ internal static class TrollFitMath
     }
 
     /// World Y range of the posed, baked body. Expected outcome: returns whether the bake had vertices.
-    public static bool MeasureY(SkinnedMeshRenderer body, Mesh scratch, out float minY, out float maxY)
+    internal static bool MeasureY(SkinnedMeshRenderer body, Mesh scratch, out float minY, out float maxY)
     {
         minY = float.MaxValue;
         maxY = float.MinValue;
@@ -208,7 +208,7 @@ internal static class TrollFitMath
     /// right hand: longest mesh axis = lengthRatio * height (world m), mesh centre = hand + figure-frame offset
     /// (offsetRatio * height), rotation = figure rotation * euler. Expected outcome: returns the log's world length (m)
     /// after scaling.
-    public static float PlaceLog(LogParts log, Transform figure, Transform hand, LogFit fit)
+    internal static float PlaceLog(LogParts log, Transform figure, Transform hand, LogFit fit)
     {
         return PlaceLog(log, figure, hand, fit, Vector3.zero, Quaternion.identity);
     }
@@ -216,7 +216,7 @@ internal static class TrollFitMath
     /// Same, plus the in-game fine tune (D-019): extraOffset in metres in the figure frame (x right, y up, z forward)
     /// and extraTurn applied in the figure frame on top of the fitted rotation (yaw about up, pitch about right, roll
     /// about forward).
-    public static float PlaceLog(LogParts log, Transform figure, Transform hand, LogFit fit, Vector3 extraOffset,
+    internal static float PlaceLog(LogParts log, Transform figure, Transform hand, LogFit fit, Vector3 extraOffset,
         Quaternion extraTurn)
     {
         Transform logRoot = log.Root;
@@ -250,7 +250,7 @@ internal static class TrollFitMath
 
     /// Extra log turn in the figure frame from yaw / pitch / roll degrees (yaw about up, then pitch about right, then
     /// roll about the log).
-    public static Quaternion LogTurn(float yawDeg, float pitchDeg, float rollDeg)
+    internal static Quaternion LogTurn(float yawDeg, float pitchDeg, float rollDeg)
     {
         return Quaternion.AngleAxis(yawDeg, Vector3.up) * Quaternion.AngleAxis(pitchDeg, Vector3.right) *
                Quaternion.AngleAxis(rollDeg, Vector3.forward);
@@ -258,7 +258,7 @@ internal static class TrollFitMath
 
     /// The right hand's knuckle line (index root -> ring root) in world space; the axis fingers curl around. Zero when
     /// a bone is missing.
-    public static Vector3 KnuckleLine(Transform figure)
+    internal static Vector3 KnuckleLine(Transform figure)
     {
         bool hasIndex = TryFindDeep(figure, "RightHandIndex1", out Transform i);
         bool hasRing = TryFindDeep(figure, "RightHandRing1", out Transform r);
@@ -266,7 +266,7 @@ internal static class TrollFitMath
     }
 
     /// The SkinnedMeshRenderer with the most vertices (the troll's Body, not its Hair).
-    public static SkinnedMeshRenderer FindBody(Transform root)
+    internal static SkinnedMeshRenderer FindBody(Transform root)
     {
         SkinnedMeshRenderer best = null;
         foreach (SkinnedMeshRenderer smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -282,7 +282,7 @@ internal static class TrollFitMath
 
     /// Depth-first search by exact name, `root` itself first. Expected outcome: true with the transform named `name`,
     /// or false with null.
-    public static bool TryFindDeep(Transform root, string name, out Transform found)
+    internal static bool TryFindDeep(Transform root, string name, out Transform found)
     {
         found = root.name == name ? root : null;
         for (int i = 0; found == null && i < root.childCount; i++)

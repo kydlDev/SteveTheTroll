@@ -26,8 +26,6 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static partial class TrollDepot
 {
-    private const float BeyondMetres = 15f;
-
     internal const string FlagKey = "stt_depot";
     internal const string OwnerKey = "stt_depot_owner";
 
@@ -54,11 +52,6 @@ internal static partial class TrollDepot
     // the troll's reservations.
     internal const float ReserveSeconds = 90f;
 
-    private const float HubAnchorMetres = 1f;
-
-    private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
-        AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
-
     private static readonly List<Container> PlanChests = new();
     private static readonly List<DepotCandidate> PlanFacts = new();
     private static readonly UnloadPipeline Unloads = new();
@@ -74,117 +67,6 @@ internal static partial class TrollDepot
 
     internal static float MaxFromBed => Mathf.Max(ModSettings.DepotMaxFromBed.Value, MinFromBed + RingStep);
 
-    private static float SearchRadius =>
-        MaxFromBed + BeyondMetres +
-        // depot chests are found up to here (D-225: the ring of a hub lies OuterRadius further out)
-        HubData.OuterRadius;
-
-    /// D-225 (user 2026-11-10: the depot ring counts from the hub's outer edge too): how far the thing the depots stand
-    /// around reaches from its own middle - a Troll Hub's outer radius when a hub stands at `anchor`, 0 for the bed.
-    /// Expected outcome: HubData.OuterRadius or 0.
-    internal static float AnchorOuter(Vector3 anchor)
-    {
-        if (RuleLog.Due("TrollDepot.AnchorOuter", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.AnchorOuter", RuleLog.StatusSeconds, $"TrollDepot.AnchorOuter(anchor={anchor})");
-        }
-
-        foreach (HubInfo h in HubRegistry.All())
-        {
-            if (Flat(h.Pos - anchor) < HubAnchorMetres)
-            {
-                const float outerRadius = HubData.OuterRadius;
-                if (RuleLog.Due("TrollDepot.AnchorOuter:100", RuleLog.StatusSeconds))
-                {
-                    RuleLog.Every("TrollDepot.AnchorOuter:100", RuleLog.StatusSeconds,
-                        $"TrollDepot.AnchorOuter: returns {outerRadius}");
-                }
-
-                return outerRadius;
-            }
-        }
-
-        if (RuleLog.Due("TrollDepot.AnchorOuter:112", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.AnchorOuter:112", RuleLog.StatusSeconds,
-                $"TrollDepot.AnchorOuter: returns 0f - inputs (anchor={anchor})");
-        }
-
-        return 0f;
-    }
-
-    /// The inner edge of the depot ring around `anchor`, metres from its MIDDLE (bed: MinFromBed; hub: MinFromBed + its
-    /// outer radius).
-    internal static float MinFrom(Vector3 anchor)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TrollDepot.MinFrom", RuleLog.StatusSeconds, $"TrollDepot.MinFrom(anchor={anchor})");
-        }
-
-        float fromEdge = DepotRules.FromEdge(MinFromBed, AnchorOuter(anchor));
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TrollDepot.MinFrom:132", RuleLog.StatusSeconds, $"TrollDepot.MinFrom: returns {fromEdge}");
-        }
-
-        return fromEdge;
-    }
-
-    /// The outer edge of the depot ring around `anchor`, metres from its MIDDLE.
-    internal static float MaxFrom(Vector3 anchor)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TrollDepot.MaxFrom", RuleLog.StatusSeconds, $"TrollDepot.MaxFrom(anchor={anchor})");
-        }
-
-        float fromEdge = DepotRules.FromEdge(MaxFromBed, AnchorOuter(anchor));
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TrollDepot.MaxFrom:151", RuleLog.StatusSeconds, $"TrollDepot.MaxFrom: returns {fromEdge}");
-        }
-
-        return fromEdge;
-    }
-
-    internal static IEnumerable<ZNetView> Near(Vector3 at, string prefab)
-    {
-        if (RuleLog.Due("TrollDepot.Near", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollDepot.Near", RuleLog.StatusSeconds, $"TrollDepot.Near(at={at}, prefab={prefab})");
-        }
-
-        ZNetScene scene = ZNetScene.instance;
-        Dictionary<ZDO, ZNetView> all = scene != null ? Instances(scene) : null;
-        if (all == null)
-        {
-            yield break;
-        }
-
-        // T-217 O4 / O5: the prefab and the distance are read from the ZDO first (plain fields); only objects of that
-        // prefab near the place are touched in the engine. Before, every networked object of the scene (13,000 ..
-        // 29,000) paid for a Unity null check, transform.position and a prefab-name string per call
-        float r2 = SearchRadius * SearchRadius;
-        float coarse2 = (SearchRadius + 4f) * (SearchRadius + 4f);
-        int hash = prefab.GetStableHashCode();
-        foreach (KeyValuePair<ZDO, ZNetView> kv in all)
-        {
-            if (kv.Key.GetPrefab() != hash || (kv.Key.GetPosition() - at).sqrMagnitude > coarse2)
-            {
-                continue;
-            }
-
-            ZNetView v = kv.Value;
-            if (v == null || !v.IsValid() || (v.transform.position - at).sqrMagnitude > r2)
-            {
-                continue;
-            }
-
-            yield return v;
-        }
-    }
-
     private static List<Container> Chests(Vector3 bed, long owner)
     {
         if (RuleLog.Due("TrollDepot.Chests", RuleLog.StatusSeconds))
@@ -196,8 +78,8 @@ internal static partial class TrollDepot
         // D-225: new depots of a hub stand 15 .. 50 m from its OUTER edge. Chests that already stand nearer (built
         // while the ring counted from the hub's middle, down to MinFromBed from the middle) are still unloaded into - a
         // player's filled depots must not go out of use with an update; only the far edge moves out
-        float ringMax = MaxFrom(bed);
-        foreach (ZNetView v in Near(bed, DepotData.ChestPrefab))
+        float ringMax = DepotRing.MaxFrom(bed);
+        foreach (ZNetView v in DepotFrames.Near(bed, DepotData.ChestPrefab))
         {
             ZDO z = v.GetZDO();
             if (!z.GetBool(FlagKey) || z.GetLong(OwnerKey) != owner)

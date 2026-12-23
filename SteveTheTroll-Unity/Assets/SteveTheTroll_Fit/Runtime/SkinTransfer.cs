@@ -28,7 +28,7 @@ internal sealed class SkinTransfer : System.IDisposable
     private Vector3[] _pos = new Vector3[0];
     private BoneWeight[] _weights = new BoneWeight[0];
 
-    public SkinTransfer(SkinnedMeshRenderer body, IEnumerable<Transform> allowedBones)
+    internal SkinTransfer(SkinnedMeshRenderer body, IEnumerable<Transform> allowedBones)
     {
         _body = body;
         _allowed = new HashSet<Transform>();
@@ -45,12 +45,12 @@ internal sealed class SkinTransfer : System.IDisposable
     }
 
     /// Usable source vertices after the last Refresh.
-    public int Count => _pos.Length;
+    internal int Count => _pos.Length;
 
     /// Bakes the body in its CURRENT pose and keeps the vertices of the allowed bones. Call it right before building /
     /// binding. Expected outcome: returns the number of usable source vertices (0 = no body, no weights or no allowed
     /// bone).
-    public int Refresh()
+    internal int Refresh()
     {
         _pos = new Vector3[0];
         BoneWeight[] src = _body != null && _body.sharedMesh != null ? _body.sharedMesh.boneWeights : new BoneWeight[0];
@@ -62,38 +62,38 @@ internal sealed class SkinTransfer : System.IDisposable
             return 0;
         }
 
-        if (_bake == null)
-        {
-            _bake = new Mesh();
-        }
-
+        _bake = _bake != null ? _bake : new Mesh();
         _body.BakeMesh(_bake);
         Vector3[] baked = _bake.vertices;
         var m = Matrix4x4.TRS(_body.transform.position, _body.transform.rotation, Vector3.one);
-        var pos = new List<Vector3>();
-        var w = new List<BoneWeight>();
-        for (int i = 0; i < baked.Length && i < src.Length; i++)
-        {
-            int strongest = FitGeometry.StrongestBone(src[i]);
-            if (strongest < 0 || strongest >= _bones.Length || !_allowed.Contains(_bones[strongest]))
-            {
-                continue;
-            }
-
-            pos.Add(m.MultiplyPoint3x4(baked[i]));
-            w.Add(src[i]);
-        }
-
-        _pos = pos.ToArray();
-        _weights = w.ToArray();
+        KeepAllowed(src, baked, m);
         TrollFitMath.Log("SkinTransfer: " + _body.name + " " + baked.Length + " verts, " + _pos.Length + " on " +
                          _allowed.Count + " allowed bone(s)");
         return _pos.Length;
     }
 
+    // The vertices whose strongest bone is an allowed one, in world space.
+    private void KeepAllowed(BoneWeight[] src, Vector3[] baked, Matrix4x4 toWorld)
+    {
+        var pos = new List<Vector3>();
+        var weights = new List<BoneWeight>();
+        for (int i = 0; i < baked.Length && i < src.Length; i++)
+        {
+            int strongest = FitGeometry.StrongestBone(src[i]);
+            if (strongest >= 0 && strongest < _bones.Length && _allowed.Contains(_bones[strongest]))
+            {
+                pos.Add(toWorld.MultiplyPoint3x4(baked[i]));
+                weights.Add(src[i]);
+            }
+        }
+
+        _pos = pos.ToArray();
+        _weights = weights.ToArray();
+    }
+
     /// Bones and weights (strongest first, sum 1) for a world point in the pose of the last Refresh. Returns how many
     /// (0..4).
-    public int WeightsAt(Vector3 world, Transform[] bones, float[] weights)
+    internal int WeightsAt(Vector3 world, Transform[] bones, float[] weights)
     {
         int n = FitGeometry.NearestK(world, _pos, Neighbours, _idx, _dist);
         int b = FitGeometry.BlendWeights(_weights, _idx, _dist, n, _boneIdx, weights);
@@ -107,7 +107,7 @@ internal sealed class SkinTransfer : System.IDisposable
 
     /// A point that follows the skin like a vertex there would (null when there is no source). Uses the pose of the
     /// last Refresh.
-    public SkinPoint PointAt(Vector3 world)
+    internal SkinPoint PointAt(Vector3 world)
     {
         var bones = new Transform[4];
         float[] weights = new float[4];
@@ -141,7 +141,7 @@ internal sealed class SkinPoint
     private readonly float[] _w;
 
     /// Binds `world` in the bones' CURRENT pose. Missing bones are skipped and the rest renormalised.
-    public SkinPoint(Vector3 world, Transform[] bones, float[] weights, int count)
+    internal SkinPoint(Vector3 world, Transform[] bones, float[] weights, int count)
     {
         var b = new List<Transform>();
         var l = new List<Vector3>();
@@ -170,10 +170,10 @@ internal sealed class SkinPoint
         _w = w.ToArray();
     }
 
-    public int BoneCount => _bones.Length;
+    internal int BoneCount => _bones.Length;
 
     /// Where the point is now (the weighted bone positions); Vector3.zero when no bone is left.
-    public Vector3 Position
+    internal Vector3 Position
     {
         get
         {

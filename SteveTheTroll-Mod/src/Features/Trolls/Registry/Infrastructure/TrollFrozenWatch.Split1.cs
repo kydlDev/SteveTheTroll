@@ -114,7 +114,8 @@ internal static partial class TrollFrozenWatch
         TrollInfo info = TrollRegistry.Peek().Find(k => k.Id == w.SttId);
         string name = info != null ? info.Shown(k => Loc.T(k)) : "Troll";
         Notify.Show(
-            Loc.T("stevethetroll_troll_stuck", name, pos.x.ToString("0", CultureInfo.InvariantCulture), pos.z.ToString("0", CultureInfo.InvariantCulture), still.ToString("0", CultureInfo.InvariantCulture)),
+            Loc.T("stevethetroll_troll_stuck", name, pos.x.ToString("0", CultureInfo.InvariantCulture),
+                pos.z.ToString("0", CultureInfo.InvariantCulture), still.ToString("0", CultureInfo.InvariantCulture)),
             Notify.Kind.Farm);
     }
 

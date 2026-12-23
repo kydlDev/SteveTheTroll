@@ -20,6 +20,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// <summary>Part 2 of TrollFarming (split out so the class stays under the size limit).</summary>
 internal static partial class TrollFarming
 {
+    private static readonly FieldInfo HitAreas = AccessTools.Field(typeof(MineRock5), "m_hitAreas");
+
     private const int MostKnown = 20000;
 
     // The source data of a networked object (null = not a farm source), cached per object.

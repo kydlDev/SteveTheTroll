@@ -171,7 +171,7 @@ internal static class TrollDepotBuild
     private static Container FirstNew(GameObject frame, Vector3 expected, List<Container> list)
     {
         Container found = null;
-        foreach (ZNetView v in TrollDepot.Near(frame.transform.position, DepotData.ChestPrefab))
+        foreach (ZNetView v in DepotFrames.Near(frame.transform.position, DepotData.ChestPrefab))
         {
             bool near = (v.transform.position - expected).sqrMagnitude <= 0.6f * 0.6f &&
                         v.GetZDO().GetBool(TrollDepot.FlagKey);

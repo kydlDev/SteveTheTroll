@@ -40,9 +40,9 @@ internal static partial class TestHooks
     // the test follows it by its ZDOID (stable while the object comes and goes) and reads its backpack from that ZDO -
     // loaded or not. Item conservation: what the fill put in = what is still in the backpack + what the owner's depots
     // gained since stt.followTroll (read from the depot chests' ZDOs, so it works with the depot area unloaded too).
-    internal static string _followId = "";
-    internal static ZDOID _follow = ZDOID.None;
-    internal static int _depotWoodAtFollow;
+    internal static string FollowedTroll { get; set; } = "";
+    internal static ZDOID FollowedZdoId { get; set; } = ZDOID.None;
+    internal static int DepotWoodAtFollow { get; set; }
     internal static readonly Dictionary<ZDOID, int> Filled = new();
 
     internal static readonly Dictionary<ZDOID, int>
@@ -55,7 +55,7 @@ internal static partial class TestHooks
     // -------------------------------------------------------------------------------
 
     private static readonly List<ZDO> FakeTrees = new();
-    internal static Vector3 _spotTarget;
+    internal static Vector3 SpotTarget { get; set; }
     internal static long Me => Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : 0L;
 
     // ---- world setup
@@ -133,23 +133,38 @@ internal static partial class TestHooks
     private static string FollowTroll(GameObject troll)
     {
         Character c = troll.GetComponent<Character>();
-        _followId = TrollRegistry.IdOf(c);
+        FollowedTroll = TrollRegistry.IdOf(c);
         ZDO z = TrollTaming.Zdo(c);
-        _follow = z != null ? z.m_uid : ZDOID.None;
-        _depotWoodAtFollow = DepotCountHooks.DepotQuantity("Wood");
-        ModLog.Info("TestHooks: following troll " + _followId + " (ZDO " + _follow + "), depots hold " +
-                    _depotWoodAtFollow + " Wood now");
-        return _followId;
+        FollowedZdoId = z != null ? z.m_uid : ZDOID.None;
+        DepotWoodAtFollow = DepotCountHooks.DepotQuantity("Wood");
+        ModLog.Info("TestHooks: following troll " + FollowedTroll + " (ZDO " + FollowedZdoId + "), depots hold " +
+                    DepotWoodAtFollow + " Wood now");
+        return FollowedTroll;
     }
 
     /// The registry id of the followed troll (stt.followTroll). Expected outcome: "" when none is followed.
     internal static string FollowedId()
     {
-        return _followId ?? "";
+        return FollowedTroll ?? "";
     }
 
     internal static ZDO FollowedZdo()
     {
-        return _follow != ZDOID.None ? ZDOMan.instance.GetZDO(_follow) : null;
+        return FollowedZdoId != ZDOID.None ? ZDOMan.instance.GetZDO(FollowedZdoId) : null;
+    }
+
+    /// Forgets the troll a test followed and what was written down about it.
+    internal static void ForgetFollowed()
+    {
+        ModLog.Verbose($"TestHooks.ForgetFollowed: was {FollowedTroll}, {Marks.Count} mark(s)");
+        Marks.Clear();
+        SpotTarget = Vector3.zero;
+        FollowedTroll = "";
+        FollowedZdoId = ZDOID.None;
+        Filled.Clear();
+        FilledStacks.Clear();
+        FarmUnloadLedger.Clear();
+        TrollJournal.Clear();
+        DepotWoodAtFollow = 0;
     }
 }

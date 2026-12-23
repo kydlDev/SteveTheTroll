@@ -67,7 +67,7 @@ internal static partial class TestHooks
         }
 
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(dx, 0f, dz);
-        _spotTarget = at;
+        SpotTarget = at;
         return f.Spots.Remember(at);
     }
 
@@ -93,7 +93,7 @@ internal static partial class TestHooks
 
         BackpackFillHooks.FillBackpack(troll);
         int stacks = BackpackFillHooks.BackpackStacks(troll);
-        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + _spotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", player at " +
+        ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", player at " +
                     Player.m_localPlayer.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + stacks + " stack(s) in the pack");
         return stacks;
     }
@@ -157,12 +157,12 @@ internal static partial class TestHooks
     [TestHook("stt.reachedSpot")]
     private static bool ReachedSpot(GameObject troll, float metres)
     {
-        if (_spotTarget == Vector3.zero)
+        if (SpotTarget == Vector3.zero)
         {
-            return _spotTarget != Vector3.zero;
+            return SpotTarget != Vector3.zero;
         }
 
-        float d = HubGeometry.Flat(_spotTarget - troll.transform.position);
+        float d = HubGeometry.Flat(SpotTarget - troll.transform.position);
         if (d <= metres)
         {
             ModLog.Info("TestHooks: the troll reached its remembered spot (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");

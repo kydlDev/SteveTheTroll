@@ -103,8 +103,8 @@ internal static class HubTab
             if (t.DiedTicks <= 0)
             {
                 TrollInfo troll = t;
-                string current = Assigned(t).ToString();
-                assign.Choice(t.Shown(k => Loc.T(k)), options, current, o => Assign(troll, int.Parse(o)));
+                string current = HubAssignment.Assigned(t).ToString();
+                assign.Choice(t.Shown(k => Loc.T(k)), options, current, o => HubAssignment.Assign(troll, int.Parse(o)));
                 state.Append(t.Id).Append('=').Append(current).Append('|');
             }
         }
@@ -130,7 +130,7 @@ internal static class HubTab
         {
             HubInfo h = t.DiedTicks > 0
                 ? null
-                : HubRegistry.For(p.GetPlayerID(), new Vector3(t.X, t.Y, t.Z), Assigned(t));
+                : HubRegistry.For(p.GetPlayerID(), new Vector3(t.X, t.Y, t.Z), HubAssignment.Assigned(t));
             if (h != null)
             {
                 List<string> l;
@@ -196,77 +196,4 @@ internal static class HubTab
         return renderForUi;
     }
 
-    private static ZDO ZdoOf(TrollInfo t)
-    {
-        if (RuleLog.Due("HubTab.ZdoOf", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubTab.ZdoOf", RuleLog.StatusSeconds, $"HubTab.ZdoOf(t={t})");
-        }
-
-        string[] parts = (t.Id ?? "").Split(':');
-        long user;
-        uint id;
-        if (parts.Length != 2 || !long.TryParse(parts[0], out user) || !uint.TryParse(parts[1], out id) ||
-            ZDOMan.instance == null)
-        {
-            if (RuleLog.Due("HubTab.ZdoOf:214", RuleLog.StatusSeconds))
-            {
-                RuleLog.Every("HubTab.ZdoOf:214", RuleLog.StatusSeconds, $"HubTab.ZdoOf: returns null - inputs (t={t})");
-            }
-
-            return null;
-        }
-
-        ZDO zDO = ZDOMan.instance.GetZDO(new ZDOID(user, id));
-        if (RuleLog.Due("HubTab.ZdoOf:225", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubTab.ZdoOf:225", RuleLog.StatusSeconds, $"HubTab.ZdoOf: returns {zDO}");
-        }
-
-        return zDO;
-    }
-
-    private static int Assigned(TrollInfo t)
-    {
-        if (RuleLog.Due("HubTab.Assigned", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubTab.Assigned", RuleLog.StatusSeconds, $"HubTab.Assigned(t={t})");
-        }
-
-        ZDO z = ZdoOf(t);
-        int assigned = z != null ? z.GetInt(HubRegistry.AssignKey) : 0;
-        if (RuleLog.Due("HubTab.Assigned:244", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubTab.Assigned:244", RuleLog.StatusSeconds, $"HubTab.Assigned: returns {assigned}");
-        }
-
-        return assigned;
-    }
-
-    private static void Assign(TrollInfo t, int number)
-    {
-        ZDO z = ZdoOf(t);
-        if (z == null)
-        {
-            ModLog.Warn("HubTab: troll " + t.Id + " is not known to the world - cannot assign");
-            return;
-        }
-
-        ZNetView nv = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(z) : null;
-        if (nv != null)
-        {
-            nv.ClaimOwnership();
-        }
-        else
-        {
-            z.SetOwner(ZDOMan.GetSessionID());
-        }
-
-        z.Set(HubRegistry.AssignKey, number);
-        ModLog.Info("HubTab: " + t.Shown(null) + " now uses " + (number == 0 ? "the nearest hub" : "HUB " + number));
-        if (Tab != null)
-        {
-            Tab.Refresh();
-        }
-    }
 }

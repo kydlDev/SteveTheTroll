@@ -96,7 +96,7 @@ internal static partial class InGameTests
             Hook("VisEquipment.UpdateEquipmentVisuals (costume body)",
                 AccessTools.Method(typeof(VisEquipment), "UpdateEquipmentVisuals"))
         };
-        AddTooltipHooks(want);
+        want.AddRange(TooltipMethods().ConvertAll(m => Hook("ItemData.GetTooltip (set kept secret)", m)));
 
         var bad = new List<string>();
         foreach (KeyValuePair<string, MethodBase> w in want)
@@ -115,17 +115,13 @@ internal static partial class InGameTests
     }
 
     /// The static tooltip methods of an item, whatever their other parameters are.
-    private static void AddTooltipHooks(List<KeyValuePair<string, MethodBase>> want)
+    private static List<MethodInfo> TooltipMethods()
     {
-        foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(ItemDrop.ItemData)))
-        {
-            if (m.Name == "GetTooltip" && m.IsStatic && m.GetParameters().Length > 0 &&
-                m.GetParameters()[0].ParameterType == typeof(ItemDrop.ItemData))
-            {
-                want.Add(Hook("ItemData.GetTooltip (set kept secret)", m));
-            }
-        }
-        ModLog.Verbose($"InGameTests.AddTooltipHooks: {want.Count} hook(s)");
+        List<MethodInfo> found = AccessTools.GetDeclaredMethods(typeof(ItemDrop.ItemData)).FindAll(m =>
+            m.Name == "GetTooltip" && m.IsStatic && m.GetParameters().Length > 0 &&
+            m.GetParameters()[0].ParameterType == typeof(ItemDrop.ItemData));
+        ModLog.Verbose($"InGameTests.TooltipMethods: {found.Count} method(s)");
+        return found;
     }
 
     private static KeyValuePair<string, MethodBase> Hook(string what, MethodBase m)

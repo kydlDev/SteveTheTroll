@@ -44,7 +44,7 @@ internal static class FitGeometry
 
     /// A direction flattened to the ground and normalised; `fallback` (flattened) when it is (nearly) vertical or zero,
     /// then +Z.
-    public static Vector3 Flat(Vector3 dir, Vector3 fallback)
+    internal static Vector3 Flat(Vector3 dir, Vector3 fallback)
     {
         var f = new Vector3(dir.x, 0f, dir.z);
         if (f.sqrMagnitude >= MinSqr)
@@ -59,14 +59,14 @@ internal static class FitGeometry
 
     /// v turned by deg about world up, Unity's sense (+90 turns +Z into +X) - same as Quaternion.AngleAxis(deg,
     /// Vector3.up) * v.
-    public static Vector3 RotateY(Vector3 v, float deg)
+    internal static Vector3 RotateY(Vector3 v, float deg)
     {
         float r = deg * Mathf.Deg2Rad, c = Mathf.Cos(r), s = Mathf.Sin(r);
         return new Vector3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c);
     }
 
     /// Heading of a direction in degrees about up (+Z = 0, +X = 90, -X = -90, -Z = 180).
-    public static float YawDeg(Vector3 dir)
+    internal static float YawDeg(Vector3 dir)
     {
         return Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
     }
@@ -75,7 +75,7 @@ internal static class FitGeometry
     /// from the foot's LATERAL axis (shin x foot->toe), which stays put when the foot pitches while running - the
     /// flattened foot->toe direction flipped 180 deg on every step (TEST-005). A foot never points backwards (dot with
     /// the player's forward >= 0) and is clamped to +-MaxFootTurnDeg. toeDir zero -> the player's forward.
-    public static Vector3 FootForward(Vector3 toeDir, Vector3 shin, Vector3 playerForward)
+    internal static Vector3 FootForward(Vector3 toeDir, Vector3 shin, Vector3 playerForward)
     {
         Vector3 pf = Flat(playerForward, Vector3.forward);
         // Stryker disable once Equality :
@@ -108,7 +108,7 @@ internal static class FitGeometry
     /// World position in the FOOT's frame: `forward` along the foot, `side` outward from the body (mirrored per foot:
     /// the left foot's outward is -right), height = foot height + up + lift (lift = how far the model's pivot sits
     /// above its lowest point).
-    public static Vector3 FootFramePosition(Vector3 footPos, Vector3 footForward, bool leftFoot, float forward,
+    internal static Vector3 FootFramePosition(Vector3 footPos, Vector3 footForward, bool leftFoot, float forward,
         float side, float up, float lift)
     {
         Vector3 fwd = Flat(footForward, Vector3.forward);
@@ -120,27 +120,27 @@ internal static class FitGeometry
     }
 
     /// The upright figure's heading (deg about up) when it faces footForward and is turned by yawDeg on top.
-    public static float FigureYawDeg(Vector3 footForward, float yawDeg)
+    internal static float FigureYawDeg(Vector3 footForward, float yawDeg)
     {
         return YawDeg(Flat(footForward, Vector3.forward)) + yawDeg;
     }
 
     /// How far (m) a vertex lies in front of the toe joint along the foot.
-    public static float ToeAlong(Vector3 vertexWorld, Vector3 toePos, Vector3 footForward)
+    internal static float ToeAlong(Vector3 vertexWorld, Vector3 toePos, Vector3 footForward)
     {
         return Vector3.Dot(vertexWorld - toePos, footForward);
     }
 
     /// The toe bone's skin weight for a vertex `along` metres in front of the toe joint: 0 behind the blend, 1 in front
     /// of it, smooth (SmoothStep) across +-ToeBlendWidth, 0.5 at the joint. The foot bone gets 1 - this.
-    public static float ToeWeight(float along)
+    internal static float ToeWeight(float along)
     {
         return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-ToeBlendWidth, ToeBlendWidth, along));
     }
 
     /// Factor for the log's scale so its longest mesh axis becomes lengthRatio * height metres (1 when the mesh has no
     /// size).
-    public static float LogScaleFactor(Vector3 meshSize, float lossyScale, float lengthRatio, float height)
+    internal static float LogScaleFactor(Vector3 meshSize, float lossyScale, float lengthRatio, float height)
     {
         float worldLong = Mathf.Max(meshSize.x, Mathf.Max(meshSize.y, meshSize.z)) * lossyScale;
         // Stryker disable once Equality : > vs >= differ only at exactly 1e-5 m
@@ -148,13 +148,13 @@ internal static class FitGeometry
     }
 
     /// The fitted log offset (in figure heights) plus the in-game fine tune in metres (D-019); height 0 is guarded.
-    public static Vector3 LogOffsetRatio(Vector3 offsetRatio, Vector3 extraOffset, float height)
+    internal static Vector3 LogOffsetRatio(Vector3 offsetRatio, Vector3 extraOffset, float height)
     {
         return offsetRatio + extraOffset / Mathf.Max(LeastHeight, height);
     }
 
     /// D-029 flip detector step: degrees the figure turned since the last frame (0 on the first frame, last = zero).
-    public static float FlipStep(Vector3 last, Vector3 now)
+    internal static float FlipStep(Vector3 last, Vector3 now)
     {
         // Stryker disable once Conditional : Vector3.Angle with a zero vector is 0 too; the check documents the first
         // frame
@@ -162,14 +162,14 @@ internal static class FitGeometry
     }
 
     /// Whether one frame's turn counts as a jump (strictly more than JumpDeg).
-    public static bool IsJump(float stepDeg)
+    internal static bool IsJump(float stepDeg)
     {
         return stepDeg > JumpDeg;
     }
 
     /// The dropped item's pair: each slipper's sideways offset (m) from the middle so two slippers `width` wide leave
     /// `gap` between.
-    public static float PairOffset(float width, float gap)
+    internal static float PairOffset(float width, float gap)
     {
         return width * Half + gap * Half;
     }
@@ -177,7 +177,7 @@ internal static class FitGeometry
     /// The `k` points of `pts` nearest to p, closest first: their indices in idx and distances (m) in dist (both at
     /// least k long). Returns how many were found (k, or fewer when pts is shorter). On equal distances the earlier
     /// point comes first.
-    public static int NearestK(Vector3 p, Vector3[] pts, int k, int[] idx, float[] dist)
+    internal static int NearestK(Vector3 p, Vector3[] pts, int k, int[] idx, float[] dist)
     {
         int n = 0;
         if (pts == null || k <= 0)
@@ -217,7 +217,7 @@ internal static class FitGeometry
     /// (distance + SkinBlendEps), its bone weights are summed per bone, the strongest bones (up to 4 and bones.Length)
     /// are kept, strongest first, normalised to 1. Returns how many bones were written (0 when no vertex had a weight).
     /// On equal weights the bone met first comes first.
-    public static int BlendWeights(BoneWeight[] src, int[] idx, float[] dist, int count, int[] bones, float[] weights)
+    internal static int BlendWeights(BoneWeight[] src, int[] idx, float[] dist, int count, int[] bones, float[] weights)
     {
         int[] ids = new int[count * 4];
         float[] sums = new float[count * 4];
@@ -289,7 +289,7 @@ internal static class FitGeometry
     }
 
     /// The bone index with the largest weight (the first one on a tie).
-    public static int StrongestBone(BoneWeight w)
+    internal static int StrongestBone(BoneWeight w)
     {
         int b = w.boneIndex0;
         float best = w.weight0;
@@ -315,7 +315,7 @@ internal static class FitGeometry
 
     /// Forward (a -> b) and up (forward x (a -> c)) of the frame three points span: a = origin, b ahead of it, c to its
     /// right. False (and +Z / +Y) when the points are (nearly) on one line.
-    public static bool FrameAxes(Vector3 a, Vector3 b, Vector3 c, out Vector3 forward, out Vector3 up)
+    internal static bool FrameAxes(Vector3 a, Vector3 b, Vector3 c, out Vector3 forward, out Vector3 up)
     {
         forward = b - a;
         up = Vector3.Cross(forward, c - a);
@@ -335,7 +335,7 @@ internal static class FitGeometry
     /// The glue frame to use (bug 2026-10-30: the frame of three skin points 4 cm apart can go wrong and hang the troll
     /// under the slipper): the skin frame while it stays within maxDegrees of the frame the foot bone predicts,
     /// otherwise the foot's.
-    public static Quaternion SafeFrame(Quaternion skinFrame, Quaternion footFrame, float maxDegrees, out bool usedFoot)
+    internal static Quaternion SafeFrame(Quaternion skinFrame, Quaternion footFrame, float maxDegrees, out bool usedFoot)
     {
         usedFoot = Quaternion.Angle(skinFrame, footFrame) > maxDegrees;
         return usedFoot ? footFrame : skinFrame;
@@ -345,7 +345,7 @@ internal static class FitGeometry
     /// enough, the player stands still on the ground and is NOT settling in (spawn / teleport / bed / emote / sitting):
     /// then the foot itself is tilted, so a new glue cannot help (test run 235053: tilted 72 deg twice right after
     /// login, the second glue changed nothing, 4 s later the tilt was 4 - 7 deg).
-    public static bool ShouldRebind(float tiltedSeconds, float afterSeconds, bool grounded, float speed,
+    internal static bool ShouldRebind(float tiltedSeconds, float afterSeconds, bool grounded, float speed,
         float stillSpeed, bool settling)
     {
         if (settling || !grounded)
@@ -365,7 +365,7 @@ internal static class FitGeometry
     /// player's up (so the troll stands upright whatever the foot does);
     /// `fallback` (also flattened) when the socket points straight along up. Returns a unit horizontal forward (the
     /// caller builds the rotation: LookRotation is an engine call).
-    public static Vector3 UprightForward(Vector3 socketForward, Vector3 up, Vector3 fallback)
+    internal static Vector3 UprightForward(Vector3 socketForward, Vector3 up, Vector3 fallback)
     {
         up.Normalize();
         var f = Vector3.ProjectOnPlane(socketForward, up);
@@ -392,7 +392,7 @@ internal static class FitGeometry
     /// vertical (test 095924: 61 deg in one frame); the troll follows it with a turn-rate limit instead. Expected
     /// outcome: `target` when it is within maxDegrees of `prev`, else `prev` turned maxDegrees the short way; `target`
     /// for a zero `prev` (first frame).
-    public static Vector3 StepHeading(Vector3 prev, Vector3 target, float maxDegrees, Vector3 up)
+    internal static Vector3 StepHeading(Vector3 prev, Vector3 target, float maxDegrees, Vector3 up)
     {
         if (prev.sqrMagnitude < TinyDirection)
         {
@@ -415,7 +415,7 @@ internal static class FitGeometry
     /// turns with the foot, so the troll leans with the slipper instead of staying upright at a moving anchor), but
     /// never more than `maxDegrees` away from the player's up. Expected outcome: a unit vector; `playerUp` when
     /// socketUp is zero.
-    public static Vector3 LeanUp(Vector3 playerUp, Vector3 socketUp, float maxDegrees)
+    internal static Vector3 LeanUp(Vector3 playerUp, Vector3 socketUp, float maxDegrees)
     {
         playerUp.Normalize();
         if (socketUp.sqrMagnitude < TinyDirection)
@@ -444,13 +444,13 @@ internal static class FitGeometry
     }
 
     /// Whether two points are at most maxMeters apart (D-137: the glued troll against where the foot bone puts it).
-    public static bool WithinMeters(Vector3 a, Vector3 b, float maxMeters)
+    internal static bool WithinMeters(Vector3 a, Vector3 b, float maxMeters)
     {
         return (a - b).sqrMagnitude <= maxMeters * maxMeters;
     }
 
     /// Corner i (0..7) of a box: bit 0 = x max, bit 1 = y max, bit 2 = z max.
-    public static Vector3 BoxCorner(Bounds b, int i)
+    internal static Vector3 BoxCorner(Bounds b, int i)
     {
         return b.center + Vector3.Scale(b.extents,
             new Vector3((i & 1) == 0 ? -1f : 1f, (i & UpperY) == 0 ? -1f : 1f, (i & UpperZ) == 0 ? -1f : 1f));

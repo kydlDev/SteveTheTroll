@@ -24,7 +24,7 @@ internal static partial class TestHooks
         bool alive = FollowedZdo() != null;
         if (!alive)
         {
-            ModLog.Warn($"TestHooks: the followed troll's ZDO ({_follow}) is GONE");
+            ModLog.Warn($"TestHooks: the followed troll's ZDO ({FollowedZdoId}) is GONE");
         }
 
         return alive;
@@ -35,7 +35,7 @@ internal static partial class TestHooks
     [TestHook("stt.followedInstanceLoaded")]
     private static bool FollowedInstanceLoaded()
     {
-        return _followId != null && _followId.Length > 0 && TrollRegistry.FindLoaded(_followId) != null;
+        return FollowedTroll != null && FollowedTroll.Length > 0 && TrollRegistry.FindLoaded(FollowedTroll) != null;
     }
 
     /// T-214 B2: `prefab` items in the followed troll's backpack, read from its ZDO (whichever GameObject it has).
@@ -74,7 +74,7 @@ internal static partial class TestHooks
         if (z == null)
         {
             ModLog.Every("TestHooks.followedBackpackAtMost", FollowedLogSeconds,
-                "followed troll " + _followId + ": its ZDO (" + _follow +
+                "followed troll " + FollowedTroll + ": its ZDO (" + FollowedZdoId +
                 ") is GONE - not a backpack that is too full");
             return z != null;
         }
@@ -87,7 +87,7 @@ internal static partial class TestHooks
             // 2026-11-08 (full11: "hook returned False" could mean a gone ZDO or stacks still inside): say which, and
             // what the unload ledger knows
             ModLog.Every("TestHooks.followedBackpackAtMost", FollowedLogSeconds,
-                "followed troll " + _followId + " holds " + used + " of " + slots + " stack(s), more than the " +
+                "followed troll " + FollowedTroll + " holds " + used + " of " + slots + " stack(s), more than the " +
                 stacks + " allowed; " + UnloadLedgerText());
         }
 
@@ -107,7 +107,7 @@ internal static partial class TestHooks
         }
 
         FarmUnloadLedger.Entry e;
-        return FarmUnloadLedger.Of(_follow.ToString(), out e) ? e.Moved : 0;
+        return FarmUnloadLedger.Of(FollowedZdoId.ToString(), out e) ? e.Moved : 0;
     }
 
     /// 2026-11-08: every stack stt.fillBackpack put into the followed troll was delivered into depots (unloaded at
@@ -122,14 +122,14 @@ internal static partial class TestHooks
         }
 
         int filled;
-        FilledStacks.TryGetValue(_follow, out filled);
+        FilledStacks.TryGetValue(FollowedZdoId, out filled);
         FarmUnloadLedger.Entry e;
-        bool known = FarmUnloadLedger.Of(_follow.ToString(), out e);
+        bool known = FarmUnloadLedger.Of(FollowedZdoId.ToString(), out e);
         bool all = filled > 0 && known && e.Moved >= filled && e.LastLeft == 0;
         if (!all)
         {
             ModLog.Every("TestHooks.followedUnloadedAll", FollowedLogSeconds,
-                "followed troll " + _followId + ": " + filled + " stack(s) filled; " + UnloadLedgerText());
+                "followed troll " + FollowedTroll + ": " + filled + " stack(s) filled; " + UnloadLedgerText());
         }
 
         return all;
@@ -138,7 +138,7 @@ internal static partial class TestHooks
     private static string UnloadLedgerText()
     {
         FarmUnloadLedger.Entry e;
-        return FarmUnloadLedger.Of(_follow.ToString(), out e)
+        return FarmUnloadLedger.Of(FollowedZdoId.ToString(), out e)
             ? "unload ledger: " + e.Unloads + " unload(s), " + e.Moved + " stack(s) delivered, last one moved " +
               e.LastMoved + " and left " + e.LastLeft
             : "unload ledger: no unload yet";
@@ -152,15 +152,15 @@ internal static partial class TestHooks
         ZDO z = FollowedZdo();
         if (z == null)
         {
-            return "followed troll: ZDO gone (" + _follow + ")";
+            return "followed troll: ZDO gone (" + FollowedZdoId + ")";
         }
 
-        Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
+        Character c = FollowedTroll.Length > 0 ? TrollRegistry.FindLoaded(FollowedTroll) : null;
         int used;
         int slots;
         BackpackStore.Fill(z, out used, out slots);
         HubInfo hub = c != null ? HubRegistry.For(c) : null;
-        string s = "followed troll " + _followId + ": " + (c != null ? "loaded" : "not loaded") + ", at " +
+        string s = "followed troll " + FollowedTroll + ": " + (c != null ? "loaded" : "not loaded") + ", at " +
                    z.GetPosition().ToString("F0", CultureInfo.InvariantCulture) + ", backpack " + used + " of " + slots + ", " + UnloadLedgerText()
                    + (hub != null
                        ? ", " + HubGeometry.Flat(hub.Pos - z.GetPosition()).ToString("F0", CultureInfo.InvariantCulture) + " m from " + hub.Name
@@ -182,7 +182,7 @@ internal static partial class TestHooks
         }
 
         int filled;
-        Filled.TryGetValue(_follow, out filled);
+        Filled.TryGetValue(FollowedZdoId, out filled);
         int inPack = 0;
         for (int i = 0; i < BackpackStore.ChestCount; i++)
         {
@@ -195,7 +195,7 @@ internal static partial class TestHooks
             }
         }
 
-        int gained = DepotCountHooks.DepotQuantity("Wood") - _depotWoodAtFollow;
+        int gained = DepotCountHooks.DepotQuantity("Wood") - DepotWoodAtFollow;
         ModLog.Info("TestHooks: conservation - filled " + filled + " Wood, backpack " + inPack + ", depots gained " +
                     gained + (filled <= inPack + gained ? " - conserved" : " - MISMATCH"));
         return filled > 0 && filled <= inPack + gained;

@@ -442,7 +442,8 @@ internal sealed partial class TrollRage : MonoBehaviour
 
         // D-084 (TEST-036: 0 swings - a wild troll's centre stays 5-9 m away, the old 3.5 m reach was never met): reach
         // = both body radii + the weapon
-        float reach = target != null ? ReachTo(me, target) : 2.5f;
+                float reach = ReachOf(me, target);
+
         if (d > reach)
         {
             Mv().MoveTo(dt, point, reach * ApproachShare, true);
@@ -461,6 +462,13 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         return RuleLog.Decision("TrollRage.Fight:436", true);
+    }
+
+    // Without a target the troll stays this near to the player.
+    private static float ReachOf(Humanoid me, Character target)
+    {
+        const float byThePlayer = 2.5f;
+        return RuleLog.Decision("TrollRage.ReachOf", target != null ? ReachTo(me, target) : byThePlayer);
     }
 
     private void LogFight(Character target, float d, RageState state)

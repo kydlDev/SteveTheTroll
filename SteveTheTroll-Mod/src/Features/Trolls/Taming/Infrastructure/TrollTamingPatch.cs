@@ -246,7 +246,8 @@ internal static class TrollTamingPatch
         float stored = GetRemaining(t);
         ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " stored taming time", stored, left, TimeTolerance, "s");
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming by " + wearer.GetPlayerName() + " at " +
-                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: " + before.ToString("F1", CultureInfo.InvariantCulture) + " -> " + left.ToString("F1", CultureInfo.InvariantCulture) +
+                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: " + before.ToString("F1", CultureInfo.InvariantCulture) +
+                       " -> " + left.ToString("F1", CultureInfo.InvariantCulture) +
                        " s left");
         if (TamingRules.Done(left))
         {

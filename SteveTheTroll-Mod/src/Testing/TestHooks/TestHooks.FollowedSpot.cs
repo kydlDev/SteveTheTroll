@@ -25,7 +25,7 @@ internal static partial class TestHooks
     private static bool FollowedReachedSpot(float metres)
     {
         ZDO z = FollowedZdo();
-        if (z == null || _spotTarget == Vector3.zero)
+        if (z == null || SpotTarget == Vector3.zero)
         {
             // 2026-11-09: false with a reason in the log (it used to be a no-op expression that hid which of the two
             // was missing)
@@ -35,7 +35,7 @@ internal static partial class TestHooks
             return false;
         }
 
-        float d = HubGeometry.Flat(_spotTarget - z.GetPosition());
+        float d = HubGeometry.Flat(SpotTarget - z.GetPosition());
         if (d <= metres)
         {
             ModLog.Info("TestHooks: the followed troll reached its remembered spot (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
@@ -137,7 +137,7 @@ internal static partial class TestHooks
     [TestHook("stt.followedMetresFromHub")]
     private static int FollowedMetresFromHub()
     {
-        Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
+        Character c = FollowedTroll.Length > 0 ? TrollRegistry.FindLoaded(FollowedTroll) : null;
         HubInfo hub = c != null ? HubRegistry.For(c) : null;
         return hub == null ? -1 : Mathf.RoundToInt(HubGeometry.Flat(hub.Pos - c.transform.position));
     }
@@ -147,7 +147,7 @@ internal static partial class TestHooks
     [TestHook("stt.followedFarming")]
     private static bool FollowedFarming()
     {
-        Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
+        Character c = FollowedTroll.Length > 0 ? TrollRegistry.FindLoaded(FollowedTroll) : null;
         TrollFarmer f = c != null ? c.GetComponent<TrollFarmer>() : null;
         return f != null && !f.Unloading;
     }
@@ -157,7 +157,7 @@ internal static partial class TestHooks
     [TestHook("stt.followedUnloading")]
     private static bool FollowedUnloading()
     {
-        Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
+        Character c = FollowedTroll.Length > 0 ? TrollRegistry.FindLoaded(FollowedTroll) : null;
         TrollFarmer f = c != null ? c.GetComponent<TrollFarmer>() : null;
         return f != null && f.Unloading;
     }
@@ -167,7 +167,7 @@ internal static partial class TestHooks
     [TestHook("stt.followedTravelling")]
     private static bool FollowedTravelling()
     {
-        Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
+        Character c = FollowedTroll.Length > 0 ? TrollRegistry.FindLoaded(FollowedTroll) : null;
         TrollFarmer f = c != null ? c.GetComponent<TrollFarmer>() : null;
         return f != null && f.Travelling;
     }
@@ -188,7 +188,7 @@ internal static partial class TestHooks
             return "NO_FOLLOWED_TROLL";
         }
 
-        Character c = _followId.Length > 0 ? TrollRegistry.FindLoaded(_followId) : null;
+        Character c = FollowedTroll.Length > 0 ? TrollRegistry.FindLoaded(FollowedTroll) : null;
         if (c == null)
         {
             return "NOT_LOADED";
@@ -205,7 +205,7 @@ internal static partial class TestHooks
             return "NO_REMEMBERED_SPOT";
         }
 
-        if (_spotTarget == Vector3.zero)
+        if (SpotTarget == Vector3.zero)
         {
             return "NO_INJECTED_SPOT";
         }
@@ -215,7 +215,7 @@ internal static partial class TestHooks
             return "NOT_OWNER";
         }
 
-        return HubGeometry.Flat(s - _spotTarget) < 1f ? "OK" : "SPOT_MISMATCH";
+        return HubGeometry.Flat(s - SpotTarget) < 1f ? "OK" : "SPOT_MISMATCH";
     }
 
     [TestHook("stt.followedSpotDrift")]
@@ -232,16 +232,16 @@ internal static partial class TestHooks
         }
 
         Vector3 s = z.GetVec3(FarmSpotMemory.SpotKey, Vector3.zero);
-        if (s == Vector3.zero || _spotTarget == Vector3.zero)
+        if (s == Vector3.zero || SpotTarget == Vector3.zero)
         {
             return -1;
         }
 
-        int drift = Mathf.RoundToInt(HubGeometry.Flat(s - _spotTarget));
+        int drift = Mathf.RoundToInt(HubGeometry.Flat(s - SpotTarget));
         if (drift != 0)
         {
             ModLog.Info("TestHooks: stt.followedSpotDrift " + drift + " m - remembered " + s.ToString("F0", CultureInfo.InvariantCulture) +
-                        ", injected " + _spotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", journal: " + TrollJournal.Text(FollowedKey()));
+                        ", injected " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", journal: " + TrollJournal.Text(FollowedKey()));
         }
 
         return drift;

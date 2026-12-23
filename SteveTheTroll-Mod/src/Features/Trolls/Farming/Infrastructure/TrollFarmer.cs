@@ -72,8 +72,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         // the frame being executed (the bound actions read it); height of the aim point above the troll (m)
         _dt, _aimDy;
 
-    private FarmingExecutor _executor;
-
     private Collider _hit;
     private Humanoid _me;
     private float _nextSearch;
@@ -83,7 +81,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private float _nextFullCheck;
     private float _travelStart;
     private GameObject _ordered; // the source an order named (Force) - kept across fights (Retarget)
-    private FarmingPipeline _pipeline;
 
     private GameObject _rememberedFor; // the source whose place was written as the spot (once per source)
     private Vector3 _stepTo;
@@ -102,7 +99,6 @@ internal sealed partial class TrollFarmer : MonoBehaviour
 
     internal FarmSpotMemory Spots { get; private set; }
     internal Humanoid Body => _ctx.Humanoid;
-    private string KindOfTarget => FarmTiers.KindOf(Target);
     internal ITrollMovement Movement => _ctx.Capabilities.Movement;
 
     /// Full backpack: on its way to unload (D-062).
@@ -136,22 +132,7 @@ internal sealed partial class TrollFarmer : MonoBehaviour
         _trip = new FarmHomeTrip(this);
         _explorer = new FarmExplorer(this);
         _tool = new FarmTool(this);
-        _pipeline = new FarmingPipeline();
-        // the executor owns the actions: bound once here (method groups), never per frame
-        _executor = new FarmingExecutor(_ctx, new FarmingActions
-        {
-            Stop = OnStop,
-            StopFollow = OnStopFollow,
-            YieldToFight = OnYieldToFight,
-            RecoveryDrives = OnRecovery,
-            CheckFull = Full,
-            GoHome = OnGoHome,
-            NoWeapon = OnNoWeapon,
-            Work = Work,
-            Swing = OnSwing,
-            StepForward = OnStepForward,
-            GiveUp = OnGiveUpDry
-        });
+        SetUpPipeline();
         ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) +
                        " set up (Architecture V2: farming pipeline + executor, capabilities complete " +
                        _ctx.Capabilities.Complete + ")");

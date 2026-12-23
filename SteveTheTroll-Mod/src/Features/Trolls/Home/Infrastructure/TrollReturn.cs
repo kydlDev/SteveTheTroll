@@ -213,23 +213,7 @@ internal sealed class TrollReturn : MonoBehaviour
         }
         ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is back inside the farm zone of " + Hub.Name + " (" +
                     d.ToString("F0", CultureInfo.InvariantCulture) + " m, " + (Time.time - Started).ToString("F0", CultureInfo.InvariantCulture) + " s) - farms again");
-        string name = Hub.Name;
-        if (Player.m_localPlayer != null && TrollTaming.Owner(c) == Player.m_localPlayer.GetPlayerID())
-        {
-            Notify.Show(Loc.T("stevethetroll_hub_return_done", TrollTaming.ShownName(this), name), Notify.Kind.Farm);
-        }
-
-        ZDO z = TrollTaming.Zdo(c);
-        string focus = z != null ? TrollFocus.Normalize(z.GetString(TrollRegistry.FocusKey)) : "";
-        bool full = z != null && BackpackStore.IsFullCached(z);
+        ReturnEnd.FarmAgain(c, Hub.Name);
         Destroy(this);
-        if (full)
-        {
-            TrollOrderService.Send(new UnloadCommand(c));
-        }
-        else
-        {
-            TrollOrderService.Send(new FarmFocusCommand(c, focus, true));
-        }
     }
 }

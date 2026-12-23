@@ -11,7 +11,7 @@ internal static partial class BreakRules
 {
     /// D-129: the movement factor on the vanilla speeds - `wadeFactor` while wading ("3x faster than normal walking
     /// speed"), else the tamed factor (D-111). Expected outcome: wadeFactor or tamedFactor.
-    public static float MoveFactor(bool wading, float tamedFactor, float wadeFactor)
+    internal static float MoveFactor(bool wading, float tamedFactor, float wadeFactor)
     {
         if (RuleLog.Due("BreakRules.MoveFactor", RuleLog.StatusSeconds))
         {
@@ -35,7 +35,7 @@ internal static partial class BreakRules
     /// of a tamed troll. Not following: baseRun x maxFactor. Following: the player's speed (at least the vanilla swim
     /// speed) + `advantage`, rising towards the full speed when the troll is 3 - 8 m behind (`distance`); never above
     /// baseRun x maxFactor. With distance 0 and advantage 0 this is the D-122 rule. Expected outcome: a speed in m/s.
-    public static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed,
+    internal static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed,
                 float distance, float advantage)
     {
         float max = baseRun * maxFactor;
@@ -57,7 +57,7 @@ internal static partial class BreakRules
     }
 
     /// The D-122 rule alone: right behind the player, without an advantage.
-    public static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed)
+    internal static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed)
     {
                 return RuleLog.Decision("BreakRules.SwimSpeed.Alone",
             SwimSpeed(baseSwim, baseRun, maxFactor, following, playerSpeed, 0f, 0f));

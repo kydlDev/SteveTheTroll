@@ -64,8 +64,8 @@ internal static partial class TrollDepot
         if (frames.Count > 0)
         {
             frames.Sort((a, b) => Flat(a.transform.position - bed).CompareTo(Flat(b.transform.position - bed)));
-            float ringMin = MinFrom(bed);
-            float ringMax = MaxFrom(bed);
+            float ringMin = DepotRing.MinFrom(bed);
+            float ringMax = DepotRing.MaxFrom(bed);
             foreach (ZNetView bottom in frames)
             {
                 placed = placed || (StackCandidate(bottom, bed, ringMin, ringMax, avoidFor) &&
@@ -102,7 +102,7 @@ internal static partial class TrollDepot
     private static List<ZNetView> OwnedFrames(Vector3 bed, long owner)
     {
         var frames = new List<ZNetView>();
-        foreach (ZNetView v in Near(bed, DepotPrefab.Name))
+        foreach (ZNetView v in DepotFrames.Near(bed, DepotPrefab.Name))
         {
             if (v.GetZDO().GetLong(OwnerKey) == owner)
             {
@@ -202,8 +202,8 @@ internal static partial class TrollDepot
     /// at.
     private static void CheckFrames(Container saved, long owner)
     {
-        var chestViews = new List<ZNetView>(Near(saved.transform.position, DepotData.ChestPrefab));
-        var frames = new List<ZNetView>(Near(saved.transform.position, DepotPrefab.Name));
+        var chestViews = new List<ZNetView>(DepotFrames.Near(saved.transform.position, DepotData.ChestPrefab));
+        var frames = new List<ZNetView>(DepotFrames.Near(saved.transform.position, DepotPrefab.Name));
         foreach (ZNetView f in frames)
         {
             if (f.GetZDO().GetLong(OwnerKey) == owner && Judge(saved, f, chestViews, frames))

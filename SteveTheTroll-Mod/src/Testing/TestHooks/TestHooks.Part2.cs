@@ -149,7 +149,7 @@ internal static partial class TestHooks
     [TestHook("stt.trackingState")]
     private static string TrackingState()
     {
-        return (_followId.Length > 0 ? "follow " + _followId + " " : "") +
+        return (FollowedTroll.Length > 0 ? "follow " + FollowedTroll + " " : "") +
                (Marks.Count > 0 ? "marks " + Marks.Count + " " : "") +
                (Filled.Count > 0 ? "filled " + Filled.Count : "");
     }

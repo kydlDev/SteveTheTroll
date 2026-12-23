@@ -33,7 +33,7 @@ internal static partial class BreakRules
     internal const float WaterKeepBand = 1.5f;
     internal const float InWaterDepth = 0.4f;
 
-    public static readonly string[] ClubPrefixes =
+    internal static readonly string[] ClubPrefixes =
     {
         "YggaShoot", "yggashoot_log", "AshlandsTree", "giant_skull", "giant_ribs", "DN_gammeltroll",
         "TrollFrost_Dead"
@@ -41,14 +41,14 @@ internal static partial class BreakRules
 
     /// D-124: Ashlands fortress wall pieces a 2-star tamed troll may break (WearNTear). The Troll Club never damages
     /// them.
-    public static readonly string[] FortressWallPrefixes =
+    internal static readonly string[] FortressWallPrefixes =
         { "Ashlands_Wall", "Ashlands_WallBlock", "Ashlands_Fortress_Wall" };
 
     /// D-172 (user 2026-11-02: "Protect player pieces" - run 151111: rage swings at world objects next to a
     /// player-built wall ring damaged 5 walls by 38-48 %): a tamed troll's hit never damages a piece a player built
     /// (Ashlands fortress walls are not player-built, so a 2-star troll still breaks those, D-124). Expected outcome:
     /// false = the hit is dropped.
-    public static bool TrollHitDamagesPiece(bool attackerIsTamedTroll, bool placedByPlayer)
+    internal static bool TrollHitDamagesPiece(bool attackerIsTamedTroll, bool placedByPlayer)
     {
         if (RuleLog.Due("BreakRules.TrollHitDamagesPiece", RuleLog.StatusSeconds))
         {
@@ -68,7 +68,7 @@ internal static partial class BreakRules
     }
 
     /// The prefab part of an instance name ("YggaShoot1(Clone)" -> "YggaShoot1"). Expected outcome: never null.
-    public static string PrefabName(string name)
+    internal static string PrefabName(string name)
     {
         if (RuleLog.Due("BreakRules.PrefabName", RuleLog.StatusSeconds))
         {
@@ -144,7 +144,7 @@ internal static partial class BreakRules
 
     /// A drop item name that is Timberwood: the prefab "Frostwood" (or a "timber" material). Expected outcome: true for
     /// "Frostwood", false for "Wood".
-    public static bool TimberDrop(string item)
+    internal static bool TimberDrop(string item)
     {
         if (RuleLog.Due("BreakRules.TimberDrop", RuleLog.StatusSeconds))
         {
@@ -168,7 +168,7 @@ internal static partial class BreakRules
 
     /// D-120: the Troll Club hit on this object gets its full chop / pickaxe at any tool tier. Expected outcome: true
     /// for the listed prefabs and for a tree / log that drops timber.
-    public static bool ClubTarget(string name, bool dropsTimber)
+    internal static bool ClubTarget(string name, bool dropsTimber)
     {
         if (RuleLog.Due("BreakRules.ClubTarget", RuleLog.StatusSeconds))
         {
@@ -188,7 +188,7 @@ internal static partial class BreakRules
 
     /// D-124: an Ashlands fortress wall piece. Expected outcome: true for "Ashlands_Wall_2x2(Clone)", false for
     /// "Ashlands_Ruins_Wall".
-    public static bool FortressWall(string name)
+    internal static bool FortressWall(string name)
     {
         if (RuleLog.Due("BreakRules.FortressWall", RuleLog.StatusSeconds))
         {
@@ -207,7 +207,7 @@ internal static partial class BreakRules
 
     /// User 2026-11-15 ("Trolls mine Petrified Gammeltroll" switch): the object is a Petrified Gammeltroll. Expected
     /// outcome: true for "TrollFrost_Dead(Clone)" (the real prefab) and the older "DN_gammeltroll(Clone)".
-    public static bool PetrifiedGammeltroll(string name)
+    internal static bool PetrifiedGammeltroll(string name)
     {
         if (RuleLog.Due("BreakRules.PetrifiedGammeltroll", RuleLog.StatusSeconds))
         {
@@ -225,7 +225,7 @@ internal static partial class BreakRules
     }
 
     /// D-124: tamed trolls with 2 stars (level 3) break fortress walls. Expected outcome: level 3 or more.
-    public static bool BreaksWalls(int level)
+    internal static bool BreaksWalls(int level)
     {
         if (RuleLog.Due("BreakRules.BreaksWalls", RuleLog.StatusSeconds))
         {
@@ -244,7 +244,7 @@ internal static partial class BreakRules
 
     /// The hit damage used for chop and pickaxe on a special target: the highest of the given damages. Expected
     /// outcome: >= 0.
-    public static float BreakDamage(float a, float b, float c)
+    internal static float BreakDamage(float a, float b, float c)
     {
         if (RuleLog.Due("BreakRules.BreakDamage", RuleLog.StatusSeconds))
         {
@@ -266,7 +266,7 @@ internal static partial class BreakRules
     /// D-121 (user: with 0-1 tamed trolls and no set power every mod-spawned troll has a club; with the set power 50 %
     /// unarmed / 50 % club): the item set of a boosted spawn from a roll 0 ..&lt; 1. Expected outcome: "Log" or
     /// "Unarmed".
-    public static string BoostedSet(bool setActive, float roll)
+    internal static string BoostedSet(bool setActive, float roll)
     {
         if (RuleLog.Due("BreakRules.BoostedSet", RuleLog.StatusSeconds))
         {
@@ -290,7 +290,7 @@ internal static partial class BreakRules
 
     /// D-123 (user: "no more than 15 trolls tamed globally per player"): another troll may be tamed. Expected outcome:
     /// living &lt; cap.
-    public static bool MayTameMore(int living, int cap)
+    internal static bool MayTameMore(int living, int cap)
     {
         if (RuleLog.Due("BreakRules.MayTameMore", RuleLog.StatusSeconds))
         {
@@ -309,7 +309,7 @@ internal static partial class BreakRules
 
     /// D-125: stagger damage the set wearer takes (resistance 0 .. 1). Expected outcome: damage x (1 - resistance),
     /// never negative.
-    public static float StaggerTaken(float damage, float resistance)
+    internal static float StaggerTaken(float damage, float resistance)
     {
         if (RuleLog.IsOn())
         {
@@ -339,7 +339,7 @@ internal static partial class BreakRules
     /// D-131 (user: "when they enter water, they are to keep 15m away from the player at all times"): the troll counts
     /// as in water while the game has it swimming or the water at its feet is deeper than InWaterDepth (knee deep).
     /// Expected outcome: true in water.
-    public static bool InWater(float depth, bool swimming)
+    internal static bool InWater(float depth, bool swimming)
     {
         if (RuleLog.Due("BreakRules.InWater", RuleLog.StatusSeconds))
         {
@@ -359,7 +359,7 @@ internal static partial class BreakRules
     /// back-and-forth);
     /// otherwise it moves to the ring point (away when closer, after the player when farther). Expected outcome: true =
     /// hold.
-    public static bool HoldsRing(float distance, float keep)
+    internal static bool HoldsRing(float distance, float keep)
     {
         if (RuleLog.Due("BreakRules.HoldsRing", RuleLog.StatusSeconds))
         {
@@ -378,7 +378,7 @@ internal static partial class BreakRules
 
     /// D-131: how far the troll is behind the ring (for the D-130 swim catch-up). Expected outcome: distance - keep,
     /// never below 0.
-    public static float BehindRing(float distance, float keep)
+    internal static float BehindRing(float distance, float keep)
     {
         if (RuleLog.Due("BreakRules.BehindRing", RuleLog.StatusSeconds))
         {
@@ -399,7 +399,7 @@ internal static partial class BreakRules
     /// D-129 (user: "make them walk at 3x speed when they are in 1.5m into the water"): the troll wades now. Starts at
     /// `wadeDepth` of water, stops below wadeDepth - WadeLeaveMargin (no flapping at the edge); never while the game
     /// has it swimming. Expected outcome: wading or not.
-    public static bool Wading(bool wasWading, float depth, float wadeDepth, bool swimming)
+    internal static bool Wading(bool wasWading, float depth, float wadeDepth, bool swimming)
     {
         if (RuleLog.Due("BreakRules.Wading", RuleLog.StatusSeconds))
         {

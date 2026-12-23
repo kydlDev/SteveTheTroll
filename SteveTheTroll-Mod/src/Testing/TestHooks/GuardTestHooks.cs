@@ -37,7 +37,7 @@ internal static class GuardTestHooks
     [TestHook("stt.guardKillLast")]
     internal static string GuardKillLast(GameObject troll)
     {
-        return GuardKill(CombatTestHooks._lastMob, troll);
+        return GuardKill(CombatTestHooks.LastMob, troll);
     }
 
     /// D-176: one line that places a guard fight on the decision tree - AI target, forced target, combat state (chase /
@@ -52,7 +52,7 @@ internal static class GuardTestHooks
 
         _nextSnapshotLog = Time.time + LogPause;
         Character t = troll != null ? troll.GetComponent<Character>() : null;
-        Character m = CombatTestHooks._lastMob != null ? CombatTestHooks._lastMob.GetComponent<Character>() : null;
+        Character m = CombatTestHooks.LastMob != null ? CombatTestHooks.LastMob.GetComponent<Character>() : null;
         if (t == null)
         {
             ModLog.Info("GuardTestHooks: snapshot (" + phase + ") - the troll is gone");
@@ -92,7 +92,7 @@ internal static class GuardTestHooks
     [TestHook("stt.trollNearLastMob")]
     internal static bool TrollNearLastMob(GameObject troll, float metres)
     {
-        Character c = CombatTestHooks._lastMob != null ? CombatTestHooks._lastMob.GetComponent<Character>() : null;
+        Character c = CombatTestHooks.LastMob != null ? CombatTestHooks.LastMob.GetComponent<Character>() : null;
         if (c == null || c.IsDead())
         {
             return true;
@@ -100,15 +100,15 @@ internal static class GuardTestHooks
 
         Vector3 d = c.transform.position - troll.transform.position;
         d.y = 0f;
-        if (Time.time >= CombatTestHooks._nextNearLog)
+        if (Time.time >= CombatTestHooks.NextNearLog)
         {
-            CombatTestHooks._nextNearLog = Time.time + 1f;
+            CombatTestHooks.NextNearLog = Time.time + 1f;
             ModLog.Info("GuardTestHooks: the troll is " + d.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the creature (wants " +
                         metres.ToString("F1", CultureInfo.InvariantCulture) + " m), real speed " +
                         troll.GetComponent<Character>().GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
         }
 
-        CombatTestHooks.MobTargetsPlayer(CombatTestHooks._lastMob);
+        CombatTestHooks.MobTargetsPlayer(CombatTestHooks.LastMob);
         LogSnapshot(troll, "approach");
         return d.magnitude <= metres;
     }

@@ -122,12 +122,7 @@ internal sealed partial class TrollFarmer
         // the spot is remembered with the first swing on it (OnSwing), not when the source is only picked
         FarmReservations.Hold(Target, Me);
         SayFarms(item, was, range);
-        if (_announce && IsMine())
-        {
-            Notify.Show(Loc.T("stevethetroll_farm_auto", Shown(), Loc.T(TrollFocus.KeyOf(item))), Notify.Kind.Farm);
-        }
-
-        _announce = false;
+        TellAutoFarm(item);
         if (RuleLog.Due("TrollFarmer.Found", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.Found", RuleLog.StatusSeconds, $"TrollFarmer.Found: {item} within {range} m, was '{was}'");
@@ -236,12 +231,7 @@ internal sealed partial class TrollFarmer
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing within " +
                     ModSettings.FarmMaxRange.Value + " m - walks " + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m to a " +
                     farItem + " source at " + farPos.ToString("F0", CultureInfo.InvariantCulture));
-        if (_announce && IsMine())
-        {
-            Notify.Show(Loc.T("stevethetroll_farm_auto", Shown(), Loc.T(TrollFocus.KeyOf(farItem))), Notify.Kind.Farm);
-        }
-
-        _announce = false;
+        TellAutoFarm(farItem);
         StartTravel(farPos);
         bool travelling = Travelling;
         if (RuleLog.Due("TrollFarmer.SearchFar:346", RuleLog.StatusSeconds))

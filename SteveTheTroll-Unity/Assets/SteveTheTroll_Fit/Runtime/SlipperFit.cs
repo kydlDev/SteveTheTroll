@@ -11,7 +11,7 @@ namespace SteveTheTroll.Fit;
 /// <summary>The player's foot the slipper goes on: its bones, the player's forward and which foot it is.</summary>
 internal readonly record struct FootRig
 {
-    public FootRig(Transform foot, Transform toe, Vector3 playerForward, bool left)
+    internal FootRig(Transform foot, Transform toe, Vector3 playerForward, bool left)
     {
         Foot = foot;
         Toe = toe;
@@ -19,16 +19,16 @@ internal readonly record struct FootRig
         Left = left;
     }
 
-    public Transform Foot { get; }
-    public Transform Toe { get; }
-    public Vector3 PlayerForward { get; }
-    public bool Left { get; }
+    internal Transform Foot { get; }
+    internal Transform Toe { get; }
+    internal Vector3 PlayerForward { get; }
+    internal bool Left { get; }
 }
 
 /// <summary>Where the slipper sits in the foot's frame: offsets (m), yaw (degrees), scale and width factor.</summary>
 internal readonly record struct SlipperPose
 {
-    public SlipperPose(float forward, float side, float up, float yawDeg, float scale, float width)
+    internal SlipperPose(float forward, float side, float up, float yawDeg, float scale, float width)
     {
         Forward = forward;
         Side = side;
@@ -38,12 +38,12 @@ internal readonly record struct SlipperPose
         Width = width;
     }
 
-    public float Forward { get; }
-    public float Side { get; }
-    public float Up { get; }
-    public float YawDeg { get; }
-    public float Scale { get; }
-    public float Width { get; }
+    internal float Forward { get; }
+    internal float Side { get; }
+    internal float Up { get; }
+    internal float YawDeg { get; }
+    internal float Scale { get; }
+    internal float Width { get; }
 }
 
 /// <summary>
@@ -69,10 +69,10 @@ internal static class SlipperFit
     // D-147: the child of the prefab that says where and which way the mini troll stands
     internal const string SocketName = "TrollSocket";
 
-    public static readonly Quaternion MeshToFoot = Quaternion.Euler(0f, 180f, 0f); // mesh toe -Z -> foot forward +Z
+    internal static readonly Quaternion MeshToFoot = Quaternion.Euler(0f, 180f, 0f); // mesh toe -Z -> foot forward +Z
 
     /// Builds the slipper next to `parent` with foot + toe weights (the Unity fit scene). See the full overload.
-    public static List<Part> Build([NotNull] GameObject partsPrefab, [NotNull] Transform parent, FootRig rig,
+    internal static List<Part> Build([NotNull] GameObject partsPrefab, [NotNull] Transform parent, FootRig rig,
         SlipperPose pose, out Transform root)
     {
         Transform foot = rig.Foot, toe = rig.Toe;
@@ -102,7 +102,7 @@ internal static class SlipperFit
     /// Builds the slipper next to `parent` (the player root in game); width scales it across the foot only. skin
     /// (refreshed by the caller in the current pose) gives the weights; null or empty = foot + toe weights. Expected
     /// outcome: one skinned part per prefab child, all bound.
-    public static List<Part> Build(GameObject partsPrefab, Transform parent, FootRig rig, SlipperPose pose,
+    internal static List<Part> Build(GameObject partsPrefab, Transform parent, FootRig rig, SlipperPose pose,
         SkinTransfer skin, out Transform root)
     {
         root = null;
@@ -341,10 +341,10 @@ internal static class SlipperFit
         return s;
     }
 
-    public sealed class Part
+    internal sealed class Part
     {
-        public string Name { get; set; }
-        public SkinnedMeshRenderer Renderer { get; set; }
-        public int ToeWeighted { get; set; }
+        internal string Name { get; set; }
+        internal SkinnedMeshRenderer Renderer { get; set; }
+        internal int ToeWeighted { get; set; }
     }
 }

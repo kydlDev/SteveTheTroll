@@ -20,6 +20,12 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// <summary>Finds a source outside the loaded area.</summary>
 internal static class FarSources
 {
+    private static readonly Dictionary<long, bool> FarYields = new();
+
+    private static readonly List<ZDO> FarZdos = new();
+
+    private static bool _farWarned;
+
     internal static bool FarYieldsItem(int hash, string item)
     {
         if (RuleLog.Due("FarSources.FarYieldsItem", RuleLog.StatusSeconds))
@@ -29,7 +35,7 @@ internal static class FarSources
 
         long key = ((long)hash << 20) ^ item.GetStableHashCode();
         bool y;
-        if (TrollFarming.FarYields.TryGetValue(key, out y))
+        if (FarYields.TryGetValue(key, out y))
         {
             bool farYieldsItem = y;
             if (RuleLog.Due("FarSources.FarYieldsItem:43", RuleLog.StatusSeconds))
@@ -43,7 +49,7 @@ internal static class FarSources
 
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
         y = prefab != null && TrollFarming.Yields(prefab, item);
-        TrollFarming.FarYields[key] = y;
+        FarYields[key] = y;
         bool farYieldsItemResult = y;
         if (RuleLog.Due("FarSources.FarYieldsItem:58", RuleLog.StatusSeconds))
         {
@@ -81,7 +87,7 @@ internal static class FarSources
             {
                 int sources = ScanFar(from, band, tier, gl, skip, bestD, bestP);
                 double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
-                TrollFarming.LastFar = TrollFarming.FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0", CultureInfo.InvariantCulture) +
+                TrollFarming.LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in " + nearRange.ToString("0", CultureInfo.InvariantCulture) +
                           " .. " + range.ToString("0", CultureInfo.InvariantCulture) + " m, " + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms";
                 int win = FarWinner(bestD);
                 if (win >= 0)
@@ -107,7 +113,7 @@ internal static class FarSources
     internal static bool LoadFar(ZDOMan man, Vector3 from, float range)
     {
         bool ok = true;
-        TrollFarming.FarZdos.Clear();
+        FarZdos.Clear();
         Vector2s zone = ZoneSystem.GetZone(from);
         int reachZones = Mathf.CeilToInt(range / ZoneSystem.c_ZoneSize);
         // The visited-sector set is HashSet<int> in some game versions and HashSet<ZoneSystem.SectorIndex> in others
@@ -121,7 +127,7 @@ internal static class FarSources
                 for (int zy = -reachZones; zy <= reachZones; zy++)
                 {
                     TrollFarming.FindObjectsMethod.Invoke(man,
-                        new[] { new Vector2s((short)(zone.x + zx), (short)(zone.y + zy)), TrollFarming.FarZdos, visited });
+                        new[] { new Vector2s((short)(zone.x + zx), (short)(zone.y + zy)), FarZdos, visited });
                 }
             }
         }
@@ -129,13 +135,13 @@ internal static class FarSources
         {
             Exception farError = e.InnerException ?? e;
             TrollFarming.LastFar = $"FAILED: {farError.GetType().FullName}: {farError.Message}";
-            if (!TrollFarming._farWarned)
+            if (!_farWarned)
             {
-                TrollFarming._farWarned = true;
+                _farWarned = true;
                 ModLog.Warn("FarSources: the long-range search failed once and is skipped: " + TrollFarming.LastFar);
             }
 
-            TrollFarming.FarZdos.Clear();
+            FarZdos.Clear();
             ok = false;
         }
 
@@ -158,7 +164,7 @@ internal static class FarSources
         float n2 = nearRange * nearRange;
         bool skipYoung = ModSettings.FarmSkipYoung.Value;
         int sources = 0;
-        foreach (ZDO z in TrollFarming.FarZdos)
+        foreach (ZDO z in FarZdos)
         {
             if (z != null)
             {

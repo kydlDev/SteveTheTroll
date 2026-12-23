@@ -127,9 +127,20 @@ public class RecoveryV2Tests
     {
         var frames = new List<RecoveryInput>
         {
-            Walking with { Now = 0f, StuckSeconds = 1f }, Walking with { Now = 1f, StuckSeconds = Stuck, Rageable = true }, Walking with { Now = 3f }, Walking with { Now = 6f }, Walking with { Now = 7f, StuckSeconds = Stuck }, Walking with { Now = 8f }, Walking with { Now = 9f, LegDone = true },
-            Walking with { Now = 10f, StuckSeconds = Stuck }, Walking with { Now = 11f, LegDone = true }, Walking with { Now = 12f, LegDone = true },
-            Walking with { Now = 13f, StuckSeconds = Stuck }, Walking with { Now = 14f, StuckSeconds = 0f, SustainedSeconds = StuckRules.SustainedReset }, Walking with { Now = 15f, StuckSeconds = Stuck, HeadOn = true }, (Walking with { Now = 16f, LegDone = true })
+            Walking with { Now = 0f, StuckSeconds = 1f },
+            Walking with { Now = 1f, StuckSeconds = Stuck, Rageable = true },
+            Walking with { Now = 3f },
+            Walking with { Now = 6f },
+            Walking with { Now = 7f, StuckSeconds = Stuck },
+            Walking with { Now = 8f },
+            Walking with { Now = 9f, LegDone = true },
+            Walking with { Now = 10f, StuckSeconds = Stuck },
+            Walking with { Now = 11f, LegDone = true },
+            Walking with { Now = 12f, LegDone = true },
+            Walking with { Now = 13f, StuckSeconds = Stuck },
+            Walking with { Now = 14f, StuckSeconds = 0f, SustainedSeconds = StuckRules.SustainedReset },
+            Walking with { Now = 15f, StuckSeconds = Stuck, HeadOn = true },
+            Walking with { Now = 16f, LegDone = true }
         };
         var m = new RecoveryMachine();
         var p = new RecoveryPipeline();

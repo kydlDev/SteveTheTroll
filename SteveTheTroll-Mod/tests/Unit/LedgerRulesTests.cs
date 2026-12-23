@@ -13,7 +13,7 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class LedgerRulesTests
 {
-    private static readonly DateTime Now = new(2026, 11, 6, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Now = new DateTimeOffset(2026, 11, 6, 12, 0, 0, TimeSpan.Zero).UtcDateTime;
 
     private static LedgerEntry E(string id, bool dead = false, bool missing = false, string since = "")
     {

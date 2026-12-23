@@ -54,7 +54,8 @@ internal static class OrderTargetKind
     {
         bool tree = g != null && (g.GetComponent<TreeBase>() != null || g.GetComponent<TreeLog>() != null);
         bool rock = g != null && (g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null);
-        bool source = tree || rock || (g != null && (g.GetComponent<Destructible>() != null || TrollWalls.IsWall(g)));
+        bool breakable = g != null && (g.GetComponent<Destructible>() != null || TrollWalls.IsWall(g));
+        bool source = tree || rock || breakable;
         if (RuleLog.Due("OrderTargetKind.IsSource:271", RuleLog.StatusSeconds))
         {
             RuleLog.Every("OrderTargetKind.IsSource:271", RuleLog.StatusSeconds,

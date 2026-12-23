@@ -323,7 +323,7 @@ internal static partial class TrollRegistry
         t.X = pos.x;
         t.Y = pos.y;
         t.Z = pos.z;
-        SetDestination(t, pos,
+        TrollDestination.SetDestination(t, pos,
             HubRegistry.For(Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : 0L, pos, 0));
         t.Biome = BiomeAt(pos);
         t.LastSeenTicks = KyClock.UtcNow.UtcTicks;

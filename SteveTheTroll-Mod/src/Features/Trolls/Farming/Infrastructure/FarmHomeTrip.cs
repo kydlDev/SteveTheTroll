@@ -236,7 +236,7 @@ internal sealed partial class FarmHomeTrip
     {
         float d = Vector3.Distance(_f.transform.position, bed);
         TrackClosest(d);
-        float ringMax = TrollDepot.MaxFrom(bed); // D-225: the depot ring of a hub counts from the hub's outer edge
+        float ringMax = DepotRing.MaxFrom(bed); // D-225: the depot ring of a hub counts from the hub's outer edge
         bool stuck = IsStuck(d, ringMax);
         // D-097 (user: "as close as 15m from the bed, not right on top of the bed"): home = within HomeRadius, it waits
         // there
@@ -351,7 +351,7 @@ internal sealed partial class FarmHomeTrip
             rh.Reached(); // D-167: at the hub: its counter starts again
         }
 
-        if (IsStuck(d, TrollDepot.MaxFrom(bed)) && d > ModSettings.HomeRadius.Value + 1f && !_f.IsFull)
+        if (IsStuck(d, DepotRing.MaxFrom(bed)) && d > ModSettings.HomeRadius.Value + 1f && !_f.IsFull)
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " gets no closer to the bed than " + d.ToString("F1", CultureInfo.InvariantCulture) +
                         " m - counts as home");

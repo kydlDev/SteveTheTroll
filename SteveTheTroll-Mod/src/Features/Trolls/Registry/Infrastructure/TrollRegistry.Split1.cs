@@ -71,7 +71,7 @@ internal static partial class TrollRegistry
         t.X = pos.x;
         t.Y = pos.y;
         t.Z = pos.z;
-        SetDestination(t, pos, HubRegistry.For(c));
+        TrollDestination.SetDestination(t, pos, HubRegistry.For(c));
         if (BiomeDue(t, pos))
         {
             t.Biome = BiomeAt(pos); // D-126: the focus drop-down's biome items

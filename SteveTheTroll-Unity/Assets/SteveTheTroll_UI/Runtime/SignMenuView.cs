@@ -248,7 +248,7 @@ internal sealed class SignMenuView
     // The status line, Save and Cancel.
     private void AddBottomPart()
     {
-        _status = UiControls.Note("");
+        _status = UiControls.Note(string.Empty);
         _content.Add(_status);
         VisualElement bottom = UiControls.Line(
             UiControls.Button(_host.T("stevethetroll_sign_save"), () => _host.Save(Name, Style), true),

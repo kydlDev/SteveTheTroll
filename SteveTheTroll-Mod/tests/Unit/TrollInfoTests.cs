@@ -170,10 +170,10 @@ public class TrollInfoTests
         t.Loaded = true;
         t.Dest = "Hub 2";
         List<DetailGroup> g = TrollDetailsBuilder.Build(t,
-            k => k == "stevethetroll_troll_hubdist" ? "Distance from {0}" : k, DateTime.UtcNow.Ticks);
+            k => k == "stevethetroll_troll_hubdist" ? "Distance from {0}" : k, DateTimeOffset.UtcNow.Ticks);
         Assert.That(g[3].Rows[1].Label, Is.EqualTo("Distance from Hub 2"));
         t.Dest = "";
-        g = TrollDetailsBuilder.Build(t, K, DateTime.UtcNow.Ticks);
+        g = TrollDetailsBuilder.Build(t, K, DateTimeOffset.UtcNow.Ticks);
         Assert.That(g[3].Rows[1].Label, Is.EqualTo("stevethetroll_troll_bed"));
     }
 

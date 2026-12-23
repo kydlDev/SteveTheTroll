@@ -32,9 +32,9 @@ internal static partial class CombatTestHooks
     private static readonly Action<MonsterAI, Character> SetTarget =
         AccessTools.MethodDelegate<Action<MonsterAI, Character>>(AccessTools.Method(typeof(MonsterAI), "SetTarget"));
 
-    internal static GameObject _lastMob;
+    internal static GameObject LastMob { get; set; }
 
-    internal static float _nextNearLog;
+    internal static float NextNearLog { get; set; }
 
     private static HitData Hit(Character attacker, float damage)
     {
@@ -66,7 +66,7 @@ internal static partial class CombatTestHooks
         toPlayer.y = 0f;
         Quaternion face = toPlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toPlayer) : Quaternion.identity;
         GameObject spawned = Object.Instantiate(pf, at, face);
-        _lastMob = spawned;
+        LastMob = spawned;
         return spawned;
     }
 
@@ -184,13 +184,13 @@ internal static partial class CombatTestHooks
     [TestHook("stt.lastMobHurt")]
     private static bool LastMobHurt(GameObject troll = null)
     {
-        Character c = _lastMob != null ? _lastMob.GetComponent<Character>() : null;
+        Character c = LastMob != null ? LastMob.GetComponent<Character>() : null;
         if (c == null || c.IsDead())
         {
             return true;
         }
 
-        MobTargetsPlayer(_lastMob); // it keeps going for the player at every poll, as in guardKill
+        MobTargetsPlayer(LastMob); // it keeps going for the player at every poll, as in guardKill
         if (troll != null)
         {
             GuardTestHooks.LogSnapshot(troll, "waiting for the first hit");

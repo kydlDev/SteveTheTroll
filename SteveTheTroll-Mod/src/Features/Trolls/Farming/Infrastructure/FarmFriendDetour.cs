@@ -182,8 +182,11 @@ internal sealed class FarmFriendDetour
         _detours++;
         Triggers++;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour started (trigger " + Triggers +
-                    "): me " + p.ToString("F1", CultureInfo.InvariantCulture) + ", goal " + goal.ToString("F1", CultureInfo.InvariantCulture) + ", friend " + o.ToString("F1", CultureInfo.InvariantCulture) +
-                    ", first leg to " + _detourTo.ToString("F1", CultureInfo.InvariantCulture) + ", second leg to " + _secondLeg.ToString("F1", CultureInfo.InvariantCulture));
+                    "): me " + p.ToString("F1", CultureInfo.InvariantCulture) +
+                    ", goal " + goal.ToString("F1", CultureInfo.InvariantCulture) +
+                    ", friend " + o.ToString("F1", CultureInfo.InvariantCulture) +
+                    ", first leg to " + _detourTo.ToString("F1", CultureInfo.InvariantCulture) +
+                    ", second leg to " + _secondLeg.ToString("F1", CultureInfo.InvariantCulture));
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + LogSeconds;
@@ -252,6 +255,7 @@ internal sealed class FarmFriendDetour
                     " m beside the line to the goal (" + len.ToString("F1", CultureInfo.InvariantCulture) + " m away; in the way when 0 .. " +
                     TargetRules.Ahead + " m ahead and within " + TargetRules.HalfWidth +
                     " m beside): " + (blocked ? "IN THE WAY" : "not in the way") + " [me " + p.ToString("F1", CultureInfo.InvariantCulture) +
-                    ", goal " + goal.ToString("F1", CultureInfo.InvariantCulture) + ", friend " + o.ToString("F1", CultureInfo.InvariantCulture) + "]");
+                    ", goal " + goal.ToString("F1", CultureInfo.InvariantCulture) +
+                    ", friend " + o.ToString("F1", CultureInfo.InvariantCulture) + "]");
     }
 }

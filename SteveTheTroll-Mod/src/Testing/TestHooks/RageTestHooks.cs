@@ -67,14 +67,12 @@ internal static class RageTestHooks
     {
         Transform aura = troll != null ? troll.transform.Find("StT_RageAura") : null;
         Light light = aura != null ? aura.GetComponent<Light>() : null;
-        bool lit = IsRed(light);
+        
         TrollRage rageView = troll != null ? troll.GetComponent<TrollRage>() : null;
         int glowing = rageView != null ? rageView.OutlineRenderers : 0;
-        float width = ModSettings.RageOutlineWidth;
-        float wantLight = ModSettings.RageAuraIntensity.Value;
-        bool outline = width <= 0f || glowing > 0;
-        bool lightOk = wantLight <= 0f || lit;
-        bool bodyOk = outline && lightOk && (width > 0f || wantLight > 0f);
+                float width = ModSettings.RageOutlineWidth;
+        bool bodyOk = AuraShown(width, glowing, IsRed(light));
+
         float shownIntensity = light != null ? light.intensity : 0f;
         string verdict = bodyOk
             ? "ok"
@@ -82,6 +80,15 @@ internal static class RageTestHooks
               $"intensity {shownIntensity:F2}, outline renderers {glowing}, outline width {width:F1}";
         ModLog.Info($"RageTestHooks: rage aura of {RuleLog.Shown(troll)} - {verdict}");
         return verdict;
+    }
+
+    // What is switched on in the config is there, and at least one of the two is on.
+    private static bool AuraShown(float width, int glowing, bool lit)
+    {
+        float wantLight = ModSettings.RageAuraIntensity.Value;
+        bool outline = width <= 0f || glowing > 0;
+        bool light = wantLight <= 0f || lit;
+        return RuleLog.Decision("RageTestHooks.AuraShown", outline && light && (width > 0f || wantLight > 0f));
     }
 
     /// Shines, bright enough, and more red than green.

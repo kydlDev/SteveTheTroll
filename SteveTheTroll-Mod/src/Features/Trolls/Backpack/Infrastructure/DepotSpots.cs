@@ -52,12 +52,12 @@ internal static class DepotSpots
         // and the unload does not need the troll to stand next to the chest. D-225 (user 2026-11-10): around a Troll
         // Hub the ring counts from the hub's outer edge (30.5 .. 65.5 m from its middle for 15 .. 50 m), around the bed
         // from the bed
-        float ringMin = TrollDepot.MinFrom(bed);
-        float ringMax = TrollDepot.MaxFrom(bed);
+        float ringMin = DepotRing.MinFrom(bed);
+        float ringMax = DepotRing.MaxFrom(bed);
         ModLog.Verbose("DepotSpots: depot ring around " + bed.ToString("F0", CultureInfo.InvariantCulture) + " = " + ringMin.ToString("F1", CultureInfo.InvariantCulture) + " .. " +
                        ringMax.ToString("F1", CultureInfo.InvariantCulture) + " m from its middle (" +
                        TrollDepot.MinFromBed.ToString("F0", CultureInfo.InvariantCulture) + " .. " + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
-                       " m from its outer edge, which is " + TrollDepot.AnchorOuter(bed).ToString("F1", CultureInfo.InvariantCulture) + " m out)");
+                       " m from its outer edge, which is " + DepotRing.AnchorOuter(bed).ToString("F1", CultureInfo.InvariantCulture) + " m out)");
         for (int pass = 0; pass < Passes && !q.Found; pass++)
         {
             bool relaxed = pass == 1;
@@ -236,7 +236,7 @@ internal static class DepotSpots
             RuleLog.Every("DepotSpots.AwayFromStacks", RuleLog.StatusSeconds, $"DepotSpots.AwayFromStacks(ground={ground})");
         }
 
-        foreach (ZNetView v in TrollDepot.Near(ground, DepotPrefab.Name))
+        foreach (ZNetView v in DepotFrames.Near(ground, DepotPrefab.Name))
         {
             if (!DepotRules.FarEnough(TrollDepot.Flat(v.transform.position - ground), DepotRules.StackSpacing))
             {

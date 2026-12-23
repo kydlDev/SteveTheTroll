@@ -401,19 +401,22 @@ internal sealed partial class TrollFarmer
             RuleLog.Every("TrollFarmer.IsBad", RuleLog.StatusSeconds, $"TrollFarmer.IsBad(g={g})");
         }
 
-        float until;
-        bool bad = g != null &&
-                   (!IdleRules.Reachable(g.transform.position.y - transform.position.y) // D-149: not across cliffs
-                    || FarmReservations.HeldByOther(g, Me) // D-151: another troll already works on it
-                    || RecoveryKeys.IsBlacklisted(GetComponent<Character>(),
-                        g) // D-167: two failed recovery cycles: 120 s
-                    || (_bad.TryGetValue(g, out until) && Time.time < until));
+        bool bad = g != null && (OutOfReach(g) || (_bad.TryGetValue(g, out float until) && Time.time < until));
         if (RuleLog.Due("TrollFarmer.IsBad:416", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollFarmer.IsBad:416", RuleLog.StatusSeconds, $"TrollFarmer.IsBad: returns {bad}");
         }
 
         return bad;
+    }
+
+    // Across a cliff (D-149), another troll works on it (D-151) or two recovery cycles failed there (D-167: 120 s).
+    private bool OutOfReach(GameObject g)
+    {
+        bool high = !IdleRules.Reachable(g.transform.position.y - transform.position.y);
+        bool taken = FarmReservations.HeldByOther(g, Me);
+        return RuleLog.Decision("TrollFarmer.OutOfReach",
+            high || taken || RecoveryKeys.IsBlacklisted(GetComponent<Character>(), g));
     }
 
     private void Release()

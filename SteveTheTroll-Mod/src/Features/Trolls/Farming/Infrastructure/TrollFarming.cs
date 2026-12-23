@@ -43,16 +43,10 @@ internal static partial class TrollFarming
     private static readonly Dictionary<int, FarmSourceCache> Known = new();
 
     internal static readonly Dictionary<int, FarInfo> FarKnown = new();
-    internal static readonly Dictionary<long, bool> FarYields = new();
-    internal static readonly List<ZDO> FarZdos = new();
 
     // ZDOMan.FindObjects(sector, list, visitedSectorIndices) is private in the game: the ZDOs of ONE zone (loaded or
     // not), whatever this session knows of it
     internal static readonly MethodInfo FindObjectsMethod = AccessTools.Method(typeof(ZDOMan), "FindObjects");
-
-    internal static bool _farWarned;
-
-    private static readonly FieldInfo HitAreas = AccessTools.Field(typeof(MineRock5), "m_hitAreas");
 
     /// Nearest source of `item` within range of `center` the troll's weapon tier can damage. Expected outcome: the
     /// source or null. The last search, for the in-game test World_FarmScan.
@@ -118,7 +112,7 @@ internal static partial class TrollFarming
             }
             else
             {
-                yields = YieldsRock(source, item, depth);
+                yields = RockYield.YieldsRock(source, item, depth);
             }
         }
 
@@ -132,41 +126,7 @@ internal static partial class TrollFarming
         return yields;
     }
 
-    // Not a tree or a log: a mine rock, an object that drops items when destroyed, or one that turns into another
-    // object (D-126: giant_skull -> giant_skull_frac -> BlackMarble).
-    private static bool YieldsRock(GameObject source, string item, int depth)
-    {
-        bool yields;
-        MineRock5 rock5 = source.GetComponent<MineRock5>();
-        MineRock rock = rock5 != null ? null : source.GetComponent<MineRock>();
-        if (rock5 != null)
-        {
-            yields = Has(rock5.m_dropItems, item);
-        }
-        else if (rock != null)
-        {
-            yields = Has(rock.m_dropItems, item);
-        }
-        else
-        {
-            DropOnDestroyed drop = source.GetComponent<DropOnDestroyed>();
-            Destructible des = source.GetComponent<Destructible>();
-            bool drops = drop != null && Has(drop.m_dropWhenDestroyed, item);
-            yields = drops || (des != null && des.m_spawnWhenDestroyed != null &&
-                               Yields(des.m_spawnWhenDestroyed, item, depth + 1));
-        }
-
-        if (RuleLog.Due("TrollFarming.YieldsRock:171", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollFarming.YieldsRock:171", RuleLog.StatusSeconds,
-                $"TrollFarming.YieldsRock: returns {yields} - inputs (source={source}, item={item}, " +
-                $"depth={depth})");
-        }
-
-        return yields;
-    }
-
-    private static bool Has(DropTable t, string item)
+    internal static bool Has(DropTable t, string item)
     {
         if (RuleLog.Due("TrollFarming.Has", RuleLog.StatusSeconds))
         {

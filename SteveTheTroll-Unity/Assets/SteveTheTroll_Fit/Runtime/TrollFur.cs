@@ -17,7 +17,7 @@ internal static class TrollFur
     internal const string ShellPrefix = "FurShell_";
 
     /// Expected outcome: `shells` shell renderers exist next to the body (returns how many were made).
-    public static List<SkinnedMeshRenderer> AddShells(SkinnedMeshRenderer body, Material template, int shells)
+    internal static List<SkinnedMeshRenderer> AddShells(SkinnedMeshRenderer body, Material template, int shells)
     {
         var list = new List<SkinnedMeshRenderer>();
         if (body == null || template == null || shells <= 0)
@@ -70,7 +70,7 @@ internal static class TrollFur
     /// D-027 smooth plush (user's choice "D"): a ShellFur material at _Shell 0 (no strands, no root darkening) with the
     /// body's own albedo and a light tint. Expected outcome: a new material (caller assigns it and keeps the original
     /// to give back).
-    public static Material MakePlush(SkinnedMeshRenderer body, Material template, Color tint, float smoothness)
+    internal static Material MakePlush(SkinnedMeshRenderer body, Material template, Color tint, float smoothness)
     {
         if (body == null || template == null)
         {
@@ -96,7 +96,7 @@ internal static class TrollFur
     }
 
     /// Live plush colour. Expected outcome: returns whether the material took the values.
-    public static bool SetPlush(Material m, Color tint, float smoothness)
+    internal static bool SetPlush(Material m, Color tint, float smoothness)
     {
         if (m == null)
         {
@@ -109,7 +109,7 @@ internal static class TrollFur
     }
 
     /// Pushes the look into every shell. Expected outcome: returns how many shell materials were updated.
-    public static int Apply(List<SkinnedMeshRenderer> shells, float lengthM, float density, float thickness,
+    internal static int Apply(List<SkinnedMeshRenderer> shells, float lengthM, float density, float thickness,
         float gravityM, Color tint, Color tip)
     {
         int n = 0;
