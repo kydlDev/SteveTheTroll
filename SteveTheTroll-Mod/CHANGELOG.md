@@ -6,6 +6,7 @@
 - Needs KydlCore 1.3.0 or newer. KydlCore writes `config/SteveTheTroll/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
 - The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
 - The recipe of every item and piece of the mod (station, station level, amount and ingredients) is a setting in the config file and in the F6 menu. Only the server's admin can change it; the other players get the server's values.
+- The troll halter has new leather, metal and wood textures, all drawn for this mod.
 - Internal clean-up: no code-analysis suppressions are left.
 - `[Trolls] AttackKey` is now a shortcut setting (like other KydlDev keys): your old value, for example `Mouse3`, still works as it is; you can now also add Shift / Ctrl / Alt in front. KydlCore's key-conflict window knows the key only acts when you order a tamed troll.
 - The Troll depot piece name and description are translatable like the rest of the mod's texts.

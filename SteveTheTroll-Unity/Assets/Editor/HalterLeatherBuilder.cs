@@ -313,8 +313,7 @@ public static class HalterLeatherBuilder
         Object.DestroyImmediate(tex);
     }
 
-    // 2026-11-06 (user): "T_YFMeM_23 for metal, T_Leather_PatternM_01_MS for leather" - the pack textures replace the
-    // procedural ones on the halter materials
+    // 2026-12-23 (user): only our own textures; Tools/make_halter_textures.py draws them
     static void Cap(string path)
     {
         var ti = AssetImporter.GetAtPath(path) as TextureImporter;
@@ -326,26 +325,26 @@ public static class HalterLeatherBuilder
         new Vector3(s * 1.25f, 6.25f, 1.25f), new Vector3(s * 1.05f, 6.6f, 0.55f), new Vector3(s * 0.7f, 6.85f, 0.28f)
         };
 
-    // 2026-11-06 (user): the seat frame (Seat, Cantle, Pommel) is T_YFFlM_02, only the cushion (SeatPad) is the leather
+    // 2026-11-06 (user): the seat frame (Seat, Cantle, Pommel) is wood, only the cushion (SeatPad) is the leather
     static Material FrameMat()
     {
-        const string Y = "Assets/SteveTheTroll_Ride/PackTextures/T_YFFlM_02_";
-        Cap($"{Y}d.tga"); Cap($"{Y}n.tga");
+        const string Y = "Assets/SteveTheTroll_Ride/HalterTextures/T_Halter_Wood_";
+        Cap($"{Y}BC.png"); Cap($"{Y}N.png");
         string p = $"{Dir}HalterSeatFrame.mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(p);
         if (m == null) { m = new Material(Shader.Find("Standard")); AssetDatabase.CreateAsset(m, p); }
-        m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}d.tga"));
-        m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}n.tga")); m.EnableKeyword("_NORMALMAP");
+        m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}BC.png"));
+        m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}N.png")); m.EnableKeyword("_NORMALMAP");
         m.SetColor("_Color", Color.white); m.SetFloat("_Metallic", 0f); m.SetFloat("_Glossiness", 0.3f);
         EditorUtility.SetDirty(m); AssetDatabase.SaveAssets();
         return m;
     }
-    static void PackLook()
+    static void TextureLook()
     {
-        const string L = "Assets/SteveTheTroll_Ride/PackTextures/T_Leather_PatternM_01_";
-        const string Y = "Assets/SteveTheTroll_Ride/PackTextures/T_YFMeM_23_";
+        const string L = "Assets/SteveTheTroll_Ride/HalterTextures/T_Halter_Leather_";
+        const string Y = "Assets/SteveTheTroll_Ride/HalterTextures/T_Halter_Metal_";
         foreach (var s in new[] { "BC", "N", "MS", "AO" }) Cap(L + s + ".png");
-        Cap($"{Y}d.tga"); Cap($"{Y}n.tga");
+        Cap($"{Y}BC.png"); Cap($"{Y}N.png");
         var bc = AssetDatabase.LoadAssetAtPath<Texture2D>($"{L}BC.pn" +
             $"g"); var nm = AssetDatabase.LoadAssetAtPath<Texture2D>($"{L}N.png");
         var ms = AssetDatabase.LoadAssetAtPath<Texture2D>($"{L}MS.pn" +
@@ -361,8 +360,8 @@ public static class HalterLeatherBuilder
                 "s", 0.5f); m.SetFloat("_GlossMapScale", 1f); m.SetFloat("_OcclusionStrength", 1f);
             EditorUtility.SetDirty(m);
         }        var metal = AssetDatabase.LoadAssetAtPath<Material>($"{Dir}HalterMetal.mat");
-        metal.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}d.tga"));
-        metal.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}n.tga")); metal.EnableKeyword("_NO" +
+        metal.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}BC.png"));
+        metal.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Y}N.png")); metal.EnableKeyword("_NO" +
             "RMALMAP");
         metal.SetColor("_Color", Color.white); metal.SetFloat("_Metallic", 0f); metal.SetFloat("_Glossiness", 0.62f);
         EditorUtility.SetDirty(metal);
@@ -388,7 +387,7 @@ public static class HalterLeatherBuilder
         // 2026-11-06 (user): the two seat straps are metal, not leather
         var metal = AssetDatabase.LoadAssetAtPath<Material>($"{Dir}HalterMetal.mat");
         seatMat = AssetDatabase.LoadAssetAtPath<Material>($"{Dir}HalterSeat.mat");
-        PackLook(); // 2026-11-06 (user): metal = T_YFMeM_23, leather = T_Leather_PatternM_01 (Leather Materials Pack)
+        TextureLook();
 
         System.Func<Vector3, Vector3> radial = p => new Vector3(p.x, 0, p.z - 0.1f);
         // 2026-11-06 (user: the shoulder straps must lie flat on top of the shoulders, underside on the shoulder, not
