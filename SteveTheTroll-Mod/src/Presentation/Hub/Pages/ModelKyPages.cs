@@ -3,10 +3,13 @@ using System.Collections.Generic;
 using System.Text;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
+using KydlCore.Ui;
 using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Hub.Registration;
 using SteveTheTroll.Presentation.Hub.ViewModels;
 using SteveTheTroll.Ui;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace SteveTheTroll.Presentation.Hub.Pages;
 
@@ -17,6 +20,29 @@ namespace SteveTheTroll.Presentation.Hub.Pages;
 /// </summary>
 internal static class ModelKyPages
 {
+    internal const string SlippersModel = "slippers";
+    internal const string CostumeModel = "costume";
+
+    // The 3D view of KydlCore with one model. The costume has its own slot (its lights and camera stay apart from the
+    // slippers') and stands upright.
+    private static VisualElement View(Func<string, GameObject> makeModel, string model, string title,
+        KyViewerSettings settings)
+    {
+        bool costume = model == CostumeModel;
+        var view = new KyViewer(makeModel, new KyViewerOptions
+        {
+            Settings = settings,
+            Hint = Loc.T("stevethetroll_viewer_hint"),
+            ResetText = Loc.T("stevethetroll_viewer_reset"),
+            Unavailable = Loc.T("stevethetroll_viewer_unavailable"),
+            Slot = costume ? 1 : 0,
+            Upright = costume
+        });
+        bool shown = view.Show(model, title);
+        ModLog.Verbose($"ModelKyPages.View: '{title}' ({model}), model shown={shown}");
+        return view.Root;
+    }
+
     private static void Details(KyPage page, IList<DetailGroup> groups, string q1, string qMax, StringBuilder state)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details", 2d))
@@ -75,15 +101,12 @@ internal static class ModelKyPages
         }
 
         Func<string, string> text = k => Loc.T(k);
-        ViewerSettings viewer = HubTabs.Viewer();
+        KyViewerSettings viewer = HubTabs.Viewer();
         SlipperData d = SlipperMenuData.Read();
         var page = new KyPage();
         var state = new StringBuilder("slippers|");
         KySection top = page.Section("");
-        top.Hosted(() => ModelViewportView.Build(d != null ? d.Name : "", MainMenuView.SlippersModel,
-            d != null ? () => ViewerScene.Make(SlipperMenuData.MakeModel, viewer) : null, viewer,
-            text("stevethetroll_viewer_hint"), text("stevethetroll_viewer_reset"),
-            text("stevethetroll_viewer_unavailable")));
+        top.Hosted(() => View(d != null ? SlipperMenuData.MakeModel : (Func<string, GameObject>)null, SlippersModel, d != null ? d.Name : "", viewer));
         if (d == null)
         {
             top.Note(text("stevethetroll_details_unavailable"));
@@ -130,7 +153,7 @@ internal static class ModelKyPages
         }
 
         Func<string, string> text = k => Loc.T(k);
-        ViewerSettings viewer = HubTabs.Viewer();
+        KyViewerSettings viewer = HubTabs.Viewer();
         CostumeData d = CostumeMenuData.Read();
         var page = new KyPage();
         if (d == null)
@@ -152,10 +175,7 @@ internal static class ModelKyPages
         }
 
         var state = new StringBuilder("costume|");
-        page.Section("").Hosted(() => ModelViewportView.Build(d.SetName, MainMenuView.CostumeModel,
-            () => ViewerScene.Make(CostumeMenuData.MakeModel, viewer, 1, true), viewer,
-            text("stevethetroll_viewer_hint"), text("stevethetroll_viewer_reset"),
-            text("stevethetroll_viewer_unavailable")));
+        page.Section("").Hosted(() => View(CostumeMenuData.MakeModel, CostumeModel, d.SetName, viewer));
         page.Section(d.SetName).Note(d.SetDescription);
         state.Append(d.SetName).Append('|').Append(d.SetDescription).Append('|');
         Details(page, CostumeDetailsBuilder.Build(d, text), text("stevethetroll_details_q1"),

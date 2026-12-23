@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Core;
+using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Ui;
@@ -199,7 +200,7 @@ internal static class CostumeMenuData
     /// The viewer's model maker. Expected outcome: a copy of the bundle's standing mascot, or null (logged).
     internal static GameObject MakeModel(string id)
     {
-        if (id != MainMenuView.CostumeModel)
+        if (id != ModelKyPages.CostumeModel)
         {
             ModLog.Warn("CostumeMenuData: unknown viewer model '" + id + "'");
             return null;

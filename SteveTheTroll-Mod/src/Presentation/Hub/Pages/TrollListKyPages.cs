@@ -139,7 +139,7 @@ internal static class TrollListKyPages
         var row = new List<KyCell>
         {
             KyCell.Label(troll.Shown(text)),
-            KyCell.Label(MyTrollsTab.DistanceText(metres))
+            KyCell.Label(TrollDistance.Text(metres))
         };
         if (dead)
         {

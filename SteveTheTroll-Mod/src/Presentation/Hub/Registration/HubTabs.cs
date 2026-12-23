@@ -2,13 +2,13 @@ using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
+using KydlCore.Ui;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Hub.Pages;
-using SteveTheTroll.Ui;
 using UnityEngine;
 
 namespace SteveTheTroll.Presentation.Hub.Registration;
@@ -20,8 +20,7 @@ namespace SteveTheTroll.Presentation.Hub.Registration;
 ///     feature and is added by that feature's Start and removed by its Stop (A4: switching a feature off in the config
 ///     removes its tabs at once, no stale tab stays): Slippers (SlippersFeature), Costume (CostumeFeature), My trolls /
 ///     Troll work / Trolls (TrollsFeature), Troll Hub (HubsFeature). WHAT a tab shows is described here and in
-///     Presentation/Hub/Pages (plain data); HOW it is drawn is MainMenuView and its siblings in the Unity project
-///     (SteveTheTroll-Unity/Assets/SteveTheTroll_UI/Runtime, previewed there).
+///     Presentation/Hub/Pages (plain data); KydlCore draws it.
 /// </summary>
 internal static class HubTabs
 {
@@ -397,21 +396,21 @@ internal static class HubTabs
     }
 
     /// The views' studio light from the Tunables (F7), read when a page is built.
-    internal static ViewerSettings Viewer()
+    internal static KyViewerSettings Viewer()
     {
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"HubTabs.Viewer: entered (tick {Environment.TickCount})");
         }
 
-        var v = new ViewerSettings
+        var v = new KyViewerSettings
         {
             KeyLight = ModSettings.ViewerKeyLight.Value,
             FillLight = ModSettings.ViewerFillLight.Value,
             Ambient = ModSettings.ViewerAmbient.Value
         };
         {
-            ViewerSettings viewer = v;
+            KyViewerSettings viewer = v;
             if (RuleLog.IsOn() && ModLog.IsDue("HubTabs.Viewer:418", 2d))
             {
                 ModLog.Every("HubTabs.Viewer:418", 2d, $"HubTabs.Viewer: returns {viewer} (line 418)");

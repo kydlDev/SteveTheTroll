@@ -1,5 +1,6 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.Ui;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;
@@ -186,16 +187,20 @@ internal static partial class ModSettings
         "house before they are tamed). Black Forest trolls closer than this do not spawn either while the boost " +
         "runs.");
 
+    private static KyViewerSettings Usual => new();
+    private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
+    private static KyViewerSettings Highest => KyViewerSettings.Highest();
+
     // --- F6 menu 3D views (slippers / costume): studio light, live in F7 (user 2026-10-28: the costume looked white).
-    // Ranges = Ui.ViewerSettings. ---
-    public static readonly Tunable<float> ViewerKeyLight = new("Viewer", "KeyLight", ViewerSettings.KeyLightDefault,
-        ViewerSettings.KeyLightMin, ViewerSettings.KeyLightMax, "Main light of the F6 3D views (slippers, costume).");
+    // Ranges = KyViewerSettings of KydlCore. ---
+    public static readonly Tunable<float> ViewerKeyLight = new("Viewer", "KeyLight", Usual.KeyLight,
+        Lowest.KeyLight, Highest.KeyLight, "Main light of the F6 3D views (slippers, costume).");
 
-    public static readonly Tunable<float> ViewerFillLight = new("Viewer", "FillLight", ViewerSettings.FillLightDefault,
-        ViewerSettings.FillLightMin, ViewerSettings.FillLightMax, "Softer second light of the F6 3D views.");
+    public static readonly Tunable<float> ViewerFillLight = new("Viewer", "FillLight", Usual.FillLight,
+        Lowest.FillLight, Highest.FillLight, "Softer second light of the F6 3D views.");
 
-    public static readonly Tunable<float> ViewerAmbient = new("Viewer", "Ambient", ViewerSettings.AmbientDefault,
-        ViewerSettings.AmbientMin, ViewerSettings.AmbientMax,
+    public static readonly Tunable<float> ViewerAmbient = new("Viewer", "Ambient", Usual.Ambient,
+        Lowest.Ambient, Highest.Ambient,
         "Light from everywhere in the F6 3D views (grey level 0 - 1).");
 
     // --- T-008b backpack on tamed trolls (D-053): placement behind Spine2 in the troll's frame; the user tunes it in

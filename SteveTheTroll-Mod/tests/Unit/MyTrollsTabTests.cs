@@ -6,7 +6,7 @@ public class MyTrollsTabTests
 {
     private static string D(float m)
     {
-        return (string)ModAssembly.Call("SteveTheTroll.Ui.MyTrollsTab", "DistanceText", m);
+        return (string)ModAssembly.Call("SteveTheTroll.Presentation.Hub.Pages.TrollDistance", "Text", m);
     }
 
     [TestCase(-1f, "-")]

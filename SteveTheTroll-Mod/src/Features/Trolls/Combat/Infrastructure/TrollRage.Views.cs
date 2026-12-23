@@ -12,13 +12,16 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 internal sealed partial class TrollRage
 {
     private bool _forced;
-    private RageOutline _outline;
+    private const float OutlineSeconds = 0.05f; // the pulse needs no more than 20 steps a second
+
+    private KyOutline _outline;
+    private float _nextOutline;
 
     /// D-238 tests (stt.rageAura): how many body renderers carry the outline now. Expected outcome: 0 when the troll
     /// does not rage.
-    internal int OutlineRenderers => _outline == null ? 0 : _outline.Count;
+    internal int OutlineRenderers => _outline == null ? 0 : _outline.RendererCount;
 
-    /// The rage aura: a red outline around the troll like the one FocusFollowedPlayer draws (RageOutline,
+    /// The rage aura: a red outline around the troll like the one FocusFollowedPlayer draws (KydlCore's KyOutline,
     /// RageAuraWidth), and a red light at its chest that is off unless asked for (RageAuraIntensity, RageAuraSize,
     /// RageAuraHeight). Every value is read again each frame, so the F7 menu changes it while the troll rages.
     private void BuildAura()
@@ -99,20 +102,14 @@ internal sealed partial class TrollRage
             _aura.transform.localPosition = new Vector3(0f, ModSettings.RageAuraHeight.Value, 0f);
         }
 
-        float width = ModSettings.RageOutlineWidth;
-        if (width > 0f && _outline == null)
+        if (Time.time >= _nextOutline)
         {
-            _outline = gameObject.AddComponent<RageOutline>();
+            _nextOutline = Time.time + OutlineSeconds;
+            Color shown = color * pulse;
+            shown.a = 1f;
+            _outline = KyOutline.Show(gameObject, shown, ModSettings.RageOutlineWidth,
+                ModSettings.RageAuraThroughWalls.Value);
         }
-        else if (width <= 0f && _outline != null)
-        {
-            Destroy(_outline);
-            _outline = null;
-        }
-
-        Color shown = color * pulse;
-        shown.a = 1f;
-        RageOutline.Apply(shown, width, ModSettings.RageAuraThroughWalls.Value);
     }
 
     /// D-238 tests (stt.rageState): "raging" while a TrollRage is on the troll, "locked" while it is calm and the lock

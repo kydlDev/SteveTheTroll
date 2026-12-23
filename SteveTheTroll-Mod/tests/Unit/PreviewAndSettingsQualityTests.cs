@@ -7,10 +7,8 @@ using SteveTheTroll.Ui;
 namespace SteveTheTroll.Tests.Unit;
 
 /// <summary>
-///     Test quality (user 2026-10-28: "can we increase this?" - mutation score 78 %): the gaps Stryker.NET listed in
-///     ViewerSettings (range fixes, their log lines, the StartPitch limit at its exact edges, the summary) and
-///     CostumeData (the Unity preview sample must show the game's real numbers and texts; ToString of the data used in
-///     the logs).
+///     The sample data of the costume shows the real numbers and texts of the game, and the texts of the data used in
+///     the log.
 /// </summary>
 [TestFixture]
 public class PreviewAndSettingsQualityTests
@@ -18,112 +16,6 @@ public class PreviewAndSettingsQualityTests
     private static string F(float v)
     {
         return v.ToString("0.###", CultureInfo.InvariantCulture);
-    }
-
-    // ---- ViewerSettings ----
-
-    [Test]
-    public void Defaults_ToString_NamesEveryValue()
-    {
-        var s = new ViewerSettings();
-        Assert.That(s.ToString(), Is.EqualTo(
-            "rotate 0.4 deg/px, zoom step x1.2, zoom 0.5..8, pitch limit 80 deg, frame 420 px, margin 0.08, start " +
-            "yaw 20 / pitch 12 deg, pan speed x1, "
-            + "pan limit 0.8 view heights, light key 0.7 / fill 0.25 / ambient 0.22"));
-    }
-
-    // every value out of range at once: one exact log line per value (name, bad value, range, value used), then the
-    // summary
-    [Test]
-    public void Clamp_EveryValueOutOfRange_OneExactLinePerValue()
-    {
-        var s = new ViewerSettings
-        {
-            RotateSpeed = 9f,
-            ZoomStep = 9f,
-            ZoomMax = 99f,
-            ZoomMin = 9f,
-            PitchLimit = 99f,
-            FrameHeight = 9999f,
-            Margin = 9f,
-            StartYaw = 999f,
-            StartPitch = 99f,
-            PanSpeed = 9f,
-            PanLimit = 9f,
-            KeyLight = 9f,
-            FillLight = 9f,
-            Ambient = 9f
-        };
-        var log = new List<string>();
-        int changed = s.Clamp(log.Add);
-        string[] expected = new[]
-        {
-            Line("RotateSpeed", 9f, ViewerSettings.RotateSpeedMin, ViewerSettings.RotateSpeedMax),
-            Line("ZoomStep", 9f, ViewerSettings.ZoomStepMin, ViewerSettings.ZoomStepMax),
-            Line("ZoomMax", 99f, ViewerSettings.ZoomMaxMin, ViewerSettings.ZoomMaxMax),
-            Line("ZoomMin", 9f, ViewerSettings.ZoomMinMin, ViewerSettings.ZoomMinMax),
-            Line("PitchLimit", 99f, ViewerSettings.PitchLimitMin, ViewerSettings.PitchLimitMax),
-            Line("FrameHeight", 9999f, ViewerSettings.FrameHeightMin, ViewerSettings.FrameHeightMax),
-            Line("Margin", 9f, ViewerSettings.MarginMin, ViewerSettings.MarginMax),
-            Line("StartYaw", 999f, ViewerSettings.StartYawMin, ViewerSettings.StartYawMax),
-            Line("StartPitch", 99f, ViewerSettings.StartPitchMin, ViewerSettings.StartPitchMax),
-            Line("PanSpeed", 9f, ViewerSettings.PanSpeedMin, ViewerSettings.PanSpeedMax),
-            Line("PanLimit", 9f, ViewerSettings.PanLimitMin, ViewerSettings.PanLimitMax),
-            Line("KeyLight", 9f, ViewerSettings.KeyLightMin, ViewerSettings.KeyLightMax),
-            Line("FillLight", 9f, ViewerSettings.FillLightMin, ViewerSettings.FillLightMax),
-            Line("Ambient", 9f, ViewerSettings.AmbientMin, ViewerSettings.AmbientMax)
-        };
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(changed, Is.EqualTo(14), "StartPitch 89 stays inside PitchLimit 89: no 15th fix");
-            Assert.That(log.GetRange(0, 14), Is.EqualTo(expected));
-            Assert.That(log[14], Is.EqualTo("ViewerSettings: " + s + " (14 value(s) put into range)"));
-            Assert.That(log.Count, Is.EqualTo(15));
-        }
-    }
-
-    private static string Line(string name, float v, float min, float max)
-    {
-        return "ViewerSettings: " + name + " " + F(v) + " is outside " + F(min) + ".." + F(max) + ", using " + F(max);
-    }
-
-    [Test]
-    public void Clamp_InRange_NoFixLine_OnlyTheSummary()
-    {
-        var log = new List<string>();
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(new ViewerSettings().Clamp(log.Add), Is.EqualTo(0));
-            Assert.That(log,
-                Is.EqualTo(new[] { "ViewerSettings: " + new ViewerSettings() + " (0 value(s) put into range)" }));
-        }
-    }
-
-    [Test]
-    public void StartPitch_ExactlyAtTheLimit_Kept()
-    {
-        var up = new ViewerSettings { PitchLimit = 30f, StartPitch = 30f };
-        var down = new ViewerSettings { PitchLimit = 30f, StartPitch = -30f };
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(up.Clamp(), Is.EqualTo(0));
-            Assert.That(down.Clamp(), Is.EqualTo(0));
-            Assert.That(up.StartPitch, Is.EqualTo(30f));
-            Assert.That(down.StartPitch, Is.EqualTo(-30f));
-        }
-    }
-
-    [Test]
-    public void StartPitch_BelowTheLimit_PutOnTheLowerLimit_WithItsLine()
-    {
-        var s = new ViewerSettings { PitchLimit = 30f, StartPitch = -45f };
-        var log = new List<string>();
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(s.Clamp(log.Add), Is.EqualTo(1));
-            Assert.That(s.StartPitch, Is.EqualTo(-30f));
-            Assert.That(log[0], Is.EqualTo("ViewerSettings: StartPitch -45 is outside PitchLimit 30, using -30"));
-        }
     }
 
     // ---- CostumeData (the Unity preview sample = the game's items) ----

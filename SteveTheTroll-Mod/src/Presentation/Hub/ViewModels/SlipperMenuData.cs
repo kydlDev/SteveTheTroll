@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Core;
+using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Commands;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
@@ -72,7 +73,7 @@ internal static class SlipperMenuData
     internal static GameObject MakeModel(string id)
     {
         GameObject model = null;
-        if (id != MainMenuView.SlippersModel)
+        if (id != ModelKyPages.SlippersModel)
         {
             ModLog.Warn("SlipperMenuData: unknown viewer model '" + id + "'");
         }

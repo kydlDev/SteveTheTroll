@@ -28,9 +28,6 @@ internal static class BundleAssets
         CostumeViewer = "CostumeViewer",
         HalterParts = "HalterParts";
 
-    // shaders
-    internal const string RageOutlineShader = "StTRageOutline";
-
     // sprites (item / status effect / map icons)
     internal const string SlipperIcon = "SlipperIcon",
         CostumeHelmetIcon = "CostumeHelmetIcon",
@@ -50,7 +47,7 @@ internal static class BundleAssets
         Of<GameObject>(CostumeViewer), Of<GameObject>(HalterParts), Of<Sprite>(HalterIcon),
         Of<Sprite>(SlipperIcon), Of<Sprite>(CostumeHelmetIcon), Of<Sprite>(CostumeChestIcon),
         Of<Sprite>(CostumeLegsIcon), Of<Sprite>(TrollClubIcon),
-        Of<Sprite>(SetIcon), Of<Shader>(RageOutlineShader)
+        Of<Sprite>(SetIcon)
     };
 
     private static KeyValuePair<string, Type> Of<T>(string name)
