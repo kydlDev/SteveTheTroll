@@ -181,12 +181,21 @@ internal static partial class TrollZones
             return;
         }
 
+        string why = WhyOff(p, zm != null && zs != null);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("TrollZones.off", OffLogSeconds, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
+        }
+    }
+
+    private static string WhyOff(Player p, bool managers)
+    {
         string why = "unknown";
         if (p == null)
         {
             why = "no local player";
         }
-        else if (zm == null || zs == null || ZNetScene.instance == null || ZNet.instance == null)
+        else if (!managers || ZNetScene.instance == null || ZNet.instance == null)
         {
             why = "the world is not ready";
         }
@@ -204,13 +213,10 @@ internal static partial class TrollZones
         }
         else
         {
-            // nothing else to do for this case
+            // nothing of these: "unknown"
         }
 
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("TrollZones.off", OffLogSeconds, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
-        }
+        return RuleLog.Decision("TrollZones.WhyOff", why);
     }
 
     /// Is `at` within sqrt(reach2) metres (flat) of a far troll of this tick? Expected outcome: true when a troll can

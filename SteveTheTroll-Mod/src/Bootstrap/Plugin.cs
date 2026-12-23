@@ -166,6 +166,13 @@ public class Plugin : BaseUnityPlugin
                        Architecture.Tag + ", architecture marker " + Architecture.Marker + ")");
         // 2026-11-15 (user): the stt_ console commands (test / debug helpers) exist only while the developer's
         // KydlTools is loaded - no unlock word.
+        AddTestCommands();
+        ModLog.Verbose($"Plugin: Awake finished (Harmony patches applied) (tick {Environment.TickCount})");
+    }
+
+    /// The stt_ console commands, only for the developer.
+    private static void AddTestCommands()
+    {
         if (Chainloader.PluginInfos.ContainsKey(KydlToolsGuid))
         {
             KyCommands.Add(new BuildDumpCommand()); // T-008b: stt_dumpbuild (backpack model)
@@ -183,8 +190,6 @@ public class Plugin : BaseUnityPlugin
             ModLog.Verbose(
                 $"Plugin: KydlTools is not loaded - no stt_ console commands (tick {Environment.TickCount})");
         }
-
-        ModLog.Verbose($"Plugin: Awake finished (Harmony patches applied) (tick {Environment.TickCount})");
     }
 
     private void Update()

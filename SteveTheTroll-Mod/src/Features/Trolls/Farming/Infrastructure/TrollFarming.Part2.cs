@@ -274,17 +274,14 @@ internal static partial class TrollFarming
     private static FarmSourceCache Classify(ZNetView v, int id)
     {
         GameObject g = v.gameObject;
-        bool tree = g.GetComponent<TreeBase>() != null;
-        bool log = g.GetComponent<TreeLog>() != null;
-        bool rock = g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null;
-        bool other = !tree && !log && !rock && g.GetComponent<Destructible>() != null;
+        (bool tree, bool log, bool rock) = SourceKind(g);
         if (Known.Count > MostKnown)
         {
             Known.Clear();
         }
 
         FarmSourceCache c = null;
-        if (tree || log || rock || other)
+        if (tree || log || rock || g.GetComponent<Destructible>() != null)
         {
             c = g.GetComponent<FarmSourceCache>();
             if (c == null)
@@ -297,12 +294,21 @@ internal static partial class TrollFarming
             c.PrefabName = Utils.GetPrefabName(g);
             c.MinTier = MinTier(g);
             c.Young = !log && !rock && TamingRules.IsYoungGrowth(c.PrefabName);
-            c.Tier = TamingRules.Tier(log, rock, tree, c.Collider != null ? c.Collider.bounds.size.y : 0f,
-                MinOtherHeight);
+            float height = c.Collider != null ? c.Collider.bounds.size.y : 0f;
+            c.Tier = TamingRules.Tier(log, rock, tree, height, MinOtherHeight);
         }
 
         Known[id] = c;
         return RuleLog.Decision("TrollFarming.Classify:297", c);
+    }
+
+    /// Which kind of source an object is: a standing tree, a lying log, a rock.
+    private static (bool Tree, bool Log, bool Rock) SourceKind(GameObject g)
+    {
+        bool tree = g.GetComponent<TreeBase>() != null;
+        bool log = g.GetComponent<TreeLog>() != null;
+        bool rock = g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null;
+        return RuleLog.Decision("TrollFarming.SourceKind", (tree, log, rock));
     }
 
     /// D-082 (TEST-035: Steve 4 circled a silver vein - the game said 'Minerock hit has no collider or invalid hit

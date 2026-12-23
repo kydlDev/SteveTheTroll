@@ -190,6 +190,13 @@ internal sealed class RecoveryMachine
         return cmd;
     }
 
+    /// Is the ledge walk the next step: possible, not used in this cycle, and a cliff ahead or no detour left?
+    private bool LedgeNext(RecoveryInput frame)
+    {
+        bool time = frame.CliffAhead || DetoursDone >= Second;
+        return RuleLog.Decision("RecoveryMachine.LedgeNext", frame.LedgeOk && !LedgeUsed && time);
+    }
+
     /// Nothing is running: the troll travels, and when it is stuck it climbs the rungs - rage, ledge walk, detours.
     private RecoveryCmd StepTravel(RecoveryInput frame)
     {
@@ -214,7 +221,7 @@ internal sealed class RecoveryMachine
             _stageStart = frame.Now;
             cmd = RecoveryCmd.StartRage;
         }
-        else if (frame.LedgeOk && !LedgeUsed && (frame.CliffAhead || DetoursDone >= Second))
+        else if (LedgeNext(frame))
         {
             // Item 5: a cliff on the way is not a thing to turn around - the troll walks over it first; after both
             // detours the ledge walk is the last rung before the cycle fails

@@ -107,14 +107,7 @@ internal sealed partial class TrollRecovery
         Collider c = best.collider;
         Character ch = c.GetComponentInParent<Character>();
         Piece piece = c.GetComponentInParent<Piece>();
-        bool playerBuilt = piece != null && piece.IsPlacedByPlayer();
-        bool breakable = c.GetComponentInParent<IDestructible>() != null;
-        // D-214 (user 2026-11-10): a plain rock (Stone / Flint only) is walked around, never smashed - only ore rocks,
-        // logs, stumps and small natural things are
-        string plainRock;
-        bool plain = breakable && ch == null && piece == null && PlainRocks.Is(c, out plainRock);
-        _kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(), playerBuilt,
-            breakable && !plain);
+        _kind = KindOf(c, ch, piece);
         GameObject root = RootObject(c, ch, piece);
         _obstacleName = root.name + " (" + c.name + ", " + bestD.ToString("F1", CultureInfo.InvariantCulture) + " m)";
         rageable = StuckRules.Rageable(_kind);
@@ -131,6 +124,19 @@ internal sealed partial class TrollRecovery
                 $"TrollRecovery.Classify: done - kind {_kind}, rageable {rageable}, head on {headOn} - inputs " +
                 $"(c={c}, bestD={bestD})");
         }
+    }
+
+    private static Obstruction KindOf(Collider c, Character ch, Piece piece)
+    {
+        bool playerBuilt = piece != null && piece.IsPlacedByPlayer();
+        bool breakable = c.GetComponentInParent<IDestructible>() != null;
+        // D-214 (user 2026-11-10): a plain rock (Stone / Flint only) is walked around, never smashed - only ore rocks,
+        // logs, stumps and small natural things are
+        string plainRock;
+        bool plain = breakable && ch == null && piece == null && PlainRocks.Is(c, out plainRock);
+        Obstruction kind = StuckRules.Classify(ch != null, ch != null && ch.IsPlayer(), ch != null && ch.IsTamed(), playerBuilt,
+            breakable && !plain);
+        return RuleLog.Decision("TrollRecovery.KindOf", kind);
     }
 
 

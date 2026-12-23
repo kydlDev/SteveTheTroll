@@ -148,16 +148,7 @@ internal static class TrollDefend
     // Sends the owner's loaded tamed trolls at the attacker. Expected outcome: how many defend.
     private static int Rally(Player owner, Character attacker)
     {
-        long id = owner.GetPlayerID();
-        Near.Clear();
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (c != null && !c.IsDead() && TamedTrollStats.IsTamedTroll(c) && TrollTaming.Owner(c) == id)
-            {
-                Near.Add(c);
-            }
-        }
-
+        CollectNear(owner.GetPlayerID());
         int set = 0;
         bool wears = TrollTaming.Wears(owner);
         bool raid = !wears && TrollHome.Raid();
@@ -176,6 +167,23 @@ internal static class TrollDefend
         }
 
         return RuleLog.Decision("TrollDefend.Rally:186", set);
+    }
+
+    private static void CollectNear(long id)
+    {
+        Near.Clear();
+        foreach (Character c in Character.GetAllCharacters())
+        {
+            if (TrollIs.TamedBy(c, id))
+            {
+                Near.Add(c);
+            }
+        }
+
+        if (RuleLog.Due("TrollDefend.CollectNear", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollDefend.CollectNear", RuleLog.StatusSeconds, $"TrollDefend.CollectNear: {Near.Count} own troll(s)");
+        }
     }
 
     // One troll attacks the attacker when the pipeline allows it. Expected outcome: true when it was sent.

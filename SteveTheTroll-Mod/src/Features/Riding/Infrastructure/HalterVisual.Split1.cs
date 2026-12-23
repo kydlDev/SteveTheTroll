@@ -41,13 +41,8 @@ internal sealed partial class HalterVisual
         // offsets are in the troll's axes. A walking troll is followed exactly, a standing one eased (D-202): its
         // random idle clips move the spine fast and far, the rider jumped up to 22 cm in a frame
         Vector3 target = _troll.transform.InverseTransformPoint(SeatAnchor.position);
-        Vector3 trollPos = _troll.transform.position;
         float dt = Time.deltaTime;
-        float speed = _hasLastPos && dt > 0f
-            ? new Vector2(trollPos.x - _lastPos.x, trollPos.z - _lastPos.z).magnitude / dt
-            : 0f;
-        _lastPos = trollPos;
-        _hasLastPos = true;
+        float speed = GroundSpeed(dt);
         // D-208: eased AND capped in speed, so a huge gap to the bone (the Candy idle) cannot throw the rider in one
         // frame D-214: ... but never while the troll swings or staggers: the game pins the rider to the saddle exactly,
         // and the basket on the bone moves with the animation
@@ -102,6 +97,18 @@ internal sealed partial class HalterVisual
         {
             Rein(i);
         }
+    }
+
+    /// How fast the troll moved over the ground since the last frame (m/s).
+    private float GroundSpeed(float dt)
+    {
+        Vector3 trollPos = _troll.transform.position;
+        float speed = _hasLastPos && dt > 0f
+            ? new Vector2(trollPos.x - _lastPos.x, trollPos.z - _lastPos.z).magnitude / dt
+            : 0f;
+        _lastPos = trollPos;
+        _hasLastPos = true;
+        return RuleLog.Decision("HalterVisual.GroundSpeed", speed);
     }
 
 

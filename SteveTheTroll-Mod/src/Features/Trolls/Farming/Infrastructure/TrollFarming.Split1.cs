@@ -102,9 +102,7 @@ internal static partial class TrollFarming
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(hash) : null;
         if (prefab != null)
         {
-            bool tree = prefab.GetComponent<TreeBase>() != null;
-            bool log = prefab.GetComponent<TreeLog>() != null;
-            bool rock = prefab.GetComponent<MineRock5>() != null || prefab.GetComponent<MineRock>() != null;
+            (bool tree, bool log, bool rock) = SourceKind(prefab);
             if (tree || log || rock)
             {
                 fi.IsSource = true;

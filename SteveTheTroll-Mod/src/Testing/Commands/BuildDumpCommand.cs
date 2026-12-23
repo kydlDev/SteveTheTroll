@@ -1,5 +1,6 @@
 // BuildDumpCommand.cs - T-008b step 1 (D-037, reworked D-137 after the user's 22:55 review: two dumps of the ...
 
+using System.Linq;
 using SteveTheTroll.Core;
 using System;
 using System.Collections.Generic;
@@ -88,25 +89,7 @@ internal sealed class BuildDumpCommand : SttCommand
     /// Expected outcome: a text naming the file and the piece count (or why nothing was written).
     internal static string Dump(Vector3 centre, bool anchored, Vector3 player, float radius)
     {
-        var found = new List<KeyValuePair<string, Transform>>();
-        foreach (Piece piece in Object.FindObjectsByType<Piece>(FindObjectsSortMode.None))
-        {
-            if (piece != null && piece.GetComponent<ZNetView>() != null &&
-                Inside(piece.transform.position, centre, radius))
-            {
-                found.Add(new KeyValuePair<string, Transform>(Utils.GetPrefabName(piece.gameObject), piece.transform));
-            }
-        }
-
-        int pieces = found.Count;
-        foreach (ItemDrop item in Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None))
-        {
-            if (item != null && Inside(item.transform.position, centre, radius))
-            {
-                found.Add(new KeyValuePair<string, Transform>(Utils.GetPrefabName(item.gameObject), item.transform));
-            }
-        }
-
+        List<KeyValuePair<string, Transform>> found = Collect(centre, radius, out int pieces);
         ModLog.Info(
             $"BuildDump: player at {player:F2}, " +
             $"centre {centre:F2}{(anchored ? " (anchor)" : " (the player, no anchor set)")}, " +
@@ -172,6 +155,22 @@ internal sealed class BuildDumpCommand : SttCommand
 
         ModLog.Info($"BuildDump: {found.Count} object(s) written to {path}");
         return $"{found.Count} object(s) ({pieces} pieces, {found.Count - pieces} dropped items) -> {path}";
+    }
+
+    /// The build pieces, then the dropped items around the centre, with their prefab names.
+    private static List<KeyValuePair<string, Transform>> Collect(Vector3 centre, float radius, out int pieces)
+    {
+        List<KeyValuePair<string, Transform>> found = Object.FindObjectsByType<Piece>(FindObjectsSortMode.None)
+            .Where(piece => piece.GetComponent<ZNetView>() != null)
+            .Where(piece => Inside(piece.transform.position, centre, radius))
+            .Select(piece => new KeyValuePair<string, Transform>(Utils.GetPrefabName(piece.gameObject), piece.transform))
+            .ToList();
+        pieces = found.Count;
+        found.AddRange(Object.FindObjectsByType<ItemDrop>(FindObjectsSortMode.None)
+            .Where(item => Inside(item.transform.position, centre, radius))
+            .Select(item => new KeyValuePair<string, Transform>(Utils.GetPrefabName(item.gameObject), item.transform)));
+        ModLog.Verbose($"BuildDump.Collect: returns {found.Count} object(s), {pieces} piece(s)");
+        return found;
     }
 
     private static bool Inside(Vector3 at, Vector3 centre, float radius)

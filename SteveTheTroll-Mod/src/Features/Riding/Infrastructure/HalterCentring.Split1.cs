@@ -86,21 +86,7 @@ internal sealed partial class HalterCentring
         }
 
         Vector3 h = _troll.InverseTransformPoint(_hips.position);
-        float seatX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : h.x;
-        float sz;
-        float sHalf;
-        float sx;
-        if (PartZ("Seat", out sz, out sHalf, out sx))
-        {
-            seatX = sx;
-        }
-
-        _dbgHipsX = h.x;
-        _dbgSeatX = seatX;
-        _dbgAnchorX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : 0f;
-        Transform seatPart = _body != null ? _body.Find("Seat") : null;
-        Renderer seatRenderer = seatPart != null ? seatPart.GetComponent<Renderer>() : null;
-        _dbgSeatKind = seatRenderer == null ? "none" : seatRenderer.GetType().Name;
+        float seatX = SeatX(h);
         ex = h.x - seatX;
         ez = 0f;
         into = 0f;
@@ -120,5 +106,26 @@ internal sealed partial class HalterCentring
             into = ChairFitRules.IntoBack(gap, HipsDepth);
             ez = -f * ChairFitRules.ForwardError(gap, HipsDepth);
         }
+    }
+
+    /// The middle of the seat, sideways: the seat part, else the anchor, else the hips.
+    private float SeatX(Vector3 h)
+    {
+        float seatX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : h.x;
+        float sz;
+        float sHalf;
+        float sx;
+        if (PartZ("Seat", out sz, out sHalf, out sx))
+        {
+            seatX = sx;
+        }
+
+        _dbgHipsX = h.x;
+        _dbgSeatX = seatX;
+        _dbgAnchorX = _seatAnchor != null ? _troll.InverseTransformPoint(_seatAnchor.position).x : 0f;
+        Transform seatPart = _body != null ? _body.Find("Seat") : null;
+        Renderer seatRenderer = seatPart != null ? seatPart.GetComponent<Renderer>() : null;
+        _dbgSeatKind = seatRenderer == null ? "none" : seatRenderer.GetType().Name;
+        return RuleLog.Decision("HalterCentring.SeatX", seatX);
     }
 }

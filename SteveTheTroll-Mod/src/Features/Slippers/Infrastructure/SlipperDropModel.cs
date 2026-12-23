@@ -41,6 +41,35 @@ internal static class SlipperDropModel
             return RuleLog.Decision("SlipperDropModel.Build:35", false);
         }
 
+        int layer = ClearOldLook(ground);
+
+        var mats = new Dictionary<Material, Material>();
+        Bounds width = MeshBounds(parts);
+        float dx = FitGeometry.PairOffset(width.size.x, PairGap);
+        Transform left = AddSlipper(parts, ground, "SlipperDropLeft", new Vector3(-dx, 0f, 0f), PairToeIn, layer, mats);
+        Transform right = AddSlipper(parts, ground, "SlipperDropRight", new Vector3(dx, 0f, 0f), -PairToeIn, layer,
+            mats);
+
+        BoxCollider box = ground.gameObject.AddComponent<BoxCollider>();
+        var all = new Bounds(ground.InverseTransformPoint(left.position), Vector3.zero);
+        foreach (MeshFilter r in ground.GetComponentsInChildren<MeshFilter>(true))
+        {
+            Encapsulate(ref all, ground, r);
+        }
+
+        box.center = all.center;
+        box.size = all.size;
+        ModLog.Verbose("SlipperDropModel: 2 slippers (width " + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
+                       box.center.ToString("F3", CultureInfo.InvariantCulture) + " size " + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
+        ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, LongestCollider, "m");
+        bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
+        bool build = ok;
+        return RuleLog.Decision("SlipperDropModel.Build:85", build);
+    }
+
+    /// Takes the look of the base item away. Expected outcome: the layer its parts were on.
+    private static int ClearOldLook(Transform ground)
+    {
         int layer = ground.gameObject.layer;
         var old = new List<GameObject>();
         foreach (Transform c in ground)
@@ -67,29 +96,7 @@ internal static class SlipperDropModel
 
         ModLog.Verbose("SlipperDropModel: removed " + old.Count + " belt part(s) under " + GroundChild + ", layer " +
                        LayerMask.LayerToName(layer));
-
-        var mats = new Dictionary<Material, Material>();
-        Bounds width = MeshBounds(parts);
-        float dx = FitGeometry.PairOffset(width.size.x, PairGap);
-        Transform left = AddSlipper(parts, ground, "SlipperDropLeft", new Vector3(-dx, 0f, 0f), PairToeIn, layer, mats);
-        Transform right = AddSlipper(parts, ground, "SlipperDropRight", new Vector3(dx, 0f, 0f), -PairToeIn, layer,
-            mats);
-
-        BoxCollider box = ground.gameObject.AddComponent<BoxCollider>();
-        var all = new Bounds(ground.InverseTransformPoint(left.position), Vector3.zero);
-        foreach (MeshFilter r in ground.GetComponentsInChildren<MeshFilter>(true))
-        {
-            Encapsulate(ref all, ground, r);
-        }
-
-        box.center = all.center;
-        box.size = all.size;
-        ModLog.Verbose("SlipperDropModel: 2 slippers (width " + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
-                       box.center.ToString("F3", CultureInfo.InvariantCulture) + " size " + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
-        ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, LongestCollider, "m");
-        bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
-        bool build = ok;
-        return RuleLog.Decision("SlipperDropModel.Build:85", build);
+        return RuleLog.Decision("SlipperDropModel.ClearOldLook", layer);
     }
 
     private static Transform AddSlipper(GameObject parts, Transform ground, string name, Vector3 pos, float yaw,

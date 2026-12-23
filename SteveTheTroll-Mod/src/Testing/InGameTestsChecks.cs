@@ -99,14 +99,7 @@ internal static partial class InGameTests
             Hook("VisEquipment.UpdateEquipmentVisuals (costume body)",
                 AccessTools.Method(typeof(VisEquipment), "UpdateEquipmentVisuals"))
         };
-        foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(ItemDrop.ItemData)))
-        {
-            if (m.Name == "GetTooltip" && m.IsStatic && m.GetParameters().Length > 0 &&
-                m.GetParameters()[0].ParameterType == typeof(ItemDrop.ItemData))
-            {
-                want.Add(Hook("ItemData.GetTooltip (set kept secret)", m));
-            }
-        }
+        AddTooltipHooks(want);
 
         var bad = new List<string>();
         foreach (KeyValuePair<string, MethodBase> w in want)
@@ -122,6 +115,20 @@ internal static partial class InGameTests
                         (bad.Count > 0 ? "; WRONG: " + string.Join(", ", bad.ToArray()) : "");
         ModLog.Verbose("InGameTests: World_CriticalPatches " + detail);
         return (bad.Count == 0 ? "PASS: " : "FAIL: ") + detail;
+    }
+
+    /// The static tooltip methods of an item, whatever their other parameters are.
+    private static void AddTooltipHooks(List<KeyValuePair<string, MethodBase>> want)
+    {
+        foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(ItemDrop.ItemData)))
+        {
+            if (m.Name == "GetTooltip" && m.IsStatic && m.GetParameters().Length > 0 &&
+                m.GetParameters()[0].ParameterType == typeof(ItemDrop.ItemData))
+            {
+                want.Add(Hook("ItemData.GetTooltip (set kept secret)", m));
+            }
+        }
+        ModLog.Verbose($"InGameTests.AddTooltipHooks: {want.Count} hook(s)");
     }
 
     private static KeyValuePair<string, MethodBase> Hook(string what, MethodBase m)
@@ -153,8 +160,7 @@ internal static partial class InGameTests
             bool roof = loaded && Physics.Raycast(s + Vector3.up, Vector3.up, 40f, roofMask);
             bool good = d >= r - 0.01f && apart && !roof;
             ok &= good;
-            sb.Append("#" + (i + 1) + " " + d.ToString("0.0", CultureInfo.InvariantCulture) + " m" + (roof ? " UNDER A ROOF" : "") +
-                      (apart ? "" : " TOO CLOSE TO ANOTHER") + "; ");
+            sb.Append(SpotText(i, d, roof, apart));
             spots.Add(s);
         }
 
@@ -165,6 +171,13 @@ internal static partial class InGameTests
 
         ModLog.Verbose("InGameTests: World_HomeSpots " + sb);
         return (ok ? "PASS: " : "FAIL: ") + sb;
+    }
+
+    private static string SpotText(int index, float metres, bool roof, bool apart)
+    {
+        string text = $"#{index + 1} {metres:0.0} m{(roof ? " UNDER A ROOF" : "")}" +
+                      $"{(apart ? "" : " TOO CLOSE TO ANOTHER")}; ";
+        return RuleLog.Decision("InGameTests.SpotText", text);
     }
 
     /// D-097: the no-hit circle around the bed (inside at 5 m, outside past the radius) and the swing patch being in
@@ -187,21 +200,12 @@ internal static partial class InGameTests
         bool outside = !TrollNoHit.InZone(bed + new Vector3(0f, 0f, r + 5f));
         Patches info = Harmony.GetPatchInfo(AccessTools.Method(typeof(Humanoid), nameof(Humanoid.StartAttack)));
         bool patched = info != null && info.Owners.Contains(Plugin.ModGuid);
-        int own = 0;
-        int ownInside = 0;
         Player p = Player.m_localPlayer;
-        foreach (Character c in Character.GetAllCharacters())
-        {
-            if (p != null && TrollIs.TamedBy(c, p.GetPlayerID()))
-            {
-                own++;
-                if (TrollNoHit.InZone(c.transform.position))
-                {
-                    ownInside++;
-                }
-            }
-        }
-
+        List<Character> mine = p != null
+            ? Character.GetAllCharacters().FindAll(c => TrollIs.TamedBy(c, p.GetPlayerID()))
+            : new List<Character>();
+        int own = mine.Count;
+        int ownInside = mine.FindAll(c => TrollNoHit.InZone(c.transform.position)).Count;
         string detail = "radius " + r.ToString("0", CultureInfo.InvariantCulture) + " m: inside " + inside + ", outside " + outside +
                         ", swing patch " + patched + "; own trolls loaded " + own + ", in the zone now " + ownInside;
         ModLog.Verbose("InGameTests: World_NoHitZone " + detail);

@@ -1,5 +1,6 @@
 // ReadableName.cs - D-214 (user 2026-11-10: "when manual attacks are given, display the English name of ...
 
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,6 +15,8 @@ namespace SteveTheTroll.Features.Trolls.Orders.Domain;
 /// </summary>
 internal static class ReadableName
 {
+    private static readonly char[] Separators = { '_', ' ', '-' };
+
     private static readonly string[] Ores = { "copper", "tin", "silver", "iron", "obsidian", "scrap", "coal" };
     private static readonly string[] Leads = { "small", "old", "big", "large", "tiny", "young" };
 
@@ -90,26 +93,37 @@ internal static class ReadableName
                 (Array.IndexOf(Leads, w) >= 0 ? lead : rest).Add(w);
             }
 
-            // "FirTree_oldLog": "old" in front, then "fir tree log" -> "fir log" (a log is not a tree)
-            if (rest.Contains("log") && rest.Contains("tree") && rest.Count > 2)
-            {
-                rest.Remove("tree");
-            }
-
-            bool named = rest.Contains("tree") || rest.Contains("log") || rest.Contains("bush") ||
-                         rest.Contains("shrub");
-            string first = rest.Count > 0 ? rest[0] : "";
-            bool plant = first == "bush" || first == "shrub";
-            if (!named && !plant && Array.IndexOf(Species, first) >= 0)
-            {
-                rest.Add("tree");
-            }
+            SayTreeOnce(rest);
 
             lead.AddRange(rest);
             result = Upper(string.Join(" ", lead.ToArray()));
         }
 
         return RuleLog.Decision("ReadableName.FromWords:110", result);
+    }
+
+    private static void SayTreeOnce(List<string> rest)
+    {
+        // "FirTree_oldLog": "old" in front, then "fir tree log" -> "fir log" (a log is not a tree)
+        if (rest.Contains("log") && rest.Contains("tree") && rest.Count > 2)
+        {
+            rest.Remove("tree");
+        }
+
+        bool named = rest.Contains("tree") || rest.Contains("log") || rest.Contains("bush") ||
+                     rest.Contains("shrub");
+        string first = rest.Count > 0 ? rest[0] : "";
+        bool plant = first == "bush" || first == "shrub";
+        if (!named && !plant && Array.IndexOf(Species, first) >= 0)
+        {
+            rest.Add("tree");
+        }
+
+        if (RuleLog.Due("ReadableName.SayTreeOnce", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("ReadableName.SayTreeOnce", RuleLog.StatusSeconds,
+                $"ReadableName.SayTreeOnce: {string.Join(" ", rest)}");
+        }
     }
 
     private static List<string> Split(string p)
@@ -121,34 +135,24 @@ internal static class ReadableName
 
         var words = new List<string>();
         var cur = new StringBuilder();
-        for (int i = 0; i < p.Length; i++)
+        foreach (char ch in p)
         {
-            char ch = p[i];
-            bool sep = ch == '_' || ch == ' ' || ch == '-' || char.IsDigit(ch);
+            bool between = Array.IndexOf(Separators, ch) >= 0 || char.IsDigit(ch);
             bool capital = char.IsUpper(ch) && cur.Length > 0 && !char.IsUpper(cur[cur.Length - 1]);
-            if (sep || capital)
+            if (between || capital)
             {
-                if (cur.Length > 0)
-                {
-                    words.Add(cur.ToString().ToLowerInvariant());
-                    cur.Length = 0;
-                }
-
-                if (sep)
-                {
-                    continue;
-                }
+                words.Add(cur.ToString());
+                cur.Length = 0;
             }
 
-            cur.Append(ch);
+            if (!between)
+            {
+                cur.Append(ch);
+            }
         }
 
-        if (cur.Length > 0)
-        {
-            words.Add(cur.ToString().ToLowerInvariant());
-        }
-
-        List<string> splitResult = words;
+        words.Add(cur.ToString());
+        var splitResult = words.Where(word => word.Length > 0).Select(word => word.ToLowerInvariant()).ToList();
         return RuleLog.Decision("ReadableName.Split:156", splitResult);
     }
 

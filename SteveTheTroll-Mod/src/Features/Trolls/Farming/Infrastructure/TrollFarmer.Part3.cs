@@ -71,6 +71,16 @@ internal sealed partial class TrollFarmer
         return stalled;
     }
 
+    private string BodyState()
+    {
+        Rigidbody body = GetComponent<Rigidbody>();
+        Character me = GetComponent<Character>();
+        string state = me == null || body == null
+            ? ", no body"
+            : $", kinematic {body.isKinematic}, dead {me.IsDead()}, in attack {me.InAttack()}";
+        return RuleLog.Decision("TrollFarmer.BodyState", state);
+    }
+
     // Dumps the flight recorder and logs what the troll's AI and body look like while its farming step is stalled.
     private void ReportStall()
     {
@@ -82,8 +92,6 @@ internal sealed partial class TrollFarmer
                             " s)");
         MonsterAI ai = GetComponent<MonsterAI>();
         ZNetView view = GetComponent<ZNetView>();
-        Rigidbody body = GetComponent<Rigidbody>();
-        Character me = GetComponent<Character>();
         string aiState = "none";
         if (ai != null)
         {
@@ -96,10 +104,7 @@ internal sealed partial class TrollFarmer
         ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                        " but its farming step has not run for " +
                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s - AI " + aiState +
-                       ", owner here " + (view != null && view.IsValid() && view.IsOwner()) + ", kinematic " +
-                       (body != null && body.isKinematic) +
-                       ", dead " + (me != null && me.IsDead()) + ", in attack " + (me != null && me.InAttack()) +
-                       ", chase " + (GetComponent<TrollChase>() != null) + ", rage " +
+                       ", owner here " + TrollIs.Ours(view) + BodyState() + ", chase " + (GetComponent<TrollChase>() != null) + ", rage " +
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
                        ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));

@@ -414,49 +414,49 @@ internal static partial class TrollFrozenWatch
                                                                                ", loaded " + (c != null) +
                                                                                ", owner here " + z.IsOwner());
         w.Stage = stage;
-        switch (stage)
+        if (stage == FrozenStage.Reclaim)
         {
-            case FrozenStage.Reclaim:
-                ModLog.Info("TrollFrozenWatch: " + who + " has not moved for " + still.ToString("F0", CultureInfo.InvariantCulture) +
-                            " s although it should be travelling - evidence dumped, player told");
-                FlightRecorder.Dump("TrollFrozenWatch: " + who + " has not moved for " + still.ToString("F0", CultureInfo.InvariantCulture) +
-                                    " s although it should be travelling (at " + pos.ToString("F0", CultureInfo.InvariantCulture) + ")");
-                Tell(w, pos, still);
-                if (!z.IsOwner())
-                {
-                    z.SetOwner(ZDOMan.GetSessionID());
-                }
+            string text = $"TrollFrozenWatch: {who} has not moved for {still:F0} s although it should be travelling";
+            ModLog.Info(text + " - evidence dumped, player told");
+            FlightRecorder.Dump($"{text} (at {pos:F0})");
+            Tell(w, pos, still);
+            if (!z.IsOwner())
+            {
+                z.SetOwner(ZDOMan.GetSessionID());
+            }
 
-                TrollZones.KeepAround(pos);
-                break;
-            case FrozenStage.Rebuild:
-                if (view != null && view.IsValid())
-                {
-                    // T-214 B2: ZNetScene.Destroy(go) DESTROYS the ZDO of an owned object (the troll and its backpack
-                    // were gone in cliff-walk-high-down) - only the instance may go; the ZDO stays and the game builds
-                    // the troll again
-                    ZDO zdo = view.GetZDO();
-                    view.ClaimOwnership();
-                    bool dropped = DropInstanceKeepZdo(view);
-                    ModLog.Warn("TrollFrozenWatch: " + who +
-                                (dropped
-                                    ? " rebuilt from its ZDO (frozen for "
-                                    : " could NOT be rebuilt, left as it is (frozen for ") + still.ToString("F0", CultureInfo.InvariantCulture) +
-                                " s); its ZDO " +
-                                (zdo != null && ZDOMan.instance.GetZDO(zdo.m_uid) != null
-                                    ? "is still there"
-                                    : "IS GONE"));
-                }
-                else
-                {
-                    TrollZones.KeepAround(pos);
-                }
+            TrollZones.KeepAround(pos);
+        }
+        else if (stage == FrozenStage.Rebuild)
+        {
+            Rebuild(view, who, still, pos);
+        }
+        else if (stage == FrozenStage.CatchUp)
+        {
+            ModLog.Warn($"TrollFrozenWatch: {who} still frozen after {still:F0} s - it is moved along its route");
+        }
+        else
+        {
+            // it moves again, or it is only watched
+        }
+    }
 
-                break;
-            case FrozenStage.CatchUp:
-                ModLog.Warn("TrollFrozenWatch: " + who + " still frozen after " + still.ToString("F0", CultureInfo.InvariantCulture) +
-                            " s - it is moved along its route");
-                break;
+    // T-214 B2: ZNetScene.Destroy(go) DESTROYS the ZDO of an owned object (the troll and its backpack were gone in
+    // cliff-walk-high-down) - only the instance may go; the ZDO stays and the game builds the troll again
+    private static void Rebuild(ZNetView view, string who, float still, Vector3 pos)
+    {
+        if (view != null && view.IsValid())
+        {
+            ZDO zdo = view.GetZDO();
+            view.ClaimOwnership();
+            bool dropped = DropInstanceKeepZdo(view);
+            bool there = zdo != null && ZDOMan.instance.GetZDO(zdo.m_uid) != null;
+            ModLog.Warn($"TrollFrozenWatch: {who} rebuilt from its ZDO={dropped} (frozen for {still:F0} s), its ZDO " +
+                        $"is still there={there}");
+        }
+        else
+        {
+            TrollZones.KeepAround(pos);
         }
     }
 }

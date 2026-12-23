@@ -117,18 +117,24 @@ internal sealed class TrollSkyAttack : MonoBehaviour
         }
 
         ValheimTrollMovement.LookAtFn(ai, point);
-        bool ready = plan == SkyRules.Plan.Attack && _releaseAt <= 0f && Time.time >= _nextAt &&
-                     ai.IsLookingAt(point, 25f);
+        bool free = _releaseAt <= 0f && Time.time >= _nextAt;
+        bool ready = free && plan == SkyRules.Plan.Attack && ai.IsLookingAt(point, 25f);
+        RuleLog.Decision("TrollSkyAttack.Step", plan);
         if (ready)
         {
             BeginAttack(me, club, target);
         }
 
+        LogStep(me, target, flat, point.y - transform.position.y, club ? "club" : "stone", plan);
+    }
+
+    private void LogStep(Humanoid me, Character target, float flat, float up, string weapon, SkyRules.Plan plan)
+    {
         if (Time.time >= _nextLog)
         {
             _nextLog = Time.time + LogPause;
             ModLog.Info($"TrollSkyAttack: {TrollTaming.Tag(me)} vs flying {target.name} {flat:F1} m away, " +
-                        $"{point.y - transform.position.y:F1} m up - {(club ? "club" : "stone")}, plan {plan}, " +
+                        $"{up:F1} m up - {weapon}, plan {plan}, " +
                         $"{(_releaseAt > 0f ? "attack on its way" : "ready " + (Time.time >= _nextAt))}");
         }
     }

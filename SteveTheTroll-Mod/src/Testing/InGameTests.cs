@@ -1,5 +1,6 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
+using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -63,11 +64,9 @@ internal static partial class InGameTests
         GameObject parts = BundleAssets.Load<GameObject>(BundleAssets.SlipperSkinParts);
         Transform skin = parts != null ? parts.transform.Find("attach_skin/SlipperSkin") : null;
         SkinnedMeshRenderer smr = skin != null ? skin.GetComponent<SkinnedMeshRenderer>() : null;
-        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName) : null;
+        GameObject prefab = SlipperPrefab();
         Transform onItem = prefab != null ? prefab.transform.Find("attach_skin/SlipperSkin") : null;
-        int verts = smr != null && smr.sharedMesh != null ? smr.sharedMesh.vertexCount : 0,
-            mats = smr != null ? smr.sharedMaterials.Length : 0,
-            bones = smr != null ? smr.bones.Length : 0;
+        (int verts, int mats, int bones) = CountsOf(smr);
         string detail = "prefab " + (parts != null) + ", skinned mesh " + (smr != null) + " (" + verts + " verts, " +
                         mats + " materials, " + bones + " bones), on the item " + (onItem != null);
         ModLog.Verbose("InGameTests: World_SlipperSkinAsset " + detail);
@@ -79,7 +78,7 @@ internal static partial class InGameTests
     /// recipe.
     internal static string World_SlipperItem()
     {
-        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName) : null;
+        GameObject prefab = SlipperPrefab();
         ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
         if (drop == null)
         {
@@ -87,16 +86,10 @@ internal static partial class InGameTests
         }
 
         ItemDrop.ItemData.SharedData s = drop.m_itemData.m_shared;
-        bool frost = s.m_damageModifiers != null && s.m_damageModifiers.Exists(m =>
-            m.m_type == HitData.DamageType.Frost && m.m_modifier == HitData.DamageModifier.Resistant);
+        bool frost = ResistsFrost(s);
         Recipe recipe = ObjectDB.instance.GetRecipe(drop.m_itemData);
         Transform ground = prefab.transform.Find("attach");
-        int slippers = 0;
-        if (ground != null)
-        {
-            slippers = (ground.Find("SlipperDropLeft") != null ? 1 : 0) +
-                       (ground.Find("SlipperDropRight") != null ? 1 : 0);
-        }
+        int slippers = GroundSlippers(ground);
 
         bool groundCol = ground != null && ground.GetComponent<BoxCollider>() != null;
         int hide = TrollHideAmount(recipe);
@@ -120,6 +113,38 @@ internal static partial class InGameTests
         };
         bool ok = Array.TrueForAll(parts, part => part);
         return (ok ? "PASS: " : "FAIL: ") + detail;
+    }
+
+    private static GameObject SlipperPrefab()
+    {
+        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(SlipperItem.PrefabName) : null;
+        return RuleLog.Decision("InGameTests.SlipperPrefab", prefab);
+    }
+
+    private static (int Verts, int Mats, int Bones) CountsOf(SkinnedMeshRenderer skin)
+    {
+        (int, int, int) counts = skin != null && skin.sharedMesh != null
+            ? (skin.sharedMesh.vertexCount, skin.sharedMaterials.Length, skin.bones.Length)
+            : (0, 0, 0);
+        return RuleLog.Decision("InGameTests.CountsOf", counts);
+    }
+
+    private static bool ResistsFrost(ItemDrop.ItemData.SharedData shared)
+    {
+        bool frost = shared.m_damageModifiers != null && shared.m_damageModifiers.Exists(m =>
+            m.m_type == HitData.DamageType.Frost && m.m_modifier == HitData.DamageModifier.Resistant);
+        return RuleLog.Decision("InGameTests.ResistsFrost", frost);
+    }
+
+    private static int GroundSlippers(Transform ground)
+    {
+        int found = 0;
+        if (ground != null)
+        {
+            found = new[] { "SlipperDropLeft", "SlipperDropRight" }.Count(name => ground.Find(name) != null);
+        }
+
+        return RuleLog.Decision("InGameTests.GroundSlippers", found);
     }
 
     // D-075 / D-076 / D-080: the four costume items, their set, the plush feet, the ground looks and the club numbers.

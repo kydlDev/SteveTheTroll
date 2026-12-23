@@ -1,5 +1,6 @@
 // TripRules.cs - What an emptied troll does about the place where it farmed (FarmHomeTrip.ResumeAtSpot)
 
+using System;
 using System.Collections.Generic;
 using SteveTheTroll.Core;
 
@@ -121,6 +122,29 @@ internal static class TripGrammar
     private const int PhaseUnload = 2;
     private const int PhaseDone = 4;
 
+    // what the player reads, by phase
+    private static readonly string[] PhaseNames =
+    {
+        "idle", "full", "walking to the depot", "unloaded (decision due)", "walking to the spot"
+    };
+
+    private static readonly string[] SpotEnds = { SpotArrived, SpotGaveUp, SpotCancelled, SpotSource };
+
+    // event -> the phases it may come in (null = any) and the phase after it
+    private static readonly Dictionary<string, (int[] From, int To)> Steps = new()
+    {
+        { Full, (null, 1) },
+        { DepotWalk, (new[] { 0, 1 }, PhaseUnload) },
+        { Unloaded, (new[] { PhaseUnload }, PhaseSpot) },
+        { SpotWalk, (new[] { PhaseSpot }, PhaseDone) },
+        { SpotSkipped, (new[] { PhaseSpot }, 0) },
+        { TripDone, (new[] { PhaseSpot }, 0) },
+        { SpotArrived, (new[] { PhaseDone }, 0) },
+        { SpotGaveUp, (new[] { PhaseDone }, 0) },
+        { SpotCancelled, (new[] { PhaseDone }, 0) },
+        { SpotSource, (new[] { PhaseDone }, 0) }
+    };
+
     internal const string Full = "Full",
         DepotWalk = "DepotWalk",
         Unloaded = "Unloaded",
@@ -173,106 +197,28 @@ internal static class TripGrammar
     /// The phase after `e` from `phase`, -1 when not allowed.
     internal static int Next(int phase, string e)
     {
-        int next;
-        switch (e)
+        int next = -1;
+        if (e == SpotRemembered)
         {
-            case SpotRemembered:
-                next = phase;
-                break;
-            case Full:
-                next = 1;
-                break;
-            case DepotWalk:
-                next = phase == 0 || phase == 1 ? PhaseUnload : -1;
-                break;
-            case Unloaded:
-                next = phase == PhaseUnload ? PhaseSpot : -1;
-                break;
-            case SpotWalk:
-                next = phase == PhaseSpot ? PhaseDone : -1;
-                break;
-            case SpotSkipped:
-            case TripDone:
-                next = phase == PhaseSpot ? 0 : -1;
-                break;
-            case SpotArrived:
-            case SpotGaveUp:
-            case SpotCancelled:
-            case SpotSource:
-                next = phase == PhaseDone ? 0 : -1;
-                break;
-            default:
-                next = -1;
-                break;
+            next = phase;
+        }
+        else if (Steps.TryGetValue(e ?? "", out (int[] From, int To) step) &&
+                 (step.From == null || Array.IndexOf(step.From, phase) >= 0))
+        {
+            next = step.To;
+        }
+        else
+        {
+            // not allowed in this phase
         }
 
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"TripGrammar.Next: returns {next} - inputs (phase={phase}, e={e})");
-        }
-
-        return next;
+        return RuleLog.Decision("TripRules.Next", next);
     }
 
     internal static string PhaseName(int phase)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"TripGrammar.PhaseName(phase={phase})");
-        }
-
-        switch (phase)
-        {
-            case 0:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"idle\" - inputs (phase={phase})");
-                }
-
-                return "idle";
-            }
-            case 1:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.PhaseName: returns \"full\" - inputs (phase={phase})");
-                }
-
-                return "full";
-            }
-            case PhaseUnload:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"walking to the depot\" - inputs (phase={phase})");
-                }
-
-                return "walking to the depot";
-            }
-            case PhaseSpot:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"unloaded (decision due)\" - inputs " +
-                        $"(phase={phase})");
-                }
-
-                return "unloaded (decision due)";
-            }
-            default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"TripGrammar.PhaseName: returns \"walking to the spot\" - inputs (phase={phase})");
-                }
-
-                return "walking to the spot";
-            }
-        }
+        bool known = phase >= 0 && phase < PhaseNames.Length;
+        return RuleLog.Decision("TripRules.PhaseName", PhaseNames[known ? phase : PhaseNames.Length - 1]);
     }
 
     /// The newest decision after an unload: "SpotWalk", "SpotSkipped" or "TripDone" ("" = none yet).
@@ -309,41 +255,15 @@ internal static class TripGrammar
     /// no walk).
     internal static string LastSpotEnd(IList<string> events)
     {
-        if (RuleLog.IsOn())
+        string last = "";
+        for (int i = events.Count - 1; i >= 0 && last.Length == 0; i--)
         {
-            RuleLog.Verbose($"TripGrammar.LastSpotEnd(events={events})");
-        }
-
-        for (int i = events.Count - 1; i >= 0; i--)
-        {
-            string e = events[i];
-            if (e == SpotArrived || e == SpotGaveUp || e == SpotCancelled || e == SpotSource)
+            if (events[i] == SpotWalk || Array.IndexOf(SpotEnds, events[i]) >= 0)
             {
-                string lastSpotEnd = e;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns {lastSpotEnd}");
-                }
-
-                return lastSpotEnd;
-            }
-
-            if (e == SpotWalk)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" - inputs (events={events})");
-                }
-
-                return "";
+                last = events[i];
             }
         }
 
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"TripGrammar.LastSpotEnd: returns \"\" - inputs (events={events})");
-        }
-
-        return "";
+        return RuleLog.Decision("TripRules.LastSpotEnd", last == SpotWalk ? "" : last);
     }
 }

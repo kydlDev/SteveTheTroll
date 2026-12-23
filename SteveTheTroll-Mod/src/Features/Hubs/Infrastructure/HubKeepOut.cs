@@ -79,7 +79,7 @@ internal static class HubKeepOut
     private static bool Lift(Character troll)
     {
         ZNetView view = troll.GetComponent<ZNetView>();
-        if (view == null || !view.IsValid() || !view.IsOwner())
+        if (!TrollIs.Ours(view))
         {
             if (RuleLog.IsOn())
             {

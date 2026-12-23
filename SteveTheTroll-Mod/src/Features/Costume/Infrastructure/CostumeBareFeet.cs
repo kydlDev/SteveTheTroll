@@ -55,10 +55,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         // 2026-11-04 (user): the costume has no shoes of its own - whenever the costume hides the body, the player's
         // own legs and feet show below the trousers (with or without the slippers)
         bool show = _body != null && _body.forceRenderingOff;
-        if (show && !_failed && (_feet == null || _builtFrom != _body.sharedMesh))
-        {
-            Build();
-        }
+        BuildWhenNeeded(show);
 
         if (_feet != null)
         {
@@ -92,6 +89,21 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     // Shows or hides the own feet and, while shown, gives them the body's material (the game may swap it: skin colour
     // instance) and property block.
+    private void BuildWhenNeeded(bool show)
+    {
+        bool old = show && (_feet == null || _builtFrom != _body.sharedMesh);
+        if (old && !_failed)
+        {
+            Build();
+        }
+
+        if (RuleLog.Due("CostumeBareFeet.BuildWhenNeeded", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("CostumeBareFeet.BuildWhenNeeded", RuleLog.StatusSeconds,
+                $"CostumeBareFeet.BuildWhenNeeded: old={old}, failed={_failed}");
+        }
+    }
+
     private void Apply(bool show)
     {
         if (_feet.enabled != show)
@@ -109,24 +121,35 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
         if (show)
         {
-            Material[] mats = _body.sharedMaterials;
-            if (_feet.sharedMaterials.Length != mats.Length || (mats.Length > 0 && _feet.sharedMaterials[0] != mats[0]))
-            {
-                _feet.sharedMaterials = mats;
-            }
-
-            if (_block == null)
-            {
-                _block = new MaterialPropertyBlock();
-            }
-
-            _body.GetPropertyBlock(_block);
-            _feet.SetPropertyBlock(_block);
+            CopyLook();
         }
 
         if (RuleLog.Due("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("CostumeBareFeet.Apply:0", RuleLog.StatusSeconds, $"CostumeBareFeet.Apply: done - inputs (show={show})");
+        }
+    }
+
+    /// The feet look like the body: its materials and the colours of its property block.
+    private void CopyLook()
+    {
+        Material[] mats = _body.sharedMaterials;
+        if (_feet.sharedMaterials.Length != mats.Length || (mats.Length > 0 && _feet.sharedMaterials[0] != mats[0]))
+        {
+            _feet.sharedMaterials = mats;
+        }
+
+        if (_block == null)
+        {
+            _block = new MaterialPropertyBlock();
+        }
+
+        _body.GetPropertyBlock(_block);
+        _feet.SetPropertyBlock(_block);
+
+        if (RuleLog.Due("CostumeBareFeet.CopyLook", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("CostumeBareFeet.CopyLook", RuleLog.StatusSeconds, $"CostumeBareFeet.CopyLook: {mats.Length} material(s)");
         }
     }
 

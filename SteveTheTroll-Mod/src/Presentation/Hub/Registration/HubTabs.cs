@@ -164,22 +164,28 @@ internal static class HubTabs
         }
 
         bool added = false;
-        if (_wantCostume && CostumeGateOpen(p) && !KyHub.HasTab(Plugin.ModGuid, CostumeId))
+        if (Due(_wantCostume && CostumeGateOpen(p), CostumeId))
         {
             added |= AddPage(CostumeId, "stevethetroll_tab_costume", ModelKyPages.Costume, 1, CostumeTabWidth);
         }
 
-        if (_wantTrolls && TrollsGateOpen(p) && !KyHub.HasTab(Plugin.ModGuid, TrollsId))
+        if (Due(_wantTrolls && TrollsGateOpen(p), TrollsId))
         {
             added |= AddTrollPages();
         }
 
-        if (_wantHub && HubGateOpen(p) && !KyHub.HasTab(Plugin.ModGuid, HubId))
+        if (Due(_wantHub && HubGateOpen(p), HubId))
         {
             added |= AddHubPage();
         }
 
         return RuleLog.Decision("HubTabs.OpenTabs:185", added);
+    }
+
+    /// Wanted, unlocked, and not in the hub yet.
+    private static bool Due(bool open, string id)
+    {
+        return RuleLog.Decision("HubTabs.Due", open && !KyHub.HasTab(Plugin.ModGuid, id));
     }
 
     /// D-181 - TEST RESET ONLY (stt.reset; fix13: two tests that built a hub opened the Troll Hub gate for the rest of

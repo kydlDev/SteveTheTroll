@@ -1,5 +1,7 @@
 // LevelGroundCommand.cs - D-105 (TEST-044: the depot levelling made a spike and a pit): console command ...
 
+using System.Collections.Generic;
+using System.Linq;
 using SteveTheTroll.Core;
 using System.Globalization;
 using KydlCore.Common;
@@ -43,34 +45,15 @@ internal sealed class LevelGroundCommand : SttCommand
         Vector3 centre = p.transform.position;
         float height = centre.y;
         string where = "where you stand";
-        float best = DepotSearch;
-        foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
+        List<Vector3> frames = DepotFrames();
+        List<Vector3> near = frames.Where(at => Vector3.Distance(at, p.transform.position) <= DepotSearch).ToList();
+        if (near.Count > 0)
         {
-            if (v == null || !v.IsValid() || Utils.GetPrefabName(v.gameObject) != DepotPrefab.Name)
-            {
-                continue;
-            }
-
-            float d = Vector3.Distance(v.transform.position, p.transform.position);
-            if (d > best)
-            {
-                continue;
-            }
-
             // the lowest frame of that stack is the one standing on the ground
-            best = d;
-            centre = v.transform.position;
-            height = v.transform.position.y;
-            where = $"at the troll depot {d.ToString("0", CultureInfo.InvariantCulture)} m away";
-        }
-
-        foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-        {
-            if (v != null && v.IsValid() && Utils.GetPrefabName(v.gameObject) == DepotPrefab.Name &&
-                new Vector2(v.transform.position.x - centre.x, v.transform.position.z - centre.z).magnitude < SamePlaceMetres)
-            {
-                height = Mathf.Min(height, v.transform.position.y);
-            }
+            centre = near.OrderBy(at => Vector3.Distance(at, p.transform.position)).First();
+            Vector3 middle = centre;
+            height = frames.Where(at => Flat(at - middle) < SamePlaceMetres).Min(at => at.y);
+            where = $"at the troll depot {Vector3.Distance(centre, p.transform.position):0} m away";
         }
 
         bool ok = DepotGround.Repair(centre, height);
@@ -80,5 +63,19 @@ internal sealed class LevelGroundCommand : SttCommand
             : "stt_levelground: the level op is not available";
         Console.instance.Print(msg);
         ModLog.Info($"LevelGroundCommand: {msg}");
+    }
+
+    private static float Flat(Vector3 way)
+    {
+        return RuleLog.Decision("LevelGroundCommand.Flat", new Vector2(way.x, way.z).magnitude);
+    }
+
+    private static List<Vector3> DepotFrames()
+    {
+        List<Vector3> frames = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None)
+            .Where(view => view.IsValid() && Utils.GetPrefabName(view.gameObject) == DepotPrefab.Name)
+            .Select(view => view.transform.position).ToList();
+        ModLog.Verbose($"LevelGroundCommand.DepotFrames: returns {frames.Count} frame(s)");
+        return frames;
     }
 }

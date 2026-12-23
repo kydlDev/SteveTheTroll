@@ -159,6 +159,39 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         }
 
         Vector3 local = _troll.transform.InverseTransformPoint(p.transform.position);
+        SampleStep(local);
+
+        _lastYaw = _troll.transform.eulerAngles.y;
+        _lastLocal = local;
+        _gapMax = Mathf.Max(_gapMax, Vector3.Distance(p.transform.position, Seat.position));
+        HalterVisual halter = _troll.GetComponent<HalterVisual>();
+        SampleHalter(halter, p);
+    }
+
+    private void SampleHalter(HalterVisual halter, Player p)
+    {
+        if (halter != null)
+        {
+            _anchorGapMax = Mathf.Max(_anchorGapMax, halter.AnchorGap);
+            _speedMax = Mathf.Max(_speedMax, new Vector2(_troll.GetVelocity().x, _troll.GetVelocity().z).magnitude);
+            bool attacking = _human != null && _human.InAttack();
+            if (attacking)
+            {
+                AttackFrames++;
+                _anchorGapAttackMax = Mathf.Max(_anchorGapAttackMax, halter.AnchorGap);
+            }
+
+            Tilt.Frame(_troll.transform, p.transform, halter.SeatAnchor, attacking, Time.time);
+        }
+
+        if (RuleLog.Due("TrollSaddle.SampleHalter", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollSaddle.SampleHalter", RuleLog.StatusSeconds, $"TrollSaddle.SampleHalter: gap {_anchorGapMax} m, speed {_speedMax} m/s");
+        }
+    }
+
+    private void SampleStep(Vector3 local)
+    {
         if (_samples++ > 0)
         {
             float step = Vector3.Distance(local, _lastLocal);
@@ -175,22 +208,9 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             }
         }
 
-        _lastYaw = _troll.transform.eulerAngles.y;
-        _lastLocal = local;
-        _gapMax = Mathf.Max(_gapMax, Vector3.Distance(p.transform.position, Seat.position));
-        HalterVisual halter = _troll.GetComponent<HalterVisual>();
-        if (halter != null)
+        if (RuleLog.Due("TrollSaddle.SampleStep", RuleLog.StatusSeconds))
         {
-            _anchorGapMax = Mathf.Max(_anchorGapMax, halter.AnchorGap);
-            _speedMax = Mathf.Max(_speedMax, new Vector2(_troll.GetVelocity().x, _troll.GetVelocity().z).magnitude);
-            bool attacking = _human != null && _human.InAttack();
-            if (attacking)
-            {
-                AttackFrames++;
-                _anchorGapAttackMax = Mathf.Max(_anchorGapAttackMax, halter.AnchorGap);
-            }
-
-            Tilt.Frame(_troll.transform, p.transform, halter.SeatAnchor, attacking, Time.time);
+            RuleLog.Every("TrollSaddle.SampleStep", RuleLog.StatusSeconds, $"TrollSaddle.SampleStep: {_samples} sample(s), biggest step {_stepMax} m");
         }
     }
 

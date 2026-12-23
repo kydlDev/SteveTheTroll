@@ -154,32 +154,9 @@ internal static class TrollPath
         Collider c = hit.collider;
         Character ch = c.GetComponentInParent<Character>();
         Piece piece = c.GetComponentInParent<Piece>();
-        TreeBase tree = c.GetComponentInParent<TreeBase>();
         TreeLog log = c.GetComponentInParent<TreeLog>();
-        Destructible dest = c.GetComponentInParent<Destructible>();
         bool rock = c.GetComponentInParent<MineRock>() != null || c.GetComponentInParent<MineRock5>() != null;
-        GameObject root = c.transform.root.gameObject;
-        if (tree != null)
-        {
-            root = tree.gameObject;
-        }
-        else if (log != null)
-        {
-            root = log.gameObject;
-        }
-        else if (dest != null)
-        {
-            root = dest.gameObject;
-        }
-        else if (piece != null)
-        {
-            root = piece.gameObject;
-        }
-        else
-        {
-            // nothing else to do for this case
-        }
-
+        GameObject root = RootOf(c, piece);
         string prefab = Utils.GetPrefabName(root);
         bool push = PathRules.PushThrough(prefab, c.GetComponentInParent<IDestructible>() != null, piece != null,
             ch != null, rock, log != null);
@@ -204,6 +181,18 @@ internal static class TrollPath
         what = prefab + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m (" + size + ")";
         GameObject small = push ? root : null;
         return RuleLog.Decision("TrollPath.Classify:200", small);
+    }
+
+    /// The whole object a collider belongs to: the tree, the log, the small thing, the piece, else its topmost parent.
+    private static GameObject RootOf(Collider c, Piece piece)
+    {
+        TreeBase tree = c.GetComponentInParent<TreeBase>();
+        TreeLog log = c.GetComponentInParent<TreeLog>();
+        Destructible small = c.GetComponentInParent<Destructible>();
+        Component[] owners = { tree, log, small, piece };
+        Component owner = Array.Find(owners, part => part != null);
+        GameObject root = owner != null ? owner.gameObject : c.transform.root.gameObject;
+        return RuleLog.Decision("TrollPath.RootOf", root);
     }
 
     /// 2: the best heading around the straight line to `goal` - its walk point (at most `stepMetres` along it) and a

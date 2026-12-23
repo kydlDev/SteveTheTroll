@@ -126,10 +126,9 @@ internal static class TrollBedHeal
     private static bool HealOne(Character c, long me, Vector3 bed, bool hasBed, List<HubInfo> hubs, float range2)
     {
         bool healed = false;
-        bool own = c != null && !c.IsDead() && TamedTrollStats.IsTamedTroll(c) && TrollTaming.Owner(c) == me;
+        bool own = TrollIs.TamedBy(c, me);
         ZNetView view = own ? c.GetComponent<ZNetView>() : null;
-        if (view != null && view.IsValid() && view.IsOwner() &&
-            InRange(c.transform.position, bed, hasBed, hubs, range2))
+        if (TrollIs.Ours(view) && InRange(c.transform.position, bed, hasBed, hubs, range2))
         {
             float add = TamingRules.BedHeal(c.GetHealth(), c.GetMaxHealth(), ModSettings.BedHealPerSecond.Value,
                 TickSeconds);

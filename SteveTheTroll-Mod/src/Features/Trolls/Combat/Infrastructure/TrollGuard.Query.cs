@@ -3,6 +3,7 @@
 using KydlCore.Common;
 using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
+using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
@@ -98,12 +99,10 @@ internal static partial class TrollGuard
         }
 
         TrollChase chase = troll != null ? troll.GetComponent<TrollChase>() : null;
-        return "AI target " + (ait != null ? ait.name : "none") + ", forced target " + (f2 != null ? f2.name : "none") +
-               ", chase " +
-               (chase != null && chase.Target != null
-                   ? chase.Target.name + " (" + chase.Swings + " swing(s))"
-                   : "none") + ", farmer " +
-               (troll != null && troll.GetComponent<TrollFarmer>() != null);
+        bool farms = troll != null && troll.GetComponent<TrollFarmer>() != null;
+        string chased = chase != null ? NameOf(chase.Target) + " (" + chase.Swings + " swing(s))" : "none";
+        string text = $"AI target {NameOf(ait)}, forced target {NameOf(f2)}, chase {chased}, farmer {farms}";
+        return RuleLog.Decision("TrollGuard.Describe:end", text);
     }
 
     /// D-084: the troll has a forced target from the player's defence (TrollDefend / the attack key). Expected outcome:
@@ -124,5 +123,10 @@ internal static partial class TrollGuard
         }
 
         return hasForced;
+    }
+
+    private static string NameOf(Component thing)
+    {
+        return RuleLog.Decision("TrollGuard.NameOf", thing != null ? thing.name : "none");
     }
 }

@@ -61,17 +61,11 @@ internal static class FirstTroll
     private static bool Attempt()
     {
         Player p = Player.m_localPlayer;
-        PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         bool spawned = false;
         float bedDistance = -1f;
         if (p != null && !p.IsDead() && ZNetScene.instance != null && ZoneSystem.instance != null)
         {
-            if (profile != null && profile.HaveCustomSpawnPoint())
-            {
-                Vector3 flat = p.transform.position - profile.GetCustomSpawnPoint();
-                flat.y = 0f;
-                bedDistance = flat.magnitude;
-            }
+            bedDistance = BedDistance(p);
 
             bool fire = FirstTrollRules.Step(_armed, TrollRegistry.LivingCount(), bedDistance,
                 FirstTrollRules.BedRadius, out _armed);
@@ -95,6 +89,21 @@ internal static class FirstTroll
         }
 
         return spawned;
+    }
+
+    /// Metres to the player's own bed over the ground, -1 without one.
+    private static float BedDistance(Player p)
+    {
+        PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
+        float metres = -1f;
+        if (profile != null && profile.HaveCustomSpawnPoint())
+        {
+            Vector3 flat = p.transform.position - profile.GetCustomSpawnPoint();
+            flat.y = 0f;
+            metres = flat.magnitude;
+        }
+
+        return RuleLog.Decision("FirstTroll.BedDistance", metres);
     }
 
     private static bool SpawnAhead(Player p)

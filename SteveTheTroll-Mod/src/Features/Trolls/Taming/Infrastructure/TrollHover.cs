@@ -36,10 +36,7 @@ internal static class TrollHover
         string[] lines = __result.Split('\n');
         string name = __instance.GetHoverName();
         string game = __instance.GetName();
-        if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(game) && lines[0].StartsWith(game, StringComparison.Ordinal))
-        {
-            lines[0] = name + lines[0].Substring(game.Length);
-        }
+        lines[0] = WithPetName(lines[0], game, name);
 
         MonsterAI ai = TAI(__instance);
         bool following = ai != null && ai.GetFollowTarget() != null;
@@ -56,5 +53,13 @@ internal static class TrollHover
             ModLog.Verbose("TrollHover: " + name + " hover text: '" + lines[0] + "', E = " +
                            (following ? "stay" : "follow"));
         }
+    }
+
+    /// The hover line begins with the name the player gave, not with the creature's.
+    private static string WithPetName(string line, string game, string name)
+    {
+        bool named = !string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(game);
+        bool swap = named && line.StartsWith(game, StringComparison.Ordinal);
+        return RuleLog.Decision("TrollHover.WithPetName", swap ? name + line.Substring(game.Length) : line);
     }
 }

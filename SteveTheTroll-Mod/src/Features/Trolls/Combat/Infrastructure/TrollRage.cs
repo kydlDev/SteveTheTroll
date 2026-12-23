@@ -114,11 +114,19 @@ internal sealed partial class TrollRage : MonoBehaviour
         return isRaging;
     }
 
+    /// The mod and the rage are on, and that troll is not in one already.
+    private static bool Able(Character troll, Player owner)
+    {
+        bool on = ModSettings.On && ModSettings.RageRange.Value > 0f;
+        bool able = on && owner != null && troll != null && troll.GetComponent<TrollRage>() == null;
+        return RuleLog.Decision("TrollRage.Able", able);
+    }
+
     /// TrollGuard.Tick, once per own troll: starts the rage when it may and a hostile creature is within range of the
     /// troll or of its owner. Expected outcome: true when the troll goes into rage now.
     internal static bool Watch(Character troll, Player owner)
     {
-        if (!ModSettings.On || ModSettings.RageRange.Value <= 0f || troll == null || owner == null)
+        if (!Able(troll, owner))
         {
             if (RuleLog.IsOn())
             {
