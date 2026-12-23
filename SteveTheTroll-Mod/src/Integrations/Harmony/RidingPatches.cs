@@ -173,6 +173,8 @@ internal static class RidingPatch_Teleport
 [HarmonyPatch(typeof(Character), nameof(Character.SetMoveDir))]
 internal static class RidingPatch_MoveDirTrace
 {
+    private const int MostFrames = 5;
+
     internal static void Prefix(Character __instance, Vector3 dir)
     {
         if (!RideSession.IsRidden(__instance) || TrollSaddle.Setting)
@@ -204,7 +206,7 @@ internal static class RidingPatch_MoveDirTrace
 
         var st = new StackTrace(2, false);
         string who = "";
-        for (int i = 0; i < st.FrameCount && i < 5; i++)
+        for (int i = 0; i < st.FrameCount && i < MostFrames; i++)
         {
             MethodBase m = st.GetFrame(i).GetMethod();
             who += (i > 0 ? " <- " : "") + m.DeclaringType + "." + m.Name;

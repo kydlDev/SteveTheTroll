@@ -18,6 +18,8 @@ namespace SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 /// </summary>
 internal static class TrollMoveDiag
 {
+    private const float RayStartMetres = 2f;
+
     private static readonly string[] GroundLayers = { "terrain", "Default", "static_solid", "Default_small" };
 
     private static readonly FieldInfo FindResult = AccessTools.Field(typeof(BaseAI), "m_lastFindPathResult");
@@ -111,7 +113,7 @@ internal static class TrollMoveDiag
     {
         string ground = "ground not found";
         RaycastHit hit;
-        if (Physics.Raycast(body.transform.position + Vector3.up * 2f, Vector3.down, out hit, 5f,
+        if (Physics.Raycast(body.transform.position + Vector3.up * RayStartMetres, Vector3.down, out hit, 5f,
                 LayerMask.GetMask(GroundLayers)))
         {
             ground = "ground slope " + Vector3.Angle(hit.normal, Vector3.up).ToString("F0", CultureInfo.InvariantCulture) + " deg (" +

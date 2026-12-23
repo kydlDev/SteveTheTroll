@@ -12,6 +12,8 @@ namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 // takes over.
 internal static partial class TrollZones
 {
+    private const float LogPause = 5f;
+
     private static void ClaimSetup(ref Pass pass)
     {
         pass.Session = ZDOMan.GetSessionID();
@@ -28,7 +30,7 @@ internal static partial class TrollZones
         pass.ZoneLog = pass.Debug && Time.time >= _nextZoneLog;
         if (pass.ZoneLog)
         {
-            _nextZoneLog = Time.time + 5f;
+            _nextZoneLog = Time.time + LogPause;
             _zoneLines.Length = 0;
         }
 

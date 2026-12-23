@@ -26,6 +26,9 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 /// </summary>
 internal static class TrollTamingPatch
 {
+    private const double TimeTolerance = 0.01;
+    private const double StatusPause = 10d;
+
     // m_tameDeltaTime is a CONST (3 s in 1.0.20, Cecil: literal) - no field ref possible (TEST-012 / TEST-014 crashed
     // on FieldRefAccess and StaticFieldRefAccess). Read its constant value once; 3 s if the game ever changes it to
     // something unreadable.
@@ -135,11 +138,11 @@ internal static class TrollTamingPatch
     // One taming tick of one troll (this client owns its ZDO).
     private static void Tick(Tameable t)
     {
-        if (t != null && ModLog.IsDue("TrollTamingPatch.status", 10d))
+        if (t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollTamingPatch.status", 10d,
+                ModLog.Every("TrollTamingPatch.status", StatusPause,
                     "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
                     (TCharacter(t) != null && TCharacter(t).IsTamed()));
             }
@@ -245,7 +248,7 @@ internal static class TrollTamingPatch
         float left = TamingRules.CountDown(before, TickSeconds);
         nview.GetZDO().Set(ZDOVars.s_tameTimeLeft, left);
         float stored = GetRemaining(t);
-        ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " stored taming time", stored, left, 0.01, "s");
+        ModLog.Check("TrollTamingPatch: " + TrollTaming.Tag(troll) + " stored taming time", stored, left, TimeTolerance, "s");
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming by " + wearer.GetPlayerName() + " at " +
                        wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: " + before.ToString("F1", CultureInfo.InvariantCulture) + " -> " + left.ToString("F1", CultureInfo.InvariantCulture) +
                        " s left");

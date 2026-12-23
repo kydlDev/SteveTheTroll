@@ -20,6 +20,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CombatTestHooks
 {
+    private const int MostPresses = 5;
+    private const float LogPause = 2f;
+    private const float HealthTolerance = 0.01f;
+    private const float AboveGround = 0.3f;
+
     private const float ArenaClearMetres = 150f;
 
     private static readonly AccessTools.FieldRef<MonsterAI, Character> TargetOf =
@@ -56,7 +61,7 @@ internal static partial class CombatTestHooks
         }
 
         Vector3 at = Player.m_localPlayer.transform.position + new Vector3(dx, 0f, dz);
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
         ModLog.Info("CombatTestHooks: " + prefab + " spawned at " + at.ToString("F0", CultureInfo.InvariantCulture));
         // D-175 (run 192749, guard-mob: the Greydwarf stood with its back to the player - Quaternion.identity - could
         // not see it, and its own AI dropped the target the hook had just set, so no guard scan ever saw a hunter): a
@@ -215,7 +220,7 @@ internal static partial class CombatTestHooks
             LogSnapshot(troll, "waiting for the first hit");
         }
 
-        return c.GetHealth() < c.GetMaxHealth() - 0.01f;
+        return c.GetHealth() < c.GetMaxHealth() - HealthTolerance;
     }
 
     /// D-176: one line that places a guard fight on the decision tree - AI target, forced target, combat state (chase /
@@ -228,7 +233,7 @@ internal static partial class CombatTestHooks
             return;
         }
 
-        _nextSnapshotLog = Time.time + 2f;
+        _nextSnapshotLog = Time.time + LogPause;
         Character t = troll != null ? troll.GetComponent<Character>() : null;
         Character m = _lastMob != null ? _lastMob.GetComponent<Character>() : null;
         if (t == null)
@@ -308,7 +313,7 @@ internal static partial class CombatTestHooks
         MobTargetsPlayer(mob);
         if (Time.time >= _nextKillLog && troll != null)
         {
-            _nextKillLog = Time.time + 2f;
+            _nextKillLog = Time.time + LogPause;
             Vector3 d = mob.transform.position - troll.transform.position;
             d.y = 0f;
             MonsterAI ai = troll.GetComponent<MonsterAI>();
@@ -397,7 +402,7 @@ internal static partial class CombatTestHooks
     [TestHook("stt.attackKeyPress")]
     private static int AttackKeyPress(int count)
     {
-        TrollOrders.FakePresses = Mathf.Clamp(count, 0, 5);
+        TrollOrders.FakePresses = Mathf.Clamp(count, 0, MostPresses);
         return TrollOrders.FakePresses;
     }
 }

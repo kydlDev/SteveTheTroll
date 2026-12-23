@@ -52,6 +52,11 @@ namespace SteveTheTroll.Bootstrap;
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
+    private const float ErrorPauseSeconds = 60f;
+    private const double WorthATenth = 0.1;
+    private const float StatsSeconds = 5f;
+    private const double RepeatSeconds = 2d;
+
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
     internal const string ModGuid = "com.kydldev.SteveTheTroll";
@@ -290,7 +295,7 @@ public class Plugin : BaseUnityPlugin
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every(key, 2d, message);
+            ModLog.Every(key, RepeatSeconds, message);
         }
     }
 
@@ -411,7 +416,7 @@ public class Plugin : BaseUnityPlugin
             return;
         }
 
-        _nextTickStats = Time.time + 5f;
+        _nextTickStats = Time.time + StatsSeconds;
         var sb = new StringBuilder();
         double all = 0;
         foreach (KeyValuePair<string, double> kv in TickTotal)
@@ -421,7 +426,7 @@ public class Plugin : BaseUnityPlugin
 
         foreach (KeyValuePair<string, double> kv in TickTotal)
         {
-            if (kv.Value >= all * 0.1 || TickWorst[kv.Key] > 5.0)
+            if (kv.Value >= all * WorthATenth || TickWorst[kv.Key] > 5.0)
             {
                 sb.Append(' ').Append(kv.Key).Append(' ').Append(kv.Value.ToString("F1", CultureInfo.InvariantCulture)).Append(" ms (worst ")
                     .Append(TickWorst[kv.Key].ToString("F1", CultureInfo.InvariantCulture)).Append(')');
@@ -487,7 +492,7 @@ public class Plugin : BaseUnityPlugin
             TickClock.Stop();
             marker.End();
             float last;
-            if (TickErrorAt.TryGetValue(name, out last) && Time.time - last < 60f)
+            if (TickErrorAt.TryGetValue(name, out last) && Time.time - last < ErrorPauseSeconds)
             {
                 if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Run:489", RuleLog.StatusSeconds))
                 {

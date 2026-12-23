@@ -23,6 +23,9 @@ namespace SteveTheTroll.Testing;
 /// </summary>
 internal static class RuntimeHealth
 {
+    private const int MostSaid = 300;
+    private const int MostWatched = 200;
+
     private const float EverySeconds = 10f;
     private const float RepeatSeconds = 60f;
     private static float _next;
@@ -70,7 +73,7 @@ internal static class RuntimeHealth
         }
 
         problems += CheckDepot(text);
-        if (FullSince.Count > 200)
+        if (FullSince.Count > MostWatched)
         {
             FullSince.Clear();
         }
@@ -176,7 +179,7 @@ internal static class RuntimeHealth
         }
 
         Said[key] = Time.time;
-        if (Said.Count > 300)
+        if (Said.Count > MostSaid)
         {
             Said.Clear();
         }

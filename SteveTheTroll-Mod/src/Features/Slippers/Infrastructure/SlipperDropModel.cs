@@ -19,6 +19,9 @@ namespace SteveTheTroll.Features.Slippers.Infrastructure;
 /// </summary>
 internal static class SlipperDropModel
 {
+    private const int BoxCorners = 8;
+    private const double ShortestCollider = 0.1;
+
     private const string PartsPrefab = BundleAssets.SlipperParts;
     private const string GroundChild = "attach";
     private const float PairGap = 0.015f; // m between the two slippers
@@ -87,7 +90,7 @@ internal static class SlipperDropModel
         box.size = all.size;
         ModLog.Verbose("SlipperDropModel: 2 slippers (width " + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
                        box.center.ToString("F3", CultureInfo.InvariantCulture) + " size " + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
-        ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, 0.1, 0.6, "m");
+        ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, 0.6, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
         bool build = ok;
         if (RuleLog.IsOn() && ModLog.IsDue("SlipperDropModel.Build:85", RuleLog.StatusSeconds))
@@ -234,7 +237,7 @@ internal static class SlipperDropModel
         }
 
         Bounds mb = mf.sharedMesh.bounds;
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < BoxCorners; i++)
         {
             all.Encapsulate(ground.InverseTransformPoint(mf.transform.TransformPoint(FitGeometry.BoxCorner(mb, i))));
         }

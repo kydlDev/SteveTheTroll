@@ -14,13 +14,15 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 // unchanged.
 internal sealed partial class TrollFarmer
 {
+    private const int MostPasses = 3;
+
     // D-170: decide, then perform; RecoveryDrives / CheckFull that did not drive fall through to the next priority (as
     // the old code did).
     private bool RunPasses(FarmGateInput input)
     {
         bool result = GoingHome;
         bool finished = false;
-        for (int pass = 0; pass < 3 && !finished; pass++)
+        for (int pass = 0; pass < MostPasses && !finished; pass++)
         {
             OperationResponse<FarmAction> decision = _pipeline.Evaluate(input);
             if (!decision.IsSuccess)
@@ -62,14 +64,14 @@ internal sealed partial class TrollFarmer
 
     private void LogRefused(OperationResponse<FarmAction> decision)
     {
-        if (ModLog.IsDue("TrollFarmer.step." + GetInstanceID(), 5d))
+        if (ModLog.IsDue("TrollFarmer.step." + GetInstanceID(), StatusPause))
         {
             ModLog.Decision("TrollFarmer.step", "game AI runs",
                 TrollTaming.Tag(this) + ": farming " + decision.Status + ", " + decision.Reason);
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollFarmer.step." + GetInstanceID(), 5d, "step refused: " + decision.Status);
+                ModLog.Every("TrollFarmer.step." + GetInstanceID(), StatusPause, "step refused: " + decision.Status);
             }
         }
 

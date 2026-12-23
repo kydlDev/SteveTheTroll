@@ -24,6 +24,13 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class RecoveryTestHooks
 {
+    private const float HealthTolerance = 0.01f;
+    private const float LayerMetres = 2f;
+    private const int Layers = 2;
+    private const float Percent = 100f;
+    private const float Unhurt = 0.999f;
+    private const float BelowLowest = 0.3f;
+
     private static readonly List<GameObject> Built = new();
     private static readonly List<GameObject> Walls = new();
     private static GameObject _tree;
@@ -75,7 +82,7 @@ internal static class RecoveryTestHooks
         // ring where the ground slopes): each wall sits at the LOWEST ground of its 4 m length (no gap under the
         // downhill end) and the ring is TWO walls high (4 m), so the walled tree cannot be reached without breaking a
         // wall.
-        for (int k = 0; k < 2 * n; k++)
+        for (int k = 0; k < Layers * n; k++)
         {
             BuildWall(k, n, centre, radius, wallPrefab);
         }
@@ -101,7 +108,7 @@ internal static class RecoveryTestHooks
         float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
             Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + tangent * 2f),
                 ZoneSystem.instance.GetGroundHeight(at - tangent * 2f)));
-        at.y = low - 0.3f + layer * 2f;
+        at.y = low - BelowLowest + layer * 2f;
         GameObject wall = Object.Instantiate(wallPrefab, at, Quaternion.LookRotation(radial));
         Own(wall, i);
         if (k == 0) // one line is enough, they are all built the same way
@@ -273,14 +280,14 @@ internal static class RecoveryTestHooks
             }
 
             float pct = wnt.GetHealthPercentage();
-            if (pct < 0.999f)
+            if (pct < Unhurt)
             {
                 hit++;
                 ZNetView wv = w.GetComponent<ZNetView>();
                 float cur = wv != null && wv.IsValid()
                     ? wv.GetZDO().GetFloat(ZDOVars.s_health, wnt.m_health)
                     : pct * wnt.m_health;
-                detail.Append(" #" + k + " (layer " + layer + ") " + ((1f - pct) * 100f).ToString("F0", CultureInfo.InvariantCulture) +
+                detail.Append(" #" + k + " (layer " + layer + ") " + ((1f - pct) * Percent).ToString("F0", CultureInfo.InvariantCulture) +
                               "% damage, health " + cur.ToString("F0", CultureInfo.InvariantCulture) + " of " + wnt.m_health.ToString("F0", CultureInfo.InvariantCulture) + ";");
             }
         }
@@ -307,7 +314,7 @@ internal static class RecoveryTestHooks
         }
 
         float h = v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health);
-        return "health " + h.ToString("F1", CultureInfo.InvariantCulture) + " of " + t.m_health.ToString("F1", CultureInfo.InvariantCulture) + (h < t.m_health - 0.01f
+        return "health " + h.ToString("F1", CultureInfo.InvariantCulture) + " of " + t.m_health.ToString("F1", CultureInfo.InvariantCulture) + (h < t.m_health - HealthTolerance
             ? " (damaged " + (t.m_health - h).ToString("F1", CultureInfo.InvariantCulture) + ")"
             : " (untouched)");
     }
@@ -345,7 +352,7 @@ internal static class RecoveryTestHooks
         int n = Mathf.CeilToInt(length / 4f);
         int made = 0;
         long creator = Me != 0L ? Me : 4711L;
-        for (int layer = 0; layer < 2; layer++)
+        for (int layer = 0; layer < Layers; layer++)
         {
             for (int i = 0; i < n; i++)
             {
@@ -353,7 +360,7 @@ internal static class RecoveryTestHooks
                 float low = Mathf.Min(ZoneSystem.instance.GetGroundHeight(at),
                     Mathf.Min(ZoneSystem.instance.GetGroundHeight(at + side * 2f),
                         ZoneSystem.instance.GetGroundHeight(at - side * 2f)));
-                at.y = low - 0.3f + layer * 2f;
+                at.y = low - 0.3f + layer * LayerMetres;
                 GameObject wall = Object.Instantiate(wallPrefab, at, Quaternion.LookRotation(fwd));
                 ZNetView view = wall.GetComponent<ZNetView>();
                 Piece piece = wall.GetComponent<Piece>();
@@ -473,7 +480,7 @@ internal static class RecoveryTestHooks
             return -1;
         }
 
-        return v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health) >= t.m_health - 0.01f ? 1 : 0;
+        return v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health) >= t.m_health - HealthTolerance ? 1 : 0;
     }
 
     // Harmony hook: src/Integrations/Harmony/TestingPatches.cs, RecoveryTestHooks_CountWallHits (MIGRATION_DECISIONS

@@ -17,6 +17,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal sealed class FarmFriendDetour
 {
+    private const float NearMetres = 6f;
+
     // 2026-11-05: two legs (TargetRules.SideStep, then Waypoint), each at most TargetRules.LegSeconds of its length
     // (2026-11-07: was a fixed 1.5 s, too short for the 4 m sideways leg); a leg ends early within ArriveMetres of its
     // point
@@ -226,7 +228,7 @@ internal sealed class FarmFriendDetour
     {
         Vector3 rel = o - p;
         rel.y = 0f;
-        if (rel.magnitude > 6f || Time.time < _nextNearLog)
+        if (rel.magnitude > NearMetres || Time.time < _nextNearLog)
         {
             if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Near:219", RuleLog.StatusSeconds))
             {

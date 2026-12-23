@@ -34,6 +34,9 @@ namespace SteveTheTroll.Testing;
 /// </summary>
 internal static partial class InGameTests
 {
+    private const double SlowSearchMs = 250.0;
+    private const int SlipperBones = 53;
+
     private const string ExpectedName = "Fluffy Slippers";
 
     /// The player config is bound and the mod is switched on.
@@ -65,7 +68,7 @@ internal static partial class InGameTests
         string detail = "prefab " + (parts != null) + ", skinned mesh " + (smr != null) + " (" + verts + " verts, " +
                         mats + " materials, " + bones + " bones), on the item " + (onItem != null);
         ModLog.Verbose("InGameTests: World_SlipperSkinAsset " + detail);
-        return verts > 10000 && mats == 7 && bones == 53 && onItem != null ? "PASS: " + detail : "FAIL: " + detail;
+        return verts > 10000 && mats == 7 && bones == SlipperBones && onItem != null ? "PASS: " + detail : "FAIL: " + detail;
     }
 
     /// T-007: the slipper item exists with its stats (armor 5, max quality 4, utility, frost resistant) and has a
@@ -390,7 +393,7 @@ internal static partial class InGameTests
                         ModSettings.FarmLongRange.Value.ToString("0", CultureInfo.InvariantCulture) + " m: " + TrollFarming.LastFar + "; " +
                         ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms (max 250)";
         ModLog.Verbose("InGameTests: World_FarmFar " + detail);
-        if (ms > 250.0 || (TrollFarming.LastFar ?? "").StartsWith("FAILED", StringComparison.Ordinal))
+        if (ms > SlowSearchMs || (TrollFarming.LastFar ?? "").StartsWith("FAILED", StringComparison.Ordinal))
         {
             return "FAIL: " + detail;
         }

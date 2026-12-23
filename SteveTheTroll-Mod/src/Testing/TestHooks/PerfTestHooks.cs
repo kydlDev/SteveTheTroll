@@ -17,6 +17,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class PerfTestHooks
 {
+    private const double MicrosecondsPerMs = 1000d;
+
     private static PerfMeter _meter;
     private static float _baselineFps;
 
@@ -172,7 +174,7 @@ internal static class PerfTestHooks
     private static int TickP95Us(string tick)
     {
         TickStats s = TickStatsBook.Get(tick);
-        return s == null ? -1 : (int)(s.Percentile(95d) * 1000d);
+        return s == null ? -1 : (int)(s.Percentile(95d) * MicrosecondsPerMs);
     }
 
     /// The 99th percentile tick time of `tick` in MICROSECONDS (-1 when it never ran).
@@ -180,7 +182,7 @@ internal static class PerfTestHooks
     private static int TickP99Us(string tick)
     {
         TickStats s = TickStatsBook.Get(tick);
-        return s == null ? -1 : (int)(s.Percentile(99d) * 1000d);
+        return s == null ? -1 : (int)(s.Percentile(99d) * MicrosecondsPerMs);
     }
 
     /// The slowest recorded tick of `tick` in MICROSECONDS (-1 when it never ran).
@@ -188,7 +190,7 @@ internal static class PerfTestHooks
     private static int TickMaxUs(string tick)
     {
         TickStats s = TickStatsBook.Get(tick);
-        return s == null ? -1 : (int)(s.Max * 1000d);
+        return s == null ? -1 : (int)(s.Max * MicrosecondsPerMs);
     }
 
     /// The mean bytes `tick` allocated per tick (-1 when it never ran). A tick during which the GC ran can show less,

@@ -20,6 +20,13 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed partial class HalterCentring
 {
+    private const float SampleSeconds = 0.25f;
+    private const float TurnShare = 0.3f;
+    private const float CalmMetres = 0.01f;
+    private const int SettledSamples = 5;
+    private const float FixShare = 0.4f;
+    private const float CalmSeconds = 0.5f;
+
     private const float CentreFrom = 0.3f;
     private const float CentreUntil = 2.5f;
     private const float HipsDepth = 0.17f;
@@ -76,7 +83,7 @@ internal sealed partial class HalterCentring
 
     /// Lab: the chair has stopped swaying (the walk animation of a troll that was mounted while it walked blends out
     /// for seconds): its seat anchor stayed within 1 cm sideways for 0.5 s.
-    internal bool Calm => _calmSince >= 0f && Time.time - _calmSince >= 0.5f;
+    internal bool Calm => _calmSince >= 0f && Time.time - _calmSince >= CalmSeconds;
 
     // The troll's speed on the ground (m/s); 0 when there is no character (the centring then measures as before).
     private float FlatSpeedMps()
@@ -261,9 +268,9 @@ internal sealed partial class HalterCentring
         ex = ChairFitRules.SideErrorFor(Recentres > 0 && !_sideRerun,
             ex); // a re-run keeps the sideways place found when mounting
         _settled = ChairFitRules.Settled(ex, ez) ? _settled + 1 : 0;
-        FixX -= ex * 0.4f;
-        FixZ -= ez * 0.4f;
-        if (_settled >= 5 || since - _runStart > CentreUntil - CentreFrom)
+        FixX -= ex * FixShare;
+        FixZ -= ez * FixShare;
+        if (_settled >= SettledSamples || since - _runStart > CentreUntil - CentreFrom)
         {
             Done = true;
             _sideRerun = false;
@@ -308,7 +315,7 @@ internal sealed partial class HalterCentring
                 // only the sideways sway counts: the breathing of the plain idle moves the chair back and forward by a
                 // few cm and is not a centring error
                 0f);
-        if (_calmSince < 0f || (flat - _calmAnchor).magnitude > 0.01f)
+        if (_calmSince < 0f || (flat - _calmAnchor).magnitude > CalmMetres)
         {
             _calmAnchor = flat;
             _calmSince = Time.time;
@@ -329,7 +336,7 @@ internal sealed partial class HalterCentring
         if (_lastTurnAt >= 0f && now > _lastTurnAt)
         {
             float rate = Mathf.DeltaAngle(_turnYaw, yaw) / (now - _lastTurnAt);
-            _turnDegPerSec = Mathf.Lerp(_turnDegPerSec, rate, 0.3f);
+            _turnDegPerSec = Mathf.Lerp(_turnDegPerSec, rate, TurnShare);
         }
 
         _lastTurnAt = now;
@@ -366,7 +373,7 @@ internal sealed partial class HalterCentring
     private void Sample(float since, float ex, float ez, float speed)
     {
         float yaw = _troll.eulerAngles.y;
-        if (_lastSampleAt >= 0f && since - _lastSampleAt >= 0.25f)
+        if (_lastSampleAt >= 0f && since - _lastSampleAt >= SampleSeconds)
         {
             float turn = Mathf.DeltaAngle(_lastYaw, yaw) / (since - _lastSampleAt);
             ModLog.Info(
@@ -377,7 +384,7 @@ internal sealed partial class HalterCentring
                 $"(troll frame), troll animation: {ClipName()}");
         }
 
-        if (_lastSampleAt < 0f || since - _lastSampleAt >= 0.25f)
+        if (_lastSampleAt < 0f || since - _lastSampleAt >= SampleSeconds)
         {
             _lastSampleAt = since;
             _lastYaw = yaw;

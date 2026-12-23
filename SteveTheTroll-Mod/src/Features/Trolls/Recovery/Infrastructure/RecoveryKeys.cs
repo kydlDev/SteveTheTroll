@@ -10,6 +10,8 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 /// <summary>Keys of the places a troll gave up on (split out of TrollRecovery, release gate G04).</summary>
 internal static class RecoveryKeys
 {
+    private const float CellMetres = 10f;
+
     /// The resource is blacklisted for this troll (farm search skips it). Expected outcome: false for a resource the
     /// troll never failed on.
     internal static bool IsBlacklisted(Character troll, GameObject resource)
@@ -82,7 +84,7 @@ internal static class RecoveryKeys
         }
 
         a = -3L;
-        b = Mathf.RoundToInt(p.x / 10f) * 100000L + Mathf.RoundToInt(p.z / 10f);
+        b = Mathf.RoundToInt(p.x / CellMetres) * 100000L + Mathf.RoundToInt(p.z / 10f);
     }
 
     /// The hub: kind -2, 10 m cell. A hub is never abandoned.
@@ -94,6 +96,6 @@ internal static class RecoveryKeys
         }
 
         a = -2L;
-        b = Mathf.RoundToInt(p.x / 10f) * 100000L + Mathf.RoundToInt(p.z / 10f);
+        b = Mathf.RoundToInt(p.x / CellMetres) * 100000L + Mathf.RoundToInt(p.z / 10f);
     }
 }

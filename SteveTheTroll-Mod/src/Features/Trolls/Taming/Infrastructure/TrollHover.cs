@@ -17,6 +17,8 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TrollHoverHook (MIGRATION_DECISIONS A5)
 internal static class TrollHover
 {
+    private const float LogPause = 10f;
+
     private static readonly AccessTools.FieldRef<Tameable, MonsterAI> TAI =
         AccessTools.FieldRefAccess<Tameable, MonsterAI>("m_monsterAI");
 
@@ -56,7 +58,7 @@ internal static class TrollHover
         __result = string.Join("\n", lines);
         if (Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 10f;
+            _nextLog = Time.time + LogPause;
             ModLog.Verbose("TrollHover: " + name + " hover text: '" + lines[0] + "', E = " +
                            (following ? "stay" : "follow"));
         }

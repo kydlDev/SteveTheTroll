@@ -16,6 +16,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 // unchanged.
 internal static partial class TrollDepot
 {
+    private const float SameLevelMetres = 0.5f;
+
     // Moves every stack of the backpack into a depot chest (building depots when allowed). Expected outcome: the number
     // of stacks moved; `left` counts the stacks that stayed in the backpack.
     private static int MoveAll(Character troll, Vector3 bed, long owner, ZDO zdo, bool trollOwner, out int left)
@@ -176,7 +178,7 @@ internal static partial class TrollDepot
         for (int g = 0; g < anchors.Count && group < 0; g++)
         {
             Vector3 d = c.transform.position - sorted[anchors[g]].transform.position;
-            if (Mathf.Abs(d.y) <= 0.5f && Flat(d) <= StructureRadius)
+            if (Mathf.Abs(d.y) <= SameLevelMetres && Flat(d) <= StructureRadius)
             {
                 group = g;
             }

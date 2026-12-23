@@ -13,6 +13,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class GammeltrollTestHooks
 {
+    private const float AboveGround = 0.5f;
+    private const float ThereAndBack = 2f;
+
     private const float RayStart = 40f;
     private const float LegDirections = 24f;
 
@@ -52,7 +55,7 @@ internal static class GammeltrollTestHooks
             var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             Vector3 from = new Vector3(centre.x, y, centre.z) + dir * RayStart;
             var ray = new Ray(from, -dir);
-            if (col.Raycast(ray, out RaycastHit hit, RayStart * 2f) && Vector3.Dot(dir, toPlayer.normalized) > bestDot)
+            if (col.Raycast(ray, out RaycastHit hit, RayStart * ThereAndBack) && Vector3.Dot(dir, toPlayer.normalized) > bestDot)
             {
                 bestDot = Vector3.Dot(dir, toPlayer.normalized);
                 best = hit.point;
@@ -68,7 +71,7 @@ internal static class GammeltrollTestHooks
 
         _leg = best;
         Vector3 stand = best + bestDir * metres;
-        stand.y = ZoneSystem.instance.GetGroundHeight(stand) + 0.5f;
+        stand.y = ZoneSystem.instance.GetGroundHeight(stand) + AboveGround;
         p.TeleportTo(stand, Quaternion.LookRotation(-bestDir), false);
         ModLog.Info("GammeltrollTestHooks: player stands " + metres.ToString("F1", CultureInfo.InvariantCulture) + " m from the leg of " +
                     target.name + " at " + best.ToString("F1", CultureInfo.InvariantCulture) + " (ground " + stand.ToString("F1", CultureInfo.InvariantCulture) + ")");

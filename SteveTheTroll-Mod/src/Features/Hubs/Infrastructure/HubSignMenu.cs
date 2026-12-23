@@ -20,6 +20,8 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal sealed class HubSignMenu : ISignMenuHost
 {
+    private const double StatusPause = 10d;
+
     private const string WindowId = "hubsign";
     private const string LockName = "HubSignMenu";
 
@@ -246,11 +248,11 @@ internal sealed class HubSignMenu : ISignMenuHost
     /// Plugin.Update: Escape closes, so does the sign being gone.
     internal static void Tick()
     {
-        if (_open != null && ModLog.IsDue("HubSignMenu.status", 10d))
+        if (_open != null && ModLog.IsDue("HubSignMenu.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HubSignMenu.status", 10d,
+                ModLog.Every("HubSignMenu.status", StatusPause,
                     $"HubSignMenu: the sign menu is open (tick {Environment.TickCount})");
             }
         }

@@ -19,6 +19,8 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollKeepOut
 {
+    private const float LogPause = 5f;
+
     private static float _nextLog;
 
     /// <summary>
@@ -47,7 +49,7 @@ internal static class TrollKeepOut
                 float wz = walk.Z;
                 if (Time.time >= _nextLog)
                 {
-                    _nextLog = Time.time + 5f;
+                    _nextLog = Time.time + LogPause;
                     ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of " + radius.ToString("F1", CultureInfo.InvariantCulture) +
                                    " m around " + player.GetPlayerName() + " - walks to (" + wx.ToString("F1", CultureInfo.InvariantCulture) + ", " +
                                    wz.ToString("F1", CultureInfo.InvariantCulture) + ") instead of (" + point.x.ToString("F1", CultureInfo.InvariantCulture) + ", " +

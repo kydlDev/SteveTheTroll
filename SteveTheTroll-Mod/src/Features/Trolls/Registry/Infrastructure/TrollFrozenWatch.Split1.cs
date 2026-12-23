@@ -18,6 +18,8 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 // limit, unchanged.
 internal static partial class TrollFrozenWatch
 {
+    private const float AboveGround = 0.5f;
+
     /// Removes the troll's scene object but keeps its ZDO (position, inventory, owner, tame state): the view lets go of
     /// the ZDO, the scene forgets the instance, then only the GameObject is destroyed. Expected outcome: true when
     /// done; false (nothing changed) when the scene's instance table cannot be reached.
@@ -76,7 +78,7 @@ internal static partial class TrollFrozenWatch
         Vector3 to = pos + dir.normalized * FrozenRules.CatchUpStep(d);
         if (ZoneSystem.instance != null && ZoneSystem.instance.IsZoneLoaded(ZoneSystem.GetZone(to)))
         {
-            to.y = ZoneSystem.instance.GetGroundHeight(to) + 0.5f;
+            to.y = ZoneSystem.instance.GetGroundHeight(to) + AboveGround;
         }
         else
         {

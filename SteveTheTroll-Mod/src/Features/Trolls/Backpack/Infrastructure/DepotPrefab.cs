@@ -18,6 +18,10 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static class DepotPrefab
 {
+    private const int BoxCorners = 8;
+    private const float ThinnestPart = 0.1f;
+    private const float WorthACollider = 0.5f;
+
     internal const string Name = "STT_TrollDepot";
 
     private const string FloorPrefab = "wood_floor";
@@ -140,7 +144,7 @@ internal static class DepotPrefab
     private static void Extend(MeshFilter mf, GameObject prefab, ref float bottom, ref float top)
     {
         Bounds b = mf.sharedMesh.bounds;
-        for (int k = 0; k < 8; k++)
+        for (int k = 0; k < BoxCorners; k++)
         {
             Vector3 corner = b.center + Vector3.Scale(b.extents,
                 new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
@@ -251,7 +255,7 @@ internal static class DepotPrefab
             }
         }
 
-        if (top > 0.5f)
+        if (top > WorthACollider)
         {
             Height = top;
         }
@@ -284,7 +288,7 @@ internal static class DepotPrefab
             float pb;
             float pt;
             MeshSpan(prefab, out pb, out pt);
-            if (pt - pb > 0.1f)
+            if (pt - pb > ThinnestPart)
             {
                 float s = 1f + lift / (pt - pb);
                 copy.transform.localScale = new Vector3(1f, s, 1f);
@@ -317,7 +321,7 @@ internal static class DepotPrefab
     {
         float highest = top;
         Bounds b = mf.sharedMesh.bounds;
-        for (int k = 0; k < 8; k++)
+        for (int k = 0; k < BoxCorners; k++)
         {
             Vector3 corner = b.center + Vector3.Scale(b.extents,
                 new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));

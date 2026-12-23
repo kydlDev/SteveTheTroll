@@ -28,6 +28,9 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 /// </summary>
 internal static class TrollOrders
 {
+    private const float WatchSeconds = 2f;
+    private const float WatchPause = 0.05f;
+
     internal static readonly RaycastHit[] Hits = new RaycastHit[32];
 
     private static readonly OrderPipeline Pipeline = new();
@@ -130,7 +133,7 @@ internal static class TrollOrders
             return;
         }
 
-        _nextWatch = Time.time + 0.05f;
+        _nextWatch = Time.time + WatchPause;
         string now = TrollGuard.Describe(_watch);
         if (now != _watchLast)
         {
@@ -207,7 +210,7 @@ internal static class TrollOrders
     internal static void WatchAttack(Character troll, string now)
     {
         _watch = troll;
-        _watchUntil = Time.time + 2f;
+        _watchUntil = Time.time + WatchSeconds;
         _nextWatch = 0f;
         _watchLast = now;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrders.WatchAttack:0", RuleLog.StatusSeconds))

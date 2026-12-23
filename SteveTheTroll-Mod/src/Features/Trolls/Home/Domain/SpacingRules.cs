@@ -31,6 +31,9 @@ internal readonly record struct SpacingNeighbours
 /// </summary>
 internal static class SpacingRules
 {
+    private const float TinyLength = 0.001f;
+    private const float Touching = 0.01f;
+
     /// <summary>The distance a following troll tries to keep (metres).</summary>
     internal const float Spacing = 3f;
 
@@ -70,7 +73,7 @@ internal static class SpacingRules
                 continue;
             }
 
-            if (d < 0.01f)
+            if (d < Touching)
             {
                 float a = tieBreak * 2.4f; // golden-ish angle: different ids go different ways
                 dx = (float)Math.Cos(a);
@@ -84,7 +87,7 @@ internal static class SpacingRules
         }
 
         float len = (float)Math.Sqrt(dirX * dirX + dirZ * dirZ);
-        if (len < 0.001f)
+        if (len < TinyLength)
         {
             dirX = 0f;
             dirZ = 0f;

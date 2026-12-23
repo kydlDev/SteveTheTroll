@@ -25,6 +25,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal sealed partial class TrollFarmer
 {
+    private const float NothingLogPause = 60f;
+
     // D-051: focus first, then the other allowed items, within QuickRange -> FarmRange -> MaxRange of the troll
     // (TargetSelection decides the order); then the long range.
     private void Search()
@@ -198,7 +200,7 @@ internal sealed partial class TrollFarmer
         // stays where it is
         if (Time.time >= _nextNothingLog)
         {
-            _nextNothingLog = Time.time + 60f;
+            _nextNothingLog = Time.time + NothingLogPause;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing to farm within " +
                         ModSettings.FarmMaxRange.Value + " m - waits here and searches again in " +
                         NothingWaitSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");

@@ -16,6 +16,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const float CentimetresPerMetre = 100f;
+    private const float OutsideHubMetres = 16f;
+
     /// A real Troll Hub on the ground `dx`,`dz` metres from the player (in front, at least 16 m: nothing may touch the
     /// player). Removed again by stt.removeBuiltHub.
     [TestHook("stt.buildHub")]
@@ -25,7 +28,7 @@ internal static partial class TestHooks
         var off = new Vector3(dx, 0f, dz);
         Vector3 fwd = p.GetLookDir();
         fwd.y = 0f;
-        if (Vector3.Dot(off, fwd) <= 0f || off.magnitude < 16f)
+        if (Vector3.Dot(off, fwd) <= 0f || off.magnitude < OutsideHubMetres)
         {
             throw new InvalidOperationException("hub offset (" + dx + ", " + dz +
                                                 ") must be in front of the player and at least 16 m away");
@@ -58,7 +61,7 @@ internal static partial class TestHooks
     [TestHook("stt.heightOverHubCm")]
     private static int HeightOverHubCm(GameObject troll, GameObject hub)
     {
-        return Mathf.RoundToInt((troll.transform.position.y - hub.transform.position.y) * 100f);
+        return Mathf.RoundToInt((troll.transform.position.y - hub.transform.position.y) * CentimetresPerMetre);
     }
 
     /// How many trolls HubKeepOut has lifted out of a hub since the game started.

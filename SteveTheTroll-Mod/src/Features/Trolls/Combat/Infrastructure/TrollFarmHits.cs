@@ -25,6 +25,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 // Harmony hook: src/Integrations/Harmony/TrollsCombatPatches.cs, TrollFarmHitsHook (MIGRATION_DECISIONS A5)
 internal static class TrollFarmHits
 {
+    private const float LogPause = 5f;
+
     private static float _nextLog;
 
     internal static IEnumerable<MethodBase> TargetMethods()
@@ -76,7 +78,7 @@ internal static class TrollFarmHits
         hit.m_damage.m_pickaxe = dmg;
         if (Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 5f;
+            _nextLog = Time.time + LogPause;
             ModLog.Verbose("TrollFarmHits: " + attacker.name + " hits " + (c != null ? TrollTaming.Tag(c) : "?") +
                            ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
         }

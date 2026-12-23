@@ -16,6 +16,11 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 /// </summary>
 internal sealed class CostumeBareFeet : MonoBehaviour
 {
+    private const int TriangleCorners = 3;
+    private const int ThirdCorner = 2;
+    private const int FewestTriangles = 20;
+    private const double StatusPause = 10d;
+
     /// A body vertex belongs to the feet when at least this much of its weight is on foot / toe bones (ankle vertices
     /// blend with the shin).
     internal const float MinFootWeight = 0.3f;
@@ -32,11 +37,11 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (ModLog.IsDue("CostumeBareFeet.status", 10d))
+        if (ModLog.IsDue("CostumeBareFeet.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CostumeBareFeet.status", 10d, "CostumeBareFeet: " + name + " body hidden " +
+                ModLog.Every("CostumeBareFeet.status", StatusPause, "CostumeBareFeet: " + name + " body hidden " +
                                                             (_body != null && _body.forceRenderingOff) +
                                                             ", feet built " + (_feet != null) + ", failed " + _failed);
             }
@@ -170,7 +175,7 @@ internal sealed class CostumeBareFeet : MonoBehaviour
             ModLog.Verbose("CostumeBareFeet: " + name + " feet from '" + src.name + "': " + footBones +
                            " foot / toe bone(s), " + kept + " of " + weights.Length + " vertices, " + tris +
                            " triangle(s)");
-            ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, 20, 20000, "");
+            ModLog.CheckRange("CostumeBareFeet: " + name + " feet triangles", tris, FewestTriangles, 20000, "");
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.BuildFeet:0", RuleLog.StatusSeconds))
@@ -247,18 +252,18 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         {
             int[] t = src.GetTriangles(s);
             var outT = new List<int>(t.Length / 8);
-            for (int i = 0; i + 2 < t.Length; i += 3)
+            for (int i = 0; i + ThirdCorner < t.Length; i += 3)
             {
-                if (keep[t[i]] && keep[t[i + 1]] && keep[t[i + 2]])
+                if (keep[t[i]] && keep[t[i + 1]] && keep[t[i + ThirdCorner]])
                 {
                     outT.Add(t[i]);
                     outT.Add(t[i + 1]);
-                    outT.Add(t[i + 2]);
+                    outT.Add(t[i + ThirdCorner]);
                 }
             }
 
             _mesh.SetTriangles(outT, s);
-            tris += outT.Count / 3;
+            tris += outT.Count / TriangleCorners;
         }
 
         _mesh.RecalculateBounds();

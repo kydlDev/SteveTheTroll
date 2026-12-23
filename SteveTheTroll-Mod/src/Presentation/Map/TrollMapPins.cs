@@ -23,6 +23,10 @@ namespace SteveTheTroll.Presentation.Map;
 /// </summary>
 internal static class TrollMapPins
 {
+    private const int CheckedArgument = 4;
+    private const int SaveArgument = 3;
+    private const int NameArgument = 2;
+
     private const string IconName = BundleAssets.CostumeHelmetIcon;
     private const float RefreshSeconds = 2f;
     private static readonly Dictionary<string, Minimap.PinData> Pins = new();
@@ -221,9 +225,9 @@ internal static class TrollMapPins
         object[] args = new object[ps.Length];
         args[0] = pos;
         args[1] = Minimap.PinType.Icon3;
-        args[2] = name;
-        args[3] = false;
-        args[4] = false;
+        args[NameArgument] = name;
+        args[SaveArgument] = false;
+        args[CheckedArgument] = false;
         for (int i = 5; i < ps.Length; i++)
         {
             object defaultArg = null;

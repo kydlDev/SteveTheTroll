@@ -10,6 +10,12 @@ namespace SteveTheTroll.Features.Trolls.Taming.Domain;
 // unchanged.
 internal static partial class TamingRules
 {
+    private const float Standstill = 0.01f;
+    private const float WholePercent = 100f;
+    private const int AllOfThem = 100;
+    private const int MostTicks = 10000;
+    private const float TinyLengthSquare = 1e-6f;
+
     /// D-059: where on the segment a..b (x / z, metres) the point p is nearest, as 0..1 (0 for a zero-length segment).
     internal static float SegmentT(float ax, float az, float bx, float bz, float px, float pz)
     {
@@ -21,7 +27,7 @@ internal static partial class TamingRules
         float dx = bx - ax;
         float dz = bz - az;
         float len2 = dx * dx + dz * dz;
-        if (len2 < 1e-6f)
+        if (len2 < TinyLengthSquare)
         {
             if (RuleLog.IsOn())
             {
@@ -65,7 +71,7 @@ internal static partial class TamingRules
             }
         }
 
-        for (int i = 1; i < 10000; i++)
+        for (int i = 1; i < MostTicks; i++)
         {
             string n = baseName + " " + i;
             if (!used.Contains(n))
@@ -220,7 +226,7 @@ internal static partial class TamingRules
                     $"TamingRules.Percent: returns 100 - inputs (remaining={remaining}, total={total})");
             }
 
-            return 100;
+            return AllOfThem;
         }
 
         float p = (1f - remaining / total) * 100f;
@@ -229,9 +235,9 @@ internal static partial class TamingRules
             p = 0f;
         }
 
-        if (p > 100f)
+        if (p > WholePercent)
         {
-            p = 100f;
+            p = WholePercent;
         }
 
         int percent = (int)p;
@@ -298,7 +304,7 @@ internal static partial class TamingRules
                 $"TamingRules.FreeAnimSpeed(gameSpeed={gameSpeed}, factor={factor})");
         }
 
-        if (gameSpeed < 0.01f || factor <= 0f)
+        if (gameSpeed < Standstill || factor <= 0f)
         {
             float freeAnimSpeed = gameSpeed;
             if (RuleLog.Due("TamingRules.FreeAnimSpeed:346", RuleLog.StatusSeconds))

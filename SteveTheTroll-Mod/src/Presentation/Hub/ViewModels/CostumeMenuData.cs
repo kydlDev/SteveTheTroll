@@ -22,6 +22,9 @@ namespace SteveTheTroll.Presentation.Hub.ViewModels;
 /// </summary>
 internal static class CostumeMenuData
 {
+    private const int NextQuality = 2;
+    private const float Percent = 100f;
+
     private const string ViewerPrefab = BundleAssets.CostumeViewer;
 
     /// Expected outcome: the costume's data, or null before a world is loaded / when the items are missing (logged).
@@ -75,14 +78,14 @@ internal static class CostumeMenuData
             ModLog.Every("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds, $"CostumeMenuData.AddSetEffects(d={d})");
         }
 
-        d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * 100f).ToString("0", CultureInfo.InvariantCulture)));
+        d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * Percent).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_carry"),
-            (CostumeItems.SetCarryPercent * 100f).ToString("0", CultureInfo.InvariantCulture)));
+            (CostumeItems.SetCarryPercent * Percent).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_stamina"),
-            (CostumeItems.SetStamina * 100f).ToString("0", CultureInfo.InvariantCulture)));
+            (CostumeItems.SetStamina * Percent).ToString("0", CultureInfo.InvariantCulture)));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_trolls"), CostumeItems.SetTrollLimit));
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_stagger"),
-            (CostumeItems.SetStaggerResistance * 100f).ToString("0", CultureInfo.InvariantCulture))); // D-125
+            (CostumeItems.SetStaggerResistance * Percent).ToString("0", CultureInfo.InvariantCulture))); // D-125
     }
 
     // The club's name, damage and recipe (nothing when the club is not in the ObjectDB).
@@ -192,7 +195,7 @@ internal static class CostumeMenuData
                 {
                     into.Add(new SlipperData.Ingredient(
                         Localization.instance.Localize(r.m_resItem.m_itemData.m_shared.m_name), r.GetAmount(1),
-                        r.GetAmount(2)));
+                        r.GetAmount(NextQuality)));
                 }
             }
         }

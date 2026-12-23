@@ -13,6 +13,21 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CliffTestHooks
 {
+    private const float AboveGround = 0.5f;
+    private const float ShortRun = 3f;
+    private const int Directions = 8;
+    private const float ProbeStep = 1.2f;
+    private const float LowRise = 4f;
+    private const float WideRun = 12f;
+    private const float NearRun = 6f;
+    private const float TallRise = 15f;
+    private const float WideGrid = 8f;
+    private const float GentleSlope = 0.6f;
+    private const float MountainWidth = 45f;
+    private const float MountainHeight = 40f;
+    private const float HighLowest = 9f;
+    private const float SmallLowest = 2.5f;
+
     /// The hub stands this far BEYOND the cliff's far side: a full troll within 50 m of its hub (TrollDepot.MaxFromBed)
     /// counts as home and unloads without walking (run 143626: the 6 - 12 m cliffs were never crossed).
     private const float HubBeyond = 70f;
@@ -42,13 +57,13 @@ internal static partial class CliffTestHooks
         return Search(radius,
             new CliffShape
             {
-                MinRise = 4f,
-                MaxRise = 15f,
-                MinRun = 6f,
-                MaxRun = 12f,
+                MinRise = LowRise,
+                MaxRise = TallRise,
+                MinRun = NearRun,
+                MaxRun = WideRun,
                 FlatEnds = true,
                 MinSlope = 0f,
-                GridStep = 4f
+                GridStep = LowRise
             });
     }
 
@@ -64,49 +79,49 @@ internal static partial class CliffTestHooks
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 2.5f,
-                        MaxRise = 4f,
-                        MinRun = 3f,
-                        MaxRun = 6f,
+                        MinRise = SmallLowest,
+                        MaxRise = LowRise,
+                        MinRun = ShortRun,
+                        MaxRun = NearRun,
                         FlatEnds = true,
                         MinSlope = 0f,
-                        GridStep = 4f
+                        GridStep = LowRise
                     });
             case "high":
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 9f,
-                        MaxRise = 15f,
-                        MinRun = 6f,
-                        MaxRun = 12f,
+                        MinRise = HighLowest,
+                        MaxRise = TallRise,
+                        MinRun = NearRun,
+                        MaxRun = WideRun,
                         FlatEnds = true,
                         MinSlope = 0f,
-                        GridStep = 4f
+                        GridStep = LowRise
                     });
             case "mountain":
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 15f,
-                        MaxRise = 40f,
-                        MinRun = 15f,
-                        MaxRun = 45f,
+                        MinRise = TallRise,
+                        MaxRise = MountainHeight,
+                        MinRun = TallRise,
+                        MaxRun = MountainWidth,
                         FlatEnds = false,
-                        MinSlope = 0.6f,
-                        GridStep = 8f
+                        MinSlope = GentleSlope,
+                        GridStep = WideGrid
                     });
             default:
                 return Search(radius,
                     new CliffShape
                     {
-                        MinRise = 4f,
-                        MaxRise = 15f,
-                        MinRun = 6f,
-                        MaxRun = 12f,
+                        MinRise = LowRise,
+                        MaxRise = TallRise,
+                        MinRun = NearRun,
+                        MaxRun = WideRun,
                         FlatEnds = true,
                         MinSlope = 0f,
-                        GridStep = 4f
+                        GridStep = LowRise
                     });
         }
     }
@@ -181,10 +196,10 @@ internal static partial class CliffTestHooks
     {
         int mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "vehicle");
         float len = Vector3.Distance(a, b);
-        for (float t = 0f; t <= len; t += 1.2f)
+        for (float t = 0f; t <= len; t += ProbeStep)
         {
             var q = Vector3.Lerp(a, b, len > 0f ? t / len : 0f);
-            if (Physics.CheckSphere(new Vector3(q.x, zs.GetGroundHeight(q) + 1.2f, q.z), 1f, mask))
+            if (Physics.CheckSphere(new Vector3(q.x, zs.GetGroundHeight(q) + ProbeStep, q.z), 1f, mask))
             {
                 return false;
             }
@@ -224,7 +239,7 @@ internal static partial class CliffTestHooks
         string found = null;
         if (zs.IsZoneLoaded(ZoneSystem.GetZone(a)) && zs.GetGroundHeight(a) >= zs.m_waterLevel + 1f)
         {
-            for (int k = 0; found == null && k < 8; k++)
+            for (int k = 0; found == null && k < Directions; k++)
             {
                 float ang = k * 45f * Mathf.Deg2Rad;
                 found = ScanDirection(zs, a, new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)), shape);
@@ -239,7 +254,7 @@ internal static partial class CliffTestHooks
         string found = null;
         for (float m = shape.MinRun;
              found == null && m <= shape.MaxRun;
-             m += Mathf.Max(3f, (shape.MaxRun - shape.MinRun) / 3f))
+             m += Mathf.Max(ShortRun, (shape.MaxRun - shape.MinRun) / 3f))
         {
             found = TryRun(zs, a, dir, m, shape);
         }
@@ -314,7 +329,7 @@ internal static partial class CliffTestHooks
         dir.y = 0f;
         _dir = dir.normalized;
         Vector3 at = from - dir.normalized * 1.5f;
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
         return TestHooks.SpawnTrollAt(at);
     }
 

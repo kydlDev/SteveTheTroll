@@ -21,6 +21,9 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal static class RideSession
 {
+    private const int LastAnimation = 3;
+    private const double NameTagLogSeconds = 3d;
+
     /// ZDO key on the troll: the player id of its rider (0 / absent = free). Other clients read it to refuse a second
     /// rider.
     internal const string RiderKey = "STT_rider";
@@ -68,11 +71,11 @@ internal static class RideSession
         Vector3 glued = c.transform.position + Vector3.up * _visual.TopOffset;
         float sideways = Vector2.Distance(
             new Vector2(top.x, top.z), new Vector2(c.transform.position.x, c.transform.position.z));
-        if (ModLog.IsDue("RideNameTag", 3d))
+        if (ModLog.IsDue("RideNameTag", NameTagLogSeconds))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RideNameTag", 3d,
+                ModLog.Every("RideNameTag", NameTagLogSeconds,
                     $"RideNameTag: the game's anchor is {top.y - c.transform.position.y:F2} m above the troll's root " +
                     $"(sideways" +
                     $" {sideways:F2} m), the tag is glued {_visual.TopOffset:F2} m above it");
@@ -182,7 +185,7 @@ internal static class RideSession
         _troll = troll;
         _visual = visual;
         p.AttachStart(visual.SeatPoint, troll.gameObject, true, false, false,
-            ModSettings.RideAnimations[Mathf.Clamp(ModSettings.RideAnimation.Value, 0, 3)], new Vector3(0f, 0.5f, 0f));
+            ModSettings.RideAnimations[Mathf.Clamp(ModSettings.RideAnimation.Value, 0, LastAnimation)], new Vector3(0f, 0.5f, 0f));
         p.StartDoodadControl(_saddle);
         string id = TrollRegistry.IdOf(troll);
         bool fileWritten = WriteMountFile(MountFile.Write(p.GetPlayerID(), id));

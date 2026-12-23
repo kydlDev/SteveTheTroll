@@ -20,6 +20,9 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal class TrollHubPiece : MonoBehaviour
 {
+    private const float TrySeconds = 5f;
+    private const double StatusPause = 10d;
+
     private ZNetView _nview;
     private Piece _piece;
     private float _tries;
@@ -37,11 +40,11 @@ internal class TrollHubPiece : MonoBehaviour
 
     private void Update()
     {
-        if (ModLog.IsDue("TrollHubPiece.status", 10d))
+        if (ModLog.IsDue("TrollHubPiece.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollHubPiece.status", 10d,
+                ModLog.Every("TrollHubPiece.status", StatusPause,
                     "TrollHubPiece: " + name + " waiting for its creator, tried " + _tries.ToString("F1", CultureInfo.InvariantCulture) + " s");
             }
         }
@@ -71,7 +74,7 @@ internal class TrollHubPiece : MonoBehaviour
         else if (creator == 0L)
         {
             _tries += Time.deltaTime;
-            if (_tries > 5f)
+            if (_tries > TrySeconds)
             {
                 enabled = false;
             }

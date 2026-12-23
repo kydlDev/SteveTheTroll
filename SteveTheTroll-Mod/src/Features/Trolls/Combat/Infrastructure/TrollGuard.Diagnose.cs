@@ -16,6 +16,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal static partial class TrollGuard
 {
+    private const int MostRemembered = 100;
+
     private static readonly Dictionary<int, float> NotTakenLog = new();
 
     /// D-180 (fix12 chase-push-through: 2 creatures went for the player, the guard took on none, and nothing said why):
@@ -52,8 +54,8 @@ internal static partial class TrollGuard
             return;
         }
 
-        NotTakenLog[id] = Time.time + 5f;
-        if (NotTakenLog.Count > 100)
+        NotTakenLog[id] = Time.time + LogPause;
+        if (NotTakenLog.Count > MostRemembered)
         {
             NotTakenLog.Clear();
         }

@@ -12,6 +12,9 @@ namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 /// </summary>
 internal static class TargetRules
 {
+    private const float TinyLength = 0.0001f;
+    private const float NearEndMetres = 0.5f;
+
     /// How far ahead (m) and how wide (m, each side of the walking line) a troll counts as "in front of me".
     // D-180 (fix12 farm-friend-detour: passing a standing troll the walker never got more than 1.4 m beside the line -
     // the 2.8 m waypoint is inside the two bodies, so it pushed the friend ahead of it up to the tree): the check
@@ -86,7 +89,7 @@ internal static class TargetRules
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
         // Stryker disable once Equality : a length of exactly 0.5 m ends in `along >= len - 0.5` = false below anyway
         // (same result)
-        if (len < 0.5f)
+        if (len < NearEndMetres)
         {
             if (RuleLog.Due("TargetRules.Blocked:55", RuleLog.StatusSeconds))
             {
@@ -103,7 +106,7 @@ internal static class TargetRules
         float rx = ox - mx;
         float rz = oz - mz;
         float along = rx * dx + rz * dz;
-        if (along <= 0f || along > ahead || along >= len - 0.5f)
+        if (along <= 0f || along > ahead || along >= len - NearEndMetres)
         {
             if (RuleLog.Due("TargetRules.Blocked:64", RuleLog.StatusSeconds))
             {
@@ -146,7 +149,7 @@ internal static class TargetRules
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
         // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no
         // observable difference)
-        if (len < 0.0001f)
+        if (len < TinyLength)
         {
             GroundPoint waypointResult = other;
             if (RuleLog.Due("TargetRules.Waypoint:82", RuleLog.StatusSeconds))
@@ -196,7 +199,7 @@ internal static class TargetRules
         float len = (float)Math.Sqrt(dx * dx + dz * dz);
         // Stryker disable once Equality : a length of exactly 0.0001 gives the same point to within float noise (no
         // observable difference)
-        if (len < 0.0001f)
+        if (len < TinyLength)
         {
             GroundPoint sideStep = me;
             if (RuleLog.Due("TargetRules.SideStep:104", RuleLog.StatusSeconds))

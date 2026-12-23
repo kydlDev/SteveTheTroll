@@ -17,6 +17,9 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, SetCarryPatchHook (MIGRATION_DECISIONS A5)
 internal static class SetCarryPatch
 {
+    private const double CarryTolerance = 0.01;
+    private const float Percent = 100f;
+
     private static float _lastLogged = -1f;
 
     /// Pure: the carry limit with the set. Expected outcome: limit x (1 + percent); a percent of 0 or less leaves it as
@@ -73,9 +76,9 @@ internal static class SetCarryPatch
             _lastLogged = before;
             ModLog.Verbose("SetCarryPatch: " + __instance.GetPlayerName() + " max carry " + before.ToString("F0", CultureInfo.InvariantCulture) +
                            " -> " + __result.ToString("F0", CultureInfo.InvariantCulture) + " (set +" +
-                           (CostumeItems.SetCarryPercent * 100f).ToString("0", CultureInfo.InvariantCulture) + " %)");
+                           (CostumeItems.SetCarryPercent * Percent).ToString("0", CultureInfo.InvariantCulture) + " %)");
             ModLog.Check("SetCarryPatch: carry with the set", __result, before * (1f + CostumeItems.SetCarryPercent),
-                0.01, "kg");
+                CarryTolerance, "kg");
         }
     }
 }

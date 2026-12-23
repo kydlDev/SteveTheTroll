@@ -17,6 +17,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class FarmingTestHooks
 {
+    private const float HealthTolerance = 0.01f;
+    private const float PathLogPause = 3f;
+
     private const float DebrisRadius = 4f;
     private static readonly List<GameObject> Planted = new();
     private static readonly List<Vector3> PlantedAt = new();
@@ -84,7 +87,7 @@ internal static class FarmingTestHooks
             return;
         }
 
-        _nextPathMissLog = Time.time + 3f;
+        _nextPathMissLog = Time.time + PathLogPause;
         Pathfinding pf = Pathfinding.instance;
         const Pathfinding.AgentType agent = Pathfinding.AgentType.TrollSize;
         bool fromAlone = pf.HavePath(from, from + new Vector3(1f, 0f, 0f), agent);
@@ -135,7 +138,7 @@ internal static class FarmingTestHooks
                 return -1;
             }
 
-            if (v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health) >= t.m_health - 0.01f)
+            if (v.GetZDO().GetFloat(ZDOVars.s_health, t.m_health) >= t.m_health - HealthTolerance)
             {
                 n++;
             }

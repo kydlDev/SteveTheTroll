@@ -11,6 +11,8 @@ namespace SteveTheTroll.Features.Trolls.Home.Domain;
 /// </summary>
 internal static class KeepOutRules
 {
+    private const float Touching = 0.01f;
+
     private const float Margin = 1f;
     private const float NearEdge = 1.5f;
     private const float MaxArcDegrees = 50f;
@@ -84,7 +86,7 @@ internal static class KeepOutRules
         }
 
         walk = target;
-        if (Crosses(troll.X, troll.Z, target.X, target.Z, player.X, player.Z, radius) && dTroll > 0.01f)
+        if (Crosses(troll.X, troll.Z, target.X, target.Z, player.X, player.Z, radius) && dTroll > Touching)
         {
             walk = Round(troll, player, target, edge, dTroll);
             changed = true;

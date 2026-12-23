@@ -19,6 +19,9 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollHold
 {
+    private const float LogPause = 10f;
+    private const int MostRemembered = 200;
+
     private const float HoldGraceSeconds = 3f;
     private static float _nextLog;
     private static readonly Dictionary<int, float> LastLook = new();
@@ -142,7 +145,7 @@ internal static class TrollHold
     {
         GameObject hover = near.GetHoverObject();
         int id = c.GetInstanceID();
-        if (LastLook.Count > 200)
+        if (LastLook.Count > MostRemembered)
         {
             LastLook.Clear();
         }
@@ -158,7 +161,7 @@ internal static class TrollHold
         bool holds = HomeRules.Holds(range, false, false, dist, true, 0f, HoldGraceSeconds);
         if (holds && Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 10f;
+            _nextLog = Time.time + LogPause;
             ModLog.Verbose("TrollHold: " + TrollTaming.Tag(c) + " stands still - " + near.GetPlayerName() +
                            " is " + dist.ToString("F1", CultureInfo.InvariantCulture) + " m away");
         }

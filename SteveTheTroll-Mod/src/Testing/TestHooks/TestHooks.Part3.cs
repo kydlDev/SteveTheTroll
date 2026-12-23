@@ -20,6 +20,10 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 3 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
+    private const float SameHeightMetres = 15f;
+    private const int WoodStack = 50;
+    private const int MostStacks = 1000;
+
     /// The long-range search from the player for wood: "none" or "&lt;flat metres&gt; m &lt;item&gt;".
     [TestHook("stt.farSearch")]
     private static string FarSearch()
@@ -105,7 +109,7 @@ internal static partial class TestHooks
         TrollFarmer f = troll.GetComponent<TrollFarmer>();
         if (f == null)
         {
-            return -2;
+            return -NoTroll;
         }
 
         Vector3 s;
@@ -192,9 +196,9 @@ internal static partial class TestHooks
                 v.ClaimOwnership();
             }
 
-            while (c.GetInventory().HaveEmptySlot() && n < 1000)
+            while (c.GetInventory().HaveEmptySlot() && n < MostStacks)
             {
-                c.GetInventory().AddItem(Item("Wood", 50));
+                c.GetInventory().AddItem(Item("Wood", WoodStack));
                 n++;
             }
         }
@@ -297,7 +301,7 @@ internal static partial class TestHooks
         // player's height stays as before.
         Vector3 hubAt = p.transform.position + new Vector3(dx, 0f, dz);
         float ground = ZoneSystem.instance.GetGroundHeight(hubAt);
-        if (Mathf.Abs(ground - hubAt.y) < 15f)
+        if (Mathf.Abs(ground - hubAt.y) < SameHeightMetres)
         {
             hubAt.y = ground;
         }
@@ -322,7 +326,7 @@ internal static partial class TestHooks
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(HubData.PrefabName, scan, ref idx);
-        } while (!scanDone && guard++ < 10000);
+        } while (!scanDone && guard++ < MaxScanSteps);
 
         ModLog.Info("TestHooks: addHub " + number + " owner " + who + " prefab " + z.GetPrefab() + " (want " +
                     HubData.PrefabName.GetStableHashCode() + "), no " + z.GetInt(HubRegistry.NumberKey, -1) +

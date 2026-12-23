@@ -23,6 +23,9 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal static partial class TrollGuard
 {
+    private const double MillisecondsPerSecond = 1000.0;
+    private const float LogPause = 5f;
+
     private const float TickSeconds = 1f;
     private const float KeepRange = 70f;
 
@@ -202,13 +205,13 @@ internal static partial class TrollGuard
     {
         if (ModLog.DebugOn && Time.time >= _nextStats)
         {
-            _nextStats = Time.time + 5f;
+            _nextStats = Time.time + LogPause;
             ModLog.Verbose("TrollGuard: last 5 s - " + _ticks + " tick(s), avg " + (_ticks > 0 ? _chars / _ticks : 0) +
                            " character(s), " + (_ticks > 0 ? _trolls / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
                            " own troll(s), "
                            + (_ticks > 0 ? _hunters / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
                            " creature(s) after the owner; one pass took " +
-                           (_ticks > 0 ? _scanTicks * 1000.0 / Stopwatch.Frequency / _ticks : 0).ToString("F3", CultureInfo.InvariantCulture) +
+                           (_ticks > 0 ? _scanTicks * MillisecondsPerSecond / Stopwatch.Frequency / _ticks : 0).ToString("F3", CultureInfo.InvariantCulture) +
                            " ms on average");
             _ticks = _chars = _trolls = _hunters = 0;
             _scanTicks = 0;

@@ -16,6 +16,11 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// <summary>Part 2 of TrollFarmer (split out so the class stays under the size limit).</summary>
 internal sealed partial class TrollFarmer
 {
+    private const double SwingLogSeconds = 3.0;
+    private const float ReachShare = 0.7f;
+    private const float AroundMetres = 0.6f;
+    private const float SideStepMetres = 0.3f;
+
     // ---- the swing ladder's actions ----
 
     /// 2026-11-09 (agent24-y4: an injected spot was replaced by the first swing at a NEW source, even when injected and
@@ -95,7 +100,7 @@ internal sealed partial class TrollFarmer
         if (how == ApproachAction.Stepping)
         {
             // a step forward after a dry try (D-051)
-            Movement.MoveTo(dt, _stepTo, 0.3f, false);
+            Movement.MoveTo(dt, _stepTo, SideStepMetres, false);
             result = how == ApproachAction.Stepping;
         }
         else if (how == ApproachAction.Walk)
@@ -192,11 +197,11 @@ internal sealed partial class TrollFarmer
         Vector3 around;
         if (_friend.Check(gameObject, v.Point, Target.name, out around))
         {
-            Movement.MoveTo(dt, around, 0.6f, false); // D-151: around it, not into it
+            Movement.MoveTo(dt, around, AroundMetres, false); // D-151: around it, not into it
         }
         else
         {
-            Movement.MoveTo(dt, v.Point, v.Reach * 0.7f, false);
+            Movement.MoveTo(dt, v.Point, v.Reach * ReachShare, false);
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.WalkOrAround", RuleLog.StatusSeconds))
@@ -254,7 +259,7 @@ internal sealed partial class TrollFarmer
             // why): every reason that holds the swing back, with its value
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), 3.0,
+                ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), SwingLogSeconds,
                     "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " (" + v.D.ToString("F1", CultureInfo.InvariantCulture) +
                     " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture) + " m) but does not swing: InAttack " + inAttack +
                     ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2", CultureInfo.InvariantCulture) + " s, looking at it " +

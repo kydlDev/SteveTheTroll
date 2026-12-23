@@ -18,6 +18,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed class TrollSkyAttack : MonoBehaviour
 {
+    private const float LogPause = 2f;
+
     private const float ThrowDelay = 0.75f;
     private const float SwingDelay = 0.7f;
     private const float Cooldown = 2.6f;
@@ -124,7 +126,7 @@ internal sealed class TrollSkyAttack : MonoBehaviour
 
         if (Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 2f;
+            _nextLog = Time.time + LogPause;
             ModLog.Info($"TrollSkyAttack: {TrollTaming.Tag(me)} vs flying {target.name} {flat:F1} m away, " +
                         $"{point.y - transform.position.y:F1} m up - {(club ? "club" : "stone")}, plan {plan}, " +
                         $"{(_releaseAt > 0f ? "attack on its way" : "ready " + (Time.time >= _nextAt))}");

@@ -22,6 +22,8 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal static class RideRecovery
 {
+    private const double WaitLogSeconds = 60d;
+
     private static Player _player;
     private static float _next;
 
@@ -102,7 +104,7 @@ internal static class RideRecovery
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("RideRecoveryWait", 60d,
+                    ModLog.Every("RideRecoveryWait", WaitLogSeconds,
                         $"RideRecovery: troll {Pending} is not loaded yet (its zone is far away) - still waiting");
                 }
 

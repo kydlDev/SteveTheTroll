@@ -35,6 +35,12 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal sealed class TrollReturn : MonoBehaviour
 {
+    private const float ArrivedMetres = 0.5f;
+    private const double WalkLogSeconds = 30d;
+    private const float LogPause = 30f;
+    private const int PipelineFact = 2;
+    private const float WhyLogPause = 10f;
+
     private const float WaypointMetres = 30f;
     private static readonly Dictionary<int, float> Said = new();
 
@@ -185,14 +191,14 @@ internal sealed class TrollReturn : MonoBehaviour
         int key = c.GetInstanceID();
         if (!WhyLogged.TryGetValue(key, out next) || Time.time >= next)
         {
-            WhyLogged[key] = Time.time + 10f;
+            WhyLogged[key] = Time.time + WhyLogPause;
             Character prey = ai.GetTargetCreature();
             bool follow = ai.GetFollowTarget() != null;
             ModLog.Decision("TrollReturn.start", "no walk back", "troll " + TrollTaming.Tag(c) + ", " +
                                                                  d.ToString("F0", CultureInfo.InvariantCulture) + " m from hub, owner here " +
                                                                  facts[0] + ", follow order " + follow +
-                                                                 ", pipeline ok " + facts[2]);
-            if (!facts[2] && facts[0])
+                                                                 ", pipeline ok " + facts[PipelineFact]);
+            if (!facts[PipelineFact] && facts[0])
             {
                 FlightRecorder.Dump("TrollReturn: the start pipeline failed for " + TrollTaming.Tag(c) +
                                     " although this client owns it (" + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub)");
@@ -203,7 +209,7 @@ internal sealed class TrollReturn : MonoBehaviour
                            ", arriving " + (c.GetComponent<TrollArrival>() != null) + ", owner wears slippers " +
                            TrollHome.OwnerWears(c) + ", AI target " + (prey != null ? prey.name : "none") +
                            ", rage " + (c.GetComponent<TrollRage>() != null) + ", unloading " + facts[1] +
-                           (facts[2] ? "" : ", pipeline error"));
+                           (facts[PipelineFact] ? "" : ", pipeline error"));
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.LogNoWalk:0", RuleLog.StatusSeconds))
@@ -349,11 +355,11 @@ internal sealed class TrollReturn : MonoBehaviour
     {
         if (Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 30f;
+            _nextLog = Time.time + LogPause;
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollReturn.walk." + c.GetInstanceID(), 30d,
+                ModLog.Every("TrollReturn.walk." + c.GetInstanceID(), WalkLogSeconds,
                     TrollTaming.Tag(c) + " " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " + _hub.Name +
                     ", walking back for " + (Time.time - _start).ToString("F0", CultureInfo.InvariantCulture) + " s");
             }
@@ -377,7 +383,7 @@ internal sealed class TrollReturn : MonoBehaviour
             ITrollMovement mv = _ctx.Capabilities.Movement;
             if (mv != null)
             {
-                mv.MoveTo(dt, ahead, 0.5f, true);
+                mv.MoveTo(dt, ahead, ArrivedMetres, true);
             }
         }
 

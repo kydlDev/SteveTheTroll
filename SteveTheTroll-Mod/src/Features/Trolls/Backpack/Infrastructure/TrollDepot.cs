@@ -26,6 +26,10 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static partial class TrollDepot
 {
+    private const int NobodysId = 424242;
+    private const int MostReserved = 100;
+    private const float BeyondMetres = 15f;
+
     internal const string FlagKey = "stt_depot";
     internal const string OwnerKey = "stt_depot_owner";
 
@@ -73,7 +77,7 @@ internal static partial class TrollDepot
     internal static float MaxFromBed => Mathf.Max(ModSettings.DepotMaxFromBed.Value, MinFromBed + RingStep);
 
     private static float SearchRadius =>
-        MaxFromBed + 15f +
+        MaxFromBed + BeyondMetres +
         // depot chests are found up to here (D-225: the ring of a hub lies OuterRadius further out)
         HubData.OuterRadius;
 
@@ -375,7 +379,7 @@ internal static partial class TrollDepot
             ModLog.Every("TrollDepot.Reserve", RuleLog.StatusSeconds, $"TrollDepot.Reserve(c={c}, me={me})");
         }
 
-        if (Reserved.Count > 100)
+        if (Reserved.Count > MostReserved)
         {
             Reserved.Clear();
         }
@@ -391,7 +395,7 @@ internal static partial class TrollDepot
             ModLog.Every("TrollDepot.ReserveForTest", RuleLog.StatusSeconds, $"TrollDepot.ReserveForTest(c={c})");
         }
 
-        Reserved[c.GetInstanceID()] = new KeyValuePair<int, float>(-424242, Time.time);
+        Reserved[c.GetInstanceID()] = new KeyValuePair<int, float>(-NobodysId, Time.time);
     }
 
     private static void Release(Character me)

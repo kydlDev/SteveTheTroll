@@ -13,6 +13,8 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 /// </summary>
 internal static partial class StuckRules
 {
+    private const float TinyLength = 1e-5f;
+
     /// Blocked this long without progress = stuck (spec 1).
     internal const float StuckTrigger = 3f;
 
@@ -226,7 +228,7 @@ internal static partial class StuckRules
         }
 
         float len = (float)Math.Sqrt(ix * ix + iz * iz);
-        if (len < 1e-5f)
+        if (len < TinyLength)
         {
             dx = 0f;
             dz = 0f;
@@ -289,7 +291,7 @@ internal static partial class StuckRules
         }
 
         float len = (float)Math.Sqrt(ix * ix + iz * iz);
-        if (len < 1e-5f)
+        if (len < TinyLength)
         {
             dx = 0f;
             dz = 0f;

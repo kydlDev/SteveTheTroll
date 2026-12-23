@@ -9,6 +9,8 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 // unchanged.
 internal static partial class StuckRules
 {
+    private const float ArrivedMetres = 0.5f;
+
     /// The side a leg goes: the preferred one when it has at least GoodLegMetres (or at least MinLegMetres and no less
     /// than the other side), else the other side when it has MinLegMetres, else the preferred side with 0 m (nothing to
     /// walk).
@@ -67,7 +69,7 @@ internal static partial class StuckRules
                 $"stalledSeconds={stalledSeconds})");
         }
 
-        return planned < MinLegMetres || walked >= planned - 0.5f || legSeconds >= LegSeconds(planned) ||
+        return planned < MinLegMetres || walked >= planned - ArrivedMetres || legSeconds >= LegSeconds(planned) ||
                stalledSeconds >= LegStallSeconds;
     }
 

@@ -21,6 +21,9 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 /// </summary>
 internal sealed partial class TrollRecovery
 {
+    private const float TinyMetres = 0.01f;
+    private const double FactsLogSeconds = 2d;
+
     private static readonly RaycastHit[] LedgeHits = new RaycastHit[8];
 
     private bool _forcedLedge;
@@ -170,11 +173,11 @@ internal sealed partial class TrollRecovery
     private void SayNotJudged(ZoneSystem zs, Vector3 p, float flat)
     {
         string key = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
-        if (ModLog.IsDue(key, 2d))
+        if (ModLog.IsDue(key, FactsLogSeconds))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every(key, 2d, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
+                ModLog.Every(key, FactsLogSeconds, TrollTaming.Tag(this) + " ledge facts: not judged - " + (zs == null
                                           ? "no zone system"
                                           : "zone here loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(p)) +
                                             ", zone of the goal loaded " + zs.IsZoneLoaded(ZoneSystem.GetZone(_goal))) +
@@ -206,7 +209,7 @@ internal sealed partial class TrollRecovery
         float toGoalHeight = (goalLoaded ? zs.GetGroundHeight(_goal) : _goal.y) - h0;
         ok = LedgeRules.IsFar(flat) || LedgeRules.Possible(flat, toGoalHeight);
         string factsKey = "TrollRecovery.ledgefacts." + TrollTaming.Tag(this);
-        if (ModLog.IsDue(factsKey, 2d))
+        if (ModLog.IsDue(factsKey, FactsLogSeconds))
         {
             // 2026-11-06 (user: "check the log, how steep was the cliff"): the slope in degrees, the steepest single
             // metre, and WHICH rule allowed / refused the walk
@@ -214,7 +217,7 @@ internal sealed partial class TrollRecovery
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every(factsKey, 2d, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
+                ModLog.Every(factsKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge facts: SLOPE " +
                                            (Mathf.Atan2(Mathf.Abs(worst), LedgeRules.CliffProbeMetres) * Mathf.Rad2Deg)
                                            .ToString("F0", CultureInfo.InvariantCulture) + " deg over " + (int)LedgeRules.CliffProbeMetres +
                                            " m, steepest metre " + steepestMetre.ToString("F1", CultureInfo.InvariantCulture) + " m (" +
@@ -445,13 +448,13 @@ internal sealed partial class TrollRecovery
         float d = flat.magnitude;
         float step = LedgeRules.StepMetres(dt, d);
         string moveKey = "TrollRecovery.ledgemove." + TrollTaming.Tag(this);
-        if (ModLog.IsDue(moveKey, 2d))
+        if (ModLog.IsDue(moveKey, FactsLogSeconds))
         {
             // Diagnosis of the forced ledge walks that sometimes move the troll 0 m: is dt zero, is the step zero, or
             // does something else move the troll back?
             if (RuleLog.IsOn())
             {
-                ModLog.Every(moveKey, 2d, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
+                ModLog.Every(moveKey, FactsLogSeconds, TrollTaming.Tag(this) + " ledge walk: dt " + dt.ToString("F4", CultureInfo.InvariantCulture) + " s, step " +
                                           step.ToString("F3", CultureInfo.InvariantCulture) + " m, " + d.ToString("F1", CultureInfo.InvariantCulture) + " m to " +
                                           LedgeGoal.ToString("F1", CultureInfo.InvariantCulture) +
                                           ", at " + pos.ToString("F1", CultureInfo.InvariantCulture) + ", game move dir " +
@@ -460,7 +463,7 @@ internal sealed partial class TrollRecovery
             }
         }
 
-        if (zs != null && step > 0f && d >= 0.01f)
+        if (zs != null && step > 0f && d >= TinyMetres)
         {
             LedgeMove(zs, pos, flat / d * step, mv);
         }

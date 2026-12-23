@@ -15,6 +15,20 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CliffTestHooks
 {
+    private const float RiseTolerance = 0.3f;
+    private const double RiseCheck = 0.3;
+    private const float BesideCliff = 2f;
+    private const float MountainRun = 25f;
+    private const float MountainRise = 20f;
+    private const float MountainX = 200f;
+    private const float HighRun = 8f;
+    private const float HighRise = 12f;
+    private const float HighX = 100f;
+    private const float MediumRun = 6f;
+    private const float MediumRise = 7f;
+    private const float SmallRun = 3f;
+    private const float SmallRise = 3.2f;
+
     /// World z of every baked cliff's foot (lab start z 1 minus 119 m) and the flat ground height of the template.
     private const float BakedFootZ = -118f;
     private const float BakedGround = 53f;
@@ -35,30 +49,30 @@ internal static partial class CliffTestHooks
         switch (kind)
         {
             case "small":
-                x = -100f;
-                rise = 3.2f;
-                run = 3f;
+                x = -HighX;
+                rise = SmallRise;
+                run = SmallRun;
                 break;
             case "medium":
                 x = 0f;
-                rise = 7f;
-                run = 6f;
+                rise = MediumRise;
+                run = MediumRun;
                 break;
             case "high":
-                x = 100f;
-                rise = 12f;
-                run = 8f;
+                x = HighX;
+                rise = HighRise;
+                run = HighRun;
                 break;
             case "mountain":
-                x = 200f;
-                rise = 20f;
-                run = 25f;
+                x = MountainX;
+                rise = MountainRise;
+                run = MountainRun;
                 break;
             default: return "none (unknown cliff kind '" + kind + "')";
         }
 
-        _bottom = new Vector3(x, BakedGround, BakedFootZ + 2f);
-        _top = new Vector3(x, BakedGround + rise, BakedFootZ - (run + 2f));
+        _bottom = new Vector3(x, BakedGround, BakedFootZ + BesideCliff);
+        _top = new Vector3(x, BakedGround + rise, BakedFootZ - (run + BesideCliff));
         _bakedRise = rise;
         return Format(_bottom) + " | " + Format(_top) + " | " + rise.ToString("F1", CultureInfo.InvariantCulture) +
                " m";
@@ -77,8 +91,8 @@ internal static partial class CliffTestHooks
                     " m, top " + Format(_top) + " ground " + high.ToString("F2", CultureInfo.InvariantCulture) +
                     " m, measured rise " + measured.ToString("F2", CultureInfo.InvariantCulture) + " m, expected " + _bakedRise.ToString("F2", CultureInfo.InvariantCulture) +
                     " m");
-        ModLog.Check("CliffTestHooks: measured rise of the baked cliff", measured, _bakedRise, 0.3, "m");
-        return Mathf.Abs(measured - _bakedRise) <= 0.3f;
+        ModLog.Check("CliffTestHooks: measured rise of the baked cliff", measured, _bakedRise, RiseCheck, "m");
+        return Mathf.Abs(measured - _bakedRise) <= RiseTolerance;
     }
 
     private static string Format(Vector3 v)

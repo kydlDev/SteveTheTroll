@@ -28,6 +28,8 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// </summary>
 internal static partial class TrollFrozenWatch
 {
+    private const double StatusPause = 30d;
+
     internal const string TravelKey = "stt_travel";
     private const float TickSeconds = 2f;
 
@@ -138,11 +140,11 @@ internal static partial class TrollFrozenWatch
             Watches.Remove(id);
         }
 
-        if (ModLog.IsDue("TrollFrozenWatch.status", 30d))
+        if (ModLog.IsDue("TrollFrozenWatch.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollFrozenWatch.status", 30d,
+                ModLog.Every("TrollFrozenWatch.status", StatusPause,
                     "watching " + Watches.Count + " own troll(s), " + Frozen.Count + " frozen");
             }
         }
@@ -392,7 +394,7 @@ internal static partial class TrollFrozenWatch
             // a freeze; rebuilding the troll threw the ladder away every 30 s
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollFrozenWatch.recovering." + c.GetInstanceID(), 30d,
+                ModLog.Every("TrollFrozenWatch.recovering." + c.GetInstanceID(), StatusPause,
                     "TrollFrozenWatch: " + TrollTaming.Tag(c) +
                     " is working through a recovery cycle - not counted as frozen");
             }

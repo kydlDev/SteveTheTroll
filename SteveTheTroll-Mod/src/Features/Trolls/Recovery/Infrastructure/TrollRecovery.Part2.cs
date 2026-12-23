@@ -16,6 +16,11 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 /// <summary>Part 2 of TrollRecovery (split out so the class stays under the size limit).</summary>
 internal sealed partial class TrollRecovery
 {
+    private const float PointMetres = 1.5f;
+    private const float LegReachMetres = 0.4f;
+    private const float RayStartMetres = 2f;
+    private const int Passes = 2;
+
     // ---- detour legs ----
 
     private void StartLeg(RecoveryDecision decision)
@@ -26,7 +31,7 @@ internal sealed partial class TrollRecovery
         flat.y = 0f;
         if (decision.Leg == 0)
         {
-            _intended = flat.sqrMagnitude > 0.01f ? flat.normalized : transform.forward;
+            _intended = flat.sqrMagnitude > TinyMetres ? flat.normalized : transform.forward;
         }
 
         Vector3 dir;
@@ -83,7 +88,7 @@ internal sealed partial class TrollRecovery
         CandDirs.Clear();
         CandNames.Clear();
         var why = new StringBuilder();
-        for (int pass = 0; pass < 2; pass++)
+        for (int pass = 0; pass < Passes; pass++)
         {
             Side sd = pass == 0 ? side : StuckRules.Opposite(side);
             foreach (float a in StuckRules.CandidateAngles)
@@ -341,13 +346,13 @@ internal sealed partial class TrollRecovery
         while (metres >= StuckRules.MinLegMetres &&
                !Pathfinding.instance.GetPath(from, from + dir * metres, path, ai.m_pathAgentType))
         {
-            metres -= 2f;
+            metres -= RayStartMetres;
         }
 
         float result = Mathf.Max(0f, metres);
         if (metres >= StuckRules.MinLegMetres)
         {
-            if (metres < ground - 0.01f)
+            if (metres < ground - TinyMetres)
             {
                 reason = "path search shortened it from " + ground.ToString("0", CultureInfo.InvariantCulture) + " m";
             }
@@ -424,7 +429,7 @@ internal sealed partial class TrollRecovery
         bool running = false;
         if (M.Stage == RecoveryStage.Leg)
         {
-            mv.MoveTo(dt, _legTarget, 0.4f, true);
+            mv.MoveTo(dt, _legTarget, LegReachMetres, true);
             running = M.Stage == RecoveryStage.Leg;
         }
         else if (M.Stage == RecoveryStage.Ledge)
@@ -464,7 +469,7 @@ internal sealed partial class TrollRecovery
             flat.y = 0f;
             if (flat.magnitude > RageReach)
             {
-                mv.MoveTo(dt, point, 1.5f, false);
+                mv.MoveTo(dt, point, PointMetres, false);
             }
             else
             {

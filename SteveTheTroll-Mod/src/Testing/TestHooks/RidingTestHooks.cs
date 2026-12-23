@@ -17,6 +17,10 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class RidingTestHooks
 {
+    private const float CentimetresPerMetre = 100f;
+    private const float LongestLine = 8f;
+    private const int FewestPoints = 2;
+
     // 2026-11-17 (runs 20261117-152354 and -195055): the lab re-finds a tag ONCE when the relog ends; the troll (moved
     // near the bed at logout) was sometimes not loaded yet, the tag was lost for good and every later check said
     // "'troll' not found" (the meta negative test then passed for the wrong reason). The test remembers the troll's own
@@ -180,7 +184,7 @@ internal static partial class RidingTestHooks
         Player p = Player.m_localPlayer;
         return s == null || s.Seat == null || p == null
             ? -1
-            : Mathf.RoundToInt(Vector3.Distance(p.transform.position, s.Seat.position) * 100f);
+            : Mathf.RoundToInt(Vector3.Distance(p.transform.position, s.Seat.position) * CentimetresPerMetre);
     }
 
     /// How many halter parts are on the troll now (BodyParts + HeadParts children); 0 when none.
@@ -210,7 +214,7 @@ internal static partial class RidingTestHooks
             LineRenderer lr = HalterVisual.TryFindDeep(troll.transform, n, out Transform a)
                 ? a.GetComponent<LineRenderer>()
                 : null;
-            if (lr == null || lr.positionCount < 2)
+            if (lr == null || lr.positionCount < FewestPoints)
             {
                 sb.Append($"{n} missing; ");
                 continue;
@@ -218,7 +222,7 @@ internal static partial class RidingTestHooks
 
             float len = Vector3.Distance(lr.GetPosition(0), lr.GetPosition(lr.positionCount - 1));
             sb.Append($"{n} {lr.positionCount} points, {len:F2} m; ");
-            if (len > 0.3f && len < 8f)
+            if (len > 0.3f && len < LongestLine)
             {
                 ok++;
             }
@@ -294,7 +298,7 @@ internal static partial class RidingTestHooks
 
         Vector3 top = c.GetTopPoint();
         Vector3 root = c.transform.position;
-        return Mathf.RoundToInt(new Vector2(top.x - root.x, top.z - root.z).magnitude * 100f);
+        return Mathf.RoundToInt(new Vector2(top.x - root.x, top.z - root.z).magnitude * CentimetresPerMetre);
     }
 
     /// 2026-11-15: the height (cm) of the name tag's anchor above the troll's root. Expected outcome: the same all ride
@@ -303,7 +307,7 @@ internal static partial class RidingTestHooks
     private static int RideTagHeightCm(GameObject troll)
     {
         Character c = troll.GetComponent<Character>();
-        return c == null ? -1 : Mathf.RoundToInt((c.GetTopPoint().y - c.transform.position.y) * 100f);
+        return c == null ? -1 : Mathf.RoundToInt((c.GetTopPoint().y - c.transform.position.y) * CentimetresPerMetre);
     }
 
     /// The biggest gap between the rider and the seat point since the sampling started, in cm (about 0 when the rider
@@ -390,7 +394,7 @@ internal static partial class RidingTestHooks
         }
 
         Vector3 v = c.GetVelocity();
-        return Mathf.RoundToInt(new Vector2(v.x, v.z).magnitude * 100f);
+        return Mathf.RoundToInt(new Vector2(v.x, v.z).magnitude * CentimetresPerMetre);
     }
 
     /// T-217 R5: the ridden troll's flat (XZ) speed now, cm/s.

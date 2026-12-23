@@ -22,6 +22,10 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal sealed partial class FarmHomeTrip
 {
+    private const double WalkLogSeconds = 5.0;
+    private const float ProgressMetres = 0.5f;
+    private const float ArrivalLogPause = 5f;
+
     private const float UnloadMetres = TripRules.UnloadMetres,
         UnloadStopMetres = 8f,
         UnloadWalkSeconds = 60f,
@@ -264,7 +268,7 @@ internal sealed partial class FarmHomeTrip
     // when it stops getting closer (bed inside a house it cannot enter) for StuckHomeSeconds.
     private void TrackClosest(float d)
     {
-        if (d < _homeBest - 0.5f)
+        if (d < _homeBest - ProgressMetres)
         {
             _homeBest = d;
             _homeBestAt = Time.time;
@@ -296,7 +300,7 @@ internal sealed partial class FarmHomeTrip
         if (there != _arrivalHome || Time.time >= _nextArrivalLog)
         {
             _arrivalHome = there;
-            _nextArrivalLog = Time.time + 5f;
+            _nextArrivalLog = Time.time + ArrivalLogPause;
             // T-214: why a troll walks or does not (a full troll within 25 m never walks)
             ModLog.Decision("FarmHomeTrip.arrival", there ? "home" : "walk", TrollTaming.Tag(_f) + " is " +
                                                                              d.ToString("F1", CultureInfo.InvariantCulture) + " m from the " +
@@ -321,7 +325,7 @@ internal sealed partial class FarmHomeTrip
         {
             if (d > TrollFarmer.FarWalkMetres)
             {
-                _f.Movement.MoveTo(dt, Waypoint(_f.transform.position, bed), 0.5f, true);
+                _f.Movement.MoveTo(dt, Waypoint(_f.transform.position, bed), ProgressMetres, true);
             }
             else
             {
@@ -463,13 +467,13 @@ internal sealed partial class FarmHomeTrip
         long ka;
         long kb;
         RecoveryKeys.KeyOfPlace(_unloadAt, out ka, out kb);
-        if (ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0))
+        if (ModLog.IsDue("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds))
         {
             // 2026-11-08 (full11 review): where a depot walk stands - distance, time used of the 60 s limit, whether
             // recovery is busy
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), 5.0,
+                ModLog.Every("FarmHomeTrip.depotWalk." + GetHashCode(), WalkLogSeconds,
                     TrollTaming.Tag(_f) + " walks to the depot spot " + _unloadAt.ToString("F1", CultureInfo.InvariantCulture) + ": " +
                     flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m to go (unloads within " + UnloadMetres.ToString("F0", CultureInfo.InvariantCulture) +
                     " m), walked " +

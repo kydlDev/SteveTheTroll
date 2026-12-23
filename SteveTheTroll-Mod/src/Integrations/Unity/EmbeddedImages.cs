@@ -16,6 +16,8 @@ namespace SteveTheTroll.Integrations.Unity;
 /// </summary>
 internal static class EmbeddedImages
 {
+    private const int IconPixels = 128;
+
     // ImageConversion.LoadImage(Texture2D, byte[], bool) by cached reflection: the game's Unity 6 also has a
     // ReadOnlySpan overload that net48 cannot name, so a plain call stops the compiler with CS0518 (Claude\MISTAKES.md
     // standing lesson 11)
@@ -87,7 +89,7 @@ internal static class EmbeddedImages
                 new Vector2(0.5f, 0.5f), 100f);
             sprite.name = Path.GetFileNameWithoutExtension(logicalName);
             ModLog.Verbose("EmbeddedImages: '" + logicalName + "' -> sprite " + tex.width + " x " + tex.height);
-            ModLog.Check("EmbeddedImages: " + logicalName + " width", tex.width, 128, 0, "px");
+            ModLog.Check("EmbeddedImages: " + logicalName + " width", tex.width, IconPixels, 0, "px");
             return sprite;
         }
     }

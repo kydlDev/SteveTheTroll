@@ -21,6 +21,8 @@ namespace SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 /// </summary>
 internal static class TrollPath
 {
+    private const float TinySquare = 0.01f;
+
     private const float ChestHeight = 1.5f;
     private const float CastRadius = 0.8f;
     private const float ProbeMetres = 4f;
@@ -130,7 +132,7 @@ internal static class TrollPath
         dir.y = 0f;
         GameObject small = null;
         RaycastHit hit = default;
-        if (dir.sqrMagnitude >= 0.01f && Cast(troll, ignore, troll.transform.position + Vector3.up * ChestHeight,
+        if (dir.sqrMagnitude >= TinySquare && Cast(troll, ignore, troll.transform.position + Vector3.up * ChestHeight,
                 dir.normalized, ProbeMetres, out hit))
         {
             small = Classify(hit, out what);
@@ -220,7 +222,7 @@ internal static class TrollPath
         line.y = 0f;
         point = pos;
         bool ok = false;
-        if (line.sqrMagnitude < 0.01f)
+        if (line.sqrMagnitude < TinySquare)
         {
             log = "already at the goal";
         }

@@ -20,6 +20,10 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal static class HubPlacement
 {
+    private const float SamplesPerSide = 4f;
+    private const int SampleSteps = 4;
+    private const float CheckSeconds = 2f;
+
     internal const string UnlockKey = "stt_hub_unlocked";
     internal const float MaxUneven = 8f;
     private static float _next;
@@ -66,7 +70,7 @@ internal static class HubPlacement
         bool now = false;
         if (Time.time >= _next && ModSettings.HubsOn)
         {
-            _next = Time.time + 2f;
+            _next = Time.time + CheckSeconds;
             Player p = Player.m_localPlayer;
             if (p != null)
             {
@@ -172,12 +176,12 @@ internal static class HubPlacement
 
         float lo = float.MaxValue;
         float hi = float.MinValue;
-        for (int ix = -4; ix <= 4; ix++)
+        for (int ix = -SampleSteps; ix <= 4; ix++)
         {
-            for (int iz = -4; iz <= 4; iz++)
+            for (int iz = -SampleSteps; iz <= 4; iz++)
             {
                 float h;
-                if (!zs.GetGroundHeight(at + new Vector3(ix, 0f, iz) * (HubData.Radius / 4f), out h))
+                if (!zs.GetGroundHeight(at + new Vector3(ix, 0f, iz) * (HubData.Radius / SamplesPerSide), out h))
                 {
                     continue;
                 }

@@ -21,6 +21,8 @@ namespace SteveTheTroll.Bootstrap;
 /// </summary>
 internal sealed class ModInstaller
 {
+    private const int FeatureCount = 5;
+
     private readonly ConfigFile _config;
 
     internal ModInstaller(ConfigFile config)
@@ -55,8 +57,8 @@ internal sealed class ModInstaller
             }
         }
 
-        ModLog.Check("ModInstaller: features added", added, 5, 0, "");
-        return page && added == 5 && Refresh();
+        ModLog.Check("ModInstaller: features added", added, FeatureCount, 0, "");
+        return page && added == FeatureCount && Refresh();
     }
 
     /// Starts / stops features whose switch changed. Expected outcome: true when every switch could be applied.

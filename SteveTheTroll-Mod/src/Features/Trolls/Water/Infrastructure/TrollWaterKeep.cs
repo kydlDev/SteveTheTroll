@@ -25,6 +25,8 @@ namespace SteveTheTroll.Features.Trolls.Water.Infrastructure;
 /// </summary>
 internal static class TrollWaterKeep
 {
+    private const float TinySquare = 0.01f;
+
     private static readonly Func<BaseAI, float, Vector3, float, bool, bool>
         MoveTo = ValheimTrollMovement.MoveToFn; // D-171 (P9): one definition
 
@@ -92,7 +94,7 @@ internal static class TrollWaterKeep
 
         Vector3 dir = troll - player;
         dir.y = 0f;
-        if (dir.sqrMagnitude < 0.01f)
+        if (dir.sqrMagnitude < TinySquare)
         {
             dir = Vector3.forward;
         }
@@ -112,6 +114,9 @@ internal static class TrollWaterKeep
     // Harmony hook: src/Integrations/Harmony/TrollsWaterPatches.cs, TrollWaterKeep_KeepAway (MIGRATION_DECISIONS A5)
     internal static class KeepAway
     {
+        private const float LogPause = 5f;
+        private const float ArrivedMetres = 0.5f;
+
         internal static bool Prefix(BaseAI __instance, GameObject go, float dt)
         {
             bool applies = go != null && MoveTo != null && go.GetComponent<Player>() != null;
@@ -148,14 +153,14 @@ internal static class TrollWaterKeep
             }
             else
             {
-                MoveTo(ai, dt, RingPoint(c.transform.position, go.transform.position, keep), 0.5f, true);
+                MoveTo(ai, dt, RingPoint(c.transform.position, go.transform.position, keep), ArrivedMetres, true);
                 state = d < keep ? "backs off" : "follows to";
             }
 
             if (state != _lastState || Time.time >= _nextLog)
             {
                 _lastState = state;
-                _nextLog = Time.time + 5f;
+                _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollWaterKeep: " + TrollTaming.Tag(c) + " in water (swimming " + c.IsSwimming() +
                                ") " + state + " the " + keep.ToString("0", CultureInfo.InvariantCulture) + " m ring around "
                                + go.GetComponent<Player>().GetPlayerName() + " (now " + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
@@ -172,6 +177,8 @@ internal static class TrollWaterKeep
     // A5)
     internal static class NoShipDamage
     {
+        private const float ShipLogPause = 3f;
+
         internal static bool Prefix(WearNTear __instance, HitData hit)
         {
             if (hit == null || __instance == null || !ModSettings.On)
@@ -201,7 +208,7 @@ internal static class TrollWaterKeep
 
             if (Time.time >= _nextShipLog)
             {
-                _nextShipLog = Time.time + 3f;
+                _nextShipLog = Time.time + ShipLogPause;
                 ModLog.Info("TrollWaterKeep: " + a.name + " hit the ship " +
                             __instance.GetComponentInParent<Ship>().name + " (" + __instance.name +
                             ") - no damage (D-131)");

@@ -32,6 +32,9 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 /// </summary>
 internal static partial class TamedTrollSpeed
 {
+    private const float SwimLogPause = 5f;
+    private const double CheckTolerance = 0.001;
+
     private const int PruneFromCount = 16;
 
     private static readonly AccessTools.FieldRef<CharacterAnimEvent, Character> EventCharacter =
@@ -200,7 +203,7 @@ internal static partial class TamedTrollSpeed
                         b.FactorSet.ToString("0.00", CultureInfo.InvariantCulture) + "): jog " + c.m_speed.ToString("F1", CultureInfo.InvariantCulture)
                         + ", walk " + c.m_walkSpeed.ToString("F1", CultureInfo.InvariantCulture) + ", run " + c.m_runSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s");
             b.FactorSet = factor;
-            ModLog.Check("TamedTrollSpeed: " + TrollTaming.Tag(c) + " run speed", c.m_runSpeed, b.Run * factor, 0.001,
+            ModLog.Check("TamedTrollSpeed: " + TrollTaming.Tag(c) + " run speed", c.m_runSpeed, b.Run * factor, CheckTolerance,
                 "m/s");
         }
 
@@ -356,7 +359,7 @@ internal static partial class TamedTrollSpeed
     {
         if (Time.time >= _nextSwimLog)
         {
-            _nextSwimLog = Time.time + 5f;
+            _nextSwimLog = Time.time + SwimLogPause;
             ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " swims at " + want.ToString("F1", CultureInfo.InvariantCulture) +
                            " m/s, real " + c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s (vanilla swim " +
                            b.SwimSpeed.ToString("F1", CultureInfo.InvariantCulture)
@@ -412,6 +415,8 @@ internal static partial class TamedTrollSpeed
     // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollSpeed_Free (MIGRATION_DECISIONS A5)
     internal static class Free
     {
+        private const float LogPause = 5f;
+
         internal static void Postfix(CharacterAnimEvent __instance)
         {
             Character c = EventCharacter(__instance);
@@ -457,7 +462,7 @@ internal static partial class TamedTrollSpeed
 
                 if (Time.time >= _nextLog)
                 {
-                    _nextLog = Time.time + 5f;
+                    _nextLog = Time.time + LogPause;
                     ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " animator speed " + was.ToString("F3", CultureInfo.InvariantCulture) +
                                    " -> " + now.ToString("F3", CultureInfo.InvariantCulture) + " (factor " + f.ToString("F2", CultureInfo.InvariantCulture) + ", real speed " +
                                    c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s, attack " + c.InAttack() + ")");

@@ -21,6 +21,10 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal sealed class BackpackVisual : MonoBehaviour
 {
+    private const float LogPause = 10f;
+    private const float HalfTurnDegrees = 180f;
+    private const double StatusPause = 10d;
+
     private const string RootName = "STT_Backpack";
     private const string Bone = "Spine2";
     private const float ScanSeconds = 2f;
@@ -86,11 +90,11 @@ internal sealed class BackpackVisual : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (ModLog.IsDue("BackpackVisual.status", 10d))
+        if (ModLog.IsDue("BackpackVisual.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BackpackVisual.status", 10d,
+                ModLog.Every("BackpackVisual.status", StatusPause,
                     "BackpackVisual: " + name + " backpack root " + (_root != null ? "present" : "missing"));
             }
         }
@@ -336,13 +340,13 @@ internal sealed class BackpackVisual : MonoBehaviour
             -ModSettings.BackpackBack.Value);
         _root.position = anchor + rot * offset;
         // local -Z of the data (the struts) points at the troll: the backpack's +Z = the troll's backward
-        _root.rotation = rot * Quaternion.Euler(ModSettings.BackpackPitch.Value, 180f + ModSettings.BackpackYaw.Value,
+        _root.rotation = rot * Quaternion.Euler(ModSettings.BackpackPitch.Value, HalfTurnDegrees + ModSettings.BackpackYaw.Value,
             ModSettings.BackpackRoll.Value);
         float parent = transform.lossyScale.x > 1e-4f ? transform.lossyScale.x : 1f;
         _root.localScale = Vector3.one * (ModSettings.BackpackScale.Value / parent);
         if (Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 10f;
+            _nextLog = Time.time + LogPause;
             ModLog.Verbose("BackpackVisual: " + name + " backpack at " + _root.position.ToString("F2", CultureInfo.InvariantCulture) + ", " +
                            (anchor - transform.position).y.ToString("F2", CultureInfo.InvariantCulture) + " m above the troll's feet (spine), scale "
                            + ModSettings.BackpackScale.Value + " (parent " + parent.ToString("F3", CultureInfo.InvariantCulture) +

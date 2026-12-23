@@ -12,6 +12,13 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Spawn helpers of the test hooks (split from TestHooks.cs: class-size gate G04).</summary>
 internal static partial class TestHooks
 {
+    private const int MostHits = 8;
+    private const int LayerCount = 32;
+    private const float BodyTopMetres = 6f;
+    private const float PushedMetres = 0.1f;
+    private const float AboveGround = 0.3f;
+    private const float TinySquare = 0.01f;
+
     private static GameObject Spawn(float dx, float dz, float minMetres)
     {
         Player p = Player.m_localPlayer;
@@ -27,13 +34,13 @@ internal static partial class TestHooks
 
         if (off.magnitude < minMetres)
         {
-            off = (off.sqrMagnitude > 0.01f ? off.normalized : -p.transform.forward) * minMetres;
+            off = (off.sqrMagnitude > TinySquare ? off.normalized : -p.transform.forward) * minMetres;
         }
 
         Vector3 at = p.transform.position + off;
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
         ModLog.Info("TestHooks: troll spawned " + off.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m from the player at " +
-                    at.ToString("F0", CultureInfo.InvariantCulture) + (off.magnitude > new Vector2(dx, dz).magnitude + 0.1f
+                    at.ToString("F0", CultureInfo.InvariantCulture) + (off.magnitude > new Vector2(dx, dz).magnitude + PushedMetres
                         ? " (pushed out to " + minMetres + " m)"
                         : ""));
         ModLog.Info("TestHooks: ground under the spawn " + GroundProbe(at));
@@ -68,7 +75,7 @@ internal static partial class TestHooks
         // only SOLID colliders on layers a character collides with: physics pushes the troll out of those, not out of
         // triggers or canopy "viewblock" volumes (bodyspace-focus run: with every layer + triggers the canopy of
         // farm-chops-tree's planted tree 11 m away counted and the test lost its tree)
-        foreach (Collider c in Physics.OverlapCapsule(at + Vector3.up * 2f, at + Vector3.up * 6f, 2f, CharacterMask(),
+        foreach (Collider c in Physics.OverlapCapsule(at + Vector3.up * 2f, at + Vector3.up * BodyTopMetres, 2f, CharacterMask(),
                      QueryTriggerInteraction.Ignore))
         {
             ZNetView v = c.GetComponentInParent<ZNetView>();
@@ -89,7 +96,7 @@ internal static partial class TestHooks
     {
         int layer = LayerMask.NameToLayer("character");
         int mask = 0;
-        for (int i = 0; i < 32; i++)
+        for (int i = 0; i < LayerCount; i++)
         {
             if (!Physics.GetIgnoreLayerCollision(layer, i))
             {
@@ -116,7 +123,7 @@ internal static partial class TestHooks
         int n = 0;
         foreach (RaycastHit h in hits)
         {
-            if (n++ >= 8)
+            if (n++ >= MostHits)
             {
                 break;
             }

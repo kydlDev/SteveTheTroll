@@ -17,6 +17,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal sealed partial class TrollFarmer
 {
+    private const float Halved = 0.5f;
+
     internal void StartTravel(Vector3 to, bool toRememberedSpot = false)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.StartTravel", RuleLog.StatusSeconds))
@@ -191,7 +193,7 @@ internal sealed partial class TrollFarmer
         else
         {
             Movement.MoveTo(dt, d > FarWalkMetres ? FarmHomeTrip.Waypoint(transform.position, _travelTo) : _travelTo,
-                TravelArriveMetres * 0.5f, true);
+                TravelArriveMetres * Halved, true);
             result = Travelling;
         }
 

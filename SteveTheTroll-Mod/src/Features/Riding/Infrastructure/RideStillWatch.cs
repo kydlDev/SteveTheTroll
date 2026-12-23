@@ -17,6 +17,8 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed class RideStillWatch
 {
+    private const float CentimetresPerMetre = 100f;
+
     private float _expectedAt;
     private Vector3 _settledAt;
     private bool _started;
@@ -59,7 +61,7 @@ internal sealed class RideStillWatch
     {
         Vector3 pos = troll.transform.position;
         Vector3 v = troll.GetVelocity();
-        SpeedXZCm = new Vector2(v.x, v.z).magnitude * 100f;
+        SpeedXZCm = new Vector2(v.x, v.z).magnitude * CentimetresPerMetre;
         // lab run a26-t1, ride-busy-mount: a troll mounted in the middle of its walk (3.6 m/s) was judged at once, its
         // 56 cm roll-out counted as drift. The mount itself is "movement expected": the first frame starts the settle
         // time like a released key does
@@ -86,7 +88,7 @@ internal sealed class RideStillWatch
             }
 
             drift = new Vector2(pos.x - _settledAt.x, pos.z - _settledAt.z).magnitude;
-            DriftCm = Mathf.Max(DriftCm, drift * 100f);
+            DriftCm = Mathf.Max(DriftCm, drift * CentimetresPerMetre);
         }
 
         StillVerdict verdict = RideStill.Judge(movementExpected, now - _expectedAt, drift);

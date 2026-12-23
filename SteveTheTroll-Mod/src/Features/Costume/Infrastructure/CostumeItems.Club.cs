@@ -16,6 +16,13 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 /// <summary>The Troll Club half of CostumeItems (split out so the class stays under the size limit).</summary>
 internal static partial class CostumeItems
 {
+    private const double CheckTolerance = 0.001;
+    private const float ColorChannel = 255f;
+    private const int BestQuality = 4;
+    private const int TwoPieces = 2;
+    private const int ThistlesNeeded = 10;
+    private const int WoodPerUpgrade = 5;
+
     private static bool AddClub()
     {
         GameObject part = Part(BundleAssets.ClubParts, "attach/model");
@@ -37,10 +44,10 @@ internal static partial class CostumeItems
             CraftingStation = "piece_workbench",
             MinStationLevel = 1
         };
-        cfg.AddRequirement("RoundLog", 15, 5); // D-071: core wood
-        cfg.AddRequirement("FineWood", 15, 5);
-        cfg.AddRequirement("Thistle", 10);
-        cfg.AddRequirement("TrollHide", 2);
+        cfg.AddRequirement("RoundLog", 15, WoodPerUpgrade); // D-071: core wood
+        cfg.AddRequirement("FineWood", 15, WoodPerUpgrade);
+        cfg.AddRequirement("Thistle", ThistlesNeeded);
+        cfg.AddRequirement("TrollHide", TwoPieces);
         Icon(cfg, BundleAssets.TrollClubIcon);
         ClonedItem item = ItemKit.Clone(ClubName, "SledgeIron", cfg);
         if (item.ItemPrefab == null || item.ItemDrop == null)
@@ -85,30 +92,30 @@ internal static partial class CostumeItems
         float knock = s.m_attackForce;
         s.m_attackForce = knock * ClubKnockbackFactor;
         s.m_maxQuality = MaxQuality;
-        s.m_toolTier = Mathf.Max(s.m_toolTier, 2); // mines copper / tin / silver like an iron pickaxe
+        s.m_toolTier = Mathf.Max(s.m_toolTier, TwoPieces); // mines copper / tin / silver like an iron pickaxe
         float slow = s.m_movementModifier;
         s.m_movementModifier = 0f; // D-081 (user: 'no slowing down' - the sledge's -15 %)
         float dur = s.m_maxDurability;
         s.m_maxDurability = ClubDurability; // D-082 (user: 'club durability, set that to 500')
         string secondary = ClubSecondary(s);
         bool added = ItemKit.Publish("club", item, cfg, KyKind.Item);
-        SlipperUpgradeCostPatch.Track(ClubName, 4);
+        SlipperUpgradeCostPatch.Track(ClubName, BestQuality);
         ModLog.Verbose("CostumeItems: " + ClubName + " (from SledgeIron) added " + added + ": sledge meshes removed " +
                        hidden + ", damage blunt " + s.m_damages.m_blunt + " chop " + s.m_damages.m_chop
                        + " pickaxe " + s.m_damages.m_pickaxe + " (+" + ClubBluntPerLevel + "/" + ClubChopPerLevel +
                        "/" + ClubPickaxePerLevel + "), vanilla blunt " + v.m_blunt + ", knockback " + knock + " -> " +
                        s.m_attackForce
                        + ", secondary " + secondary + ", durability " + dur + " -> " + s.m_maxDurability +
-                       ", movement " + (slow * 100f).ToString("0", CultureInfo.InvariantCulture) + " % -> 0 %, stagger x" +
+                       ", movement " + (slow * Percent).ToString("0", CultureInfo.InvariantCulture) + " % -> 0 %, stagger x" +
                        (s.m_attack != null ? s.m_attack.m_staggerMultiplier.ToString("F2", CultureInfo.InvariantCulture) : "?") + ", tool tier " +
                        s.m_toolTier + ", skill " + s.m_skillType + ", two-handed " +
                        (s.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon));
-        ModLog.Check("CostumeItems: club blunt at quality 4", s.m_damages.m_blunt + s.m_damagesPerLevel.m_blunt * 3,
-            255f, 0.001, "");
-        ModLog.Check("CostumeItems: club chop at quality 4", s.m_damages.m_chop + s.m_damagesPerLevel.m_chop * 3, 110f,
-            0.001, "");
+        ModLog.Check("CostumeItems: club blunt at quality 4", s.m_damages.m_blunt + s.m_damagesPerLevel.m_blunt * UpgradesToBest,
+            ColorChannel, 0.001, "");
+        ModLog.Check("CostumeItems: club chop at quality 4", s.m_damages.m_chop + s.m_damagesPerLevel.m_chop * UpgradesToBest, 110f,
+            CheckTolerance, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
-            s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * 3, 110f, 0.001, "");
+            s.m_damages.m_pickaxe + s.m_damagesPerLevel.m_pickaxe * UpgradesToBest, 110f, 0.001, "");
         bool addClub = added;
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.AddClub:103", RuleLog.StatusSeconds))
         {
@@ -153,7 +160,7 @@ internal static partial class CostumeItems
                    " m, angle " + a.m_attackAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg, damage x" + a.m_damageMultiplier
                    + ", stamina " + a.m_attackStamina.ToString("F0", CultureInfo.InvariantCulture) + ", from " + ClubSecondaryFrom + "'s " +
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
-        ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, 0.001,
+        ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage, CheckTolerance,
             "x");
         string clubSecondary = d;
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ClubSecondary:141", RuleLog.StatusSeconds))

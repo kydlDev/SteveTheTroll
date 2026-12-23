@@ -17,6 +17,9 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollHomeSpot
 {
+    private const float RoofMetres = 40f;
+    private const float AboveGround = 0.2f;
+
     internal const int PerRing = 24;
     internal const int Rings = 6;
     internal const float RingStep = 3f;
@@ -116,8 +119,8 @@ internal static class TrollHomeSpot
             }
 
             // not inside a piece, and not under a roof (= inside a house)
-            free = !Physics.CheckSphere(at + Vector3.up * (TrollRadius + 0.2f), TrollRadius, _pieceMask) &&
-                   !Physics.Raycast(at + Vector3.up * 1f, Vector3.up, 40f, _roofMask);
+            free = !Physics.CheckSphere(at + Vector3.up * (TrollRadius + AboveGround), TrollRadius, _pieceMask) &&
+                   !Physics.Raycast(at + Vector3.up * 1f, Vector3.up, RoofMetres, _roofMask);
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHomeSpot.Free:125", RuleLog.StatusSeconds))

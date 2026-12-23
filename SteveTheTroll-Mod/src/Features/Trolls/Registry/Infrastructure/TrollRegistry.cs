@@ -23,6 +23,9 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// </summary>
 internal static partial class TrollRegistry
 {
+    private const int IdLength = 12;
+    private const double SlowLogSeconds = 5d;
+
     internal const string DataKey = "stevethetroll_trolls";
     internal const string IdKey = "stt_id";
     internal const string FocusKey = "stt_focus";
@@ -187,7 +190,7 @@ internal static partial class TrollRegistry
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollRegistry.slow", 5d,
+                ModLog.Every("TrollRegistry.slow", SlowLogSeconds,
                     $"TrollRegistry: slow tick {total:F1} ms - ledger scan slice {(scanDone - start) * f:F1} ms, frozen " +
                     $"watch {(frozenDone - scanDone) * f:F1} ms, ledger tick {(ledgerDone - frozenDone) * f:F1} ms, " +
                     $"refresh + save {(refreshDone - ledgerDone) * f:F1} ms (reading the trolls {_lastReadMs:F1} " +
@@ -215,7 +218,7 @@ internal static partial class TrollRegistry
         ZNetView view = troll.GetComponent<ZNetView>();
         if (id.Length == 0 && view != null && view.IsOwner())
         {
-            id = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture).Substring(0, 12);
+            id = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture).Substring(0, IdLength);
             zdo.Set(IdKey, id);
             ModLog.Verbose("TrollRegistry: " + TrollTaming.Tag(troll) + " got id " + id);
         }

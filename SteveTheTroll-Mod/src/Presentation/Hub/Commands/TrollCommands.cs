@@ -29,6 +29,9 @@ namespace SteveTheTroll.Presentation.Hub.Commands;
 /// </summary>
 internal static class TrollCommands
 {
+    private const int MaxScanSteps = 10000;
+    private const float Overkill = 10f;
+
     private const float BehindMetres = 4f,
         SideMetres = 2f,
         PendingSeconds = 20f,
@@ -187,7 +190,7 @@ internal static class TrollCommands
     {
         var hit = new HitData { m_point = troll.transform.position, m_dir = Vector3.down };
         float before = troll.GetHealth();
-        hit.m_damage.m_damage = Mathf.Max(troll.GetMaxHealth(), before) * 10f;
+        hit.m_damage.m_damage = Mathf.Max(troll.GetMaxHealth(), before) * Overkill;
         troll.Damage(hit);
         Notify.Show(Loc.T("stevethetroll_kill_done", shown), Notify.Kind.Death);
         ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health " + before.ToString("F0", CultureInfo.InvariantCulture) +
@@ -353,7 +356,7 @@ internal static class TrollCommands
             do
             {
                 scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-            } while (!scanDone && guard++ < 10000);
+            } while (!scanDone && guard++ < MaxScanSteps);
 
             found = list.Find(z => z != null && z.GetString(TrollRegistry.IdKey) == id);
         }

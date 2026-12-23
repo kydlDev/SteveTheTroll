@@ -14,6 +14,8 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 /// </summary>
 internal sealed class RecoveryMachine
 {
+    private const int Second = 2;
+
     private float _stageStart;
 
     internal RecoveryMachine()
@@ -94,7 +96,7 @@ internal sealed class RecoveryMachine
         DetourNumber = 0;
         Leg = 0;
         HeadOn = false;
-        RightFirst = failedCycles % 2 == 0;
+        RightFirst = failedCycles % Second == 0;
     }
 
     /// One frame. stuck = seconds without progress, sustained = seconds of continuous progress, rageable = the
@@ -164,7 +166,7 @@ internal sealed class RecoveryMachine
         }
 
         RecoveryCmd cmd;
-        if (DetourNumber == 2 && Leg == 0)
+        if (DetourNumber == Second && Leg == 0)
         {
             Leg = 1;
             _stageStart = now;
@@ -212,7 +214,7 @@ internal sealed class RecoveryMachine
             _stageStart = frame.Now;
             cmd = RecoveryCmd.StartRage;
         }
-        else if (frame.LedgeOk && !LedgeUsed && (frame.CliffAhead || DetoursDone >= 2))
+        else if (frame.LedgeOk && !LedgeUsed && (frame.CliffAhead || DetoursDone >= Second))
         {
             // Item 5: a cliff on the way is not a thing to turn around - the troll walks over it first; after both
             // detours the ledge walk is the last rung before the cycle fails
@@ -221,7 +223,7 @@ internal sealed class RecoveryMachine
             _stageStart = frame.Now;
             cmd = RecoveryCmd.StartLedge;
         }
-        else if (DetoursDone >= 2)
+        else if (DetoursDone >= Second)
         {
             cmd = RecoveryCmd.CycleFailed;
         }

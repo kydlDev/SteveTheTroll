@@ -15,6 +15,10 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed class ThrownRock : MonoBehaviour
 {
+    private const float ArcPerMetre = 0.12f;
+    private const double FlightLogSeconds = 0.5d;
+    private const float SpinDegrees = 540f;
+
     private const string PrefabName = "troll_throw_projectile";
     private Vector3 _start;
     private float _startedAt;
@@ -37,11 +41,11 @@ internal sealed class ThrownRock : MonoBehaviour
             Vector3 end = _target.GetCenterPoint();
             Vector3 pos = Vector3.Lerp(_start, end, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * _apex);
             transform.position = pos;
-            transform.Rotate(540f * Time.deltaTime, 360f * Time.deltaTime, 0f);
+            transform.Rotate(SpinDegrees * Time.deltaTime, 360f * Time.deltaTime, 0f);
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ThrownRock.Update", 0.5d,
+                ModLog.Every("ThrownRock.Update", FlightLogSeconds,
                     $"ThrownRock.Update: stone at {pos:F1}, {(1f - t) * _seconds:F2} s from {_target}");
             }
         }
@@ -67,7 +71,7 @@ internal sealed class ThrownRock : MonoBehaviour
             rock._damage = damage;
             float distance = Vector3.Distance(from, target.GetCenterPoint());
             rock._seconds = SkyRules.FlightSeconds(distance);
-            rock._apex = 1f + distance * 0.12f;
+            rock._apex = 1f + distance * ArcPerMetre;
             rock._startedAt = Time.time;
         }
 

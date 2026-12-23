@@ -16,6 +16,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CombatTestHooks
 {
+    private const float NeverSeconds = 100000f;
+
     /// Creatures stt.freezeMob froze (cleared by stt.reset).
     internal static readonly HashSet<Character> Frozen = new();
 
@@ -141,7 +143,7 @@ internal static partial class CombatTestHooks
     {
         MonsterAI ai = troll.GetComponent<MonsterAI>();
         ai.m_randomMoveRange = 0f;
-        ai.m_randomMoveInterval = 100000f;
+        ai.m_randomMoveInterval = NeverSeconds;
         ModLog.Info("CombatTestHooks: " + TrollTaming.Tag(troll.GetComponent<Humanoid>()) + " stays put when idle");
         return true;
     }

@@ -18,6 +18,9 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
 {
+    private const int BoxCorners = 8;
+    private const float FallbackMetres = 3f;
+
     internal int Index;
     internal Character Troll;
 
@@ -66,7 +69,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
                 $"BackpackChest.GetHoverOffset: returns 3f (tick {Environment.TickCount})");
         }
 
-        return 3f;
+        return FallbackMetres;
     }
 
     public bool Interact(Humanoid user, bool hold, bool alt)
@@ -174,7 +177,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
     private static void AddCorners(GameObject copy, MeshFilter mf, List<Vector3> points)
     {
         Bounds mb = mf.sharedMesh.bounds;
-        for (int k = 0; k < 8; k++)
+        for (int k = 0; k < BoxCorners; k++)
         {
             Vector3 corner = mb.center + Vector3.Scale(mb.extents,
                 new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));

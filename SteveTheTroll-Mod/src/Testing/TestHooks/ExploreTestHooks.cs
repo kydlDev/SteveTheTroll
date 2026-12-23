@@ -18,6 +18,12 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class ExploreTestHooks
 {
+    private const int MostShown = 5;
+    private const float DepotMetres = 40f;
+    private const float TeleportSeconds = 15f;
+    private const int MaxScanSteps = 10000;
+    private const int Passes = 2;
+
     private static float _depotTeleportAt = -100f;
     private static float _emptySince = -1f;
 
@@ -68,7 +74,7 @@ internal static class ExploreTestHooks
         Player p = Player.m_localPlayer;
         var list = new List<TrollFarming.Candidate>();
         int n = 0;
-        for (int pass = 0; pass < 2; pass++)
+        for (int pass = 0; pass < Passes; pass++)
         {
             TrollFarming.Gather(p.transform.position, radius, list);
             foreach (TrollFarming.Candidate c in list)
@@ -110,7 +116,7 @@ internal static class ExploreTestHooks
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
-        } while (!scanDone && guard++ < 10000);
+        } while (!scanDone && guard++ < MaxScanSteps);
 
         ZDO best = null;
         float bestD = float.MaxValue;
@@ -137,7 +143,7 @@ internal static class ExploreTestHooks
 
         ZNetView inst = ZNetScene.instance.FindInstance(best);
         bool live = inst != null;
-        if (bestD > 40f && Time.time - _depotTeleportAt > 15f)
+        if (bestD > 40f && Time.time - _depotTeleportAt > TeleportSeconds)
         {
             _depotTeleportAt = Time.time;
             Vector3 to = best.GetPosition() + new Vector3(6f, 0f, 0f);
@@ -149,7 +155,7 @@ internal static class ExploreTestHooks
 
         ModLog.Info("ExploreTestHooks: nearDepot - nearest depot chest " + bestD.ToString("F0", CultureInfo.InvariantCulture) +
                     " m away, scene object " + live);
-        return bestD <= 40f && live;
+        return bestD <= DepotMetres && live;
     }
 
     /// Run 152341: stt.clearSources destroyed 11 sources and 0.5 s later 43 were back in Gather (rocks and a stump
@@ -204,7 +210,7 @@ internal static class ExploreTestHooks
         int shown = 0;
         foreach (TrollFarming.Candidate c in list)
         {
-            if (c.G == null || shown >= 5)
+            if (c.G == null || shown >= MostShown)
             {
                 continue;
             }

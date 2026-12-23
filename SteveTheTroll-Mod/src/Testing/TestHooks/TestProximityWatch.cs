@@ -18,6 +18,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal sealed class TestProximityWatch : MonoBehaviour
 {
+    private const float LogPause = 5f;
+    private const float CheckPause = 0.25f;
+
     internal const float ContactMetres = 4f;
     private static readonly Dictionary<int, float> LastLog = new();
     private float _next;
@@ -39,7 +42,7 @@ internal sealed class TestProximityWatch : MonoBehaviour
             return;
         }
 
-        _next = Time.time + 0.25f;
+        _next = Time.time + CheckPause;
         Vector3 me = transform.position;
         foreach (Character c in Character.GetAllCharacters())
         {
@@ -61,7 +64,7 @@ internal sealed class TestProximityWatch : MonoBehaviour
             Closest = Mathf.Min(Closest, m);
             int id = c.GetInstanceID();
             float last;
-            if (LastLog.TryGetValue(id, out last) && Time.time - last < 5f)
+            if (LastLog.TryGetValue(id, out last) && Time.time - last < LogPause)
             {
                 continue;
             }

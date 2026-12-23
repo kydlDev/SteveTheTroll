@@ -16,6 +16,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal static class RagePreview
 {
+    private const float AboveGround = 0.5f;
+
     private const float Ahead = 8f;
     private const float RetrySeconds = 2f;
 
@@ -65,7 +67,7 @@ internal static class RagePreview
         }
 
         Vector3 at = player.transform.position + player.transform.forward * Ahead;
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
         GameObject go = Object.Instantiate(prefab, at, Quaternion.identity);
         Tameable tame = go.GetComponent<Tameable>();
         if (tame != null)

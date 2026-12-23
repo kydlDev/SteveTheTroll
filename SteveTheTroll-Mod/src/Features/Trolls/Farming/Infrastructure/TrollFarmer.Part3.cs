@@ -19,6 +19,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// step, at most once per LogSeconds. Diagnostics only - it changes nothing.
 internal sealed partial class TrollFarmer
 {
+    private const double StatusPause = 5d;
+
     private const float StepStallSeconds = 5f;
     private const float StepStallLogSeconds = 10f;
     private float _lastStep = -1f;
@@ -30,11 +32,11 @@ internal sealed partial class TrollFarmer
     private void Update()
     {
         _statusKey ??= "TrollFarmer.status." + GetInstanceID();
-        if (Target != null && ModLog.IsDue(_statusKey, 5d))
+        if (Target != null && ModLog.IsDue(_statusKey, StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every(_statusKey, 5d, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
+                ModLog.Every(_statusKey, StatusPause, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
                                              ", last farming step " + (_lastStep < 0f
                                                  ? "never"
                                                  : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s ago") +

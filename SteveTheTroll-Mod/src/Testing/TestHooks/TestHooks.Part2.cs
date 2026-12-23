@@ -19,6 +19,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// <summary>Part 2 of TestHooks (split out so the class stays under the size limit).</summary>
 internal static partial class TestHooks
 {
+    private const int MaxScanSteps = 10000;
+
     /// Quantity of `prefab` in every depot chest of this player (from the chests' ZDOs: works where the depot area is
     /// not loaded).
     private static int DepotQuantity(string prefab)
@@ -89,7 +91,7 @@ internal static partial class TestHooks
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, list, ref idx);
-        } while (!scanDone && guard++ < 10000);
+        } while (!scanDone && guard++ < MaxScanSteps);
 
         foreach (ZDO z in list)
         {

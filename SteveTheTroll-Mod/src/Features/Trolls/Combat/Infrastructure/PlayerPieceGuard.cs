@@ -24,6 +24,8 @@ internal static class PlayerPieceGuard
     // A5)
     internal static class GuardDamage
     {
+        private const int MostRemembered = 500;
+
         internal static bool Prefix(WearNTear __instance, HitData hit)
         {
             Character attacker = hit != null && __instance != null && ModSettings.On ? hit.GetAttacker() : null;
@@ -48,7 +50,7 @@ internal static class PlayerPieceGuard
         // A troll hit a player-built piece (no damage): says so once per piece.
         private static void SayOnce(WearNTear piece, Character attacker)
         {
-            if (Said.Count > 500)
+            if (Said.Count > MostRemembered)
             {
                 Said.Clear();
             }

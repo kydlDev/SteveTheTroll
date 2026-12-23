@@ -19,6 +19,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 // unchanged.
 internal static partial class TrollGuard
 {
+
     // D-176 (attack-key-creature, run 213113: the target was gone a few frames after it was set): the game's AI dropped
     // the forced target between two steps - counted and logged, and applied again.
     private static void Reapply(MonsterAI ai, Character t)
@@ -28,7 +29,7 @@ internal static partial class TrollGuard
             _dropped++;
             if (Time.time >= _nextDropLog)
             {
-                _nextDropLog = Time.time + 5f;
+                _nextDropLog = Time.time + LogPause;
                 ModLog.Info("TrollGuard: " + TrollTaming.Tag(ai) + " the game's AI dropped the forced target " +
                             t.name + " (" + (Target(ai) == null ? "none" : Target(ai).name) +
                             " instead; " + _dropped + " time(s) so far) - applied again");

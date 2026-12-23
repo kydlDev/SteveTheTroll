@@ -13,6 +13,8 @@ namespace SteveTheTroll.Core;
 /// </summary>
 internal sealed class TickStats
 {
+    private const double LogSeconds = 5d;
+
     internal const int Capacity = 4096;
     private readonly long[] _bytes = new long[Capacity];
 
@@ -149,9 +151,9 @@ internal sealed class TickStats
     /// Adds one tick. Expected outcome: Count grows by one until the ring is full, then the oldest sample is replaced.
     internal void Add(double ms, long allocatedBytes, bool collected)
     {
-        if (RuleLog.Due("TickStats.Add", 5d))
+        if (RuleLog.Due("TickStats.Add", LogSeconds))
         {
-            RuleLog.Every("TickStats.Add", 5d,
+            RuleLog.Every("TickStats.Add", LogSeconds,
                 $"TickStats.Add(ms={ms:F3}, allocatedBytes={allocatedBytes}, collected={collected})");
         }
 
@@ -183,9 +185,9 @@ internal sealed class TickStats
     /// the largest sample at 100.
     internal double Percentile(double percent)
     {
-        if (RuleLog.Due("TickStats.Percentile", 5d))
+        if (RuleLog.Due("TickStats.Percentile", LogSeconds))
         {
-            RuleLog.Every("TickStats.Percentile", 5d, $"TickStats.Percentile(percent={percent}) over {Count} tick(s)");
+            RuleLog.Every("TickStats.Percentile", LogSeconds, $"TickStats.Percentile(percent={percent}) over {Count} tick(s)");
         }
 
         int n = Count;
@@ -218,9 +220,9 @@ internal sealed class TickStats
     /// list.
     internal static int RankIndex(int n, double percent)
     {
-        if (RuleLog.Due("TickStats.RankIndex", 5d))
+        if (RuleLog.Due("TickStats.RankIndex", LogSeconds))
         {
-            RuleLog.Every("TickStats.RankIndex", 5d, $"TickStats.RankIndex(n={n}, percent={percent})");
+            RuleLog.Every("TickStats.RankIndex", LogSeconds, $"TickStats.RankIndex(n={n}, percent={percent})");
         }
 
         if (n <= 0)
@@ -248,9 +250,9 @@ internal sealed class TickStats
     /// One line for the log. Expected outcome: names count, mean, p50 / p95 / p99, worst and the allocation per tick.
     public override string ToString()
     {
-        if (RuleLog.Due("TickStats.ToString", 5d))
+        if (RuleLog.Due("TickStats.ToString", LogSeconds))
         {
-            RuleLog.Every("TickStats.ToString", 5d, $"TickStats.ToString: {Count} tick(s) held");
+            RuleLog.Every("TickStats.ToString", LogSeconds, $"TickStats.ToString: {Count} tick(s) held");
         }
 
         string toString =
@@ -272,6 +274,8 @@ internal sealed class TickStats
 /// </summary>
 internal static class TickStatsBook
 {
+    private const double BookLogSeconds = 5d;
+
     private static readonly Dictionary<string, TickStats> Books = new();
 
     /// Whether Plugin.Run records. Set by the test hooks (stt.tickStatsStart / Stop).
@@ -280,9 +284,9 @@ internal static class TickStatsBook
     /// Records one tick of `name`. Expected outcome: the stats of `name` (created at the first tick) hold the sample.
     internal static void Record(string name, double ms, long allocatedBytes, bool collected)
     {
-        if (RuleLog.Due("TickStatsBook.Record", 5d))
+        if (RuleLog.Due("TickStatsBook.Record", BookLogSeconds))
         {
-            RuleLog.Every("TickStatsBook.Record", 5d,
+            RuleLog.Every("TickStatsBook.Record", BookLogSeconds,
                 $"TickStatsBook.Record(name={name}, ms={ms:F3}, allocatedBytes={allocatedBytes}, " +
                 $"collected={collected})");
         }
@@ -300,9 +304,9 @@ internal static class TickStatsBook
     /// The stats of `name`, null when it never ticked. Expected outcome: null for an unknown name.
     internal static TickStats Get(string name)
     {
-        if (RuleLog.Due("TickStatsBook.Get", 5d))
+        if (RuleLog.Due("TickStatsBook.Get", BookLogSeconds))
         {
-            RuleLog.Every("TickStatsBook.Get", 5d, $"TickStatsBook.Get(name={name})");
+            RuleLog.Every("TickStatsBook.Get", BookLogSeconds, $"TickStatsBook.Get(name={name})");
         }
 
         TickStats s;
@@ -318,9 +322,9 @@ internal static class TickStatsBook
     /// The names recorded so far, sorted. Expected outcome: empty after Reset.
     internal static List<string> Names()
     {
-        if (RuleLog.Due("TickStatsBook.Names", 5d))
+        if (RuleLog.Due("TickStatsBook.Names", BookLogSeconds))
         {
-            RuleLog.Every("TickStatsBook.Names", 5d, $"TickStatsBook.Names: {Books.Count} name(s)");
+            RuleLog.Every("TickStatsBook.Names", BookLogSeconds, $"TickStatsBook.Names: {Books.Count} name(s)");
         }
 
         var names = new List<string>(Books.Keys);
@@ -338,9 +342,9 @@ internal static class TickStatsBook
     /// Forgets every recorded tick (the names too). Expected outcome: no names left.
     internal static void Reset()
     {
-        if (RuleLog.Due("TickStatsBook.Reset", 5d))
+        if (RuleLog.Due("TickStatsBook.Reset", BookLogSeconds))
         {
-            RuleLog.Every("TickStatsBook.Reset", 5d, $"TickStatsBook.Reset: forgets {Books.Count} name(s)");
+            RuleLog.Every("TickStatsBook.Reset", BookLogSeconds, $"TickStatsBook.Reset: forgets {Books.Count} name(s)");
         }
 
         Books.Clear();

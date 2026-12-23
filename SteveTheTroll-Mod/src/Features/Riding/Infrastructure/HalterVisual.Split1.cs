@@ -13,6 +13,12 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 // unchanged.
 internal sealed partial class HalterVisual
 {
+    private const int MouthPoint = 3;
+    private const float SagShape = 4f;
+    private const int LastPoint = 4;
+    private const int CheekPoint = 2;
+    private const float NeckWidth = 1.25f;
+
     private void Apply()
     {
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.Apply", RuleLog.StatusSeconds))
@@ -85,7 +91,7 @@ internal sealed partial class HalterVisual
         SeatPoint.localRotation = lean * Quaternion.Euler(ModSettings.RideRiderPitch.Value,
             ModSettings.RideRiderYaw.Value, -ModSettings.RideRiderRoll.Value);
         SeatWidth();
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < CheekPoint; i++)
         {
             Rein(i);
         }
@@ -106,10 +112,10 @@ internal sealed partial class HalterVisual
             float wide = ModSettings.RideReinWiden.Value;
             Vector3[] way = _way;
             way[0] = a;
-            way[1] = _head.TransformPoint(new Vector3(side * 1.25f * wide, 6.25f, 1.25f));
-            way[2] = _head.TransformPoint(new Vector3(side * 1.05f * wide, 6.6f, 0.55f));
-            way[3] = _head.TransformPoint(new Vector3(side * 0.7f * wide, 6.85f, 0.28f));
-            way[4] = b;
+            way[1] = _head.TransformPoint(new Vector3(side * NeckWidth * wide, 6.25f, 1.25f));
+            way[CheekPoint] = _head.TransformPoint(new Vector3(side * 1.05f * wide, 6.6f, 0.55f));
+            way[MouthPoint] = _head.TransformPoint(new Vector3(side * 0.7f * wide, 6.85f, 0.28f));
+            way[LastPoint] = b;
             int lastWay = way.Length - 1;
             float sag = ModSettings.RideLeashSag.Value * (b - way[lastWay - 1]).magnitude;
             for (int k = 0; k < lr.positionCount; k++)
@@ -121,7 +127,7 @@ internal sealed partial class HalterVisual
                     way[Mathf.Min(sg + 2, lastWay)], lt);
                 if (sg == lastWay - 1)
                 {
-                    pos += Vector3.down * (sag * 4f * lt * (1f - lt));
+                    pos += Vector3.down * (sag * SagShape * lt * (1f - lt));
                 }
 
                 lr.SetPosition(k, pos);
@@ -186,7 +192,7 @@ internal sealed partial class HalterVisual
     // Warns about the first three slots that will show pink.
     private static void WarnPink(Renderer r, Material m, int count)
     {
-        if (count <= 3)
+        if (count <= MouthPoint)
         {
             string what = m == null ? "no material" : $"material {m.name} with an unsupported shader";
             ModLog.Warn($"HalterVisual: renderer {r.name} has {what} - it will show pink");

@@ -30,6 +30,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const int WoodPerStack = 20;
+    private const float HalfMetre = 0.5f;
+
     // D-172 (user 2026-11-02: "spawn trolls further from me (not behind me) so that they don't walk into player"): at
     // least 16 m (was 12) and in FRONT of the player (stt.reset faces the player along world +z, so a test's dz > 0 is
     // in front). A troll offset behind the player fails the step loudly instead of being moved silently.
@@ -237,7 +240,7 @@ internal static partial class TestHooks
     {
         Player p = Player.m_localPlayer;
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + HalfMetre;
         return SpawnTrollAt(at);
     }
 
@@ -248,7 +251,7 @@ internal static partial class TestHooks
     {
         Player p = Player.m_localPlayer;
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.5f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + HalfMetre;
         troll.transform.position = at;
         return at.ToString("F0", CultureInfo.InvariantCulture);
     }
@@ -356,14 +359,14 @@ internal static partial class TestHooks
     {
         ZDO z = TrollTaming.Zdo(troll.GetComponent<Character>());
         int n = 0;
-        while (n < 500 && BackpackStore.TryAdd(z, Item("Wood", 20), null) >= 0)
+        while (n < 500 && BackpackStore.TryAdd(z, Item("Wood", WoodPerStack), null) >= 0)
         {
             n++;
         }
 
         int had;
         Filled.TryGetValue(z.m_uid, out had);
-        Filled[z.m_uid] = had + n * 20; // D-174: item conservation (stt.followedConserved)
+        Filled[z.m_uid] = had + n * WoodPerStack; // D-174: item conservation (stt.followedConserved)
         // 2026-11-08 (agent24-w1: "240 stack(s) filled" - n counts the ADDS of 20 Wood, a stack holds 50, so the 96
         // slots took 240 adds): the stacks the pack really holds after the fill are what an unload must deliver (the
         // ledger counts stacks moved)

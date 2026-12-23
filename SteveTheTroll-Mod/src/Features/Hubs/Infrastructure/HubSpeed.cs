@@ -23,6 +23,12 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal static class HubSpeed
 {
+    private const float NoticeSeconds = 5f;
+    private const float NoticePause = 30f;
+    private const float SpeedTolerance = 0.001f;
+    private const float CheckSeconds = 2f;
+    private const float LongAgo = 10f;
+
     private static readonly Dictionary<int, Seen> Cache = new();
     private static float _nextNotice;
     private static float _nextTick;
@@ -79,7 +85,7 @@ internal static class HubSpeed
         Seen s;
         if (!Cache.TryGetValue(id, out s))
         {
-            s = new Seen { At = -10f, NearestM = -1f };
+            s = new Seen { At = -LongAgo, NearestM = -1f };
             Cache[id] = s;
         }
 
@@ -150,7 +156,7 @@ internal static class HubSpeed
         int slow = 0;
         if (Time.time >= _nextTick && ModSettings.HubsOn)
         {
-            _nextTick = Time.time + 2f;
+            _nextTick = Time.time + CheckSeconds;
             if (p != null)
             {
                 slow = CountSlow(p.GetPlayerID());
@@ -174,7 +180,7 @@ internal static class HubSpeed
         foreach (Character c in Character.GetAllCharacters())
         {
             bool own = c != null && !c.IsDead() && c.IsTamed() && TrollTaming.IsTroll(c) && TrollTaming.Owner(c) == me;
-            if (own && Factor(c, ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - 0.001f)
+            if (own && Factor(c, ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - SpeedTolerance)
             {
                 slow++;
             }
@@ -194,8 +200,8 @@ internal static class HubSpeed
     {
         if (slow > 0 && Time.time >= _nextNotice)
         {
-            _nextNotice = Time.time + 30f;
-            Notify.Timed(Loc.T("stevethetroll_hub_msg_half", HubRules.FarRadius.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Bad, 5f);
+            _nextNotice = Time.time + NoticePause;
+            Notify.Timed(Loc.T("stevethetroll_hub_msg_half", HubRules.FarRadius.ToString("0", CultureInfo.InvariantCulture)), Notify.Kind.Bad, NoticeSeconds);
             ModLog.Info("HubSpeed: " + slow + " own troll(s) work at half speed - no Troll Hub within " +
                         HubRules.FarRadius + " m");
         }

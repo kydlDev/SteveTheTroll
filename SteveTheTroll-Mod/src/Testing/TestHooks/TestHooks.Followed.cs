@@ -14,6 +14,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const double FollowedLogSeconds = 10.0;
+
     /// T-214 B1 / B2: the followed troll's ZDO still exists (its identity, owner, tame state and backpack live there).
     /// Expected outcome: true; false once the ZDO was destroyed.
     [TestHook("stt.followedZdoAlive")]
@@ -71,7 +73,7 @@ internal static partial class TestHooks
         ZDO z = FollowedZdo();
         if (z == null)
         {
-            ModLog.Every("TestHooks.followedBackpackAtMost", 10.0,
+            ModLog.Every("TestHooks.followedBackpackAtMost", FollowedLogSeconds,
                 "followed troll " + _followId + ": its ZDO (" + _follow +
                 ") is GONE - not a backpack that is too full");
             return z != null;
@@ -84,7 +86,7 @@ internal static partial class TestHooks
         {
             // 2026-11-08 (full11: "hook returned False" could mean a gone ZDO or stacks still inside): say which, and
             // what the unload ledger knows
-            ModLog.Every("TestHooks.followedBackpackAtMost", 10.0,
+            ModLog.Every("TestHooks.followedBackpackAtMost", FollowedLogSeconds,
                 "followed troll " + _followId + " holds " + used + " of " + slots + " stack(s), more than the " +
                 stacks + " allowed; " + UnloadLedgerText());
         }
@@ -126,7 +128,7 @@ internal static partial class TestHooks
         bool all = filled > 0 && known && e.Moved >= filled && e.LastLeft == 0;
         if (!all)
         {
-            ModLog.Every("TestHooks.followedUnloadedAll", 10.0,
+            ModLog.Every("TestHooks.followedUnloadedAll", FollowedLogSeconds,
                 "followed troll " + _followId + ": " + filled + " stack(s) filled; " + UnloadLedgerText());
         }
 

@@ -26,6 +26,10 @@ namespace SteveTheTroll.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
+    private const int HubTabOrder = 5;
+    private const int CostumeTabWidth = 3;
+    private const float CheckSeconds = 2f;
+
     internal const string SlippersId = "slippers",
         CostumeId = "costume",
         MyTrollsId = "mytrolls",
@@ -133,7 +137,7 @@ internal static class HubTabs
         bool added = false;
         if (Time.time >= _nextTick)
         {
-            _nextTick = Time.time + 2f;
+            _nextTick = Time.time + CheckSeconds;
             Player p = Player.m_localPlayer;
             if (p != null && p.m_customData != null)
             {
@@ -162,7 +166,7 @@ internal static class HubTabs
         bool added = false;
         if (_wantCostume && CostumeGateOpen(p) && !KyHub.HasTab(Plugin.ModGuid, CostumeId))
         {
-            added |= AddPage(CostumeId, "stevethetroll_tab_costume", ModelKyPages.Costume, 1, 3);
+            added |= AddPage(CostumeId, "stevethetroll_tab_costume", ModelKyPages.Costume, 1, CostumeTabWidth);
         }
 
         if (_wantTrolls && TrollsGateOpen(p) && !KyHub.HasTab(Plugin.ModGuid, TrollsId))
@@ -322,7 +326,7 @@ internal static class HubTabs
 
     private static bool AddHubPage()
     {
-        HubTab.Tab = KyHub.AddPage(Plugin.ModGuid, HubId, Loc.T("stevethetroll_hub_tab"), HubTab.Build, 5);
+        HubTab.Tab = KyHub.AddPage(Plugin.ModGuid, HubId, Loc.T("stevethetroll_hub_tab"), HubTab.Build, HubTabOrder);
         ModLog.Verbose("HubTabs: tab " + HubId + " " + (HubTab.Tab != null ? "added" : "FAILED"));
         return HubTab.Tab != null;
     }

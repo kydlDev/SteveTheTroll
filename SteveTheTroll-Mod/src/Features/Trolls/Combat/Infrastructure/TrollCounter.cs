@@ -35,6 +35,9 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal static class TrollCounter
 {
+    private const float IgnoredLogSeconds = 5f;
+    private const int MostRemembered = 200;
+
     private const int CounterSlams = 3;
     private const float CalmSeconds = 60f;
 
@@ -53,7 +56,7 @@ internal static class TrollCounter
         {
             s = new State();
             States[id] = s;
-            if (States.Count > 200)
+            if (States.Count > MostRemembered)
             {
                 States.Clear();
             }
@@ -124,7 +127,7 @@ internal static class TrollCounter
         }
         else if (answer == CounterResponse.Ignore)
         {
-            if (now - s.LastIgnoredLog > 5f)
+            if (now - s.LastIgnoredLog > IgnoredLogSeconds)
             {
                 s.LastIgnoredLog = now;
                 ModLog.Verbose("TrollCounter: " + TrollOrders.Shown(troll) + " ignores the hit of " + attacker.name +
@@ -284,6 +287,11 @@ internal static class TrollCounter
 /// </summary>
 internal sealed partial class TrollChase : MonoBehaviour
 {
+    private const float NoteSeconds = 2f;
+    private const float Percent = 100f;
+    private const float SphereMetres = 15f;
+    private const float RayMetres = 4f;
+
     private const float ChaseRange = 40f;
     private const float Gap = 0.05f;
     private const float LookAngle = 40f;
@@ -597,12 +605,12 @@ internal sealed partial class TrollChase : MonoBehaviour
     {
         RaycastHit hit;
         string blocker = "nothing in the straight line (4 m ray, 15 m body-wide cast)";
-        if (Physics.Raycast(chest, dir, out hit, 4f))
+        if (Physics.Raycast(chest, dir, out hit, RayMetres))
         {
             blocker = hit.collider.name + " of " + hit.collider.transform.root.name + " at " +
                       hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
         }
-        else if (Physics.SphereCast(chest, 0.7f, dir, out hit, 15f))
+        else if (Physics.SphereCast(chest, 0.7f, dir, out hit, SphereMetres))
         {
             blocker = "nothing within 4 m, a body-wide cast finds " + hit.collider.name + " of " +
                       hit.collider.transform.root.name + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
@@ -657,7 +665,7 @@ internal sealed partial class TrollChase : MonoBehaviour
                 {
                     ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + _drySwings +
                                 " swing(s) did not hurt " + Target.name + " - steps closer (to " +
-                                (ChaseRules.CloseFactor * 100f).ToString("0", CultureInfo.InvariantCulture) + " % of its reach)");
+                                (ChaseRules.CloseFactor * Percent).ToString("0", CultureInfo.InvariantCulture) + " % of its reach)");
                 }
             }
             else
@@ -686,7 +694,7 @@ internal sealed partial class TrollChase : MonoBehaviour
             return;
         }
 
-        _nextNote = Time.time + 2f;
+        _nextNote = Time.time + NoteSeconds;
         ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " does not swing at " +
                     (Target != null ? Target.name : "?") + " - " + why + " (" + distance.ToString("F1", CultureInfo.InvariantCulture) +
                     " m, reach " + reach.ToString("F1", CultureInfo.InvariantCulture) + " m, height difference " +

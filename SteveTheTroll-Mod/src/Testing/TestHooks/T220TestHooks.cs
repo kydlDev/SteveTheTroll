@@ -15,6 +15,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const float MillimetresPerMetre = 1000f;
+    private const float TenthsPerDegree = 10f;
+    private const float NearPlayerMetres = 80f;
+    private const float ViewDegrees = 60f;
+
     /// 1 when a WILD (not tamed) troll stands 45 .. 56 m from the player (flat) and in front of the player (within 60
     /// degrees of where he looks), else 0.
     [TestHook("stt.wildTrollAhead")]
@@ -33,7 +38,7 @@ internal static partial class TestHooks
             Vector3 to = c.transform.position - p.transform.position;
             to.y = 0f;
             float d = to.magnitude;
-            if (d >= 45f && d <= 56f && Vector3.Angle(fwd, to) <= 60f)
+            if (d >= 45f && d <= 56f && Vector3.Angle(fwd, to) <= ViewDegrees)
             {
                 ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1", CultureInfo.InvariantCulture) + " m from the player, " +
                             Vector3.Angle(fwd, to).ToString("F0", CultureInfo.InvariantCulture) + " degrees off his view");
@@ -61,7 +66,7 @@ internal static partial class TestHooks
         foreach (Character c in Character.GetAllCharacters())
         {
             if (c != null && !c.IsDead() && !c.IsTamed() && TrollTaming.IsTroll(c) &&
-                (c.transform.position - p.transform.position).magnitude <= 80f)
+                (c.transform.position - p.transform.position).magnitude <= NearPlayerMetres)
             {
                 n++;
             }
@@ -80,7 +85,7 @@ internal static partial class TestHooks
         foreach (Character c in Character.GetAllCharacters())
         {
             if (c != null && !c.IsTamed() && TrollTaming.IsTroll(c) &&
-                (c.transform.position - p.transform.position).magnitude <= 80f)
+                (c.transform.position - p.transform.position).magnitude <= NearPlayerMetres)
             {
                 found.Add(c);
             }
@@ -100,7 +105,7 @@ internal static partial class TestHooks
     {
         Vector3 d = a.transform.position - b.transform.position;
         d.y = 0f;
-        return Mathf.RoundToInt(d.magnitude * 100f);
+        return Mathf.RoundToInt(d.magnitude * CentimetresPerMetre);
     }
 
     /// Flat distance from a troll to the player in centimetres.
@@ -109,7 +114,7 @@ internal static partial class TestHooks
     {
         Vector3 d = troll.transform.position - Player.m_localPlayer.transform.position;
         d.y = 0f;
-        return Mathf.RoundToInt(d.magnitude * 100f);
+        return Mathf.RoundToInt(d.magnitude * CentimetresPerMetre);
     }
 
     /// Starts (on = 1) or stops (0) the camera sampler on the player: every frame it notes the camera's roll and how
@@ -143,7 +148,7 @@ internal static partial class TestHooks
     private static int CameraMaxRollTenths()
     {
         CameraSampler s = Player.m_localPlayer.GetComponent<CameraSampler>();
-        return s == null ? -1 : Mathf.RoundToInt(s.MaxRoll * 10f);
+        return s == null ? -1 : Mathf.RoundToInt(s.MaxRoll * TenthsPerDegree);
     }
 
     /// The largest movement of the camera between two frames in the troll's own space while sampled, in millimetres.
@@ -151,7 +156,7 @@ internal static partial class TestHooks
     private static int CameraMaxStepMm()
     {
         CameraSampler s = Player.m_localPlayer.GetComponent<CameraSampler>();
-        return s == null ? -1 : Mathf.RoundToInt(s.MaxStep * 1000f);
+        return s == null ? -1 : Mathf.RoundToInt(s.MaxStep * MillimetresPerMetre);
     }
 
     /// How many frames the sampler saw.

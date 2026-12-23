@@ -17,6 +17,8 @@ namespace SteveTheTroll.Presentation.Notifications;
 /// </summary>
 internal static class Notify
 {
+    private const float BelowTopPixels = 170f;
+
     private static TMP_Text _timed;
     private static float _timedUntil;
 
@@ -179,7 +181,7 @@ internal static class Notify
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
             rt.sizeDelta = new Vector2(1600f, 60f);
-            rt.anchoredPosition = new Vector2(0f, -170f);
+            rt.anchoredPosition = new Vector2(0f, -BelowTopPixels);
             _timed.alignment = TextAlignmentOptions.Top;
             _timed.textWrappingMode = TextWrappingModes.Normal;
             _timed.overflowMode = TextOverflowModes.Overflow;

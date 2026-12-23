@@ -27,6 +27,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class GapTestHooks
 {
+    private const float NothingNearCm = 1000f;
+    private const float NearMetres = 6f;
+    private const float AboveGround = 0.3f;
+    private const float LittleAboveGround = 0.2f;
+
     // ---- one troll per tree, friend detour (D-151)
     // ------------------------------------------------------------------------------------------------------
 
@@ -99,7 +104,7 @@ internal static partial class GapTestHooks
     {
         Player p = Player.m_localPlayer;
         Vector3 to = p.transform.position + new Vector3(0f, 0f, -back);
-        to.y = ZoneSystem.instance.GetGroundHeight(to) + 0.2f;
+        to.y = ZoneSystem.instance.GetGroundHeight(to) + LittleAboveGround;
         ArenaTestHooks.Place(p, to, Quaternion.identity);
 
         ModLog.Info("GapTestHooks: the player watches from " + to.ToString("F0", CultureInfo.InvariantCulture) + " (" + back.ToString("F0", CultureInfo.InvariantCulture) +
@@ -157,7 +162,7 @@ internal static partial class GapTestHooks
     {
         Player p = Player.m_localPlayer;
         Vector3 at = p.transform.position + new Vector3(dx, 0f, dz);
-        at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
+        at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
         GameObject go = Object.Instantiate(ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab), at,
             Quaternion.identity);
         ZNetView v = go.GetComponent<ZNetView>();
@@ -202,7 +207,7 @@ internal static partial class GapTestHooks
         MonsterAI ai = troll.GetComponent<MonsterAI>();
         float d = Vector3.Distance(troll.transform.position, Player.m_localPlayer.transform.position);
         bool follows = ai != null && ai.GetFollowTarget() != null;
-        return d <= Math.Max(6f, ModSettings.PlayerKeepOutRange.Value + 2f) && !follows
+        return d <= Math.Max(NearMetres, ModSettings.PlayerKeepOutRange.Value + 2f) && !follows
             ? "arrived"
             : "not arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m, follows " + follows + ")";
     }
@@ -355,7 +360,7 @@ internal static partial class GapTestHooks
     private static int HubSpeedPermille(GameObject troll)
     {
         return Mathf.RoundToInt(HubSpeed.Factor(troll.GetComponent<Character>(), ModSettings.TamedSpeedFactor.Value) *
-                                1000f);
+                                NothingNearCm);
     }
 
     /// The troll's APPLIED run speed against the prefab's, in per mille (what TamedTrollSpeed set on the instance).

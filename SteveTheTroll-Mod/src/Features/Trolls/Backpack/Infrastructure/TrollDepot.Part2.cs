@@ -14,6 +14,10 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// <summary>Part 2 of TrollDepot (split out so the class stays under the size limit).</summary>
 internal static partial class TrollDepot
 {
+    private const float RetrySeconds = 5f;
+    private const double RetryLogSeconds = 10d;
+    private const float HigherMetres = 0.1f;
+
     internal static void Mark(GameObject chest, long owner)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Mark", RuleLog.StatusSeconds))
@@ -353,7 +357,7 @@ internal static partial class TrollDepot
         foreach (ZNetView o in frames)
         {
             if (o != f && Flat(o.transform.position - f.transform.position) <= ColumnMatch &&
-                o.transform.position.y > f.transform.position.y + 0.1f)
+                o.transform.position.y > f.transform.position.y + HigherMetres)
             {
                 above = true;
             }
@@ -438,11 +442,11 @@ internal static partial class TrollDepot
     /// checked again every 5 s until it can go.
     internal static void Tick()
     {
-        if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.retry", 10d))
+        if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.retry", RetryLogSeconds))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollDepot.retry", 10d, "TrollDepot: " + Retry.Count +
+                ModLog.Every("TrollDepot.retry", RetryLogSeconds, "TrollDepot: " + Retry.Count +
                                                       " empty structure(s) waiting to be removed, next check in " +
                                                       Math.Max(0f, _nextRetry - Time.time).ToString("F1", CultureInfo.InvariantCulture) + " s");
             }
@@ -459,7 +463,7 @@ internal static partial class TrollDepot
             return;
         }
 
-        _nextRetry = Time.time + 5f;
+        _nextRetry = Time.time + RetrySeconds;
         var list = new List<Container>(Retry.Values);
         Retry.Clear();
         foreach (Container c in list)

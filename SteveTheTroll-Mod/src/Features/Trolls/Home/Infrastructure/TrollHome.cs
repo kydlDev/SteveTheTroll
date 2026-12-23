@@ -28,6 +28,8 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollHome
 {
+    private const int MaxScanSteps = 10000;
+
     private static readonly Action<BaseAI, Vector3> SetPatrolAt =
         AccessTools.MethodDelegate<Action<BaseAI, Vector3>>(AccessTools.Method(typeof(BaseAI), "SetPatrolPoint",
             new[] { typeof(Vector3) }));
@@ -214,7 +216,7 @@ internal static class TrollHome
             do
             {
                 scanDone = zm.GetAllZDOsWithPrefabIterative(TrollTaming.TrollPrefab, list, ref index);
-            } while (!scanDone && guard++ < 10000);
+            } while (!scanDone && guard++ < MaxScanSteps);
 
             foreach (ZDO z in list)
             {

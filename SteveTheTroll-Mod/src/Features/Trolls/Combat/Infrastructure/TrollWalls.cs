@@ -157,6 +157,8 @@ internal static class TrollWalls
     // Harmony hook: src/Integrations/Harmony/TrollsCombatPatches.cs, TrollWalls_WallHit (MIGRATION_DECISIONS A5)
     internal static class WallHit
     {
+        private const float LogPause = 3f;
+
         internal static void Prefix(WearNTear __instance, HitData hit)
         {
             Character attacker = hit != null && __instance != null && ModSettings.On &&
@@ -193,7 +195,7 @@ internal static class TrollWalls
             hit.m_damage.m_pickaxe = dmg;
             if (Time.time >= _nextLog)
             {
-                _nextLog = Time.time + 3f;
+                _nextLog = Time.time + LogPause;
                 ModLog.Info("TrollWalls: " + attacker.name + " (level " + attacker.GetLevel() +
                             ") hits fortress wall " + wall.name + ": tool tier " + before + " -> " +
                             hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));

@@ -201,6 +201,8 @@ internal static partial class TrollSpawnBoost
     // Harmony hook: src/Integrations/Harmony/TrollsWorldPatches.cs, TrollSpawnBoost_SpawnList (MIGRATION_DECISIONS A5)
     internal static class SpawnList
     {
+        private const float LogPause = 30f;
+
         internal static void Prefix(SpawnSystem __instance, List<SpawnSystem.SpawnData> spawners, bool eventSpawners)
         {
             Changed.Clear();
@@ -338,7 +340,7 @@ internal static partial class TrollSpawnBoost
         {
             if (Time.time >= _nextLog && Changed.Count > 0)
             {
-                _nextLog = Time.time + 30f;
+                _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollSpawnBoost: zone at " + zone.transform.position.ToString("F0", CultureInfo.InvariantCulture) +
                                ", wearer " + wearer.GetPlayerName() + " (" + why + ", cap " + cap +
                                ", trolls around the bed " + count + (full ? " - FULL, no troll spawns" : "") + "): "
@@ -385,6 +387,8 @@ internal static partial class TrollSpawnBoost
     // Harmony hook: src/Integrations/Harmony/TrollsWorldPatches.cs, TrollSpawnBoost_SpawnRing (MIGRATION_DECISIONS A5)
     internal static class SpawnRing
     {
+        private const int LogEveryRejects = 50;
+
         internal static void Postfix(SpawnSystem.SpawnData spawn, ref Vector3 spawnPoint, ref bool __result)
         {
             if (!__result || !_active || spawn == null || spawn.m_prefab == null ||
@@ -417,7 +421,7 @@ internal static partial class TrollSpawnBoost
             }
 
             __result = false;
-            if (++_ringRejects % 50 == 1)
+            if (++_ringRejects % LogEveryRejects == 1)
             {
                 ModLog.Verbose("TrollSpawnBoost: spawn point " + spawnPoint.ToString("F0", CultureInfo.InvariantCulture) + " is " +
                                flat.magnitude.ToString("0", CultureInfo.InvariantCulture) + " m from the bed - outside "

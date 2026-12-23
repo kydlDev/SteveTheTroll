@@ -21,6 +21,11 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 [DefaultExecutionOrder(-1000)]
 internal sealed partial class HalterVisual : MonoBehaviour
 {
+    private const float CentimetresPerMetre = 100f;
+    private const int Sides = 2;
+    private const int LinePoints = 28;
+    private const double StatusPause = 10d;
+
     private readonly Transform[] _leashFrom = new Transform[2];
     private readonly Transform[] _leashTo = new Transform[2];
     private readonly LineRenderer[] _lines = new LineRenderer[2];
@@ -133,11 +138,11 @@ internal sealed partial class HalterVisual : MonoBehaviour
         }
 
         // T-217 R8: the status text is only built when it is due (it was formatted every frame)
-        if (ModLog.IsDue("HalterVisual.status", 10d))
+        if (ModLog.IsDue("HalterVisual.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HalterVisual.status", 10d,
+                ModLog.Every("HalterVisual.status", StatusPause,
                     $"HalterVisual: halter on {_troll.name}, seat " +
                     $"offset" +
                     $" {ModSettings.RideSeatX.Value:F2}/{ModSettings.RideSeatY.Value:F2}/" +
@@ -234,7 +239,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
         v.SeatPoint = new GameObject("STT_RideSeatPoint").transform;
         v.SeatPoint.SetParent(troll.transform, false);
         v._seatSmooth = troll.transform.InverseTransformPoint(v.SeatAnchor.position);
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < Sides; i++)
         {
             SetLeash(v, i, headParts, rider);
         }
@@ -276,7 +281,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
         else
         {
             v._lines[i].useWorldSpace = true;
-            v._lines[i].positionCount = 28;
+            v._lines[i].positionCount = LinePoints;
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("HalterVisual.SetLeash:0", RuleLog.StatusSeconds))
@@ -389,7 +394,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
         }
 
         float err = 0f;
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < Sides; i++)
         {
             Transform hand = _leashTo[i];
             Transform fore = hand != null ? hand.parent : null;
@@ -422,7 +427,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
             err = Mathf.Max(err, Vector3.Distance(hand.position, target));
         }
 
-        HandErrorCm = err * 100f;
+        HandErrorCm = err * CentimetresPerMetre;
     }
 
     private Vector3 World(float x, float y, float z)

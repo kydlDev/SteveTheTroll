@@ -20,6 +20,9 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal sealed class TrollArrival : MonoBehaviour
 {
+    private const float BeyondKeepOut = 2f;
+    private const double StatusPause = 5d;
+
     private const float ArriveMetres = 5f;
     private const float GiveUpSeconds = 180f;
     private const float CheckSeconds = 0.5f;
@@ -30,11 +33,11 @@ internal sealed class TrollArrival : MonoBehaviour
 
     private void Update()
     {
-        if (ModLog.IsDue("TrollArrival.status", 5d))
+        if (ModLog.IsDue("TrollArrival.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollArrival.status", 5d,
+                ModLog.Every("TrollArrival.status", StatusPause,
                     "TrollArrival: " + TrollTaming.Tag(this) + " walking to its player, " +
                     (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after " + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                     " s)");
@@ -66,7 +69,7 @@ internal sealed class TrollArrival : MonoBehaviour
     {
         float d = Vector3.Distance(transform.position, _player.transform.position);
         bool late = Time.time - _start > GiveUpSeconds;
-        if (d <= Math.Max(ArriveMetres, ModSettings.PlayerKeepOutRange.Value + 2f) || late)
+        if (d <= Math.Max(ArriveMetres, ModSettings.PlayerKeepOutRange.Value + BeyondKeepOut) || late)
         {
             TrollTaming.StopFollow(_ai);
             _ai.SetPatrolPoint();

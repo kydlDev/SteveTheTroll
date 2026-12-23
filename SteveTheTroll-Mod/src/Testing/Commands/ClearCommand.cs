@@ -21,6 +21,9 @@ namespace SteveTheTroll.Testing.Commands;
 /// </summary>
 internal sealed class ClearCommand : SttCommand
 {
+    private const int ByRemoving = 2;
+    private const float DeadlyDamage = 1e10f;
+
     internal const float DefaultRadius = 500f;
     internal const float MaxRadius = 5000f;
 
@@ -108,7 +111,7 @@ internal sealed class ClearCommand : SttCommand
                 {
                     killed++;
                 }
-                else if (how == 2)
+                else if (how == ByRemoving)
                 {
                     removed++;
                 }
@@ -127,7 +130,7 @@ internal sealed class ClearCommand : SttCommand
         if (drops && !c.IsDead())
         {
             var hit = new HitData { m_point = c.transform.position };
-            hit.m_damage.m_damage = 1e10f;
+            hit.m_damage.m_damage = DeadlyDamage;
             c.Damage(hit);
             how = 1;
         }
@@ -135,7 +138,7 @@ internal sealed class ClearCommand : SttCommand
         {
             view.ClaimOwnership();
             ZNetScene.instance.Destroy(c.gameObject);
-            how = 2;
+            how = ByRemoving;
         }
         else
         {

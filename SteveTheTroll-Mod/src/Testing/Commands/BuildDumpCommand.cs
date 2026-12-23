@@ -27,6 +27,8 @@ namespace SteveTheTroll.Testing.Commands;
 /// </summary>
 internal sealed class BuildDumpCommand : SttCommand
 {
+    private const float SmallestRadius = 0.5f;
+
     private const float DefaultRadius = 12f;
     private const float MaxRadius = 40f;
     private const float VerticalWindow = 30f;
@@ -70,7 +72,7 @@ internal sealed class BuildDumpCommand : SttCommand
             radius = DefaultRadius;
         }
 
-        radius = Mathf.Clamp(radius, 0.5f, MaxRadius);
+        radius = Mathf.Clamp(radius, SmallestRadius, MaxRadius);
         Console.instance.Print(
             $"stt_dumpbuild: {Dump(_anchor ?? p.transform.position, _anchor.HasValue, p.transform.position, radius)}");
     }

@@ -33,6 +33,9 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 /// </summary>
 internal sealed partial class TrollRecovery : MonoBehaviour
 {
+    private const float SnapshotSeconds = 5f;
+    private const float StuckWorthALog = 0.5f;
+
     private const float ProbeRadius = 0.6f,
         ProbeDistance = 3f,
         ChestHeight = 1f,
@@ -442,9 +445,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     private void LogProgress(float d, float now)
     {
         if (now >= _nextSnapshot && M.Stage == RecoveryStage.Travel && _meter.SustainedSeconds < 1f &&
-            _meter.StuckSeconds > 0.5f)
+            _meter.StuckSeconds > StuckWorthALog)
         {
-            _nextSnapshot = now + 5f;
+            _nextSnapshot = now + SnapshotSeconds;
             ModLog.Info("TrollRecovery: " + TrollTaming.Tag(this) + " not getting anywhere - " + Snapshot(d));
         }
 

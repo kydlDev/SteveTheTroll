@@ -24,6 +24,10 @@ namespace SteveTheTroll.Features.Slippers.Infrastructure;
 /// </summary>
 internal static class SlipperItem
 {
+    private const double CheckTolerance = 0.001;
+    private const int BerriesNeeded = 6;
+    private const int HidesNeeded = 4;
+
     internal const string PrefabName = "STT_TrollSlippers";
     internal const string TokenName = "$stevethetroll_slippers";
     private const string BasePrefab = "BeltStrength";
@@ -82,8 +86,8 @@ internal static class SlipperItem
             MinStationLevel = 1
         };
         cfg.AddRequirement("TrollHide", TrollHideCost, UpgradeCostPerItem);
-        cfg.AddRequirement("DeerHide", 4);
-        cfg.AddRequirement("Blueberries", 6, UpgradeCostPerItem, false);
+        cfg.AddRequirement("DeerHide", HidesNeeded);
+        cfg.AddRequirement("Blueberries", BerriesNeeded, UpgradeCostPerItem, false);
         ModLog.Verbose("SlipperItem: recipe TrollHide x" + TrollHideCost + " (" + UpgradeCostPerItem +
                        " per upgrade, every quality), DeerHide x4, Blueberries x6 (" + UpgradeCostPerItem +
                        " per upgrade), workbench level " + cfg.MinStationLevel);
@@ -129,7 +133,7 @@ internal static class SlipperItem
                     shared.m_armorPerLevel + "/quality, max quality " + shared.m_maxQuality +
                     ", worn belt parts removed " + removed + ", worn skin grafted " + worn + ", ground look slippers " +
                     dropLook + ", hash " + Hash + ")");
-        ModLog.Check("SlipperItem: armor at quality 1", shared.m_armor, BaseArmor, 0.001, "");
+        ModLog.Check("SlipperItem: armor at quality 1", shared.m_armor, BaseArmor, CheckTolerance, "");
         ModLog.Check("SlipperItem: max quality", shared.m_maxQuality, MaxQuality, 0, "");
     }
 

@@ -12,6 +12,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal sealed class GapTracker : MonoBehaviour
 {
+    private const float LogPause = 2f;
+
     internal float MinMetres = float.MaxValue;
     private float _nextLog;
 
@@ -27,7 +29,7 @@ internal sealed class GapTracker : MonoBehaviour
 
         if (Time.time >= _nextLog)
         {
-            _nextLog = Time.time + 2f;
+            _nextLog = Time.time + LogPause;
             ModLog.Info($"GapTracker.Update: {name} closest to the player so far {MinMetres:F2} m");
         }
     }

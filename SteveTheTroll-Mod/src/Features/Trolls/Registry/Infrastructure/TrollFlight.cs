@@ -17,6 +17,8 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// </summary>
 internal static class TrollFlight
 {
+    private const double TrackLogSeconds = 60d;
+
     /// <summary>
     ///     Tracks (or keeps tracking: the recorder keeps the history of an object tracked again) one own troll.
     ///     Expected outcome: true while the recorder is on and has room for it.
@@ -27,7 +29,7 @@ internal static class TrollFlight
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollFlight.track", 60d,
+            ModLog.Every("TrollFlight.track", TrackLogSeconds,
                 "TrollFlight: tracking " + label + " -> " + tracked + " (" + FlightRecorder.TrackedCount +
                 " object(s) tracked)");
         }

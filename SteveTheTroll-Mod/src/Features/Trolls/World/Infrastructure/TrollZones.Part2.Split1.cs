@@ -68,6 +68,7 @@ internal static partial class TrollZones
     // Harmony hook: src/Integrations/Harmony/TrollsWorldPatches.cs, TrollZones_Create (MIGRATION_DECISIONS A5)
     internal static class Create
     {
+
         // TEST-048 / TEST-049: 1.0.21 builds the near list from the player's SIMULATION distance (Settings > graphics;
         // 18 000+ ZDOs in TEST-049), which is larger than the active area the kept zones are chosen against. A kept
         // zone inside that near distance is already listed (adding it again made the game create the troll twice); in
@@ -159,7 +160,7 @@ internal static partial class TrollZones
 
             if (Time.time >= _nextLog)
             {
-                _nextLog = Time.time + 5f;
+                _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollZones: CreateObjects - simulation near " + sim.Near +
                                " / total " + sim.Total + (sim.Classic ? " classic" : "")
                                + ", game listed " + before + " ZDO(s); kept zones " + Cached.Count + ": " +

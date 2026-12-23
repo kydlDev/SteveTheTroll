@@ -16,6 +16,11 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal static class FarmAim
 {
+    private const float Doubled = 2f;
+    private const float Halved = 0.5f;
+    private const float ChestMetres = 1.5f;
+    private const float TinySquare = 0.01f;
+
     /// Expected outcome: the aim point; `hit` becomes the source's nearest live hit area when it has one (a vein / big
     /// rock).
     internal static Vector3 Point(GameObject target, ref Collider hit, Vector3 me)
@@ -47,13 +52,13 @@ internal static class FarmAim
         {
             p = b.ClosestPoint(me);
             p.y = me.y;
-            if ((p - me).sqrMagnitude < 0.01f)
+            if ((p - me).sqrMagnitude < TinySquare)
             {
                 p = b.center;
             }
         }
 
-        p.y = Mathf.Clamp(me.y + 1.5f, b.min.y, b.max.y);
+        p.y = Mathf.Clamp(me.y + ChestMetres, b.min.y, b.max.y);
         Vector3 pointResult = p;
         if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:60", RuleLog.StatusSeconds))
         {
@@ -88,11 +93,11 @@ internal static class FarmAim
 
             float longest = world[k];
             float other = Mathf.Max(world[(k + 1) % 3], world[(k + 2) % 3]);
-            longAxis = longest >= 1.5f * other;
+            longAxis = longest >= ChestMetres * other;
             if (longAxis)
             {
                 Vector3 dir = Vector3.zero;
-                dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * 0.5f;
+                dir[k] = Mathf.Max(0f, size[k] - Mathf.Min(size[(k + 1) % 3], size[(k + 2) % 3])) * Halved;
                 a = c.transform.TransformPoint(centre - dir);
                 b = c.transform.TransformPoint(centre + dir);
             }
@@ -126,8 +131,8 @@ internal static class FarmAim
         else if (cap != null)
         {
             centre = cap.center;
-            size = Vector3.one * cap.radius * 2f;
-            size[cap.direction] = Mathf.Max(cap.height, cap.radius * 2f);
+            size = Vector3.one * cap.radius * Doubled;
+            size[cap.direction] = Mathf.Max(cap.height, cap.radius * Doubled);
         }
         else if (mesh != null && mesh.sharedMesh != null)
         {

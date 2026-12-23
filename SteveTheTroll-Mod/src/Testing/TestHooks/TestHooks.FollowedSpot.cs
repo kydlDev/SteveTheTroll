@@ -16,6 +16,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class TestHooks
 {
+    private const int NoTroll = 2;
+
     /// D-175 (run 181331: the troll's object was re-created on the way - "'troll' not found"): the FOLLOWED troll
     /// (stt.followTroll, by its ZDO) stands within `metres` of the remembered spot. Expected outcome: false without a
     /// followed troll / spot.
@@ -69,7 +71,7 @@ internal static partial class TestHooks
         bool ok = k.Length > 0 && TrollJournal.Count(k, name) >= atLeast;
         if (!ok)
         {
-            ModLog.Every("TestHooks.journalHas." + name, 10.0,
+            ModLog.Every("TestHooks.journalHas." + name, FollowedLogSeconds,
                 "TestHooks: stt.followedJournalHas " + name + " >= " + atLeast + " is false - journal: " +
                 TrollJournal.Text(k));
         }
@@ -226,7 +228,7 @@ internal static partial class TestHooks
         ZDO z = FollowedZdo();
         if (z == null)
         {
-            return -2;
+            return -NoTroll;
         }
 
         Vector3 s = z.GetVec3(FarmSpotMemory.SpotKey, Vector3.zero);

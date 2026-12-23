@@ -14,6 +14,8 @@ namespace SteveTheTroll.Core;
 /// </summary>
 internal static class ScanBudget
 {
+    private const double LogSeconds = 5d;
+
     /// The clock is read once per this many scanned items (reading it every item costs more than the item itself). A
     /// power of two: the check is a mask.
     internal const int CheckEvery = 32;
@@ -30,9 +32,9 @@ internal static class ScanBudget
     /// exactly when the budget is used up.
     internal static bool ShouldStop(int scanned, double elapsedMs, double budgetMs)
     {
-        if (RuleLog.Due("ScanBudget.ShouldStop", 5d))
+        if (RuleLog.Due("ScanBudget.ShouldStop", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.ShouldStop", 5d,
+            RuleLog.Every("ScanBudget.ShouldStop", LogSeconds,
                 $"ScanBudget.ShouldStop(scanned={scanned}, elapsedMs={elapsedMs:F2}, budgetMs={budgetMs:F2})");
         }
 
@@ -62,9 +64,9 @@ internal static class ScanBudget
     /// collect). Expected outcome: true at and above the budget.
     internal static bool OutOfTime(double elapsedMs, double budgetMs)
     {
-        if (RuleLog.Due("ScanBudget.OutOfTime", 5d))
+        if (RuleLog.Due("ScanBudget.OutOfTime", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.OutOfTime", 5d,
+            RuleLog.Every("ScanBudget.OutOfTime", LogSeconds,
                 $"ScanBudget.OutOfTime(elapsedMs={elapsedMs:F2}, budgetMs={budgetMs:F2})");
         }
 
@@ -80,9 +82,9 @@ internal static class ScanBudget
     /// Whether a pass of `totalMs` is worth a warning. Expected outcome: true at and above the threshold.
     internal static bool IsSlow(double totalMs, double thresholdMs)
     {
-        if (RuleLog.Due("ScanBudget.IsSlow", 5d))
+        if (RuleLog.Due("ScanBudget.IsSlow", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.IsSlow", 5d,
+            RuleLog.Every("ScanBudget.IsSlow", LogSeconds,
                 $"ScanBudget.IsSlow(totalMs={totalMs:F2}, thresholdMs={thresholdMs:F2})");
         }
 
@@ -100,9 +102,9 @@ internal static class ScanBudget
     /// cursor modulo the list size.
     internal static int StartIndex(int cursor, int total)
     {
-        if (RuleLog.Due("ScanBudget.StartIndex", 5d))
+        if (RuleLog.Due("ScanBudget.StartIndex", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.StartIndex", 5d, $"ScanBudget.StartIndex(cursor={cursor}, total={total})");
+            RuleLog.Every("ScanBudget.StartIndex", LogSeconds, $"ScanBudget.StartIndex(cursor={cursor}, total={total})");
         }
 
         if (total <= 0 || cursor <= 0)
@@ -132,9 +134,9 @@ internal static class ScanBudget
     /// everything was covered or the list is empty.
     internal static int NextCursor(int start, int scanned, int total)
     {
-        if (RuleLog.Due("ScanBudget.NextCursor", 5d))
+        if (RuleLog.Due("ScanBudget.NextCursor", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.NextCursor", 5d,
+            RuleLog.Every("ScanBudget.NextCursor", LogSeconds,
                 $"ScanBudget.NextCursor(start={start}, scanned={scanned}, total={total})");
         }
 
@@ -164,9 +166,9 @@ internal static class ScanBudget
     /// outcome: true when scanned reaches the list size.
     internal static bool Covered(int scanned, int total)
     {
-        if (RuleLog.Due("ScanBudget.Covered", 5d))
+        if (RuleLog.Due("ScanBudget.Covered", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.Covered", 5d, $"ScanBudget.Covered(scanned={scanned}, total={total})");
+            RuleLog.Every("ScanBudget.Covered", LogSeconds, $"ScanBudget.Covered(scanned={scanned}, total={total})");
         }
 
         bool coveredResult = scanned >= total;
@@ -183,9 +185,9 @@ internal static class ScanBudget
     /// whole list when it is smaller), never above the list size.
     internal static int SliceSize(int total, int ticksPerPass, int minSlice)
     {
-        if (RuleLog.Due("ScanBudget.SliceSize", 5d))
+        if (RuleLog.Due("ScanBudget.SliceSize", LogSeconds))
         {
-            RuleLog.Every("ScanBudget.SliceSize", 5d,
+            RuleLog.Every("ScanBudget.SliceSize", LogSeconds,
                 $"ScanBudget.SliceSize(total={total}, ticksPerPass={ticksPerPass}, minSlice={minSlice})");
         }
 

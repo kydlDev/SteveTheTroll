@@ -14,6 +14,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CombatTestHooks
 {
+    private const int MostListed = 120;
+    private const float DecimetresPerMetre = 10f;
+
     /// A flying creature (Gjall, FallenValkyrie ...) hovering `height` metres above the ground at (dx, dz) from the
     /// player, AI off so it stays where it is. Expected outcome: the creature.
     [TestHook("stt.spawnFlyer")]
@@ -38,7 +41,7 @@ internal static partial class CombatTestHooks
         if (mob != null)
         {
             Vector3 p = mob.transform.position;
-            dm = Mathf.RoundToInt((p.y - ZoneSystem.instance.GetGroundHeight(p)) * 10f);
+            dm = Mathf.RoundToInt((p.y - ZoneSystem.instance.GetGroundHeight(p)) * DecimetresPerMetre);
         }
 
         ModLog.Info($"CombatTestHooks.heightAboveGroundDm: {mob} is {dm} dm above the ground");
@@ -62,7 +65,7 @@ internal static partial class CombatTestHooks
 
         found.Sort();
         ModLog.Info($"CombatTestHooks.dumpPrefabs: {found.Count} prefab(s) with '{contains}': " +
-                    string.Join(", ", found.GetRange(0, Mathf.Min(120, found.Count))));
+                    string.Join(", ", found.GetRange(0, Mathf.Min(MostListed, found.Count))));
         return found.Count;
     }
 

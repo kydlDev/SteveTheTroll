@@ -32,6 +32,9 @@ internal sealed class HubInfo
 /// </summary>
 internal static class HubRegistry
 {
+    private const int MaxScanSteps = 10000;
+    private const float ScanSeconds = 3f;
+
     internal const string OwnerKey = "stt_hub_owner",
         OwnerNameKey = "stt_hub_ownername",
         NumberKey = "stt_hub_no",
@@ -71,7 +74,7 @@ internal static class HubRegistry
 
     private static void Refresh()
     {
-        _next = Time.time + 3f;
+        _next = Time.time + ScanSeconds;
         Hubs.Clear();
         ZDOMan zm = ZDOMan.instance;
         if (zm == null)
@@ -92,7 +95,7 @@ internal static class HubRegistry
         do
         {
             scanDone = zm.GetAllZDOsWithPrefabIterative(HubData.PrefabName, Scratch, ref index);
-        } while (!scanDone && guard++ < 10000);
+        } while (!scanDone && guard++ < MaxScanSteps);
 
         foreach (ZDO z in Scratch)
         {

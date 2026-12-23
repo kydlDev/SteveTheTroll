@@ -22,6 +22,8 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollBedHeal
 {
+    private const float LogPause = 10f;
+
     private const float TickSeconds = 1f;
 
     private static float _next;
@@ -143,7 +145,7 @@ internal static class TrollBedHeal
                 healed = true;
                 if (Time.time >= _nextLog && ModLog.DebugOn)
                 {
-                    _nextLog = Time.time + 10f;
+                    _nextLog = Time.time + LogPause;
                     ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +" + add.ToString("F0", CultureInfo.InvariantCulture) +
                                    " HP at the bed (" + c.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
                                    c.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + ")");

@@ -20,6 +20,12 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 {
+    private const float HalfStick = 0.5f;
+    private const float TinySquare = 0.0001f;
+    private const double StatusPause = 10d;
+    private const int BigStepLogs = 6;
+    private const float CentimetresPerMetre = 100f;
+
     private readonly StringBuilder _big = new();
     private readonly List<float> _camSteps = new();
 
@@ -84,17 +90,17 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
     /// T-217 R3, lab: the rider's lean against the seat's lean during attacks.
     internal RideTiltProbe Tilt { get; } = new();
 
-    internal float GapCm => _gapMax * 100f;
+    internal float GapCm => _gapMax * CentimetresPerMetre;
 
-    internal float StepCm => _stepMax * 100f;
+    internal float StepCm => _stepMax * CentimetresPerMetre;
 
     /// D-214: the biggest distance (cm) between the rider's seat point and the bone anchor it follows since the
     /// sampling started (the old rideGap compares the rider with the seat point, which is pinned to it by construction
     /// - it could not see a seat that stays behind the bone).
-    internal float AnchorGapCm => _anchorGapMax * 100f;
+    internal float AnchorGapCm => _anchorGapMax * CentimetresPerMetre;
 
     /// D-214: the same, only for frames in which the troll was in an attack.
-    internal float AnchorGapAttackCm => _anchorGapAttackMax * 100f;
+    internal float AnchorGapAttackCm => _anchorGapAttackMax * CentimetresPerMetre;
 
     /// D-214: frames sampled while the troll was in an attack (0 = the lab never saw an attack, so the attack gap
     /// proves nothing).
@@ -102,7 +108,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
     /// D-214 (user 2026-11-10: "are the trolls walking slower than 125 % / 150 % when I ride them? it feels so slow"):
     /// the fastest speed seen while ridden, in cm/s.
-    internal float SpeedMaxCm => _speedMax * 100f;
+    internal float SpeedMaxCm => _speedMax * CentimetresPerMetre;
 
     /// Lab only: the saddle presses the primary attack button by itself while on.
     internal bool TestAttack { get; set; }
@@ -162,7 +168,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             // step names the troll's animation, how far its body turned since the last frame and its speed, so a bone
             // animation can be told from a turning body or a late rider
             float turn = Mathf.Abs(Mathf.DeltaAngle(_lastYaw, _troll.transform.eulerAngles.y));
-            if (step > 0.04f && _bigCount++ < 6)
+            if (step > 0.04f && _bigCount++ < BigStepLogs)
             {
                 _big.Append(
                     $" [t {Time.time - _sampleStart:F2} step {step * 100f:F1} cm, dt {Time.deltaTime * 1000f:F0} ms, " +
@@ -320,11 +326,11 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
             }
         }
 
-        if (ModLog.IsDue("TrollSaddle.status", 10d))
+        if (ModLog.IsDue("TrollSaddle.status", StatusPause))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollSaddle.status", 10d,
+                ModLog.Every("TrollSaddle.status", StatusPause,
                     $"TrollSaddle: {_troll.name} ridden, last move {LastMove:F2}, attacking {_human.InAttack()}");
             }
         }
@@ -397,7 +403,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         // turn it into a world direction along the camera
         Vector3 flat = lookDir;
         flat.y = 0f;
-        flat = flat.sqrMagnitude > 0.0001f ? flat.normalized : _troll.transform.forward;
+        flat = flat.sqrMagnitude > TinySquare ? flat.normalized : _troll.transform.forward;
         UpdateAutoRun(autoRun, block, moveDir);
         Vector3 world = WalkDir(moveDir, flat);
         LastMove = world;
@@ -431,7 +437,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         }
 
         _prevAuto = autoRun;
-        if (block || moveDir.z < -0.5f)
+        if (block || moveDir.z < -HalfStick)
         {
             AutoRunOn = false;
         }
@@ -453,7 +459,7 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         {
             world = _troll.transform.forward;
         }
-        else if (moveDir.sqrMagnitude > 0.01f && !(moveDir.z < -0.5f && Mathf.Abs(moveDir.x) < 0.5f))
+        else if (moveDir.sqrMagnitude > 0.01f && !(moveDir.z < -HalfStick && Mathf.Abs(moveDir.x) < 0.5f))
         {
             world = (Quaternion.LookRotation(flat) * moveDir).normalized;
         }

@@ -26,6 +26,8 @@ internal enum RageAuraLook
 
 internal static partial class ModSettings
 {
+    private const float ThinPixels = 2f;
+
     internal static readonly Tunable<int> RageAuraRed = new("TrollTamed", "RageAuraRed", 255, 0, 255,
         "D-238: red part (0-255) of the outline and light around a raging troll.");
 
@@ -79,7 +81,7 @@ internal static partial class ModSettings
                 return 0f;
             }
 
-            return look == RageAuraLook.Thin ? Math.Min(2f, RageAuraWidth.Value) : RageAuraWidth.Value;
+            return look == RageAuraLook.Thin ? Math.Min(ThinPixels, RageAuraWidth.Value) : RageAuraWidth.Value;
         }
     }
 

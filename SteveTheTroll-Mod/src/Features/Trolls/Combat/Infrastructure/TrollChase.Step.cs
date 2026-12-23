@@ -14,6 +14,10 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 // TrollCounter.cs next to the ridden gate; everything it does after the gate is here, one small method per decision.
 internal sealed partial class TrollChase
 {
+    private const float LowLogSeconds = 2f;
+    private const float ApproachShare = 0.8f;
+    private const float ArrivedMetres = 0.5f;
+
     private bool StepNow(Humanoid me, MonsterAI ai, float dt)
     {
         bool drove = false;
@@ -132,7 +136,7 @@ internal sealed partial class TrollChase
         if (_detourOpen && Time.time >= _detourUntil)
         {
             _detourOpen = false;
-            _lastDetourFailed = !(view.Flat.magnitude < _detourFromDistance - 0.5f);
+            _lastDetourFailed = !(view.Flat.magnitude < _detourFromDistance - ArrivedMetres);
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " detour " + _detours + " over - " + Target.name +
                         " was " + _detourFromDistance.ToString("F1", CultureInfo.InvariantCulture) + " m away, is " +
                         view.Flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m now (" +
@@ -221,8 +225,8 @@ internal sealed partial class TrollChase
         // D-176: the answer of the game's MoveTo is kept (it is false when it did not move the troll) and shows in the
         // stall log
         _lastMoveOk = now
-            ? Mv().MoveTo(dt, _detourTo, 0.5f, true)
-            : Mv().MoveTo(dt, view.Point, view.Approach * 0.8f, true);
+            ? Mv().MoveTo(dt, _detourTo, ArrivedMetres, true)
+            : Mv().MoveTo(dt, view.Point, view.Approach * ApproachShare, true);
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.Walk:233", RuleLog.StatusSeconds))
         {
             ModLog.Every("TrollChase.Walk:233", RuleLog.StatusSeconds,
@@ -363,7 +367,7 @@ internal sealed partial class TrollChase
                     _drySwings + " dry swing(s) before";
         if ((low || _drySwings > 0) && Time.time >= _nextLowLog)
         {
-            _nextLowLog = Time.time + 2f;
+            _nextLowLog = Time.time + LowLogSeconds;
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is " + (-dy).ToString("F1", CultureInfo.InvariantCulture) +
                         " m below, " + _drySwings + " dry swing(s): " + (low ? "downward" : "level") +
                         " swing (" + (weapon != null ? weapon.m_shared.m_name : "no weapon") + ")");

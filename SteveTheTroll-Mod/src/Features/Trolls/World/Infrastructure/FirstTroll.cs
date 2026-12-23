@@ -19,6 +19,8 @@ namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 /// </summary>
 internal static class FirstTroll
 {
+    private const float AboveGround = 0.5f;
+
     private const float TickSeconds = 1f;
     private const string Prefab = "Troll";
 
@@ -128,7 +130,7 @@ internal static class FirstTroll
                 continue;
             }
 
-            spot.y = h + 0.5f;
+            spot.y = h + AboveGround;
             var face = Quaternion.LookRotation(new Vector3(pos.x - x, 0f, pos.z - z));
             Object.Instantiate(prefab, spot, face);
             if (RuleLog.IsOn())

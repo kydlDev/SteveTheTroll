@@ -16,6 +16,10 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static class DepotSpots
 {
+    private const float EdgeMetres = 0.3f;
+    private const float GapMetres = 0.1f;
+    private const int Passes = 2;
+
     private static readonly List<Vector3> Path = new();
 
     private static int _blockMask;
@@ -52,7 +56,7 @@ internal static class DepotSpots
                        ringMax.ToString("F1", CultureInfo.InvariantCulture) + " m from its middle (" +
                        TrollDepot.MinFromBed.ToString("F0", CultureInfo.InvariantCulture) + " .. " + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
                        " m from its outer edge, which is " + TrollDepot.AnchorOuter(bed).ToString("F1", CultureInfo.InvariantCulture) + " m out)");
-        for (int pass = 0; pass < 2 && !q.Found; pass++)
+        for (int pass = 0; pass < Passes && !q.Found; pass++)
         {
             bool relaxed = pass == 1;
             Scan(q, ringMin, ringMax, relaxed && canLevel ? TrollDepot.MaxSlopeRelaxed : maxSlope, relaxed);
@@ -204,7 +208,7 @@ internal static class DepotSpots
         }
 
         float h = DepotPrefab.Height * 0.5f + 0.15f;
-        if (Physics.CheckBox(ground + Vector3.up * (h + 0.1f), new Vector3(DepotData.HalfX, h, DepotData.HalfZ), q,
+        if (Physics.CheckBox(ground + Vector3.up * (h + GapMetres), new Vector3(DepotData.HalfX, h, DepotData.HalfZ), q,
                 _blockMask))
         {
             if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Free:239", RuleLog.StatusSeconds))
@@ -218,7 +222,7 @@ internal static class DepotSpots
 
         // TEST-043 (user: "why are they that close"): buildings and other depots keep a walking gap of DepotRules.Gap
         // all round
-        return !Physics.CheckBox(ground + Vector3.up * (h + 0.1f),
+        return !Physics.CheckBox(ground + Vector3.up * (h + GapMetres),
             new Vector3(DepotData.HalfX + DepotRules.Gap, h, DepotData.HalfZ + DepotRules.Gap), q, _pieceMask);
     }
 
@@ -269,8 +273,8 @@ internal static class DepotSpots
         for (int k = -1; k <= 1; k++)
         {
             if (Physics.Raycast(
-                    ground + q * new Vector3(k * (DepotData.HalfX - 0.3f), 0f, 0f) +
-                    Vector3.up * (DepotPrefab.Height + 0.3f), Vector3.up, 40f, _roofMask))
+                    ground + q * new Vector3(k * (DepotData.HalfX - EdgeMetres), 0f, 0f) +
+                    Vector3.up * (DepotPrefab.Height + EdgeMetres), Vector3.up, 40f, _roofMask))
             {
                 if (RuleLog.IsOn() && ModLog.IsDue("DepotSpots.Covered:310", RuleLog.StatusSeconds))
                 {

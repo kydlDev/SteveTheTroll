@@ -14,6 +14,9 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 // unchanged.
 internal static partial class CostumeItems
 {
+    private const float ThinnestBox = 0.1f;
+    private const int BoxCorners = 8;
+
     // The 8 corners of every mesh of the look, in the space of the item.
     private static List<Vector3> LookPoints(Transform root, GameObject look)
     {
@@ -24,7 +27,7 @@ internal static partial class CostumeItems
             {
                 Matrix4x4 m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                 Bounds mb = mf.sharedMesh.bounds;
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < BoxCorners; i++)
                 {
                     points.Add(m.MultiplyPoint3x4(Corner(mb, i)));
                 }
@@ -86,7 +89,7 @@ internal static partial class CostumeItems
 
         BoxCollider box = item.AddComponent<BoxCollider>();
         box.center = b.center;
-        box.size = Vector3.Max(b.size, Vector3.one * 0.1f);
+        box.size = Vector3.Max(b.size, Vector3.one * ThinnestBox);
         string text = "box collider " + box.size.ToString("F2", CultureInfo.InvariantCulture) + " m at " + box.center.ToString("F2", CultureInfo.InvariantCulture) +
                       " (vanilla colliders removed " + removed + ")";
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))

@@ -25,6 +25,9 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, ClubBreaksHook (MIGRATION_DECISIONS A5)
 internal static class ClubBreaks
 {
+    private const float LogPause = 3f;
+    private const int MaxDepth = 4;
+
     private static readonly Dictionary<string, bool> Timber = new(); // prefab name -> drops timber (a few per session)
     private static float _nextLog;
 
@@ -129,7 +132,7 @@ internal static class ClubBreaks
         }
 
         bool has = false;
-        if (g != null && depth <= 4)
+        if (g != null && depth <= MaxDepth)
         {
             TreeBase tree = g.GetComponent<TreeBase>();
             TreeLog log = tree != null ? null : g.GetComponent<TreeLog>();
@@ -214,7 +217,7 @@ internal static class ClubBreaks
             hit.m_damage.m_pickaxe = dmg;
             if (Time.time >= _nextLog)
             {
-                _nextLog = Time.time + 3f;
+                _nextLog = Time.time + LogPause;
                 ModLog.Info("ClubBreaks: Troll Club hits " + c.name + " (" + c.GetType().Name +
                             (timber ? ", timber" : "") + "): tool tier " + before + " -> " + hit.m_toolTier +
                             ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));

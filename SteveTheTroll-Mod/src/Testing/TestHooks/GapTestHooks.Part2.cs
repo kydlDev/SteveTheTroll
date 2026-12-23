@@ -17,6 +17,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class GapTestHooks
 {
+    private const float PerThousand = 1000f;
+    private const float StrongHit = 300f;
+    private const float AboveWater = 0.5f;
+    private const float RingMetres = 25f;
+
     private static GameObject _lastHit;
 
     private static int _lastHitFull;
@@ -33,7 +38,7 @@ internal static partial class GapTestHooks
         WorldGenerator wg = WorldGenerator.instance;
         float water = ZoneSystem.instance.m_waterLevel;
         Vector3 from = p.transform.position;
-        for (float r = 50f; r <= maxMetres; r += 25f)
+        for (float r = 50f; r <= maxMetres; r += RingMetres)
         {
             int steps = Mathf.Max(8, Mathf.RoundToInt(2f * Mathf.PI * r / 25f));
             for (int k = 0; k < steps; k++)
@@ -48,7 +53,7 @@ internal static partial class GapTestHooks
                     continue;
                 }
 
-                q.y = water + 0.5f;
+                q.y = water + AboveWater;
                 p.TeleportTo(q, Quaternion.identity, true);
                 string info = "open water " + r.ToString("F0", CultureInfo.InvariantCulture) + " m away at " + q.ToString("F0", CultureInfo.InvariantCulture) + ", ground " +
                               (wg.GetHeight(q.x, q.z) - water).ToString("F1", CultureInfo.InvariantCulture) + " m under the surface";
@@ -117,7 +122,7 @@ internal static partial class GapTestHooks
     {
         WearNTear w = ship.GetComponentInChildren<WearNTear>();
         var hit = new HitData();
-        hit.m_damage.m_blunt = 300f;
+        hit.m_damage.m_blunt = StrongHit;
         hit.m_point = w.transform.position;
         hit.m_dir = Vector3.down;
         if (troll != null)
@@ -136,7 +141,7 @@ internal static partial class GapTestHooks
     private static int ShipHealth(GameObject ship)
     {
         WearNTear w = ship.GetComponentInChildren<WearNTear>();
-        return Mathf.RoundToInt(w.GetHealthPercentage() * 1000f);
+        return Mathf.RoundToInt(w.GetHealthPercentage() * PerThousand);
     }
 
     // ---- Troll Club (D-120)

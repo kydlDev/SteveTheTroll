@@ -152,6 +152,8 @@ internal static class SlipperUpgradeCostPatch
     // A5)
     internal static class GetAmount
     {
+        private const int MostLogs = 12;
+
         internal static void Postfix(Piece.Requirement __instance, int qualityLevel, ref int __result)
         {
             if (qualityLevel <= 1 || __instance == null)
@@ -181,7 +183,7 @@ internal static class SlipperUpgradeCostPatch
             int vanilla = __result;
             __result = UpgradeCost.Amount(qualityLevel, __instance.m_amount, __instance.m_amountPerLevel,
                 __instance.m_upgraderResource);
-            if (_logs < 12 && vanilla != __result)
+            if (_logs < MostLogs && vanilla != __result)
             {
                 _logs++;
                 ModLog.Verbose("SlipperUpgradeCostPatch: " +

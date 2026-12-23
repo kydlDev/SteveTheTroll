@@ -19,6 +19,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class ArenaTestHooks
 {
+    private const float SpotTolerance = 0.5f;
+    private const float RingMetres = 10f;
+    private const int RingPoints = 16;
+    private const float AboveGround = 0.2f;
+
     private static Vector3 _start;
     private static Vector3 _spot;
 
@@ -65,7 +70,7 @@ internal static class ArenaTestHooks
         }
 
         Known = true;
-        ModLog.Check("ArenaTestHooks: player on the arena spot", Flat(p.transform.position - _spot), 0f, 0.5f, "m");
+        ModLog.Check("ArenaTestHooks: player on the arena spot", Flat(p.transform.position - _spot), 0f, SpotTolerance, "m");
         ModLog.Verbose("ArenaTestHooks: " + moved);
         return _spot;
     }
@@ -86,7 +91,7 @@ internal static class ArenaTestHooks
         dir.y = 0f;
         dir.Normalize();
         Vector3 to = _spot + dir * metres;
-        to.y = ZoneSystem.instance.GetGroundHeight(to) + 0.2f;
+        to.y = ZoneSystem.instance.GetGroundHeight(to) + AboveGround;
         _further = true;
         _furtherSpot = to;
         Place(p, to,
@@ -145,7 +150,7 @@ internal static class ArenaTestHooks
     {
         Player p = Player.m_localPlayer;
         Vector3 to = p.transform.position + new Vector3(dx, 0f, dz);
-        to.y = ZoneSystem.instance.GetGroundHeight(to) + 0.2f;
+        to.y = ZoneSystem.instance.GetGroundHeight(to) + AboveGround;
         Place(p, to, Quaternion.identity);
         ModLog.Info("ArenaTestHooks: player stepped aside to " + to.ToString("F0", CultureInfo.InvariantCulture));
         return to;
@@ -192,18 +197,18 @@ internal static class ArenaTestHooks
         float water = ZoneSystem.instance.m_waterLevel;
         int best = -1;
         float bestSteep = float.MaxValue;
-        for (int k = 0; k < 16; k++)
+        for (int k = 0; k < RingPoints; k++)
         {
             float a = k * Mathf.PI * 2f / 16f;
             var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             float steep = 0f;
             float prev = wg.GetHeight(_spot.x, _spot.z);
             bool wet = false;
-            for (float d = 10f; d <= metres + 0.1f; d += 10f)
+            for (float d = RingMetres; d <= metres + 0.1f; d += 10f)
             {
                 Vector3 q = _spot + dir * d;
                 float h = wg.GetHeight(q.x, q.z);
-                if (h < water + 0.5f)
+                if (h < water + SpotTolerance)
                 {
                     wet = true;
                     break;

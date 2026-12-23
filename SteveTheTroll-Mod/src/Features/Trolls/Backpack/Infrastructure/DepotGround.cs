@@ -27,6 +27,10 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static class DepotGround
 {
+    private const float Doubled = 2f;
+    private const float HubMargin = 1.5f;
+    private const float DepotMargin = 0.2f;
+
     internal const float Margin = 0.8f;
 
     /// One depot: a square op (axis-aligned in the world) whose half side covers the turned footprint + Margin
@@ -99,7 +103,7 @@ internal static class DepotGround
 
         if (_depot == null)
         {
-            _depot = Make(DepotOp, LevelRadius(DepotData.HalfX + Margin, DepotData.HalfZ + Margin) + 0.2f);
+            _depot = Make(DepotOp, LevelRadius(DepotData.HalfX + Margin, DepotData.HalfZ + Margin) + DepotMargin);
         }
 
         if (_repair == null)
@@ -109,7 +113,7 @@ internal static class DepotGround
 
         if (_hub == null)
         {
-            _hub = Make(HubOp, HubData.Radius + 1.5f);
+            _hub = Make(HubOp, HubData.Radius + HubMargin);
         }
     }
 
@@ -355,7 +359,7 @@ internal static class DepotGround
 
         Apply(_depot, ground);
         ModLog.Info("DepotGround: levelled a " +
-                    (2f * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
+                    (Doubled * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius).ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
                     ground.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Flatten:372", RuleLog.StatusSeconds))
         {
@@ -402,7 +406,7 @@ internal static class DepotGround
         }
 
         Apply(_repair, new Vector3(centre.x, height, centre.z));
-        ModLog.Info("DepotGround: repaired a " + (2f * RepairRadius).ToString("0", CultureInfo.InvariantCulture) + " m square at " +
+        ModLog.Info("DepotGround: repaired a " + (Doubled * RepairRadius).ToString("0", CultureInfo.InvariantCulture) + " m square at " +
                     centre.ToString("F1", CultureInfo.InvariantCulture) + " to height " + height.ToString("F2", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn() && ModLog.IsDue("DepotGround.Repair:425", RuleLog.StatusSeconds))
         {

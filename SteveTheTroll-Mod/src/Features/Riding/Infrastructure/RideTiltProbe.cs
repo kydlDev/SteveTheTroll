@@ -16,6 +16,9 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal sealed class RideTiltProbe
 {
+    private const float BlendTimes = 2f;
+    private const float WorthALogCm = 5f;
+
     private float _attackStart;
     private float _refTime;
     private int _frames;
@@ -104,7 +107,7 @@ internal sealed class RideTiltProbe
         {
             GapDegAllMax = gapNow;
             // lab diagnosis (ride-long fails about 2 in 10): a new worst frame over the limit says WHEN it happened
-            if (gapNow > 5f && RuleLog.IsOn())
+            if (gapNow > WorthALogCm && RuleLog.IsOn())
             {
                 ModLog.Verbose($"RideTiltProbe.Frame: new worst gap {gapNow} deg at frame {_frames}, " +
                                $"{now - _refTime} s after the reference frame, attacking={attacking}, " +
@@ -128,7 +131,7 @@ internal sealed class RideTiltProbe
 
         AnchorTiltDegMax = Mathf.Max(AnchorTiltDegMax, Quaternion.Angle(Quaternion.identity, anchorLean));
         RiderTiltDegMax = Mathf.Max(RiderTiltDegMax, Quaternion.Angle(Quaternion.identity, riderLean));
-        if (now - _attackStart >= SeatTilt.BlendSeconds * 2f)
+        if (now - _attackStart >= SeatTilt.BlendSeconds * BlendTimes)
         {
             GapDegMax = Mathf.Max(GapDegMax, Quaternion.Angle(riderLean, anchorLean));
         }

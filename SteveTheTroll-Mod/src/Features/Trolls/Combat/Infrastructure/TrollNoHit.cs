@@ -175,6 +175,8 @@ internal static class TrollNoHit
     // Harmony hook: src/Integrations/Harmony/TrollsCombatPatches.cs, TrollNoHit_NoSwing (MIGRATION_DECISIONS A5)
     internal static class NoSwing
     {
+        private const float LogPause = 10f;
+
         internal static bool Prefix(Humanoid __instance, ref bool __result)
         {
             if (__instance == null || !__instance.IsTamed() || !TrollTaming.IsTroll(__instance))
@@ -206,7 +208,7 @@ internal static class TrollNoHit
             _blocked++;
             if (Time.time >= _nextLog)
             {
-                _nextLog = Time.time + 10f;
+                _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollNoHit: " + TrollTaming.Tag(__instance) + " is within " +
                                ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m of the bed or " +
                                ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m of a hub's walls - no swing (" +

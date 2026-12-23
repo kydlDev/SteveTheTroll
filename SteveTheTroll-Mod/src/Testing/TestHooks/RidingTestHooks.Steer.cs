@@ -13,6 +13,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class RidingTestHooks
 {
+    private const int RunForward = 2;
+
     /// The rider is centred AND the chair has stopped swaying (the walk animation of a troll mounted while it walked
     /// blends out for seconds, a repeat run a38sttfix showed the chair +-25 cm). Expected outcome: true a few seconds
     /// after the mount.
@@ -76,7 +78,7 @@ internal static partial class RidingTestHooks
         }
 
         s.TestDrive = forward != 0;
-        s.TestRun = forward == 2;
+        s.TestRun = forward == RunForward;
         TrollSaddle.ForeignMoveSets = 0;
         return $"drive {s.TestDrive}, run {s.TestRun}";
     }

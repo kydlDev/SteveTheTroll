@@ -25,6 +25,9 @@ namespace SteveTheTroll.Testing;
 /// </summary>
 internal static partial class InGameTests
 {
+    private const int ImmuneTypes = 5;
+    private const int ToughTypes = 6;
+
     /// Every asset the mod loads (BundleAssets.All) loads from the real bundle with its type.
     internal static string World_BundleAssets()
     {
@@ -141,7 +144,7 @@ internal static partial class InGameTests
         bool ok = true;
         int roofMask = LayerMask.GetMask("piece");
         bool loaded = ZoneSystem.instance != null && ZoneSystem.instance.IsZoneLoaded(bed);
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < ToughTypes; i++)
         {
             Vector3 s = TrollHomeSpot.Spot(bed, i);
             float d = new Vector2(s.x - bed.x, s.z - bed.z).magnitude;
@@ -223,7 +226,7 @@ internal static partial class InGameTests
             int immune = TamedTrollStats.Immune(m);
             bool tough = m.m_pierce != HitData.DamageModifier.Normal && m.m_slash != HitData.DamageModifier.Normal;
             n++;
-            if (immune != 5 || !tough)
+            if (immune != ImmuneTypes || !tough)
             {
                 bad++;
                 sb.Append(c.name + ": immune " + immune + "/5, pierce " + m.m_pierce + ", slash " + m.m_slash + "; ");

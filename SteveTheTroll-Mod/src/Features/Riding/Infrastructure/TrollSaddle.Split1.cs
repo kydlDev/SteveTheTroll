@@ -11,6 +11,8 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 // unchanged.
 internal sealed partial class TrollSaddle
 {
+    private const float SuspendSeconds = 0.5f;
+
     public bool IsValid()
     {
         bool isValid = _troll != null && !_troll.IsDead();
@@ -144,7 +146,7 @@ internal sealed partial class TrollSaddle
             return;
         }
 
-        _nextSuspend = Time.time + 0.5f;
+        _nextSuspend = Time.time + SuspendSeconds;
         foreach (MonoBehaviour mb in _troll.GetComponents<MonoBehaviour>())
         {
             string ns = mb.GetType().Namespace;

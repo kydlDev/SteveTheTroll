@@ -21,6 +21,9 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 /// </summary>
 internal static class TamedTrollStats
 {
+    private const double NoLimit = 1e9;
+    private const float Percent = 100f;
+
     private static readonly AccessTools.FieldRef<Attack, Humanoid> AttackOwner =
         AccessTools.FieldRefAccess<Attack, Humanoid>("m_character");
 
@@ -94,9 +97,9 @@ internal static class TamedTrollStats
         float least = troll.m_health * troll.GetLevel() * ModSettings.TamedHealthFactor.Value * 0.99f;
         ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health " + max.ToString("F0", CultureInfo.InvariantCulture) +
                        " (prefab " + troll.m_health + ", level " + troll.GetLevel() + ", x"
-                       + ModSettings.TamedHealthFactor.Value + "), health kept at " + (pct * 100f).ToString("F0", CultureInfo.InvariantCulture) +
+                       + ModSettings.TamedHealthFactor.Value + "), health kept at " + (pct * Percent).ToString("F0", CultureInfo.InvariantCulture) +
                        " %");
-        ModLog.CheckRange("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health", max, least, 1e9, "hp");
+        ModLog.CheckRange("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health", max, least, NoLimit, "hp");
         return max;
     }
 
@@ -132,6 +135,8 @@ internal static class TamedTrollStats
     // A5)
     internal static class MaxHealthBase
     {
+        private const int HealthLogs = 6;
+
         internal static void Postfix(Character __instance, ref float __result)
         {
             if (!IsTamedTroll(__instance))
@@ -148,7 +153,7 @@ internal static class TamedTrollStats
 
             float before = __result;
             __result *= ModSettings.TamedHealthFactor.Value;
-            if (_healthLogs < 6)
+            if (_healthLogs < HealthLogs)
             {
                 _healthLogs++;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " base health " + before + " -> " +
@@ -163,6 +168,8 @@ internal static class TamedTrollStats
     // hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollStats_NoLava (MIGRATION_DECISIONS A5)
     internal static class NoLava
     {
+        private const float LavaLogPause = 5f;
+
         internal static bool Prefix(Character __instance)
         {
             if (!IsTamedTroll(__instance))
@@ -178,7 +185,7 @@ internal static class TamedTrollStats
 
             if (__instance.InLava() && Time.time >= _nextLavaLog)
             {
-                _nextLavaLog = Time.time + 5f;
+                _nextLavaLog = Time.time + LavaLogPause;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " in lava at " +
                                __instance.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - no heat damage (tamed, D-128)");
             }
@@ -198,6 +205,9 @@ internal static class TamedTrollStats
     // src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollStats_HitLog (MIGRATION_DECISIONS A5)
     internal static class HitLog
     {
+        private const float QuarterOfHealth = 0.25f;
+        private const float ServerDamage = 1e9f;
+
         internal static void Postfix(Character __instance, HitData hit)
         {
             bool tamed = hit != null && IsTamedTroll(__instance);
@@ -224,11 +234,11 @@ internal static class TamedTrollStats
                           total.ToString("F1", CultureInfo.InvariantCulture) + " damage by " + (a != null ? a.name : "nothing")
                           + ", health now " + troll.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
                           troll.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + " at " + troll.transform.position.ToString("F1", CultureInfo.InvariantCulture);
-            if (a == null && total >= 1e9f)
+            if (a == null && total >= ServerDamage)
             {
                 ModLog.Info(line + " (killed by a console command)");
             }
-            else if (troll.GetHealth() <= 0f || total >= troll.GetMaxHealth() * 0.25f)
+            else if (troll.GetHealth() <= 0f || total >= troll.GetMaxHealth() * QuarterOfHealth)
             {
                 ModLog.Warn(line + " (big hit / death)");
             }
@@ -263,6 +273,8 @@ internal static class TamedTrollStats
     // A5)
     internal static class DamageFactor
     {
+        private const int DamageLogs = 6;
+
         internal static void Postfix(Attack __instance, ref float __result)
         {
             Humanoid owner = __instance != null ? AttackOwner(__instance) : null;
@@ -280,7 +292,7 @@ internal static class TamedTrollStats
 
             float before = __result;
             __result *= ModSettings.TamedDamageFactor.Value;
-            if (_damageLogs < 6)
+            if (_damageLogs < DamageLogs)
             {
                 _damageLogs++;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(owner) + " attack damage factor " + before +
@@ -295,6 +307,9 @@ internal static class TamedTrollStats
     // (MIGRATION_DECISIONS A5)
     internal static class Resistances
     {
+        private const int ImmuneTypes = 5;
+        private const int ModifierLogs = 3;
+
         internal static void Postfix(Character __instance, ref HitData.DamageModifiers __result)
         {
             if (!IsTamedTroll(__instance))
@@ -317,7 +332,7 @@ internal static class TamedTrollStats
             __result.m_lightning = HitData.DamageModifier.Immune;
             __result.m_poison = HitData.DamageModifier.Immune;
             __result.m_spirit = HitData.DamageModifier.Immune;
-            if (_modLogs < 3)
+            if (_modLogs < ModifierLogs)
             {
                 _modLogs++;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " resistances pierce " + r.m_pierce +
@@ -325,7 +340,7 @@ internal static class TamedTrollStats
                                + ", fire " + r.m_fire + ", frost " + r.m_frost + ", lightning " + r.m_lightning +
                                ", poison " + r.m_poison + ", spirit " + r.m_spirit + " -> all Immune");
                 ModLog.Check("TamedTrollStats: " + TrollTaming.Tag(__instance) + " elemental types immune",
-                    Immune(__result), 5, 0, "type(s)");
+                    Immune(__result), ImmuneTypes, 0, "type(s)");
             }
         }
 
@@ -349,6 +364,8 @@ internal static class TamedTrollStats
     // Harmony hook: src/Integrations/Harmony/TrollsTamingPatches.cs, TamedTrollStats_NoStagger (MIGRATION_DECISIONS A5)
     internal static class NoStagger
     {
+        private const int StaggerLogs = 6;
+
         // Prefix false = the game's stagger code does not run; __result false = "did not stagger".
         internal static bool Prefix(Character __instance, float damage, ref bool __result)
         {
@@ -366,7 +383,7 @@ internal static class TamedTrollStats
             }
 
             __result = !tamed;
-            if (_staggerLogs < 6)
+            if (_staggerLogs < StaggerLogs)
             {
                 _staggerLogs++;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " ignored " + damage.ToString("F1", CultureInfo.InvariantCulture) +

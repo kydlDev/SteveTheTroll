@@ -18,6 +18,8 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 /// </summary>
 internal static class RideItem
 {
+    private const float ItemWeight = 6f;
+
     /// Vanilla prefabs tried as the base, in order (the first that exists gives the game's own item handling).
     private static readonly string[] BasePrefabs = { "SaddleLox", "Saddle", "Flint" };
 
@@ -100,7 +102,7 @@ internal static class RideItem
         shared.m_setStatusEffect = null;
         shared.m_maxQuality = RideRecipe.MaxQuality;
         shared.m_maxStackSize = 1;
-        shared.m_weight = 6f;
+        shared.m_weight = ItemWeight;
         shared.m_teleportable = true;
         shared.m_canBeReparied = false;
         // 2026-11-06 (user: the saddle is never consumed or damaged): no durability, no repair, it stays in the

@@ -12,6 +12,13 @@ namespace SteveTheTroll.Features.Trolls.Taming.Domain;
 /// </summary>
 internal static partial class TamingRules
 {
+    private const float EvenOdds = 0.5f;
+    private const int ToolEight = 8;
+    private const int ToolSeven = 7;
+    private const int ToolSix = 6;
+    private const int ToolTwo = 2;
+    private const int TamedWithSet = 5;
+
     // HitData.DamageModifier values in 1.0.20 (Cecil): Normal 0, Resistant 1, Weak 2, Immune 3, Ignore 4, VeryResistant
     // 5, VeryWeak 6, SlightlyResistant 7, SlightlyWeak 8.
     internal const int ModResistant = 1;
@@ -115,7 +122,7 @@ internal static partial class TamingRules
             return 0;
         }
 
-        if (fullSet && tamedTotal <= 5)
+        if (fullSet && tamedTotal <= TamedWithSet)
         {
             if (RuleLog.Due("TamingRules.SpawnCap:69", RuleLog.StatusSeconds))
             {
@@ -125,7 +132,7 @@ internal static partial class TamingRules
                     $"bedRadius={bedRadius})");
             }
 
-            return 6;
+            return ToolSix;
         }
 
         int spawnCap = tamedTotal <= 1 ? 2 : 0;
@@ -259,10 +266,10 @@ internal static partial class TamingRules
         switch (modifier)
         {
             case 0:
-            case 2:
-            case 6:
-            case 7:
-            case 8:
+            case ToolTwo:
+            case ToolSix:
+            case ToolSeven:
+            case ToolEight:
             {
                 const int modResistant = ModResistant;
                 if (RuleLog.Due("TamingRules.AtLeastResistant:130", RuleLog.StatusSeconds))
@@ -386,7 +393,7 @@ internal static partial class TamingRules
             RuleLog.Every("TamingRules.BoostedStars", RuleLog.StatusSeconds, $"TamingRules.BoostedStars(roll={roll})");
         }
 
-        if (roll < 0.5f)
+        if (roll < EvenOdds)
         {
             if (RuleLog.Due("TamingRules.BoostedStars:178", RuleLog.StatusSeconds))
             {

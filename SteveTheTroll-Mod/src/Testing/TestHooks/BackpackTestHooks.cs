@@ -15,6 +15,11 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class BackpackTestHooks
 {
+    private const float DeadlyDamage = 1e7f;
+    private const int WoodStack = 20;
+    private const int MostStacks = 500;
+    private const float AboveGround = 0.3f;
+
     /// `count` items of `prefab` dropped on the ground `dx`,`dz` metres from the troll. Expected outcome: how many
     /// drops were made.
     [TestHook("stt.dropNear")]
@@ -30,7 +35,7 @@ internal static class BackpackTestHooks
         for (int i = 0; i < count; i++)
         {
             Vector3 at = troll.transform.position + new Vector3(dx + i * 0.3f, 0f, dz);
-            at.y = ZoneSystem.instance.GetGroundHeight(at) + 0.3f;
+            at.y = ZoneSystem.instance.GetGroundHeight(at) + AboveGround;
             Object.Instantiate(p, at, Quaternion.identity);
             n++;
         }
@@ -50,10 +55,10 @@ internal static class BackpackTestHooks
         ZDO z = TrollTaming.Zdo(c);
         int added = 0;
         ItemDrop.ItemData wood = ObjectDB.instance.GetItemPrefab("Wood").GetComponent<ItemDrop>().m_itemData;
-        while (added < 500)
+        while (added < MostStacks)
         {
             ItemDrop.ItemData it = wood.Clone();
-            it.m_stack = 20;
+            it.m_stack = WoodStack;
             it.m_dropPrefab = ObjectDB.instance.GetItemPrefab("Wood");
             if (BackpackStore.TryAdd(z, it, null) < 0)
             {
@@ -77,7 +82,7 @@ internal static class BackpackTestHooks
     {
         Character c = troll.GetComponent<Character>();
         var h = new HitData();
-        h.m_damage.m_damage = 1e7f;
+        h.m_damage.m_damage = DeadlyDamage;
         h.m_point = c.transform.position;
         c.Damage(h);
         return c.IsDead() || c.GetHealth() <= 0f;

@@ -20,6 +20,11 @@ namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 /// </summary>
 internal static partial class TrollTaming
 {
+    private const int MostParts = 100;
+    private const double CheckTolerance = 0.001;
+    private const int MostTags = 300;
+    private const float TagSeconds = 5f;
+
     internal const string TrollPrefab = "Troll";
     private const string DonorPrefab = "Wolf";
     internal const string OwnerKey = "stt_owner";
@@ -86,7 +91,7 @@ internal static partial class TrollTaming
         {
             int key = any.gameObject.GetInstanceID();
             KeyValuePair<float, string> e;
-            result = Tags.TryGetValue(key, out e) && Time.time - e.Key < 5f ? e.Value : BuildTag(any, key);
+            result = Tags.TryGetValue(key, out e) && Time.time - e.Key < TagSeconds ? e.Value : BuildTag(any, key);
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTaming.Tag:98", RuleLog.StatusSeconds))
@@ -109,7 +114,7 @@ internal static partial class TrollTaming
             tag = (shown.Length > 0 ? shown : tag) + (id.Length > 0 ? " [" + id + "]" : "");
         }
 
-        if (Tags.Count > 300)
+        if (Tags.Count > MostTags)
         {
             Tags.Clear();
         }
@@ -197,7 +202,7 @@ internal static partial class TrollTaming
         ModLog.Info("TrollTaming: " + TrollPrefab + " tameable (component " + (existed ? "existed" : "added") +
                     ", taming " + t.m_tamingTime + " s, commandable " + t.m_commandable +
                     ", effects: troll growl when tamed, nothing on follow / stay / pet)");
-        ModLog.Check("TrollTaming: troll taming time", t.m_tamingTime, ModSettings.TameSeconds.Value, 0.001, "s");
+        ModLog.Check("TrollTaming: troll taming time", t.m_tamingTime, ModSettings.TameSeconds.Value, CheckTolerance, "s");
     }
 
     /// The donor's effects without its sounds (prefab names starting with "sfx"), plus the troll's growl. Expected
@@ -211,7 +216,7 @@ internal static partial class TrollTaming
                        ", troll growl parts " + added);
         if (growl != null)
         {
-            ModLog.CheckRange("TrollTaming: troll growl parts in the " + what + " effect", added, 1, 100, "");
+            ModLog.CheckRange("TrollTaming: troll growl parts in the " + what + " effect", added, 1, MostParts, "");
         }
 
         var trollSounds = new EffectList { m_effectPrefabs = list.ToArray() };

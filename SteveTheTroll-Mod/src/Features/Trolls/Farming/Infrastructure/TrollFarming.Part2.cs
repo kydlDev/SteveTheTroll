@@ -20,6 +20,8 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// <summary>Part 2 of TrollFarming (split out so the class stays under the size limit).</summary>
 internal static partial class TrollFarming
 {
+    private const int MostKnown = 20000;
+
     private static bool FarYieldsItem(int hash, string item)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FarYieldsItem", RuleLog.StatusSeconds))
@@ -276,7 +278,7 @@ internal static partial class TrollFarming
         bool log = g.GetComponent<TreeLog>() != null;
         bool rock = g.GetComponent<MineRock5>() != null || g.GetComponent<MineRock>() != null;
         bool other = !tree && !log && !rock && g.GetComponent<Destructible>() != null;
-        if (Known.Count > 20000)
+        if (Known.Count > MostKnown)
         {
             Known.Clear();
         }

@@ -29,6 +29,10 @@ namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 /// </summary>
 internal static partial class TrollLedger
 {
+    private const double ScanLogSeconds = 300d;
+    private const double FailedLogSeconds = 60d;
+    private const double WrittenLogSeconds = 120d;
+
     private const float WriteSeconds = 30f;
     private const float ReconcileDelay = 20f;
 
@@ -150,7 +154,7 @@ internal static partial class TrollLedger
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollLedger.written", 120d,
+                ModLog.Every("TrollLedger.written", WrittenLogSeconds,
                     "troll ledger written to " + Path.GetDirectoryName(path) + " (" + json.Length + " bytes)");
             }
 
@@ -158,7 +162,7 @@ internal static partial class TrollLedger
         }
         catch (Exception e)
         {
-            ModLog.Every("TrollLedger.failed", 60d, "troll ledger not written: " + e.GetType().Name + ": " + e.Message);
+            ModLog.Every("TrollLedger.failed", FailedLogSeconds, "troll ledger not written: " + e.GetType().Name + ": " + e.Message);
             return -1;
         }
     }
@@ -372,7 +376,7 @@ internal static partial class TrollLedger
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TrollLedger.scan", 300d,
+                ModLog.Every("TrollLedger.scan", ScanLogSeconds,
                     "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame " + slices +
                     " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture) + " ms)");
             }

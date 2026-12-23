@@ -21,6 +21,8 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static partial class BackpackStore
 {
+    private const int MostCached = 200;
+
     internal const int ChestCount = 4;
     private const string ChestPrefab = "piece_chest";
     private const string StoreName = "STT_BackpackStore";
@@ -228,7 +230,7 @@ internal static partial class BackpackStore
         }
 
         bool full = IsFull(zdo);
-        if (FullCache.Count > 200)
+        if (FullCache.Count > MostCached)
         {
             FullCache.Clear();
         }

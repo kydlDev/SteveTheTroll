@@ -19,6 +19,8 @@ namespace SteveTheTroll.Features.Costume.Infrastructure;
 // Harmony hook: src/Integrations/Harmony/CostumePatches.cs, SetTooltipPatchHook (MIGRATION_DECISIONS A5)
 internal static class SetTooltipPatch
 {
+    private const float Percent = 100f;
+
     internal const string StaminaLabel = "$stevethetroll_se_stamina";
     internal const string CarryLabel = "$stevethetroll_se_carry";
 
@@ -123,7 +125,7 @@ internal static class SetTooltipPatch
 
             added = true;
             kept.Add(label + ": <color=orange>" + (modifier > 0f ? "+" : "") +
-                     (modifier * 100f).ToString("0", CultureInfo.InvariantCulture) + "%</color>");
+                     (modifier * Percent).ToString("0", CultureInfo.InvariantCulture) + "%</color>");
         }
 
         string join = string.Join("\n", kept.ToArray());

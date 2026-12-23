@@ -117,6 +117,10 @@ internal static class TripRules
 /// </summary>
 internal static class TripGrammar
 {
+    private const int PhaseSpot = 3;
+    private const int PhaseUnload = 2;
+    private const int PhaseDone = 4;
+
     internal const string Full = "Full",
         DepotWalk = "DepotWalk",
         Unloaded = "Unloaded",
@@ -179,23 +183,23 @@ internal static class TripGrammar
                 next = 1;
                 break;
             case DepotWalk:
-                next = phase == 0 || phase == 1 ? 2 : -1;
+                next = phase == 0 || phase == 1 ? PhaseUnload : -1;
                 break;
             case Unloaded:
-                next = phase == 2 ? 3 : -1;
+                next = phase == PhaseUnload ? 3 : -1;
                 break;
             case SpotWalk:
-                next = phase == 3 ? 4 : -1;
+                next = phase == 3 ? PhaseDone : -1;
                 break;
             case SpotSkipped:
             case TripDone:
-                next = phase == 3 ? 0 : -1;
+                next = phase == PhaseSpot ? 0 : -1;
                 break;
             case SpotArrived:
             case SpotGaveUp:
             case SpotCancelled:
             case SpotSource:
-                next = phase == 4 ? 0 : -1;
+                next = phase == PhaseDone ? 0 : -1;
                 break;
             default:
                 next = -1;
@@ -237,7 +241,7 @@ internal static class TripGrammar
 
                 return "full";
             }
-            case 2:
+            case PhaseUnload:
             {
                 if (RuleLog.IsOn())
                 {
@@ -247,7 +251,7 @@ internal static class TripGrammar
 
                 return "walking to the depot";
             }
-            case 3:
+            case PhaseSpot:
             {
                 if (RuleLog.IsOn())
                 {

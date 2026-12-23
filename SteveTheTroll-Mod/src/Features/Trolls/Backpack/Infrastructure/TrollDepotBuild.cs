@@ -14,6 +14,9 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// <summary>Building and finding the depot chest frame (split out of TrollDepot, release gate G04).</summary>
 internal static class TrollDepotBuild
 {
+    private const float SamePlaceMetres = 2.5f;
+    private const int MaxScanSteps = 10000;
+
     // A new depot: on the latest stack while it is under MaxStack high, else at a new spot. Expected outcome: true +
     // its position.
     internal static bool Build(Character troll, Vector3 bed, long owner, out Vector3 at, bool avoidBusy = false)
@@ -69,12 +72,12 @@ internal static class TrollDepotBuild
         do
         {
             scanDone = ZDOMan.instance.GetAllZDOsWithPrefabIterative(DepotData.ChestPrefab, known, ref zi);
-        } while (!scanDone && zg++ < 10000);
+        } while (!scanDone && zg++ < MaxScanSteps);
 
         foreach (ZDO z in known)
         {
             if (z.GetBool(TrollDepot.FlagKey) && z.GetLong(TrollDepot.OwnerKey) == owner &&
-                TrollDepot.Flat(z.GetPosition() - at) < 2.5f && ZNetScene.instance.FindInstance(z) == null)
+                TrollDepot.Flat(z.GetPosition() - at) < SamePlaceMetres && ZNetScene.instance.FindInstance(z) == null)
             {
                 unseen++;
             }

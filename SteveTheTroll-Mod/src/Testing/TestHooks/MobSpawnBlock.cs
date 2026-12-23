@@ -20,6 +20,8 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static class MobSpawnBlock
 {
+    private const int MostShown = 9;
+
     /// The block lifts itself after this long (analysis 2026-11-09, 8.2: "guaranteed cleanup"): stt.reset is the normal
     /// end, but a test that fails or is aborted must not leave the game's spawns off. Longer than the longest test that
     /// arms it (instruction-latency: 90 s).
@@ -94,7 +96,7 @@ internal static class MobSpawnBlock
             }
 
             frames.Append(m.DeclaringType?.Name).Append('.').Append(m.Name);
-            if (shown >= 9)
+            if (shown >= MostShown)
             {
                 break;
             }

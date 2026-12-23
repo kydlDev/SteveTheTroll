@@ -30,6 +30,10 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal static partial class TrollFarming
 {
+    private const int VerdictTaken = 2;
+    private const float GatherLogPause = 5f;
+    private const int MaxDepth = 4;
+
     private const float MinOtherHeight = 1.2f;
 
     private static readonly Func<BaseAI, float, Vector3, float, bool, bool>
@@ -114,7 +118,7 @@ internal static partial class TrollFarming
     internal static bool Yields(GameObject source, string item, int depth = 0)
     {
         bool yields = false;
-        if (source != null && depth <= 4)
+        if (source != null && depth <= MaxDepth)
         {
             TreeBase tree = source.GetComponent<TreeBase>();
             TreeLog log = tree != null ? null : source.GetComponent<TreeLog>();
@@ -403,7 +407,7 @@ internal static partial class TrollFarming
 
         if (ModLog.DebugOn && Time.time >= _nextGatherLog)
         {
-            _nextGatherLog = Time.time + 5f;
+            _nextGatherLog = Time.time + GatherLogPause;
             double perMs = 1000.0 / Stopwatch.Frequency;
             ModLog.Verbose("TrollFarming: last 5 s - Gather " + _gatherCalls + "x, total " +
                            (_gatherTicks * perMs).ToString("F2", CultureInfo.InvariantCulture) + " ms, avg " +
@@ -452,7 +456,7 @@ internal static partial class TrollFarming
         GameObject best = scan.Best;
         hit = scan.Hit;
         ReportScan(best, scan.BestD, goal, area,
-            new[] { seen, skipped, scan.Counts[0], scan.Counts[1], scan.Counts[2] });
+            new[] { seen, skipped, scan.Counts[0], scan.Counts[1], scan.Counts[VerdictTaken] });
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.FindIn:432", RuleLog.StatusSeconds))
         {
             ModLog.Every("TrollFarming.FindIn:432", RuleLog.StatusSeconds,
@@ -471,8 +475,8 @@ internal static partial class TrollFarming
         FarmSourceCache src = c.Src;
         if (Wanted(c.G, src, goal, tier, skip))
         {
-            verdict = TooSmall(src) ? 1 : 2;
-            if (verdict == 2)
+            verdict = TooSmall(src) ? 1 : VerdictTaken;
+            if (verdict == VerdictTaken)
             {
                 scan.Counts[src.Tier]++;
                 float d = TamingRules.SourceScore(src.Tier,

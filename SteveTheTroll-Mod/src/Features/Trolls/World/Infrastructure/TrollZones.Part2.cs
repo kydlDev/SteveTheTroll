@@ -16,6 +16,10 @@ namespace SteveTheTroll.Features.Trolls.World.Infrastructure;
 /// <summary>Part 2 of TrollZones (split out so the class stays under the size limit).</summary>
 internal static partial class TrollZones
 {
+    private const int VisitedArgument = 2;
+    private const double OffLogSeconds = 10d;
+    private const double DecisionLogSeconds = 3d;
+
     private static readonly Dictionary<ZDOID, string> LastKnown = new();
 
     /// How many own trolls without an owner the zone tick claimed directly this session (tests read it).
@@ -39,7 +43,7 @@ internal static partial class TrollZones
             return;
         }
 
-        _nextStats = Time.time + 5f;
+        _nextStats = Time.time + LogPause;
         ModLog.Verbose("TrollZones: last 5 s - Tick " + _tickCount + "x avg " +
                        (_tickCount > 0 ? _tickMs / _tickCount : 0).ToString("F2", CultureInfo.InvariantCulture) + " ms, max " +
                        _tickMaxMs.ToString("F2", CultureInfo.InvariantCulture) + " ms; CreateObjects prefix " + _createCount
@@ -136,7 +140,7 @@ internal static partial class TrollZones
     private static void LogTroll(ZDO z, Vector3 pos, Vector3 refPos, Vector2s centre, Sim sim, string decision)
     {
         string key = "TrollZones.troll." + z.m_uid;
-        if (!ModLog.IsDue(key, 3d))
+        if (!ModLog.IsDue(key, DecisionLogSeconds))
         {
             if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.LogTroll:152", RuleLog.StatusSeconds))
             {
@@ -153,7 +157,7 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every(key, 3d, "TrollZones: troll " + z.m_uid + " decision " + decision + " - at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
+            ModLog.Every(key, DecisionLogSeconds, "TrollZones: troll " + z.m_uid + " decision " + decision + " - at " + pos.ToString("F0", CultureInfo.InvariantCulture) +
                                   ", " +
                                   Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(refPos.x, refPos.z))
                                       .ToString("F0", CultureInfo.InvariantCulture) + " m from the player, zone " + zone.x + "," + zone.y + " (centre " +
@@ -171,7 +175,7 @@ internal static partial class TrollZones
     /// or the player wears no slippers. Expected outcome: a line when due.
     private static void LogOff(Player p, ZDOMan zm, ZoneSystem zs)
     {
-        if (!ModLog.IsDue("TrollZones.off", 10d))
+        if (!ModLog.IsDue("TrollZones.off", OffLogSeconds))
         {
             if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.LogOff:184", RuleLog.StatusSeconds))
             {
@@ -210,7 +214,7 @@ internal static partial class TrollZones
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TrollZones.off", 10d, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
+            ModLog.Every("TrollZones.off", OffLogSeconds, "TrollZones: idle - " + why + ", " + Trolls.Count + " tracked troll(s)");
         }
     }
 
@@ -414,7 +418,7 @@ internal static partial class TrollZones
 
         FindArgs[0] = zone;
         FindArgs[1] = into;
-        FindArgs[2] = _visited;
+        FindArgs[VisitedArgument] = _visited;
         FindObjects.Invoke(zm, FindArgs);
     }
 

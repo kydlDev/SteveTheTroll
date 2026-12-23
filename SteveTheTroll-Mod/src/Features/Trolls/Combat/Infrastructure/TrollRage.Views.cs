@@ -13,6 +13,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed partial class TrollRage
 {
+    private const float ColorChannel = 255f;
+
     private bool _forced;
     private const float OutlineSeconds = 0.05f; // the pulse needs no more than 20 steps a second
 
@@ -77,8 +79,8 @@ internal sealed partial class TrollRage
             ModLog.Every("TrollRage.AuraColor", RuleLog.StatusSeconds, $"TrollRage.AuraColor: red={ModSettings.RageAuraRed.Value}");
         }
 
-        return new Color(ModSettings.RageAuraRed.Value / 255f, ModSettings.RageAuraGreen.Value / 255f,
-            ModSettings.RageAuraBlue.Value / 255f);
+        return new Color(ModSettings.RageAuraRed.Value / ColorChannel, ModSettings.RageAuraGreen.Value / 255f,
+            ModSettings.RageAuraBlue.Value / ColorChannel);
     }
 
     /// Every frame of a rage: outline and light follow the settings, with the pulse.

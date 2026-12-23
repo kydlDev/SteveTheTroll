@@ -27,6 +27,8 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// </summary>
 internal sealed partial class TrollRage : MonoBehaviour
 {
+    private const float ApproachShare = 0.8f;
+
     private const float Gap = 0.05f,
         LookAngle = 40f,
         LogSeconds = 2f,
@@ -443,7 +445,7 @@ internal sealed partial class TrollRage : MonoBehaviour
         float reach = target != null ? ReachTo(me, target) : 2.5f;
         if (d > reach)
         {
-            Mv().MoveTo(dt, point, reach * 0.8f, true);
+            Mv().MoveTo(dt, point, reach * ApproachShare, true);
         }
         else
         {

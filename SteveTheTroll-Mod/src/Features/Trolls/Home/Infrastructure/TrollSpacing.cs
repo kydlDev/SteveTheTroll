@@ -20,6 +20,8 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollSpacing
 {
+    private const double StepLogSeconds = 5d;
+
     private const float RefreshSeconds = 0.5f;
     private const float StepMetres = 2f;
     private static readonly List<Character> Followers = new();
@@ -76,9 +78,9 @@ internal static class TrollSpacing
         if (pushed)
         {
             bool moved = ValheimTrollMovement.MoveToFn(ai, dt, pos + new Vector3(dx, 0f, dz) * StepMetres, 0.3f, false);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSpacing.Step", 5d))
+            if (RuleLog.IsOn() && ModLog.IsDue("TrollSpacing.Step", StepLogSeconds))
             {
-                ModLog.Every("TrollSpacing.Step", 5d,
+                ModLog.Every("TrollSpacing.Step", StepLogSeconds,
                     "TrollSpacing: " + TrollTaming.Tag(self) + " steps away from someone too close (" + n +
                     " near-checks, moved " + moved + ")");
             }

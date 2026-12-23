@@ -71,6 +71,8 @@ internal static class SlipperStatsPatch
     // Harmony hook: src/Integrations/Harmony/SlippersPatches.cs, SlipperStatsPatch_BodyArmor (MIGRATION_DECISIONS A5)
     internal static class BodyArmor
     {
+        private const int MostLogs = 3;
+
         internal static void Postfix(Player __instance, ref float __result)
         {
             ItemDrop.ItemData s = Worn(__instance);
@@ -88,7 +90,7 @@ internal static class SlipperStatsPatch
 
             float add = s.GetArmor();
             __result += add;
-            if (_armorLogs < 3)
+            if (_armorLogs < MostLogs)
             {
                 _armorLogs++;
                 ModLog.Verbose("SlipperStatsPatch: body armor +" + add + " from the slippers (quality " + s.m_quality +

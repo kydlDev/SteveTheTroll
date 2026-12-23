@@ -15,6 +15,8 @@ namespace SteveTheTroll.Testing.Commands;
 /// </summary>
 internal sealed class LevelGroundCommand : SttCommand
 {
+    private const float SamePlaceMetres = 0.5f;
+
     private const float DepotSearch = 15f;
     public override string Name => "stt_levelground";
 
@@ -64,7 +66,7 @@ internal sealed class LevelGroundCommand : SttCommand
         foreach (ZNetView v in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
         {
             if (v != null && v.IsValid() && Utils.GetPrefabName(v.gameObject) == DepotPrefab.Name &&
-                new Vector2(v.transform.position.x - centre.x, v.transform.position.z - centre.z).magnitude < 0.5f)
+                new Vector2(v.transform.position.x - centre.x, v.transform.position.z - centre.z).magnitude < SamePlaceMetres)
             {
                 height = Mathf.Min(height, v.transform.position.y);
             }

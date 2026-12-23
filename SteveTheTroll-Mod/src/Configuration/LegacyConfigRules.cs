@@ -10,6 +10,8 @@ namespace SteveTheTroll.Configuration;
 /// </summary>
 internal static class LegacyConfigRules
 {
+    private const int PairLength = 2;
+
     /// The bool the player had in the first of the given (section, key, section, key, ...) pairs that holds one;
     /// `fallback` when none does. Expected outcome: "[General]\nEnable mod = false" with ("General", "Enable mod")
     /// gives false; an unknown entry or a non-bool value gives the fallback.
@@ -24,7 +26,7 @@ internal static class LegacyConfigRules
 
         bool found = false;
         bool value = fallback;
-        for (int i = 0; lines != null && sectionAndKey != null && !found && i + 1 < sectionAndKey.Length; i += 2)
+        for (int i = 0; lines != null && sectionAndKey != null && !found && i + 1 < sectionAndKey.Length; i += PairLength)
         {
             found = TryValue(lines, sectionAndKey[i], sectionAndKey[i + 1], out value);
         }
@@ -51,7 +53,7 @@ internal static class LegacyConfigRules
             string line = lines[i].Trim();
             if (line.Length > 2 && line[0] == '[' && line[line.Length - 1] == ']')
             {
-                current = line.Substring(1, line.Length - 2).Trim();
+                current = line.Substring(1, line.Length - PairLength).Trim();
             }
             else if (current == section)
             {

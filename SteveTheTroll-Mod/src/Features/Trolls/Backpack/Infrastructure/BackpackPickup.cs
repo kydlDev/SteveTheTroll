@@ -27,6 +27,9 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static partial class BackpackPickup
 {
+    private const double SlowLogSeconds = 5d;
+    private const int MostRemembered = 6000;
+
     // D-142 (test run 235053: BackpackPickup took 64 - 102 ms in ONE frame, every few seconds): it walked every dropped
     // item in the world once per troll, built each item's prefab name as a string, and every pickup read and rewrote
     // the troll's chest data. Now: one pass over the drops for all trolls, the prefab check cached per item, at most
@@ -235,7 +238,7 @@ internal static partial class BackpackPickup
     private static int ScanAndCollect(List<ItemDrop> all)
     {
         float r2 = ModSettings.PickupRange.Value * ModSettings.PickupRange.Value;
-        if (AllowedDrop.Count > 6000)
+        if (AllowedDrop.Count > MostRemembered)
         {
             AllowedDrop.Clear();
         }
@@ -353,7 +356,7 @@ internal static partial class BackpackPickup
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BackpackPickup.slow", 5d,
+                ModLog.Every("BackpackPickup.slow", SlowLogSeconds,
                     $"BackpackPickup: slow pass {total:F1} ms - trolls {sinceTrolls:F1} ms, drop " +
                     $"scan {afterScan - sinceTrolls:F1} ms ({scanned} of {dropCount} " +
                     $"drops{(ScanBudget.Covered(scanned, dropCount) ? "" : ", pass goes on next tick")}," +

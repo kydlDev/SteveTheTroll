@@ -25,6 +25,9 @@ namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 /// </summary>
 internal static class TrollIdle
 {
+    private const int MostRemembered = 200;
+    private const float RetryAgainSeconds = 20f;
+
     private const float RetryFullSeconds = 120f;
     private const float ResumeWindowSeconds = 60f;
     private static readonly Dictionary<int, float> Since = new();
@@ -79,7 +82,7 @@ internal static class TrollIdle
 
         if (c != null)
         {
-            FullTried[c.GetInstanceID()] = Time.time - RetryFullSeconds + 20f;
+            FullTried[c.GetInstanceID()] = Time.time - RetryFullSeconds + RetryAgainSeconds;
         }
     }
 
@@ -395,17 +398,17 @@ internal static class TrollIdle
     // The caches never grow without bound.
     private static void TrimCaches()
     {
-        if (Since.Count > 200)
+        if (Since.Count > MostRemembered)
         {
             Since.Clear();
         }
 
-        if (FullTried.Count > 200)
+        if (FullTried.Count > MostRemembered)
         {
             FullTried.Clear();
         }
 
-        if (WhySaid.Count > 200)
+        if (WhySaid.Count > MostRemembered)
         {
             WhySaid.Clear();
         }
@@ -470,7 +473,7 @@ internal static class TrollIdle
         d.y = 0f;
         Seen[id] = new KeyValuePair<float, Vector3>(Time.time, c.transform.position);
         bool busyInWindow = BusyInWindow.Remove(id);
-        if (Seen.Count > 200)
+        if (Seen.Count > MostRemembered)
         {
             Seen.Clear();
             BusyInWindow.Clear();
