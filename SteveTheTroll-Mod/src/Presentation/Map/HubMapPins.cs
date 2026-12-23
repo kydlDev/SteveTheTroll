@@ -235,6 +235,10 @@ internal static class HubMapPins
             {
                 defaultArg = Activator.CreateInstance(ps[i].ParameterType);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             args[i] = defaultArg;
         }

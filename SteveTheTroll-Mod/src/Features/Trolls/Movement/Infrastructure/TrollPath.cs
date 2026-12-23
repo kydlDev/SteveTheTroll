@@ -173,6 +173,10 @@ internal static class TrollPath
         {
             root = piece.gameObject;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         string prefab = Utils.GetPrefabName(root);
         bool push = PathRules.PushThrough(prefab, c.GetComponentInParent<IDestructible>() != null, piece != null,
@@ -189,6 +193,10 @@ internal static class TrollPath
         else if (piece != null)
         {
             size = "a piece";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         what = prefab + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m (" + size + ")";

@@ -57,6 +57,10 @@ internal static class LegacyConfigRules
             {
                 found = TryEntry(line, key, out value);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.Due("LegacyConfigRules.TryValue:65", RuleLog.StatusSeconds))

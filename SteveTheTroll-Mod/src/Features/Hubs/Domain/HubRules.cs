@@ -128,7 +128,7 @@ internal static partial class HubRules
             return -1f;
         }
 
-        float both = 2f * HubData.OuterRadius;
+        const float both = 2f * HubData.OuterRadius;
         float edgeToEdge = middleToMiddle <= both ? 0f : middleToMiddle - both;
         if (RuleLog.Due("HubRules.EdgeToEdge:71", RuleLog.StatusSeconds))
         {
@@ -168,7 +168,7 @@ internal static partial class HubRules
 
         if (own >= MaxHubs)
         {
-            Verdict tooMany = Verdict.TooMany;
+            const Verdict tooMany = Verdict.TooMany;
             if (RuleLog.Due("HubRules.Check:88", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubRules.Check:88", RuleLog.StatusSeconds, $"HubRules.Check: returns {tooMany}");
@@ -179,7 +179,7 @@ internal static partial class HubRules
 
         if (nearest >= 0f && nearest < MinSpacing)
         {
-            Verdict tooClose = Verdict.TooClose;
+            const Verdict tooClose = Verdict.TooClose;
             if (RuleLog.Due("HubRules.Check:93", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubRules.Check:93", RuleLog.StatusSeconds, $"HubRules.Check: returns {tooClose}");
@@ -188,7 +188,7 @@ internal static partial class HubRules
             return tooClose;
         }
 
-        Verdict check = Verdict.Ok;
+        const Verdict check = Verdict.Ok;
         if (RuleLog.Due("HubRules.Check:96", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubRules.Check:96", RuleLog.StatusSeconds, $"HubRules.Check: returns {check}");
@@ -281,7 +281,7 @@ internal static partial class HubRules
 
         if (nearest >= 0f && Serves(nearest, ServeRadius))
         {
-            float hubSpeedFactor = HubSpeedFactor;
+            const float hubSpeedFactor = HubSpeedFactor;
             if (RuleLog.Due("HubRules.SpeedFactor:138", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("HubRules.SpeedFactor:138", RuleLog.StatusSeconds,

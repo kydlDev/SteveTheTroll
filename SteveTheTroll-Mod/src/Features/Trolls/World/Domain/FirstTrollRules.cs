@@ -6,7 +6,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.World.Domain;
 
 /// <summary>Where the player stands (x, z) and looks (forward x, z; any length, zero = north).</summary>
-internal readonly struct AheadStart
+internal readonly record struct AheadStart
 {
     internal AheadStart(float x, float z, float forwardX, float forwardZ)
     {

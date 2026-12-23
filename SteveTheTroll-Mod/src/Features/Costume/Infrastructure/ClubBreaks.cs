@@ -141,6 +141,10 @@ internal static class ClubBreaks
             {
                 has = Has(log.m_dropWhenDestroyed) || Walk(log.m_subLogPrefab, depth + 1);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:158", RuleLog.StatusSeconds))

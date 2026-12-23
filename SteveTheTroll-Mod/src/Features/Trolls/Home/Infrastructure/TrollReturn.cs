@@ -329,6 +329,10 @@ internal sealed class TrollReturn : MonoBehaviour
             WalkBack(c, dt, d, rec);
             result = true;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollReturn.Act:326", RuleLog.StatusSeconds))
         {

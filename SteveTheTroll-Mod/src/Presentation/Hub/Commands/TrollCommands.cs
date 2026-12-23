@@ -168,6 +168,10 @@ internal static class TrollCommands
                 Notify.Show(Loc.T("stevethetroll_kill_brought", shown), Notify.Kind.Death);
                 result = PendingKill.ContainsKey(id);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollCommands.Kill:171", RuleLog.StatusSeconds))

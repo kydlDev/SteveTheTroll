@@ -127,7 +127,7 @@ internal static partial class TrollFarming
     /// The best source of the goal among gathered candidates within range of center (see Find). Expected outcome: the
     /// source or null.
     /// <summary>The ball a search looks in: its centre and radius in metres.</summary>
-    internal readonly struct SearchSphere
+    internal readonly record struct SearchSphere
     {
         internal SearchSphere(Vector3 center, float range)
         {
@@ -149,7 +149,7 @@ internal static partial class TrollFarming
     ///     The long-range search band: sources up to Range metres from the troll, but beyond NearRange (the near search
     ///     covers that).
     /// </summary>
-    internal readonly struct SearchRange
+    internal readonly record struct SearchRange
     {
         internal SearchRange(float range, float nearRange)
         {

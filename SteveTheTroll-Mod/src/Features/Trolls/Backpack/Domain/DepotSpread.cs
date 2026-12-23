@@ -6,7 +6,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 /// <summary>One depot chest as the spread rule sees it (read by TrollDepot.Room). Readonly struct, game-free.</summary>
-internal readonly struct DepotRoom
+internal readonly record struct DepotRoom
 {
     /// The chest is not open and takes the stack.
     internal bool CanAdd { get; }

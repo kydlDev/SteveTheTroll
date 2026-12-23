@@ -5,7 +5,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>A point, or a direction, on the ground plane (world X and Z). Game-free.</summary>
-internal readonly struct GroundPoint
+internal readonly record struct GroundPoint
 {
     internal GroundPoint(float x, float z)
     {

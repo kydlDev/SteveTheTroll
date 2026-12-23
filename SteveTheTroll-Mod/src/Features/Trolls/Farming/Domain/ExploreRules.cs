@@ -6,7 +6,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 
 /// <summary>Where the troll stands and which way it walks (0 = +x, 90 = +z).</summary>
-internal readonly struct ExploreStart
+internal readonly record struct ExploreStart
 {
     internal ExploreStart(float x, float z, float headingDeg)
     {
@@ -26,7 +26,7 @@ internal readonly struct ExploreStart
 }
 
 /// <summary>The hub (x, z) and the leash radius round it.</summary>
-internal readonly struct ExploreHub
+internal readonly record struct ExploreHub
 {
     internal ExploreHub(float x, float z, float leash)
     {

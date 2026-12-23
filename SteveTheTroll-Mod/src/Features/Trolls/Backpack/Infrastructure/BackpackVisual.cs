@@ -169,6 +169,10 @@ internal sealed class BackpackVisual : MonoBehaviour
                 ModLog.Verbose("BackpackVisual: " + TrollTaming.Tag(c) + " is not tamed (any more) - backpack removed");
                 Destroy(v);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Sync:170", RuleLog.StatusSeconds))
@@ -289,6 +293,10 @@ internal sealed class BackpackVisual : MonoBehaviour
         else if (r is SkinnedMeshRenderer)
         {
             mesh = ((SkinnedMeshRenderer)r).sharedMesh;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds))

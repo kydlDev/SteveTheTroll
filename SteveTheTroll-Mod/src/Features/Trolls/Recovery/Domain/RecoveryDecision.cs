@@ -10,7 +10,7 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 ///     executor needs to carry it out (which detour, which leg, which side, head-on or not). Typed data only: no
 ///     delegates, no game references (the executor owns the delegates). Readonly struct.
 /// </summary>
-internal readonly struct RecoveryDecision
+internal readonly record struct RecoveryDecision
 {
     internal RecoveryCmd Command { get; }
 

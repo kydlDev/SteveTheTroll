@@ -145,6 +145,10 @@ internal sealed partial class TrollRecovery
         {
             root = piece.gameObject;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RootObject:598", RuleLog.StatusSeconds))
         {

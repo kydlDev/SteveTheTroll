@@ -93,6 +93,10 @@ internal sealed class HubSignMenu : ISignMenuHost
             ModLog.Info("HubSignMenu: saved '" + HubSign.Clean(name) + "' on a hub that is not loaded");
             HubRegistry.All(true);
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         Close("saved");
     }
@@ -274,6 +278,10 @@ internal sealed class HubSignMenu : ISignMenuHost
         else if (ZInput.IsGamepadActive() && ZInput.GetButtonDown("JoyButtonB"))
         {
             m.Close("gamepad B");
+        }
+        else
+        {
+            // nothing else to do for this case
         }
     }
 

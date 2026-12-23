@@ -41,7 +41,7 @@ internal static partial class TamingRules
 
         if (wearerDistance < 0f || wearerDistance > tameRange)
         {
-            Step nothing = Step.Nothing;
+            const Step nothing = Step.Nothing;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TamingRules.DecideWild: returns {nothing}");
@@ -74,7 +74,7 @@ internal static partial class TamingRules
 
         if (wearerDistance < 0f || wearerDistance > tameRange)
         {
-            Step nothing = Step.Nothing;
+            const Step nothing = Step.Nothing;
             if (RuleLog.Due("TamingRules.DecideWildLimit:48", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TamingRules.DecideWildLimit:48", RuleLog.StatusSeconds,
@@ -264,7 +264,7 @@ internal static partial class TamingRules
             case 7:
             case 8:
             {
-                int modResistant = ModResistant;
+                const int modResistant = ModResistant;
                 if (RuleLog.Due("TamingRules.AtLeastResistant:130", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("TamingRules.AtLeastResistant:130", RuleLog.StatusSeconds,

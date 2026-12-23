@@ -28,7 +28,7 @@ internal static class RideInteract
         Character c = t.GetComponent<Character>();
         if (c == null)
         {
-            MountVerdict notRideable = MountVerdict.NotRideable;
+            const MountVerdict notRideable = MountVerdict.NotRideable;
             if (RuleLog.IsOn() && ModLog.IsDue("RideInteract.VerdictFor:37", RuleLog.StatusSeconds))
             {
                 ModLog.Every("RideInteract.VerdictFor:24", RuleLog.StatusSeconds,

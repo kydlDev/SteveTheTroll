@@ -37,7 +37,7 @@ internal enum FarmAction
 }
 
 /// <summary>D-170: the facts the gate needs, read by TrollFarmer. Readonly struct, game-free.</summary>
-internal struct FarmGateInput
+internal record struct FarmGateInput
 {
     internal bool Alive { get; set; }
     internal bool IsOwner { get; set; }

@@ -50,6 +50,10 @@ internal sealed class ClearCommand : SttCommand
                 {
                     radius = r;
                 }
+                else
+                {
+                    // nothing else to do for this case
+                }
             }
         }
 
@@ -108,6 +112,10 @@ internal sealed class ClearCommand : SttCommand
                 {
                     removed++;
                 }
+                else
+                {
+                    // nothing else to do for this case
+                }
             }
         }
     }
@@ -128,6 +136,10 @@ internal sealed class ClearCommand : SttCommand
             view.ClaimOwnership();
             ZNetScene.instance.Destroy(c.gameObject);
             how = 2;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         return how;

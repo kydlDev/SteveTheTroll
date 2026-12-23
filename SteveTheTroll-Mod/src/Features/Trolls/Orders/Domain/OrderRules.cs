@@ -24,7 +24,7 @@ internal enum OrderKind
 /// <summary>
 ///     D-170: the facts of one attack-key frame, read by TrollOrders. Readonly struct (read every frame), game-free.
 /// </summary>
-internal struct OrderInput
+internal record struct OrderInput
 {
     internal bool KeyPressed { get; set; }
     internal bool PlayerAlive { get; set; }
@@ -69,7 +69,7 @@ internal static class OrderRules
 
         if (i.HasCreature)
         {
-            OrderKind decide = OrderKind.Attack;
+            const OrderKind decide = OrderKind.Attack;
             if (RuleLog.Due("OrderRules.Decide:57", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("OrderRules.Decide:57", RuleLog.StatusSeconds, $"OrderRules.Decide: returns {decide}");
@@ -89,7 +89,7 @@ internal static class OrderRules
             return decideResult;
         }
 
-        OrderKind farmFocus = OrderKind.FarmFocus;
+        const OrderKind farmFocus = OrderKind.FarmFocus;
         if (RuleLog.Due("OrderRules.Decide:65", RuleLog.StatusSeconds))
         {
             RuleLog.Every("OrderRules.Decide:65", RuleLog.StatusSeconds, $"OrderRules.Decide: returns {farmFocus}");

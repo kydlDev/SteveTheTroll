@@ -30,7 +30,7 @@ public enum MountVerdict
 }
 
 /// <summary>What the troll looks like to the mount rules: tamed, the player's own, dead, another rider on it.</summary>
-internal readonly struct TrollRideState
+internal readonly record struct TrollRideState
 {
     internal TrollRideState(bool tamed, bool mine, bool dead, bool hasOtherRider)
     {
@@ -255,7 +255,7 @@ internal static class RideRules
 
         if (!fileNamesTroll)
         {
-            LoginRecovery onLogin = LoginRecovery.None;
+            const LoginRecovery onLogin = LoginRecovery.None;
             if (RuleLog.Due("RideRules.OnLogin:277", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RideRules.OnLogin:130", RuleLog.StatusSeconds,
@@ -267,7 +267,7 @@ internal static class RideRules
 
         if (!trollLoaded)
         {
-            LoginRecovery waitForTroll = LoginRecovery.WaitForTroll;
+            const LoginRecovery waitForTroll = LoginRecovery.WaitForTroll;
             if (RuleLog.Due("RideRules.OnLogin:291", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RideRules.OnLogin:135", RuleLog.StatusSeconds,

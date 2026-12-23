@@ -379,6 +379,10 @@ internal static class TrollIdle
         {
             text = " was farming before it was re-created - goes back to work";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.IdleWhy:370", RuleLog.StatusSeconds))
         {
@@ -445,6 +449,10 @@ internal static class TrollIdle
         else if (Time.time - was.Key >= IdleRules.WanderSeconds)
         {
             Judge(c, id, noJob, was);
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:0", RuleLog.StatusSeconds))

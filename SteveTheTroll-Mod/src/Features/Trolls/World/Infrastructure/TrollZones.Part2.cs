@@ -203,6 +203,10 @@ internal static partial class TrollZones
         {
             why = "the player wears no slippers (skip-because-slippers-off: far trolls are left to the game)";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn())
         {

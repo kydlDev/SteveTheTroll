@@ -119,6 +119,10 @@ internal static class PlainRocks
         {
             root = des.gameObject;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.RootOf:124", RuleLog.StatusSeconds))
         {

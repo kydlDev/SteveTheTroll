@@ -321,6 +321,10 @@ internal static partial class GapTestHooks
             {
                 result = "boosted max " + troll.m_maxSpawned + " (census " + TrollCensus.Count + ")";
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
         finally
         {

@@ -318,6 +318,10 @@ internal sealed partial class TrollRecovery
         {
             why = "water " + depth.ToString("F1", CultureInfo.InvariantCulture) + " m";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.StepWhy:318", RuleLog.StatusSeconds))
         {
@@ -430,6 +434,10 @@ internal sealed partial class TrollRecovery
         else if (M.Stage == RecoveryStage.Rage)
         {
             running = RageStep(dt, combat, mv);
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.DriveStage:431", RuleLog.StatusSeconds))

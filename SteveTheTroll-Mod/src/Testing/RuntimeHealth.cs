@@ -99,6 +99,10 @@ internal static class RuntimeHealth
             since = Time.time;
             FullSince[id] = since;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         return since;
     }

@@ -43,6 +43,10 @@ public class CatchLoggingRuleTests
                     return text.Substring(open + 1, i - open - 1);
                 }
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         return text.Substring(open + 1);

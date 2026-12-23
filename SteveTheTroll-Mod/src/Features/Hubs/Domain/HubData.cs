@@ -409,7 +409,7 @@ internal static class HubData
         new("woodiron_pole", 0.03f, 15f, -0.492f, 225f, 1f)
     };
 
-    internal struct Part
+    internal record struct Part
     {
         internal readonly string Prefab;
         internal readonly float X;
@@ -435,7 +435,7 @@ internal static class HubData
         }
     }
 
-    internal struct Cost
+    internal record struct Cost
     {
         internal readonly string Item;
         internal readonly int Amount;

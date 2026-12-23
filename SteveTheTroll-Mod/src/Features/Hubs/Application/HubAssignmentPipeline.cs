@@ -11,7 +11,7 @@ namespace SteveTheTroll.Features.Hubs.Application;
 ///     D-173 (P7): the facts for "which hub does this troll belong to" (read by HubRegistry.For). Readonly struct,
 ///     game-free.
 /// </summary>
-internal readonly struct HubAssignmentInput
+internal readonly record struct HubAssignmentInput
 {
     internal bool HubsOn { get; }
     internal long Owner { get; }

@@ -76,6 +76,10 @@ internal static partial class TrollZones
             {
                 band = "far";
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ZoneBand:350", RuleLog.StatusSeconds))

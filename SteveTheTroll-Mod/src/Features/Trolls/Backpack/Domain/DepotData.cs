@@ -64,7 +64,7 @@ internal static class DepotData
         return floorLift;
     }
 
-    internal struct Part
+    internal record struct Part
     {
         internal readonly string Prefab;
         internal readonly float X;

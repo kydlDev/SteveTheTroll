@@ -255,6 +255,10 @@ internal static class TrollHome
             {
                 moved = Place(z, me, bed, hasBed, slot);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollHome.Relocate:266", RuleLog.StatusSeconds))

@@ -99,6 +99,10 @@ internal static partial class RidingTestHooks
         {
             state = "stored";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         return state;
     }
@@ -140,6 +144,10 @@ internal static partial class RidingTestHooks
         else if (v == MountVerdict.Dismount)
         {
             verdictText = "dismount";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         return runGame ? $"game ({v})" : $"{verdictText} result {result}";

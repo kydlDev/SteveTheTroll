@@ -52,7 +52,7 @@ internal sealed partial class TrollFarmer
     private void SearchNow()
     {
         ResetTries();
-        int tier = TamingRules.TamedToolTier; // D-059: tamed trolls break any tree / rock (TrollFarmHits)
+        const int tier = TamingRules.TamedToolTier; // D-059: tamed trolls break any tree / rock (TrollFarmHits)
         // D-058: focus item first, then the default priority
         List<TrollFocus.Goal> goals = TrollFocus.SearchOrder(Focus);
         // D-084: one pass over the scene per search
@@ -176,6 +176,10 @@ internal sealed partial class TrollFarmer
         else if (!SearchFar(tier, goals, hub) && !ExploreStep(hub))
         {
             NothingFound(hub);
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LongSearch", RuleLog.StatusSeconds))

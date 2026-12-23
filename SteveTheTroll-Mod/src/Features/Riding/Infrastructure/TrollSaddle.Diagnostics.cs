@@ -35,6 +35,10 @@ internal sealed partial class TrollSaddle
             Destroy(_probe);
             _probe = null;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         _gapMax = 0f;
         _stepMax = 0f;

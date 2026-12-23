@@ -268,7 +268,7 @@ internal static partial class TrollZones
     }
 
     /// What one tick works with: the game's view of the world, the radius, and the counters of the claim pass.
-    private struct Pass
+    private record struct Pass
     {
         internal ZDOMan Zm;
         internal ZoneSystem Zs;
@@ -287,7 +287,7 @@ internal static partial class TrollZones
     }
 
     /// What one zone found: objects without an owner and how many of them this client claimed.
-    private struct ZoneTally
+    private record struct ZoneTally
     {
         internal int Unowned;
         internal int Claimed;

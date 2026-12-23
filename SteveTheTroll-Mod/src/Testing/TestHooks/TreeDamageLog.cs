@@ -36,6 +36,10 @@ internal static class TreeDamageLog
         {
             which = "planted tree";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (which == null)
         {

@@ -279,6 +279,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         {
             getPosition = _troll.transform.position;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("CameraProbe.GetPosition:470", RuleLog.StatusSeconds))
         {
@@ -453,6 +457,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         {
             world = (Quaternion.LookRotation(flat) * moveDir).normalized;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (AutoRunOn && world == Vector3.zero && !TestDrive)
         {
@@ -482,6 +490,10 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         else if (world != Vector3.zero)
         {
             faceDir = world;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollSaddle.FaceDir:414", RuleLog.StatusSeconds))

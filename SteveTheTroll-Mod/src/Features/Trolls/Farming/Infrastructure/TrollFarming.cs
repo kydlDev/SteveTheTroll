@@ -225,6 +225,10 @@ internal static partial class TrollFarming
         {
             kind = "rock";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.KindOf:228", RuleLog.StatusSeconds))
         {
@@ -276,6 +280,10 @@ internal static partial class TrollFarming
         {
             tier = log.m_minToolTier;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.TreeTier:278", RuleLog.StatusSeconds))
         {
@@ -299,6 +307,10 @@ internal static partial class TrollFarming
         else if (r != null)
         {
             tier = r.m_minToolTier;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFarming.RockTier:301", RuleLog.StatusSeconds))
@@ -486,7 +498,7 @@ internal static partial class TrollFarming
     }
 
     /// The best source of one search so far: its score, the source, the collider to hit, and the counts per tier.
-    private struct ScanBest
+    private record struct ScanBest
     {
         internal int[] Counts;
         internal float BestD;

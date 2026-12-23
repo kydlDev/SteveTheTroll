@@ -46,7 +46,7 @@ internal static class ApproachRules
 
         if (stepping)
         {
-            ApproachAction decide = ApproachAction.Stepping;
+            const ApproachAction decide = ApproachAction.Stepping;
             if (RuleLog.Due("ApproachRules.Decide:39", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ApproachRules.Decide:39", RuleLog.StatusSeconds,
@@ -58,7 +58,7 @@ internal static class ApproachRules
 
         if (distance <= reach)
         {
-            ApproachAction atTarget = ApproachAction.AtTarget;
+            const ApproachAction atTarget = ApproachAction.AtTarget;
             if (RuleLog.Due("ApproachRules.Decide:44", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ApproachRules.Decide:44", RuleLog.StatusSeconds,

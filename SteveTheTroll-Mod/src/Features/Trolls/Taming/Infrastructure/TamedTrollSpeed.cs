@@ -426,6 +426,10 @@ internal static partial class TamedTrollSpeed
                     Movement(c, 1f); // no longer tamed / mod off: vanilla again
                     Swim(c, false);
                 }
+                else
+                {
+                    // nothing else to do for this case
+                }
             }
 
             if (RuleLog.IsOn() && ModLog.IsDue("Free.Postfix:491", RuleLog.StatusSeconds))

@@ -171,6 +171,10 @@ internal static class TrollWalls
             {
                 Boost(attacker, __instance, hit);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             if (RuleLog.IsOn() && ModLog.IsDue("WallHit.Prefix:0", RuleLog.StatusSeconds))
             {

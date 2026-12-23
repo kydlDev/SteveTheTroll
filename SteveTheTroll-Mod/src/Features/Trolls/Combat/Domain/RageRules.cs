@@ -10,7 +10,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 ///     its secondary attack. EndsAt: when the rage runs out unless it is extended. StartedAt: when it began (the hard
 ///     limit counts from here). LockedUntil: the earliest time a new rage may begin.
 /// </summary>
-internal struct RageState
+internal record struct RageState
 {
     internal bool Raging { get; set; }
     internal float StartedAt { get; set; }

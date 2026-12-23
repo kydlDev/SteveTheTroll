@@ -59,7 +59,7 @@ internal sealed class SwingLadder
         LastRevision = revision;
         if (SwingsThisTry < SwingsPerTry || Dry < SwingsPerTry)
         {
-            SwingAction nextResult = SwingAction.Swing;
+            const SwingAction nextResult = SwingAction.Swing;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"SwingLadder.Next: returns {nextResult}");
@@ -70,7 +70,7 @@ internal sealed class SwingLadder
 
         if (Try >= Tries)
         {
-            SwingAction giveUp = SwingAction.GiveUp;
+            const SwingAction giveUp = SwingAction.GiveUp;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"SwingLadder.Next: returns {giveUp}");
@@ -82,7 +82,7 @@ internal sealed class SwingLadder
         Try++;
         SwingsThisTry = 0;
         Dry = 0;
-        SwingAction stepForward = SwingAction.StepForward;
+        const SwingAction stepForward = SwingAction.StepForward;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"SwingLadder.Next: returns {stepForward}");

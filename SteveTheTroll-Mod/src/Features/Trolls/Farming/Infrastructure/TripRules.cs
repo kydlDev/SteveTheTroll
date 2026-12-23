@@ -60,7 +60,7 @@ internal static class TripRules
 
         if (!spotKnown)
         {
-            ResumeDecision noSpot = ResumeDecision.NoSpot;
+            const ResumeDecision noSpot = ResumeDecision.NoSpot;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TripRules.Resume: returns {noSpot}");
@@ -71,7 +71,7 @@ internal static class TripRules
 
         if (awayMetres < SpotMinMetres)
         {
-            ResumeDecision tooClose = ResumeDecision.TooClose;
+            const ResumeDecision tooClose = ResumeDecision.TooClose;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TripRules.Resume: returns {tooClose}");

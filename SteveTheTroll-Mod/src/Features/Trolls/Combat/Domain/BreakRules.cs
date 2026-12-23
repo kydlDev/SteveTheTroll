@@ -16,22 +16,22 @@ public static partial class BreakRules
     /// giant remains, petrified Gammeltrolls. Timberwood trees are found by their drops (TimberDrop) because their
     /// prefab names vary. Timberwood's item prefab is "Frostwood" (user 2026-10-28: "Timberwood has prefab:
     /// Frostwood").
-    public const string TimberwoodItem = "Frostwood";
+    internal const string TimberwoodItem = "Frostwood";
 
-    public const string LogSet = "Log";
-    public const string UnarmedSet = "Unarmed";
+    internal const string LogSet = "Log";
+    internal const string UnarmedSet = "Unarmed";
 
-    public const int GlobalTameCap = 15;
+    internal const int GlobalTameCap = 15;
 
-    public const float SetStaggerResistance = 0.75f;
+    internal const float SetStaggerResistance = 0.75f;
 
-    public const float WadeDepth = 1.5f;
-    public const float WadeFactor = 3f;
-    public const float WadeLeaveMargin = 0.3f;
+    internal const float WadeDepth = 1.5f;
+    internal const float WadeFactor = 3f;
+    internal const float WadeLeaveMargin = 0.3f;
 
-    public const float WaterKeepDistance = 15f;
-    public const float WaterKeepBand = 1.5f;
-    public const float InWaterDepth = 0.4f;
+    internal const float WaterKeepDistance = 15f;
+    internal const float WaterKeepBand = 1.5f;
+    internal const float InWaterDepth = 0.4f;
 
     public static readonly string[] ClubPrefixes =
     {
@@ -275,7 +275,7 @@ public static partial class BreakRules
 
         if (!setActive)
         {
-            string logSet = LogSet;
+            const string logSet = LogSet;
             if (RuleLog.Due("BreakRules.BoostedSet:136", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("BreakRules.BoostedSet:136", RuleLog.StatusSeconds,

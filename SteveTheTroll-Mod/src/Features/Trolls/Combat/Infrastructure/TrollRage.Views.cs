@@ -126,6 +126,10 @@ internal sealed partial class TrollRage
         {
             state = "locked";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn())
         {

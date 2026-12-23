@@ -334,7 +334,7 @@ internal static partial class CliffTestHooks
         return Mathf.RoundToInt(d.magnitude);
     }
 
-    private struct CliffShape
+    private record struct CliffShape
     {
         internal float MinRise { get; set; }
         internal float MaxRise { get; set; }

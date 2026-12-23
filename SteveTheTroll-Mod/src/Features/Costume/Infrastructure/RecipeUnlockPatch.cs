@@ -230,6 +230,10 @@ internal static class RecipeUnlockPatch
         {
             result = true;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (result && !before && Logged.Add(piece.m_item.name))
         {

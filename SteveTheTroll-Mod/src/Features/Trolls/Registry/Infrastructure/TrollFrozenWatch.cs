@@ -215,6 +215,10 @@ internal static partial class TrollFrozenWatch
             {
                 leaveWhy = "it is dead";
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             ModLog.Info("TrollFrozenWatch: troll " + id + " [" + dropped.SttId + "] leaves the watch - " + leaveWhy);
         }

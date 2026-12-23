@@ -110,7 +110,7 @@ internal static class IdleRules
         // farming / arriving / no slippers keep a full troll away
         if (busyReason != null && !(full && (busyReason == FollowReason || busyReason == FarmReason)))
         {
-            IdleGate skip = IdleGate.Skip;
+            const IdleGate skip = IdleGate.Skip;
             if (RuleLog.Due("IdleRules.Gate:89", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("IdleRules.Gate:89", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {skip}");
@@ -121,7 +121,7 @@ internal static class IdleRules
 
         if (!full)
         {
-            IdleGate result = IdleGate.Continue;
+            const IdleGate result = IdleGate.Continue;
             if (RuleLog.Due("IdleRules.Gate:94", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("IdleRules.Gate:94", RuleLog.StatusSeconds, $"IdleRules.Gate: returns {result}");

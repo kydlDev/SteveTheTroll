@@ -295,6 +295,10 @@ internal sealed partial class TrollRecovery
                   LedgeRules.FarWalkMetres.ToString("F0", CultureInfo.InvariantCulture) + " m ahead only"
                 : "cliff, goal within reach";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Verdict:293", RuleLog.StatusSeconds))
         {

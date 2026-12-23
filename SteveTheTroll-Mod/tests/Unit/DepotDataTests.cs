@@ -43,6 +43,10 @@ public class DepotDataTests
             {
                 floors++;
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         using (Assert.EnterMultipleScope())

@@ -258,6 +258,10 @@ internal sealed partial class TrollChase
             _winStart = Time.time;
             _winPos = transform.position;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.JudgeWindow:268", RuleLog.StatusSeconds))
         {
@@ -307,6 +311,10 @@ internal sealed partial class TrollChase
         else if (!ai.IsLookingAt(view.Point, LookAngle))
         {
             why = "not facing it";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.WhyNot:317", RuleLog.StatusSeconds))
@@ -409,7 +417,7 @@ internal sealed partial class TrollChase
 
     /// What one step looks at: where the creature is, the flat vector to it, the troll's reach and the distance the
     /// chase walks up to.
-    private readonly struct ChaseView
+    private readonly record struct ChaseView
     {
         internal readonly Vector3 Point;
         internal readonly Vector3 Flat;

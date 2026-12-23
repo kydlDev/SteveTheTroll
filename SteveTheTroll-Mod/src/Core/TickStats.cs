@@ -60,7 +60,7 @@ internal sealed class TickStats
             int n = Count;
             if (n == 0)
             {
-                double meanResult = 0d;
+                const double meanResult = 0d;
                 if (RuleLog.Due("TickStats.Mean:106", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("TickStats.Mean:106", RuleLog.StatusSeconds, $"TickStats.Mean: returns {meanResult}");
@@ -94,7 +94,7 @@ internal sealed class TickStats
             int n = Count;
             if (n == 0)
             {
-                double meanBytes = 0d;
+                const double meanBytes = 0d;
                 if (RuleLog.Due("TickStats.MeanBytes:127", RuleLog.StatusSeconds))
                 {
                     RuleLog.Every("TickStats.MeanBytes:127", RuleLog.StatusSeconds,
@@ -191,7 +191,7 @@ internal sealed class TickStats
         int n = Count;
         if (n == 0)
         {
-            double percentileResult = 0d;
+            const double percentileResult = 0d;
             if (RuleLog.Due("TickStats.Percentile:58", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TickStats.Percentile:58", RuleLog.StatusSeconds,
@@ -225,7 +225,7 @@ internal sealed class TickStats
 
         if (n <= 0)
         {
-            int rankIndex = 0;
+            const int rankIndex = 0;
             if (RuleLog.Due("TickStats.RankIndex:73", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("TickStats.RankIndex:73", RuleLog.StatusSeconds,

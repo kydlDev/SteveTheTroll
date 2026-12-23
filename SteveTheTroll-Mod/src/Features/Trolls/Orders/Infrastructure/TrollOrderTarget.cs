@@ -225,6 +225,10 @@ internal static class TrollOrderTarget
                             " m");
             }
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderTarget.Judge:231", RuleLog.StatusSeconds))
         {
@@ -333,6 +337,10 @@ internal static class TrollOrderTarget
         else if (piece != null && !string.IsNullOrEmpty(piece.m_name))
         {
             name = piece.m_name;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.GameName:330", RuleLog.StatusSeconds))

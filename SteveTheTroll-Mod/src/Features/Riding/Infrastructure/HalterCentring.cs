@@ -468,6 +468,10 @@ internal sealed partial class HalterCentring
                 $"HalterVisual: the rider's back is {into * 100f:F1} cm inside the chair back - " +
                 $"check {_insideInARow} of {ChairFitRules.RecentreAfterChecks} in a row before a new centring");
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Inside:0", RuleLog.StatusSeconds))
         {

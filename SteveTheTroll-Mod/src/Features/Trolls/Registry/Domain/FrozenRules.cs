@@ -88,7 +88,7 @@ internal static class FrozenRules
 
         if (!travelling || stillSeconds < ReclaimSeconds)
         {
-            FrozenStage stageFor = FrozenStage.None;
+            const FrozenStage stageFor = FrozenStage.None;
             if (RuleLog.Due("FrozenRules.StageFor:53", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("FrozenRules.StageFor:53", RuleLog.StatusSeconds,

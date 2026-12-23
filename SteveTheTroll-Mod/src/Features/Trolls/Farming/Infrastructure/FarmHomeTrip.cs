@@ -111,6 +111,10 @@ internal sealed partial class FarmHomeTrip
         {
             Note(_f.GetComponent<Character>(), TripGrammar.Unloaded, reason);
         }
+        else
+        {
+            // nothing else to do for this case
+        }
     }
 
     /// 2026-11-09: one event of this troll's trip into TrollJournal (and the debug log). Expected outcome: none.

@@ -114,6 +114,10 @@ internal static class TrollFollowTimeout
                         (Time.time - start).ToString("F0", CultureInfo.InvariantCulture) + " s without another command - follow ended, back to " +
                         "its routine (timeout " + timeout.ToString("F0", CultureInfo.InvariantCulture) + " s)");
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollFollowTimeout.Judge:121", RuleLog.StatusSeconds))
         {

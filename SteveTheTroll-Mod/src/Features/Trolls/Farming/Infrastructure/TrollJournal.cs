@@ -246,7 +246,7 @@ internal static class TrollJournal
         return count;
     }
 
-    internal struct Item
+    internal record struct Item
     {
         internal int Seq;
         internal float Time;

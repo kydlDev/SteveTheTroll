@@ -190,7 +190,7 @@ internal static partial class TrollZones
                      inner.GetType().Name + ": " + inner.Message);
     }
 
-    private readonly struct Sim
+    private readonly record struct Sim
     {
         internal readonly int Near;
         internal readonly int Total;

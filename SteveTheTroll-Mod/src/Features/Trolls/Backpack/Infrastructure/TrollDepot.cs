@@ -91,7 +91,7 @@ internal static partial class TrollDepot
         {
             if (Flat(h.Pos - anchor) < HubAnchorMetres)
             {
-                float outerRadius = HubData.OuterRadius;
+                const float outerRadius = HubData.OuterRadius;
                 if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.AnchorOuter:100", RuleLog.StatusSeconds))
                 {
                     ModLog.Every("TrollDepot.AnchorOuter:86", RuleLog.StatusSeconds,

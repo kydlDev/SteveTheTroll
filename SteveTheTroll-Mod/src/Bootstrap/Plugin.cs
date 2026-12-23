@@ -54,12 +54,12 @@ public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
-    public const string ModGuid = "com.kydldev.SteveTheTroll";
+    internal const string ModGuid = "com.kydldev.SteveTheTroll";
     private const string KydlToolsGuid = "com.kydldev.KydlTools";
-    public const string ModName = "SteveTheTroll";
-    public const string ModVersion = "2.0.6";
+    internal const string ModName = "SteveTheTroll";
+    internal const string ModVersion = "2.0.6";
 
-    public const string BundleName = "stevethetroll";
+    internal const string BundleName = "stevethetroll";
 
     // D-139 (user 23:39: "we need to fix the performance hits"): what each per-frame tick of this mod costs, so a hitch
     // can be pinned on it or cleared of it. Every 5 s (debug log): the total ms the ticks took, the most expensive tick
@@ -280,6 +280,10 @@ public class Plugin : BaseUnityPlugin
         else if (open > 0)
         {
             keyText = message.Substring(0, open);
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         string key = "rule:" + keyText;

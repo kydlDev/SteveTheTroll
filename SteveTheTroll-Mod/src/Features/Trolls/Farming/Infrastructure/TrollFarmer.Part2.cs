@@ -421,7 +421,7 @@ internal sealed partial class TrollFarmer
     }
 
     /// Where the troll aims, how far that is and how far it may be to swing.
-    private struct WorkView
+    private record struct WorkView
     {
         internal Vector3 Point;
         internal Vector3 Flat;

@@ -77,7 +77,7 @@ internal static class FarmUnloadLedger
         return count;
     }
 
-    internal struct Entry
+    internal record struct Entry
     {
         internal int Unloads;
         internal int Moved;

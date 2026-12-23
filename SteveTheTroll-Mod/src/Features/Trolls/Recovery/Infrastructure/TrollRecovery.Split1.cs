@@ -39,6 +39,10 @@ internal sealed partial class TrollRecovery
         {
             goalKind = "a far place";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         ModLog.Verbose("TrollRecovery: " + TrollTaming.Tag(this) + " walks to " +
                        goalKind + " " + ka + "/" + kb + ", " +

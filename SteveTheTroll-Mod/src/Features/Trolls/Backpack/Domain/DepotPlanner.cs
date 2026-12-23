@@ -9,7 +9,7 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 ///     D-173 (Architecture V2, P6): one depot chest as the planner sees it (read by TrollDepot.Plan). Readonly struct,
 ///     game-free.
 /// </summary>
-internal readonly struct DepotCandidate
+internal readonly record struct DepotCandidate
 {
     internal bool HasEmptySlot { get; }
 
@@ -48,7 +48,7 @@ internal readonly struct DepotCandidate
 ///     D-173 (P6): the planner's answer - a chest to walk to, or a new depot (away from crowded stacks when chests were
 ///     skipped for another troll).
 /// </summary>
-internal readonly struct DepotPlan
+internal readonly record struct DepotPlan
 {
     /// Index into the candidates, -1 = none (build a new depot).
     internal int Chosen { get; }
@@ -183,7 +183,7 @@ internal static class UnloadRules
 
         if (chestWithRoom)
         {
-            UnloadStep put = UnloadStep.Put;
+            const UnloadStep put = UnloadStep.Put;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"UnloadRules.ForStack: returns {put}");

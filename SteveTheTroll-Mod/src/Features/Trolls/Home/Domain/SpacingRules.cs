@@ -6,7 +6,7 @@ using SteveTheTroll.Core;
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 
 /// <summary>The other trolls' positions: the first Count entries of X and Z are valid.</summary>
-internal readonly struct SpacingNeighbours
+internal readonly record struct SpacingNeighbours
 {
     internal SpacingNeighbours(float[] x, float[] z, int count)
     {
@@ -59,7 +59,7 @@ internal static class SpacingRules
 
         dirX = 0f;
         dirZ = 0f;
-        float limit = Spacing - Slack;
+        const float limit = Spacing - Slack;
         for (int i = 0; i < count; i++)
         {
             float dx = x - otherX[i];

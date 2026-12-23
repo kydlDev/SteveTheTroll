@@ -113,7 +113,7 @@ internal static class NoHitRules
 ///     D-214: one no-hit circle on the ground plane (the bed or a Troll Hub): its middle (world X, Z) and its radius in
 ///     metres. Game-free.
 /// </summary>
-internal readonly struct NoHitCircle
+internal readonly record struct NoHitCircle
 {
     internal NoHitCircle(float x, float z, float radius)
     {

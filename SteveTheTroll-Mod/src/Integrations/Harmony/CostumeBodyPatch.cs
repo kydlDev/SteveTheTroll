@@ -57,6 +57,10 @@ internal static class CostumeBodyPatch
             {
                 ShowBody(__instance, body, anim, o);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBodyPatch.Postfix:0", RuleLog.StatusSeconds))

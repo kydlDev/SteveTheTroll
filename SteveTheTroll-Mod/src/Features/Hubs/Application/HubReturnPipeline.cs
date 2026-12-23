@@ -10,7 +10,7 @@ namespace SteveTheTroll.Features.Hubs.Application;
 /// <summary>
 ///     D-173 (P7): the facts for the walk back to the hub (D-162), read by TrollReturn. Readonly struct, game-free.
 /// </summary>
-internal struct HubReturnInput
+internal record struct HubReturnInput
 {
     internal bool TrollOwner { get; set; }
     internal bool HasHub { get; set; }

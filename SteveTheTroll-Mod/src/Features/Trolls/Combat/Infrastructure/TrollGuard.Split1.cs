@@ -208,6 +208,10 @@ internal static partial class TrollGuard
         {
             chaseText = ", chases it";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         bool onTroll = Target(nearest.GetComponent<MonsterAI>()) == troll;
         string attacked = onTroll ? TrollOrders.Shown(troll) : owner.GetPlayerName();

@@ -113,6 +113,10 @@ internal static class TrollOrderScene
             ModLog.Warn("TrollOrders: " + TrollTaming.Tag(scene.Troll) + " cannot be steered here (valid " +
                         (scene.View != null && scene.View.IsValid()) + ")");
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         bool isSuccess = decision.IsSuccess;
         if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderScene.Explain:0", RuleLog.StatusSeconds))

@@ -27,7 +27,7 @@ internal static class RideRecipe
     };
 }
 
-internal readonly struct RecipeLine
+internal readonly record struct RecipeLine
 {
     internal RecipeLine(string prefab, string english, int amount)
     {

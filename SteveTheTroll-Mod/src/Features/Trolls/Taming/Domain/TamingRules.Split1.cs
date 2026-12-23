@@ -103,7 +103,7 @@ internal static partial class TamingRules
 
         if (tier < 0)
         {
-            float maxValue = float.MaxValue;
+            const float maxValue = float.MaxValue;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TamingRules.SourceScore: returns {maxValue}");
@@ -134,7 +134,7 @@ internal static partial class TamingRules
 
         if (log || rock)
         {
-            int tierLog = TierLog;
+            const int tierLog = TierLog;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TamingRules.Tier: returns {tierLog}");
@@ -145,7 +145,7 @@ internal static partial class TamingRules
 
         if (tree)
         {
-            int tierTree = TierTree;
+            const int tierTree = TierTree;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"TamingRules.Tier: returns {tierTree}");

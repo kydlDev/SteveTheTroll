@@ -479,6 +479,10 @@ internal sealed partial class TrollRage : MonoBehaviour
         {
             point = owner.transform.position;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.PointOf:458", RuleLog.StatusSeconds))
         {

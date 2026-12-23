@@ -110,7 +110,7 @@ internal static class PathRules
         float free = Math.Min(Math.Max(freeMetres, 0f), FeelerLength);
         if (free < MinUsefulRun)
         {
-            float minValue = float.MinValue;
+            const float minValue = float.MinValue;
             if (RuleLog.Due("PathRules.FeelerScore:57", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("PathRules.FeelerScore:57", RuleLog.StatusSeconds,

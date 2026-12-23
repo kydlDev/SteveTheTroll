@@ -106,6 +106,10 @@ internal static class TrollTamingPatch
         {
             kind = "static";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.FieldKind:111", RuleLog.StatusSeconds))
         {
@@ -206,6 +210,10 @@ internal static class TrollTamingPatch
             else if (step == TamingRules.Step.CountDown)
             {
                 CountDownStep(t, nview, troll, wearer, wearerDist, before);
+            }
+            else
+            {
+                // nothing else to do for this case
             }
         }
 
@@ -333,6 +341,10 @@ internal static class TrollTamingPatch
                 Follow(own, wearer, ai);
                 called = true;
             }
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CallTroll:0", RuleLog.StatusSeconds))

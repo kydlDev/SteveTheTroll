@@ -44,6 +44,10 @@ internal static class RagePreview
             ZNetScene.instance.Destroy(_troll.gameObject);
             _troll = null;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
     }
 
     private static Character Spawn(Player player)

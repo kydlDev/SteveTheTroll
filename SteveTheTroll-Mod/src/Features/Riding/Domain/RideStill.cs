@@ -53,7 +53,7 @@ internal static class RideStill
 
         if (movementExpected)
         {
-            StillVerdict driven = StillVerdict.Driven;
+            const StillVerdict driven = StillVerdict.Driven;
             if (RuleLog.Due("RideStill.Judge:41", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RideStill.Judge:41", RuleLog.StatusSeconds, $"RideStill.Judge: returns {driven}");
@@ -64,7 +64,7 @@ internal static class RideStill
 
         if (secondsSinceExpected < SettleSeconds)
         {
-            StillVerdict settling = StillVerdict.Settling;
+            const StillVerdict settling = StillVerdict.Settling;
             if (RuleLog.Due("RideStill.Judge:46", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("RideStill.Judge:46", RuleLog.StatusSeconds, $"RideStill.Judge: returns {settling}");

@@ -252,6 +252,10 @@ internal static class HubPlacement
             {
                 refuse = Loc.T("stevethetroll_hub_msg_uneven");
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             if (refuse == null)
             {

@@ -94,7 +94,7 @@ internal static partial class StuckRules
 
         if (playerBuilt)
         {
-            Obstruction classify = Obstruction.PlayerBuilt;
+            const Obstruction classify = Obstruction.PlayerBuilt;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"StuckRules.Classify: returns {classify}");

@@ -11,7 +11,7 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 ///     RecoveryPipeline. Immutable, game-free (no Unity types: the goal and positions stay in the adapter; the domain
 ///     only needs times and yes/no facts). A readonly struct: built every AI frame without allocating.
 /// </summary>
-internal struct RecoveryInput
+internal record struct RecoveryInput
 {
     /// Game time in seconds.
     internal float Now { get; set; }

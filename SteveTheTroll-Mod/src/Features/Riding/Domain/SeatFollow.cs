@@ -102,7 +102,7 @@ internal static class SeatFollow
 
         if (dt <= 0f)
         {
-            float positiveInfinity = float.PositiveInfinity;
+            const float positiveInfinity = float.PositiveInfinity;
             if (RuleLog.Due("SeatFollow.MaxStep:60", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("SeatFollow.MaxStep:60", RuleLog.StatusSeconds,

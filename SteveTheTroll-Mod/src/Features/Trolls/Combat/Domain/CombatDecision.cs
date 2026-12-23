@@ -8,7 +8,7 @@ namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 ///     D-175 (Architecture V2, P5 combat slice): the facts about one own troll when its owner is attacked (TrollDefend)
 ///     or hunted (TrollGuard). Readonly struct, game-free.
 /// </summary>
-internal readonly struct DefenceInput
+internal readonly record struct DefenceInput
 {
     /// This client owns the troll's network object.
     internal bool TrollOwner { get; }
@@ -62,7 +62,7 @@ internal static class DefencePolicy
 
         if (!(i.OwnerWears || i.Raid))
         {
-            string noSlippers = NoSlippers;
+            const string noSlippers = NoSlippers;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"DefencePolicy.WhyNot: returns {noSlippers}");
@@ -73,7 +73,7 @@ internal static class DefencePolicy
 
         if (!(i.ToOwner <= i.Range))
         {
-            string tooFar = TooFar;
+            const string tooFar = TooFar;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"DefencePolicy.WhyNot: returns {tooFar}");
@@ -84,7 +84,7 @@ internal static class DefencePolicy
 
         if (!i.TrollOwner)
         {
-            string notOwner = NotOwner;
+            const string notOwner = NotOwner;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"DefencePolicy.WhyNot: returns {notOwner}");

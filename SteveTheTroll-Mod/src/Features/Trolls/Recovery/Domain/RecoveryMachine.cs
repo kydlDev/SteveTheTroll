@@ -140,6 +140,10 @@ internal sealed class RecoveryMachine
         {
             cmd = EndOfLeg(frame.Now);
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.Due("RecoveryMachine.StepRunning:147", RuleLog.StatusSeconds))
         {
@@ -249,7 +253,7 @@ internal sealed class RecoveryMachine
         HeadOn = frame.HeadOn && DetoursDone == 0;
         Stage = RecoveryStage.Leg;
         _stageStart = frame.Now;
-        RecoveryCmd cmd = RecoveryCmd.StartLeg;
+        const RecoveryCmd cmd = RecoveryCmd.StartLeg;
         if (RuleLog.Due("RecoveryMachine.BeginDetour:253", RuleLog.StatusSeconds))
         {
             RuleLog.Every("RecoveryMachine.BeginDetour:253", RuleLog.StatusSeconds,

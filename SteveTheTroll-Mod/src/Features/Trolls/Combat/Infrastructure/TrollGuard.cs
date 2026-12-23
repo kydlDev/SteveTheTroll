@@ -144,6 +144,10 @@ internal static partial class TrollGuard
             {
                 CollectHostile(c, me);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Sort", RuleLog.StatusSeconds))
@@ -181,6 +185,10 @@ internal static partial class TrollGuard
         else if (mai != null && BaseAI.IsEnemy(c, me))
         {
             TrollRage.Enemies.Add(c); // D-238: every hostile creature may send a troll into rage
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.CollectHostile", RuleLog.StatusSeconds))
@@ -395,6 +403,10 @@ internal static partial class TrollGuard
             else if (t.IsDead())
             {
                 releasedWhy = "dead";
+            }
+            else
+            {
+                // nothing else to do for this case
             }
 
             ModLog.Decision("TrollGuard.forcedTarget", "released", TrollTaming.Tag(ai) + ": " + releasedWhy);

@@ -267,7 +267,7 @@ internal static class TrollDefend
     }
 
     /// ITrollOwnership over one troll's ZNetView (D-175).
-    internal readonly struct ViewOwner : ITrollOwnership
+    internal readonly record struct ViewOwner : ITrollOwnership
     {
         private readonly ZNetView _v;
 

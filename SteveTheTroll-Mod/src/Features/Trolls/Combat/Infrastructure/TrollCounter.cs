@@ -607,6 +607,10 @@ internal sealed partial class TrollChase : MonoBehaviour
             blocker = "nothing within 4 m, a body-wide cast finds " + hit.collider.name + " of " +
                       hit.collider.transform.root.name + " at " + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("TrollChase.BlockerText:611", RuleLog.StatusSeconds))
         {

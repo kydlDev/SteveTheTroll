@@ -126,7 +126,7 @@ internal static class DepotRules
 
         if (chests <= 0 || emptyChests != chests)
         {
-            Verdict keep = Verdict.Keep;
+            const Verdict keep = Verdict.Keep;
             if (RuleLog.Due("DepotRules.Lifecycle:62", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("DepotRules.Lifecycle:62", RuleLog.StatusSeconds,

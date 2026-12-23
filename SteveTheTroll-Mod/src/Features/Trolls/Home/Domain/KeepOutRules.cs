@@ -195,7 +195,7 @@ internal static class KeepOutRules
     }
 
     /// <summary>A point on the ground: flat metres (x / z).</summary>
-    internal readonly struct Flat
+    internal readonly record struct Flat
     {
         internal Flat(float x, float z)
         {

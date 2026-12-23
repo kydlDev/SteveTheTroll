@@ -9,7 +9,7 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 ///     and what the crosshair is on. A plain struct, filled step by step by TrollOrders and TrollOrderScene (no object
 ///     per frame, rule 38).
 /// </summary>
-internal struct OrderScene
+internal record struct OrderScene
 {
     internal Player Player;
     internal bool Pressed;

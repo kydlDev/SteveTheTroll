@@ -38,7 +38,7 @@ internal static class ScanBudget
 
         if ((scanned & (CheckEvery - 1)) != 0)
         {
-            bool shouldStop = false;
+            const bool shouldStop = false;
             if (RuleLog.Due("ScanBudget.ShouldStop:28", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ScanBudget.ShouldStop:28", RuleLog.StatusSeconds,
@@ -107,7 +107,7 @@ internal static class ScanBudget
 
         if (total <= 0 || cursor <= 0)
         {
-            int startIndex = 0;
+            const int startIndex = 0;
             if (RuleLog.Due("ScanBudget.StartIndex:55", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ScanBudget.StartIndex:55", RuleLog.StatusSeconds,
@@ -140,7 +140,7 @@ internal static class ScanBudget
 
         if (total <= 0 || scanned >= total)
         {
-            int nextCursor = 0;
+            const int nextCursor = 0;
             if (RuleLog.Due("ScanBudget.NextCursor:68", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ScanBudget.NextCursor:68", RuleLog.StatusSeconds,
@@ -191,7 +191,7 @@ internal static class ScanBudget
 
         if (total <= 0)
         {
-            int sliceSize = 0;
+            const int sliceSize = 0;
             if (RuleLog.Due("ScanBudget.SliceSize:88", RuleLog.StatusSeconds))
             {
                 RuleLog.Every("ScanBudget.SliceSize:88", RuleLog.StatusSeconds,

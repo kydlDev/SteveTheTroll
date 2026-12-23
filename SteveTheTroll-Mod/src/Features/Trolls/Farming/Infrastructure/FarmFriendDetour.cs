@@ -70,6 +70,10 @@ internal sealed class FarmFriendDetour
         {
             detour = FindBlocker(self, goal, targetName, ref around);
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         if (RuleLog.IsOn() && ModLog.IsDue("FarmFriendDetour.Check:70", RuleLog.StatusSeconds))
         {
@@ -106,6 +110,10 @@ internal sealed class FarmFriendDetour
                         self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", straight on to " + goal.ToString("F1", CultureInfo.InvariantCulture) + " (" +
                         Passed + " passed)");
             going = false;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         if (going)

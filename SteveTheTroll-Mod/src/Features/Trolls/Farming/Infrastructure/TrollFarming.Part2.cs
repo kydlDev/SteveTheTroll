@@ -407,7 +407,7 @@ internal static partial class TrollFarming
 
     /// D-084 performance: one farm-source candidate near a troll (gathered once per search, then filtered per goal /
     /// range).
-    internal struct Candidate
+    internal record struct Candidate
     {
         internal GameObject G;
         internal FarmSourceCache Src;
@@ -419,7 +419,7 @@ internal static partial class TrollFarming
     // walks the game's ZDO list (every object this session knows about, in zones that need not be loaded) and returns
     // the POSITION of the nearest source: the troll walks there, the zone loads around it, and the normal search takes
     // over.
-    internal struct FarInfo
+    internal record struct FarInfo
     {
         internal bool IsSource;
         internal bool IsYoung;

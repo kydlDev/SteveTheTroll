@@ -163,6 +163,10 @@ internal static class SlipperDropModel
         {
             k = ModSettings.SlipperBrightness.Value;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         copy = new Material(src) { name = src.name + "_drop" };
         Color c = src.GetColor("_Color");

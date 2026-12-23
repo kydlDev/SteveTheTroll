@@ -10,7 +10,7 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Application;
 /// <summary>
 ///     D-173 (P6): the facts for one stack of an unload (read by TrollDepot.Unload). Readonly struct, game-free.
 /// </summary>
-internal readonly struct UnloadInput
+internal readonly record struct UnloadInput
 {
     internal bool TrollOwner { get; }
     internal bool HasBackpackData { get; }

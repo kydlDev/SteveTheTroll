@@ -35,7 +35,7 @@ internal static partial class HubRules
 
         if (followOrder)
         {
-            ReturnStep cancel = ReturnStep.Cancel;
+            const ReturnStep cancel = ReturnStep.Cancel;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"HubRules.ReturnNext: returns {cancel}");
@@ -46,7 +46,7 @@ internal static partial class HubRules
 
         if (underAttack)
         {
-            ReturnStep yield = ReturnStep.Yield;
+            const ReturnStep yield = ReturnStep.Yield;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"HubRules.ReturnNext: returns {yield}");
@@ -57,7 +57,7 @@ internal static partial class HubRules
 
         if (distance >= 0f && distance <= FarmLeash)
         {
-            ReturnStep done = ReturnStep.Done;
+            const ReturnStep done = ReturnStep.Done;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"HubRules.ReturnNext: returns {done}");
@@ -66,7 +66,7 @@ internal static partial class HubRules
             return done;
         }
 
-        ReturnStep returnNext = ReturnStep.Walk;
+        const ReturnStep returnNext = ReturnStep.Walk;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"HubRules.ReturnNext: returns {returnNext}");

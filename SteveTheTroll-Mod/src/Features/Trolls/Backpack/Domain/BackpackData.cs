@@ -71,7 +71,7 @@ internal static class BackpackData
     /// The four reinforced chests = 4 inventories (T-008c storage, D-055 / D-056): indices into Pieces.
     internal static readonly int[] Chests = { 11, 14, 20, 35 };
 
-    internal struct Piece
+    internal record struct Piece
     {
         internal readonly string Prefab;
         internal readonly float X;

@@ -139,6 +139,10 @@ internal static partial class TestHooks
             n = inner.GetInventory()
                 .CountItems(shared); // a live chest the scan above missed (Container below the ZNetView)
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         return n;
     }
@@ -415,6 +419,10 @@ internal static partial class TestHooks
         else if (f.Unloading)
         {
             job = "unloading";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         return job + ", hub " +

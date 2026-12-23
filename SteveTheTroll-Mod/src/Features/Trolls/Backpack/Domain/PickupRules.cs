@@ -23,7 +23,7 @@ internal enum PickupAction
 ///     D-173 (P6): the facts about one troll + one drop the pickup decides on (read by BackpackPickup). Readonly
 ///     struct, game-free.
 /// </summary>
-internal readonly struct PickupInput
+internal readonly record struct PickupInput
 {
     /// This client owns the troll.
     internal bool TrollOwner { get; }
@@ -74,7 +74,7 @@ internal static class PickupRules
 
         if (!dropValid)
         {
-            PickupAction skip = PickupAction.Skip;
+            const PickupAction skip = PickupAction.Skip;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"PickupRules.ForDrop: returns {skip}");
