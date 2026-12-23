@@ -45,9 +45,9 @@ internal sealed class RideTiltProbe
 
     internal float Reset()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideTiltProbe.Reset", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideTiltProbe.Reset", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("RideTiltProbe.Reset", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: entered (tick {Environment.TickCount})");
         }
 
         GapDegMax = 0f;
@@ -58,9 +58,9 @@ internal sealed class RideTiltProbe
         _wasAttacking = false;
         _frames = 0;
         float gapDegMax = GapDegMax;
-        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Reset:41", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideTiltProbe.Reset:41", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideTiltProbe.Reset:41", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: returns {gapDegMax}");
+            RuleLog.Every("RideTiltProbe.Reset:41", RuleLog.StatusSeconds, $"RideTiltProbe.Reset: returns {gapDegMax}");
         }
 
         return gapDegMax;
@@ -70,9 +70,9 @@ internal sealed class RideTiltProbe
     /// `attacking`.
     internal void Frame(Transform troll, Transform rider, Transform anchor, bool attacking, float now)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideTiltProbe.Frame", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideTiltProbe.Frame", RuleLog.StatusSeconds,
+            RuleLog.Every("RideTiltProbe.Frame", RuleLog.StatusSeconds,
                 $"RideTiltProbe.Frame(troll={troll}, rider={rider}, anchor={anchor}, attacking={attacking}, " +
                 $"now={now})");
         }
@@ -119,9 +119,9 @@ internal sealed class RideTiltProbe
 
         if (!attacking)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RideTiltProbe.Frame:71", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("RideTiltProbe.Frame:71", RuleLog.StatusSeconds))
             {
-                ModLog.Every("RideTiltProbe.Frame:71", RuleLog.StatusSeconds,
+                RuleLog.Every("RideTiltProbe.Frame:71", RuleLog.StatusSeconds,
                     $"RideTiltProbe.Frame: returns - inputs (troll={troll}, rider={rider}, " +
                     $"anchor={anchor}, attacking={attacking}, now={now})");
             }

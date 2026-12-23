@@ -12,9 +12,9 @@ internal sealed class BreakWallCommand : Command<bool>
 {
     internal BreakWallCommand(Character troll, GameObject wall, string focus)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BreakWallCommand.BreakWallCommand", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BreakWallCommand.BreakWallCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BreakWallCommand.BreakWallCommand", RuleLog.StatusSeconds,
+            RuleLog.Every("BreakWallCommand.BreakWallCommand", RuleLog.StatusSeconds,
                 $"BreakWallCommand.BreakWallCommand(troll={troll}, wall={wall}, focus={focus})");
         }
 

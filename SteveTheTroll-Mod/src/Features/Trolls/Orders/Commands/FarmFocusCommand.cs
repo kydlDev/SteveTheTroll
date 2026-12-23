@@ -14,9 +14,9 @@ internal sealed class FarmFocusCommand : Command<bool>
 {
     internal FarmFocusCommand(Character troll, string focus, bool announce = false)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmFocusCommand.FarmFocusCommand", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmFocusCommand.FarmFocusCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmFocusCommand.FarmFocusCommand", RuleLog.StatusSeconds,
+            RuleLog.Every("FarmFocusCommand.FarmFocusCommand", RuleLog.StatusSeconds,
                 $"FarmFocusCommand.FarmFocusCommand(troll={troll}, focus={focus}, announce={announce})");
         }
 

@@ -53,9 +53,9 @@ internal static class TrollDefend
         }
 
         bool selfCheck = SetTarget != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.SelfCheck:59", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.SelfCheck:59", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.SelfCheck:46", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDefend.SelfCheck:59", RuleLog.StatusSeconds,
                 $"TrollDefend.SelfCheck: returns {selfCheck}");
         }
 
@@ -66,17 +66,17 @@ internal static class TrollDefend
     /// outcome: whether shown.
     internal static bool UnderAttack(string who)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.UnderAttack", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.UnderAttack", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.UnderAttack", RuleLog.StatusSeconds, $"TrollDefend.UnderAttack(who={who})");
+            RuleLog.Every("TrollDefend.UnderAttack", RuleLog.StatusSeconds, $"TrollDefend.UnderAttack(who={who})");
         }
 
         float last;
         if (LastWarn.TryGetValue(who, out last) && Time.time - last < WarnEverySeconds)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.UnderAttack:82", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.UnderAttack:82", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollDefend.UnderAttack:56", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollDefend.UnderAttack:82", RuleLog.StatusSeconds,
                     $"TrollDefend.UnderAttack: returns false - inputs (who={who})");
             }
 
@@ -85,9 +85,9 @@ internal static class TrollDefend
 
         LastWarn[who] = Time.time;
         bool show = Notify.Show(Loc.T("stevethetroll_under_attack", who), Notify.Kind.Attack);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.UnderAttack:95", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.UnderAttack:95", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.UnderAttack:60", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDefend.UnderAttack:95", RuleLog.StatusSeconds,
                 $"TrollDefend.UnderAttack: returns {show}");
         }
 
@@ -102,9 +102,9 @@ internal static class TrollDefend
         }
 
         bool order = TrollGuard.Order(_troll, _attacker);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.ForceCurrent:114", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.ForceCurrent:114", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.ForceCurrent:66", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDefend.ForceCurrent:114", RuleLog.StatusSeconds,
                 $"TrollDefend.ForceCurrent: returns {order}");
         }
 
@@ -136,9 +136,9 @@ internal static class TrollDefend
             set = Rally(owner, attacker);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.Defend:149", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.Defend:149", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.Defend:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDefend.Defend:149", RuleLog.StatusSeconds,
                 $"TrollDefend.Defend: returns {set} - inputs (owner={owner}, attacker={attacker})");
         }
 
@@ -175,9 +175,9 @@ internal static class TrollDefend
             UnderAttack(owner.GetPlayerName());
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.Rally:186", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.Rally:186", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.Rally:186", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDefend.Rally:186", RuleLog.StatusSeconds,
                 $"TrollDefend.Rally: returns {set} - inputs (owner={owner})");
         }
 
@@ -219,9 +219,9 @@ internal static class TrollDefend
                            owner.GetPlayerName() + ") does not defend - " + decision.Reason);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDefend.Attack:229", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDefend.Attack:229", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDefend.Attack:229", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDefend.Attack:229", RuleLog.StatusSeconds,
                 $"TrollDefend.Attack: returns {sent} - inputs (troll={troll})");
         }
 
@@ -233,17 +233,17 @@ internal static class TrollDefend
     {
         internal static void Postfix(Character __instance, HitData hit)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("PlayerHit.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("PlayerHit.Postfix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("PlayerHit.Postfix", RuleLog.StatusSeconds, $"PlayerHit.Postfix(__instance={__instance}, hit={hit})");
+                RuleLog.Every("PlayerHit.Postfix", RuleLog.StatusSeconds, $"PlayerHit.Postfix(__instance={__instance}, hit={hit})");
             }
 
             var player = __instance as Player;
             if (player == null || hit == null || !ModSettings.On)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlayerHit.Postfix:252", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("PlayerHit.Postfix:252", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("PlayerHit.Postfix:150", RuleLog.StatusSeconds,
+                    RuleLog.Every("PlayerHit.Postfix:252", RuleLog.StatusSeconds,
                         $"PlayerHit.Postfix: returns - inputs (__instance={__instance}, hit={hit})");
                 }
 
@@ -253,9 +253,9 @@ internal static class TrollDefend
             Character attacker = hit.GetAttacker();
             if (attacker == null || attacker == __instance || attacker.IsPlayer() || attacker.IsTamed())
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("PlayerHit.Postfix:266", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("PlayerHit.Postfix:266", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("PlayerHit.Postfix:156", RuleLog.StatusSeconds,
+                    RuleLog.Every("PlayerHit.Postfix:266", RuleLog.StatusSeconds,
                         $"PlayerHit.Postfix: returns - inputs (__instance={__instance}, hit={hit})");
                 }
 
@@ -273,9 +273,9 @@ internal static class TrollDefend
 
         internal ViewOwner(ZNetView v)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ViewOwner.ViewOwner", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ViewOwner.ViewOwner", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ViewOwner.ViewOwner", RuleLog.StatusSeconds, $"ViewOwner.ViewOwner(v={v})");
+                RuleLog.Every("ViewOwner.ViewOwner", RuleLog.StatusSeconds, $"ViewOwner.ViewOwner(v={v})");
             }
 
             _v = v;

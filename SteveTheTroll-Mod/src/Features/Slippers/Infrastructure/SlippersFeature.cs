@@ -24,9 +24,9 @@ internal sealed class SlippersFeature : IFeature
 
     internal SlippersFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.SlippersFeature", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlippersFeature.SlippersFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlippersFeature.SlippersFeature", RuleLog.StatusSeconds,
+            RuleLog.Every("SlippersFeature.SlippersFeature", RuleLog.StatusSeconds,
                 $"SlippersFeature.SlippersFeature(installedAtStart={installedAtStart})");
         }
 
@@ -43,9 +43,9 @@ internal sealed class SlippersFeature : IFeature
         }
 
         bool slippersOn = ModSettings.SlippersOn;
-        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.IsEnabled:34", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlippersFeature.IsEnabled:34", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlippersFeature.IsEnabled:34", RuleLog.StatusSeconds,
+            RuleLog.Every("SlippersFeature.IsEnabled:34", RuleLog.StatusSeconds,
                 $"SlippersFeature.IsEnabled: returns {slippersOn}");
         }
 
@@ -60,9 +60,9 @@ internal sealed class SlippersFeature : IFeature
                 $"SlippersFeature: switched on, but the slippers were not added to the game at start - restart the " +
                 $"game to get them (tick {Environment.TickCount})");
             bool startResult = _installed;
-            if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.Start:43", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlippersFeature.Start:43", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlippersFeature.Start:43", RuleLog.StatusSeconds,
+                RuleLog.Every("SlippersFeature.Start:43", RuleLog.StatusSeconds,
                     $"SlippersFeature.Start: returns {startResult}");
             }
 
@@ -82,9 +82,9 @@ internal sealed class SlippersFeature : IFeature
         ModLog.Verbose("SlippersFeature: stopped (tab removed " + tab + ", KY-Items dropped " + item +
                        "; the item stays in the game until restart)");
         bool stop = tab && item;
-        if (RuleLog.IsOn() && ModLog.IsDue("SlippersFeature.Stop:58", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlippersFeature.Stop:58", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlippersFeature.Stop:58", RuleLog.StatusSeconds, $"SlippersFeature.Stop: returns {stop}");
+            RuleLog.Every("SlippersFeature.Stop:58", RuleLog.StatusSeconds, $"SlippersFeature.Stop: returns {stop}");
         }
 
         return stop;

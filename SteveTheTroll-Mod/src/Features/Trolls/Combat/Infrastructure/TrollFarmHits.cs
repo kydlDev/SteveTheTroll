@@ -60,9 +60,9 @@ internal static class TrollFarmHits
             Boost(attacker, hit, target);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmHits.Prefix:0", RuleLog.StatusSeconds,
                 $"TrollFarmHits.Prefix: done - inputs (__instance={__instance}, hit={hit}), " +
                 $"boosted {tamedTroll && !petrifiedOff}");
         }
@@ -83,9 +83,9 @@ internal static class TrollFarmHits
                            ": tool tier " + before + " -> " + hit.m_toolTier + ", chop / pickaxe " + dmg.ToString("0", CultureInfo.InvariantCulture));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmHits.Boost:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmHits.Boost:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmHits.Boost:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmHits.Boost:0", RuleLog.StatusSeconds,
                 $"TrollFarmHits.Boost: tier {before} -> {hit.m_toolTier}, damage {dmg}");
         }
     }

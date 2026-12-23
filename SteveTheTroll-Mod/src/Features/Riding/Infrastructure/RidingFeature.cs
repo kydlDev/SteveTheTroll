@@ -24,9 +24,9 @@ internal sealed class RidingFeature : IFeature
 
     internal RidingFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RidingFeature.RidingFeature", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RidingFeature.RidingFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RidingFeature.RidingFeature", RuleLog.StatusSeconds,
+            RuleLog.Every("RidingFeature.RidingFeature", RuleLog.StatusSeconds,
                 $"RidingFeature.RidingFeature(installedAtStart={installedAtStart})");
         }
 

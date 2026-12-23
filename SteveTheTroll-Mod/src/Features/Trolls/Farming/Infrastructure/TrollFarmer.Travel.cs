@@ -21,9 +21,9 @@ internal sealed partial class TrollFarmer
 
     internal void StartTravel(Vector3 to, bool toRememberedSpot = false)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.StartTravel", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.StartTravel", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.StartTravel", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.StartTravel", RuleLog.StatusSeconds,
                 $"TrollFarmer.StartTravel(to={to}, toRememberedSpot={toRememberedSpot})");
         }
 
@@ -43,9 +43,9 @@ internal sealed partial class TrollFarmer
 
     private void SetSpotWalk(bool on)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.SetSpotWalk", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.SetSpotWalk", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.SetSpotWalk", RuleLog.StatusSeconds, $"TrollFarmer.SetSpotWalk(on={on})");
+            RuleLog.Every("TrollFarmer.SetSpotWalk", RuleLog.StatusSeconds, $"TrollFarmer.SetSpotWalk(on={on})");
         }
 
         ZNetView v = GetComponent<ZNetView>();
@@ -62,9 +62,9 @@ internal sealed partial class TrollFarmer
         ZNetView v = GetComponent<ZNetView>();
         if (v == null || !v.IsValid() || !v.GetZDO().GetBool(SpotWalkKey))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:67", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.ResumeSpotWalk:67", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollFarmer.ResumeSpotWalk:62", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollFarmer.ResumeSpotWalk:67", RuleLog.StatusSeconds,
                     $"TrollFarmer.ResumeSpotWalk: returns false (tick {Environment.TickCount})");
             }
 
@@ -75,9 +75,9 @@ internal sealed partial class TrollFarmer
         if (!Spots.Spot(out spot) || HubGeometry.Flat(spot - transform.position) <= TravelArriveMetres)
         {
             SetSpotWalk(false);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:82", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.ResumeSpotWalk:82", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollFarmer.ResumeSpotWalk:69", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollFarmer.ResumeSpotWalk:82", RuleLog.StatusSeconds,
                     $"TrollFarmer.ResumeSpotWalk: returns false (tick {Environment.TickCount})");
             }
 
@@ -88,9 +88,9 @@ internal sealed partial class TrollFarmer
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " walks on to its remembered spot " +
                     spot.ToString("F0", CultureInfo.InvariantCulture) + " (" + HubGeometry.Flat(spot - transform.position).ToString("F0", CultureInfo.InvariantCulture) +
                     " m, the walk survived a reload)");
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.ResumeSpotWalk:97", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.ResumeSpotWalk:97", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.ResumeSpotWalk:76", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.ResumeSpotWalk:97", RuleLog.StatusSeconds,
                 $"TrollFarmer.ResumeSpotWalk: returns true (tick {Environment.TickCount})");
         }
 
@@ -99,9 +99,9 @@ internal sealed partial class TrollFarmer
 
     private void EndTravel(bool failed)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.EndTravel", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.EndTravel", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.EndTravel", RuleLog.StatusSeconds, $"TrollFarmer.EndTravel(failed={failed})");
+            RuleLog.Every("TrollFarmer.EndTravel", RuleLog.StatusSeconds, $"TrollFarmer.EndTravel(failed={failed})");
         }
 
         if (_toSpot && Travelling)
@@ -157,9 +157,9 @@ internal sealed partial class TrollFarmer
             result = Walk(dt, d);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Travel:166", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Travel:166", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Travel:166", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.Travel:166", RuleLog.StatusSeconds,
                 $"TrollFarmer.Travel: returns {result} - inputs (dt={dt})");
         }
 
@@ -197,9 +197,9 @@ internal sealed partial class TrollFarmer
             result = Travelling;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Walk:204", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Walk:204", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Walk:204", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.Walk:204", RuleLog.StatusSeconds,
                 $"TrollFarmer.Walk: returns {result} - inputs (dt={dt}, d={d})");
         }
 

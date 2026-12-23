@@ -36,9 +36,9 @@ internal static class EmbeddedImages
             ModLog.Warn(
                 $"EmbeddedImages: ImageConversion.LoadImage(Texture2D, byte[], bool) not found in this game version " +
                 $"(tick {Environment.TickCount})");
-            if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:32", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("EmbeddedImages.Load:32", RuleLog.StatusSeconds))
             {
-                ModLog.Every("EmbeddedImages.Load:32", RuleLog.StatusSeconds,
+                RuleLog.Every("EmbeddedImages.Load:32", RuleLog.StatusSeconds,
                     $"EmbeddedImages.Load: returns false - inputs (tex={tex}, data={data}, " +
                     $"markNonReadable={markNonReadable})");
             }
@@ -48,9 +48,9 @@ internal static class EmbeddedImages
 
         bool loaded = (bool)_loadImage.Invoke(null, new object[] { tex, data, markNonReadable });
         bool load = loaded;
-        if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Load:36", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("EmbeddedImages.Load:36", RuleLog.StatusSeconds))
         {
-            ModLog.Every("EmbeddedImages.Load:36", RuleLog.StatusSeconds, $"EmbeddedImages.Load: returns {load}");
+            RuleLog.Every("EmbeddedImages.Load:36", RuleLog.StatusSeconds, $"EmbeddedImages.Load: returns {load}");
         }
 
         return load;
@@ -76,9 +76,9 @@ internal static class EmbeddedImages
             {
                 ModLog.Warn("EmbeddedImages: '" + logicalName + "' could not be read as an image (" + read + " of " +
                             bytes.Length + " bytes)");
-                if (RuleLog.IsOn() && ModLog.IsDue("EmbeddedImages.Sprite:58", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("EmbeddedImages.Sprite:58", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("EmbeddedImages.Sprite:58", RuleLog.StatusSeconds,
+                    RuleLog.Every("EmbeddedImages.Sprite:58", RuleLog.StatusSeconds,
                         $"EmbeddedImages.Sprite: returns null - inputs (logicalName={logicalName})");
                 }
 

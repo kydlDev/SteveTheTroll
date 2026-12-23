@@ -52,9 +52,9 @@ internal sealed partial class TrollFarmer
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.RunPasses:508", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.RunPasses:508", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.RunPasses:508", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.RunPasses:508", RuleLog.StatusSeconds,
                 $"TrollFarmer.RunPasses: returns {result} - inputs (input={input})");
         }
 
@@ -75,9 +75,9 @@ internal sealed partial class TrollFarmer
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds, $"TrollFarmer.LogRefused: done - status {decision.Status}");
+            RuleLog.Every("TrollFarmer.LogRefused:0", RuleLog.StatusSeconds, $"TrollFarmer.LogRefused: done - status {decision.Status}");
         }
     }
 
@@ -93,9 +93,9 @@ internal sealed partial class TrollFarmer
 
         Destroy(this);
         bool onStop = _me != null && !_me.IsDead();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStop:543", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.OnStop:543", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.OnStop:543", RuleLog.StatusSeconds, $"TrollFarmer.OnStop: returns {onStop}");
+            RuleLog.Every("TrollFarmer.OnStop:543", RuleLog.StatusSeconds, $"TrollFarmer.OnStop: returns {onStop}");
         }
 
         return onStop;
@@ -107,9 +107,9 @@ internal sealed partial class TrollFarmer
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " got a follow order - stops farming");
         Destroy(this);
         bool onStopFollow = _ai.GetFollowTarget() == null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnStopFollow:559", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.OnStopFollow:559", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.OnStopFollow:389", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.OnStopFollow:559", RuleLog.StatusSeconds,
                 $"TrollFarmer.OnStopFollow: returns {onStopFollow}");
         }
 
@@ -125,9 +125,9 @@ internal sealed partial class TrollFarmer
         }
 
         bool onYieldToFight = _ai.GetTargetCreature() == null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnYieldToFight:578", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.OnYieldToFight:578", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.OnYieldToFight:395", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.OnYieldToFight:578", RuleLog.StatusSeconds,
                 $"TrollFarmer.OnYieldToFight: returns {onYieldToFight}");
         }
 
@@ -143,9 +143,9 @@ internal sealed partial class TrollFarmer
 
         TrollRecovery rec = GetComponent<TrollRecovery>();
         bool onRecovery = rec != null && rec.Continue(_dt);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnRecovery:598", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.OnRecovery:598", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.OnRecovery:402", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.OnRecovery:598", RuleLog.StatusSeconds,
                 $"TrollFarmer.OnRecovery: returns {onRecovery}");
         }
 
@@ -160,9 +160,9 @@ internal sealed partial class TrollFarmer
         }
 
         bool goHome = _trip.GoHome(_ai, _dt);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.OnGoHome:617", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.OnGoHome:617", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.OnGoHome:408", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollFarmer.OnGoHome:617", RuleLog.StatusSeconds,
                 $"TrollFarmer.OnGoHome: returns {goHome}");
         }
 

@@ -33,9 +33,9 @@ internal static class RiddenGate
 
         Refusals = 0;
         int refusals = Refusals;
-        if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.ResetRefusals:25", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RiddenGate.ResetRefusals:25", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RiddenGate.ResetRefusals:25", RuleLog.StatusSeconds,
+            RuleLog.Every("RiddenGate.ResetRefusals:25", RuleLog.StatusSeconds,
                 $"RiddenGate.ResetRefusals: returns {refusals}");
         }
 
@@ -53,18 +53,18 @@ internal static class RiddenGate
         if (ridden)
         {
             Refusals++;
-            if (RuleLog.IsOn() && ModLog.IsDue(driver, LogEverySeconds))
+            if (RuleLog.IsOn() && RuleLog.Due(driver, LogEverySeconds))
             {
-                ModLog.Every(driver, LogEverySeconds,
+                RuleLog.Every(driver, LogEverySeconds,
                     $"RiddenGate: {driver} refused on the ridden {troll.name} - the rider steers it ({Refusals} " +
                     $"refusal(s) of all drivers since the last reset)");
             }
         }
 
         bool refuses = ridden;
-        if (RuleLog.IsOn() && ModLog.IsDue("RiddenGate.Refuses:42", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RiddenGate.Refuses:42", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RiddenGate.Refuses:42", RuleLog.StatusSeconds, $"RiddenGate.Refuses: returns {refuses}");
+            RuleLog.Every("RiddenGate.Refuses:42", RuleLog.StatusSeconds, $"RiddenGate.Refuses: returns {refuses}");
         }
 
         return refuses;

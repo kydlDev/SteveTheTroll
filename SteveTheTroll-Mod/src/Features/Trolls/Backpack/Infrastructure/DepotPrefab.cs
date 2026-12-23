@@ -38,9 +38,9 @@ internal static class DepotPrefab
 
     internal static void Install()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Install", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Install", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.Install", RuleLog.StatusSeconds, $"DepotPrefab.Install: entered (tick {Environment.TickCount})");
+            RuleLog.Every("DepotPrefab.Install", RuleLog.StatusSeconds, $"DepotPrefab.Install: entered (tick {Environment.TickCount})");
         }
 
         KyPrefabs.WhenVanillaAvailable(Build);
@@ -90,9 +90,9 @@ internal static class DepotPrefab
                     (floorY + floorTop).ToString("F3", CultureInfo.InvariantCulture) + " m (underside " + (floorY + floorBottom).ToString("F3", CultureInfo.InvariantCulture) +
                     ") -> floors lifted " + lift.ToString("F3", CultureInfo.InvariantCulture) + " m");
         float floorLift = lift;
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.FloorLift:89", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.FloorLift:89", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.FloorLift:72", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.FloorLift:89", RuleLog.StatusSeconds,
                 $"DepotPrefab.FloorLift: returns {floorLift}");
         }
 
@@ -102,9 +102,9 @@ internal static class DepotPrefab
     /// Lowest / highest mesh point of a prefab in its own space (inactive prefabs have no renderer bounds).
     private static void MeshSpan(GameObject prefab, out float bottom, out float top)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.MeshSpan", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.MeshSpan", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.MeshSpan", RuleLog.StatusSeconds, $"DepotPrefab.MeshSpan(prefab={prefab})");
+            RuleLog.Every("DepotPrefab.MeshSpan", RuleLog.StatusSeconds, $"DepotPrefab.MeshSpan(prefab={prefab})");
         }
 
         bottom = float.MaxValue;
@@ -131,9 +131,9 @@ internal static class DepotPrefab
         string n = mf.gameObject.name.ToLowerInvariant();
         bool counts = r != null && r.enabled && Drawn(mf.transform, prefab.transform) &&
                       !(n.Contains("lod1") || n.Contains("lod2") || n.Contains("lod3"));
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Counts:130", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Counts:130", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.Counts:130", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.Counts:130", RuleLog.StatusSeconds,
                 $"DepotPrefab.Counts: returns {counts} - inputs (mf={mf})");
         }
 
@@ -153,9 +153,9 @@ internal static class DepotPrefab
             top = Mathf.Max(top, y);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Extend:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Extend:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.Extend:0", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.Extend:0", RuleLog.StatusSeconds,
                 $"DepotPrefab.Extend: done - bottom {bottom}, top {top} - inputs (mf={mf})");
         }
     }
@@ -164,18 +164,18 @@ internal static class DepotPrefab
     // prefab).
     private static bool Drawn(Transform t, Transform root)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Drawn", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.Drawn", RuleLog.StatusSeconds, $"DepotPrefab.Drawn(t={t}, root={root})");
+            RuleLog.Every("DepotPrefab.Drawn", RuleLog.StatusSeconds, $"DepotPrefab.Drawn(t={t}, root={root})");
         }
 
         for (Transform c = t; c != null && c != root; c = c.parent)
         {
             if (!c.gameObject.activeSelf)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:172", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Drawn:172", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("DepotPrefab.Drawn:126", RuleLog.StatusSeconds,
+                    RuleLog.Every("DepotPrefab.Drawn:172", RuleLog.StatusSeconds,
                         $"DepotPrefab.Drawn: returns false - inputs (t={t}, root={root})");
                 }
 
@@ -183,9 +183,9 @@ internal static class DepotPrefab
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Drawn:184", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Drawn:184", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.Drawn:130", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.Drawn:184", RuleLog.StatusSeconds,
                 $"DepotPrefab.Drawn: returns true - inputs (t={t}, root={root})");
         }
 
@@ -199,9 +199,9 @@ internal static class DepotPrefab
             BuildNew();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.Build:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.Build:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.Build:0", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.Build:0", RuleLog.StatusSeconds,
                 $"DepotPrefab.Build: done - inputs (name={Name}, tick {Environment.TickCount})");
         }
     }
@@ -269,9 +269,9 @@ internal static class DepotPrefab
         ModLog.Info("DepotPrefab: " + Name + " built: " + parts + " part(s), " + cols + " collider(s), " + missing +
                     " missing, level height " + Height.ToString("F2", CultureInfo.InvariantCulture) + " m");
         ModLog.Check("DepotPrefab: frame parts", parts, DepotData.Frame.Length, 0, "");
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.BuildNew:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.BuildNew:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.BuildNew:0", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.BuildNew:0", RuleLog.StatusSeconds,
                 $"DepotPrefab.BuildNew: done - {parts} part(s), {cols} collider(s), {missing} missing");
         }
     }
@@ -307,9 +307,9 @@ internal static class DepotPrefab
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.AddPart:303", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.AddPart:303", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.AddPart:303", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.AddPart:303", RuleLog.StatusSeconds,
                 $"DepotPrefab.AddPart: returns {cols} - inputs (prefab={prefab}, lift={lift}, top={top})");
         }
 
@@ -328,9 +328,9 @@ internal static class DepotPrefab
             highest = Mathf.Max(highest, go.transform.InverseTransformPoint(mf.transform.TransformPoint(corner)).y);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("DepotPrefab.TopOf:323", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("DepotPrefab.TopOf:323", RuleLog.StatusSeconds))
         {
-            ModLog.Every("DepotPrefab.TopOf:323", RuleLog.StatusSeconds,
+            RuleLog.Every("DepotPrefab.TopOf:323", RuleLog.StatusSeconds,
                 $"DepotPrefab.TopOf: returns {highest} - inputs (mf={mf}, top={top})");
         }
 

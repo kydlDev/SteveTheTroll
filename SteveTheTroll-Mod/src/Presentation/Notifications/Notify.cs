@@ -24,9 +24,9 @@ internal static class Notify
 
     private static string Colour(Kind k)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Colour", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Colour", RuleLog.StatusSeconds, $"Notify.Colour(k={k})");
+            RuleLog.Every("Notify.Colour", RuleLog.StatusSeconds, $"Notify.Colour(k={k})");
         }
 
         string colour;
@@ -55,9 +55,9 @@ internal static class Notify
                 break;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Colour:58", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Colour:58", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Colour:58", RuleLog.StatusSeconds, $"Notify.Colour: returns {colour} - inputs (k={k})");
+            RuleLog.Every("Notify.Colour:58", RuleLog.StatusSeconds, $"Notify.Colour: returns {colour} - inputs (k={k})");
         }
 
         return colour;
@@ -66,15 +66,15 @@ internal static class Notify
     /// The text with the kind's colour (rich text, MessageHud shows it).
     internal static string Paint(string text, Kind kind)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Paint", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Paint", RuleLog.StatusSeconds, $"Notify.Paint(text={text}, kind={kind})");
+            RuleLog.Every("Notify.Paint", RuleLog.StatusSeconds, $"Notify.Paint(text={text}, kind={kind})");
         }
 
         string paint = "<color=" + Colour(kind) + ">" + text + "</color>";
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Paint:76", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Paint:76", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Paint:76", RuleLog.StatusSeconds, $"Notify.Paint: returns {paint}");
+            RuleLog.Every("Notify.Paint:76", RuleLog.StatusSeconds, $"Notify.Paint: returns {paint}");
         }
 
         return paint;
@@ -88,9 +88,9 @@ internal static class Notify
         if (p == null)
         {
             bool show = p != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:94", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Notify.Show:94", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Notify.Show:94", RuleLog.StatusSeconds, $"Notify.Show: returns {show}");
+                RuleLog.Every("Notify.Show:94", RuleLog.StatusSeconds, $"Notify.Show: returns {show}");
             }
 
             return show;
@@ -107,9 +107,9 @@ internal static class Notify
         }
 
         bool showResult = p != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Show:115", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Show:115", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Show:115", RuleLog.StatusSeconds, $"Notify.Show: returns {showResult}");
+            RuleLog.Every("Notify.Show:115", RuleLog.StatusSeconds, $"Notify.Show: returns {showResult}");
         }
 
         return showResult;
@@ -124,9 +124,9 @@ internal static class Notify
         if (p == null)
         {
             bool bigResult = p != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:134", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Notify.Big:134", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Notify.Big:134", RuleLog.StatusSeconds, $"Notify.Big: returns {bigResult}");
+                RuleLog.Every("Notify.Big:134", RuleLog.StatusSeconds, $"Notify.Big: returns {bigResult}");
             }
 
             return bigResult;
@@ -143,9 +143,9 @@ internal static class Notify
         }
 
         bool bigValue = p != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Big:155", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Big:155", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Big:155", RuleLog.StatusSeconds, $"Notify.Big: returns {bigValue}");
+            RuleLog.Every("Notify.Big:155", RuleLog.StatusSeconds, $"Notify.Big: returns {bigValue}");
         }
 
         return bigValue;
@@ -159,9 +159,9 @@ internal static class Notify
         ModLog.Verbose("Notify: TIMED " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s [" + kind + "] " + text);
         if (hud == null || hud.m_messageText == null || Player.m_localPlayer == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:175", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Notify.Timed:175", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Notify.Timed:96", RuleLog.StatusSeconds,
+                RuleLog.Every("Notify.Timed:175", RuleLog.StatusSeconds,
                     $"Notify.Timed: returns false - inputs (text={text}, kind={kind}, " +
                     $"seconds={seconds})");
             }
@@ -191,9 +191,9 @@ internal static class Notify
         _timed.text = Paint(text, kind);
         _timed.gameObject.SetActive(true);
         _timedUntil = Time.time + seconds;
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.Timed:208", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.Timed:208", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.Timed:120", RuleLog.StatusSeconds,
+            RuleLog.Every("Notify.Timed:208", RuleLog.StatusSeconds,
                 $"Notify.Timed: returns true - inputs (text={text}, kind={kind}, seconds={seconds})");
         }
 
@@ -203,9 +203,9 @@ internal static class Notify
     /// Hides the timed message when its time is up (called every frame by HubSpeed.Tick).
     internal static void TickTimed()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Notify.TickTimed", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Notify.TickTimed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Notify.TickTimed", RuleLog.StatusSeconds, $"Notify.TickTimed: entered (tick {Environment.TickCount})");
+            RuleLog.Every("Notify.TickTimed", RuleLog.StatusSeconds, $"Notify.TickTimed: entered (tick {Environment.TickCount})");
         }
 
         if (_timed != null && _timed.gameObject.activeSelf && Time.time >= _timedUntil)

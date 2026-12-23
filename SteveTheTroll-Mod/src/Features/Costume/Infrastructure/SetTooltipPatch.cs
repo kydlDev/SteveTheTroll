@@ -26,18 +26,18 @@ internal static class SetTooltipPatch
 
     internal static void Postfix(SE_Stats __instance, ref string __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetTooltipPatch.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SetTooltipPatch.Postfix", RuleLog.StatusSeconds,
                 $"SetTooltipPatch.Postfix(__instance={__instance}, __result={__result})");
         }
 
         if (__instance == null || !__instance.name.StartsWith(CostumeItems.SetEffectName, StringComparison.Ordinal))
         {
             // also the active copy "(Clone)"
-            if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Postfix:28", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.Postfix:28", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SetTooltipPatch.Postfix:28", RuleLog.StatusSeconds,
+                RuleLog.Every("SetTooltipPatch.Postfix:28", RuleLog.StatusSeconds,
                     $"SetTooltipPatch.Postfix: returns - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }
@@ -54,18 +54,18 @@ internal static class SetTooltipPatch
     /// line.
     internal static string WithPercent(string tooltip, string label, float fraction)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.WithPercent", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetTooltipPatch.WithPercent", RuleLog.StatusSeconds,
+            RuleLog.Every("SetTooltipPatch.WithPercent", RuleLog.StatusSeconds,
                 $"SetTooltipPatch.WithPercent(tooltip={tooltip}, label={label}, fraction={fraction})");
         }
 
         string line = label + ": <color=orange>" + (fraction > 0f ? "+" : "") +
                       (fraction * 100f).ToString("0", CultureInfo.InvariantCulture) + "%</color>";
         string withPercent = string.IsNullOrEmpty(tooltip) ? line : tooltip.TrimEnd('\n') + "\n" + line;
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.WithPercent:42", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.WithPercent:42", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetTooltipPatch.WithPercent:42", RuleLog.StatusSeconds,
+            RuleLog.Every("SetTooltipPatch.WithPercent:42", RuleLog.StatusSeconds,
                 $"SetTooltipPatch.WithPercent: returns {withPercent}");
         }
 
@@ -76,9 +76,9 @@ internal static class SetTooltipPatch
     /// base item stamina line).
     internal static bool IsStaminaLine(string line)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds, $"SetTooltipPatch.IsStaminaLine(line={line})");
+            RuleLog.Every("SetTooltipPatch.IsStaminaLine", RuleLog.StatusSeconds, $"SetTooltipPatch.IsStaminaLine(line={line})");
         }
 
         return line != null && (line.IndexOf("stamina", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -89,18 +89,18 @@ internal static class SetTooltipPatch
     /// the place of the first one; text without a stamina line stays as it is. Expected outcome: the shorter tooltip.
     internal static string Compact(string tooltip, string label, float modifier)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.Compact", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetTooltipPatch.Compact", RuleLog.StatusSeconds,
+            RuleLog.Every("SetTooltipPatch.Compact", RuleLog.StatusSeconds,
                 $"SetTooltipPatch.Compact(tooltip={tooltip}, label={label}, modifier={modifier})");
         }
 
         if (string.IsNullOrEmpty(tooltip))
         {
             string compact = tooltip ?? "";
-            if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:60", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.Compact:60", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SetTooltipPatch.Compact:60", RuleLog.StatusSeconds,
+                RuleLog.Every("SetTooltipPatch.Compact:60", RuleLog.StatusSeconds,
                     $"SetTooltipPatch.Compact: returns {compact}");
             }
 
@@ -129,9 +129,9 @@ internal static class SetTooltipPatch
         }
 
         string join = string.Join("\n", kept.ToArray());
-        if (RuleLog.IsOn() && ModLog.IsDue("SetTooltipPatch.Compact:84", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetTooltipPatch.Compact:84", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetTooltipPatch.Compact:84", RuleLog.StatusSeconds,
+            RuleLog.Every("SetTooltipPatch.Compact:84", RuleLog.StatusSeconds,
                 $"SetTooltipPatch.Compact: returns {join}");
         }
 
@@ -177,9 +177,9 @@ internal static class SlipperSetSecretPatch
         if (item == null || item.m_shared == null || item.m_shared != SlipperItem.Shared ||
             item.m_shared.m_setStatusEffect == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:123", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperSetSecretPatch.Prefix:123", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperSetSecretPatch.Prefix:123", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperSetSecretPatch.Prefix:123", RuleLog.StatusSeconds,
                     $"SlipperSetSecretPatch.Prefix: returns - inputs (item={item})");
             }
 
@@ -188,9 +188,9 @@ internal static class SlipperSetSecretPatch
 
         if (RecipeUnlockPatch.CostumeComplete(Player.m_localPlayer, ObjectDB.instance))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Prefix:128", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperSetSecretPatch.Prefix:128", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperSetSecretPatch.Prefix:128", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperSetSecretPatch.Prefix:128", RuleLog.StatusSeconds,
                     $"SlipperSetSecretPatch.Prefix: returns - inputs (item={item})");
             }
 
@@ -209,9 +209,9 @@ internal static class SlipperSetSecretPatch
 
     internal static void Finalizer(ItemDrop.ItemData item, StatusEffect __state)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperSetSecretPatch.Finalizer", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperSetSecretPatch.Finalizer", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperSetSecretPatch.Finalizer", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperSetSecretPatch.Finalizer", RuleLog.StatusSeconds,
                 $"SlipperSetSecretPatch.Finalizer(item={item}, __state={__state})");
         }
 

@@ -82,9 +82,9 @@ internal sealed class TrollSlam : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Step:84", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Step:84", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Step:84", RuleLog.StatusSeconds, $"TrollSlam.Step: returns {drives} - inputs (ai={ai})");
+            RuleLog.Every("TrollSlam.Step:84", RuleLog.StatusSeconds, $"TrollSlam.Step: returns {drives} - inputs (ai={ai})");
         }
 
         return drives;
@@ -115,9 +115,9 @@ internal sealed class TrollSlam : MonoBehaviour
                      Strike(me);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Slam:117", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Slam:117", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Slam:117", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollSlam.Slam:117", RuleLog.StatusSeconds,
                 $"TrollSlam.Slam: returns {drives} - inputs (ai={ai}, me={me})");
         }
 
@@ -140,9 +140,9 @@ internal sealed class TrollSlam : MonoBehaviour
             mv.LookAt(point);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Aim:141", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Aim:141", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Aim:141", RuleLog.StatusSeconds, $"TrollSlam.Aim: returns {point} - inputs (ai={ai})");
+            RuleLog.Every("TrollSlam.Aim:141", RuleLog.StatusSeconds, $"TrollSlam.Aim: returns {point} - inputs (ai={ai})");
         }
 
         return point;
@@ -175,9 +175,9 @@ internal sealed class TrollSlam : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollSlam.Strike:176", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollSlam.Strike:176", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollSlam.Strike:176", RuleLog.StatusSeconds, $"TrollSlam.Strike: returns {ok} - inputs (me={me})");
+            RuleLog.Every("TrollSlam.Strike:176", RuleLog.StatusSeconds, $"TrollSlam.Strike: returns {ok} - inputs (me={me})");
         }
 
         return ok;

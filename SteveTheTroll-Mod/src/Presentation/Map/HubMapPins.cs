@@ -42,15 +42,15 @@ internal static class HubMapPins
     /// Is this pin a hub pin (the patch refuses the player's removal)? Expected outcome: true for a pin made here.
     internal static bool IsHubPin(Minimap.PinData pin)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.IsHubPin", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.IsHubPin", RuleLog.StatusSeconds, $"HubMapPins.IsHubPin(pin={pin})");
+            RuleLog.Every("HubMapPins.IsHubPin", RuleLog.StatusSeconds, $"HubMapPins.IsHubPin(pin={pin})");
         }
 
         bool isHubPin = pin != null && Pins.ContainsValue(pin);
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.IsHubPin:50", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.IsHubPin:50", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.IsHubPin:50", RuleLog.StatusSeconds, $"HubMapPins.IsHubPin: returns {isHubPin}");
+            RuleLog.Every("HubMapPins.IsHubPin:50", RuleLog.StatusSeconds, $"HubMapPins.IsHubPin: returns {isHubPin}");
         }
 
         return isHubPin;
@@ -73,9 +73,9 @@ internal static class HubMapPins
             result = map == null || Player.m_localPlayer == null || !ModSettings.On ? 0 : Refresh(map);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Tick:76", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.Tick:76", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.Tick:76", RuleLog.StatusSeconds,
+            RuleLog.Every("HubMapPins.Tick:76", RuleLog.StatusSeconds,
                 $"HubMapPins.Tick: returns {result} (tick {Environment.TickCount})");
         }
 
@@ -118,9 +118,9 @@ internal static class HubMapPins
         }
 
         int count = Pins.Count;
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Refresh:120", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.Refresh:120", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.Refresh:120", RuleLog.StatusSeconds,
+            RuleLog.Every("HubMapPins.Refresh:120", RuleLog.StatusSeconds,
                 $"HubMapPins.Refresh: returns {count} - inputs (map={map})");
         }
 
@@ -151,9 +151,9 @@ internal static class HubMapPins
             NewPin(map, h, key, icon);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.SyncHub:152", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.SyncHub:152", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.SyncHub:152", RuleLog.StatusSeconds,
+            RuleLog.Every("HubMapPins.SyncHub:152", RuleLog.StatusSeconds,
                 $"HubMapPins.SyncHub: returns {key} - inputs (h={h})");
         }
 
@@ -176,9 +176,9 @@ internal static class HubMapPins
                         ")");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.NewPin:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.NewPin:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.NewPin:0", RuleLog.StatusSeconds, $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
+            RuleLog.Every("HubMapPins.NewPin:0", RuleLog.StatusSeconds, $"HubMapPins.NewPin: done - inputs (h={h}, key={key}, pin={pin})");
         }
     }
 
@@ -187,9 +187,9 @@ internal static class HubMapPins
         if (_iconLooked)
         {
             Sprite iconResult = _icon;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:188", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.Icon:188", RuleLog.StatusSeconds))
             {
-                ModLog.Every("HubMapPins.Icon:188", RuleLog.StatusSeconds, $"HubMapPins.Icon: returns {iconResult}");
+                RuleLog.Every("HubMapPins.Icon:188", RuleLog.StatusSeconds, $"HubMapPins.Icon: returns {iconResult}");
             }
 
             return iconResult;
@@ -205,9 +205,9 @@ internal static class HubMapPins
         }
 
         Sprite _iconResult = _icon;
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Icon:208", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.Icon:208", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.Icon:208", RuleLog.StatusSeconds, $"HubMapPins.Icon: returns {_iconResult}");
+            RuleLog.Every("HubMapPins.Icon:208", RuleLog.StatusSeconds, $"HubMapPins.Icon: returns {_iconResult}");
         }
 
         return _iconResult;
@@ -248,9 +248,9 @@ internal static class HubMapPins
         }
 
         var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
-        if (RuleLog.IsOn() && ModLog.IsDue("HubMapPins.Add:249", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubMapPins.Add:249", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubMapPins.Add:249", RuleLog.StatusSeconds, $"HubMapPins.Add: returns {addResult}");
+            RuleLog.Every("HubMapPins.Add:249", RuleLog.StatusSeconds, $"HubMapPins.Add: returns {addResult}");
         }
 
         return addResult;

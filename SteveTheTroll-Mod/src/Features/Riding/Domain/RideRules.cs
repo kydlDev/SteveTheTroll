@@ -258,7 +258,7 @@ internal static class RideRules
             const LoginRecovery onLogin = LoginRecovery.None;
             if (RuleLog.Due("RideRules.OnLogin:277", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("RideRules.OnLogin:130", RuleLog.StatusSeconds,
+                RuleLog.Every("RideRules.OnLogin:277", RuleLog.StatusSeconds,
                     $"RideRules.OnLogin: returns {onLogin}");
             }
 
@@ -270,7 +270,7 @@ internal static class RideRules
             const LoginRecovery waitForTroll = LoginRecovery.WaitForTroll;
             if (RuleLog.Due("RideRules.OnLogin:291", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("RideRules.OnLogin:135", RuleLog.StatusSeconds,
+                RuleLog.Every("RideRules.OnLogin:291", RuleLog.StatusSeconds,
                     $"RideRules.OnLogin: returns {waitForTroll}");
             }
 

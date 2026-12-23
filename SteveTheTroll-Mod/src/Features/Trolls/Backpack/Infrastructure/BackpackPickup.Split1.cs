@@ -48,9 +48,9 @@ internal static partial class BackpackPickup
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackPickup.PickOne:518", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackPickup.PickOne:518", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackPickup.PickOne:0", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackPickup.PickOne:518", RuleLog.StatusSeconds,
                 $"BackpackPickup.PickOne: returns {result} - inputs (d={d}, troll={troll})");
         }
 

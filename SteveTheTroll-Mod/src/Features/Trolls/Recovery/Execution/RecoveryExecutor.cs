@@ -78,7 +78,7 @@ internal sealed class RecoveryExecutor
             var ignored = OperationResponse<RecoveryCmd>.Ignored(NothingToDo);
             if (RuleLog.Due("RecoveryExecutor.Execute:75", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("RecoveryExecutor.Execute:47", RuleLog.StatusSeconds,
+                RuleLog.Every("RecoveryExecutor.Execute:75", RuleLog.StatusSeconds,
                     $"RecoveryExecutor.Execute: returns {ignored}");
             }
 
@@ -90,7 +90,7 @@ internal sealed class RecoveryExecutor
             var rejected = OperationResponse<RecoveryCmd>.Rejected(NotOwner);
             if (RuleLog.Due("RecoveryExecutor.Execute:89", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("RecoveryExecutor.Execute:52", RuleLog.StatusSeconds,
+                RuleLog.Every("RecoveryExecutor.Execute:89", RuleLog.StatusSeconds,
                     $"RecoveryExecutor.Execute: returns {rejected}");
             }
 
@@ -166,7 +166,7 @@ internal sealed class RecoveryExecutor
         bool invoke = a != null;
         if (RuleLog.Due("RecoveryExecutor.Invoke:166", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("RecoveryExecutor.Invoke:93", RuleLog.StatusSeconds,
+            RuleLog.Every("RecoveryExecutor.Invoke:166", RuleLog.StatusSeconds,
                 $"RecoveryExecutor.Invoke: returns {invoke}");
         }
 

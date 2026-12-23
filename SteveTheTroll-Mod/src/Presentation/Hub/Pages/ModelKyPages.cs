@@ -47,9 +47,9 @@ internal static class ModelKyPages
 
     private static void Details(KyPage page, IList<DetailGroup> groups, string q1, string qMax, StringBuilder state)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Details", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ModelKyPages.Details", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ModelKyPages.Details", RuleLog.StatusSeconds,
+            RuleLog.Every("ModelKyPages.Details", RuleLog.StatusSeconds,
                 $"ModelKyPages.Details(page={page}, groups={groups}, q1={q1}, qMax={qMax}, state={state})");
         }
 
@@ -65,9 +65,9 @@ internal static class ModelKyPages
     // One group: its section, the column header when a row has a maximum, and the rows.
     private static void AddGroup(KyPage page, DetailGroup g, string q1, string qMax, StringBuilder state)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.AddGroup", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ModelKyPages.AddGroup", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ModelKyPages.AddGroup", RuleLog.StatusSeconds,
+            RuleLog.Every("ModelKyPages.AddGroup", RuleLog.StatusSeconds,
                 $"ModelKyPages.AddGroup(page={page}, g={g}, q1={q1}, qMax={qMax})");
         }
 
@@ -114,9 +114,9 @@ internal static class ModelKyPages
             top.Note(text("stevethetroll_details_unavailable"));
             page.State = "none";
             KyPage slippersResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:98", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ModelKyPages.Slippers:98", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ModelKyPages.Slippers:77", RuleLog.StatusSeconds,
+                RuleLog.Every("ModelKyPages.Slippers:98", RuleLog.StatusSeconds,
                     $"ModelKyPages.Slippers: returns {slippersResult}");
             }
 
@@ -130,9 +130,9 @@ internal static class ModelKyPages
             text("stevethetroll_details_qmax") + " " + d.MaxQuality, state);
         page.State = state.ToString();
         KyPage pageResult = page;
-        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Slippers:116", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ModelKyPages.Slippers:116", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ModelKyPages.Slippers:86", RuleLog.StatusSeconds,
+            RuleLog.Every("ModelKyPages.Slippers:116", RuleLog.StatusSeconds,
                 $"ModelKyPages.Slippers: returns {pageResult}");
         }
 
@@ -161,9 +161,9 @@ internal static class ModelKyPages
             page.Section("").Note(text(inWorld ? "stevethetroll_costume_locked" : "stevethetroll_details_unavailable"));
             page.State = inWorld ? "locked" : "none";
             KyPage costumeResult = page;
-            if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:149", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ModelKyPages.Costume:149", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ModelKyPages.Costume:106", RuleLog.StatusSeconds,
+                RuleLog.Every("ModelKyPages.Costume:149", RuleLog.StatusSeconds,
                     $"ModelKyPages.Costume: returns {costumeResult}");
             }
 
@@ -178,9 +178,9 @@ internal static class ModelKyPages
             text("stevethetroll_details_qmax") + " 4", state);
         page.State = state.ToString();
         KyPage pageResult = page;
-        if (RuleLog.IsOn() && ModLog.IsDue("ModelKyPages.Costume:171", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ModelKyPages.Costume:171", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ModelKyPages.Costume:119", RuleLog.StatusSeconds,
+            RuleLog.Every("ModelKyPages.Costume:171", RuleLog.StatusSeconds,
                 $"ModelKyPages.Costume: returns {pageResult}");
         }
 

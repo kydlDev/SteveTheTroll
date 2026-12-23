@@ -16,9 +16,9 @@ internal static class TrollRegistry_Death
 {
     internal static void Postfix(Tameable __instance)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds, $"TrollRegistry_Death.Postfix(__instance={__instance})");
+            RuleLog.Every("TrollRegistry_Death.Postfix", RuleLog.StatusSeconds, $"TrollRegistry_Death.Postfix(__instance={__instance})");
         }
 
         TrollRegistry.Death.Postfix(__instance);

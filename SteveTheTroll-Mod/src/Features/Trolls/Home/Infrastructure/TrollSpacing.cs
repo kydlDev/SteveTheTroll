@@ -78,9 +78,9 @@ internal static class TrollSpacing
         if (pushed)
         {
             bool moved = ValheimTrollMovement.MoveToFn(ai, dt, pos + new Vector3(dx, 0f, dz) * StepMetres, 0.3f, false);
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollSpacing.Step", StepLogSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollSpacing.Step", StepLogSeconds))
             {
-                ModLog.Every("TrollSpacing.Step", StepLogSeconds,
+                RuleLog.Every("TrollSpacing.Step", StepLogSeconds,
                     "TrollSpacing: " + TrollTaming.Tag(self) + " steps away from someone too close (" + n +
                     " near-checks, moved " + moved + ")");
             }

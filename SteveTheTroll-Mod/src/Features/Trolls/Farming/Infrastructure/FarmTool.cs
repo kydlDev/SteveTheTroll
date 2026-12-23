@@ -28,9 +28,9 @@ internal sealed class FarmTool
 
     internal FarmTool(Component troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.FarmTool", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmTool.FarmTool", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.FarmTool", RuleLog.StatusSeconds, $"FarmTool.FarmTool(troll={troll})");
+            RuleLog.Every("FarmTool.FarmTool", RuleLog.StatusSeconds, $"FarmTool.FarmTool(troll={troll})");
         }
 
         _troll = troll;
@@ -40,17 +40,17 @@ internal sealed class FarmTool
     /// troll carries no fitting melee item.
     internal ItemDrop.ItemData For(Humanoid me, GameObject target)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmTool.For", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.For", RuleLog.StatusSeconds, $"FarmTool.For(me={me}, target={target})");
+            RuleLog.Every("FarmTool.For", RuleLog.StatusSeconds, $"FarmTool.For(me={me}, target={target})");
         }
 
         ItemDrop.ItemData result = target != null
             ? Pick(me, target.GetComponent<TreeBase>() == null)
             : _last ?? Pick(me, false);
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.For:54", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmTool.For:54", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.For:54", RuleLog.StatusSeconds, $"FarmTool.For: returns {result}");
+            RuleLog.Every("FarmTool.For:54", RuleLog.StatusSeconds, $"FarmTool.For: returns {result}");
         }
 
         return result;
@@ -80,9 +80,9 @@ internal sealed class FarmTool
         }
 
         ItemDrop.ItemData pick = best;
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Pick:88", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmTool.Pick:88", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.Pick:88", RuleLog.StatusSeconds, $"FarmTool.Pick: returns {pick}");
+            RuleLog.Every("FarmTool.Pick:88", RuleLog.StatusSeconds, $"FarmTool.Pick: returns {pick}");
         }
 
         return pick;
@@ -116,9 +116,9 @@ internal sealed class FarmTool
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.Wait:125", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmTool.Wait:125", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.Wait:125", RuleLog.StatusSeconds, $"FarmTool.Wait: returns {keep} - inputs (me={me})");
+            RuleLog.Every("FarmTool.Wait:125", RuleLog.StatusSeconds, $"FarmTool.Wait: returns {keep} - inputs (me={me})");
         }
 
         return keep;
@@ -166,9 +166,9 @@ internal sealed class FarmTool
                         GiveUpNoWeaponSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmTool.TryDefaults:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmTool.TryDefaults:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmTool.TryDefaults:0", RuleLog.StatusSeconds, $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
+            RuleLog.Every("FarmTool.TryDefaults:0", RuleLog.StatusSeconds, $"FarmTool.TryDefaults: tool {got} - inputs (me={me})");
         }
     }
 }

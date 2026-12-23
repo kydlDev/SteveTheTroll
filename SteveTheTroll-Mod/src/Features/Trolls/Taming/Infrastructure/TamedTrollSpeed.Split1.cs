@@ -21,9 +21,9 @@ internal static partial class TamedTrollSpeed
             Character c = EventCharacter(__instance);
             if (!TamedTrollStats.IsTamedTroll(c))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:491", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("AttackClip.Postfix:491", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("AttackClip.Postfix:337", RuleLog.StatusSeconds,
+                    RuleLog.Every("AttackClip.Postfix:491", RuleLog.StatusSeconds,
                         $"AttackClip.Postfix: returns - inputs (__instance={__instance}, " +
                         $"speedScale={speedScale})");
                 }
@@ -34,9 +34,9 @@ internal static partial class TamedTrollSpeed
             Animator anim = EventAnimator(__instance);
             if (anim == null)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("AttackClip.Postfix:506", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("AttackClip.Postfix:506", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("AttackClip.Postfix:343", RuleLog.StatusSeconds,
+                    RuleLog.Every("AttackClip.Postfix:506", RuleLog.StatusSeconds,
                         $"AttackClip.Postfix: returns - inputs (__instance={__instance}, " +
                         $"speedScale={speedScale})");
                 }

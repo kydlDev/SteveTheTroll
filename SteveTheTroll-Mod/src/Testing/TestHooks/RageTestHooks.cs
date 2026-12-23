@@ -51,9 +51,9 @@ internal static class RageTestHooks
         string verdict = swings > 0
             ? "ok"
             : $"no swing yet - target {RuleLog.Shown(target)}, swings {swings}, secondary {secondary}";
-        if (ModLog.IsDue("RageTestHooks.RageSwung", RuleLog.StatusSeconds))
+        if (RuleLog.Due("RageTestHooks.RageSwung", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RageTestHooks.RageSwung", RuleLog.StatusSeconds, $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - " +
+            RuleLog.Every("RageTestHooks.RageSwung", RuleLog.StatusSeconds, $"RageTestHooks: rage swings of {RuleLog.Shown(c)} - " +
                                                         $"{swings} ({secondary} secondary) -> {verdict}");
         }
 

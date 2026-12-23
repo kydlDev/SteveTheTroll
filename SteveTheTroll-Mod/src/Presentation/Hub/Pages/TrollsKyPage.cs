@@ -26,9 +26,9 @@ internal static class TrollsKyPage
     /// </summary>
     internal static KyPage Build()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.Build", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollsKyPage.Build", RuleLog.StatusSeconds, $"TrollsKyPage.Build: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollsKyPage.Build", RuleLog.StatusSeconds, $"TrollsKyPage.Build: entered (tick {Environment.TickCount})");
         }
 
         var page = new KyPage();
@@ -43,9 +43,9 @@ internal static class TrollsKyPage
             page.State = "none";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Build:49", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.Build:49", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollsKyPage.Build:49", RuleLog.StatusSeconds, $"TrollsKyPage.Build: returns {page}");
+            RuleLog.Every("TrollsKyPage.Build:49", RuleLog.StatusSeconds, $"TrollsKyPage.Build: returns {page}");
         }
 
         return page;
@@ -54,9 +54,9 @@ internal static class TrollsKyPage
     // True when at least one troll of the list is alive.
     private static bool AnyAlive(List<TrollInfo> trolls)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds, $"TrollsKyPage.AnyAlive(trolls={trolls})");
+            RuleLog.Every("TrollsKyPage.AnyAlive", RuleLog.StatusSeconds, $"TrollsKyPage.AnyAlive(trolls={trolls})");
         }
 
         bool any = false;
@@ -72,9 +72,9 @@ internal static class TrollsKyPage
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds, $"TrollsKyPage.AnyAlive: returns {any}");
+            RuleLog.Every("TrollsKyPage.AnyAlive:78", RuleLog.StatusSeconds, $"TrollsKyPage.AnyAlive: returns {any}");
         }
 
         return any;
@@ -83,9 +83,9 @@ internal static class TrollsKyPage
     // The troll picker and the details of the picked troll.
     private static void Fill(KyPage page, List<TrollInfo> trolls)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollsKyPage.Fill", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollsKyPage.Fill", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollsKyPage.Fill", RuleLog.StatusSeconds, $"TrollsKyPage.Fill(page={page}, trolls={trolls})");
+            RuleLog.Every("TrollsKyPage.Fill", RuleLog.StatusSeconds, $"TrollsKyPage.Fill(page={page}, trolls={trolls})");
         }
 
         Func<string, string> text = k => Loc.T(k);

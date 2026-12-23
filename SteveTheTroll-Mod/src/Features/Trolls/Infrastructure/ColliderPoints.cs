@@ -43,9 +43,9 @@ internal static class ColliderPoints
                 break;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.ShapeOf:50", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ColliderPoints.ShapeOf:50", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ColliderPoints.ShapeOf:0", RuleLog.StatusSeconds,
+            RuleLog.Every("ColliderPoints.ShapeOf:50", RuleLog.StatusSeconds,
                 $"ColliderPoints.ShapeOf: returns {shape} - inputs (c={c})");
         }
 
@@ -61,9 +61,9 @@ internal static class ColliderPoints
         if (ClosestPointRules.ExactSupported(shape))
         {
             Vector3 closestPoint = c.ClosestPoint(from);
-            if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:69", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ColliderPoints.Closest:69", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ColliderPoints.Closest:46", RuleLog.StatusSeconds,
+                RuleLog.Every("ColliderPoints.Closest:69", RuleLog.StatusSeconds,
                     $"ColliderPoints.Closest: returns {closestPoint}");
             }
 
@@ -81,9 +81,9 @@ internal static class ColliderPoints
         }
 
         Vector3 closestResult = onBounds;
-        if (RuleLog.IsOn() && ModLog.IsDue("ColliderPoints.Closest:91", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ColliderPoints.Closest:91", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ColliderPoints.Closest:56", RuleLog.StatusSeconds,
+            RuleLog.Every("ColliderPoints.Closest:91", RuleLog.StatusSeconds,
                 $"ColliderPoints.Closest: returns {closestResult}");
         }
 

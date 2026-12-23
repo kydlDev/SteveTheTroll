@@ -189,9 +189,9 @@ public class Plugin : BaseUnityPlugin
 
     private void Update()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Plugin.Update", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds, $"Plugin.Update: entered (tick {Environment.TickCount})");
+            RuleLog.Every("Plugin.Update", RuleLog.StatusSeconds, $"Plugin.Update: entered (tick {Environment.TickCount})");
         }
 
         if (_cfgWatcher != null)
@@ -201,9 +201,9 @@ public class Plugin : BaseUnityPlugin
 
         if (!ModSettings.On)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:198", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Plugin.Update:198", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Plugin.Update:168", RuleLog.StatusSeconds,
+                RuleLog.Every("Plugin.Update:198", RuleLog.StatusSeconds,
                     $"Plugin.Update: returns (tick {Environment.TickCount})");
             }
 
@@ -213,9 +213,9 @@ public class Plugin : BaseUnityPlugin
         if (!TrollsFeature.Running)
         {
             // every tick below belongs to the trolls feature (taming, farming, backpack, orders, map pins, hubs)
-            if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:211", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Plugin.Update:211", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Plugin.Update:173", RuleLog.StatusSeconds,
+                RuleLog.Every("Plugin.Update:211", RuleLog.StatusSeconds,
                     $"Plugin.Update: returns (tick {Environment.TickCount})");
             }
 
@@ -308,9 +308,9 @@ public class Plugin : BaseUnityPlugin
     {
         var asm = typeof(Plugin).Assembly;
         AssetBundle bundle = FromResources(asm) ?? FromFile(asm);
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.LoadBundle:297", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Plugin.LoadBundle:297", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Plugin.LoadBundle:297", RuleLog.StatusSeconds, $"Plugin.LoadBundle: returns {bundle}");
+            RuleLog.Every("Plugin.LoadBundle:297", RuleLog.StatusSeconds, $"Plugin.LoadBundle: returns {bundle}");
         }
 
         return bundle;
@@ -350,9 +350,9 @@ public class Plugin : BaseUnityPlugin
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.FromResources:339", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Plugin.FromResources:339", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Plugin.FromResources:339", RuleLog.StatusSeconds, $"Plugin.FromResources: returns {loaded}");
+            RuleLog.Every("Plugin.FromResources:339", RuleLog.StatusSeconds, $"Plugin.FromResources: returns {loaded}");
         }
 
         return loaded;
@@ -381,9 +381,9 @@ public class Plugin : BaseUnityPlugin
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.FromFile:370", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Plugin.FromFile:370", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Plugin.FromFile:370", RuleLog.StatusSeconds, $"Plugin.FromFile: returns {fromFile}");
+            RuleLog.Every("Plugin.FromFile:370", RuleLog.StatusSeconds, $"Plugin.FromFile: returns {fromFile}");
         }
 
         return fromFile;
@@ -408,9 +408,9 @@ public class Plugin : BaseUnityPlugin
 
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Meter:398", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Plugin.Meter:398", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Plugin.Meter:289", RuleLog.StatusSeconds,
+                RuleLog.Every("Plugin.Meter:398", RuleLog.StatusSeconds,
                     $"Plugin.Meter: returns - inputs (name={name}, ms={ms})");
             }
 
@@ -441,9 +441,9 @@ public class Plugin : BaseUnityPlugin
 
     private static ProfilerMarker MarkerFor(string name)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.MarkerFor", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Plugin.MarkerFor", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Plugin.MarkerFor", RuleLog.StatusSeconds, $"Plugin.MarkerFor(name={name}, {Markers.Count} marker(s) made)");
+            RuleLog.Every("Plugin.MarkerFor", RuleLog.StatusSeconds, $"Plugin.MarkerFor(name={name}, {Markers.Count} marker(s) made)");
         }
 
         ProfilerMarker m;
@@ -454,9 +454,9 @@ public class Plugin : BaseUnityPlugin
         }
 
         ProfilerMarker returnedAtMarker = m;
-        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.MarkerFor:ret", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("Plugin.MarkerFor:ret", RuleLog.StatusSeconds))
         {
-            ModLog.Every("Plugin.MarkerFor:ret", RuleLog.StatusSeconds, $"Plugin.MarkerFor: returns {returnedAtMarker} (name={name})");
+            RuleLog.Every("Plugin.MarkerFor:ret", RuleLog.StatusSeconds, $"Plugin.MarkerFor: returns {returnedAtMarker} (name={name})");
         }
 
         return returnedAtMarker;
@@ -495,9 +495,9 @@ public class Plugin : BaseUnityPlugin
             float last;
             if (TickErrorAt.TryGetValue(name, out last) && Time.time - last < ErrorPauseSeconds)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Run:489", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("Plugin.Run:489", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("Plugin.Run:330", RuleLog.StatusSeconds,
+                    RuleLog.Every("Plugin.Run:489", RuleLog.StatusSeconds,
                         $"Plugin.Run: returns - inputs (name={name}, tick={tick})");
                 }
 

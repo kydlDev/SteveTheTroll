@@ -39,9 +39,9 @@ internal static class TrollOrderSend
                 break;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Execute:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Execute:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Execute:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollOrderSend.Execute:0", RuleLog.StatusSeconds,
                 $"TrollOrderSend.Execute: returns {sent} - order {kind}");
         }
 
@@ -67,9 +67,9 @@ internal static class TrollOrderSend
         }
 
         bool accepted = rec.Sent;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Attack:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Attack:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Attack:0", RuleLog.StatusSeconds, $"TrollOrderSend.Attack: returns {accepted}");
+            RuleLog.Every("TrollOrderSend.Attack:0", RuleLog.StatusSeconds, $"TrollOrderSend.Attack: returns {accepted}");
         }
 
         return accepted;
@@ -92,9 +92,9 @@ internal static class TrollOrderSend
                 Notify.Kind.Farm);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Break:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Break:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Break:0", RuleLog.StatusSeconds, $"TrollOrderSend.Break: returns {ok} - order {kind}");
+            RuleLog.Every("TrollOrderSend.Break:0", RuleLog.StatusSeconds, $"TrollOrderSend.Break: returns {ok} - order {kind}");
         }
 
         return ok;
@@ -114,9 +114,9 @@ internal static class TrollOrderSend
 
         ModLog.Info("TrollOrders: attack key on nothing - " + TrollTaming.Tag(scene.Troll) + " farms (focus '" +
                     focus + "') " + started);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrderSend.Farm:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollOrderSend.Farm:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrderSend.Farm:0", RuleLog.StatusSeconds, $"TrollOrderSend.Farm: returns {started}");
+            RuleLog.Every("TrollOrderSend.Farm:0", RuleLog.StatusSeconds, $"TrollOrderSend.Farm: returns {started}");
         }
 
         return started;

@@ -73,9 +73,9 @@ internal static class CostumeMenuData
 
     private static void AddSetEffects(CostumeData d)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds, $"CostumeMenuData.AddSetEffects(d={d})");
+            RuleLog.Every("CostumeMenuData.AddSetEffects", RuleLog.StatusSeconds, $"CostumeMenuData.AddSetEffects(d={d})");
         }
 
         d.SetEffects.Add(string.Format(Loc.T("stevethetroll_set_move"), (CostumeItems.SetSpeed * Percent).ToString("0", CultureInfo.InvariantCulture)));
@@ -91,9 +91,9 @@ internal static class CostumeMenuData
     // The club's name, damage and recipe (nothing when the club is not in the ObjectDB).
     private static void AddClub(CostumeData d, ObjectDB db)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.AddClub", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeMenuData.AddClub", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeMenuData.AddClub", RuleLog.StatusSeconds, $"CostumeMenuData.AddClub(d={d}, db={db})");
+            RuleLog.Every("CostumeMenuData.AddClub", RuleLog.StatusSeconds, $"CostumeMenuData.AddClub(d={d}, db={db})");
         }
 
         ItemDrop club = Drop(db, CostumeItems.ClubName);
@@ -123,16 +123,16 @@ internal static class CostumeMenuData
 
     private static ItemDrop Drop(ObjectDB db, string prefab)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeMenuData.Drop", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeMenuData.Drop", RuleLog.StatusSeconds, $"CostumeMenuData.Drop(db={db}, prefab={prefab})");
+            RuleLog.Every("CostumeMenuData.Drop", RuleLog.StatusSeconds, $"CostumeMenuData.Drop(db={db}, prefab={prefab})");
         }
 
         GameObject go = db.GetItemPrefab(prefab);
         ItemDrop dropResult = go != null ? go.GetComponent<ItemDrop>() : null;
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.Drop:125", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeMenuData.Drop:125", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeMenuData.Drop:104", RuleLog.StatusSeconds,
+            RuleLog.Every("CostumeMenuData.Drop:125", RuleLog.StatusSeconds,
                 $"CostumeMenuData.Drop: returns {dropResult}");
         }
 
@@ -181,9 +181,9 @@ internal static class CostumeMenuData
     // The recipe's resources as localized ingredients (nothing for a null recipe).
     internal static void AddIngredients(List<SlipperData.Ingredient> into, Recipe recipe)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.AddIngredients", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeMenuData.AddIngredients", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeMenuData.AddIngredients", RuleLog.StatusSeconds,
+            RuleLog.Every("CostumeMenuData.AddIngredients", RuleLog.StatusSeconds,
                 $"CostumeMenuData.AddIngredients(into={into}, recipe={recipe})");
         }
 
@@ -223,9 +223,9 @@ internal static class CostumeMenuData
         ModLog.Verbose("CostumeMenuData: viewer model with " + copy.GetComponentsInChildren<Renderer>(true).Length +
                        " renderer(s)");
         GameObject makeModel = copy;
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeMenuData.MakeModel:216", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeMenuData.MakeModel:216", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeMenuData.MakeModel:179", RuleLog.StatusSeconds,
+            RuleLog.Every("CostumeMenuData.MakeModel:216", RuleLog.StatusSeconds,
                 $"CostumeMenuData.MakeModel: returns {makeModel}");
         }
 

@@ -27,9 +27,9 @@ internal static class FarmAim
     /// rock).
     internal static Vector3 Point(GameObject target, ref Collider hit, Vector3 me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmAim.Point", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.Point", RuleLog.StatusSeconds, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
+            RuleLog.Every("FarmAim.Point", RuleLog.StatusSeconds, $"FarmAim.Point(target={target}, hit={hit}, me={me})");
         }
 
         Collider area = TrollFarming.LiveArea(target, me); // D-082
@@ -62,9 +62,9 @@ internal static class FarmAim
 
         p.y = Mathf.Clamp(me.y + ChestMetres, b.min.y, b.max.y);
         Vector3 pointResult = p;
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Point:60", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmAim.Point:60", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.Point:60", RuleLog.StatusSeconds, $"FarmAim.Point: returns {pointResult}");
+            RuleLog.Every("FarmAim.Point:60", RuleLog.StatusSeconds, $"FarmAim.Point: returns {pointResult}");
         }
 
         return pointResult;
@@ -74,9 +74,9 @@ internal static class FarmAim
     // it is not clearly longer in one direction (then the bounds are used).
     private static bool LongAxis(Collider c, out Vector3 a, out Vector3 b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmAim.LongAxis", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.LongAxis", RuleLog.StatusSeconds, $"FarmAim.LongAxis(c={c})");
+            RuleLog.Every("FarmAim.LongAxis", RuleLog.StatusSeconds, $"FarmAim.LongAxis(c={c})");
         }
 
         a = b = Vector3.zero;
@@ -109,9 +109,9 @@ internal static class FarmAim
             longAxis = c == null;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.LongAxis:106", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmAim.LongAxis:106", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.LongAxis:106", RuleLog.StatusSeconds, $"FarmAim.LongAxis: returns {longAxis}");
+            RuleLog.Every("FarmAim.LongAxis:106", RuleLog.StatusSeconds, $"FarmAim.LongAxis: returns {longAxis}");
         }
 
         return longAxis;
@@ -146,9 +146,9 @@ internal static class FarmAim
             known = false;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmAim.Shape:143", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmAim.Shape:143", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmAim.Shape:143", RuleLog.StatusSeconds, $"FarmAim.Shape: returns {known} - inputs (c={c})");
+            RuleLog.Every("FarmAim.Shape:143", RuleLog.StatusSeconds, $"FarmAim.Shape: returns {known} - inputs (c={c})");
         }
 
         return known;

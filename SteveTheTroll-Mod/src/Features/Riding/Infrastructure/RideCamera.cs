@@ -26,9 +26,9 @@ internal static class RideCamera
         if (troll == null || me == null || !me.IsAttached() || !ModSettings.RideCameraSteady.Value)
         {
             _has = false;
-            if (RuleLog.IsOn() && ModLog.IsDue("RideCamera.Steady:20", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("RideCamera.Steady:20", RuleLog.StatusSeconds))
             {
-                ModLog.Every("RideCamera.Steady:20", RuleLog.StatusSeconds,
+                RuleLog.Every("RideCamera.Steady:20", RuleLog.StatusSeconds,
                     $"RideCamera.Steady: returns false - not steadied (troll={troll}, player={me}, " +
                     $"setting={ModSettings.RideCameraSteady.Value})");
             }
@@ -44,9 +44,9 @@ internal static class RideCamera
         Vector3 eased = troll.transform.TransformPoint(_headLocal);
         pos += eased - head;
         rot = Quaternion.LookRotation(rot * Vector3.forward, Vector3.up);
-        if (RuleLog.IsOn() && ModLog.IsDue("RideCamera.Steady:36", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideCamera.Steady:36", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideCamera.Steady:36", RuleLog.StatusSeconds,
+            RuleLog.Every("RideCamera.Steady:36", RuleLog.StatusSeconds,
                 $"RideCamera.Steady: returns true - head moved {(eased - head).magnitude:F3} m back towards the " +
                 $"eased anchor (share {share:F3}), rolled level");
         }

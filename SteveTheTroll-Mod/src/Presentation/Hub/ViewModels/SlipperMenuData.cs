@@ -33,9 +33,9 @@ internal static class SlipperMenuData
         {
             ModLog.Verbose("SlipperMenuData: no ObjectDB / item yet (db " + (db != null) + ", prefab " +
                            (prefab != null) + ") - no details");
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Read:40", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.Read:40", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperMenuData.Read:32", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperMenuData.Read:40", RuleLog.StatusSeconds,
                     $"SlipperMenuData.Read: returns null (tick {Environment.TickCount})");
             }
 
@@ -96,9 +96,9 @@ internal static class SlipperMenuData
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.MakeModel:105", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.MakeModel:105", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.MakeModel:0", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperMenuData.MakeModel:105", RuleLog.StatusSeconds,
                 $"SlipperMenuData.MakeModel: returns {model} - inputs (id={id})");
         }
 
@@ -126,9 +126,9 @@ internal static class SlipperMenuData
                 $"(tick {Environment.TickCount})");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.BakedSkin:134", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.BakedSkin:134", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.BakedSkin:134", RuleLog.StatusSeconds, $"SlipperMenuData.BakedSkin: returns {worn}");
+            RuleLog.Every("SlipperMenuData.BakedSkin:134", RuleLog.StatusSeconds, $"SlipperMenuData.BakedSkin: returns {worn}");
         }
 
         return worn;
@@ -150,9 +150,9 @@ internal static class SlipperMenuData
         ModLog.Verbose("SlipperMenuData: viewer model from '" + attach.name + "', " +
                        copy.GetComponentsInChildren<Renderer>(true).Length + " renderer(s), " + behaviours +
                        " behaviour(s) off");
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.CopyOf:158", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.CopyOf:158", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.CopyOf:158", RuleLog.StatusSeconds, $"SlipperMenuData.CopyOf: returns {copy}");
+            RuleLog.Every("SlipperMenuData.CopyOf:158", RuleLog.StatusSeconds, $"SlipperMenuData.CopyOf: returns {copy}");
         }
 
         return copy;
@@ -169,9 +169,9 @@ internal static class SlipperMenuData
         Player p = Player.m_localPlayer;
         if (p != null && p.m_customData.ContainsKey(TrollTamingPatch.FirstTameKey))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:179", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.TamedOnce:179", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperMenuData.TamedOnce:130", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperMenuData.TamedOnce:179", RuleLog.StatusSeconds,
                     $"SlipperMenuData.TamedOnce: returns true (tick {Environment.TickCount})");
             }
 
@@ -179,9 +179,9 @@ internal static class SlipperMenuData
         }
 
         bool tamedOnce = TrollRegistry.Trolls().Count > 0;
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.TamedOnce:191", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.TamedOnce:191", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.TamedOnce:133", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperMenuData.TamedOnce:191", RuleLog.StatusSeconds,
                 $"SlipperMenuData.TamedOnce: returns {tamedOnce}");
         }
 
@@ -217,9 +217,9 @@ internal static class SlipperMenuData
 
     private static void Tell(string msg, Notify.Kind kind = Notify.Kind.Info)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.Tell", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.Tell", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperMenuData.Tell", RuleLog.StatusSeconds, $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
+            RuleLog.Every("SlipperMenuData.Tell", RuleLog.StatusSeconds, $"SlipperMenuData.Tell(msg={msg}, kind={kind})");
         }
 
         Notify.Show(msg, kind);
@@ -239,9 +239,9 @@ internal static class SlipperMenuData
                        (troll != null ? "loaded, following " + following : "not loaded") + ", focus '" + v + "'");
         if (!following || v.Length == 0)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperMenuData.FocusChosen:253", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperMenuData.FocusChosen:253", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperMenuData.FocusChosen:181", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperMenuData.FocusChosen:253", RuleLog.StatusSeconds,
                     $"SlipperMenuData.FocusChosen: returns false - inputs (id={id}, value={value})");
             }
 

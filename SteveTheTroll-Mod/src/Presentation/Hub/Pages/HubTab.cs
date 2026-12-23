@@ -49,9 +49,9 @@ internal static class HubTab
             Fill(page, head, p);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Build:54", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.Build:54", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.Build:54", RuleLog.StatusSeconds, $"HubTab.Build: returns {page} - state {page.State}");
+            RuleLog.Every("HubTab.Build:54", RuleLog.StatusSeconds, $"HubTab.Build: returns {page} - state {page.State}");
         }
 
         return page;
@@ -72,9 +72,9 @@ internal static class HubTab
             ListHubs(page, p, hubs);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Fill:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.Fill:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.Fill:0", RuleLog.StatusSeconds, $"HubTab.Fill: done - {hubs.Count} hub(s) - inputs (p={p})");
+            RuleLog.Every("HubTab.Fill:0", RuleLog.StatusSeconds, $"HubTab.Fill: done - {hubs.Count} hub(s) - inputs (p={p})");
         }
     }
 
@@ -115,9 +115,9 @@ internal static class HubTab
 
         page.State = state.ToString();
         ModLog.Verbose("HubTab: page built, " + hubs.Count + " hub(s), " + trolls.Count + " troll(s)");
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ListHubs:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.ListHubs:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.ListHubs:0", RuleLog.StatusSeconds, $"HubTab.ListHubs: done - {hubs.Count} hub(s) - inputs (p={p})");
+            RuleLog.Every("HubTab.ListHubs:0", RuleLog.StatusSeconds, $"HubTab.ListHubs: done - {hubs.Count} hub(s) - inputs (p={p})");
         }
     }
 
@@ -142,9 +142,9 @@ internal static class HubTab
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.TrollsByHub:145", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.TrollsByHub:145", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.TrollsByHub:145", RuleLog.StatusSeconds,
+            RuleLog.Every("HubTab.TrollsByHub:145", RuleLog.StatusSeconds,
                 $"HubTab.TrollsByHub: returns {byHub.Count} hub(s) - inputs (p={p})");
         }
 
@@ -173,25 +173,25 @@ internal static class HubTab
             : Loc.T("stevethetroll_hub_tab_no_trolls"));
         hubSection.Note(trollText);
         state.Append(hub.Number).Append(':').Append(styled).Append(':').Append(trollText).Append('|');
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.AddHub:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.AddHub:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.AddHub:0", RuleLog.StatusSeconds,
+            RuleLog.Every("HubTab.AddHub:0", RuleLog.StatusSeconds,
                 $"HubTab.AddHub: done - hub {hub.Number}, trolls '{trollText}' - inputs (p={p})");
         }
     }
 
     private static string Styled(HubInfo h)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.Styled", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.Styled", RuleLog.StatusSeconds, $"HubTab.Styled(h={h})");
+            RuleLog.Every("HubTab.Styled", RuleLog.StatusSeconds, $"HubTab.Styled(h={h})");
         }
 
         var style = SignStyle.Parse(h.Zdo != null ? h.Zdo.GetString(HubRegistry.StyleKey) : "");
         string renderForUi = style.RenderForUi(h.Name);
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Styled:191", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.Styled:191", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.Styled:191", RuleLog.StatusSeconds, $"HubTab.Styled: returns {renderForUi}");
+            RuleLog.Every("HubTab.Styled:191", RuleLog.StatusSeconds, $"HubTab.Styled: returns {renderForUi}");
         }
 
         return renderForUi;
@@ -199,9 +199,9 @@ internal static class HubTab
 
     private static ZDO ZdoOf(TrollInfo t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.ZdoOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.ZdoOf", RuleLog.StatusSeconds, $"HubTab.ZdoOf(t={t})");
+            RuleLog.Every("HubTab.ZdoOf", RuleLog.StatusSeconds, $"HubTab.ZdoOf(t={t})");
         }
 
         string[] parts = (t.Id ?? "").Split(':');
@@ -210,18 +210,18 @@ internal static class HubTab
         if (parts.Length != 2 || !long.TryParse(parts[0], out user) || !uint.TryParse(parts[1], out id) ||
             ZDOMan.instance == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:214", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("HubTab.ZdoOf:214", RuleLog.StatusSeconds))
             {
-                ModLog.Every("HubTab.ZdoOf:214", RuleLog.StatusSeconds, $"HubTab.ZdoOf: returns null - inputs (t={t})");
+                RuleLog.Every("HubTab.ZdoOf:214", RuleLog.StatusSeconds, $"HubTab.ZdoOf: returns null - inputs (t={t})");
             }
 
             return null;
         }
 
         ZDO zDO = ZDOMan.instance.GetZDO(new ZDOID(user, id));
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.ZdoOf:225", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.ZdoOf:225", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.ZdoOf:225", RuleLog.StatusSeconds, $"HubTab.ZdoOf: returns {zDO}");
+            RuleLog.Every("HubTab.ZdoOf:225", RuleLog.StatusSeconds, $"HubTab.ZdoOf: returns {zDO}");
         }
 
         return zDO;
@@ -229,16 +229,16 @@ internal static class HubTab
 
     private static int Assigned(TrollInfo t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.Assigned", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.Assigned", RuleLog.StatusSeconds, $"HubTab.Assigned(t={t})");
+            RuleLog.Every("HubTab.Assigned", RuleLog.StatusSeconds, $"HubTab.Assigned(t={t})");
         }
 
         ZDO z = ZdoOf(t);
         int assigned = z != null ? z.GetInt(HubRegistry.AssignKey) : 0;
-        if (RuleLog.IsOn() && ModLog.IsDue("HubTab.Assigned:244", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubTab.Assigned:244", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubTab.Assigned:244", RuleLog.StatusSeconds, $"HubTab.Assigned: returns {assigned}");
+            RuleLog.Every("HubTab.Assigned:244", RuleLog.StatusSeconds, $"HubTab.Assigned: returns {assigned}");
         }
 
         return assigned;

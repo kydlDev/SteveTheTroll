@@ -18,9 +18,9 @@ internal static class HubPlacement_Visible
 {
     internal static void Postfix(Player __instance, Piece piece, Player.RequirementMode mode, ref bool __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Visible.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubPlacement_Visible.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement_Visible.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("HubPlacement_Visible.Postfix", RuleLog.StatusSeconds,
                 $"HubPlacement_Visible.Postfix(__instance={__instance}, piece={piece}, mode={mode}, " +
                 $"__result={__result})");
         }
@@ -35,16 +35,16 @@ internal static class HubPlacement_Place
 {
     internal static bool Prefix(Player __instance, Piece piece, Vector3 pos)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubPlacement_Place.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement_Place.Prefix", RuleLog.StatusSeconds,
+            RuleLog.Every("HubPlacement_Place.Prefix", RuleLog.StatusSeconds,
                 $"HubPlacement_Place.Prefix(__instance={__instance}, piece={piece}, pos={pos})");
         }
 
         bool prefix = HubPlacement.Place.Prefix(__instance, piece, pos);
-        if (RuleLog.IsOn() && ModLog.IsDue("HubPlacement_Place.Prefix:30", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubPlacement_Place.Prefix:30", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubPlacement_Place.Prefix:30", RuleLog.StatusSeconds,
+            RuleLog.Every("HubPlacement_Place.Prefix:30", RuleLog.StatusSeconds,
                 $"HubPlacement_Place.Prefix: returns {prefix}");
         }
 
@@ -59,15 +59,15 @@ internal static class HubsPatch_KeepHubPins
 {
     internal static bool Prefix(Minimap.PinData pin)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds, $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
+            RuleLog.Every("HubsPatch_KeepHubPins.Prefix", RuleLog.StatusSeconds, $"HubsPatch_KeepHubPins.Prefix(pin={pin})");
         }
 
         bool prefix = HubMapPins.Removing || !HubMapPins.IsHubPin(pin);
-        if (RuleLog.IsOn() && ModLog.IsDue("HubsPatch_KeepHubPins.Prefix:41", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubsPatch_KeepHubPins.Prefix:41", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubsPatch_KeepHubPins.Prefix:41", RuleLog.StatusSeconds,
+            RuleLog.Every("HubsPatch_KeepHubPins.Prefix:41", RuleLog.StatusSeconds,
                 $"HubsPatch_KeepHubPins.Prefix: returns {prefix}");
         }
 

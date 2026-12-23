@@ -149,16 +149,16 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
     internal static TrollRecovery Of(Component c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Of", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Of", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Of", RuleLog.StatusSeconds, $"TrollRecovery.Of(c={c})");
+            RuleLog.Every("TrollRecovery.Of", RuleLog.StatusSeconds, $"TrollRecovery.Of(c={c})");
         }
 
         TrollRecovery r = c.GetComponent<TrollRecovery>();
         TrollRecovery ofResult = r != null ? r : c.gameObject.AddComponent<TrollRecovery>();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Of:143", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Of:143", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Of:143", RuleLog.StatusSeconds, $"TrollRecovery.Of: returns {ofResult}");
+            RuleLog.Every("TrollRecovery.Of:143", RuleLog.StatusSeconds, $"TrollRecovery.Of: returns {ofResult}");
         }
 
         return ofResult;
@@ -176,9 +176,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         bool a = _abandon;
         _abandon = false;
         bool takeAbandon = a;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.TakeAbandon:166", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.TakeAbandon:166", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.TakeAbandon:131", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.TakeAbandon:166", RuleLog.StatusSeconds,
                 $"TrollRecovery.TakeAbandon: returns {takeAbandon}");
         }
 
@@ -188,17 +188,17 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// The troll reached what it walked to: its failure counter starts again (spec). Expected outcome: 0 failed cycles.
     internal int Reached()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Reached", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Reached", RuleLog.StatusSeconds, $"TrollRecovery.Reached: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRecovery.Reached", RuleLog.StatusSeconds, $"TrollRecovery.Reached: entered (tick {Environment.TickCount})");
         }
 
         EndLedgeReached();
         if (!_hasCtx || (!M.Dirty && Book.Failed(_troll, _ka, _kb) == 0))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached:188", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Reached:188", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollRecovery.Reached:188", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollRecovery.Reached:188", RuleLog.StatusSeconds,
                     $"TrollRecovery.Reached: returns 0 (tick {Environment.TickCount})");
             }
 
@@ -208,9 +208,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         Book.Recovered(_troll, _ka, _kb);
         _pipeline.BeginCycle(0);
         int reachedResult = Book.Failed(_troll, _ka, _kb);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Reached:202", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Reached:202", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Reached:193", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Reached:202", RuleLog.StatusSeconds,
                 $"TrollRecovery.Reached: returns {reachedResult}");
         }
 
@@ -221,9 +221,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// clean. A running manoeuvre is cut short.
     internal void Forget()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Forget", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Forget", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Forget", RuleLog.StatusSeconds, $"TrollRecovery.Forget: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollRecovery.Forget", RuleLog.StatusSeconds, $"TrollRecovery.Forget: entered (tick {Environment.TickCount})");
         }
 
         _hasCtx = false;
@@ -260,9 +260,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Tick:253", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Tick:253", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Tick:253", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Tick:253", RuleLog.StatusSeconds,
                 $"TrollRecovery.Tick: returns {result} - inputs (dt={dt}, goal={goal}, " +
                 $"canAbandon={canAbandon})");
         }
@@ -285,9 +285,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         _goal = goal;
         _goalObject = goalObject;
         _canAbandon = canAbandon;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Remember:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Remember:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Remember:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Remember:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.Remember: done - inputs (goal={goal}, canAbandon={canAbandon}, now={now})");
         }
     }
@@ -301,9 +301,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         RecoveryInput input = Observe(dt, ka, kb, expectMovement, combat, out d);
         OperationResponse<RecoveryDecision> response = _pipeline.Evaluate(input);
         bool result = response.IsSuccess ? Perform(response, d, dt, combat, now) : Refused(response);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.RunTick:291", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.RunTick:291", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.RunTick:291", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.RunTick:291", RuleLog.StatusSeconds,
                 $"TrollRecovery.RunTick: returns {result} - inputs (dt={dt}, ka={ka}, kb={kb})");
         }
 
@@ -324,9 +324,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
             ReadStage(dt, d, expectMovement, combat, ref input);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Observe:313", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Observe:313", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Observe:313", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Observe:313", RuleLog.StatusSeconds,
                 $"TrollRecovery.Observe: returns {input} - inputs (dt={dt}, ka={ka}, kb={kb}, d={d})");
         }
 
@@ -349,9 +349,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
             Book.Prune(now);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.SyncContext:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.SyncContext:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.SyncContext:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.SyncContext:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.SyncContext: done - inputs (ka={ka}, kb={kb}, d={d}, now={now})");
         }
     }
@@ -391,9 +391,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         input.StuckSeconds = _meter.StuckSeconds;
         input.SustainedSeconds = _meter.SustainedSeconds;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.ReadStage:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.ReadStage:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.ReadStage:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.ReadStage:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.ReadStage: done - inputs (dt={dt}, d={d}, stage={M.Stage})");
         }
     }
@@ -410,9 +410,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
         _lastStatus = response.Status;
         _pipeline.Abort();
         bool result = M.Stage != RecoveryStage.Travel; // Abort leaves Travel, so false: the caller does what it does
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Refused:393", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Refused:393", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Refused:393", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Refused:393", RuleLog.StatusSeconds,
                 $"TrollRecovery.Refused: returns {result} - inputs (status={response.Status})");
         }
 
@@ -433,9 +433,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
 
         LogProgress(d, now);
         bool result = M.Stage != RecoveryStage.Travel && Drive(dt, combat);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Perform:414", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Perform:414", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Perform:414", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Perform:414", RuleLog.StatusSeconds,
                 $"TrollRecovery.Perform: returns {result} - inputs (d={d}, dt={dt}, now={now})");
         }
 
@@ -461,9 +461,9 @@ internal sealed partial class TrollRecovery : MonoBehaviour
                            ", detours " + M.DetoursDone);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.LogProgress:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.LogProgress:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.LogProgress:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.LogProgress:0", RuleLog.StatusSeconds,
                 $"TrollRecovery.LogProgress: done - inputs (d={d}, now={now})");
         }
     }
@@ -472,15 +472,15 @@ internal sealed partial class TrollRecovery : MonoBehaviour
     /// troll.
     internal bool Continue(float dt)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Continue", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Continue", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Continue", RuleLog.StatusSeconds, $"TrollRecovery.Continue(dt={dt})");
+            RuleLog.Every("TrollRecovery.Continue", RuleLog.StatusSeconds, $"TrollRecovery.Continue(dt={dt})");
         }
 
         bool result = _hasCtx && Tick(dt, _goal, _ka, _kb, _canAbandon, false, _goalObject);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Continue:459", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Continue:459", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Continue:337", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRecovery.Continue:459", RuleLog.StatusSeconds,
                 $"TrollRecovery.Continue: returns {result}");
         }
 

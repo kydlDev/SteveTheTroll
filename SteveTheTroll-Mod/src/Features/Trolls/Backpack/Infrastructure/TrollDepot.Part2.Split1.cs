@@ -13,17 +13,17 @@ internal static partial class TrollDepot
 {
     private static void Remove(GameObject go)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Remove", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepot.Remove", RuleLog.StatusSeconds, $"TrollDepot.Remove(go={go})");
+            RuleLog.Every("TrollDepot.Remove", RuleLog.StatusSeconds, $"TrollDepot.Remove(go={go})");
         }
 
         ZNetView v = go.GetComponent<ZNetView>();
         if (v == null || !v.IsValid())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepot.Remove:487", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollDepot.Remove:487", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollDepot.Remove:309", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollDepot.Remove:487", RuleLog.StatusSeconds,
                     $"TrollDepot.Remove: returns - inputs (go={go})");
             }
 
@@ -60,9 +60,9 @@ internal static partial class TrollDepot
         {
             if (inUse)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("CloseCheck.Postfix:527", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("CloseCheck.Postfix:527", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("CloseCheck.Postfix:340", RuleLog.StatusSeconds,
+                    RuleLog.Every("CloseCheck.Postfix:527", RuleLog.StatusSeconds,
                         $"CloseCheck.Postfix: returns - inputs (__instance={__instance}, " +
                         $"inUse={inUse})");
                 }
@@ -87,17 +87,17 @@ internal static partial class TrollDepot
     {
         internal static void Postfix(WearNTear __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ChestFlags.Postfix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ChestFlags.Postfix", RuleLog.StatusSeconds, $"ChestFlags.Postfix(__instance={__instance})");
+                RuleLog.Every("ChestFlags.Postfix", RuleLog.StatusSeconds, $"ChestFlags.Postfix(__instance={__instance})");
             }
 
             ZNetView v = __instance.GetComponent<ZNetView>();
             if (v == null || !v.IsValid() || !v.GetZDO().GetBool(FlagKey))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("ChestFlags.Postfix:562", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("ChestFlags.Postfix:562", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("ChestFlags.Postfix:363", RuleLog.StatusSeconds,
+                    RuleLog.Every("ChestFlags.Postfix:562", RuleLog.StatusSeconds,
                         $"ChestFlags.Postfix: returns - inputs (__instance={__instance})");
                 }
 

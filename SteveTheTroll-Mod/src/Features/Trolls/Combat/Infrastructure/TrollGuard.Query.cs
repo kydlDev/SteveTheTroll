@@ -14,15 +14,15 @@ internal static partial class TrollGuard
 {
     internal static bool Forget(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Forget", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Forget", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.Forget", RuleLog.StatusSeconds, $"TrollGuard.Forget(troll={troll})");
+            RuleLog.Every("TrollGuard.Forget", RuleLog.StatusSeconds, $"TrollGuard.Forget(troll={troll})");
         }
 
         bool forget = troll != null && Forced.Remove(troll.GetInstanceID());
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Forget:14", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Forget:14", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.Forget:14", RuleLog.StatusSeconds, $"TrollGuard.Forget: returns {forget}");
+            RuleLog.Every("TrollGuard.Forget:14", RuleLog.StatusSeconds, $"TrollGuard.Forget: returns {forget}");
         }
 
         return forget;
@@ -31,16 +31,16 @@ internal static partial class TrollGuard
     /// D-084: the game AI's target is cleared (the troll keeps farming). Expected outcome: whether it had one.
     internal static bool ClearTarget(MonsterAI ai)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ClearTarget", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.ClearTarget", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.ClearTarget", RuleLog.StatusSeconds, $"TrollGuard.ClearTarget(ai={ai})");
+            RuleLog.Every("TrollGuard.ClearTarget", RuleLog.StatusSeconds, $"TrollGuard.ClearTarget(ai={ai})");
         }
 
         if (ai == null || Target(ai) == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ClearTarget:23", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.ClearTarget:23", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollGuard.ClearTarget:23", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollGuard.ClearTarget:23", RuleLog.StatusSeconds,
                     $"TrollGuard.ClearTarget: returns false - inputs (ai={ai})");
             }
 
@@ -48,9 +48,9 @@ internal static partial class TrollGuard
         }
 
         Target(ai) = null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ClearTarget:27", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.ClearTarget:27", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.ClearTarget:27", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollGuard.ClearTarget:27", RuleLog.StatusSeconds,
                 $"TrollGuard.ClearTarget: returns true - inputs (ai={ai})");
         }
 
@@ -61,9 +61,9 @@ internal static partial class TrollGuard
     /// (attack key / hit) set one - the game's own AI never does.
     internal static string ForcedName(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ForcedName", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.ForcedName", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.ForcedName", RuleLog.StatusSeconds, $"TrollGuard.ForcedName(troll={troll})");
+            RuleLog.Every("TrollGuard.ForcedName", RuleLog.StatusSeconds, $"TrollGuard.ForcedName(troll={troll})");
         }
 
         Character f;
@@ -71,9 +71,9 @@ internal static partial class TrollGuard
         string forcedName = troll != null && Forced.TryGetValue(troll.GetInstanceID(), out f) && f != null
             ? Utils.GetPrefabName(f.gameObject)
             : "";
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.ForcedName:35", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.ForcedName:35", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.ForcedName:35", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollGuard.ForcedName:35", RuleLog.StatusSeconds,
                 $"TrollGuard.ForcedName: returns {forcedName}");
         }
 
@@ -84,9 +84,9 @@ internal static partial class TrollGuard
     /// side by side (a lost target shows which part lost it).
     internal static string Describe(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.Describe", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.Describe", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.Describe", RuleLog.StatusSeconds, $"TrollGuard.Describe(troll={troll})");
+            RuleLog.Every("TrollGuard.Describe", RuleLog.StatusSeconds, $"TrollGuard.Describe(troll={troll})");
         }
 
         MonsterAI ai = troll != null ? troll.GetComponent<MonsterAI>() : null;
@@ -110,17 +110,17 @@ internal static partial class TrollGuard
     /// true when it has one.
     internal static bool HasForced(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.HasForced", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.HasForced", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.HasForced", RuleLog.StatusSeconds, $"TrollGuard.HasForced(troll={troll})");
+            RuleLog.Every("TrollGuard.HasForced", RuleLog.StatusSeconds, $"TrollGuard.HasForced(troll={troll})");
         }
 
         Character t;
         bool hasForced = troll != null && Forced.TryGetValue(troll.GetInstanceID(), out t) && t != null &&
                          !t.IsDead();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollGuard.HasForced:61", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollGuard.HasForced:61", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollGuard.HasForced:61", RuleLog.StatusSeconds, $"TrollGuard.HasForced: returns {hasForced}");
+            RuleLog.Every("TrollGuard.HasForced:61", RuleLog.StatusSeconds, $"TrollGuard.HasForced: returns {hasForced}");
         }
 
         return hasForced;

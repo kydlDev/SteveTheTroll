@@ -98,9 +98,9 @@ internal sealed class BackpackVisual : MonoBehaviour
 
         if (_root == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LateUpdate:96", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.LateUpdate:96", RuleLog.StatusSeconds))
             {
-                ModLog.Every("BackpackVisual.LateUpdate:90", RuleLog.StatusSeconds,
+                RuleLog.Every("BackpackVisual.LateUpdate:96", RuleLog.StatusSeconds,
                     $"BackpackVisual.LateUpdate: returns (tick {Environment.TickCount})");
             }
 
@@ -134,9 +134,9 @@ internal sealed class BackpackVisual : MonoBehaviour
             added = Sync();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Tick:133", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.Tick:133", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.Tick:0", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.Tick:133", RuleLog.StatusSeconds,
                 $"BackpackVisual.Tick: returns {added} (tick {Environment.TickCount})");
         }
 
@@ -176,9 +176,9 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.Sync:170", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.Sync:170", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.Sync:170", RuleLog.StatusSeconds, $"BackpackVisual.Sync: returns {added}");
+            RuleLog.Every("BackpackVisual.Sync:170", RuleLog.StatusSeconds, $"BackpackVisual.Sync: returns {added}");
         }
 
         return added;
@@ -191,9 +191,9 @@ internal sealed class BackpackVisual : MonoBehaviour
     // whole prefab.
     internal static GameObject VisualCopy(GameObject prefab, out int renderers)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.VisualCopy", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.VisualCopy", RuleLog.StatusSeconds, $"BackpackVisual.VisualCopy(prefab={prefab})");
+            RuleLog.Every("BackpackVisual.VisualCopy", RuleLog.StatusSeconds, $"BackpackVisual.VisualCopy(prefab={prefab})");
         }
 
         Transform src = prefab.transform;
@@ -211,9 +211,9 @@ internal sealed class BackpackVisual : MonoBehaviour
         }
 
         GameObject visualCopy = go;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.VisualCopy:207", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.VisualCopy:207", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.VisualCopy:165", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.VisualCopy:207", RuleLog.StatusSeconds,
                 $"BackpackVisual.VisualCopy: returns {visualCopy}");
         }
 
@@ -224,9 +224,9 @@ internal sealed class BackpackVisual : MonoBehaviour
     /// returns how many.
     private static int CopyRenderers(Transform from, Transform src, Transform to)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.CopyRenderers", RuleLog.StatusSeconds,
                 $"BackpackVisual.CopyRenderers(from={from}, src={src}, to={to})");
         }
 
@@ -242,9 +242,9 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.CopyRenderers:238", RuleLog.StatusSeconds,
                 $"BackpackVisual.CopyRenderers: returns {n}");
         }
 
@@ -270,9 +270,9 @@ internal sealed class BackpackVisual : MonoBehaviour
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.LowerLods:265", RuleLog.StatusSeconds,
                 $"BackpackVisual.LowerLods: returns {lowerLods} - inputs (src={src})");
         }
 
@@ -300,9 +300,9 @@ internal sealed class BackpackVisual : MonoBehaviour
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.MeshOf:290", RuleLog.StatusSeconds,
                 $"BackpackVisual.MeshOf: returns {mesh} - inputs (r={r})");
         }
 
@@ -321,9 +321,9 @@ internal sealed class BackpackVisual : MonoBehaviour
         part.transform.localScale = new Vector3(ls.x / ps.x, ls.y / ps.y, ls.z / ps.z);
         part.AddComponent<MeshFilter>().sharedMesh = mesh;
         part.AddComponent<MeshRenderer>().sharedMaterials = r.sharedMaterials;
-        if (RuleLog.IsOn() && ModLog.IsDue("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds,
+            RuleLog.Every("BackpackVisual.CopyPart:0", RuleLog.StatusSeconds,
                 $"BackpackVisual.CopyPart: done - inputs (r={r}, mesh={mesh})");
         }
     }

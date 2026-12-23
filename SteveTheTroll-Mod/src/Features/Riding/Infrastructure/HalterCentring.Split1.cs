@@ -14,9 +14,9 @@ internal sealed partial class HalterCentring
 {
     private bool FindHips()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HalterCentring.FindHips", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.FindHips", RuleLog.StatusSeconds,
+            RuleLog.Every("HalterCentring.FindHips", RuleLog.StatusSeconds,
                 $"HalterCentring.FindHips: entered (tick {Environment.TickCount})");
         }
 
@@ -26,9 +26,9 @@ internal sealed partial class HalterCentring
         }
 
         bool findHips = _hips != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.FindHips:488", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HalterCentring.FindHips:488", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.FindHips:152", RuleLog.StatusSeconds,
+            RuleLog.Every("HalterCentring.FindHips:488", RuleLog.StatusSeconds,
                 $"HalterCentring.FindHips: returns {findHips}");
         }
 
@@ -39,9 +39,9 @@ internal sealed partial class HalterCentring
     // The extent (m) of a renderer along the troll's forward axis, and its centre, in the troll's frame.
     private bool PartZ(string part, out float centreZ, out float halfDepth, out float centreX)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HalterCentring.PartZ", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.PartZ", RuleLog.StatusSeconds, $"HalterCentring.PartZ(part={part})");
+            RuleLog.Every("HalterCentring.PartZ", RuleLog.StatusSeconds, $"HalterCentring.PartZ(part={part})");
         }
 
         Transform part_ = _body.Find(part);
@@ -49,9 +49,9 @@ internal sealed partial class HalterCentring
         centreZ = halfDepth = centreX = 0f;
         if (r == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ:512", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("HalterCentring.PartZ:512", RuleLog.StatusSeconds))
             {
-                ModLog.Every("HalterCentring.PartZ:164", RuleLog.StatusSeconds,
+                RuleLog.Every("HalterCentring.PartZ:512", RuleLog.StatusSeconds,
                     $"HalterCentring.PartZ: returns false - inputs (part={part})");
             }
 
@@ -64,9 +64,9 @@ internal sealed partial class HalterCentring
         centreZ = c.z;
         centreX = c.x;
         halfDepth = Mathf.Abs(f.x) * e.x + Mathf.Abs(f.y) * e.y + Mathf.Abs(f.z) * e.z;
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.PartZ:528", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HalterCentring.PartZ:528", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.PartZ:172", RuleLog.StatusSeconds,
+            RuleLog.Every("HalterCentring.PartZ:528", RuleLog.StatusSeconds,
                 $"HalterCentring.PartZ: returns true - inputs (part={part})");
         }
 
@@ -79,9 +79,9 @@ internal sealed partial class HalterCentring
     // INSIDE the chair back (into, 0 = in front of its inside face).
     private void Measure(out float ex, out float ez, out float into)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HalterCentring.Measure", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HalterCentring.Measure", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HalterCentring.Measure", RuleLog.StatusSeconds,
+            RuleLog.Every("HalterCentring.Measure", RuleLog.StatusSeconds,
                 $"HalterCentring.Measure: entered (tick {Environment.TickCount})");
         }
 

@@ -207,7 +207,7 @@ internal static partial class LedgerRules
             List<LedgerEntry> parse = list;
             if (RuleLog.Due("LedgerRules.Parse:213", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("LedgerRules.Parse:112", RuleLog.StatusSeconds,
+                RuleLog.Every("LedgerRules.Parse:213", RuleLog.StatusSeconds,
                     $"LedgerRules.Parse: returns {parse}");
             }
 
@@ -367,7 +367,7 @@ internal static partial class LedgerRules
             List<LedgerEntry> missingEntries = list;
             if (RuleLog.Due("LedgerRules.MissingEntries:374", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("LedgerRules.MissingEntries:206", RuleLog.StatusSeconds,
+                RuleLog.Every("LedgerRules.MissingEntries:374", RuleLog.StatusSeconds,
                     $"LedgerRules.MissingEntries: returns {missingEntries}");
             }
 
@@ -385,7 +385,7 @@ internal static partial class LedgerRules
         List<LedgerEntry> missingEntriesResult = list;
         if (RuleLog.Due("LedgerRules.MissingEntries:394", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.MissingEntries:217", RuleLog.StatusSeconds,
+            RuleLog.Every("LedgerRules.MissingEntries:394", RuleLog.StatusSeconds,
                 $"LedgerRules.MissingEntries: returns {missingEntriesResult}");
         }
 
@@ -410,7 +410,7 @@ internal static partial class LedgerRules
             List<LedgerEntry> newlyMissing = list;
             if (RuleLog.Due("LedgerRules.NewlyMissing:421", RuleLog.StatusSeconds))
             {
-                RuleLog.Every("LedgerRules.NewlyMissing:229", RuleLog.StatusSeconds,
+                RuleLog.Every("LedgerRules.NewlyMissing:421", RuleLog.StatusSeconds,
                     $"LedgerRules.NewlyMissing: returns {newlyMissing}");
             }
 
@@ -428,7 +428,7 @@ internal static partial class LedgerRules
         List<LedgerEntry> newlyMissingResult = list;
         if (RuleLog.Due("LedgerRules.NewlyMissing:441", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.NewlyMissing:240", RuleLog.StatusSeconds,
+            RuleLog.Every("LedgerRules.NewlyMissing:441", RuleLog.StatusSeconds,
                 $"LedgerRules.NewlyMissing: returns {newlyMissingResult}");
         }
 
@@ -449,7 +449,7 @@ internal static partial class LedgerRules
                 LedgerEntry find = e;
                 if (RuleLog.Due("LedgerRules.Find:464", RuleLog.StatusSeconds))
                 {
-                    RuleLog.Every("LedgerRules.Find:250", RuleLog.StatusSeconds,
+                    RuleLog.Every("LedgerRules.Find:464", RuleLog.StatusSeconds,
                         $"LedgerRules.Find: returns {find}");
                 }
 
@@ -459,7 +459,7 @@ internal static partial class LedgerRules
 
         if (RuleLog.Due("LedgerRules.Find:476", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("LedgerRules.Find:254", RuleLog.StatusSeconds,
+            RuleLog.Every("LedgerRules.Find:476", RuleLog.StatusSeconds,
                 $"LedgerRules.Find: returns null - inputs (list={list}, id={id})");
         }
 

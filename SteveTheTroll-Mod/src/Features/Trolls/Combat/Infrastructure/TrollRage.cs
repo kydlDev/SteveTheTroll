@@ -70,9 +70,9 @@ internal sealed partial class TrollRage : MonoBehaviour
 
     private void Update()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Update", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Update", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Update", RuleLog.StatusSeconds, $"TrollRage.Update: aura light {_light}, swings {_swings}");
+            RuleLog.Every("TrollRage.Update", RuleLog.StatusSeconds, $"TrollRage.Update: aura light {_light}, swings {_swings}");
         }
 
         UpdateAura();
@@ -184,9 +184,9 @@ internal sealed partial class TrollRage : MonoBehaviour
     {
         if (States.Count < PruneFromCount)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Prune:small", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Prune:small", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollRage.Prune:small", RuleLog.StatusSeconds, $"TrollRage.Prune: nothing to drop, {States.Count} kept");
+                RuleLog.Every("TrollRage.Prune:small", RuleLog.StatusSeconds, $"TrollRage.Prune: nothing to drop, {States.Count} kept");
             }
 
             return;
@@ -329,9 +329,9 @@ internal sealed partial class TrollRage : MonoBehaviour
         Humanoid me = GetComponent<Humanoid>();
         // T-217 R1: no autonomous step under a rider (false = this step did not drive the troll)
         bool result = !RiddenGate.Refuses(me, "TrollRage.Step") && Run(me, ai, dt);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Step:327", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Step:327", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Step:327", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRage.Step:327", RuleLog.StatusSeconds,
                 $"TrollRage.Step: returns {result} - inputs (ai={ai}, dt={dt})");
         }
 
@@ -363,9 +363,9 @@ internal sealed partial class TrollRage : MonoBehaviour
             Destroy(this);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Run:360", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Run:360", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Run:360", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRage.Run:360", RuleLog.StatusSeconds,
                 $"TrollRage.Run: returns {result} - raging {state.Raging}, locked " +
                 $"until {state.LockedUntil}");
         }
@@ -402,9 +402,9 @@ internal sealed partial class TrollRage : MonoBehaviour
         }
 
         States[id] = state;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Advance:392", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Advance:392", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Advance:392", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRage.Advance:392", RuleLog.StatusSeconds,
                 $"TrollRage.Advance: returns {state.Raging} - inputs (alive={alive}, newEnemy={newEnemy})");
         }
 
@@ -459,9 +459,9 @@ internal sealed partial class TrollRage : MonoBehaviour
             Swing(me, target);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Fight:436", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Fight:436", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Fight:436", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRage.Fight:436", RuleLog.StatusSeconds,
                 $"TrollRage.Fight: returns true - inputs (d={d}, reach={reach})");
         }
 
@@ -486,9 +486,9 @@ internal sealed partial class TrollRage : MonoBehaviour
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.PointOf:458", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.PointOf:458", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.PointOf:458", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollRage.PointOf:458", RuleLog.StatusSeconds,
                 $"TrollRage.PointOf: returns {point} - inputs (target={target})");
         }
 

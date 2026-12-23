@@ -24,9 +24,9 @@ internal sealed partial class TrollFarmer
         if (view == null || !view.IsValid() || !BackpackStore.IsFull(view.GetZDO()))
         {
             bool isFull = IsFull;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:444", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Full:444", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollFarmer.Full:444", RuleLog.StatusSeconds, $"TrollFarmer.Full: returns {isFull}");
+                RuleLog.Every("TrollFarmer.Full:444", RuleLog.StatusSeconds, $"TrollFarmer.Full: returns {isFull}");
             }
 
             return isFull;
@@ -59,9 +59,9 @@ internal sealed partial class TrollFarmer
         }
 
         bool fullResult = IsFull;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Full:481", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Full:481", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Full:481", RuleLog.StatusSeconds, $"TrollFarmer.Full: returns {fullResult}");
+            RuleLog.Every("TrollFarmer.Full:481", RuleLog.StatusSeconds, $"TrollFarmer.Full: returns {fullResult}");
         }
 
         return fullResult;
@@ -70,9 +70,9 @@ internal sealed partial class TrollFarmer
 
     internal bool IsMine()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.IsMine", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.IsMine", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.IsMine", RuleLog.StatusSeconds, $"TrollFarmer.IsMine: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.IsMine", RuleLog.StatusSeconds, $"TrollFarmer.IsMine: entered (tick {Environment.TickCount})");
         }
 
         return TrollTaming.Owner(GetComponent<Character>()) ==
@@ -82,15 +82,15 @@ internal sealed partial class TrollFarmer
 
     internal string Shown()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Shown", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Shown", RuleLog.StatusSeconds, $"TrollFarmer.Shown: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.Shown", RuleLog.StatusSeconds, $"TrollFarmer.Shown: entered (tick {Environment.TickCount})");
         }
 
         string shownName = TrollTaming.ShownName(this);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Shown:510", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Shown:510", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Shown:510", RuleLog.StatusSeconds, $"TrollFarmer.Shown: returns {shownName}");
+            RuleLog.Every("TrollFarmer.Shown:510", RuleLog.StatusSeconds, $"TrollFarmer.Shown: returns {shownName}");
         }
 
         return shownName;
@@ -100,9 +100,9 @@ internal sealed partial class TrollFarmer
     /// The farmer removes itself (the game's AI runs again).
     internal void Remove()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollFarmer.Remove", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollFarmer.Remove", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollFarmer.Remove", RuleLog.StatusSeconds, $"TrollFarmer.Remove: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollFarmer.Remove", RuleLog.StatusSeconds, $"TrollFarmer.Remove: entered (tick {Environment.TickCount})");
         }
 
         Destroy(this);

@@ -16,9 +16,9 @@ internal static class SlipperVisualPatchHook
 {
     internal static void Postfix(VisEquipment __instance, int hash)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatchHook.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperVisualPatchHook.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperVisualPatchHook.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperVisualPatchHook.Postfix", RuleLog.StatusSeconds,
                 $"SlipperVisualPatchHook.Postfix(__instance={__instance}, hash={hash})");
         }
 
@@ -32,9 +32,9 @@ internal static class SlipperStatsPatch_BodyArmor
 {
     internal static void Postfix(Player __instance, ref float __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch_BodyArmor.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch_BodyArmor.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperStatsPatch_BodyArmor.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperStatsPatch_BodyArmor.Postfix", RuleLog.StatusSeconds,
                 $"SlipperStatsPatch_BodyArmor.Postfix(__instance={__instance}, __result={__result})");
         }
 
@@ -48,9 +48,9 @@ internal static class SlipperStatsPatch_ArmorDamageMods
 {
     internal static void Postfix(Player __instance, ref HitData.DamageModifiers mods)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch_ArmorDamageMods.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch_ArmorDamageMods.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperStatsPatch_ArmorDamageMods.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperStatsPatch_ArmorDamageMods.Postfix", RuleLog.StatusSeconds,
                 $"SlipperStatsPatch_ArmorDamageMods.Postfix(__instance={__instance}, mods={mods})");
         }
 
@@ -65,9 +65,9 @@ internal static class SlipperStatsPatch_Tooltip
 {
     internal static void Postfix(ItemDrop.ItemData item, int qualityLevel, float worldLevel, ref string __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperStatsPatch_Tooltip.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperStatsPatch_Tooltip.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperStatsPatch_Tooltip.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperStatsPatch_Tooltip.Postfix", RuleLog.StatusSeconds,
                 $"SlipperStatsPatch_Tooltip.Postfix(item={item}, qualityLevel={qualityLevel}, " +
                 $"worldLevel={worldLevel}, __result={__result})");
         }
@@ -82,9 +82,9 @@ internal static class SlipperUpgradeCostPatch_GetAmount
 {
     internal static void Postfix(Piece.Requirement __instance, int qualityLevel, ref int __result)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperUpgradeCostPatch_GetAmount.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperUpgradeCostPatch_GetAmount.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperUpgradeCostPatch_GetAmount.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperUpgradeCostPatch_GetAmount.Postfix", RuleLog.StatusSeconds,
                 $"SlipperUpgradeCostPatch_GetAmount.Postfix(__instance={__instance}, qualityLevel={qualityLevel}, " +
                 $"__result={__result})");
         }

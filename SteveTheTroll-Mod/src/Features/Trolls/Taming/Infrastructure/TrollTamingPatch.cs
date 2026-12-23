@@ -78,9 +78,9 @@ internal static class TrollTamingPatch
             tick = FallbackTick;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds, $"TrollTamingPatch.ReadTick: returns {tick}");
+            RuleLog.Every("TrollTamingPatch.ReadTick:80", RuleLog.StatusSeconds, $"TrollTamingPatch.ReadTick: returns {tick}");
         }
 
         return tick;
@@ -90,9 +90,9 @@ internal static class TrollTamingPatch
     private static object RawValue(FieldInfo f)
     {
         object v = f.IsLiteral ? f.GetRawConstantValue() : f.GetValue(null);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds, $"TrollTamingPatch.RawValue: returns {v}");
+            RuleLog.Every("TrollTamingPatch.RawValue:92", RuleLog.StatusSeconds, $"TrollTamingPatch.RawValue: returns {v}");
         }
 
         return v;
@@ -114,9 +114,9 @@ internal static class TrollTamingPatch
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.FieldKind:111", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.FieldKind:111", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.FieldKind:111", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.FieldKind:111", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.FieldKind: returns {kind}");
         }
 
@@ -138,7 +138,7 @@ internal static class TrollTamingPatch
     // One taming tick of one troll (this client owns its ZDO).
     private static void Tick(Tameable t)
     {
-        if (RuleLog.IsOn() && t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause))
+        if (t != null && ModLog.IsDue("TrollTamingPatch.status", StatusPause))
         {
             ModLog.Every("TrollTamingPatch.status", StatusPause,
                 "TrollTamingPatch: taming tick of " + t.name + ", tamed " +
@@ -155,9 +155,9 @@ internal static class TrollTamingPatch
             TickWild(t, nview, troll);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds, $"TrollTamingPatch.Tick: done - wild {wild} - inputs (t={t})");
+            RuleLog.Every("TrollTamingPatch.Tick:0", RuleLog.StatusSeconds, $"TrollTamingPatch.Tick: done - wild {wild} - inputs (t={t})");
         }
     }
 
@@ -217,9 +217,9 @@ internal static class TrollTamingPatch
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.TickWild:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.TickWild:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.TickWild:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.TickWild:0", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.TickWild: done - step {step}, capped {capped} - inputs (t={t})");
         }
     }
@@ -229,9 +229,9 @@ internal static class TrollTamingPatch
         string text = "wild, nearest wearer " + (wearer != null ? wearer.GetPlayerName() : "none") + " at " +
                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m (range " + ModSettings.TameRange.Value + "), own tamed troll " +
                       (own != null ? own.name : "none") + " at " + ownDist.ToString("F1", CultureInfo.InvariantCulture) + " m ";
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.WildText: returns {text} - inputs (wearer={wearer}, own={own})");
         }
 
@@ -254,9 +254,9 @@ internal static class TrollTamingPatch
             Tamed(t, troll, wearer);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CountDownStep:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.CountDownStep:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.CountDownStep:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.CountDownStep:0", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.CountDownStep: done - left {left} - inputs (troll={troll}, before={before})");
         }
     }
@@ -280,9 +280,9 @@ internal static class TrollTamingPatch
         TrollArrival.Begin(troll, wearer); // D-043: walk to the tamer, then wait for orders
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " id " + id + ", walking to " +
                        wearer.GetPlayerName());
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Tamed:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.Tamed:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.Tamed:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.Tamed:0", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.Tamed: done - inputs (troll={troll}, wearer={wearer}, id={id})");
         }
     }
@@ -310,9 +310,9 @@ internal static class TrollTamingPatch
                            " is on another client - no 'is coming' message here");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.TellTamer:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.TellTamer:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.TellTamer:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.TellTamer:0", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.TellTamer: done - inputs (wearer={wearer}, baseName={baseName})");
         }
     }
@@ -347,9 +347,9 @@ internal static class TrollTamingPatch
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.CallTroll:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.CallTroll:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.CallTroll:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollTamingPatch.CallTroll:0", RuleLog.StatusSeconds,
                 $"TrollTamingPatch.CallTroll: called {called} - inputs (own={own}, wearer={wearer})");
         }
     }
@@ -363,9 +363,9 @@ internal static class TrollTamingPatch
                     TrollTaming.Tag(own) + ") - no second taming, it now follows the wearer");
         ModLog.Check("TrollTamingPatch: called troll follows the wearer",
             ai.GetFollowTarget() == wearer.gameObject ? 1 : 0, 1, 0, "");
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds, $"TrollTamingPatch.Follow: own={own}, wearer={wearer}");
+            RuleLog.Every("TrollTamingPatch.Follow:0", RuleLog.StatusSeconds, $"TrollTamingPatch.Follow: own={own}, wearer={wearer}");
         }
     }
 
@@ -382,17 +382,17 @@ internal static class TrollTamingPatch
     {
         internal static bool Prefix(Tameable __instance)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TamingUpdate.Prefix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TamingUpdate.Prefix", RuleLog.StatusSeconds, $"TamingUpdate.Prefix(__instance={__instance})");
+                RuleLog.Every("TamingUpdate.Prefix", RuleLog.StatusSeconds, $"TamingUpdate.Prefix(__instance={__instance})");
             }
 
             if (!TrollTaming.IsTroll(__instance))
             {
                 // vanilla for every other creature
-                if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:374", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("TamingUpdate.Prefix:374", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("TamingUpdate.Prefix:260", RuleLog.StatusSeconds,
+                    RuleLog.Every("TamingUpdate.Prefix:374", RuleLog.StatusSeconds,
                         $"TamingUpdate.Prefix: returns true - inputs (__instance={__instance})");
                 }
 
@@ -404,9 +404,9 @@ internal static class TrollTamingPatch
                 Tick(__instance);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("TamingUpdate.Prefix:390", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TamingUpdate.Prefix:390", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TamingUpdate.Prefix:268", RuleLog.StatusSeconds,
+                RuleLog.Every("TamingUpdate.Prefix:390", RuleLog.StatusSeconds,
                     $"TamingUpdate.Prefix: returns false - inputs (__instance={__instance})");
             }
 
@@ -420,9 +420,9 @@ internal static class TrollTamingPatch
     {
         internal static void Postfix(Tameable __instance, ref string __result)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("StatusString.Postfix", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("StatusString.Postfix", RuleLog.StatusSeconds))
             {
-                ModLog.Every("StatusString.Postfix", RuleLog.StatusSeconds,
+                RuleLog.Every("StatusString.Postfix", RuleLog.StatusSeconds,
                     $"StatusString.Postfix(__instance={__instance}, __result={__result})");
             }
 

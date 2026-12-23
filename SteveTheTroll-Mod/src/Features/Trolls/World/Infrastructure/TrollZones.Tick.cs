@@ -20,9 +20,9 @@ internal static partial class TrollZones
     private static int TickInner()
     {
         int result = Time.time < _next ? -1 : TickNow();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.TickInner:45", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.TickInner:45", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.TickInner:45", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.TickInner:45", RuleLog.StatusSeconds,
                 $"TrollZones.TickInner: returns {result} (tick {Environment.TickCount})");
         }
 
@@ -42,9 +42,9 @@ internal static partial class TrollZones
         ZDOMan zm = ZDOMan.instance;
         ZoneSystem zs = ZoneSystem.instance;
         int result = IsOff(p, zm, zs) ? SwitchOff(p, zm, zs) : KeepAndClaim(p, zm, zs);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.TickNow:66", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.TickNow:66", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.TickNow:66", RuleLog.StatusSeconds, $"TrollZones.TickNow: returns {result}");
+            RuleLog.Every("TrollZones.TickNow:66", RuleLog.StatusSeconds, $"TrollZones.TickNow: returns {result}");
         }
 
         return result;
@@ -54,9 +54,9 @@ internal static partial class TrollZones
     {
         bool off = p == null || zm == null || zs == null || ZNetScene.instance == null || ZNet.instance == null ||
                    !ModSettings.On || ModSettings.TrollZoneRadius.Value <= 0f || !TrollTaming.Wears(p);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.IsOff:78", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.IsOff:78", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.IsOff:78", RuleLog.StatusSeconds, $"TrollZones.IsOff: returns {off}");
+            RuleLog.Every("TrollZones.IsOff:78", RuleLog.StatusSeconds, $"TrollZones.IsOff: returns {off}");
         }
 
         return off;
@@ -71,9 +71,9 @@ internal static partial class TrollZones
         }
 
         int log = Log(0);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.SwitchOff:95", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.SwitchOff:95", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.SwitchOff:95", RuleLog.StatusSeconds, $"TrollZones.SwitchOff: returns {log}");
+            RuleLog.Every("TrollZones.SwitchOff:95", RuleLog.StatusSeconds, $"TrollZones.SwitchOff: returns {log}");
         }
 
         return log;
@@ -93,9 +93,9 @@ internal static partial class TrollZones
 
         Finish(in pass);
         int kept = Log(Kept.Count);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds, $"TrollZones.KeepAndClaim: returns {kept}");
+            RuleLog.Every("TrollZones.KeepAndClaim:117", RuleLog.StatusSeconds, $"TrollZones.KeepAndClaim: returns {kept}");
         }
 
         return kept;
@@ -114,9 +114,9 @@ internal static partial class TrollZones
             Sim = ReadSim(),
             Centre = ZoneSystem.GetZone(refPos)
         };
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.StartPass:138", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.StartPass:138", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.StartPass:138", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.StartPass:138", RuleLog.StatusSeconds,
                 $"TrollZones.StartPass: returns radius {pass.Radius}");
         }
 
@@ -146,9 +146,9 @@ internal static partial class TrollZones
             Trolls.Remove(id);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.CollectKept", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.CollectKept", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.CollectKept", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.CollectKept", RuleLog.StatusSeconds,
                 $"TrollZones.CollectKept: {Trolls.Count} troll(s), {gone.Count} gone");
         }
     }
@@ -175,9 +175,9 @@ internal static partial class TrollZones
             KeepSurrounding(pos, in pass);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.KeepAround", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.KeepAround", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.KeepAround", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.KeepAround", RuleLog.StatusSeconds,
                 $"TrollZones.KeepAround: troll {id} at {pos}, released {released}, native {native}");
         }
     }
@@ -192,9 +192,9 @@ internal static partial class TrollZones
             verdict = "claimed-own-troll (it had no owner)";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Verdict:213", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.Verdict:213", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.Verdict:213", RuleLog.StatusSeconds, $"TrollZones.Verdict: returns {verdict}");
+            RuleLog.Every("TrollZones.Verdict:213", RuleLog.StatusSeconds, $"TrollZones.Verdict: returns {verdict}");
         }
 
         return verdict;
@@ -212,9 +212,9 @@ internal static partial class TrollZones
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.KeepSurrounding", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.KeepSurrounding", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.KeepSurrounding", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.KeepSurrounding", RuleLog.StatusSeconds,
                 $"TrollZones.KeepSurrounding: troll at {pos}, {Kept.Count} zone(s) kept so far");
         }
     }
@@ -233,9 +233,9 @@ internal static partial class TrollZones
             Kept.Add(zone);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.KeepZone", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.KeepZone", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.KeepZone", RuleLog.StatusSeconds, $"TrollZones.KeepZone: zone {zone.x}/{zone.y}, skipped {skip}");
+            RuleLog.Every("TrollZones.KeepZone", RuleLog.StatusSeconds, $"TrollZones.KeepZone: zone {zone.x}/{zone.y}, skipped {skip}");
         }
     }
 
@@ -260,9 +260,9 @@ internal static partial class TrollZones
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.PruneCache", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.PruneCache", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.PruneCache", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.PruneCache", RuleLog.StatusSeconds,
                 $"TrollZones.PruneCache: pool {CachePool.Count}, kept {Kept.Count}, stale {Stale.Count}");
         }
     }

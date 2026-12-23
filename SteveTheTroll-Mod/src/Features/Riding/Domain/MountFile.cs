@@ -42,7 +42,7 @@ internal static class MountFile
         trollId = troll;
         if (RuleLog.Due("MountFile.TryRead:47", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("MountFile.TryRead:0", RuleLog.StatusSeconds,
+            RuleLog.Every("MountFile.TryRead:47", RuleLog.StatusSeconds,
                 $"MountFile.TryRead: returns {ok} - inputs (text={text}, playerId={playerId})");
         }
 

@@ -37,9 +37,9 @@ internal static class PlainRocks
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Is:43", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.Is:43", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlainRocks.Is:43", RuleLog.StatusSeconds, $"PlainRocks.Is: returns {plain} - inputs (c={c}) - {what}");
+            RuleLog.Every("PlainRocks.Is:43", RuleLog.StatusSeconds, $"PlainRocks.Is: returns {plain} - inputs (c={c}) - {what}");
         }
 
         return plain;
@@ -54,9 +54,9 @@ internal static class PlainRocks
             text = prefab + " (drops " + string.Join(", ", drops.ToArray()) + ")";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Describe:60", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.Describe:60", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlainRocks.Describe:60", RuleLog.StatusSeconds,
+            RuleLog.Every("PlainRocks.Describe:60", RuleLog.StatusSeconds,
                 $"PlainRocks.Describe: returns {text} - inputs (prefab={prefab})");
         }
 
@@ -77,9 +77,9 @@ internal static class PlainRocks
             AddSpawned(des, drops);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.DropsOf:82", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.DropsOf:82", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlainRocks.DropsOf:82", RuleLog.StatusSeconds, $"PlainRocks.DropsOf: returns {drops.Count} drop(s)");
+            RuleLog.Every("PlainRocks.DropsOf:82", RuleLog.StatusSeconds, $"PlainRocks.DropsOf: returns {drops.Count} drop(s)");
         }
 
         return drops;
@@ -96,9 +96,9 @@ internal static class PlainRocks
             Collect(nextRock != null ? nextRock.m_dropItems : null, drops);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.AddSpawned:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.AddSpawned:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlainRocks.AddSpawned:0", RuleLog.StatusSeconds,
+            RuleLog.Every("PlainRocks.AddSpawned:0", RuleLog.StatusSeconds,
                 $"PlainRocks.AddSpawned: done - {drops.Count} drop(s) - inputs (des={des})");
         }
     }
@@ -124,9 +124,9 @@ internal static class PlainRocks
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.RootOf:124", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.RootOf:124", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlainRocks.RootOf:124", RuleLog.StatusSeconds, $"PlainRocks.RootOf: returns {root}");
+            RuleLog.Every("PlainRocks.RootOf:124", RuleLog.StatusSeconds, $"PlainRocks.RootOf: returns {root}");
         }
 
         return root;
@@ -134,16 +134,16 @@ internal static class PlainRocks
 
     private static void Collect(DropTable table, List<string> into)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.Collect", RuleLog.StatusSeconds))
         {
-            ModLog.Every("PlainRocks.Collect", RuleLog.StatusSeconds, $"PlainRocks.Collect(table={table}, into={into})");
+            RuleLog.Every("PlainRocks.Collect", RuleLog.StatusSeconds, $"PlainRocks.Collect(table={table}, into={into})");
         }
 
         if (table == null || table.m_drops == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("PlainRocks.Collect:143", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("PlainRocks.Collect:143", RuleLog.StatusSeconds))
             {
-                ModLog.Every("PlainRocks.Collect:61", RuleLog.StatusSeconds,
+                RuleLog.Every("PlainRocks.Collect:143", RuleLog.StatusSeconds,
                     $"PlainRocks.Collect: returns - inputs (table={table}, into={into})");
             }
 

@@ -27,9 +27,9 @@ internal static partial class TrollSpawnBoost
                 Apply(__instance);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Prefix:0", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("LogForBoosted.Prefix:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LogForBoosted.Prefix:0", RuleLog.StatusSeconds,
+                RuleLog.Every("LogForBoosted.Prefix:0", RuleLog.StatusSeconds,
                     $"LogForBoosted.Prefix: done - inputs (__instance={__instance})");
             }
         }
@@ -50,9 +50,9 @@ internal static partial class TrollSpawnBoost
                 Restrict(inst, zdo, want, boosted);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Apply:0", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("LogForBoosted.Apply:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LogForBoosted.Apply:0", RuleLog.StatusSeconds,
+                RuleLog.Every("LogForBoosted.Apply:0", RuleLog.StatusSeconds,
                     $"LogForBoosted.Apply: done - set '{want}', boosted {boosted} - inputs (inst={inst})");
             }
         }
@@ -66,9 +66,9 @@ internal static partial class TrollSpawnBoost
                 want = LogSet;
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.StoredSet:513", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("LogForBoosted.StoredSet:513", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LogForBoosted.StoredSet:513", RuleLog.StatusSeconds,
+                RuleLog.Every("LogForBoosted.StoredSet:513", RuleLog.StatusSeconds,
                     $"LogForBoosted.StoredSet: returns '{want}' - inputs (zdo={zdo})");
             }
 
@@ -96,9 +96,9 @@ internal static partial class TrollSpawnBoost
                 }
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.TakePending:542", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("LogForBoosted.TakePending:542", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LogForBoosted.TakePending:542", RuleLog.StatusSeconds,
+                RuleLog.Every("LogForBoosted.TakePending:542", RuleLog.StatusSeconds,
                     $"LogForBoosted.TakePending: returns '{want}' - boosted {boosted} - inputs " +
                     $"(inst={inst})");
             }
@@ -125,9 +125,9 @@ internal static partial class TrollSpawnBoost
                 StoreSet(inst, zdo, want, boosted);
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.Restrict:0", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("LogForBoosted.Restrict:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LogForBoosted.Restrict:0", RuleLog.StatusSeconds,
+                RuleLog.Every("LogForBoosted.Restrict:0", RuleLog.StatusSeconds,
                     $"LogForBoosted.Restrict: done - kept {keep.Length} set(s) - inputs (inst={inst}, want={want})");
             }
         }
@@ -153,9 +153,9 @@ internal static partial class TrollSpawnBoost
             ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
                         inst.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " gets the " + want + " set (" +
                         (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
-            if (RuleLog.IsOn() && ModLog.IsDue("LogForBoosted.StoreSet:0", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("LogForBoosted.StoreSet:0", RuleLog.StatusSeconds))
             {
-                ModLog.Every("LogForBoosted.StoreSet:0", RuleLog.StatusSeconds,
+                RuleLog.Every("LogForBoosted.StoreSet:0", RuleLog.StatusSeconds,
                     $"LogForBoosted.StoreSet: done - boosted {boosted} - inputs (inst={inst}, want={want})");
             }
         }

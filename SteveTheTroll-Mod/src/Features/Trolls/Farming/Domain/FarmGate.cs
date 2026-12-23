@@ -79,7 +79,7 @@ internal record struct FarmGateInput
         FarmGateInput withoutResult = copy;
         if (RuleLog.Due("FarmGateInput.Without:85", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateInput.Without:62", RuleLog.StatusSeconds,
+            RuleLog.Every("FarmGateInput.Without:85", RuleLog.StatusSeconds,
                 $"FarmGateInput.Without: returns {withoutResult}");
         }
 
@@ -160,7 +160,7 @@ internal static class FarmGateRules
         bool mayFallThrough = a == FarmAction.RecoveryDrives || a == FarmAction.CheckFull;
         if (RuleLog.Due("FarmGateRules.MayFallThrough:168", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("FarmGateRules.MayFallThrough:118", RuleLog.StatusSeconds,
+            RuleLog.Every("FarmGateRules.MayFallThrough:168", RuleLog.StatusSeconds,
                 $"FarmGateRules.MayFallThrough: returns {mayFallThrough}");
         }
 

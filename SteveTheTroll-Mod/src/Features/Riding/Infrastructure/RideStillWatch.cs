@@ -36,18 +36,18 @@ internal sealed class RideStillWatch
     /// Lab: forget the biggest drift (a new measurement starts).
     internal float Reset()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideStillWatch.Reset", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideStillWatch.Reset", RuleLog.StatusSeconds, $"RideStillWatch.Reset: entered (tick {Environment.TickCount})");
+            RuleLog.Every("RideStillWatch.Reset", RuleLog.StatusSeconds, $"RideStillWatch.Reset: entered (tick {Environment.TickCount})");
         }
 
         DriftCm = 0f;
         _hasSettled = false;
         _dumped = false;
         float driftCm = DriftCm;
-        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Reset:35", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideStillWatch.Reset:35", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideStillWatch.Reset:35", RuleLog.StatusSeconds, $"RideStillWatch.Reset: returns {driftCm}");
+            RuleLog.Every("RideStillWatch.Reset:35", RuleLog.StatusSeconds, $"RideStillWatch.Reset: returns {driftCm}");
         }
 
         return driftCm;
@@ -113,9 +113,9 @@ internal sealed class RideStillWatch
         }
 
         StillVerdict tickResult = verdict;
-        if (RuleLog.IsOn() && ModLog.IsDue("RideStillWatch.Tick:88", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RideStillWatch.Tick:88", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RideStillWatch.Tick:88", RuleLog.StatusSeconds, $"RideStillWatch.Tick: returns {tickResult}");
+            RuleLog.Every("RideStillWatch.Tick:88", RuleLog.StatusSeconds, $"RideStillWatch.Tick: returns {tickResult}");
         }
 
         return tickResult;

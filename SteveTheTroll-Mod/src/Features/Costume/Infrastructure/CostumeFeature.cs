@@ -30,9 +30,9 @@ internal sealed class CostumeFeature : IFeature
 
     internal CostumeFeature(bool installedAtStart)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.CostumeFeature", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeFeature.CostumeFeature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeFeature.CostumeFeature", RuleLog.StatusSeconds,
+            RuleLog.Every("CostumeFeature.CostumeFeature", RuleLog.StatusSeconds,
                 $"CostumeFeature.CostumeFeature(installedAtStart={installedAtStart})");
         }
 
@@ -49,9 +49,9 @@ internal sealed class CostumeFeature : IFeature
         }
 
         bool costumeOn = ModSettings.CostumeOn;
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.IsEnabled:40", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeFeature.IsEnabled:40", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeFeature.IsEnabled:40", RuleLog.StatusSeconds,
+            RuleLog.Every("CostumeFeature.IsEnabled:40", RuleLog.StatusSeconds,
                 $"CostumeFeature.IsEnabled: returns {costumeOn}");
         }
 
@@ -66,9 +66,9 @@ internal sealed class CostumeFeature : IFeature
                 $"CostumeFeature: switched on, but the costume was not added to the game at start - restart the game " +
                 $"to get it (tick {Environment.TickCount})");
             bool startResult = _installed;
-            if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.Start:49", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("CostumeFeature.Start:49", RuleLog.StatusSeconds))
             {
-                ModLog.Every("CostumeFeature.Start:49", RuleLog.StatusSeconds,
+                RuleLog.Every("CostumeFeature.Start:49", RuleLog.StatusSeconds,
                     $"CostumeFeature.Start: returns {startResult}");
             }
 
@@ -104,9 +104,9 @@ internal sealed class CostumeFeature : IFeature
         ModLog.Verbose("CostumeFeature: stopped (tab removed " + tab + ", KY-Items dropped " + dropped + "/" +
                        Items.Length + ")");
         bool stop = tab && dropped == Items.Length;
-        if (RuleLog.IsOn() && ModLog.IsDue("CostumeFeature.Stop:80", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("CostumeFeature.Stop:80", RuleLog.StatusSeconds))
         {
-            ModLog.Every("CostumeFeature.Stop:80", RuleLog.StatusSeconds, $"CostumeFeature.Stop: returns {stop}");
+            RuleLog.Every("CostumeFeature.Stop:80", RuleLog.StatusSeconds, $"CostumeFeature.Stop: returns {stop}");
         }
 
         return stop;

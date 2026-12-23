@@ -12,9 +12,9 @@ internal sealed class BreakSourceCommand : Command<bool>
 {
     internal BreakSourceCommand(Character troll, GameObject source, string focus)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BreakSourceCommand.BreakSourceCommand", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BreakSourceCommand.BreakSourceCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BreakSourceCommand.BreakSourceCommand", RuleLog.StatusSeconds,
+            RuleLog.Every("BreakSourceCommand.BreakSourceCommand", RuleLog.StatusSeconds,
                 $"BreakSourceCommand.BreakSourceCommand(troll={troll}, source={source}, focus={focus})");
         }
 

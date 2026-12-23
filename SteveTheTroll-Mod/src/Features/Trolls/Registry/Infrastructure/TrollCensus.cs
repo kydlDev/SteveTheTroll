@@ -34,9 +34,9 @@ internal static class TrollCensus
     /// A troll was just spawned near the bed (TrollSpawnBoost.SpawnOne). Expected outcome: the new count.
     internal static int Spawned()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Spawned", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCensus.Spawned", RuleLog.StatusSeconds, $"TrollCensus.Spawned: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollCensus.Spawned", RuleLog.StatusSeconds, $"TrollCensus.Spawned: entered (tick {Environment.TickCount})");
         }
 
         if (_count >= 0)
@@ -45,9 +45,9 @@ internal static class TrollCensus
         }
 
         int spawnedResult = Count;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Spawned:50", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Spawned:50", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCensus.Spawned:50", RuleLog.StatusSeconds, $"TrollCensus.Spawned: returns {spawnedResult}");
+            RuleLog.Every("TrollCensus.Spawned:50", RuleLog.StatusSeconds, $"TrollCensus.Spawned: returns {spawnedResult}");
         }
 
         return spawnedResult;
@@ -70,9 +70,9 @@ internal static class TrollCensus
             counted = Step(zm, profile);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tick:76", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Tick:76", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCensus.Tick:76", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollCensus.Tick:76", RuleLog.StatusSeconds,
                 $"TrollCensus.Tick: returns {counted} (tick {Environment.TickCount})");
         }
 
@@ -107,9 +107,9 @@ internal static class TrollCensus
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Step:112", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Step:112", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCensus.Step:112", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollCensus.Step:112", RuleLog.StatusSeconds,
                 $"TrollCensus.Step: returns {counted} - scanning {_scanning}");
         }
 
@@ -145,9 +145,9 @@ internal static class TrollCensus
         _scanning = false;
         _nextStart = Time.time + RecountSeconds;
         Scan.Clear();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollCensus.Tally:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollCensus.Tally:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollCensus.Tally:0", RuleLog.StatusSeconds, $"TrollCensus.Tally: done - {n} troll(s) - inputs (bed={bed})");
+            RuleLog.Every("TrollCensus.Tally:0", RuleLog.StatusSeconds, $"TrollCensus.Tally: done - {n} troll(s) - inputs (bed={bed})");
         }
     }
 }

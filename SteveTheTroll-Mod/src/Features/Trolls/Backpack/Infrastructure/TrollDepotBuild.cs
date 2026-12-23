@@ -46,9 +46,9 @@ internal static class TrollDepotBuild
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Build:50", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.Build:50", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.Build:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDepotBuild.Build:50", RuleLog.StatusSeconds,
                 $"TrollDepotBuild.Build: returns {built} - inputs (troll={troll}, bed={bed}, " +
                 $"owner={owner}, " +
                 $"avoidBusy={avoidBusy})");
@@ -91,9 +91,9 @@ internal static class TrollDepotBuild
                         "player is too far) - a DUPLICATE, the old chests keep their items");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.WarnDuplicate:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.WarnDuplicate:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.WarnDuplicate:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDepotBuild.WarnDuplicate:0", RuleLog.StatusSeconds,
                 $"TrollDepotBuild.WarnDuplicate: unseen {unseen} - inputs (troll={troll}, at={at}, owner={owner})");
         }
     }
@@ -108,9 +108,9 @@ internal static class TrollDepotBuild
         {
             ModLog.Warn("TrollDepot: prefab missing (frame " + (framePrefab != null) + ", chest " +
                         (chestPrefab != null) + ")");
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:111", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.Place:111", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollDepotBuild.Place:439", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollDepotBuild.Place:111", RuleLog.StatusSeconds,
                     $"TrollDepotBuild.Place: returns null - inputs (at={at}, rot={rot}, owner={owner})");
             }
 
@@ -128,9 +128,9 @@ internal static class TrollDepotBuild
         }
 
         GameObject place = frame;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.Place:133", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.Place:133", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.Place:452", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollDepotBuild.Place:133", RuleLog.StatusSeconds,
                 $"TrollDepotBuild.Place: returns {place}");
         }
 
@@ -140,9 +140,9 @@ internal static class TrollDepotBuild
     /// D-160: the 4 flagged chests of a frame (test hooks).
     internal static List<Container> ChestsOf(GameObject frame)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf(frame={frame})");
+            RuleLog.Every("TrollDepotBuild.ChestsOf", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf(frame={frame})");
         }
 
         var list = new List<Container>();
@@ -159,9 +159,9 @@ internal static class TrollDepotBuild
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf: returns {list}");
+            RuleLog.Every("TrollDepotBuild.ChestsOf:164", RuleLog.StatusSeconds, $"TrollDepotBuild.ChestsOf: returns {list}");
         }
 
         return list;
@@ -183,9 +183,9 @@ internal static class TrollDepotBuild
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds, $"TrollDepotBuild.FirstNew: returns {found}");
+            RuleLog.Every("TrollDepotBuild.FirstNew:188", RuleLog.StatusSeconds, $"TrollDepotBuild.FirstNew: returns {found}");
         }
 
         return found;

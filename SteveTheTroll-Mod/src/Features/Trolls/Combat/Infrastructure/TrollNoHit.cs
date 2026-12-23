@@ -36,18 +36,18 @@ internal static class TrollNoHit
     /// The local player's bed (false when none is set).
     internal static bool Bed(out Vector3 bed)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Bed", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Bed", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.Bed", RuleLog.StatusSeconds, $"TrollNoHit.Bed: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollNoHit.Bed", RuleLog.StatusSeconds, $"TrollNoHit.Bed: entered (tick {Environment.TickCount})");
         }
 
         bed = Vector3.zero;
         PlayerProfile profile = Game.instance != null ? Game.instance.GetPlayerProfile() : null;
         if (profile == null || !profile.HaveCustomSpawnPoint())
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Bed:35", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Bed:35", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollNoHit.Bed:35", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollNoHit.Bed:35", RuleLog.StatusSeconds,
                     $"TrollNoHit.Bed: returns false (tick {Environment.TickCount})");
             }
 
@@ -55,9 +55,9 @@ internal static class TrollNoHit
         }
 
         bed = profile.GetCustomSpawnPoint();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Bed:39", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Bed:39", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.Bed:39", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollNoHit.Bed:39", RuleLog.StatusSeconds,
                 $"TrollNoHit.Bed: returns true (tick {Environment.TickCount})");
         }
 
@@ -69,9 +69,9 @@ internal static class TrollNoHit
     /// at once, copy it to keep it.
     internal static List<NoHitCircle> Circles()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Circles", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.Circles", RuleLog.StatusSeconds, $"TrollNoHit.Circles: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollNoHit.Circles", RuleLog.StatusSeconds, $"TrollNoHit.Circles: entered (tick {Environment.TickCount})");
         }
 
         CircleBuffer.Clear();
@@ -79,9 +79,9 @@ internal static class TrollNoHit
         if (!ModSettings.On || ring <= 0f)
         {
             List<NoHitCircle> circleBuffer = CircleBuffer;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles:57", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Circles:57", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollNoHit.Circles:57", RuleLog.StatusSeconds, $"TrollNoHit.Circles: returns {circleBuffer}");
+                RuleLog.Every("TrollNoHit.Circles:57", RuleLog.StatusSeconds, $"TrollNoHit.Circles: returns {circleBuffer}");
             }
 
             return circleBuffer;
@@ -96,9 +96,9 @@ internal static class TrollNoHit
         if (HubRingsOffForTests)
         {
             List<NoHitCircle> circlesResult = CircleBuffer;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles:68", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Circles:68", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollNoHit.Circles:68", RuleLog.StatusSeconds, $"TrollNoHit.Circles: returns {circlesResult}");
+                RuleLog.Every("TrollNoHit.Circles:68", RuleLog.StatusSeconds, $"TrollNoHit.Circles: returns {circlesResult}");
             }
 
             return circlesResult;
@@ -111,9 +111,9 @@ internal static class TrollNoHit
         }
 
         List<NoHitCircle> circleBufferResult = CircleBuffer;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Circles:77", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Circles:77", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.Circles:77", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollNoHit.Circles:77", RuleLog.StatusSeconds,
                 $"TrollNoHit.Circles: returns {circleBufferResult}");
         }
 
@@ -123,15 +123,15 @@ internal static class TrollNoHit
     /// D-214: the position lies inside one of `circles` (see Circles).
     internal static bool InsideAny(IReadOnlyList<NoHitCircle> circles, Vector3 pos)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InsideAny", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.InsideAny", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.InsideAny", RuleLog.StatusSeconds, $"TrollNoHit.InsideAny(circles={circles}, pos={pos})");
+            RuleLog.Every("TrollNoHit.InsideAny", RuleLog.StatusSeconds, $"TrollNoHit.InsideAny(circles={circles}, pos={pos})");
         }
 
         bool insideAny = NoHitRules.InsideAny(circles, pos.x, pos.z);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds, $"TrollNoHit.InsideAny: returns {insideAny}");
+            RuleLog.Every("TrollNoHit.InsideAny:84", RuleLog.StatusSeconds, $"TrollNoHit.InsideAny: returns {insideAny}");
         }
 
         return insideAny;
@@ -140,16 +140,16 @@ internal static class TrollNoHit
     /// Pure: inside the no-hit circle around the bed (flat, inclusive). Expected outcome: false for radius 0 (off).
     internal static bool Inside(Vector3 bed, Vector3 pos, float radius)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Inside", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Inside", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.Inside", RuleLog.StatusSeconds, $"TrollNoHit.Inside(bed={bed}, pos={pos}, radius={radius})");
+            RuleLog.Every("TrollNoHit.Inside", RuleLog.StatusSeconds, $"TrollNoHit.Inside(bed={bed}, pos={pos}, radius={radius})");
         }
 
         // D-171: the rule is game-free
         bool insideResult = NoHitRules.Inside(bed.x, bed.z, pos.x, pos.z, radius);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.Inside:91", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.Inside:91", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.Inside:91", RuleLog.StatusSeconds, $"TrollNoHit.Inside: returns {insideResult}");
+            RuleLog.Every("TrollNoHit.Inside:91", RuleLog.StatusSeconds, $"TrollNoHit.Inside: returns {insideResult}");
         }
 
         return insideResult;
@@ -158,15 +158,15 @@ internal static class TrollNoHit
     /// The position lies in one of the local player's no-hit circles (bed or any Troll Hub, D-214).
     internal static bool InZone(Vector3 pos)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InZone", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.InZone", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.InZone", RuleLog.StatusSeconds, $"TrollNoHit.InZone(pos={pos})");
+            RuleLog.Every("TrollNoHit.InZone", RuleLog.StatusSeconds, $"TrollNoHit.InZone(pos={pos})");
         }
 
         bool insideAny = InsideAny(Circles(), pos);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollNoHit.InZone:98", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollNoHit.InZone:98", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollNoHit.InZone:98", RuleLog.StatusSeconds, $"TrollNoHit.InZone: returns {insideAny}");
+            RuleLog.Every("TrollNoHit.InZone:98", RuleLog.StatusSeconds, $"TrollNoHit.InZone: returns {insideAny}");
         }
 
         return insideAny;
@@ -181,9 +181,9 @@ internal static class TrollNoHit
         {
             if (__instance == null || !__instance.IsTamed() || !TrollTaming.IsTroll(__instance))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("NoSwing.Prefix:108", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("NoSwing.Prefix:108", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("NoSwing.Prefix:108", RuleLog.StatusSeconds,
+                    RuleLog.Every("NoSwing.Prefix:108", RuleLog.StatusSeconds,
                         $"NoSwing.Prefix: returns true - inputs (__instance={__instance}, " +
                         $"__result={__result})");
                 }
@@ -194,9 +194,9 @@ internal static class TrollNoHit
             Player p = Player.m_localPlayer;
             if (p == null || TrollTaming.Owner(__instance) != p.GetPlayerID() || !InZone(__instance.transform.position))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("NoSwing.Prefix:114", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("NoSwing.Prefix:114", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("NoSwing.Prefix:114", RuleLog.StatusSeconds,
+                    RuleLog.Every("NoSwing.Prefix:114", RuleLog.StatusSeconds,
                         $"NoSwing.Prefix: returns true - inputs (__instance={__instance}, " +
                         $"__result={__result})");
                 }
@@ -216,9 +216,9 @@ internal static class TrollNoHit
                                " swing(s) stopped so far)");
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("NoSwing.Prefix:127", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("NoSwing.Prefix:127", RuleLog.StatusSeconds))
             {
-                ModLog.Every("NoSwing.Prefix:127", RuleLog.StatusSeconds,
+                RuleLog.Every("NoSwing.Prefix:127", RuleLog.StatusSeconds,
                     $"NoSwing.Prefix: returns false - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }

@@ -105,9 +105,9 @@ internal static class TrollOrders
         }
 
         bool tickResult = result;
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Tick:104", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Tick:104", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Tick:104", RuleLog.StatusSeconds, $"KeyRecord.Tick: returns {tickResult}");
+            RuleLog.Every("KeyRecord.Tick:104", RuleLog.StatusSeconds, $"KeyRecord.Tick: returns {tickResult}");
         }
 
         return tickResult;
@@ -124,9 +124,9 @@ internal static class TrollOrders
                 _watch = null;
             }
 
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Watch:126", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Watch:126", RuleLog.StatusSeconds))
             {
-                ModLog.Every("KeyRecord.Watch:116", RuleLog.StatusSeconds,
+                RuleLog.Every("KeyRecord.Watch:126", RuleLog.StatusSeconds,
                     $"KeyRecord.Watch: returns (tick {Environment.TickCount})");
             }
 
@@ -156,9 +156,9 @@ internal static class TrollOrders
         bool given = decision.IsSuccess
             ? TrollOrderSend.Execute(rec, in scene, decision.Value)
             : TrollOrderScene.Explain(in scene, decision);
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.TickCore:158", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.TickCore:158", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.TickCore:158", RuleLog.StatusSeconds,
+            RuleLog.Every("KeyRecord.TickCore:158", RuleLog.StatusSeconds,
                 $"KeyRecord.TickCore: returns {given} - decision {rec.Decision}");
         }
 
@@ -184,9 +184,9 @@ internal static class TrollOrders
         bool blocked = alive && IsUiBlocked();
         rec.Blocked = blocked;
         var scene = new OrderScene { Player = p, Pressed = pressed, Alive = alive, Blocked = blocked };
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.ReadKey:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.ReadKey:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.ReadKey:0", RuleLog.StatusSeconds,
+            RuleLog.Every("KeyRecord.ReadKey:0", RuleLog.StatusSeconds,
                 $"KeyRecord.ReadKey: pressed {pressed}, alive {alive}, blocked {blocked} (returns the scene)");
         }
 
@@ -198,9 +198,9 @@ internal static class TrollOrders
     {
         bool blocked = KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible() || Console.IsVisible() ||
                        (Chat.instance != null && Chat.instance.HasFocus()) || TextInput.IsVisible();
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds, $"KeyRecord.IsUiBlocked: returns {blocked}");
+            RuleLog.Every("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds, $"KeyRecord.IsUiBlocked: returns {blocked}");
         }
 
         return blocked;
@@ -213,9 +213,9 @@ internal static class TrollOrders
         _watchUntil = Time.time + WatchSeconds;
         _nextWatch = 0f;
         _watchLast = now;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollOrders.WatchAttack:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollOrders.WatchAttack:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollOrders.WatchAttack:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollOrders.WatchAttack:0", RuleLog.StatusSeconds,
                 $"TrollOrders.WatchAttack: troll {TrollTaming.Tag(troll)} holds {now}");
         }
     }
@@ -235,9 +235,9 @@ internal static class TrollOrders
         {
             if (ZInput.GetKeyDown(key, false))
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Pressed:234", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Pressed:234", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("KeyRecord.Pressed:265", RuleLog.StatusSeconds,
+                    RuleLog.Every("KeyRecord.Pressed:234", RuleLog.StatusSeconds,
                         $"KeyRecord.Pressed: returns true - inputs (key={key})");
                 }
 
@@ -264,9 +264,9 @@ internal static class TrollOrders
         }
 
         bool pressedResult = down;
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Pressed:264", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Pressed:264", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Pressed:264", RuleLog.StatusSeconds, $"KeyRecord.Pressed: returns {pressedResult}");
+            RuleLog.Every("KeyRecord.Pressed:264", RuleLog.StatusSeconds, $"KeyRecord.Pressed: returns {pressedResult}");
         }
 
         return pressedResult;
@@ -274,15 +274,15 @@ internal static class TrollOrders
 
     internal static string Shown(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Shown", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Shown", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Shown", RuleLog.StatusSeconds, $"KeyRecord.Shown(troll={troll})");
+            RuleLog.Every("KeyRecord.Shown", RuleLog.StatusSeconds, $"KeyRecord.Shown(troll={troll})");
         }
 
         string shownName = TrollTaming.ShownName(troll);
-        if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Shown:282", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Shown:282", RuleLog.StatusSeconds))
         {
-            ModLog.Every("KeyRecord.Shown:282", RuleLog.StatusSeconds, $"KeyRecord.Shown: returns {shownName}");
+            RuleLog.Every("KeyRecord.Shown:282", RuleLog.StatusSeconds, $"KeyRecord.Shown: returns {shownName}");
         }
 
         return shownName;
@@ -314,9 +314,9 @@ internal static class TrollOrders
         /// 2026-11-17).
         internal void Reset()
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("KeyRecord.Reset", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("KeyRecord.Reset", RuleLog.StatusSeconds))
             {
-                ModLog.Every("KeyRecord.Reset", RuleLog.StatusSeconds, $"KeyRecord.Reset: entered (tick {Environment.TickCount})");
+                RuleLog.Every("KeyRecord.Reset", RuleLog.StatusSeconds, $"KeyRecord.Reset: entered (tick {Environment.TickCount})");
             }
 
             KeyPressed = Fake = Pad = Alive = Blocked = Camera = Steer = Sent = SentKnown = false;
@@ -334,15 +334,15 @@ internal static class TrollOrders
 
         public int Compare(RaycastHit a, RaycastHit b)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("Comparer.Compare", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Comparer.Compare", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Comparer.Compare", RuleLog.StatusSeconds, $"Comparer.Compare(a={a}, b={b})");
+                RuleLog.Every("Comparer.Compare", RuleLog.StatusSeconds, $"Comparer.Compare(a={a}, b={b})");
             }
 
             int compareTo = a.distance.CompareTo(b.distance);
-            if (RuleLog.IsOn() && ModLog.IsDue("Comparer.Compare:332", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("Comparer.Compare:332", RuleLog.StatusSeconds))
             {
-                ModLog.Every("Comparer.Compare:332", RuleLog.StatusSeconds, $"Comparer.Compare: returns {compareTo}");
+                RuleLog.Every("Comparer.Compare:332", RuleLog.StatusSeconds, $"Comparer.Compare: returns {compareTo}");
             }
 
             return compareTo;

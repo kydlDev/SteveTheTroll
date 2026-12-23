@@ -68,9 +68,9 @@ internal static class SlipperItem
     {
         if (_added)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Add:63", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperItem.Add:63", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperItem.Add:63", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperItem.Add:63", RuleLog.StatusSeconds,
                     $"SlipperItem.Add: returns (tick {Environment.TickCount})");
             }
 
@@ -170,9 +170,9 @@ internal static class SlipperItem
         {
             ModLog.Error("SlipperItem: bundle part " + BundleAssets.SlipperSkinParts + "/attach_skin missing (prefab " +
                          (parts != null) + ") - the slippers have no worn look");
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:154", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperItem.AddSkin:154", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperItem.AddSkin:154", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperItem.AddSkin:154", RuleLog.StatusSeconds,
                     $"SlipperItem.AddSkin: returns false - inputs (prefab={prefab})");
             }
 
@@ -188,9 +188,9 @@ internal static class SlipperItem
               " bones"
             : "NO skinned mesh"));
         bool addSkin = smr != null && smr.sharedMesh != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.AddSkin:165", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperItem.AddSkin:165", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperItem.AddSkin:165", RuleLog.StatusSeconds, $"SlipperItem.AddSkin: returns {addSkin}");
+            RuleLog.Every("SlipperItem.AddSkin:165", RuleLog.StatusSeconds, $"SlipperItem.AddSkin: returns {addSkin}");
         }
 
         return addSkin;
@@ -216,9 +216,9 @@ internal static class SlipperItem
         }
 
         int count = doomed.Count;
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperItem.Strip:187", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperItem.Strip:187", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperItem.Strip:187", RuleLog.StatusSeconds, $"SlipperItem.Strip: returns {count}");
+            RuleLog.Every("SlipperItem.Strip:187", RuleLog.StatusSeconds, $"SlipperItem.Strip: returns {count}");
         }
 
         return count;
@@ -233,17 +233,17 @@ internal static class SlipperVisualPatch
 {
     internal static void Postfix(VisEquipment __instance, int hash)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SlipperVisualPatch.Postfix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SlipperVisualPatch.Postfix", RuleLog.StatusSeconds,
+            RuleLog.Every("SlipperVisualPatch.Postfix", RuleLog.StatusSeconds,
                 $"SlipperVisualPatch.Postfix(__instance={__instance}, hash={hash})");
         }
 
         if (__instance == null || SlipperItem.Hash == 0)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds,
+                RuleLog.Every("SlipperVisualPatch.Postfix:201", RuleLog.StatusSeconds,
                     $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, " +
                     $"hash={hash})");
             }
@@ -257,9 +257,9 @@ internal static class SlipperVisualPatch
         {
             if (!wear)
             {
-                if (RuleLog.IsOn() && ModLog.IsDue("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds))
+                if (RuleLog.IsOn() && RuleLog.Due("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds))
                 {
-                    ModLog.Every("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds,
+                    RuleLog.Every("SlipperVisualPatch.Postfix:210", RuleLog.StatusSeconds,
                         $"SlipperVisualPatch.Postfix: returns - inputs (__instance={__instance}, " +
                         $"hash={hash})");
                 }

@@ -61,9 +61,9 @@ internal static class TrollMapPins
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Tick:62", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.Tick:62", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.Tick:62", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollMapPins.Tick:62", RuleLog.StatusSeconds,
                 $"TrollMapPins.Tick: returns {result} (tick {Environment.TickCount})");
         }
 
@@ -101,9 +101,9 @@ internal static class TrollMapPins
         }
 
         int count = Pins.Count;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Refresh:101", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.Refresh:101", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.Refresh:101", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollMapPins.Refresh:101", RuleLog.StatusSeconds,
                 $"TrollMapPins.Refresh: returns {count} - inputs (map={map})");
         }
 
@@ -132,9 +132,9 @@ internal static class TrollMapPins
             NewPin(map, t, pos, label, icon);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds, $"TrollMapPins.SyncTroll: done - inputs (t={t})");
+            RuleLog.Every("TrollMapPins.SyncTroll:0", RuleLog.StatusSeconds, $"TrollMapPins.SyncTroll: done - inputs (t={t})");
         }
     }
 
@@ -154,18 +154,18 @@ internal static class TrollMapPins
                            (t.Loaded ? " (live)" : " (last seen)") + ", icon " + (icon != null));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.NewPin:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.NewPin:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.NewPin:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollMapPins.NewPin:0", RuleLog.StatusSeconds,
                 $"TrollMapPins.NewPin: done - inputs (t={t}, pos={pos}, label={label}, pin={pin})");
         }
     }
 
     private static void Clear()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Clear", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.Clear", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.Clear", RuleLog.StatusSeconds, $"TrollMapPins.Clear: entered (tick {Environment.TickCount})");
+            RuleLog.Every("TrollMapPins.Clear", RuleLog.StatusSeconds, $"TrollMapPins.Clear: entered (tick {Environment.TickCount})");
         }
 
         if (_map != null)
@@ -187,9 +187,9 @@ internal static class TrollMapPins
         if (_iconLooked)
         {
             Sprite iconResult = _icon;
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Icon:186", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.Icon:186", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollMapPins.Icon:186", RuleLog.StatusSeconds, $"TrollMapPins.Icon: returns {iconResult}");
+                RuleLog.Every("TrollMapPins.Icon:186", RuleLog.StatusSeconds, $"TrollMapPins.Icon: returns {iconResult}");
             }
 
             return iconResult;
@@ -203,9 +203,9 @@ internal static class TrollMapPins
         }
 
         Sprite _iconResult = _icon;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Icon:204", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.Icon:204", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.Icon:204", RuleLog.StatusSeconds, $"TrollMapPins.Icon: returns {_iconResult}");
+            RuleLog.Every("TrollMapPins.Icon:204", RuleLog.StatusSeconds, $"TrollMapPins.Icon: returns {_iconResult}");
         }
 
         return _iconResult;
@@ -248,9 +248,9 @@ internal static class TrollMapPins
         }
 
         var addResult = AddPinMethod.Invoke(map, args) as Minimap.PinData;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollMapPins.Add:247", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollMapPins.Add:247", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollMapPins.Add:247", RuleLog.StatusSeconds, $"TrollMapPins.Add: returns {addResult}");
+            RuleLog.Every("TrollMapPins.Add:247", RuleLog.StatusSeconds, $"TrollMapPins.Add: returns {addResult}");
         }
 
         return addResult;

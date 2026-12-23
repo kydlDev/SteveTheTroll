@@ -22,9 +22,9 @@ internal static class FarmReservations
     /// Another farmer than `me` holds `g` and refreshed it lately. Expected outcome: false for a free source or my own.
     internal static bool HeldByOther(GameObject g, int me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.HeldByOther", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmReservations.HeldByOther", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmReservations.HeldByOther", RuleLog.StatusSeconds, $"FarmReservations.HeldByOther(g={g}, me={me})");
+            RuleLog.Every("FarmReservations.HeldByOther", RuleLog.StatusSeconds, $"FarmReservations.HeldByOther(g={g}, me={me})");
         }
 
         KeyValuePair<int, float> h;
@@ -38,9 +38,9 @@ internal static class FarmReservations
         if (g == null)
         {
             bool hold = g != null;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Hold:35", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("FarmReservations.Hold:35", RuleLog.StatusSeconds))
             {
-                ModLog.Every("FarmReservations.Hold:35", RuleLog.StatusSeconds,
+                RuleLog.Every("FarmReservations.Hold:35", RuleLog.StatusSeconds,
                     $"FarmReservations.Hold: returns {hold}");
             }
 
@@ -56,9 +56,9 @@ internal static class FarmReservations
 
         Held[g.GetInstanceID()] = new KeyValuePair<int, float>(me, Time.time);
         bool containsKey = Held.ContainsKey(g.GetInstanceID());
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Hold:46", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmReservations.Hold:46", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmReservations.Hold:46", RuleLog.StatusSeconds,
+            RuleLog.Every("FarmReservations.Hold:46", RuleLog.StatusSeconds,
                 $"FarmReservations.Hold: returns {containsKey}");
         }
 
@@ -68,17 +68,17 @@ internal static class FarmReservations
     /// Drops my reservation of `g`. Expected outcome: g is not held by me.
     internal static bool Release(GameObject g, int me)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Release", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmReservations.Release", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmReservations.Release", RuleLog.StatusSeconds, $"FarmReservations.Release(g={g}, me={me})");
+            RuleLog.Every("FarmReservations.Release", RuleLog.StatusSeconds, $"FarmReservations.Release(g={g}, me={me})");
         }
 
         if (g == null)
         {
             bool release = g == null;
-            if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Release:55", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("FarmReservations.Release:55", RuleLog.StatusSeconds))
             {
-                ModLog.Every("FarmReservations.Release:55", RuleLog.StatusSeconds,
+                RuleLog.Every("FarmReservations.Release:55", RuleLog.StatusSeconds,
                     $"FarmReservations.Release: returns {release}");
             }
 
@@ -92,9 +92,9 @@ internal static class FarmReservations
         }
 
         bool releaseResult = !Held.TryGetValue(g.GetInstanceID(), out h) || h.Key != me;
-        if (RuleLog.IsOn() && ModLog.IsDue("FarmReservations.Release:64", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("FarmReservations.Release:64", RuleLog.StatusSeconds))
         {
-            ModLog.Every("FarmReservations.Release:64", RuleLog.StatusSeconds,
+            RuleLog.Every("FarmReservations.Release:64", RuleLog.StatusSeconds,
                 $"FarmReservations.Release: returns {releaseResult}");
         }
 

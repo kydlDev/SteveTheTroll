@@ -11,9 +11,9 @@ internal sealed class SendHomeCommand : Command<bool>
 {
     internal SendHomeCommand(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds, $"SendHomeCommand.SendHomeCommand(troll={troll})");
+            RuleLog.Every("SendHomeCommand.SendHomeCommand", RuleLog.StatusSeconds, $"SendHomeCommand.SendHomeCommand(troll={troll})");
         }
 
         Troll = troll;

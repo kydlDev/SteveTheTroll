@@ -53,17 +53,17 @@ internal sealed partial class TrollRecovery
 
     private float Flat(Vector3 goal)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Flat", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Flat", RuleLog.StatusSeconds, $"TrollRecovery.Flat(goal={goal})");
+            RuleLog.Every("TrollRecovery.Flat", RuleLog.StatusSeconds, $"TrollRecovery.Flat(goal={goal})");
         }
 
         Vector3 f = goal - transform.position;
         f.y = 0f;
         float flatResult = f.magnitude;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat:509", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Flat:509", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Flat:509", RuleLog.StatusSeconds, $"TrollRecovery.Flat: returns {flatResult}");
+            RuleLog.Every("TrollRecovery.Flat:509", RuleLog.StatusSeconds, $"TrollRecovery.Flat: returns {flatResult}");
         }
 
         return flatResult;
@@ -94,9 +94,9 @@ internal sealed partial class TrollRecovery
 
     private void OnStartLeg(RecoveryDecision decision)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds, $"TrollRecovery.OnStartLeg(decision={decision})");
+            RuleLog.Every("TrollRecovery.OnStartLeg", RuleLog.StatusSeconds, $"TrollRecovery.OnStartLeg(decision={decision})");
         }
 
         StartLeg(decision);
@@ -135,17 +135,17 @@ internal sealed partial class TrollRecovery
 
     private float Flat2(Vector3 from)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat2", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Flat2", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Flat2", RuleLog.StatusSeconds, $"TrollRecovery.Flat2(from={from})");
+            RuleLog.Every("TrollRecovery.Flat2", RuleLog.StatusSeconds, $"TrollRecovery.Flat2(from={from})");
         }
 
         Vector3 f = transform.position - from;
         f.y = 0f;
         float flat2 = f.magnitude;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Flat2:586", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Flat2:586", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Flat2:586", RuleLog.StatusSeconds, $"TrollRecovery.Flat2: returns {flat2}");
+            RuleLog.Every("TrollRecovery.Flat2:586", RuleLog.StatusSeconds, $"TrollRecovery.Flat2: returns {flat2}");
         }
 
         return flat2;
@@ -157,9 +157,9 @@ internal sealed partial class TrollRecovery
     /// in an attack / staggered, and whether TrollHold is stopping it. Expected outcome: the text.
     private string Snapshot(float d)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRecovery.Snapshot", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRecovery.Snapshot", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRecovery.Snapshot", RuleLog.StatusSeconds, $"TrollRecovery.Snapshot(d={d})");
+            RuleLog.Every("TrollRecovery.Snapshot", RuleLog.StatusSeconds, $"TrollRecovery.Snapshot(d={d})");
         }
 
         Character body = GetComponent<Character>();

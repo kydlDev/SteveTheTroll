@@ -75,9 +75,9 @@ internal static class TrollIdle
     /// full depot still must not loop).
     internal static void RetrySoon(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.RetrySoon", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.RetrySoon", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.RetrySoon", RuleLog.StatusSeconds, $"TrollIdle.RetrySoon(c={c})");
+            RuleLog.Every("TrollIdle.RetrySoon", RuleLog.StatusSeconds, $"TrollIdle.RetrySoon(c={c})");
         }
 
         if (c != null)
@@ -99,9 +99,9 @@ internal static class TrollIdle
         }
 
         int tickResult = sent;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Tick:91", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Tick:91", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Tick:91", RuleLog.StatusSeconds, $"TrollIdle.Tick: returns {tickResult}");
+            RuleLog.Every("TrollIdle.Tick:91", RuleLog.StatusSeconds, $"TrollIdle.Tick: returns {tickResult}");
         }
 
         return tickResult;
@@ -120,9 +120,9 @@ internal static class TrollIdle
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.NoteLogin:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.NoteLogin:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.NoteLogin:0", RuleLog.StatusSeconds, $"TrollIdle.NoteLogin: changed {changed}");
+            RuleLog.Every("TrollIdle.NoteLogin:0", RuleLog.StatusSeconds, $"TrollIdle.NoteLogin: changed {changed}");
         }
     }
 
@@ -153,9 +153,9 @@ internal static class TrollIdle
         }
 
         int visitResult = sent;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.VisitAll:144", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.VisitAll:144", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.VisitAll:144", RuleLog.StatusSeconds, $"TrollIdle.VisitAll: returns {visitResult}");
+            RuleLog.Every("TrollIdle.VisitAll:144", RuleLog.StatusSeconds, $"TrollIdle.VisitAll: returns {visitResult}");
         }
 
         return visitResult;
@@ -174,9 +174,9 @@ internal static class TrollIdle
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.OwnTrollView:165", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.OwnTrollView:165", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.OwnTrollView:165", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.OwnTrollView:165", RuleLog.StatusSeconds,
                 $"TrollIdle.OwnTrollView: returns {(view != null ? "view" : "null")}");
         }
 
@@ -211,9 +211,9 @@ internal static class TrollIdle
         }
 
         bool visitStop = stop;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Visit:201", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Visit:201", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Visit:201", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.Visit:201", RuleLog.StatusSeconds,
                 $"TrollIdle.Visit: returns {visitStop} - sentOne {sentOne}");
         }
 
@@ -251,9 +251,9 @@ internal static class TrollIdle
         }
 
         bool decideStop = stop;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Decide:240", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Decide:240", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Decide:240", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.Decide:240", RuleLog.StatusSeconds,
                 $"TrollIdle.Decide: returns {decideStop} - gate {gate}, sentOne {sentOne}");
         }
 
@@ -272,9 +272,9 @@ internal static class TrollIdle
                         TargetNote(c, why));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds, $"TrollIdle.SaySkipped: said {say}, why {why}, full {full}");
+            RuleLog.Every("TrollIdle.SaySkipped:0", RuleLog.StatusSeconds, $"TrollIdle.SaySkipped: said {say}, why {why}, full {full}");
         }
     }
 
@@ -292,9 +292,9 @@ internal static class TrollIdle
                    " m away, tamed " + wt.IsTamed() + ", dead " + wt.IsDead() + ")";
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.TargetNote:280", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.TargetNote:280", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.TargetNote:280", RuleLog.StatusSeconds, $"TrollIdle.TargetNote: returns \"{note}\"");
+            RuleLog.Every("TrollIdle.TargetNote:280", RuleLog.StatusSeconds, $"TrollIdle.TargetNote: returns \"{note}\"");
         }
 
         return note;
@@ -310,9 +310,9 @@ internal static class TrollIdle
             ModLog.Info("TrollIdle: " + Shown(c) + " has a full backpack - walks to the depot on its own");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.SendUnload:298", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.SendUnload:298", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.SendUnload:298", RuleLog.StatusSeconds, $"TrollIdle.SendUnload: returns {ok}");
+            RuleLog.Every("TrollIdle.SendUnload:298", RuleLog.StatusSeconds, $"TrollIdle.SendUnload: returns {ok}");
         }
 
         return ok;
@@ -345,9 +345,9 @@ internal static class TrollIdle
         }
 
         bool farmStop = stop;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.StartFarm:333", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.StartFarm:333", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.StartFarm:333", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.StartFarm:333", RuleLog.StatusSeconds,
                 $"TrollIdle.StartFarm: returns {farmStop} - sentOne {sentOne}");
         }
 
@@ -362,9 +362,9 @@ internal static class TrollIdle
         string idleWhy = IdleWhy(resume, wasFarming);
         ModLog.Info("TrollIdle: " + TrollTaming.Tag(c) + idleWhy + " - farms on its own (focus '" + focus + "')");
         bool ok = TrollOrderService.Send(new FarmFocusCommand(c, focus, true));
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.SendFarm:349", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.SendFarm:349", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.SendFarm:349", RuleLog.StatusSeconds, $"TrollIdle.SendFarm: returns {ok}");
+            RuleLog.Every("TrollIdle.SendFarm:349", RuleLog.StatusSeconds, $"TrollIdle.SendFarm: returns {ok}");
         }
 
         return ok;
@@ -387,9 +387,9 @@ internal static class TrollIdle
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.IdleWhy:370", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.IdleWhy:370", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.IdleWhy:370", RuleLog.StatusSeconds, $"TrollIdle.IdleWhy: returns \"{text}\"");
+            RuleLog.Every("TrollIdle.IdleWhy:370", RuleLog.StatusSeconds, $"TrollIdle.IdleWhy: returns \"{text}\"");
         }
 
         return text;
@@ -413,24 +413,24 @@ internal static class TrollIdle
             WhySaid.Clear();
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.TrimCaches:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.TrimCaches:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.TrimCaches:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.TrimCaches:0", RuleLog.StatusSeconds,
                 $"TrollIdle.TrimCaches: since {Since.Count}, fullTried {FullTried.Count}, whySaid {WhySaid.Count}");
         }
     }
 
     private static string Shown(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Shown", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Shown", RuleLog.StatusSeconds, $"TrollIdle.Shown(c={c})");
+            RuleLog.Every("TrollIdle.Shown", RuleLog.StatusSeconds, $"TrollIdle.Shown(c={c})");
         }
 
         string tag = TrollTaming.Tag(c);
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Shown:411", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Shown:411", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Shown:411", RuleLog.StatusSeconds, $"TrollIdle.Shown: returns {tag}");
+            RuleLog.Every("TrollIdle.Shown:411", RuleLog.StatusSeconds, $"TrollIdle.Shown: returns {tag}");
         }
 
         return tag;
@@ -458,9 +458,9 @@ internal static class TrollIdle
             // nothing else to do for this case
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Watch:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Watch:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Watch:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.Watch:0", RuleLog.StatusSeconds,
                 $"TrollIdle.Watch: first {first} - inputs (c={c}, id={id}, noJob={noJob})");
         }
     }
@@ -490,9 +490,9 @@ internal static class TrollIdle
                         ")");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.Judge:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.Judge:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.Judge:0", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollIdle.Judge:0", RuleLog.StatusSeconds,
                 $"TrollIdle.Judge: wanders {wanders}, moved {d.magnitude:F1} m in {dt:F0} s");
         }
     }
@@ -501,17 +501,17 @@ internal static class TrollIdle
     // see Tick.)
     private static string BusyReason(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.BusyReason", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollIdle.BusyReason", RuleLog.StatusSeconds, $"TrollIdle.BusyReason(c={c})");
+            RuleLog.Every("TrollIdle.BusyReason", RuleLog.StatusSeconds, $"TrollIdle.BusyReason(c={c})");
         }
 
         MonsterAI ai = c.GetComponent<MonsterAI>();
         if (ai == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("TrollIdle.BusyReason:490", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("TrollIdle.BusyReason:490", RuleLog.StatusSeconds))
             {
-                ModLog.Every("TrollIdle.BusyReason:257", RuleLog.StatusSeconds,
+                RuleLog.Every("TrollIdle.BusyReason:490", RuleLog.StatusSeconds,
                     $"TrollIdle.BusyReason: returns \"no MonsterAI\" - inputs (c={c})");
             }
 

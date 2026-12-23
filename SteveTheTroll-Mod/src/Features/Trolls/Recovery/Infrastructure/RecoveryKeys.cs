@@ -22,17 +22,17 @@ internal static class RecoveryKeys
     /// troll never failed on.
     internal static bool IsBlacklisted(Character troll, GameObject resource)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.IsBlacklisted", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.IsBlacklisted", RuleLog.StatusSeconds,
+            RuleLog.Every("RecoveryKeys.IsBlacklisted", RuleLog.StatusSeconds,
                 $"RecoveryKeys.IsBlacklisted(troll={troll}, resource={resource})");
         }
 
         if (troll == null || resource == null || TrollRecovery.Book.Count == 0)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds))
             {
-                ModLog.Every("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds,
+                RuleLog.Every("RecoveryKeys.IsBlacklisted:140", RuleLog.StatusSeconds,
                     $"RecoveryKeys.IsBlacklisted: returns false - inputs (troll={troll}, " +
                     $"resource={resource})");
             }
@@ -44,9 +44,9 @@ internal static class RecoveryKeys
         long b;
         KeyOf(resource, out a, out b);
         bool isBlacklisted = TrollRecovery.Book.IsBlacklisted(TrollRegistry.IdOf(troll), a, b, Time.time);
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds,
+            RuleLog.Every("RecoveryKeys.IsBlacklisted:145", RuleLog.StatusSeconds,
                 $"RecoveryKeys.IsBlacklisted: returns {isBlacklisted}");
         }
 
@@ -57,9 +57,9 @@ internal static class RecoveryKeys
     /// next one. Objects without a ZDO use their instance id.
     internal static void KeyOf(GameObject g, out long a, out long b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOf", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.KeyOf", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.KeyOf", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOf(g={g})");
+            RuleLog.Every("RecoveryKeys.KeyOf", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOf(g={g})");
         }
 
         ZNetView v = g != null ? g.GetComponentInParent<ZNetView>() : null;
@@ -68,9 +68,9 @@ internal static class RecoveryKeys
         {
             a = z.m_uid.UserID;
             b = z.m_uid.ID;
-            if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOf:158", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.KeyOf:158", RuleLog.StatusSeconds))
             {
-                ModLog.Every("RecoveryKeys.KeyOf:158", RuleLog.StatusSeconds,
+                RuleLog.Every("RecoveryKeys.KeyOf:158", RuleLog.StatusSeconds,
                     $"RecoveryKeys.KeyOf: returns - inputs (g={g})");
             }
 
@@ -84,9 +84,9 @@ internal static class RecoveryKeys
     /// A far place (no object yet): kind -3, 10 m cell.
     internal static void KeyOfPlace(Vector3 p, out long a, out long b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfPlace(p={p})");
+            RuleLog.Every("RecoveryKeys.KeyOfPlace", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfPlace(p={p})");
         }
 
         a = PlaceKind;
@@ -96,9 +96,9 @@ internal static class RecoveryKeys
     /// The hub: kind -2, 10 m cell. A hub is never abandoned.
     internal static void KeyOfHub(Vector3 p, out long a, out long b)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds))
         {
-            ModLog.Every("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfHub(p={p})");
+            RuleLog.Every("RecoveryKeys.KeyOfHub", RuleLog.StatusSeconds, $"RecoveryKeys.KeyOfHub(p={p})");
         }
 
         a = HubKind;

@@ -171,7 +171,7 @@ internal static class ExploreRules
         bool usable = far && (blocked == null || !blocked(x, z));
         if (RuleLog.Due("ExploreRules.Usable:170", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ExploreRules.Usable:0", RuleLog.StatusSeconds,
+            RuleLog.Every("ExploreRules.Usable:170", RuleLog.StatusSeconds,
                 $"ExploreRules.Usable(x={x}, z={z}): returns {usable} - far {far}");
         }
 

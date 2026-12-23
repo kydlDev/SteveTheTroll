@@ -26,15 +26,15 @@ internal static class SetCarryPatch
     /// it is.
     internal static float WithSet(float limit, float percent)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetCarryPatch.WithSet", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetCarryPatch.WithSet", RuleLog.StatusSeconds, $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
+            RuleLog.Every("SetCarryPatch.WithSet", RuleLog.StatusSeconds, $"SetCarryPatch.WithSet(limit={limit}, percent={percent})");
         }
 
         float withSet = percent > 0f ? limit * (1f + percent) : limit;
-        if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.WithSet:25", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("SetCarryPatch.WithSet:25", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SetCarryPatch.WithSet:25", RuleLog.StatusSeconds,
+            RuleLog.Every("SetCarryPatch.WithSet:25", RuleLog.StatusSeconds,
                 $"SetCarryPatch.WithSet: returns {withSet}");
         }
 
@@ -46,9 +46,9 @@ internal static class SetCarryPatch
         int hash = CostumeItems.SetEffectHash;
         if (__instance == null || hash == 0 || !ModSettings.On)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds,
+                RuleLog.Every("SetCarryPatch.Postfix:33", RuleLog.StatusSeconds,
                     $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }
@@ -59,9 +59,9 @@ internal static class SetCarryPatch
         SEMan se = __instance.GetSEMan();
         if (se == null || !se.HaveStatusEffect(hash))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds))
             {
-                ModLog.Every("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds,
+                RuleLog.Every("SetCarryPatch.Postfix:39", RuleLog.StatusSeconds,
                     $"SetCarryPatch.Postfix: returns - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }

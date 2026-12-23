@@ -35,16 +35,16 @@ internal static class HubSpeed
 
     private static bool SetActiveFor(long owner)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.SetActiveFor", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.SetActiveFor", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.SetActiveFor", RuleLog.StatusSeconds, $"HubSpeed.SetActiveFor(owner={owner})");
+            RuleLog.Every("HubSpeed.SetActiveFor", RuleLog.StatusSeconds, $"HubSpeed.SetActiveFor(owner={owner})");
         }
 
         int h = CostumeItems.SetEffectHash;
         bool active = h != 0 && OwnerHas(owner, h);
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.SetActiveFor:41", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.SetActiveFor:41", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.SetActiveFor:0", RuleLog.StatusSeconds,
+            RuleLog.Every("HubSpeed.SetActiveFor:41", RuleLog.StatusSeconds,
                 $"HubSpeed.SetActiveFor: returns {active} - inputs (owner={owner}, hash={h})");
         }
 
@@ -64,9 +64,9 @@ internal static class HubSpeed
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.OwnerHas:62", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.OwnerHas:62", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.OwnerHas:62", RuleLog.StatusSeconds,
+            RuleLog.Every("HubSpeed.OwnerHas:62", RuleLog.StatusSeconds,
                 $"HubSpeed.OwnerHas: returns {has} - inputs (owner={owner})");
         }
 
@@ -76,9 +76,9 @@ internal static class HubSpeed
     /// Flat metres from the troll to the nearest hub of its owner (-1 = none), refreshed once a second.
     internal static float Nearest(Character c)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Nearest", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Nearest", RuleLog.StatusSeconds, $"HubSpeed.Nearest(c={c})");
+            RuleLog.Every("HubSpeed.Nearest", RuleLog.StatusSeconds, $"HubSpeed.Nearest(c={c})");
         }
 
         int id = c.GetInstanceID();
@@ -98,9 +98,9 @@ internal static class HubSpeed
         }
 
         float nearestResult = s.NearestM;
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Nearest:95", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Nearest:95", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Nearest:95", RuleLog.StatusSeconds, $"HubSpeed.Nearest: returns {nearestResult}");
+            RuleLog.Every("HubSpeed.Nearest:95", RuleLog.StatusSeconds, $"HubSpeed.Nearest: returns {nearestResult}");
         }
 
         return nearestResult;
@@ -110,17 +110,17 @@ internal static class HubSpeed
     /// the set bonus and the troll is inside a hub circle (1.5) or has no hub within 2250 m (half).
     internal static float Factor(Character c, float tamed)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Factor", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Factor", RuleLog.StatusSeconds, $"HubSpeed.Factor(c={c}, tamed={tamed})");
+            RuleLog.Every("HubSpeed.Factor", RuleLog.StatusSeconds, $"HubSpeed.Factor(c={c}, tamed={tamed})");
         }
 
         if (c == null || !ModSettings.HubsOn)
         {
             float factorResult = tamed;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:117", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Factor:117", RuleLog.StatusSeconds))
             {
-                ModLog.Every("HubSpeed.Factor:117", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {factorResult}");
+                RuleLog.Every("HubSpeed.Factor:117", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {factorResult}");
             }
 
             return factorResult;
@@ -130,18 +130,18 @@ internal static class HubSpeed
         if (owner == 0L || !SetActiveFor(owner))
         {
             float tamedResult = tamed;
-            if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:131", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Factor:131", RuleLog.StatusSeconds))
             {
-                ModLog.Every("HubSpeed.Factor:131", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {tamedResult}");
+                RuleLog.Every("HubSpeed.Factor:131", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {tamedResult}");
             }
 
             return tamedResult;
         }
 
         float speedFactor = HubRules.SpeedFactor(tamed, true, true, Nearest(c));
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Factor:142", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Factor:142", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Factor:142", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {speedFactor}");
+            RuleLog.Every("HubSpeed.Factor:142", RuleLog.StatusSeconds, $"HubSpeed.Factor: returns {speedFactor}");
         }
 
         return speedFactor;
@@ -164,9 +164,9 @@ internal static class HubSpeed
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Tick:168", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Tick:168", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Tick:168", RuleLog.StatusSeconds,
+            RuleLog.Every("HubSpeed.Tick:168", RuleLog.StatusSeconds,
                 $"HubSpeed.Tick: returns {slow} (tick {Environment.TickCount})");
         }
 
@@ -186,9 +186,9 @@ internal static class HubSpeed
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.CountSlow:189", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.CountSlow:189", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.CountSlow:189", RuleLog.StatusSeconds,
+            RuleLog.Every("HubSpeed.CountSlow:189", RuleLog.StatusSeconds,
                 $"HubSpeed.CountSlow: returns {slow} - inputs (me={me})");
         }
 
@@ -211,9 +211,9 @@ internal static class HubSpeed
             _nextNotice = 0f;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("HubSpeed.Warn:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("HubSpeed.Warn:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("HubSpeed.Warn:0", RuleLog.StatusSeconds, $"HubSpeed.Warn: slow {slow}");
+            RuleLog.Every("HubSpeed.Warn:0", RuleLog.StatusSeconds, $"HubSpeed.Warn: slow {slow}");
         }
     }
 

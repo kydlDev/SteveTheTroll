@@ -70,9 +70,9 @@ internal static class ItemKit
             }
 
             ClonedItem cloneResult = result;
-            if (RuleLog.IsOn() && ModLog.IsDue("ItemKit.Clone:58", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ItemKit.Clone:58", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ItemKit.Clone:58", RuleLog.StatusSeconds, $"ItemKit.Clone: returns {cloneResult}");
+                RuleLog.Every("ItemKit.Clone:58", RuleLog.StatusSeconds, $"ItemKit.Clone: returns {cloneResult}");
             }
 
             return cloneResult;

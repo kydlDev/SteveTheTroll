@@ -144,7 +144,7 @@ internal static partial class StuckRules
         bool plain = rockLike && !HasOreWord(n) && OnlyStone(dropNames);
         if (RuleLog.Due("StuckRules.IsPlainRock:150", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.IsPlainRock:0", RuleLog.StatusSeconds,
+            RuleLog.Every("StuckRules.IsPlainRock:150", RuleLog.StatusSeconds,
                 $"StuckRules.IsPlainRock: returns {plain} - inputs (prefab={prefab}, " +
                 $"isMineRock={isMineRock}, dropNames={dropNames})");
         }
@@ -194,7 +194,7 @@ internal static partial class StuckRules
 
         if (RuleLog.Due("StuckRules.OnlyStone:198", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.OnlyStone:0", RuleLog.StatusSeconds,
+            RuleLog.Every("StuckRules.OnlyStone:198", RuleLog.StatusSeconds,
                 $"StuckRules.OnlyStone: returns {only} - inputs (dropNames={dropNames})");
         }
 
@@ -377,7 +377,7 @@ internal static partial class StuckRules
         float max = Math.Max(LegMaxSeconds, planned / MinLegSpeed);
         if (RuleLog.Due("StuckRules.LegSeconds:397", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("StuckRules.LegSeconds:215", RuleLog.StatusSeconds,
+            RuleLog.Every("StuckRules.LegSeconds:397", RuleLog.StatusSeconds,
                 $"StuckRules.LegSeconds: returns {max}");
         }
 

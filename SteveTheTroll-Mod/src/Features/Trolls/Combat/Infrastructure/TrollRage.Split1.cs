@@ -36,9 +36,9 @@ internal sealed partial class TrollRage
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollRage.Swing:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollRage.Swing:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollRage.Swing:0", RuleLog.StatusSeconds, $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
+            RuleLog.Every("TrollRage.Swing:0", RuleLog.StatusSeconds, $"TrollRage.Swing: done - inputs (target={target}, weapon={weapon})");
         }
     }
 

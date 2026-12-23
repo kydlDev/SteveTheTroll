@@ -52,17 +52,17 @@ internal static class ClubBreaks
     /// The local / remote player's current weapon is the Troll Club. Expected outcome: true only for STT_TrollClub.
     internal static bool HoldsClub(Character attacker)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.HoldsClub", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.HoldsClub", RuleLog.StatusSeconds, $"ClubBreaks.HoldsClub(attacker={attacker})");
+            RuleLog.Every("ClubBreaks.HoldsClub", RuleLog.StatusSeconds, $"ClubBreaks.HoldsClub(attacker={attacker})");
         }
 
         var p = attacker as Humanoid;
         if (p == null || !(attacker is Player))
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:64", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.HoldsClub:64", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ClubBreaks.HoldsClub:56", RuleLog.StatusSeconds,
+                RuleLog.Every("ClubBreaks.HoldsClub:64", RuleLog.StatusSeconds,
                     $"ClubBreaks.HoldsClub: returns false - inputs (attacker={attacker})");
             }
 
@@ -71,9 +71,9 @@ internal static class ClubBreaks
 
         ItemDrop.ItemData w = p.GetCurrentWeapon();
         bool holdsClub = w != null && w.m_dropPrefab != null && w.m_dropPrefab.name == CostumeItems.ClubName;
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds, $"ClubBreaks.HoldsClub: returns {holdsClub}");
+            RuleLog.Every("ClubBreaks.HoldsClub:76", RuleLog.StatusSeconds, $"ClubBreaks.HoldsClub: returns {holdsClub}");
         }
 
         return holdsClub;
@@ -84,9 +84,9 @@ internal static class ClubBreaks
     {
         if (g == null)
         {
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:92", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.DropsTimber:92", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ClubBreaks.DropsTimber:68", RuleLog.StatusSeconds,
+                RuleLog.Every("ClubBreaks.DropsTimber:92", RuleLog.StatusSeconds,
                     $"ClubBreaks.DropsTimber: returns false - inputs (g={g})");
             }
 
@@ -98,9 +98,9 @@ internal static class ClubBreaks
         if (Timber.TryGetValue(key, out v))
         {
             bool dropsTimber = v;
-            if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:108", RuleLog.StatusSeconds))
+            if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.DropsTimber:108", RuleLog.StatusSeconds))
             {
-                ModLog.Every("ClubBreaks.DropsTimber:75", RuleLog.StatusSeconds,
+                RuleLog.Every("ClubBreaks.DropsTimber:108", RuleLog.StatusSeconds,
                     $"ClubBreaks.DropsTimber: returns {dropsTimber}");
             }
 
@@ -115,9 +115,9 @@ internal static class ClubBreaks
         }
 
         bool dropsTimberResult = v;
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.DropsTimber:127", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.DropsTimber:127", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.DropsTimber:85", RuleLog.StatusSeconds,
+            RuleLog.Every("ClubBreaks.DropsTimber:127", RuleLog.StatusSeconds,
                 $"ClubBreaks.DropsTimber: returns {dropsTimberResult}");
         }
 
@@ -126,9 +126,9 @@ internal static class ClubBreaks
 
     private static bool Walk(GameObject g, int depth)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.Walk", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.Walk", RuleLog.StatusSeconds, $"ClubBreaks.Walk(g={g}, depth={depth})");
+            RuleLog.Every("ClubBreaks.Walk", RuleLog.StatusSeconds, $"ClubBreaks.Walk(g={g}, depth={depth})");
         }
 
         bool has = false;
@@ -150,9 +150,9 @@ internal static class ClubBreaks
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Walk:158", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.Walk:158", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.Walk:158", RuleLog.StatusSeconds,
+            RuleLog.Every("ClubBreaks.Walk:158", RuleLog.StatusSeconds,
                 $"ClubBreaks.Walk: returns {has} - inputs (g={g}, depth={depth})");
         }
 
@@ -161,9 +161,9 @@ internal static class ClubBreaks
 
     private static bool Has(DropTable t)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.Has", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.Has", RuleLog.StatusSeconds, $"ClubBreaks.Has(t={t})");
+            RuleLog.Every("ClubBreaks.Has", RuleLog.StatusSeconds, $"ClubBreaks.Has(t={t})");
         }
 
         bool found = false;
@@ -179,9 +179,9 @@ internal static class ClubBreaks
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Has:186", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.Has:186", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.Has:186", RuleLog.StatusSeconds, $"ClubBreaks.Has: returns {found} - inputs (t={t})");
+            RuleLog.Every("ClubBreaks.Has:186", RuleLog.StatusSeconds, $"ClubBreaks.Has: returns {found} - inputs (t={t})");
         }
 
         return found;
@@ -196,9 +196,9 @@ internal static class ClubBreaks
             Boost(c, hit);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Prefix:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.Prefix:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.Prefix:0", RuleLog.StatusSeconds,
+            RuleLog.Every("ClubBreaks.Prefix:0", RuleLog.StatusSeconds,
                 $"ClubBreaks.Prefix: done - inputs (__instance={__instance}, hit={hit})");
         }
     }
@@ -224,9 +224,9 @@ internal static class ClubBreaks
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("ClubBreaks.Boost:0", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("ClubBreaks.Boost:0", RuleLog.StatusSeconds))
         {
-            ModLog.Every("ClubBreaks.Boost:0", RuleLog.StatusSeconds, $"ClubBreaks.Boost: done - inputs (c={c}, timber={timber})");
+            RuleLog.Every("ClubBreaks.Boost:0", RuleLog.StatusSeconds, $"ClubBreaks.Boost: done - inputs (c={c}, timber={timber})");
         }
     }
 }

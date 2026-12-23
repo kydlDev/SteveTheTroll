@@ -34,9 +34,9 @@ internal static partial class TrollZones
             _zoneLines.Length = 0;
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ClaimSetup", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.ClaimSetup", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.ClaimSetup", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.ClaimSetup", RuleLog.StatusSeconds,
                 $"TrollZones.ClaimSetup: session {pass.Session}, reach {claimReach}, claim near band {pass.ClaimNear}");
         }
     }
@@ -56,9 +56,9 @@ internal static partial class TrollZones
             Cached.Add(FillZone(zone, band, ref pass));
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ClaimZone", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.ClaimZone", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.ClaimZone", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.ClaimZone", RuleLog.StatusSeconds,
                 $"TrollZones.ClaimZone: zone {zone.x}/{zone.y} band {band}, {Cached.Count} cached");
         }
     }
@@ -84,9 +84,9 @@ internal static partial class TrollZones
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.ZoneBand:350", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.ZoneBand:350", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.ZoneBand:350", RuleLog.StatusSeconds, $"TrollZones.ZoneBand: returns {band ?? "unused"}");
+            RuleLog.Every("TrollZones.ZoneBand:350", RuleLog.StatusSeconds, $"TrollZones.ZoneBand: returns {band ?? "unused"}");
         }
 
         return band;
@@ -115,9 +115,9 @@ internal static partial class TrollZones
                 .Append(" unowned persistent, ").Append(tally.Claimed).Append(" claimed");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.FillZone:381", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.FillZone:381", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.FillZone:381", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.FillZone:381", RuleLog.StatusSeconds,
                 $"TrollZones.FillZone: returns {zo.All.Count} object(s), {tally.Claimed} claimed");
         }
 
@@ -135,9 +135,9 @@ internal static partial class TrollZones
 
         zo.All.Clear();
         zo.NotDistant.Clear();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.PoolFor:400", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.PoolFor:400", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.PoolFor:400", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.PoolFor:400", RuleLog.StatusSeconds,
                 $"TrollZones.PoolFor: returns zone {zone.x}/{zone.y}");
         }
 
@@ -168,9 +168,9 @@ internal static partial class TrollZones
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.VisitObject", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.VisitObject", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.VisitObject", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.VisitObject", RuleLog.StatusSeconds,
                 $"TrollZones.VisitObject: {tally.Unowned} unowned, {tally.Claimed} claimed so far");
         }
     }
@@ -194,9 +194,9 @@ internal static partial class TrollZones
             NoteClaim(z, ownTroll && !mayClaim, ref pass);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.TryClaim:458", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.TryClaim:458", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.TryClaim:458", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.TryClaim:458", RuleLog.StatusSeconds,
                 $"TrollZones.TryClaim: returns {claim} - own troll {ownTroll}");
         }
 
@@ -222,9 +222,9 @@ internal static partial class TrollZones
             NowClaimed.Add(z.m_uid);
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.NoteClaim", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.NoteClaim", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.NoteClaim", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.NoteClaim", RuleLog.StatusSeconds,
                 $"TrollZones.NoteClaim: {z.m_uid}, {pass.Reclaimed} reclaimed so far");
         }
     }
@@ -255,9 +255,9 @@ internal static partial class TrollZones
 
         Report(in pass);
         Stats();
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Finish", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.Finish", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.Finish", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.Finish", RuleLog.StatusSeconds,
                 $"TrollZones.Finish: tick {ms:F2} ms, {pass.Scanned} scanned, {pass.Claimed} claimed");
         }
     }
@@ -279,9 +279,9 @@ internal static partial class TrollZones
                            " of them were already claimed by this client in the pass before (the game gave them back)");
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollZones.Report", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollZones.Report", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollZones.Report", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollZones.Report", RuleLog.StatusSeconds,
                 $"TrollZones.Report: zone log {pass.ZoneLog}, claimed {pass.Claimed}");
         }
     }

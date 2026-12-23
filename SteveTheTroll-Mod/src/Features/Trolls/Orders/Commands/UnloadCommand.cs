@@ -11,9 +11,9 @@ internal sealed class UnloadCommand : Command<bool>
 {
     internal UnloadCommand(Character troll)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds))
         {
-            ModLog.Every("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds, $"UnloadCommand.UnloadCommand(troll={troll})");
+            RuleLog.Every("UnloadCommand.UnloadCommand", RuleLog.StatusSeconds, $"UnloadCommand.UnloadCommand(troll={troll})");
         }
 
         Troll = troll;

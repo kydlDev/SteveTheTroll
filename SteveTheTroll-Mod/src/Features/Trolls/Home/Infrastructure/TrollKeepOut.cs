@@ -29,9 +29,9 @@ internal static class TrollKeepOut
     /// </summary>
     internal static bool Prefix(BaseAI ai, Character body, ref Vector3 point)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollKeepOut.Prefix", RuleLog.StatusSeconds, $"TrollKeepOut.Prefix(ai={ai}, body={body}, point={point})");
+            RuleLog.Every("TrollKeepOut.Prefix", RuleLog.StatusSeconds, $"TrollKeepOut.Prefix(ai={ai}, body={body}, point={point})");
         }
 
         float radius = ModSettings.PlayerKeepOutRange.Value;
@@ -60,9 +60,9 @@ internal static class TrollKeepOut
             }
         }
 
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds,
+            RuleLog.Every("TrollKeepOut.Prefix:ret", RuleLog.StatusSeconds,
                 $"TrollKeepOut.Prefix: returns true - applies {applies}, point {point}");
         }
 
@@ -74,9 +74,9 @@ internal static class TrollKeepOut
     private static float Spread(Character body)
     {
         float turn = (Math.Abs(body.GetInstanceID()) % 5 - 2) * 0.35f;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.Spread", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.Spread", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollKeepOut.Spread", RuleLog.StatusSeconds, $"TrollKeepOut.Spread: returns {turn} - body {body}");
+            RuleLog.Every("TrollKeepOut.Spread", RuleLog.StatusSeconds, $"TrollKeepOut.Spread: returns {turn} - body {body}");
         }
 
         return turn;
@@ -87,9 +87,9 @@ internal static class TrollKeepOut
     {
         var monster = ai as MonsterAI;
         bool fights = monster != null && monster.GetTargetCreature() != null;
-        if (RuleLog.IsOn() && ModLog.IsDue("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds))
         {
-            ModLog.Every("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds, $"TrollKeepOut.FightsCreature: returns {fights} - ai {ai}");
+            RuleLog.Every("TrollKeepOut.FightsCreature", RuleLog.StatusSeconds, $"TrollKeepOut.FightsCreature: returns {fights} - ai {ai}");
         }
 
         return fights;

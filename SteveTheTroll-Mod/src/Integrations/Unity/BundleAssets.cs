@@ -54,15 +54,15 @@ internal static class BundleAssets
 
     private static KeyValuePair<string, Type> Of<T>(string name)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BundleAssets.Of", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BundleAssets.Of", RuleLog.StatusSeconds, $"BundleAssets.Of(name={name})");
+            RuleLog.Every("BundleAssets.Of", RuleLog.StatusSeconds, $"BundleAssets.Of(name={name})");
         }
 
         var ofResult = new KeyValuePair<string, Type>(name, typeof(T));
-        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Of:57", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BundleAssets.Of:57", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BundleAssets.Of:57", RuleLog.StatusSeconds, $"BundleAssets.Of: returns {ofResult}");
+            RuleLog.Every("BundleAssets.Of:57", RuleLog.StatusSeconds, $"BundleAssets.Of: returns {ofResult}");
         }
 
         return ofResult;
@@ -80,9 +80,9 @@ internal static class BundleAssets
         }
 
         T load = a;
-        if (RuleLog.IsOn() && ModLog.IsDue("BundleAssets.Load:71", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && RuleLog.Due("BundleAssets.Load:71", RuleLog.StatusSeconds))
         {
-            ModLog.Every("BundleAssets.Load:71", RuleLog.StatusSeconds, $"BundleAssets.Load: returns {load}");
+            RuleLog.Every("BundleAssets.Load:71", RuleLog.StatusSeconds, $"BundleAssets.Load: returns {load}");
         }
 
         return load;
