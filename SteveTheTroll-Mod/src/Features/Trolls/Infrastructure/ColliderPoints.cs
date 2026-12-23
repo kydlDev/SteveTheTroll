@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 using UnityEngine;
 

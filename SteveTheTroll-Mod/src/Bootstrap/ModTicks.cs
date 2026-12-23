@@ -1,6 +1,5 @@
 // ModTicks.cs - The per-frame work of the trolls and their hubs, in its order
 
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

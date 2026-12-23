@@ -6,7 +6,6 @@ using System.IO;
 using System.Text;
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;

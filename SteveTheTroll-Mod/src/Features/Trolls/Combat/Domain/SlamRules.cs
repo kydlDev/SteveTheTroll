@@ -1,6 +1,5 @@
 // SlamRules.cs - D-171 (P5): the game-free decisions of TrollSlam (D-065 / D-084)
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 

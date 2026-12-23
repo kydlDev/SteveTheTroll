@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;

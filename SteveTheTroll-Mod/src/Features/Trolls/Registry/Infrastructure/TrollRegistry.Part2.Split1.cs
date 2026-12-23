@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 

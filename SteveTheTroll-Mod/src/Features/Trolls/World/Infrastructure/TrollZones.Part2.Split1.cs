@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;

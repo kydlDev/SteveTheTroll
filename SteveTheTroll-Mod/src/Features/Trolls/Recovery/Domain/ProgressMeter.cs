@@ -1,6 +1,5 @@
 // ProgressMeter.cs - Measures whether a troll really gets closer to its goal (spec 1a / 5): the timer only ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 

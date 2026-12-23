@@ -1,7 +1,6 @@
 // TrollRage.Split1.cs - Size split of TrollRage (PROJECT_RULES 7): the members of TrollRage.cs that did not ...
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using UnityEngine;
 

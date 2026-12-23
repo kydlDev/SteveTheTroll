@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
-using SteveTheTroll.Core;
 using UnityEngine;
 using Plugin = SteveTheTroll.Bootstrap.Plugin;
 using SteveTheTroll.Configuration;

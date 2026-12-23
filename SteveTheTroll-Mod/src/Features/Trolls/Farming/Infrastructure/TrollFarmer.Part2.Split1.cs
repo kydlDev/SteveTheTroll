@@ -3,7 +3,6 @@
 
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;

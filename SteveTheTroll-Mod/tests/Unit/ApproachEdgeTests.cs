@@ -4,7 +4,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 
 namespace SteveTheTroll.Tests.Unit;

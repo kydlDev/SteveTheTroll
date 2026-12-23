@@ -1,6 +1,5 @@
 // RockYield.cs - Whether a rock or another breakable thing gives an item
 
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;

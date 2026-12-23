@@ -1,6 +1,5 @@
 // TamingRules.cs - T-008a pure taming rules (no game types; unit-tested). D-037 / D-038: a wild troll is ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Domain;
 

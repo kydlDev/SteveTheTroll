@@ -1,7 +1,6 @@
 // TargetRules.cs - D-151 (user 2026-10-31): two trolls must not go for the same tree (one waiting behind ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

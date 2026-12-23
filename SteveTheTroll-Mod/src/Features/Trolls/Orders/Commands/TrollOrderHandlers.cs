@@ -3,7 +3,6 @@
 using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;

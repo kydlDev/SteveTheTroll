@@ -3,7 +3,6 @@
 using System;
 using System.Reflection;
 using System.Threading;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Tests;
 

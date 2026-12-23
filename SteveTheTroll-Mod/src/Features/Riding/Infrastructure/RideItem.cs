@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;

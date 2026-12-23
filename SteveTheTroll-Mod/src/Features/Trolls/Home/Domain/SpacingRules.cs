@@ -1,7 +1,6 @@
 // SpacingRules.cs - The other trolls' positions: the first Count entries of X and Z are valid
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 

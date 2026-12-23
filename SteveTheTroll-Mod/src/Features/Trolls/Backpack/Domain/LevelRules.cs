@@ -1,7 +1,6 @@
 // LevelRules.cs - Pure ground-levelling geometry (game-free, so a test can load it without any Valheim type)
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 

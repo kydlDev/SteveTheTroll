@@ -4,7 +4,6 @@ using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Integrations.KydlCore;

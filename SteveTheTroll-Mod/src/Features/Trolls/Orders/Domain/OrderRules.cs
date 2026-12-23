@@ -1,7 +1,6 @@
 // OrderRules.cs - D-170: what the attack key means (T-008d / D-065 / D-124)
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Domain;
 

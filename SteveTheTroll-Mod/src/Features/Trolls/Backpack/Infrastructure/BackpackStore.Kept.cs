@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 

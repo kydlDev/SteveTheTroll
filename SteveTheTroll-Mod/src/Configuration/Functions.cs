@@ -1,6 +1,5 @@
 // Functions.cs - Which functionalities of SteveTheTroll are on (PROJECT_RULES 11, user 2026-10-30). ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
 

@@ -1,7 +1,6 @@
 // BreakWallCommand.cs - D-170 (D-124): break a fortress wall (2-star trolls only - TrollWalls decides)
 
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;

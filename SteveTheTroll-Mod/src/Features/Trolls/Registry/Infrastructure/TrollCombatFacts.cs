@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 

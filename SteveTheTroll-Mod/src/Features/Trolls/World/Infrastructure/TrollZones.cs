@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.World.Infrastructure;

@@ -3,11 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using BepInEx;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Bootstrap;
-using SteveTheTroll.Core;
 using SteveTheTroll.Ui;
 using UnityEngine;
 
@@ -66,7 +66,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         return tResult;
     }
 
-    public IList<string> Fonts => SignFonts.All();
+    public IList<string> Fonts => KyFonts.Names().ToList();
     public int MaxLetters => HubSign.MaxName;
 
     public void Preview(string name, SignStyle style)

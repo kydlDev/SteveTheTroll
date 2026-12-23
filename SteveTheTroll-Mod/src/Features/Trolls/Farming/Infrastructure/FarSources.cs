@@ -7,7 +7,6 @@ using System.Reflection;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Ui;
 using UnityEngine;

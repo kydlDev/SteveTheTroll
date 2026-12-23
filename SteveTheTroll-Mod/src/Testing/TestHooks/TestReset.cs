@@ -1,7 +1,6 @@
 // TestReset.cs - Test hook: everything a test left behind goes
 
 using System.Linq;
-using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;

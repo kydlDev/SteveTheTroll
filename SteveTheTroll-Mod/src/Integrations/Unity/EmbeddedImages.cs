@@ -4,7 +4,6 @@ using System;
 using System.IO;
 using System.Reflection;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Integrations.Unity;

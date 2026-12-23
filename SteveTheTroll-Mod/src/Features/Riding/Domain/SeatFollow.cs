@@ -1,7 +1,6 @@
 // SeatFollow.cs - D-202 (lab ride-shake-still): how fast the rider's seat follows the animated bone it ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 

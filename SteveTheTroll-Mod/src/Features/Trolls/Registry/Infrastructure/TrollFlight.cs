@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;

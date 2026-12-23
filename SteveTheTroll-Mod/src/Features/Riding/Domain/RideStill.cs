@@ -1,6 +1,5 @@
 // RideStill.cs - What a ridden troll does while its rider asks for nothing (T-217 R2 / R5)
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 

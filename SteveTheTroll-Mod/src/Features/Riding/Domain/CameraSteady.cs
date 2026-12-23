@@ -1,7 +1,6 @@
 // CameraSteady.cs - User 2026-12-11: riding a club troll, the camera sometimes moves weirdly to the side ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 

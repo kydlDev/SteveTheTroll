@@ -1,7 +1,6 @@
 // BackpackRules.cs - D-171 (P6): the game-free backpack rules (T-008c / D-062 / D-142)
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 

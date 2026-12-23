@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;

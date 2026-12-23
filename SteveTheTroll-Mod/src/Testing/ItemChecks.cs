@@ -6,7 +6,6 @@ using System.Text;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Integrations.Unity;

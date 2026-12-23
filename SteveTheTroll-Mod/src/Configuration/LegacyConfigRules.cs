@@ -1,6 +1,5 @@
 // LegacyConfigRules.cs - Game-free reader of the player's .cfg text (the lines captured before the first Bind): ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
 

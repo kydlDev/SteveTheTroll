@@ -1,6 +1,5 @@
 // TrollFarming.Part2.Split1.cs - Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.Part2.cs ...
 
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;

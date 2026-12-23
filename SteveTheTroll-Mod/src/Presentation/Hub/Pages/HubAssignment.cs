@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Ui;
 

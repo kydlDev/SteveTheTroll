@@ -1,7 +1,6 @@
 // GuardRules.cs - D-171 (P5): the game-free decisions of TrollGuard (D-065 / D-078 / D-081): which ...
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 

@@ -1,7 +1,6 @@
 // DepotReservations.cs - Which troll has a depot spot reserved
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
 

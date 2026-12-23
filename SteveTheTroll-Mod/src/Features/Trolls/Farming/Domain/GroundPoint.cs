@@ -1,6 +1,5 @@
 // GroundPoint.cs - A point, or a direction, on the ground plane (world X and Z). Game-free
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

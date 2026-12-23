@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Bootstrap;
 

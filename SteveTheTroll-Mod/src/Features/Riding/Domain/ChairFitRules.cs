@@ -1,7 +1,6 @@
 // ChairFitRules.cs - 2026-11-17 (user: "re-run the centering once more if the back is detected 2 cm ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 

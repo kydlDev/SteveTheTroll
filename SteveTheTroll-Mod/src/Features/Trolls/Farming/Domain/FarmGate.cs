@@ -1,7 +1,6 @@
 // FarmGate.cs - D-170: what a farming troll does first in one AI frame (the priority order of ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

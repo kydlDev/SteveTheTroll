@@ -1,7 +1,6 @@
 // SlipperTestHooks.cs - D-166: TestLab hooks for the baked slipper skin (suite slipper-skin)
 
 using System;
-using SteveTheTroll.Core;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;

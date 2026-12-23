@@ -1,7 +1,6 @@
 // NoHitRules.cs - D-171 (P5): D-097 (user: "set no hit zone 15m from bed") - the flat circle around the ...
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 

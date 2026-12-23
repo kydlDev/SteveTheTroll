@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Home.Domain;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;

@@ -1,6 +1,5 @@
 // UpgradeCost.cs - D-035 (user 2026-10-27): every upgrade of the slippers costs the SAME amount of each ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Slippers.Domain;
 

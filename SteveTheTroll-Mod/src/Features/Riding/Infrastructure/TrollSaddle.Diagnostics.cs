@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;

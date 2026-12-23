@@ -1,6 +1,5 @@
 // HealthRules.cs - D-160: the game-free decisions of the runtime health monitor (unit-tested; ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Domain;
 

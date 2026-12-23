@@ -1,7 +1,6 @@
 // FarmFocusCommand.cs - D-170: "go farm" - the troll farms its focus (or the default priority). `Announce` ...
 
 using KydlCore.Core;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 

@@ -7,7 +7,6 @@ using KydlCore.Features.Hub.Contracts;
 using KydlCore.Ui;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Hub.Pages;
@@ -18,11 +17,11 @@ namespace SteveTheTroll.Presentation.Hub.Registration;
 /// <summary>
 ///     What SteveTheTroll declares to the KY hub of KydlCore (F6, MIGRATION_DECISIONS B11 / A6). There is NO menu key,
 ///     window or input lock in this mod: KydlCore owns them (D-040). Row 1 of the hub shows this mod (SetModTitle), row
-///     2 its tabs. The Settings tab is always there (the player config with the switches); every other tab belongs to a
-///     feature and is added by that feature's Start and removed by its Stop (A4: switching a feature off in the config
-///     removes its tabs at once, no stale tab stays): Slippers (SlippersFeature), Costume (CostumeFeature), My trolls /
-///     Troll work / Trolls (TrollsFeature), Troll Hub (HubsFeature). WHAT a tab shows is described here and in
-///     Presentation/Hub/Pages (plain data); KydlCore draws it.
+///     2 its tabs. The Settings tab is always there (ModInstaller); every other tab belongs to a feature and is added
+///     by that feature's Start and removed by its Stop (A4: switching a feature off in the config removes its tabs at
+///     once, no stale tab stays): Slippers (SlippersFeature), Costume (CostumeFeature), My trolls / Troll work / Trolls
+///     (TrollsFeature), Troll Hub (HubsFeature). WHAT a tab shows is described here and in Presentation/Hub/Pages
+///     (plain data); KydlCore draws it.
 /// </summary>
 internal static class HubTabs
 {
@@ -35,7 +34,6 @@ internal static class HubTabs
         MyTrollsId = "mytrolls",
         WorkId = "work",
         TrollsId = "trolls",
-        SettingsId = "settings",
         HubId = "trollhub";
 
     // User 2026-11-04 (tab gating): Costume appears once the costume set has been active for the first time; Troll Hub
@@ -47,36 +45,6 @@ internal static class HubTabs
     private static bool _wantTrolls;
     private static bool _wantHub;
     private static float _nextTick;
-
-    /// The mod's title and its Settings tab (Bootstrap, once). Expected outcome: the settings tab is registered.
-    internal static bool RegisterModPage(ConfigFile config)
-    {
-        KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
-        KyTab tab = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("stevethetroll_tab_settings"),
-            () => KyHub.ConfigEntries(config), 10);
-        ModLog.Verbose("HubTabs: mod title + settings tab " + (tab != null ? "registered" : "FAILED"));
-        return tab != null && KyHub.HasTab(Plugin.ModGuid, SettingsId);
-    }
-
-    /// Removes the Settings tab (mod unload). Expected outcome: it is gone.
-    internal static bool UnregisterModPage()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"HubTabs.UnregisterModPage: entered (tick {Environment.TickCount})");
-        }
-
-        KyHub.RemoveTab(Plugin.ModGuid, SettingsId);
-        bool unregisterModPage = !KyHub.HasTab(Plugin.ModGuid, SettingsId);
-        if (RuleLog.Due("HubTabs.UnregisterModPage:71", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("HubTabs.UnregisterModPage:71", RuleLog.StatusSeconds,
-                $"HubTabs.UnregisterModPage: returns {unregisterModPage}");
-        }
-
-        return unregisterModPage;
-    }
 
     internal static bool CostumeGateOpen(Player p)
     {

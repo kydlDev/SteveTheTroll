@@ -2,7 +2,6 @@
 
 using Object = UnityEngine.Object;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;

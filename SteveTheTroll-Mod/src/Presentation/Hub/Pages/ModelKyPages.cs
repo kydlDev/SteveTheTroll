@@ -6,7 +6,6 @@ using System.Text;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using KydlCore.Ui;
-using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Hub.Registration;
 using SteveTheTroll.Presentation.Hub.ViewModels;
 using SteveTheTroll.Ui;

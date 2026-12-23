@@ -1,7 +1,6 @@
 // SwingLadder.cs - D-170: what the next swing moment means
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

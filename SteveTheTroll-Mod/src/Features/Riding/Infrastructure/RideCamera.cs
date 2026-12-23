@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;
 

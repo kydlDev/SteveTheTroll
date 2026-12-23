@@ -1,6 +1,5 @@
 // ClosestPointRules.cs - The kinds of collider the mod asks for a closest point (T-217 O3)
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Domain;
 

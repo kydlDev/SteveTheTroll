@@ -4,7 +4,6 @@ using SteveTheTroll.Presentation.Notifications;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;

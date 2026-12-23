@@ -1,7 +1,6 @@
 // HubsPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the Hubs feature, declared here; each ...
 
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Presentation.Map;
 using UnityEngine;

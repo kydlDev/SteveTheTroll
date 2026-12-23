@@ -1,7 +1,6 @@
 // HalterCentring.Split1.cs - Size split of HalterCentring (PROJECT_RULES 7): the members of HalterCentring.cs that ...
 
 using System;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;
 

@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 
 namespace SteveTheTroll.Integrations.Harmony;

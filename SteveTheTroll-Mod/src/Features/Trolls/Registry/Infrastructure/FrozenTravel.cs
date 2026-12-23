@@ -1,7 +1,6 @@
 // FrozenTravel.cs - Whether a troll should be on its way now
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;

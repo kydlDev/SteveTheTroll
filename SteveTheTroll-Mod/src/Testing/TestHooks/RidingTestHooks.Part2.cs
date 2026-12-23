@@ -3,10 +3,8 @@
 using System.Globalization;
 using System.Text;
 using KydlCore.Common;
-using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Testing.TestHooks;

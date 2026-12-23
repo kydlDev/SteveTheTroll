@@ -7,7 +7,6 @@ using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Integrations.KydlCore;

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Fit;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;

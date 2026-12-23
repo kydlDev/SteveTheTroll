@@ -1,6 +1,5 @@
 // StuckRules.Split1.cs - Size split of StuckRules (PROJECT_RULES 7): the members of StuckRules.cs that did not ...
 
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;

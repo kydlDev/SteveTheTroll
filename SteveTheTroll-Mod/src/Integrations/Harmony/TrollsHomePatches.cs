@@ -2,7 +2,6 @@
 
 using System;
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using UnityEngine;
 

@@ -1,6 +1,5 @@
 // DepotData.cs - D-064: the user's troll depot (stt_dumpbuild 6, 2026-10-27 23:07, 14 pieces; the 2 ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 

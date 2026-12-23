@@ -1,7 +1,6 @@
 // FarmOrderItem.cs - What a source gives that a troll was ordered to break
 
 using SteveTheTroll.Features.Trolls.Orders.Domain;
-using SteveTheTroll.Core;
 using SteveTheTroll.Ui;
 using UnityEngine;
 

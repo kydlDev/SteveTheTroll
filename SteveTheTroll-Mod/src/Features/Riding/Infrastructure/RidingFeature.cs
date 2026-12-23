@@ -4,7 +4,6 @@ using System;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;

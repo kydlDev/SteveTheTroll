@@ -1,7 +1,6 @@
 // TrollOwnerDiag.cs - Diagnosis of "who owns this troll and why" (2026-11-06, farm-friend-detour: the farmer ...
 
 using System.Globalization;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;

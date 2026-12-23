@@ -1,7 +1,6 @@
 // RageRules.cs - What one troll's rage clock holds (user 2026-12-11, D-238). Raging: the troll fights ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 

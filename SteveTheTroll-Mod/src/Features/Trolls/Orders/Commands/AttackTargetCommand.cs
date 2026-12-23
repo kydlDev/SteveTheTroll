@@ -1,7 +1,6 @@
 // AttackTargetCommand.cs - D-170 (D-065): attack this creature
 
 using KydlCore.Core;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 

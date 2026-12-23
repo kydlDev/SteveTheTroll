@@ -4,7 +4,6 @@ using System.Collections;
 using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 using SteveTheTroll.Presentation.Notifications;

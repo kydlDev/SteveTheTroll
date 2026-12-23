@@ -1,7 +1,6 @@
 // CensusTestHooks.cs - Test hooks: wild trolls, their census and the spawn boost
 
 using System.Linq;
-using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System;

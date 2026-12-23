@@ -1,6 +1,5 @@
 // DepotRules.cs - TEST-043 (user: "why are they that close"): pure placement rules for troll depots ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 

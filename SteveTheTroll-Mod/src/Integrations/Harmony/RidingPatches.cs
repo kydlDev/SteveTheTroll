@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using UnityEngine;

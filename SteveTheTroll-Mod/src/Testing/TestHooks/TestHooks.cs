@@ -1,6 +1,5 @@
 // TestHooks.cs - D-160: hooks for DrakesTestLab suites (Tests/suites/SteveTheTroll). Actions call the ...
 
-using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System;

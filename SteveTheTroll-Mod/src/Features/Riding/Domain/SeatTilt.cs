@@ -1,7 +1,6 @@
 // SeatTilt.cs - T-217 R3 (manual test 20261110-015153, shot-002 / shot-003: the rider stayed upright ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 

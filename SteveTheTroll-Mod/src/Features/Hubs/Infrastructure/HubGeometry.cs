@@ -1,7 +1,6 @@
 // HubGeometry.cs - D-171 (P7): the two Vector3 helpers of the hub rules (nearest point, flat distance), ...
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using UnityEngine;
 

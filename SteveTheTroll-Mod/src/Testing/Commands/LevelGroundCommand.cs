@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using SteveTheTroll.Core;
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

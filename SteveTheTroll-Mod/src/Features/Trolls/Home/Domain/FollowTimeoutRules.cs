@@ -1,6 +1,5 @@
 // FollowTimeoutRules.cs - D-239 (user 2026-12-11): a follow order lasts FollowSeconds unless the player gives ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 

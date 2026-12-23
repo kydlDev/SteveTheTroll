@@ -2,7 +2,6 @@
 
 using System;
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 
 namespace SteveTheTroll.Integrations.Harmony;

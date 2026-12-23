@@ -1,6 +1,5 @@
 // HomeRules.cs - D-171 (P7): the game-free home rules - bed / hub heal range (D-085 / D-135) and "stand ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Home.Domain;
 

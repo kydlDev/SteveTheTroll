@@ -4,7 +4,6 @@ using SteveTheTroll.Presentation.Notifications;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 

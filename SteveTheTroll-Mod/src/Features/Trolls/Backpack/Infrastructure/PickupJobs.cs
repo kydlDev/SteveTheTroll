@@ -2,8 +2,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Core;
-using SteveTheTroll.Core;
-using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;

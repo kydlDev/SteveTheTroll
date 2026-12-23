@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Commands;
 

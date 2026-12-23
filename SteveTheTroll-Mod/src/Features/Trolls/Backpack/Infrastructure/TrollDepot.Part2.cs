@@ -5,7 +5,6 @@ using System.Globalization;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
 

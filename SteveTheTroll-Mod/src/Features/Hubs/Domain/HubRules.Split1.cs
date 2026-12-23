@@ -1,6 +1,5 @@
 // HubRules.Split1.cs - Size split of HubRules (PROJECT_RULES 7): the members of HubRules.cs that did not fit ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Domain;
 

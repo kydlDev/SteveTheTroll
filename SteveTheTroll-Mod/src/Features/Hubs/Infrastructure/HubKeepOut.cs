@@ -2,7 +2,6 @@
 
 using System.Globalization;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;

@@ -4,7 +4,6 @@ using System;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Hub.Registration;
 
 namespace SteveTheTroll.Features.Trolls.Infrastructure;

@@ -2,7 +2,6 @@
 
 using BepInEx.Configuration;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Configuration;
 

@@ -1,6 +1,5 @@
 // TrollTaming.Split1.cs - Size split of TrollTaming (PROJECT_RULES 7): the members of TrollTaming.cs that did ...
 
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using UnityEngine;
 

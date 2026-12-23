@@ -1,7 +1,6 @@
 // RecoveryBook.cs - D-167 (spec "failure counter attached to each troll-resource pair"): per troll and per ...
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 

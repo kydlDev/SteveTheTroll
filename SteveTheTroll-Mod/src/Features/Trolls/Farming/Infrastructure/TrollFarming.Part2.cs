@@ -5,7 +5,6 @@ using System.Collections;
 using System.Reflection;
 using System;
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;
 

@@ -1,112 +1,48 @@
-// ModInstaller.cs - Composition root (MIGRATION_DECISIONS A4): the mod's KY hub page (title + Settings ...
+// ModInstaller.cs - The start and the end of the mod: its page in the F6 menu and its features.
 
-using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Core;
+using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;
-using SteveTheTroll.Presentation.Hub.Registration;
 
 namespace SteveTheTroll.Bootstrap;
 
 /// <summary>
-///     Composition root (MIGRATION_DECISIONS A4): the mod's KY hub page (title + Settings tab) and its four features in
-///     the FeatureRegistry - Slippers, Costume, Trolls, Troll Hub. Refresh runs after Install and on every config
-///     change, so a feature switched in the config starts / stops at once.
+///     Starts and stops the mod: its settings tab in the F6 menu and its features (through KydlCore's KyModInstaller).
+///     Every other tab belongs to a feature, see HubTabs.
 /// </summary>
-internal sealed class ModInstaller
+internal sealed class ModInstaller : KyModInstaller
 {
-    private const int FeatureCount = 5;
+    private const int SettingsPlace = 10;
 
-    private readonly ConfigFile _config;
+    private readonly ModContent _made;
 
-    internal ModInstaller(ConfigFile config)
+    internal ModInstaller(ConfigFile config, ModContent made) : base(Plugin.ModGuid, Plugin.ModName, config)
     {
-        _config = config;
-        Features = new FeatureRegistry(line => ModLog.Verbose(line));
+        _made = made;
+        ModLog.Verbose($"ModInstaller: made for {Title}");
     }
 
-    internal static ModInstaller Current { get; private set; }
-    internal FeatureRegistry Features { get; }
+    internal static ModInstaller Current => Find<ModInstaller>();
 
-    /// Expected outcome: true when the mod page is registered and every switched-on feature started.
-    internal bool Install(ModContent made)
+    /// <inheritdoc />
+    protected override int SettingsOrder => SettingsPlace;
+
+    /// <inheritdoc />
+    protected override IEnumerable<IFeature> CreateFeatures()
     {
-        Current = this;
-        bool page = HubTabs.RegisterModPage(_config);
-        int added = 0;
-        foreach (IFeature f in new IFeature[]
-                 {
-                     new SlippersFeature(made.Slippers), new CostumeFeature(made.Costume),
-                         new TrollsFeature(made.Trolls),
-                     new HubsFeature(made.Hubs), new RidingFeature(made.Riding)
-                 })
+        IFeature[] features =
         {
-            OperationResponse<int> r = Features.Add(f);
-            if (r.IsSuccess)
-            {
-                added++;
-            }
-            else
-            {
-                ModLog.Error("ModInstaller: " + r.Reason);
-            }
-        }
-
-        ModLog.Check("ModInstaller: features added", added, FeatureCount, 0, "");
-        return page && added == FeatureCount && Refresh();
-    }
-
-    /// Starts / stops features whose switch changed. Expected outcome: true when every switch could be applied.
-    internal bool Refresh()
-    {
-        OperationResponse<int> r = Features.Refresh();
-        if (r.Status == ResponseStatus.Failed)
-        {
-            ModLog.Warn("ModInstaller: " + r.Reason);
-        }
-        else
-        {
-            ModLog.Verbose("ModInstaller: refresh - " + r);
-        }
-
-        bool isSuccess = r.IsSuccess;
-        if (RuleLog.Due("ModInstaller.Refresh:73", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("ModInstaller.Refresh:73", RuleLog.StatusSeconds,
-                $"ModInstaller.Refresh: returns {isSuccess}");
-        }
-
-        return isSuccess;
-    }
-
-    /// Mod unload. Expected outcome: every feature stopped and the mod page removed.
-    internal bool Uninstall()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModInstaller.Uninstall: entered (tick {Environment.TickCount})");
-        }
-
-        OperationResponse<int> r = Features.StopAll();
-        bool gone = HubTabs.UnregisterModPage();
-        if (Current == this)
-        {
-            Current = null;
-        }
-
-        bool uninstall = r.IsSuccess && gone;
-        if (RuleLog.Due("ModInstaller.Uninstall:87", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("ModInstaller.Uninstall:87", RuleLog.StatusSeconds,
-                $"ModInstaller.Uninstall: returns {uninstall}");
-        }
-
-        return uninstall;
+            new SlippersFeature(_made.Slippers), new CostumeFeature(_made.Costume), new TrollsFeature(_made.Trolls),
+            new HubsFeature(_made.Hubs), new RidingFeature(_made.Riding)
+        };
+        ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
+        return features;
     }
 }

@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;
 

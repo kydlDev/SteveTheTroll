@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using UnityEngine;

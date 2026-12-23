@@ -65,22 +65,23 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         ModSettings.Bind(Config);
 
         int adminShared =
-            ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+            KyNetwork.ShareAdminOnly(ModSync.Sync,
+                Config); // network check + server-decided settings (KydlCore KyNetwork)
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
         Loc.Register(HubText.En); // D-135: Troll Hub + its sign menu
 
         // PROJECT_RULES 11: the prefabs of a part that is off at start are not added at all (switching it ON later
         // needs a restart); the features (Bootstrap.ModInstaller) switch their tabs, KY-Items entries and ticks live
-        Bundle = BundleLoader.Load();
+        Bundle = KyBundles.Load(Plugin.BundleName);
         ModContent content = ModContent.Install();
 
         new Harmony(ModGuid)
             // the patches are declared in src/Integrations/Harmony (MIGRATION_DECISIONS A5)
             .PatchAll(typeof(Plugin).Assembly);
-        _installer = new ModInstaller(Config);
+        _installer = new ModInstaller(Config, content);
         bool installed =
-            _installer.Install(content); // the KY hub page (F6) + the five features
+            _installer.Install(); // the KY hub page (F6) + the five features
         KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
         Config.SettingChanged += (s, e) =>
         {

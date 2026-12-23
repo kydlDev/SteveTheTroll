@@ -1,7 +1,6 @@
 // TrollOrderSend.cs - The attack key, step 3 (D-170, split out of TrollOrders for S3776): the pipeline said ...
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Commands;
 using SteveTheTroll.Features.Trolls.Orders.Domain;

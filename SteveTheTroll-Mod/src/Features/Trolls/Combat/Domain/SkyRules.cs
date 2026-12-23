@@ -1,7 +1,6 @@
 // SkyRules.cs - 2026-12-12 (user): trolls hit flying enemies. Game-free decisions of TrollSkyAttack: ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Domain;
 

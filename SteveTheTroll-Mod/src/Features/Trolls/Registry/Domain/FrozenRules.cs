@@ -1,7 +1,6 @@
 // FrozenRules.cs - How far the frozen-troll ladder has gone (NEXT_STEPS item 4): mildest first
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Domain;
 

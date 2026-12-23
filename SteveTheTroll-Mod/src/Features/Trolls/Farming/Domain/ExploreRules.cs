@@ -1,7 +1,6 @@
 // ExploreRules.cs - Where the troll stands and which way it walks (0 = +x, 90 = +z)
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

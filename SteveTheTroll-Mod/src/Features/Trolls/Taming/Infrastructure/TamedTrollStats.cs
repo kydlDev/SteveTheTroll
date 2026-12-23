@@ -5,7 +5,6 @@ using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
 using UnityEngine;

@@ -1,7 +1,6 @@
 // IdleRules.cs - D-144: the game-free decisions of the idle check (unit-tested; TrollIdle only reads ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

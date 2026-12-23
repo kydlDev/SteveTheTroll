@@ -1,6 +1,5 @@
 // HubData.cs - D-135 / D-138 (user 2026-10-30): the Troll Hub as the user built it - the anchored ...
 
-using SteveTheTroll.Core;
 
 // quality: data-table - about 350 pieces of measured coordinates, tuned in game; there is no logic to mutate.
 // HubRulesTests checks the rules built on it (counts, radius, floors). Kept out of quality.json "testable"

@@ -3,7 +3,6 @@
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;

@@ -1,7 +1,6 @@
 // DepotRing.cs - How far from its bed or hub the depots of a troll stand
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;

@@ -1,6 +1,5 @@
 // TrollGuard.Query.cs - Part 2 of TrollGuard (split out so the class stays under the size limit): reading and ...
 
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using UnityEngine;
 

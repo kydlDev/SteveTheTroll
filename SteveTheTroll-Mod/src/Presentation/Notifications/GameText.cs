@@ -1,6 +1,5 @@
 // GameText.cs - The game's own words and key names ("$KEY_Use", "$hud_rename") in the player's language
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Presentation.Notifications;
 

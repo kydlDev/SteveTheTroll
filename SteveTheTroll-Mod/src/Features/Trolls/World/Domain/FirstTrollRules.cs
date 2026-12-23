@@ -1,7 +1,6 @@
 // FirstTrollRules.cs - Where the player stands (x, z) and looks (forward x, z; any length, zero = north)
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.World.Domain;
 

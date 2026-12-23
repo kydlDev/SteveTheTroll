@@ -1,7 +1,6 @@
 // DepotSpread.cs - One depot chest as the spread rule sees it (read by TrollDepot.Room). Readonly struct, ...
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 

@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Ui;
 

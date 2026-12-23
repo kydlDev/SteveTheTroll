@@ -6,7 +6,6 @@ using System.Text;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Ui;
 using TMPro;
 using UnityEngine;
@@ -261,13 +260,13 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         // user 2026-11-27 (the sign and its text grew with the number of letters): the sign and the letters have ONE
         // size, whatever is written. The board is sized once per look (font, bold, italic ...) for a reference line of
         // MaxName letters, never from the name itself; a short name just sits centred on the same board
-        _text.text = style.Render(ReferenceLine, SignFonts.EmojiFont);
+        _text.text = style.Render(ReferenceLine, KyFonts.Emoji);
         _text.ForceMeshUpdate();
         float need = _text.preferredWidth;
         float have = _text.rectTransform.rect.width;
         float k = have > 0.001f ? Mathf.Clamp(need / (have * 0.95f), 1f, 40f) : 1f;
         transform.localScale = _baseScale * k;
-        _text.text = style.Render(name, SignFonts.EmojiFont);
+        _text.text = style.Render(name, KyFonts.Emoji);
         _text.ForceMeshUpdate();
         ModLog.Verbose("HubSign: drawn '" + name + "' (" + how + "), reference line "
             + need.ToString("0.0", CultureInfo.InvariantCulture) + " of " +

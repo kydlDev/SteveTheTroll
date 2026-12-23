@@ -7,7 +7,6 @@ using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Ui;

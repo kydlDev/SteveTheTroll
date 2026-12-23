@@ -1,6 +1,5 @@
 // CostumeUnlockRules.cs - T-201 (user 2026-11-03: "costume recipes learned only after first equipping the ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Costume.Domain;
 

@@ -1,6 +1,5 @@
 // BackpackData.cs - T-008b (D-053, D-057): the user's backpack construction from stt_dumpbuild (2026-10-27 ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 

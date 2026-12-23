@@ -4,7 +4,6 @@ using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Domain;
 

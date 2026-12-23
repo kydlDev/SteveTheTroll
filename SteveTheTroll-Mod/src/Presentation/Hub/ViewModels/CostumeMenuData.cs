@@ -5,7 +5,6 @@ using System.Globalization;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Integrations.Unity;

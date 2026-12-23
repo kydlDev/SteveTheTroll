@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Domain;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using UnityEngine;

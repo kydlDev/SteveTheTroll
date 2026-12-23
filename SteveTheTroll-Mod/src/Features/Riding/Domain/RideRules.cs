@@ -1,6 +1,5 @@
 // RideRules.cs - What pressing the alternative interact key on a troll does (T-213, user decisions ...
 
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Riding.Domain;
 

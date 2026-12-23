@@ -3,7 +3,6 @@
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using UnityEngine;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 

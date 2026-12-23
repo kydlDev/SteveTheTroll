@@ -1,7 +1,6 @@
 // RecoveryMachine.cs - D-167: the escalation ladder of ONE complete recovery cycle (spec 1 / 2): rage against ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 

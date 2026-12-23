@@ -6,7 +6,6 @@ using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;

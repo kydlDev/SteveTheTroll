@@ -1,7 +1,6 @@
 // TrollMessages.cs - D-047: the game's own messages about OUR trolls (follow / stay / pet in ...
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
 namespace SteveTheTroll.Presentation.Notifications;

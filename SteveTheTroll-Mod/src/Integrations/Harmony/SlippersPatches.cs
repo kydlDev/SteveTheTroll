@@ -1,7 +1,6 @@
 // SlippersPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the Slippers feature, declared here; ...
 
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 
 namespace SteveTheTroll.Integrations.Harmony;

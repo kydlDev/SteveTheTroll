@@ -1,7 +1,6 @@
 // TrollDestination.cs - Where a listed troll belongs and how far that is
 
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;

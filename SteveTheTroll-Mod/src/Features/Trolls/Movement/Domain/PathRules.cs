@@ -1,7 +1,6 @@
 // PathRules.cs - D-179 (user 2026-11-05: pathing in cluttered spots, "do 1-2 and 4 now"): the pure ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Movement.Domain;
 

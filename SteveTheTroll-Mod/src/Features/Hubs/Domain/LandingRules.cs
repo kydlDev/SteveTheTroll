@@ -1,7 +1,6 @@
 // LandingRules.cs - User 2026-12-11: a troll brought to the player (My trolls tab) while the player stands ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Hubs.Domain;
 

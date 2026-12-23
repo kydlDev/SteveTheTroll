@@ -3,7 +3,6 @@
 using System.Globalization;
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Domain;
 using UnityEngine;

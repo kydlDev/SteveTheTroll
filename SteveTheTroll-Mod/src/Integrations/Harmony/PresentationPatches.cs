@@ -1,7 +1,6 @@
 // PresentationPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the Presentation feature, declared ...
 
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Presentation.Notifications;
 
 namespace SteveTheTroll.Integrations.Harmony;

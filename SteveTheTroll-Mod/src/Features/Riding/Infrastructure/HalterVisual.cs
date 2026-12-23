@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Integrations.Unity;
 using UnityEngine;
 

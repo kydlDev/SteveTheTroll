@@ -1,6 +1,5 @@
 // FarmTiers.cs - What kind of source a tree or rock is and which tool tier it needs
 
-using SteveTheTroll.Core;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;

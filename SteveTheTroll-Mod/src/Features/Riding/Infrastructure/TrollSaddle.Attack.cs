@@ -1,7 +1,6 @@
 // TrollSaddle.Attack.cs - The rider's mouse buttons swing the troll's own weapon
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;

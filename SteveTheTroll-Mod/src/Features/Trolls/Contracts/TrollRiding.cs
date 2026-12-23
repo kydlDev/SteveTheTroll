@@ -1,7 +1,6 @@
 // TrollRiding.cs - T-213: the trolls feature does not know the riding feature; riding sets this hook so ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Contracts;
 

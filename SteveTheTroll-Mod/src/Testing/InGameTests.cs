@@ -27,18 +27,8 @@ namespace SteveTheTroll.Testing;
 internal static partial class InGameTests
 {
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound()
-    {
-        if (ModSettings.EnableMod == null)
-        {
-            return "FAIL: ModSettings.Bind did not run (EnableMod is null)";
-        }
-
-        return ModSettings.On
-            ? "PASS: EnableMod on, slippers " + ModSettings.SlippersOn + ", costume " + ModSettings.CostumeOn +
-              ", trolls " + ModSettings.TrollsOn
-            : "SKIP: EnableMod is off in the config";
-    }
+    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
+        ModSettings.DebugLog);
 
     // D-085 (TEST-037: TrollZones passed a HashSet<int> where the game wants HashSet<SectorIndex> - an exception every
     // frame): every method the mod calls through reflection is called once here with the real argument types.

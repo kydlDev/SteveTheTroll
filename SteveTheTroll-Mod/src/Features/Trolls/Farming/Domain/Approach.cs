@@ -1,7 +1,6 @@
 // Approach.cs - D-170: how the troll gets to its target this frame
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 

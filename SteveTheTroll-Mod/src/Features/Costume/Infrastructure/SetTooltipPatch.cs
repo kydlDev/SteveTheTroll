@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 
 namespace SteveTheTroll.Features.Costume.Infrastructure;

@@ -10,6 +10,5 @@
     <Reference Include="Mono.Cecil"><HintPath>$(ValheimRefs)\Mono.Cecil.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
   </ItemGroup>
 </Project>

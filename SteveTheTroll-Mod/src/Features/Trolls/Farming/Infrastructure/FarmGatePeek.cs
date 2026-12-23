@@ -1,6 +1,5 @@
 // FarmGatePeek.cs - What the farming gate would decide for a troll now, without driving it
 
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 

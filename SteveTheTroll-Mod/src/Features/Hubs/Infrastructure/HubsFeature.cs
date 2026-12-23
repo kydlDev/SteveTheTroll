@@ -5,7 +5,6 @@ using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Integrations.KydlCore;
 using SteveTheTroll.Presentation.Hub.Registration;

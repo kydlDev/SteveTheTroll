@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Application;
 using SteveTheTroll.Features.Trolls.Orders.Domain;

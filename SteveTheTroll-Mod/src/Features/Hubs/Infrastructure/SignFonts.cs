@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Ui;
 using TMPro;
 using UnityEngine;
@@ -18,87 +17,6 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal static class SignFonts
 {
-    private static readonly Dictionary<string, TMP_FontAsset> ByName = new();
-    private static readonly List<string> Names = new();
-
-    private static string _emoji;
-    private static bool _emojiChecked;
-
-    /// The game's emoji font, registered with TextMeshPro so a font tag around each emoji finds it (null = none
-    /// loaded).
-    internal static string EmojiFont
-    {
-        get
-        {
-            if (_emojiChecked)
-            {
-                return _emoji;
-            }
-
-            _emojiChecked = true;
-            if (Names.Count == 0)
-            {
-                Refresh();
-            }
-
-            foreach (string n in new[] { "NotoEmoji-Regular SDF", "NotoEmoji-Light SDF" })
-            {
-                TMP_FontAsset f;
-                if (!ByName.TryGetValue(n, out f) || f == null)
-                {
-                    continue;
-                }
-
-                MaterialReferenceManager.AddFontAsset(f);
-                _emoji = n;
-                break;
-            }
-
-            return _emoji;
-        }
-    }
-
-    internal static IList<string> All()
-    {
-        if (RuleLog.Due("SignFonts.All", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("SignFonts.All", RuleLog.StatusSeconds,
-                $"SignFonts.All: entered (tick {Environment.TickCount})");
-        }
-
-        if (Names.Count == 0)
-        {
-            Refresh();
-        }
-
-        List<string> names = Names;
-        if (RuleLog.Due("SignFonts.All:65", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("SignFonts.All:65", RuleLog.StatusSeconds, $"SignFonts.All: returns {names}");
-        }
-
-        return names;
-    }
-
-    internal static int Refresh()
-    {
-        ByName.Clear();
-        Names.Clear();
-        foreach (TMP_FontAsset f in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
-        {
-            if (f == null || string.IsNullOrEmpty(f.name) || ByName.ContainsKey(f.name))
-            {
-                continue;
-            }
-
-            ByName[f.name] = f;
-            Names.Add(f.name);
-        }
-
-        Names.Sort(StringComparer.OrdinalIgnoreCase);
-        ModLog.Verbose("SignFonts: " + Names.Count + " TextMeshPro font(s) loaded");
-        return Names.Count;
-    }
 
     internal static string Apply(TMP_Text text, SignStyle style, TMP_FontAsset defFont, float size)
     {
@@ -113,12 +31,7 @@ internal static class SignFonts
             return RuleLog.Decision("SignFonts.Apply:93", "no text object");
         }
 
-        TMP_FontAsset f = null;
-        if (!string.IsNullOrEmpty(style.Font) && (!ByName.TryGetValue(style.Font, out f) || f == null))
-        {
-            Refresh();
-            ByName.TryGetValue(style.Font, out f);
-        }
+        TMP_FontAsset f = KyFonts.Find(style.Font);
 
         text.font = f != null ? f : defFont;
         text.enableAutoSizing = false;

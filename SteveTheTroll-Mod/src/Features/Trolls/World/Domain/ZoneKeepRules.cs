@@ -1,7 +1,6 @@
 // ZoneKeepRules.cs - Game-free rule for TrollZones (NEXT_STEPS item 1): which zones the game already ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.World.Domain;
 

@@ -1,7 +1,6 @@
 // TrollsTamingPatches.cs - MIGRATION_DECISIONS A5: every Harmony patch of the TrollsTaming feature, declared ...
 
 using HarmonyLib;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 
 namespace SteveTheTroll.Integrations.Harmony;

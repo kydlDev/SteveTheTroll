@@ -4,7 +4,6 @@ using System.Runtime.CompilerServices;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using UnityEngine;
 

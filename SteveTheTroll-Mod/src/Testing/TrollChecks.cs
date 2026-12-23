@@ -1,6 +1,5 @@
 // TrollChecks.cs - In-game checks of the tamed trolls: home spots, no-hit zone and immunities
 
-using SteveTheTroll.Core;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;

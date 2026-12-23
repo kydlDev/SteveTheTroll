@@ -6,7 +6,6 @@ using System.Reflection;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
