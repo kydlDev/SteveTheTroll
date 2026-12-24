@@ -25,7 +25,7 @@ public class RecoveryV2Tests
     [Test]
     public void NotStuck_SuccessWithNone()
     {
-        var input = Walking with { Now = 0f, StuckSeconds = Stuck - 0.1f };
+        RecoveryInput input = Walking with { Now = 0f, StuckSeconds = Stuck - 0.1f };
         OperationResponse<RecoveryDecision> r = new RecoveryPipeline().Evaluate(input);
         using (Assert.EnterMultipleScope())
         {
@@ -38,7 +38,7 @@ public class RecoveryV2Tests
     public void DeadTroll_Ignored_MachineUntouched()
     {
         var p = new RecoveryPipeline();
-        var input = Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true, IsAlive = false };
+        RecoveryInput input = Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true, IsAlive = false };
         OperationResponse<RecoveryDecision> r = p.Evaluate(input);
         using (Assert.EnterMultipleScope())
         {
@@ -53,7 +53,7 @@ public class RecoveryV2Tests
     public void NotOwner_Rejected_MachineUntouched()
     {
         var p = new RecoveryPipeline();
-        var input = Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true, IsOwner = false };
+        RecoveryInput input = Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true, IsOwner = false };
         OperationResponse<RecoveryDecision> r = p.Evaluate(input);
         using (Assert.EnterMultipleScope())
         {
@@ -217,7 +217,7 @@ public class RecoveryV2Tests
         p.Evaluate(Walking with { Now = 13f, LegDone = true });
         using (Assert.EnterMultipleScope())
         {
-            var input = Walking with { Now = 14f, StuckSeconds = 0f };
+            RecoveryInput input = Walking with { Now = 14f, StuckSeconds = 0f };
             input = input with { SustainedSeconds = StuckRules.SustainedReset };
             Assert.That(x.Execute(Decide(p, input)).Value,
                 Is.EqualTo(RecoveryCmd.CycleReset));
@@ -245,7 +245,7 @@ public class RecoveryV2Tests
         var log = new List<string>();
         var o = new Owner();
         RecoveryExecutor x = Exec(o, log);
-        var input = Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true };
+        RecoveryInput input = Walking with { Now = 0f, StuckSeconds = Stuck, Rageable = true };
         RecoveryDecision d = Decide(new RecoveryPipeline(), input);
         o.Mine = false; // ownership moved to another peer between the decision and the execution
         OperationResponse<RecoveryCmd> r = x.Execute(d);

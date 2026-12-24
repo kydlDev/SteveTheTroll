@@ -41,7 +41,7 @@ public class OrdersV2Tests
     [Test]
     public void Pipeline_NoKey_Ignored_Silently()
     {
-        var input = Pressed with { KeyPressed = false, HasTroll = false };
+        OrderInput input = Pressed with { KeyPressed = false, HasTroll = false };
         OperationResponse<OrderKind> r = new OrderPipeline().Evaluate(input);
         using (Assert.EnterMultipleScope())
         {
@@ -67,7 +67,7 @@ public class OrdersV2Tests
     [Test]
     public void Pipeline_NoTroll_Rejected_BeforeSteer()
     {
-        var input = Pressed with { HasTroll = false, CanSteer = false };
+        OrderInput input = Pressed with { HasTroll = false, CanSteer = false };
         OperationResponse<OrderKind> r = new OrderPipeline().Evaluate(input);
         using (Assert.EnterMultipleScope())
         {

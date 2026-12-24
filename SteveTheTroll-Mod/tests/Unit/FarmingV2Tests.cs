@@ -25,7 +25,7 @@ public class FarmingV2Tests
     [Test]
     public void Gate_Dead_Stops_BeforeEverything()
     {
-        var input = Free with { Alive = false, FollowOrder = true, Fighting = true };
+        FarmGateInput input = Free with { Alive = false, FollowOrder = true, Fighting = true };
         input = input with { RecoveryBusy = true };
         Assert.That(FarmGateRules.Decide(input),
             Is.EqualTo(FarmAction.Stop));
