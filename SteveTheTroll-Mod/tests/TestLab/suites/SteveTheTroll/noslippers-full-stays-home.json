@@ -94,7 +94,7 @@
         {
             "check": "logContains",
             "source": "SteveTheTroll",
-            "text": "walks back to where it farmed",
+            "text": "m back to where it farmed",
             "expect": false
         },
         {

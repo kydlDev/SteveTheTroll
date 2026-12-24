@@ -164,11 +164,6 @@ internal sealed partial class TrollFarmer
 
     private bool OnGoHome()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"TrollFarmer.OnGoHome: entered (tick {Environment.TickCount})");
-        }
-
         bool goHome = _trip.GoHome(_ai, _dt);
         if (RuleLog.Due("TrollFarmer.OnGoHome:617", RuleLog.StatusSeconds))
         {

@@ -17,6 +17,12 @@
   ],
   "configOverrides": [
     {
+      "guid": "com.drakemods.testlab",
+      "section": "Logging",
+      "key": "MaxLines",
+      "value": "20000"
+    },
+    {
       "guid": "com.kydldev.KydlTools",
       "section": "SteveTheTroll - TrollTamed",
       "key": "RageRange",

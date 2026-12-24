@@ -146,7 +146,9 @@ internal static class ItemKit
 
         // station, level, amount and ingredients are settings the server's admin decides; these values are the defaults
         bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution, "Recipe - " + key);
-        ModLog.Verbose($"ItemKit.Publish: the recipe of {key} is a setting: {recipeBound}");
+        // bound after the plugin's own registration: the texts of these settings join the translation table
+        int texts = recipeBound ? KyConfigText.Register(Plugin.Instance.Config) : 0;
+        ModLog.Verbose($"ItemKit.Publish: the recipe of {key} is a setting: {recipeBound}, {texts} config text(s)");
         KyResult r = KyItems.Contribute(contribution);
         if (!r.Accepted)
         {

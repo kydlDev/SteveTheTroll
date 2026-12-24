@@ -195,10 +195,10 @@
                                     "args":  {
                                                  "mod":  "com.kydldev.SteveTheTroll"
                                              },
-                                    "expect":  5
+                                    "expect":  6
                                 },
                       "timeout":  1,
-                      "label":  "the hub shows 5 tabs before the first-time gates are opened (user, 2026-11-16: counted as the game shows them; the gates then open the rest, see the next steps)"
+                      "label":  "the hub shows 6 tabs before the first-time gates are opened (the Recipe tab is new in 2.0.6; user, 2026-11-16: counted as the game shows them; the gates then open the rest, see the next steps)"
                   },
                   {
                       "do":  "hook",
@@ -217,10 +217,10 @@
                                     "args":  {
                                                  "mod":  "com.kydldev.SteveTheTroll"
                                              },
-                                    "min":  7
+                                    "min":  8
                                 },
                       "timeout":  8,
-                      "label":  "within 8 s (HubTabs.Tick runs every 2 s) all 7 tabs are in the hub"
+                      "label":  "within 8 s (HubTabs.Tick runs every 2 s) all 8 tabs are in the hub"
                   },
                   {
                       "do":  "hook",
