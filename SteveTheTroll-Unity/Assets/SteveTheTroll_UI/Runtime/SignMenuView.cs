@@ -1,6 +1,5 @@
 // SignMenuView.cs - What the sign menu needs from the outside: the game (HubSignMenu in the mod) or the ...
 
-using System;
 using System.Collections.Generic;
 using KydlCore.Ui;
 using UnityEngine;
@@ -13,8 +12,8 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal interface ISignMenuHost
 {
-    IList<string> Fonts(); // every font that can be chosen ("" = default is added by the view)
     int MaxLetters { get; }
+    IList<string> Fonts(); // every font that can be chosen ("" = default is added by the view)
     string T(string key, params string[] args); // localized text
     void Preview(string name, SignStyle style); // show the not-yet-saved look on the sign
     void Save(string name, SignStyle style);
@@ -192,11 +191,11 @@ internal sealed class SignMenuView
             })));
         _content.Add(UiControls.Row(_host.T("stevethetroll_sign_spacing"),
             UiControls.Slider(-TightestSpacing, WidestSpacing, Style.Spacing,
-            "0", v =>
-            {
-                Style.Spacing = v;
-                Changed("spacing");
-            })));
+                "0", v =>
+                {
+                    Style.Spacing = v;
+                    Changed("spacing");
+                })));
         UiLog.Verbose("SignMenuView.AddPlacePart: added");
     }
 

@@ -1,9 +1,9 @@
 // CostumeDetailsBuilder.cs - D-080 Costume tab: detail blocks - the set (worn x / 4, effects), one block per piece ...
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace SteveTheTroll.Ui;

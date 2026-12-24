@@ -2,16 +2,21 @@
 
 ## 2.0.6
 
+### New
+- **Your own recipes:** station, station level, amount and ingredients of every item and piece are settings. Only the server's admin can change them; the other players get the server's values.
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/SteveTheTroll/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line. That includes the name and description of the troll depot.
+- `[Trolls] AttackKey` can have Shift, Ctrl or Alt in front. Your old value still works.
+
+### Fixed
+- A broken translation of the backpack line can no longer cause an error.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/SteveTheTroll/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
-- The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
-- The recipe of every item and piece of the mod (station, station level, amount and ingredients) is a setting in the config file and in the F6 menu. Only the server's admin can change it; the other players get the server's values.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
 - The troll halter has new leather, metal and wood textures, all drawn for this mod.
-- Internal clean-up: no code-analysis suppressions are left.
-- `[Trolls] AttackKey` is now a shortcut setting (like other KydlDev keys): your old value, for example `Mouse3`, still works as it is; you can now also add Shift / Ctrl / Alt in front. KydlCore's key-conflict window knows the key only acts when you order a tamed troll.
-- The Troll depot piece name and description are translatable like the rest of the mod's texts.
-- A broken translated text for the backpack line can no longer cause an error; the numbers are put in place directly.
+- README: much shorter. The details about hubs, rage, stuck trolls and riding are in the FAQ.
+
+### Testing
+- Checks of this build are still running
 
 ## 2.0.5
 

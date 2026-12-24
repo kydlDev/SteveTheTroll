@@ -16,19 +16,6 @@ namespace SteveTheTroll.Ui;
 /// </summary>
 internal sealed class SignStyle
 {
-    // the keys whose value is taken as it is
-    private static readonly Dictionary<string, Action<SignStyle, string>> Setters = new()
-    {
-        { "font", (s, val) => s.Font = val },
-        { "size", (_, _) => { } }, // old pool-sign styles carry a size: ignored
-        { "b", (s, val) => s.Bold = val == "1" },
-        { "i", (s, val) => s.Italic = val == "1" },
-        { "u", (s, val) => s.Underline = val == "1" },
-        { "s", (s, val) => s.Strike = val == "1" },
-        { "up", (s, val) => s.Upper = val == "1" },
-        { "al", (s, val) => s.Align = val == "l" || val == "r" ? val[0] : 'c' }
-    };
-
     private const float WidestSpacing = 50f;
     private const int DigitsPerChannel = 2;
     private const int FirstArrow = 0x2190;
@@ -41,6 +28,19 @@ internal sealed class SignStyle
     private const int Third = 2;
 
     internal const int Version = 1;
+
+    // the keys whose value is taken as it is
+    private static readonly Dictionary<string, Action<SignStyle, string>> Setters = new()
+    {
+        { "font", (s, val) => s.Font = val },
+        { "size", (_, _) => { } }, // old pool-sign styles carry a size: ignored
+        { "b", (s, val) => s.Bold = val == "1" },
+        { "i", (s, val) => s.Italic = val == "1" },
+        { "u", (s, val) => s.Underline = val == "1" },
+        { "s", (s, val) => s.Strike = val == "1" },
+        { "up", (s, val) => s.Upper = val == "1" },
+        { "al", (s, val) => s.Align = val == "l" || val == "r" ? val[0] : 'c' }
+    };
 
     internal readonly SortedDictionary<int, string>
         Letters = new(); // letter index -> #RRGGBB (letters not listed use Color)
