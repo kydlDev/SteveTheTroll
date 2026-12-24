@@ -145,7 +145,7 @@ internal static class RideInteract
     private static string WithRideLine(string text, MountVerdict v)
     {
         string key = GameText.Of("[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ");
-        string line = key + (v == MountVerdict.Mount ? "Ride" : "Get off");
+        string line = key + Loc.T(v == MountVerdict.Mount ? "stevethetroll_ride" : "stevethetroll_ride_getoff");
         string rename = GameText.Of("$hud_rename");
         string[] lines = text.Split('\n');
         int at = rename.Length > 0 ? Array.FindIndex(lines, l => l.Contains(rename)) : -1;

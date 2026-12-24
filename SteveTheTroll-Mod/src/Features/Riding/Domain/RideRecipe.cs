@@ -11,7 +11,8 @@ namespace SteveTheTroll.Features.Riding.Domain;
 internal static class RideRecipe
 {
     internal const string PrefabName = "STT_TrollHalter";
-    internal const string DisplayName = "Troll Halter and Seat";
+    internal const string NameKey = "stevethetroll_halter";
+    internal const string DescriptionKey = "stevethetroll_halter_desc";
     internal const int StationLevel = 3;
     internal const int MaxQuality = 1;
 

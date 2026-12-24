@@ -46,10 +46,8 @@ internal static class RideItem
         _added = true;
         var cfg = new ItemSpec
         {
-            Name = RideRecipe.DisplayName,
-            Description =
-                "A leather halter with a bit and a high seat for a tamed troll. Craft it at a workbench of level 3, " +
-                "keep it in your inventory, then use the alternative interact key on your troll to climb up.",
+            Name = Loc.Token(RideRecipe.NameKey),
+            Description = Loc.Token(RideRecipe.DescriptionKey),
             CraftingStation = "piece_workbench",
             MinStationLevel = RideRecipe.StationLevel
         };

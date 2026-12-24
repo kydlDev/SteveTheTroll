@@ -33,7 +33,7 @@ internal sealed class BackpackChest : MonoBehaviour, Hoverable, Interactable
         }
 
         Tameable t = Troll != null ? Troll.GetComponent<Tameable>() : null;
-        string n = t != null ? t.GetHoverName() : "Troll";
+        string n = t != null ? t.GetHoverName() : GameText.Of("$enemy_troll");
         string getHoverName = Loc.T("stevethetroll_backpack_hover", n);
         if (RuleLog.Due("BackpackChest.GetHoverName:38", RuleLog.StatusSeconds))
         {
