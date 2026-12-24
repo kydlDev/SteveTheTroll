@@ -1,5 +1,6 @@
 // HomeAndNoHitTests.cs - D-097: home spots on a ring 15 m around the bed (never on top of it); no-hit circle ...
 
+using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -63,7 +64,7 @@ public class HomeAndNoHitTests
     public void DepotRing(float toBed, bool expected)
     {
         Assert.That(
-            (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "InRing", toBed, 15f,
+            DepotRules.InRing(toBed, 15f,
                 50f), Is.EqualTo(expected));
     }
 
@@ -72,7 +73,7 @@ public class HomeAndNoHitTests
     public void DepotSpacing(float d, bool expected)
     {
         Assert.That(
-            (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "FarEnough", d, 12f),
+            DepotRules.FarEnough(d, 12f),
             Is.EqualTo(expected));
     }
 
@@ -84,7 +85,7 @@ public class HomeAndNoHitTests
     public void DepotBusy(float d, bool expected)
     {
         Assert.That(
-            (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "Crowded", d, 10f),
+            DepotRules.Crowded(d, 10f),
             Is.EqualTo(expected));
     }
 
@@ -92,7 +93,7 @@ public class HomeAndNoHitTests
     public void DepotSpacing_MoreThanTheBusyRing()
     {
         float spacing =
-            (float)ModAssembly.GetStatic("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "StackSpacing");
+            DepotRules.StackSpacing;
         Assert.That(spacing, Is.GreaterThan(10f), "a troll unloading at one stack does not block the next one");
     }
 
@@ -100,9 +101,9 @@ public class HomeAndNoHitTests
     public void DepotSpacing_FitsTheFootprintAndTheGap()
     {
         float halfX = (float)ModAssembly.GetStatic("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotData", "HalfX");
-        float gap = (float)ModAssembly.GetStatic("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "Gap");
+        float gap = DepotRules.Gap;
         float spacing =
-            (float)ModAssembly.GetStatic("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "StackSpacing");
+            DepotRules.StackSpacing;
         Assert.That(spacing, Is.GreaterThanOrEqualTo(2f * halfX + gap), "two stacks side by side keep the walking gap");
     }
 
@@ -131,8 +132,7 @@ public class HomeAndNoHitTests
     public void DepotReserved(int holder, float at, int me, float now, bool expected)
     {
         Assert.That(
-            (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "ReservedByOther",
-                holder, at, me, now, 90f), Is.EqualTo(expected));
+            DepotRules.ReservedByOther(holder, at, me, now, 90f), Is.EqualTo(expected));
     }
 
     [TestCase(4, 4, false, false, false, true)] // all empty
@@ -144,7 +144,7 @@ public class HomeAndNoHitTests
     public void DepotDismantle(int chests, int empty, bool inUse, bool reserved, bool above, bool expected)
     {
         Assert.That(
-            (bool)ModAssembly.Call("SteveTheTroll.Features.Trolls.Backpack.Domain.DepotRules", "Dismantle", chests,
+            DepotRules.Dismantle(chests,
                 empty, inUse, reserved, above), Is.EqualTo(expected));
     }
 }

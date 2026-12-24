@@ -22,13 +22,6 @@ public class BreakRulesTests
         Assert.That(BreakRules.TrollHitDamagesPiece(tamedTroll, playerBuilt), Is.EqualTo(expected));
     }
 
-    private const string T = "SteveTheTroll.Features.Trolls.Combat.Domain.BreakRules";
-
-    private static object Call(string m, params object[] a)
-    {
-        return ModAssembly.Call(T, m, a);
-    }
-
     [TestCase("YggaShoot1(Clone)", true)]
     [TestCase("yggashoot_log", true)]
     [TestCase("AshlandsTree6_big", true)]
@@ -44,19 +37,19 @@ public class BreakRulesTests
     [TestCase(null, false)]
     public void ClubTarget_ByName(string name, bool expected)
     {
-        Assert.That((bool)Call("ClubTarget", name, false), Is.EqualTo(expected));
+        Assert.That(BreakRules.ClubTarget(name, false), Is.EqualTo(expected));
     }
 
     [Test]
     public void TimberwoodItem_IsFrostwood()
     {
-        Assert.That(ModAssembly.GetStatic(T, "TimberwoodItem"), Is.EqualTo("Frostwood"));
+        Assert.That(BreakRules.TimberwoodItem, Is.EqualTo("Frostwood"));
     }
 
     [Test]
     public void ClubTarget_TimberDrops_Counts()
     {
-        Assert.That((bool)Call("ClubTarget", "SomeNorthTree", true), Is.True);
+        Assert.That(BreakRules.ClubTarget("SomeNorthTree", true), Is.True);
     }
 
     [TestCase("Frostwood", true)]
@@ -68,7 +61,7 @@ public class BreakRulesTests
     [TestCase(null, false)]
     public void TimberDrop(string item, bool expected)
     {
-        Assert.That((bool)Call("TimberDrop", item), Is.EqualTo(expected));
+        Assert.That(BreakRules.TimberDrop(item), Is.EqualTo(expected));
     }
 
     [TestCase("Ashlands_Wall_2x2(Clone)", true)]
@@ -78,7 +71,7 @@ public class BreakRulesTests
     [TestCase("stone_wall_4x2", false)]
     public void FortressWall(string name, bool expected)
     {
-        Assert.That((bool)Call("FortressWall", name), Is.EqualTo(expected));
+        Assert.That(BreakRules.FortressWall(name), Is.EqualTo(expected));
     }
 
     [TestCase(1, false)]
@@ -87,7 +80,7 @@ public class BreakRulesTests
     [TestCase(4, true)]
     public void BreaksWalls_TwoStarsUp(int level, bool expected)
     {
-        Assert.That((bool)Call("BreaksWalls", level), Is.EqualTo(expected));
+        Assert.That(BreakRules.BreaksWalls(level), Is.EqualTo(expected));
     }
 
     [TestCase("DN_gammeltroll(Clone)", true)]
@@ -100,19 +93,19 @@ public class BreakRulesTests
     [TestCase("", false)]
     public void PetrifiedGammeltroll(string name, bool expected)
     {
-        Assert.That((bool)Call("PetrifiedGammeltroll", name), Is.EqualTo(expected));
+        Assert.That(BreakRules.PetrifiedGammeltroll(name), Is.EqualTo(expected));
     }
 
     [Test]
     public void PrefabName_StripsClone()
     {
-        Assert.That(Call("PrefabName", " giant_ribs (Clone)"), Is.EqualTo("giant_ribs"));
+        Assert.That(BreakRules.PrefabName(" giant_ribs (Clone)"), Is.EqualTo("giant_ribs"));
     }
 
     [Test]
     public void PrefabName_Null_Empty()
     {
-        Assert.That(Call("PrefabName", new object[] { null }), Is.EqualTo(""));
+        Assert.That(BreakRules.PrefabName(null), Is.EqualTo(""));
     }
 
     [TestCase(150f, 50f, 50f, 150f)]
@@ -121,7 +114,7 @@ public class BreakRulesTests
     [TestCase(-5f, -1f, -2f, 0f)]
     public void BreakDamage_Highest(float a, float b, float c, float expected)
     {
-        Assert.That((float)Call("BreakDamage", a, b, c), Is.EqualTo(expected));
+        Assert.That(BreakRules.BreakDamage(a, b, c), Is.EqualTo(expected));
     }
 
     [TestCase(false, 0f, "Log")]
@@ -132,7 +125,7 @@ public class BreakRulesTests
     [TestCase(true, 0.99f, "Log")]
     public void BoostedSet(bool set, float roll, string expected)
     {
-        Assert.That(Call("BoostedSet", set, roll), Is.EqualTo(expected));
+        Assert.That(BreakRules.BoostedSet(set, roll), Is.EqualTo(expected));
     }
 
     [TestCase(0, 15, true)]
@@ -143,7 +136,7 @@ public class BreakRulesTests
     [TestCase(1, 0, false)]
     public void MayTameMore(int living, int cap, bool expected)
     {
-        Assert.That((bool)Call("MayTameMore", living, cap), Is.EqualTo(expected));
+        Assert.That(BreakRules.MayTameMore(living, cap), Is.EqualTo(expected));
     }
 
     [TestCase(100f, 0.75f, 25f)]
@@ -154,7 +147,7 @@ public class BreakRulesTests
     [TestCase(-10f, 0.5f, 0f)]
     public void StaggerTaken(float dmg, float res, float expected)
     {
-        Assert.That((float)Call("StaggerTaken", dmg, res), Is.EqualTo(expected).Within(0.0001f));
+        Assert.That(BreakRules.StaggerTaken(dmg, res), Is.EqualTo(expected).Within(0.0001f));
     }
 
     // vanilla troll: swim 1.5, run 6 (x1.25 tamed not included here)
@@ -166,7 +159,7 @@ public class BreakRulesTests
     [TestCase(true, 30f, 18f)]
     public void SwimSpeed(bool following, float player, float expected)
     {
-        Assert.That((float)Call("SwimSpeed", 1.5f, 6f, 3f, following, player, 0f, 0f),
+        Assert.That(BreakRules.SwimSpeed(1.5f, 6f, 3f, following, player, 0f, 0f),
             Is.EqualTo(expected).Within(0.0001f));
     }
 
@@ -181,14 +174,14 @@ public class BreakRulesTests
     [TestCase(5f, 0f, -1f, 5f)]
     public void SwimSpeed_FollowAdvantage(float player, float distance, float advantage, float expected)
     {
-        Assert.That((float)Call("SwimSpeed", 1.5f, 6f, 3f, true, player, distance, advantage),
+        Assert.That(BreakRules.SwimSpeed(1.5f, 6f, 3f, true, player, distance, advantage),
             Is.EqualTo(expected).Within(0.0001f));
     }
 
     [Test]
     public void SwimSpeed_MaxBelowSwim_KeepsSwim()
     {
-        Assert.That((float)Call("SwimSpeed", 2f, 1f, 1f, false, 0f, 0f, 0f), Is.EqualTo(2f));
+        Assert.That(BreakRules.SwimSpeed(2f, 1f, 1f, false, 0f, 0f, 0f), Is.EqualTo(2f));
     }
 
     // D-129: wading from 1.5 m, leaving below 1.2 m, never while swimming
@@ -203,14 +196,14 @@ public class BreakRulesTests
     [TestCase(false, -2f, false, false)]
     public void Wading(bool was, float depth, bool swimming, bool expected)
     {
-        Assert.That((bool)Call("Wading", was, depth, 1.5f, swimming), Is.EqualTo(expected));
+        Assert.That(BreakRules.Wading(was, depth, 1.5f, swimming), Is.EqualTo(expected));
     }
 
     [TestCase(true, 3f)]
     [TestCase(false, 1.25f)]
     public void MoveFactor(bool wading, float expected)
     {
-        Assert.That((float)Call("MoveFactor", wading, 1.25f, 3f), Is.EqualTo(expected));
+        Assert.That(BreakRules.MoveFactor(wading, 1.25f, 3f), Is.EqualTo(expected));
     }
 
     // D-131: in water = swimming or deeper than knee deep (0.4 m); ring 15 m +- 1.5 m; catch-up counts the distance
@@ -221,7 +214,7 @@ public class BreakRulesTests
     [TestCase(-1f, false, false)]
     public void InWater(float depth, bool swimming, bool expected)
     {
-        Assert.That((bool)Call("InWater", depth, swimming), Is.EqualTo(expected));
+        Assert.That(BreakRules.InWater(depth, swimming), Is.EqualTo(expected));
     }
 
     [TestCase(13.49f, false)]
@@ -232,7 +225,7 @@ public class BreakRulesTests
     [TestCase(3f, false)]
     public void HoldsRing(float distance, bool expected)
     {
-        Assert.That((bool)Call("HoldsRing", distance, 15f), Is.EqualTo(expected));
+        Assert.That(BreakRules.HoldsRing(distance, 15f), Is.EqualTo(expected));
     }
 
     [TestCase(20f, 15f, 5f)]
@@ -241,7 +234,7 @@ public class BreakRulesTests
     [TestCase(5f, -1f, 5f)]
     public void BehindRing(float distance, float keep, float expected)
     {
-        Assert.That((float)Call("BehindRing", distance, keep), Is.EqualTo(expected));
+        Assert.That(BreakRules.BehindRing(distance, keep), Is.EqualTo(expected));
     }
 
     [Test]
@@ -249,11 +242,11 @@ public class BreakRulesTests
     {
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(ModAssembly.GetStatic(T, "GlobalTameCap"), Is.EqualTo(15));
-            Assert.That(ModAssembly.GetStatic(T, "SetStaggerResistance"), Is.EqualTo(0.75f));
-            Assert.That(ModAssembly.GetStatic(T, "WadeDepth"), Is.EqualTo(1.5f));
-            Assert.That(ModAssembly.GetStatic(T, "WadeFactor"), Is.EqualTo(3f));
-            Assert.That(ModAssembly.GetStatic(T, "WaterKeepDistance"), Is.EqualTo(15f));
+            Assert.That(BreakRules.GlobalTameCap, Is.EqualTo(15));
+            Assert.That(BreakRules.SetStaggerResistance, Is.EqualTo(0.75f));
+            Assert.That(BreakRules.WadeDepth, Is.EqualTo(1.5f));
+            Assert.That(BreakRules.WadeFactor, Is.EqualTo(3f));
+            Assert.That(BreakRules.WaterKeepDistance, Is.EqualTo(15f));
         }
     }
 }
