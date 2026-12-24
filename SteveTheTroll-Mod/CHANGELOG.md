@@ -16,7 +16,12 @@
 - README: much shorter. The details about hubs, rage, stuck trolls and riding are in the FAQ.
 
 ### Testing
-- Checks of this build are still running
+- Unit tests: 1643 (23 of them check a rule with random values, FsCheck)
+- Integration tests: 99
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 93.3% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 18, all inside their time limits
+- TestLab tests: 136 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 2.0.5
 
