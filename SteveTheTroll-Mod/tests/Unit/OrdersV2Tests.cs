@@ -14,10 +14,8 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class OrdersV2Tests
 {
-    private static readonly OrderInput Pressed = new()
-    {
-        KeyPressed = true, PlayerAlive = true, HasTroll = true, CanSteer = true
-    };
+    private static readonly OrderInput KeyDown = new() { KeyPressed = true, PlayerAlive = true };
+    private static readonly OrderInput Pressed = KeyDown with { HasTroll = true, CanSteer = true };
 
     [Test]
     public void Rules_CreatureBeatsSource()

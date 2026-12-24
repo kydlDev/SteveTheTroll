@@ -64,10 +64,8 @@ public class HubsV2Tests
             Is.EqualTo(HubAssignmentPipeline.NoOwner));
     }
 
-    private static readonly HubReturnInput Away = new()
-    {
-        TrollOwner = true, HasHub = true, Distance = 2100f, OwnerWears = true
-    };
+    private static readonly HubReturnInput OwnedWithHub = new() { TrollOwner = true, HasHub = true };
+    private static readonly HubReturnInput Away = OwnedWithHub with { Distance = 2100f, OwnerWears = true };
 
     [Test]
     public void Start_FarFromHub_Starts()
