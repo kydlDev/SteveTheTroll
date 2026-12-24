@@ -200,7 +200,15 @@ internal static class UiText
         {
             "stevethetroll_focus_following",
             "Your troll is following you. Press E on it so it stays, or press Go farm - then it farms {0}."
-        }
+        },
+        { "stevethetroll_halter", "Troll Halter and Seat" },
+        {
+            "stevethetroll_halter_desc",
+            "A leather halter with a bit and a high seat for a tamed troll. Craft it at a workbench of level 3, keep " +
+            "it in your inventory, then use the alternative interact key on your troll to climb up."
+        },
+        { "stevethetroll_ride", "Ride" },
+        { "stevethetroll_ride_getoff", "Get off" }
     };
 
 
