@@ -1,8 +1,8 @@
 // HomeAndNoHitTests.cs - D-097: home spots on a ring 15 m around the bed (never on top of it); no-hit circle ...
 
-using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using System.Collections.Generic;
 using System.Globalization;
+using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
 
 namespace SteveTheTroll.Tests.Unit;
