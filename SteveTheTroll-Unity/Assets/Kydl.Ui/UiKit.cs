@@ -1,6 +1,7 @@
+// UiKit.cs - SHARED UI KIT of all the user's mods (KydlCore.Ui in the shared workspace)
+
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
@@ -20,24 +21,17 @@ namespace KydlCore.Ui;
 ///     scrollbar. Every font falls back to the game's NotoEmoji font (emoji in any font). All looks are inline styles:
 ///     a game build has no USS importer / default theme. The panel scales with the screen height (1080p ref).
 /// </summary>
-[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification =
-        "Set once while the plugin starts (or swapped by tests); the other mods read them, so they cannot be readonly")]
 public static partial class UiKit
 {
+    private const int NameExtra = 2;
+
+    // above every canvas of the game (the highest, the loading / menu layer, is 12000): the F6 menu and every KydlDev
+    // window draw in front of inventory, crafting, map and the Escape menu (user 2026-12-19)
+    private const int SortingOrderAboveGame = 20000;
+    private const float TimeValue0_12 = 0.12f;
+
     // sizes (FollowPlayer: 12 - 26; user: "a bit bigger")
     internal const int TitleSize = 34;
-
-    /// <summary>
-    ///     Text sizes in px at the 1080p reference: section titles, normal text, button text, small text and notes.
-    /// </summary>
-    public const int SectionSize = 24, FontSize = 22, ButtonSize = 21, SmallSize = 18;
-
-    /// <summary>
-    ///     Text size of the NAMES (setting and switch names). KydlCore build: a little bigger than normal text instead
-    ///     of bold (D-043); the others = FontSize.
-    /// </summary>
-    public const int NameSize = FontSize + 2;
 
     // window height and top edge in % of the screen (the window is centred up and down); KydlCore build: 80% high
     // (D-048), the others 70%
@@ -51,11 +45,6 @@ public static partial class UiKit
     private const string TextFontName = "NotoSansSC-Regular";
 
     private const int ChipSize = 24;
-
-    /// <summary>
-    ///     Marks a colour chip: its text colour is the player's choice, the one text colour the hub does not replace.
-    /// </summary>
-    public const string ChipClass = "kydl-colour-chip";
 
     // palette (from FollowPlayer's Theme; dim text a little brighter: the user found grey notes hard to read)
     /// <summary>Window / panel background (Panel) and the lighter row and button background (PanelLight).</summary>
@@ -96,11 +85,6 @@ public static partial class UiKit
     /// </summary>
     public static readonly Color TabColor = new(219 / 255f, 33 / 255f, 33 / 255f, 1f);
 
-    /// Who owns this panel (the mod's name: GameObject name and log lines). Set it before the first window
-    /// (Plugin.Awake);
-    /// default = the DLL name.
-    public static string Owner = typeof(UiKit).Assembly.GetName().Name;
-
     private static UIDocument _doc;
     private static Font _bodyFont, _titleFont;
     private static FontAsset _bodyAsset, _titleAsset;
@@ -114,6 +98,32 @@ public static partial class UiKit
 
     /// <summary>The colour of a good / a bad value (enough of something / not enough).</summary>
     public static readonly Color Good = new(0.62f, 0.92f, 0.50f, 1f), Bad = new(1f, 0.50f, 0.45f, 1f);
+
+    /// <summary>
+    ///     Text sizes in px at the 1080p reference: section titles, normal text, button text, small text and notes.
+    /// </summary>
+    public static int SectionSize { get; } = 24;
+
+    public static int FontSize { get; } = 22;
+
+    public static int ButtonSize { get; } = 21;
+
+    public static int SmallSize { get; } = 18;
+
+    /// <summary>
+    ///     Text size of the NAMES (setting and switch names). KydlCore build: a little bigger than normal text instead
+    ///     of bold (D-043); the others = FontSize.
+    /// </summary>
+    public static int NameSize { get; } = FontSize + NameExtra;
+
+    /// <summary>
+    ///     Marks a colour chip: its text colour is the player's choice, the one text colour the hub does not replace.
+    /// </summary>
+    public static string ChipClass { get; } = "kydl-colour-chip";
+
+    /// Who owns this panel (the mod's name: GameObject name and log lines). Set it before the first window
+    /// (Plugin.Awake); default = the DLL name.
+    public static string Owner { get; set; } = typeof(UiKit).Assembly.GetName().Name;
 
     /// The panel's settings (the Unity preview renders the panel into a texture through them).
     public static PanelSettings Settings { get; private set; }
@@ -159,7 +169,7 @@ public static partial class UiKit
             settings.referenceResolution = new Vector2Int(1920, 1080);
             settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             settings.match = 1f; // by height: ultrawide screens get the same text size as 16:9
-            settings.sortingOrder = 500;
+            settings.sortingOrder = SortingOrderAboveGame;
             Settings = settings;
             var go = new GameObject($"Kydl_UI_{Owner}");
             if (Application.isPlaying)
@@ -181,8 +191,8 @@ public static partial class UiKit
             root.style.color = Text;
             root.style.fontSize = FontSize;
             UiLog.Verbose(
-                $"UiKit: UI Toolkit panel made (scale with screen {Screen.width}x{Screen.height} from " +
-                $"1920x1080, {fonts})");
+                $"UiKit: UI Toolkit panel made (scale with screen {Screen.width}x{Screen.height} from 1920x1080, " +
+                $"{fonts})");
         }
         catch (Exception e)
         {
@@ -208,6 +218,10 @@ public static partial class UiKit
         else if (font != null)
         {
             e.style.unityFont = font;
+        }
+        else
+        {
+            // no other case needs anything here
         }
     }
 
@@ -277,7 +291,7 @@ public static partial class UiKit
         }
 
         e.style.transitionProperty = names;
-        e.style.transitionDuration = new List<TimeValue> { new(0.12f, TimeUnit.Second) };
+        e.style.transitionDuration = new List<TimeValue> { new(TimeValue0_12, TimeUnit.Second) };
     }
 
     /// <summary>A text label (not clickable) in the size, colour and font of its role.</summary>
@@ -397,11 +411,18 @@ public static partial class UiKit
         chip.AddToClassList(ChipClass);
     }
 
+    /// <summary>Same as the full overload; title take their default values (false).</summary>
+    public static Label Label(string text, float size, Color color)
+    {
+        UiLog.Verbose("UiKit.Label: overload without title (defaults used)");
+        return Label(text, size, color, false);
+    }
+
     /// <summary>
     ///     A text label (not clickable) with a size and colour; title = the title font. KydlCore's own pages only: a
     ///     mod uses <see cref="TextLabel" />.
     /// </summary>
-    public static Label Label(string text, float size, Color color, bool title = false)
+    public static Label Label(string text, float size, Color color, bool title)
     {
         if (UiLog.On)
         {

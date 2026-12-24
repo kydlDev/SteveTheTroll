@@ -1,3 +1,5 @@
+// TextRole.cs - What a text of a mod's page IS
+
 namespace KydlCore.Ui;
 
 /// <summary>

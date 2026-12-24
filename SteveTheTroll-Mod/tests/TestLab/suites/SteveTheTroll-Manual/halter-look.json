@@ -1,0 +1,26 @@
+{
+  "name": "halter-look",
+  "description": "EXTRA visual check (user 2026-12-25, not part of the automatic suite): the player rides a troll with halter and seat; three pictures for a person to LOOK at after a change of the halter's textures or bundle. Run by hand: lab-chain -Tests SteveTheTroll-Manual/halter-look.",
+  "timeout": 60,
+  "steps": [
+    { "do": "use", "block": "start", "args": { "clearTrolls": true, "slippers": true, "hub": true, "hubDz": -45 } },
+    { "do": "hook", "name": "stt.spawnTroll", "args": { "dx": 0, "dz": 16 }, "as": "troll" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "troll without the halter" },
+    { "do": "use", "block": "rideMount" },
+    { "do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "mounted" },
+    { "do": "hook", "name": "stt.rideDrive", "args": { "troll": "troll", "forward": 1 } },
+    { "do": "wait", "seconds": 2 },
+    { "do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "riding" },
+    { "do": "hook", "name": "stt.rideDrive", "args": { "troll": "troll", "forward": 0 } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "standing" },
+    { "do": "hook", "name": "stt.rideAlt", "args": { "troll": "troll" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "stt.clearTrolls" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "SteveTheTroll" }
+  ]
+}

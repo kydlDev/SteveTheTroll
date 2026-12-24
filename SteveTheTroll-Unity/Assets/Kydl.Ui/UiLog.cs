@@ -1,5 +1,7 @@
+// UiLog.cs - The shared UI code (KydlCore.Ui) logs through these hooks: in Unity they write to the console, in the game
+// the
+
 using System;
-using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 
 namespace KydlCore.Ui;
@@ -12,28 +14,25 @@ namespace KydlCore.Ui;
 ///     remembers it for its callbacks (<see cref="Wrap" />), so a sink can tag the line with the mod and use that mod's
 ///     own debug switch. Null = no mod (the kit itself, KydlCore's own pages, Unity).
 /// </summary>
-[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification =
-        "Set once while the plugin starts (or swapped by tests); the other mods read them, so they cannot be readonly")]
 public static class UiLog
 {
     // Stryker disable once all : the default sink only writes to the Unity console (Unity itself, not reachable from
     // the unit tests)
-    public static Action<string> VerboseSink = s => Debug.Log($"[Kydl UI] {s}");
+    public static Action<string> VerboseSink { get; set; } = s => Debug.Log($"[Kydl UI] {s}");
 
     // Stryker disable once all : the default sink only writes to the Unity console (Unity itself, not reachable from
     // the unit tests)
-    public static Action<string> WarnSink = s => Debug.LogWarning($"[Kydl UI] {s}");
+    public static Action<string> WarnSink { get; set; } = s => Debug.LogWarning($"[Kydl UI] {s}");
 
     // Stryker disable once all : the default sink only writes to the Unity console (Unity itself, not reachable from
     // the unit tests)
-    public static Action<string> ErrorSink = s => Debug.LogError($"[Kydl UI] {s}");
+    public static Action<string> ErrorSink { get; set; } = s => Debug.LogError($"[Kydl UI] {s}");
 
     /// <summary>
     ///     The plugin GUID of the mod whose UI code is running right now (null = none). Read it in a sink; set it only
     ///     through <see cref="Within{T}" /> / <see cref="Wrap" />.
     /// </summary>
-    public static string Owner;
+    public static string Owner { get; set; }
 
     /// <summary>
     ///     Whether the kit's own debug lines are written (PROJECT_RULES 8): KydlCore.Plugin.Awake sets it to KydlCore's
@@ -41,12 +40,21 @@ public static class UiLog
     ///     self-contained: Shared/Ui is also copied alone into every mod's Unity project (KydlUiSync). Internal: each
     ///     assembly that compiles the kit has its own switch, the public API does not change.
     /// </summary>
-    internal static Func<bool> DebugOn;
+    internal static Func<bool> DebugOn { get; set; }
 
     /// <summary>
     ///     True when a debug line of the kit would be written: callers check it before building the text.
     /// </summary>
     internal static bool On => VerboseSink != null && DebugOn != null && DebugOn();
+
+    /// <summary>
+    ///     Same as <see cref="On" /> as a method call, so mutation testing can leave the log guard out (quality.json
+    ///     ignoreMethods: Stryker skips method calls, not properties).
+    /// </summary>
+    internal static bool IsOn()
+    {
+        return On;
+    }
 
     /// <summary>
     ///     A value as one short log text: line breaks become " | ", at most 160 characters, "CHECK OFF" written

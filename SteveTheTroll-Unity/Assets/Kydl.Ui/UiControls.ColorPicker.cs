@@ -1,3 +1,5 @@
+// UiControls.ColorPicker.cs - the ui controls color picker
+
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -6,30 +8,53 @@ namespace KydlCore.Ui;
 
 public static partial class UiControls
 {
-    /// FollowPlayer's colour editor: preview bar, preset swatches, Red / Green / Blue sliders, hex box. `changed` gets
-    /// "#RRGGBB".
-    public static VisualElement ColorPicker(string hex, Action<string> changed, out Action<string> set)
+    private const int Height26 = 26;
+    private const int Preview4 = 4;
+    private const int MarginTop8 = 8;
+    private const int Slider255 = 255;
+    private const float Times255 = 255f;
+    private const float DivideBy255 = 255f;
+    private const int C7 = 7;
+    private const int Width130 = 130;
+    private const int Width28 = 28;
+    private const int Height28 = 28;
+    private const int S4 = 4;
+    private const int S2 = 2;
+
+    private static readonly string[] Channels = { "Red", "Green", "Blue" };
+
+    private static VisualElement ColorFrame(out VisualElement preview, out VisualElement pal, out VisualElement sliders)
     {
-        changed = UiLog.Wrap(changed);
         var box = new VisualElement();
         box.style.flexShrink = 0;
-        Color c = ParsedOrWhite(hex ?? "#FFFFFF");
-        var preview = new VisualElement();
-        preview.style.height = 26;
-        UiKit.Radius(preview, 4);
+        preview = new VisualElement();
+        preview.style.height = Height26;
+        UiKit.Radius(preview, Preview4);
         UiKit.Borders(preview, 1, UiKit.Border);
         box.Add(preview);
 
-        var pal = new VisualElement();
+        pal = new VisualElement();
         pal.style.flexDirection = FlexDirection.Row;
         pal.style.flexWrap = Wrap.Wrap;
         pal.style.flexShrink = 0;
-        pal.style.marginTop = 8;
-        pal.style.marginBottom = 4;
+        pal.style.marginTop = MarginTop8;
+        pal.style.marginBottom = MarginBottom4;
         box.Add(pal);
-        var sliders = new VisualElement();
+        sliders = new VisualElement();
         sliders.style.flexShrink = 0;
         box.Add(sliders);
+
+        UiLog.Verbose("UiControls.ColorFrame");
+        return box;
+    }
+
+    /// FollowPlayer's colour editor: preview bar, preset swatches, Red / Green / Blue sliders, hex box. `changed` gets
+    /// "#RRGGBB".
+    public static (VisualElement Root, Action<string> Set) ColorPicker(string hex, Action<string> changed)
+    {
+        changed = UiLog.Wrap(changed);
+        VisualElement box = ColorFrame(out VisualElement preview, out VisualElement pal, out VisualElement sliders);
+        Color c = ParsedOrWhite(hex ?? "#FFFFFF");
         TextField field = null;
 
         void Apply(bool fromField)
@@ -49,6 +74,13 @@ public static partial class UiControls
             changed?.Invoke(h);
         }
 
+        void SetChannel(int channel, float v)
+        {
+            UiLog.Verbose($"UiControls.SetChannel({channel})");
+            c[channel] = v / DivideBy255;
+            Apply(false);
+        }
+
         void RebuildSliders()
         {
             if (UiLog.On)
@@ -57,21 +89,11 @@ public static partial class UiControls
             }
 
             sliders.Clear();
-            sliders.Add(Row("Red", Slider(0, 255, c.r * 255f, "0", v =>
+            for (int i = 0; i < Channels.Length; i++)
             {
-                c.r = v / 255f;
-                Apply(false);
-            })));
-            sliders.Add(Row("Green", Slider(0, 255, c.g * 255f, "0", v =>
-            {
-                c.g = v / 255f;
-                Apply(false);
-            })));
-            sliders.Add(Row("Blue", Slider(0, 255, c.b * 255f, "0", v =>
-            {
-                c.b = v / 255f;
-                Apply(false);
-            })));
+                int channel = i;
+                sliders.Add(ChannelRow(Channels[channel], c[channel], v => SetChannel(channel, v)));
+            }
         }
 
         foreach (string p in Palette)
@@ -84,7 +106,7 @@ public static partial class UiControls
             }));
         }
 
-        field = TextField($"#{ColorUtility.ToHtmlStringRGB(c)}", 7, v =>
+        field = TextField($"#{ColorUtility.ToHtmlStringRGB(c)}", C7, v =>
         {
             Color p;
             if (HexChanged(v, c, out p))
@@ -95,14 +117,12 @@ public static partial class UiControls
                 UiLog.Verbose($"Ui: colour typed {v}, sliders set");
             }
         });
-        field.style.width = 130;
+        field.style.width = Width130;
         field.style.flexGrow = 0;
-        VisualElement hexRow = Row("Hex", field);
-        field.style.flexGrow = 0;
-        box.Add(hexRow);
+        box.Add(Row("Hex", field));
         RebuildSliders();
         preview.style.backgroundColor = c;
-        set = h =>
+        Action<string> set = h =>
         {
             Color p;
             if (ColorUtility.TryParseHtmlString(h, out p))
@@ -120,8 +140,14 @@ public static partial class UiControls
                 UiLog.Verbose($"UiControls.ColorPicker: returns {UiLog.Shown(colorPicker)} (line 371)");
             }
 
-            return colorPicker;
+            return (colorPicker, set);
         }
+    }
+
+    private static VisualElement ChannelRow(string name, float value, Action<float> changed)
+    {
+        UiLog.Verbose($"UiControls.ChannelRow({name})");
+        return Row(name, Slider(0, Slider255, value * Times255, "0", changed));
     }
 
     private static Color ParsedOrWhite(string hex)
@@ -154,8 +180,8 @@ public static partial class UiControls
     {
         bool changed = HexColor(v, out p) && ColorUtility.ToHtmlStringRGB(p) != ColorUtility.ToHtmlStringRGB(current);
         UiLog.Verbose(
-            $"Ui: colour " +
-            $"hex {v} {(changed ? "is a new colour" : "is not usable or the current colour, sliders kept")}");
+            $"Ui: colour hex {v} " +
+            $"{(changed ? "is a new colour" : "is not usable or the current colour, sliders kept")}");
         return changed;
     }
 
@@ -176,14 +202,14 @@ public static partial class UiControls
         Color pc;
         ColorUtility.TryParseHtmlString(p, out pc);
         var s = new VisualElement();
-        s.style.width = 28;
-        s.style.height = 28;
-        s.style.marginRight = 6;
-        s.style.marginTop = 4;
+        s.style.width = Width28;
+        s.style.height = Height28;
+        s.style.marginRight = MarginRight6;
+        s.style.marginTop = MarginTop4;
         s.style.backgroundColor = pc;
-        UiKit.Radius(s, 4);
+        UiKit.Radius(s, S4);
         UiKit.Borders(s, 1, UiKit.Border);
-        s.RegisterCallback<PointerEnterEvent>(e => UiKit.Borders(s, 2, UiKit.Gold));
+        s.RegisterCallback<PointerEnterEvent>(e => UiKit.Borders(s, S2, UiKit.Gold));
         s.RegisterCallback<PointerLeaveEvent>(e => UiKit.Borders(s, 1, UiKit.Border));
         s.RegisterCallback(Owned<PointerDownEvent>(e => pick(pc)));
         string swatchOwner = UiLog.Owner;

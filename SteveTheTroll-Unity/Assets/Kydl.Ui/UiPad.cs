@@ -1,3 +1,5 @@
+// UiPad.cs - SHARED (KydlCore D-176, user 2026-11-28: everything in the KY hub and its windows usable with a gamepad)
+
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -17,18 +19,40 @@ namespace KydlCore.Ui;
 /// </summary>
 public static class UiPad
 {
-    /// <summary>The class every gamepad-focusable control carries.</summary>
-    public const string PadClass = "kydl-pad";
+    private const float Opacity0_05 = 0.05f;
+    private const int _ring2 = 2;
+    private const int _ring5 = 5;
+    private const int Minus3 = 3;
+    private const int Plus6 = 6;
 
     private static readonly ConditionalWeakTable<VisualElement, Actions> Table = new();
     private static VisualElement _ring;
+
+    /// <summary>The class every gamepad-focusable control carries.</summary>
+    public static string PadClass { get; } = "kydl-pad";
+
+    /// <summary>Same as the full overload; adjust, describe take their default values (null, null).</summary>
+    public static T Mark<T>(T element, Action submit)
+        where T : VisualElement
+    {
+        UiLog.Verbose("UiPad.Mark: overload without adjust, describe (defaults used)");
+        return Mark(element, submit, null, null);
+    }
+
+    /// <summary>Same as the full overload; describe take their default values (null).</summary>
+    public static T Mark<T>(T element, Action submit, Action<int> adjust)
+        where T : VisualElement
+    {
+        UiLog.Verbose("UiPad.Mark: overload without describe (defaults used)");
+        return Mark(element, submit, adjust, null);
+    }
 
     /// <summary>
     ///     Makes <paramref name="element" /> focusable by the gamepad: A runs <paramref name="submit" />, left / right
     ///     run <paramref name="adjust" /> with -1 / +1 (null = left / right move the focus),
     ///     <paramref name="describe" /> says what it is for logs and tests. Returns the element.
     /// </summary>
-    public static T Mark<T>(T element, Action submit, Action<int> adjust = null, Func<string> describe = null)
+    public static T Mark<T>(T element, Action submit, Action<int> adjust, Func<string> describe)
         where T : VisualElement
     {
         if (UiLog.On)
@@ -106,6 +130,10 @@ public static class UiPad
             f.Focus();
             ran = f.focusController != null;
         }
+        else
+        {
+            // no other case needs anything here
+        }
 
         UiLog.Verbose($"UiPad: A on {Describe(element)} - {(ran ? "done" : "nothing to do")}");
         return ran;
@@ -173,7 +201,7 @@ public static class UiPad
     ///     The gamepad-focusable controls inside <paramref name="scope" /> that are on screen, in tree order (marked
     ///     ones and plain Buttons).
     /// </summary>
-    public static List<VisualElement> Targets(VisualElement scope)
+    public static IList<VisualElement> Targets(VisualElement scope)
     {
         if (UiLog.On)
         {
@@ -311,7 +339,23 @@ public static class UiPad
     {
         UiLog.Verbose("UiPad.Hidden");
         return p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden ||
-               p.resolvedStyle.opacity < 0.05f;
+               p.resolvedStyle.opacity < Opacity0_05;
+    }
+
+    private static void EnsureRing(VisualElement root)
+    {
+        UiLog.Verbose($"UiPad.EnsureRing: ring {(_ring == null ? "missing" : "present")}");
+        if (_ring != null && _ring.parent == root)
+        {
+            UiLog.Verbose("UiPad.EnsureRing: returns, the ring is in place");
+            return;
+        }
+
+        _ring = new VisualElement { name = "kydl-pad-ring", pickingMode = PickingMode.Ignore };
+        _ring.style.position = Position.Absolute;
+        UiKit.Borders(_ring, _ring2, UiKit.Gold);
+        UiKit.Radius(_ring, _ring5);
+        root.Add(_ring);
     }
 
     /// <summary>
@@ -337,14 +381,7 @@ public static class UiPad
             return ringResult;
         }
 
-        if (_ring == null || _ring.parent != root)
-        {
-            _ring = new VisualElement { name = "kydl-pad-ring", pickingMode = PickingMode.Ignore };
-            _ring.style.position = Position.Absolute;
-            UiKit.Borders(_ring, 2, UiKit.Gold);
-            UiKit.Radius(_ring, 5);
-            root.Add(_ring);
-        }
+        EnsureRing(root);
 
         bool show = target != null && Shown(target);
         _ring.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
@@ -360,10 +397,10 @@ public static class UiPad
         }
 
         Rect r = root.WorldToLocal(target.worldBound);
-        _ring.style.left = r.x - 3;
-        _ring.style.top = r.y - 3;
-        _ring.style.width = r.width + 6;
-        _ring.style.height = r.height + 6;
+        _ring.style.left = r.x - Minus3;
+        _ring.style.top = r.y - Minus3;
+        _ring.style.width = r.width + Plus6;
+        _ring.style.height = r.height + Plus6;
         _ring.BringToFront();
         {
             bool showValue = show;

@@ -1,3 +1,6 @@
+// UiControls.cs - T-023 / T-58: the controls of the mod's menus in the FollowPlayer look (UiKit): flat buttons (primary
+// = gold),
+
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,6 +15,42 @@ namespace KydlCore.Ui;
 /// </summary>
 public static partial class UiControls
 {
+    private const float PercentScale = 100f;
+    private const int PadSide10 = 10;
+    private const int PadTop5 = 5;
+    private const int RowSide8 = 8;
+    private const int KnobOn = 24;
+    private const int PadTop6 = 6;
+    private const int B4 = 4;
+    private const int B14 = 14;
+    private const int MarginLeft3 = 3;
+    private const int MarginRight3 = 3;
+    private const int MarginTop3 = 3;
+    private const int MarginBottom3 = 3;
+    private const int B5 = 5;
+    private const int MarginTop16 = 16;
+    private const int MarginBottom6 = 6;
+    private const float LetterSpacing1_5 = 1.5f;
+    private const int MarginTop4 = 4;
+    private const int MarginTop2 = 2;
+    private const int MarginBottom2 = 2;
+    private const int MarginBottom4 = 4;
+    private const int Width170 = 170;
+    private const int Input4 = 4;
+    private const int Input8 = 8;
+    private const int Row5 = 5;
+    private const int Row4 = 4;
+    private const int MarginRight6 = 6;
+    private const int Width44 = 44;
+    private const int Height22 = 22;
+    private const int MarginRight8 = 8;
+    private const int Sw11 = 11;
+    private const int Top2 = 2;
+    private const int Width16 = 16;
+    private const int Height16 = 16;
+    private const int Knob8 = 8;
+    private const int State2 = 2;
+
     // --- button
     // ---------------------------------------------------------------------------------------------------------
     private const float PressDim = 0.35f; // share of black mixed in while the button is pressed (D-048)
@@ -31,9 +70,16 @@ public static partial class UiControls
         "#3498DB", "#9B59B6", "#FF33FF", "#7F8C8D"
     };
 
+    /// <summary>Same as the full overload; primary take their default values (false).</summary>
+    public static Button Button(string text, Action onClick)
+    {
+        UiLog.Verbose("UiControls.Button: overload without primary (defaults used)");
+        return Button(text, onClick, false);
+    }
+
     /// A gold (primary) or dark push button; logs every press. The KydlCore build also dims it while it is pressed and
     /// draws a thin red border while the pointer is over it (D-048).
-    public static Button Button(string text, Action onClick, bool primary = false)
+    public static Button Button(string text, Action onClick, bool primary)
     {
         Action click = UiLog.Wrap(() =>
         {
@@ -47,13 +93,13 @@ public static partial class UiControls
         b.style.color = primary ? UiKit.OnDark : UiKit.Text;
         b.style.fontSize = UiKit.ButtonSize;
         UiKit.Borders(b, 1, UiKit.Border);
-        UiKit.Radius(b, 4);
-        UiKit.Pad(b, 6, 14);
+        UiKit.Radius(b, B4);
+        UiKit.Pad(b, PadTop6, B14);
         b.style.flexShrink = 0;
-        b.style.marginLeft = 3;
-        b.style.marginRight = 3;
-        b.style.marginTop = 3;
-        b.style.marginBottom = 3;
+        b.style.marginLeft = MarginLeft3;
+        b.style.marginRight = MarginRight3;
+        b.style.marginTop = MarginTop3;
+        b.style.marginBottom = MarginBottom3;
         UiKit.Fade(b, "background-color");
         bool hovered = false, pressed = false;
         Action show = () =>
@@ -78,8 +124,8 @@ public static partial class UiControls
             pressed = true;
             show();
             UiLog.Verbose(
-                $"Ui: button '{text}' down, dimmed {(PressDim * 100f).ToString("0")}% for at least {PressFeedbackMs} " +
-                $"ms");
+                $"Ui: button '{text}' down, dimmed {(PressDim * PercentScale).ToString("0")}% for at least " +
+                $"{PressFeedbackMs} ms");
         });
         b.RegisterCallback<PointerUpEvent>(e => b.schedule.Execute(() =>
         {
@@ -111,8 +157,8 @@ public static partial class UiControls
         b.style.color = UiKit.ValueColor;
         b.style.fontSize = UiKit.FontSize;
         UiKit.Borders(b, 1, UiKit.Border);
-        UiKit.Radius(b, 4);
-        UiKit.Pad(b, 5, 10);
+        UiKit.Radius(b, B4);
+        UiKit.Pad(b, B5, PadSide10);
         b.style.unityTextAlign = TextAnchor.MiddleLeft;
         b.style.flexShrink = 0;
         b.style.marginLeft = 0;
@@ -144,15 +190,15 @@ public static partial class UiControls
 
         var s = new VisualElement();
         s.style.flexShrink = 0;
-        s.style.marginTop = 16;
-        s.style.marginBottom = 6;
+        s.style.marginTop = MarginTop16;
+        s.style.marginBottom = MarginBottom6;
         Label head = UiKit.Label(text, UiKit.SectionSize, UiKit.TabColor, true);
-        head.style.letterSpacing = 1.5f;
+        head.style.letterSpacing = LetterSpacing1_5;
         s.Add(head);
         var line = new VisualElement();
         line.style.height = 1;
         line.style.backgroundColor = UiKit.Border;
-        line.style.marginTop = 4;
+        line.style.marginTop = MarginTop4;
         s.Add(line);
         {
             VisualElement heading = s;
@@ -176,8 +222,8 @@ public static partial class UiControls
         Label l = UiKit.Label(text, UiKit.SmallSize, UiKit.TextDim);
         l.style.whiteSpace = WhiteSpace.Normal;
         l.style.flexShrink = 0;
-        l.style.marginTop = 2;
-        l.style.marginBottom = 2;
+        l.style.marginTop = MarginTop2;
+        l.style.marginBottom = MarginBottom2;
         {
             Label note = l;
             if (UiLog.On)
@@ -201,10 +247,10 @@ public static partial class UiControls
         r.style.flexDirection = FlexDirection.Row;
         r.style.alignItems = Align.Center;
         r.style.flexShrink = 0;
-        r.style.marginTop = 4;
-        r.style.marginBottom = 4;
+        r.style.marginTop = MarginTop4;
+        r.style.marginBottom = MarginBottom4;
         Label l = UiKit.Label(label, UiKit.NameSize, UiKit.NameColor);
-        l.style.width = 170;
+        l.style.width = Width170;
         l.style.flexShrink = 0;
         r.Add(l);
         control.style.flexGrow = 1;
@@ -290,8 +336,8 @@ public static partial class UiControls
         input.style.color = UiKit.ValueColor;
         input.style.fontSize = size;
         UiKit.Borders(input, 1, UiKit.Border);
-        UiKit.Radius(input, 4);
-        UiKit.Pad(input, 5, 8);
+        UiKit.Radius(input, Input4);
+        UiKit.Pad(input, PadTop5, Input8);
         input.style.unityTextAlign = TextAnchor.MiddleLeft;
         f.RegisterCallback<FocusInEvent>(e => UiKit.Borders(input, 1, UiKit.Gold));
         f.RegisterCallback<FocusOutEvent>(e => UiKit.Borders(input, 1, UiKit.Border));
@@ -323,27 +369,27 @@ public static partial class UiControls
         row.style.flexDirection = FlexDirection.Row;
         row.style.alignItems = Align.Center;
         row.style.flexShrink = 0;
-        UiKit.Pad(row, 5, 8);
-        UiKit.Radius(row, 4);
-        row.style.marginRight = 6;
+        UiKit.Pad(row, Row5, RowSide8);
+        UiKit.Radius(row, Row4);
+        row.style.marginRight = MarginRight6;
         UiKit.Fade(row, "background-color");
 
         var sw = new VisualElement();
         sw.pickingMode = PickingMode.Ignore;
-        sw.style.width = 44;
-        sw.style.height = 22;
+        sw.style.width = Width44;
+        sw.style.height = Height22;
         sw.style.flexShrink = 0;
-        sw.style.marginRight = 8;
-        UiKit.Radius(sw, 11);
+        sw.style.marginRight = MarginRight8;
+        UiKit.Radius(sw, Sw11);
         UiKit.Borders(sw, 1, UiKit.Border);
         UiKit.Fade(sw, "background-color");
         var knob = new VisualElement();
         knob.pickingMode = PickingMode.Ignore;
         knob.style.position = Position.Absolute;
-        knob.style.top = 2;
-        knob.style.width = 16;
-        knob.style.height = 16;
-        UiKit.Radius(knob, 8);
+        knob.style.top = Top2;
+        knob.style.width = Width16;
+        knob.style.height = Height16;
+        UiKit.Radius(knob, Knob8);
         UiKit.Fade(knob, "left", "background-color");
         sw.Add(knob);
         row.Add(sw);
@@ -400,7 +446,7 @@ public static partial class UiControls
         }
 
         sw.style.backgroundColor = state ? UiKit.GoldDim : UiKit.Track;
-        knob.style.left = state ? 24 : 2;
+        knob.style.left = state ? KnobOn : State2;
         knob.style.backgroundColor = state ? UiKit.Gold : UiKit.TextDim;
     }
 }

@@ -1,3 +1,6 @@
+// UiControls.Dropdown.cs - The drop-down of the controls (see UiControls): a field that opens a list of options over
+// the window
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,6 +13,15 @@ namespace KydlCore.Ui;
 /// </summary>
 public static partial class UiControls
 {
+    private const int At3 = 3;
+    private const int Minus3 = 3;
+    private const float Width260 = 260f;
+    private const int Box6 = 6;
+    private const int Box4 = 4;
+    private const float Minus4 = 4f;
+    private const int Item10 = 10;
+    private const int Item4 = 4;
+
     /// A field that opens a scrolling list of `options` under it. `label` turns an option into its shown text.
     public static Button Dropdown(IList<string> options, string current, Func<string, string> label,
         Action<string> chosen)
@@ -102,9 +114,9 @@ public static partial class UiControls
         shade.Add(box);
         root.Add(shade);
         int at = options.IndexOf(cur);
-        if (at > 3)
+        if (at > At3)
         {
-            scroll.ScrollTo((at - 3) * ItemHeight);
+            scroll.ScrollTo((at - Minus3) * ItemHeight);
         }
 
         UiLog.Verbose($"Ui: drop-down opened with {options.Count} option(s), current '{cur}'");
@@ -121,13 +133,13 @@ public static partial class UiControls
         box.style.position = Position.Absolute;
         box.style.left = wb.xMin;
         box.style.top = top;
-        box.style.width = Mathf.Max(wb.width, 260f);
+        box.style.width = Mathf.Max(wb.width, Width260);
         box.style.height = h;
         box.style.backgroundColor =
             new Color(UiKit.Panel.r, UiKit.Panel.g, UiKit.Panel.b, 1f); // solid: the menu showed through
         UiKit.Borders(box, 1, UiKit.Gold);
-        UiKit.Radius(box, 6);
-        UiKit.Pad(box, 4, 4);
+        UiKit.Radius(box, Box6);
+        UiKit.Pad(box, Box4, Box4);
         UiLog.Verbose($"UiControls.DropBox: height {h.ToString("0")}, top {top.ToString("0")}");
         return box;
     }
@@ -136,11 +148,11 @@ public static partial class UiControls
     {
         Label item = UiKit.Label(label(opt), UiKit.FontSize, opt == cur ? UiKit.ValueColor : UiKit.Text);
         item.pickingMode = PickingMode.Position;
-        item.style.height = ItemHeight - 4f;
+        item.style.height = ItemHeight - Minus4;
         item.style.unityTextAlign = TextAnchor.MiddleLeft;
         item.style.flexShrink = 0;
-        UiKit.Pad(item, 0, 10);
-        UiKit.Radius(item, 4);
+        UiKit.Pad(item, 0, Item10);
+        UiKit.Radius(item, Item4);
         UiKit.Fade(item, "background-color");
         item.RegisterCallback<PointerEnterEvent>(e => item.style.backgroundColor = UiKit.PanelHover);
         item.RegisterCallback<PointerLeaveEvent>(e => item.style.backgroundColor = Color.clear);

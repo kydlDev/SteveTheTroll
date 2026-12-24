@@ -1,3 +1,5 @@
+// UiSlider.cs - SHARED (added 2026-10-26 for ChestDecor)
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,21 +16,51 @@ namespace KydlCore.Ui;
 /// </summary>
 public sealed class UiSlider
 {
-    /// <summary>The slider element to add to a parent.</summary>
-    public readonly VisualElement Root;
+    private const int InnerPad5 = 5;
+    private const float PercentScale = 100f;
+    private const int MinHeight34 = 34;
+    private const int MarginRight10 = 10;
+    private const int Height24 = 24;
+    private const int Height6 = 6;
+    private const int Track3 = 3;
+    private const int _fill3 = 3;
+    private const int Top4 = 4;
+    private const int Width16 = 16;
+    private const int Height16 = 16;
+    private const int MarginLeft8 = 8;
+    private const int _handle8 = 8;
+    private const int Count16 = 16;
+    private const int MaxLength8 = 8;
+    private const int Width90 = 90;
+    private const int Inner4 = 4;
+    private const int Inner8 = 8;
+    private const float F0_45 = 0.45f;
+    private const int Width20 = 20;
+    private const int MarginLeft10 = 10;
+    private const float Times100 = 100f;
+    private const int Width8 = 8;
+    private const int Height8 = 8;
+    private const int Dot4 = 4;
 
     private readonly Action<float> _changed;
     private readonly string _format;
-
-    private readonly VisualElement _hit, _fill, _handle, _marks;
-    private readonly TextField _input;
     private bool _editing, _enabled = true;
+
+    private VisualElement _hit, _fill, _handle, _marks;
+    private TextField _input;
+
+    /// <summary>Same as the full constructor; marks take their default values (null).</summary>
+    public UiSlider(float min, float max, float value, string format, Action<float> changed)
+        : this(min, max, value, format, changed, null)
+    {
+        UiLog.Verbose("UiSlider: overload without marks (defaults used)");
+    }
 
     /// <summary>
     ///     A slider from `min` to `max` at `value`; `format` is the number format of the typed box; `changed` gets
     ///     every change made by the user; `marks` = dots under the track at fractions 0..1.
     /// </summary>
-    public UiSlider(float min, float max, float value, string format, Action<float> changed, IList<float> marks = null)
+    public UiSlider(float min, float max, float value, string format, Action<float> changed, IList<float> marks)
     {
         if (UiLog.On)
         {
@@ -43,18 +75,65 @@ public sealed class UiSlider
         Root.style.flexDirection = FlexDirection.Row;
         Root.style.alignItems = Align.Center;
         Root.style.flexShrink = 0;
-        Root.style.minHeight = 34;
+        Root.style.minHeight = MinHeight34;
 
+        BuildTrack(marks);
+        BuildInput();
+
+        _hit.RegisterCallback<PointerDownEvent>(Press);
+        _hit.RegisterCallback<PointerMoveEvent>(e =>
+        {
+            if (_hit.HasPointerCapture(e.pointerId))
+            {
+                FromX(e.localPosition.x);
+            }
+        });
+        _hit.RegisterCallback<PointerUpEvent>(Release);
+        Value = Mathf.Clamp(value, Min, Max);
+        // KydlCore D-176: on a gamepad A types a value, left / right step it (a 20th of the range, the range may change
+        // later)
+        UiPad.Mark(Root, () => FocusInput(), d => PadBy(d),
+            () => $"Slider {Text(Value)}{(_enabled ? "" : " (disabled)")}");
+        Show();
+    }
+
+    /// <summary>The slider element to add to a parent.</summary>
+    public VisualElement Root { get; }
+
+    /// <summary>The current value.</summary>
+    public float Value { get; private set; }
+
+    /// <summary>The lowest value.</summary>
+    public float Min { get; private set; }
+
+    /// <summary>The highest value.</summary>
+    public float Max { get; private set; }
+
+    /// Greyed out and not draggable while false.
+    public bool Enabled
+    {
+        get => _enabled;
+        set
+        {
+            _enabled = value;
+            Root.style.opacity = value ? 1f : F0_45;
+            _input.isReadOnly = !value;
+        }
+    }
+
+    private void BuildTrack(IList<float> marks)
+    {
+        UiLog.Verbose($"UiSlider.BuildTrack({(marks == null ? 0 : marks.Count)} mark(s))");
         var left = new VisualElement();
         left.style.flexGrow = 1;
-        left.style.marginRight = 10;
+        left.style.marginRight = MarginRight10;
         _hit = new VisualElement();
-        _hit.style.height = 24;
+        _hit.style.height = Height24;
         _hit.style.justifyContent = Justify.Center;
         var track = new VisualElement();
         track.pickingMode = PickingMode.Ignore;
-        track.style.height = 6;
-        UiKit.Radius(track, 3);
+        track.style.height = Height6;
+        UiKit.Radius(track, Track3);
         track.style.backgroundColor = UiKit.Track;
         UiKit.Borders(track, 1, UiKit.Border);
         _hit.Add(track);
@@ -65,22 +144,22 @@ public sealed class UiSlider
         _fill.style.top = 0;
         _fill.style.bottom = 0;
         _fill.style.backgroundColor = UiKit.GoldDim;
-        UiKit.Radius(_fill, 3);
+        UiKit.Radius(_fill, _fill3);
         track.Add(_fill);
         _handle = new VisualElement();
         _handle.pickingMode = PickingMode.Ignore;
         _handle.style.position = Position.Absolute;
-        _handle.style.top = 4;
-        _handle.style.width = 16;
-        _handle.style.height = 16;
-        _handle.style.marginLeft = -8;
-        UiKit.Radius(_handle, 8);
+        _handle.style.top = Top4;
+        _handle.style.width = Width16;
+        _handle.style.height = Height16;
+        _handle.style.marginLeft = -MarginLeft8;
+        UiKit.Radius(_handle, _handle8);
         _handle.style.backgroundColor = UiKit.Gold;
         UiKit.Borders(_handle, 1, UiKit.OnDark);
         _hit.Add(_handle);
         left.Add(_hit);
         _marks = new VisualElement();
-        _marks.style.height = marks != null && marks.Count > 0 ? 16 : 0;
+        _marks.style.height = marks != null && marks.Count > 0 ? Count16 : 0;
         _marks.style.flexShrink = 0;
         left.Add(_marks);
         Root.Add(left);
@@ -91,9 +170,13 @@ public sealed class UiSlider
                 AddMark(Mathf.Clamp01(f));
             }
         }
+    }
 
-        _input = new TextField { maxLength = 8 };
-        _input.style.width = 90;
+    private void BuildInput()
+    {
+        UiLog.Verbose("UiSlider.BuildInput");
+        _input = new TextField { maxLength = MaxLength8 };
+        _input.style.width = Width90;
         _input.style.flexShrink = 0;
         _input.style.marginLeft = 0;
         _input.style.marginRight = 0;
@@ -104,8 +187,8 @@ public sealed class UiSlider
         inner.style.color = UiKit.ValueColor;
         inner.style.fontSize = UiKit.SmallSize + 1;
         UiKit.Borders(inner, 1, UiKit.Border);
-        UiKit.Radius(inner, 4);
-        UiKit.Pad(inner, 5, 8);
+        UiKit.Radius(inner, Inner4);
+        UiKit.Pad(inner, InnerPad5, Inner8);
         _input.RegisterCallback<FocusInEvent>(e =>
         {
             _editing = true;
@@ -128,43 +211,6 @@ public sealed class UiSlider
             }
         });
         Root.Add(_input);
-
-        _hit.RegisterCallback<PointerDownEvent>(Press);
-        _hit.RegisterCallback<PointerMoveEvent>(e =>
-        {
-            if (_hit.HasPointerCapture(e.pointerId))
-            {
-                FromX(e.localPosition.x);
-            }
-        });
-        _hit.RegisterCallback<PointerUpEvent>(Release);
-        Value = Mathf.Clamp(value, Min, Max);
-        // KydlCore D-176: on a gamepad A types a value, left / right step it (a 20th of the range, the range may change
-        // later)
-        UiPad.Mark(Root, () => FocusInput(), d => PadBy(d),
-            () => $"Slider {Text(Value)}{(_enabled ? "" : " (disabled)")}");
-        Show();
-    }
-
-    /// <summary>The current value.</summary>
-    public float Value { get; private set; }
-
-    /// <summary>The lowest value.</summary>
-    public float Min { get; private set; }
-
-    /// <summary>The highest value.</summary>
-    public float Max { get; private set; }
-
-    /// Greyed out and not draggable while false.
-    public bool Enabled
-    {
-        get => _enabled;
-        set
-        {
-            _enabled = value;
-            Root.style.opacity = value ? 1f : 0.45f;
-            _input.isReadOnly = !value;
-        }
     }
 
     private void Press(PointerDownEvent e)
@@ -227,17 +273,17 @@ public sealed class UiSlider
         var hit = new VisualElement();
         hit.style.position = Position.Absolute;
         hit.style.top = 0;
-        hit.style.width = 20;
-        hit.style.height = 16;
-        hit.style.marginLeft = -10;
-        hit.style.left = Length.Percent(fraction * 100f);
+        hit.style.width = Width20;
+        hit.style.height = Height16;
+        hit.style.marginLeft = -MarginLeft10;
+        hit.style.left = Length.Percent(fraction * Times100);
         hit.style.alignItems = Align.Center;
         hit.style.justifyContent = Justify.Center;
         var dot = new VisualElement();
         dot.pickingMode = PickingMode.Ignore;
-        dot.style.width = 8;
-        dot.style.height = 8;
-        UiKit.Radius(dot, 4);
+        dot.style.width = Width8;
+        dot.style.height = Height8;
+        UiKit.Radius(dot, Dot4);
         dot.style.backgroundColor = UiKit.TextDim;
         hit.Add(dot);
         hit.RegisterCallback<PointerEnterEvent>(e => dot.style.backgroundColor = UiKit.Gold);
@@ -255,7 +301,8 @@ public sealed class UiSlider
             }
 
             e.StopPropagation();
-            UiLog.Verbose($"UiSlider: mark {(fraction * 100f).ToString("0", CultureInfo.InvariantCulture)}% clicked");
+            UiLog.Verbose(
+                $"UiSlider: mark {(fraction * PercentScale).ToString("0", CultureInfo.InvariantCulture)}% clicked");
             Set(Mathf.Lerp(Min, Max, fraction));
         });
         _marks.Add(hit);
@@ -275,8 +322,8 @@ public sealed class UiSlider
         }
 
         float t = Max > Min ? Mathf.InverseLerp(Min, Max, Value) : 0f;
-        _fill.style.width = Length.Percent(t * 100f);
-        _handle.style.left = Length.Percent(t * 100f);
+        _fill.style.width = Length.Percent(t * Times100);
+        _handle.style.left = Length.Percent(t * Times100);
         if (!_editing)
         {
             _input.SetValueWithoutNotify(Text(Value));
@@ -357,11 +404,7 @@ public sealed class UiSlider
         }
     }
 
-    /// New range; the value is clamped into it (no callback). Expected outcome: Min <
-    /// =
-    /// Value <
-    /// =
-    /// Max.
+    /// New range; the value is clamped into it (no callback). Expected outcome: Min &lt;= Value &lt;= Max.
     public bool SetRange(float min, float max)
     {
         if (UiLog.On)

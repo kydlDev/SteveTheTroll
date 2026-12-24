@@ -1,3 +1,6 @@
+// UiScroll.cs - T-56R (user: "add a scroll bar so we can see all options"; the font / alignment lists showed empty
+// lines): a s
+
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,13 +15,16 @@ namespace KydlCore.Ui;
 /// </summary>
 public sealed class UiScroll
 {
+    private const int MinHeight40 = 40;
+    private const int MarginLeft4 = 4;
+    private const int MarginRight4 = 4;
+    private const int MarginTop6 = 6;
+    private const int MarginBottom6 = 6;
+    private const float DivideBy2 = 2f;
+    private const float DivideBy3 = 3f;
+    private const float Times0_9 = 0.9f;
+
     private const float BarWidth = 8f, WheelStep = 60f, MinThumb = 28f;
-
-    /// <summary>The scrolled content: add the items that should scroll here.</summary>
-    public readonly VisualElement Content;
-
-    /// <summary>The scroll area's root: add this to the parent element.</summary>
-    public readonly VisualElement Root;
 
     private readonly string _name;
 
@@ -38,7 +44,7 @@ public sealed class UiScroll
         Root.style.flexDirection = FlexDirection.Row;
         Root.style.flexGrow = 1;
         Root.style.flexShrink = 1;
-        Root.style.minHeight = 40;
+        Root.style.minHeight = MinHeight40;
 
         _viewport = new VisualElement();
         _viewport.style.flexGrow = 1;
@@ -58,12 +64,12 @@ public sealed class UiScroll
         _bar = new VisualElement();
         _bar.style.width = BarWidth;
         _bar.style.flexShrink = 0;
-        _bar.style.marginLeft = 4;
-        _bar.style.marginRight = 4;
-        _bar.style.marginTop = 6;
-        _bar.style.marginBottom = 6;
+        _bar.style.marginLeft = MarginLeft4;
+        _bar.style.marginRight = MarginRight4;
+        _bar.style.marginTop = MarginTop6;
+        _bar.style.marginBottom = MarginBottom6;
         _bar.style.backgroundColor = UiKit.Track;
-        UiKit.Radius(_bar, BarWidth / 2f);
+        UiKit.Radius(_bar, BarWidth / DivideBy2);
         _thumb = new VisualElement();
         _thumb.style.position = Position.Absolute;
         _thumb.style.left = 0;
@@ -71,7 +77,7 @@ public sealed class UiScroll
         _thumb.style.top = 0;
         _thumb.style.height = MinThumb;
         _thumb.style.backgroundColor = UiKit.GoldDim;
-        UiKit.Radius(_thumb, BarWidth / 2f);
+        UiKit.Radius(_thumb, BarWidth / DivideBy2);
         _thumb.RegisterCallback<PointerEnterEvent>(e => _thumb.style.backgroundColor = UiKit.Gold);
         _thumb.RegisterCallback<PointerLeaveEvent>(e => _thumb.style.backgroundColor = UiKit.GoldDim);
         _bar.Add(_thumb);
@@ -81,11 +87,17 @@ public sealed class UiScroll
         Content.RegisterCallback<GeometryChangedEvent>(e => Clamp());
         Root.RegisterCallback<WheelEvent>(e =>
         {
-            ScrollBy(e.delta.y * WheelStep / 3f);
+            ScrollBy(e.delta.y * WheelStep / DivideBy3);
             e.StopPropagation();
         });
         Drag();
     }
+
+    /// <summary>The scrolled content: add the items that should scroll here.</summary>
+    public VisualElement Content { get; }
+
+    /// <summary>The scroll area's root: add this to the parent element.</summary>
+    public VisualElement Root { get; }
 
     private float ContentH => Content.layout.height;
     private float ViewH => _viewport.layout.height;
@@ -151,12 +163,16 @@ public sealed class UiScroll
         {
             ScrollBy(e.yMin - view.yMin - margin);
         }
+        else
+        {
+            // no other case needs anything here
+        }
 
         if (UiLog.On)
         {
             UiLog.Verbose(
-                $"UiScroll '{_name}': revealed '{element.name}' (offset {_offset.ToString("0")} " +
-                $"of {Max.ToString("0")})");
+                $"UiScroll '{_name}': revealed '{element.name}' (offset {_offset.ToString("0")} of " +
+                $"{Max.ToString("0")})");
         }
     }
 
@@ -172,7 +188,10 @@ public sealed class UiScroll
         _offset = Mathf.Clamp(_offset, 0f, max);
         Content.style.top = -_offset;
         bool needed = max > 0.5f;
-        _bar.style.display = needed ? DisplayStyle.Flex : DisplayStyle.None;
+        // hidden, not display:none: the bar keeps its width, so showing or hiding it never changes the width of the
+        // content (a grid of square icons grows and shrinks with that width - the bar flipping on and off every frame
+        // made the layout loop: "Layout update is struggling", hundreds of errors per run)
+        _bar.style.visibility = needed ? Visibility.Visible : Visibility.Hidden;
         if (!needed)
         {
             if (UiLog.On)
@@ -235,7 +254,7 @@ public sealed class UiScroll
         {
             if (e.target == _bar)
             {
-                ScrollBy(e.localPosition.y < _thumb.layout.y ? -ViewH * 0.9f : ViewH * 0.9f);
+                ScrollBy(e.localPosition.y < _thumb.layout.y ? -ViewH * Times0_9 : ViewH * Times0_9);
             }
         });
     }

@@ -11,10 +11,12 @@ namespace KydlCore.Ui;
 /// </summary>
 internal static class ShownText
 {
+    private const int Length160 = 160;
+
     internal static string Of(object value)
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : $"{text.Substring(0, 160)}... ({text.Length} chars)";
+        return text.Length <= Length160 ? text : $"{text.Substring(0, Length160)}... ({text.Length} chars)";
     }
 }

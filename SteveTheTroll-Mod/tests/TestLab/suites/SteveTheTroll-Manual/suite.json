@@ -3,5 +3,5 @@
   "description": "What needs a person (spec 8.13): looks, real key presses, feel. Skipped in unattended runs - an automated PASS never covers these.",
   "include": [ "../SteveTheTroll/suite.json" ],
   "resetBetweenTests": true,
-  "tests": [ "hub-look", "rage-aura-noclub-0star", "rage-aura-noclub-1star", "rage-aura-noclub-2star", "rage-aura-club-0star", "rage-aura-club-1star", "rage-aura-club-2star" ]
+  "tests": [ "halter-look", "hub-look", "rage-aura-noclub-0star", "rage-aura-noclub-1star", "rage-aura-noclub-2star", "rage-aura-club-0star", "rage-aura-club-1star", "rage-aura-club-2star" ]
 }
