@@ -43,6 +43,8 @@ Press **F6** and pick SteveTheTroll, or edit `BepInEx/config/com.kydldev.SteveTh
 | Recipes | | Station, station level, amount and ingredients (admin only) |
 | DebugLog / Enable | false | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Every player and the server need the mod and KydlCore, in exactly the same version. Your trolls belong to you and work around your own bed and hubs. Gamepad support has not been tested with a real controller yet.
 
