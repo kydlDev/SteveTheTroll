@@ -54,8 +54,8 @@ namespace SteveTheTroll.Fit.Tests
 
         protected static void Near(Vector3 expected, Vector3 actual, float eps = 1e-4f, string what = "")
         {
-            Assert.That((expected - actual).magnitude, Is.LessThan(eps), what + " expected" +
-                " " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
+            Assert.That((expected - actual).magnitude, Is.LessThan(eps), what + " " +
+                "expected " + expected.ToString("F4") + ", got " + actual.ToString("F4"));
         }
 
         /// Same Transform objects in the same order (NUnit's EqualTo compares Transforms as collections of their
@@ -73,8 +73,8 @@ namespace SteveTheTroll.Fit.Tests
 
         protected static void Near(Quaternion expected, Quaternion actual, float epsDeg = 0.01f, string what = "")
         {
-            Assert.That(Quaternion.Angle(expected, actual), Is.LessThan(epsDeg), what + " expected" +
-                " " + expected.eulerAngles.ToString("F2") + ", got " + actual.eulerAngles.ToString("F2"));
+            Assert.That(Quaternion.Angle(expected, actual), Is.LessThan(epsDeg), what + " " +
+                "expected " + expected.eulerAngles.ToString("F2") + ", got " + actual.eulerAngles.ToString("F2"));
         }
     }
 }

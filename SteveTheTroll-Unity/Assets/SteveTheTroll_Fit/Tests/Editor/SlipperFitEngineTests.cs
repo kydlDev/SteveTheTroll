@@ -135,8 +135,8 @@ namespace SteveTheTroll.Fit.Tests
                 {
                     var m = smr.bones[b].localToWorldMatrix * binds[b];
                     var want = smr.transform.localToWorldMatrix;
-                    for (int k = 0; k < 16; k++) Assert.That(m[k], Is.EqualTo(want[k]).Within(1e-4f), part.Name + " b" +
-                        "one " + b + " element " + k);
+                    for (int k = 0; k < 16; k++) Assert.That(m[k], Is.EqualTo(want[k]).Within(1e-4f), part.Name + " " +
+                        "bone " + b + " element " + k);
                 }
             }
         }

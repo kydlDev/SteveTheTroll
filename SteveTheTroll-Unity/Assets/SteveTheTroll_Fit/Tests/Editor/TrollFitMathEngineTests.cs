@@ -35,8 +35,8 @@ namespace SteveTheTroll.Fit.Tests
                 {
                     var old = Quaternion.LookRotation(Vector3.ProjectOnPlane(v, Vector3.up).normalized,
                         Vector3.up) * Quaternion.Euler(0f, yaw, 0f);
-                    Near(old, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(v, yaw), 0f), 0.01f, "dir " + v + " yaw" +
-                        " " + yaw);
+                    Near(old, Quaternion.Euler(0f, FitGeometry.FigureYawDeg(v, yaw), 0f), 0.01f, "dir " + v + " " +
+                        "yaw " + yaw);
                 }
         }
 
