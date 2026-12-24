@@ -1,6 +1,7 @@
 // TrollRecovery.Ledge.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Ledge.cs
 // ...
 
+using System;
 using System.Globalization;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -106,5 +107,25 @@ internal sealed partial class TrollRecovery
         }
 
         return false;
+    }
+
+    /// The counters as one line. Expected outcome: "started n, arrived n, stalled n, timed out n".
+    internal static string LedgeStats()
+    {
+        if (RuleLog.Due("TrollRecovery.LedgeStats", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollRecovery.LedgeStats", RuleLog.StatusSeconds,
+                $"TrollRecovery.LedgeStats: entered (tick {Environment.TickCount})");
+        }
+
+        string ledgeStats = "started " + LedgeStarted + ", arrived " + LedgeArrived + ", stalled " +
+                            LedgeStalledEnds + ", timed out " + LedgeTimeouts;
+        if (RuleLog.Due("TrollRecovery.LedgeStats:58", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollRecovery.LedgeStats:58", RuleLog.StatusSeconds,
+                $"TrollRecovery.LedgeStats: returns {ledgeStats}");
+        }
+
+        return ledgeStats;
     }
 }

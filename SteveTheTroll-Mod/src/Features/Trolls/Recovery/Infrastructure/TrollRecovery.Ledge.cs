@@ -48,26 +48,6 @@ internal sealed partial class TrollRecovery
     /// the line (the game's path takes over from there).
     private Vector3 LedgeGoal => _ledgeFar ? _ledgeGoal : _goal;
 
-    /// The counters as one line. Expected outcome: "started n, arrived n, stalled n, timed out n".
-    internal static string LedgeStats()
-    {
-        if (RuleLog.Due("TrollRecovery.LedgeStats", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollRecovery.LedgeStats", RuleLog.StatusSeconds,
-                $"TrollRecovery.LedgeStats: entered (tick {Environment.TickCount})");
-        }
-
-        string ledgeStats = "started " + LedgeStarted + ", arrived " + LedgeArrived + ", stalled " +
-                            LedgeStalledEnds + ", timed out " + LedgeTimeouts;
-        if (RuleLog.Due("TrollRecovery.LedgeStats:58", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollRecovery.LedgeStats:58", RuleLog.StatusSeconds,
-                $"TrollRecovery.LedgeStats: returns {ledgeStats}");
-        }
-
-        return ledgeStats;
-    }
-
     /// Test hook support: the next walk of this troll goes over the ledge walk at once (no waiting for the troll to be
     /// stuck), so the walk itself can be tested on any cliff.
     internal void TestForceLedge()
