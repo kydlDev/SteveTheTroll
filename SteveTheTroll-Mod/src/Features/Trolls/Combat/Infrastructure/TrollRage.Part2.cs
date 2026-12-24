@@ -1,6 +1,5 @@
 // TrollRage.Part2.cs - more members of TrollRage (class split: no class over 500 lines)
 
-using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -34,7 +33,7 @@ internal sealed partial class TrollRage
 
         // D-084 (TEST-036: 0 swings - a wild troll's centre stays 5-9 m away, the old 3.5 m reach was never met): reach
         // = both body radii + the weapon
-                float reach = ReachOf(me, target);
+        float reach = ReachOf(me, target);
 
         if (d > reach)
         {

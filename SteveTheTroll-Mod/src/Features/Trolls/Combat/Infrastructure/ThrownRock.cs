@@ -21,11 +21,11 @@ internal sealed class ThrownRock : MonoBehaviour
     private const float SpinDegrees = 540f;
 
     private const string PrefabName = "troll_throw_projectile";
-    private Vector3 _start;
-    private float _startedAt;
-    private float _seconds;
     private float _apex;
     private float _damage;
+    private float _seconds;
+    private Vector3 _start;
+    private float _startedAt;
     private Character _target;
     private Character _thrower;
 

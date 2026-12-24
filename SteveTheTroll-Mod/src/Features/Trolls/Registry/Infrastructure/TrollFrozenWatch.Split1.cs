@@ -99,10 +99,10 @@ internal static partial class TrollFrozenWatch
         w.Pos = to; // our own move does not end the freeze: the ladder goes on until the troll moves by itself
         ModLog.Decision("TrollFrozenWatch.catchUp",
             "moved " + FrozenRules.CatchUpStep(d).ToString("F0", CultureInfo.InvariantCulture) + " m toward "
-                + hub.Name, "from " +
-            pos.ToString("F0", CultureInfo.InvariantCulture) + " to "
-                + to.ToString("F0", CultureInfo.InvariantCulture) +
-            ", " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub");
+            + hub.Name, "from " +
+                        pos.ToString("F0", CultureInfo.InvariantCulture) + " to "
+                        + to.ToString("F0", CultureInfo.InvariantCulture) +
+                        ", " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from the hub");
     }
 
 
@@ -124,10 +124,10 @@ internal static partial class TrollFrozenWatch
 
     internal sealed class Watch
     {
+        internal float NextCatchUp;
         internal Vector3 Pos;
         internal FrozenStage Stage;
         internal float StillSince;
-        internal float NextCatchUp;
         internal string SttId = "";
     }
 }

@@ -1,8 +1,8 @@
 // FarmingTestHooks.cs - D-170: TestLab hooks for the farming slice (suite test farm-chops-tree): a ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using UnityEngine;
@@ -228,7 +228,7 @@ internal static class FarmingTestHooks
         {
             ModLog.Info("FarmingTestHooks: " + n + " planted tree(s) removed, " + debris +
                         " stump / log / debris object(s) within "
-                            + DebrisRadius.ToString("F0", CultureInfo.InvariantCulture) +
+                        + DebrisRadius.ToString("F0", CultureInfo.InvariantCulture) +
                         " m of the planting spots removed");
         }
 

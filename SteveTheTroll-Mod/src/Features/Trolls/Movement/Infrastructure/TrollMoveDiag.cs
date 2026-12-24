@@ -46,7 +46,7 @@ internal static class TrollMoveDiag
         string path = PathText(body, ai, goal) + ", " + LastFind(ai, goal);
         string text = OwnerText(body) + ", " + path + ", " + GroundText(body) + ", on ground " + body.IsOnGround() +
                       ", move dir " + body.GetMoveDir().ToString("F1", CultureInfo.InvariantCulture) + ", running "
-                          + body.IsRunning() +
+                      + body.IsRunning() +
                       ", " + PhysicsText(body) + ", " + (ai == null
                           ? "no AI"
                           : "AI sleeping " + ai.IsSleeping() + ", alerted " + ai.IsAlerted()) +
@@ -118,7 +118,7 @@ internal static class TrollMoveDiag
                 LayerMask.GetMask(GroundLayers)))
         {
             ground = "ground slope " + Vector3.Angle(hit.normal, Vector3.up).ToString("F0",
-                CultureInfo.InvariantCulture) + " deg (" +
+                         CultureInfo.InvariantCulture) + " deg (" +
                      hit.collider.name + ")";
         }
 
@@ -140,7 +140,7 @@ internal static class TrollMoveDiag
         {
             lastFind = "game path search: last answer " + (bool)FindResult.GetValue(ai) + " " +
                        (Time.time - (float)FindTime.GetValue(ai)).ToString("F1", CultureInfo.InvariantCulture)
-                           + " s ago, for a target " +
+                       + " s ago, for a target " +
                        Vector3.Distance((Vector3)FindTarget.GetValue(ai), goal)
                            .ToString("F1", CultureInfo.InvariantCulture) + " m from this goal";
         }
@@ -161,8 +161,8 @@ internal static class TrollMoveDiag
         if (rb != null)
         {
             physics = "rigidbody velocity " + rb.linearVelocity.ToString("F1", CultureInfo.InvariantCulture)
-                + (rb.isKinematic ? ", KINEMATIC" : "") +
-                      (rb.IsSleeping() ? ", asleep" : "");
+                                            + (rb.isKinematic ? ", KINEMATIC" : "") +
+                                            (rb.IsSleeping() ? ", asleep" : "");
         }
 
         if (RuleLog.Due("TrollMoveDiag.PhysicsText:155", RuleLog.StatusSeconds))

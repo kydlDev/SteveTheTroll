@@ -1,8 +1,8 @@
 // ReadableName.cs - D-214 (user 2026-11-10: "when manual attacks are given, display the English name of ...
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace SteveTheTroll.Features.Trolls.Orders.Domain;
@@ -20,6 +20,7 @@ internal static class ReadableName
     private static readonly string[] Leads = { "small", "old", "big", "large", "tiny", "young" };
 
     private static readonly string[] PlantWords = { "tree", "log", "bush", "shrub" };
+
     private static readonly string[] Species =
         { "beech", "birch", "oak", "pine", "fir", "yggdrasil", "swamp", "ancient", "bush", "shrub" };
 
@@ -110,7 +111,7 @@ internal static class ReadableName
             rest.Remove("tree");
         }
 
-                bool named = rest.Exists(word => Array.IndexOf(PlantWords, word) >= 0);
+        bool named = rest.Exists(word => Array.IndexOf(PlantWords, word) >= 0);
         string first = rest.Count > 0 ? rest[0] : "";
         if (!named && Array.IndexOf(Species, first) >= 0)
         {

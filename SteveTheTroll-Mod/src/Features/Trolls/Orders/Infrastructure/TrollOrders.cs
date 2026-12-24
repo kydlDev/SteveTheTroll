@@ -1,15 +1,14 @@
 // TrollOrders.cs - T-008d / D-065: the attack key ([Controls] AttackKey, Mouse 4 = the mouse's back ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Application;
 using SteveTheTroll.Features.Trolls.Orders.Domain;
@@ -138,8 +137,8 @@ internal static class TrollOrders
         if (now != _watchLast)
         {
             ModLog.Info("TrollOrders: watch (" + (_watchUntil - Time.time).ToString("F1", CultureInfo.InvariantCulture)
-                + " s left) - " +
-                        TrollTaming.Tag(_watch) + " holds: " + now);
+                                               + " s left) - " +
+                                               TrollTaming.Tag(_watch) + " holds: " + now);
             _watchLast = now;
         }
     }
@@ -198,7 +197,7 @@ internal static class TrollOrders
     private static bool IsUiBlocked()
     {
         bool writing = Console.IsVisible() || TextInput.IsVisible()
-            || (Chat.instance != null && Chat.instance.HasFocus());
+                                           || (Chat.instance != null && Chat.instance.HasFocus());
         bool blocked = writing || KyHub.IsOpen || InventoryGui.IsVisible() || Menu.IsVisible();
         if (RuleLog.Due("KeyRecord.IsUiBlocked:196", RuleLog.StatusSeconds))
         {
@@ -299,20 +298,20 @@ internal static class TrollOrders
     /// / chase).
     internal sealed class KeyRecord
     {
-        internal bool KeyPressed;
-        internal bool Fake;
-        internal bool Pad;
         internal bool Alive;
         internal bool Blocked;
         internal bool Camera;
-        internal bool Steer;
-        internal bool Sent;
-        internal bool SentKnown;
-        internal string Troll = "none";
-        internal string Owner = "-";
         internal string Candidate = "none";
         internal string Decision = "-";
+        internal bool Fake;
+        internal bool KeyPressed;
         internal string Now = "-";
+        internal string Owner = "-";
+        internal bool Pad;
+        internal bool Sent;
+        internal bool SentKnown;
+        internal bool Steer;
+        internal string Troll = "none";
 
         /// Back to the start values (one record is reused every frame instead of a new object per frame - performance
         /// 2026-11-17).

@@ -19,6 +19,7 @@ internal static class LedgeRules
     /// mountain path): CliffRise 2.5 -> 1.8 m in 3 m (about 31 degrees) - a steep path is a cliff for a troll that is
     /// already stuck (this is only asked after StuckTrigger seconds).
     internal const float CliffRise = 1.8f;
+
     internal const float CliffProbeMetres = 3f;
 
     /// A goal farther than MaxFlatMetres gets a ledge walk to a point this far ahead (the game's path takes over from
@@ -28,15 +29,18 @@ internal static class LedgeRules
     /// A ledge walk is only started for a goal at most this far (flat) and this much higher / lower: meadow cliffs, not
     /// mountain faces.
     internal const float MaxFlatMetres = 80f;
+
     internal const float MaxHeightDifference = 40f;
 
     /// Walking speed of the assisted steps (m/s) and the longest one ledge walk may take.
     internal const float Speed = 3.2f;
+
     internal const float MaxSeconds = 40f;
 
     /// The walk is over when the troll is this close to the goal (flat), or moved less than StallMetres per second for
     /// StallSeconds (something solid is in the way).
     internal const float ArriveMetres = 1.5f;
+
     internal const float StallSeconds = 2f;
     internal const float StallMetres = 0.3f;
 

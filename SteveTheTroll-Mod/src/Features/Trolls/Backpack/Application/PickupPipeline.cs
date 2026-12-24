@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Application;

@@ -1,7 +1,7 @@
 // HubPlacement.cs - D-135: the hammer side of the Troll Hub. Unlock: the hub shows in the build menu once ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;

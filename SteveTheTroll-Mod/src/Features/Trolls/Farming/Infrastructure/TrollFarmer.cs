@@ -1,9 +1,8 @@
 // TrollFarmer.cs - The farming state of one tamed troll (owner client; T-008d, D-048..D-051). Search ...
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Core;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
@@ -59,29 +58,30 @@ internal sealed partial class TrollFarmer : MonoBehaviour
     private readonly List<TrollFarming.Candidate> _cands = new();
     private MonsterAI _ai;
     private bool _announce;
-    private bool _toSpot;
     private TrollContext _ctx;
 
     private float
         // the frame being executed (the bound actions read it); height of the aim point above the troll (m)
         _dt, _aimDy;
 
+    private FarmExplorer _explorer;
+
     private Collider _hit;
     private Humanoid _me;
-    private float _nextSearch;
     private float _nextAttack;
-    private float _nextLog;
-    private float _stepUntil;
     private float _nextFullCheck;
-    private float _travelStart;
+    private float _nextLog;
+    private float _nextSearch;
     private GameObject _ordered; // the source an order named (Force) - kept across fights (Retarget)
 
     private GameObject _rememberedFor; // the source whose place was written as the spot (once per source)
     private Vector3 _stepTo;
-    private Vector3 _travelTo;
+    private float _stepUntil;
+    private bool _toSpot;
     private FarmTool _tool;
+    private float _travelStart;
+    private Vector3 _travelTo;
     private FarmHomeTrip _trip;
-    private FarmExplorer _explorer;
     private ItemDrop.ItemData _weapon;
 
     /// The source this farmer works on now (null = none). D-177: read by the stt.farmersOn test hook.

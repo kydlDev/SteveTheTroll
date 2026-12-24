@@ -97,7 +97,7 @@ internal static class ExploreTestHooks
         }
 
         ModLog.Info("ExploreTestHooks: " + n + " farm source(s) destroyed within "
-            + radius.ToString("F0", CultureInfo.InvariantCulture) +
+                    + radius.ToString("F0", CultureInfo.InvariantCulture) +
                     " m of the player");
         return n;
     }
@@ -127,15 +127,15 @@ internal static class ExploreTestHooks
             _depotTeleportAt = Time.time;
             Vector3 to = best.GetPosition() + new Vector3(6f, 0f, 0f);
             ModLog.Info("ExploreTestHooks: nearDepot - the nearest depot chest is "
-                + bestD.ToString("F0", CultureInfo.InvariantCulture) +
+                        + bestD.ToString("F0", CultureInfo.InvariantCulture) +
                         " m away (scene object " + live + "): the player teleports to "
-                            + to.ToString("F1", CultureInfo.InvariantCulture));
+                        + to.ToString("F1", CultureInfo.InvariantCulture));
             p.TeleportTo(to, Quaternion.identity, false);
             return false;
         }
 
         ModLog.Info("ExploreTestHooks: nearDepot - nearest depot chest "
-            + bestD.ToString("F0", CultureInfo.InvariantCulture) +
+                    + bestD.ToString("F0", CultureInfo.InvariantCulture) +
                     " m away, scene object " + live);
         return bestD <= DepotMetres && live;
     }
@@ -207,8 +207,9 @@ internal static class ExploreTestHooks
 
         float quiet = Time.time - _emptySince;
         ModLog.Info("ExploreTestHooks: area empty for " + quiet.ToString("F1", CultureInfo.InvariantCulture)
-            + " s (needs " + seconds.ToString("F1", CultureInfo.InvariantCulture) +
-                    " s)");
+                                                        + " s (needs " +
+                                                        seconds.ToString("F1", CultureInfo.InvariantCulture) +
+                                                        " s)");
         return quiet >= seconds;
     }
 
@@ -240,14 +241,14 @@ internal static class ExploreTestHooks
 
             ModLog.Info("ExploreTestHooks: source left: " + c.G.name + " (" + FarmTiers.KindOf(c.G) + ") at " +
                         c.Pos.ToString("F0", CultureInfo.InvariantCulture) + ", "
-                            + Vector3.Distance(p.transform.position, c.Pos)
+                        + Vector3.Distance(p.transform.position, c.Pos)
                             .ToString("F0", CultureInfo.InvariantCulture) +
                         " m from the player, ZNetView " +
                         viewText);
         }
 
         ModLog.Info("ExploreTestHooks: " + list.Count + " farm source(s) left within "
-            + radius.ToString("F0", CultureInfo.InvariantCulture) +
+                    + radius.ToString("F0", CultureInfo.InvariantCulture) +
                     " m of the player");
         return list.Count;
     }

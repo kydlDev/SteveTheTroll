@@ -1,7 +1,5 @@
 // RidingTestHooks.Part2.cs - more members of RidingTestHooks (class split: no class over 500 lines)
 
-using System.Globalization;
-using System.Text;
 using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Infrastructure;
 using SteveTheTroll.Features.Trolls.Infrastructure;

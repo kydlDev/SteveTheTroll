@@ -1,7 +1,6 @@
 // OrderTargetKind.cs - What the thing the player points at is and what it is called
 
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Domain;
@@ -25,16 +24,16 @@ internal static class OrderTargetKind
             }
 
             TrollOrders._lastRay += "first hit " + ch.name + " at "
-                + distance.ToString("F1", CultureInfo.InvariantCulture) + " m ignored (" +
+                                    + distance.ToString("F1", CultureInfo.InvariantCulture) + " m ignored (" +
                                     ignoredWhy + ")";
         }
         else
         {
             TrollOrders._lastRay += "hit creature " + ch.name + " (" + col.name + ") at "
-                + distance.ToString("F1", CultureInfo.InvariantCulture) +
+                                    + distance.ToString("F1", CultureInfo.InvariantCulture) +
                                     " m";
             ModLog.Info(TrollOrders.KeyLog + ch.name + " at " + distance.ToString("F1", CultureInfo.InvariantCulture)
-                + " m");
+                        + " m");
             target = ch;
         }
 

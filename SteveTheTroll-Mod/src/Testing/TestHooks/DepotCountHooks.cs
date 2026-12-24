@@ -118,7 +118,7 @@ internal static class DepotCountHooks
 
         string sceneText = inst != null ? "yes, Container " + containerText : "no";
         ModLog.Info("DepotCountHooks: depot chest ZDO " + z.m_uid + " at "
-            + z.GetPosition().ToString("F1", CultureInfo.InvariantCulture) +
+                    + z.GetPosition().ToString("F1", CultureInfo.InvariantCulture) +
                     ", saved items string " + data.Length + " chars, object loaded false, owner " + z.GetOwner() +
                     ", persistent " + z.Persistent + ", scene instance " + sceneText + ", ZDO keys: items " +
                     data.Length + " / ZDO owner sector " + z.GetSector());

@@ -1,9 +1,9 @@
 // ItemChecks.cs - In-game checks of the slippers, the costume and their recipes
 
-using System.Linq;
-using System.Collections.Generic;
-using System.Text;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Costume.Infrastructure;

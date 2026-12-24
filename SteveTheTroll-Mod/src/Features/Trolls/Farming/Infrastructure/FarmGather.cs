@@ -1,9 +1,9 @@
 // FarmGather.cs - Collects the trees and rocks near a troll
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -18,10 +18,12 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 internal static class FarmGather
 {
     private const float GatherLogPause = 5f;
+
     // D-051: the search walks the game's list of loaded networked objects (ZNetScene) instead of a physics overlap: no
     // buffer to fill up (TEST-021), any radius up to the loaded area (150 m)
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
+
     private static long _gatherTicks;
     private static long _gatherWorst;
     private static int _gatherCalls;
@@ -117,7 +119,7 @@ internal static class FarmGather
             ModLog.Verbose("FarmGather: last 5 s - Gather " + _gatherCalls + "x, total " +
                            (_gatherTicks * perMs).ToString("F2", CultureInfo.InvariantCulture) + " ms, avg " +
                            (_gatherTicks * perMs / _gatherCalls).ToString("F3", CultureInfo.InvariantCulture)
-                               + " ms, worst " +
+                           + " ms, worst " +
                            (_gatherWorst * perMs).ToString("F2", CultureInfo.InvariantCulture)
                            + " ms; scene " + _gatherScene / _gatherCalls + " object(s), " + _gatherNear / _gatherCalls +
                            " within range by their ZDO position, " +

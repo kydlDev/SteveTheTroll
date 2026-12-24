@@ -135,7 +135,8 @@ public class ModContentTests
 
         // item descriptions are built as token + "_desc"
         var unused = Texts().Keys.Where(k => !used.Contains(k) && !all.Any(p => p.EndsWith("_",
-            StringComparison.Ordinal) && k.StartsWith(p, StringComparison.Ordinal))
+                                                                       StringComparison.Ordinal) &&
+                                                                   k.StartsWith(p, StringComparison.Ordinal))
                                                                && !(k.EndsWith("_desc", StringComparison.Ordinal) &&
                                                                     used.Contains(k.Substring(0, k.Length - 5))))
             .ToList();

@@ -20,7 +20,7 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 [DefaultExecutionOrder(BeforeOtherScripts)]
 internal sealed partial class HalterVisual : MonoBehaviour
 {
-        private const int BeforeOtherScripts = -1000;
+    private const int BeforeOtherScripts = -1000;
     private const float CentimetresPerMetre = 100f;
     private const int Sides = 2;
     private const int LinePoints = 28;
@@ -37,10 +37,9 @@ internal sealed partial class HalterVisual : MonoBehaviour
     private readonly Vector3[]
         _way = new Vector3[5]; // T-217 R8: the rein waypoints, reused (two new arrays per frame before)
 
+    private Transform _body;
+
     private Vector3 _bodyBase;
-    private Vector3 _headBase;
-    private Vector3 _seatSmooth;
-    private Vector3 _lastPos;
 
     // 2026-11-15 (user: "force the player's position always to be centered on the chair at the moment of mounting",
     // "the back of the player goes through the chair"): see HalterCentring
@@ -51,6 +50,9 @@ internal sealed partial class HalterVisual : MonoBehaviour
 
     private bool _hasLastPos;
     private bool _hasRest;
+    private Transform _head;
+    private Vector3 _headBase;
+    private Vector3 _lastPos;
 
     private float
         _mountedAt =
@@ -65,8 +67,7 @@ internal sealed partial class HalterVisual : MonoBehaviour
             .identity;
 
     private Transform _rider;
-    private Transform _body;
-    private Transform _head;
+    private Vector3 _seatSmooth;
 
     private float
         _tiltWeight; // T-217 R3: fade weight of the lean (0..1) and the lean applied to the rider this frame (degrees)

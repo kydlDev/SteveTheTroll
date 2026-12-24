@@ -1,8 +1,8 @@
 // TrollRecovery.Part2.Split1.cs - Size split of TrollRecovery (PROJECT_RULES 7): the members of TrollRecovery.Part2.cs
 // ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Farming.Domain;

@@ -1,11 +1,11 @@
 // ArenaTestHooks.cs - The arena hooks of the suite (D-171 / D-172). Where the player stands comes from the ...
 
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -53,7 +53,7 @@ internal static class ArenaTestHooks
 
         MovePlayer(p);
         return "arena at " + _spot.ToString("F0", CultureInfo.InvariantCulture) + ", "
-            + Flat(p.transform.position - _start).ToString("F0", CultureInfo.InvariantCulture) +
+               + Flat(p.transform.position - _start).ToString("F0", CultureInfo.InvariantCulture) +
                " m from the lab start, god mode " + p.InGodMode();
     }
 
@@ -68,7 +68,7 @@ internal static class ArenaTestHooks
         if (!Known)
         {
             ModLog.Info("ArenaTestHooks: shared arena - lab start "
-                + _start.ToString("F0", CultureInfo.InvariantCulture) + ", our spot " +
+                        + _start.ToString("F0", CultureInfo.InvariantCulture) + ", our spot " +
                         _spot.ToString("F0", CultureInfo.InvariantCulture));
         }
 
@@ -101,9 +101,10 @@ internal static class ArenaTestHooks
         Place(p, to,
             Quaternion.identity); // D-172: same facing as after stt.reset (world +z), so dz > 0 stays "in front"
         ModLog.Info("ArenaTestHooks: player " + metres.ToString("F0", CultureInfo.InvariantCulture)
-            + " m further out at " + to.ToString("F0", CultureInfo.InvariantCulture) +
-                    " (stands at " + p.transform.position.ToString("F0", CultureInfo.InvariantCulture)
-                        + "), facing +z");
+                                              + " m further out at " + to.ToString("F0", CultureInfo.InvariantCulture) +
+                                              " (stands at " +
+                                              p.transform.position.ToString("F0", CultureInfo.InvariantCulture)
+                                              + "), facing +z");
         return p.transform.position;
     }
 
@@ -140,7 +141,7 @@ internal static class ArenaTestHooks
         }
 
         ModLog.Info("ArenaTestHooks: " + n + " tree(s) / bush(es) / rock(s) removed within "
-            + radius.ToString("F0", CultureInfo.InvariantCulture) +
+                    + radius.ToString("F0", CultureInfo.InvariantCulture) +
                     " m of the player");
         return n;
     }
@@ -232,7 +233,7 @@ internal static class ArenaTestHooks
         if (best < 0)
         {
             throw new InvalidOperationException("no dry direction of "
-                + metres.ToString("F0", CultureInfo.InvariantCulture) +
+                                                + metres.ToString("F0", CultureInfo.InvariantCulture) +
                                                 " m from the arena spot");
         }
 
@@ -243,10 +244,10 @@ internal static class ArenaTestHooks
         _furtherSpot = to;
         p.TeleportTo(to, Quaternion.identity, true);
         string info = "terrain-only route (heights and water; obstacles not checked) "
-            + metres.ToString("F0", CultureInfo.InvariantCulture) +
+                      + metres.ToString("F0", CultureInfo.InvariantCulture) +
                       " m, direction " + best + " of 16, steepest 10 m step " +
                       bestSteep.ToString("F1", CultureInfo.InvariantCulture) + " m, player to "
-                          + to.ToString("F0", CultureInfo.InvariantCulture);
+                      + to.ToString("F0", CultureInfo.InvariantCulture);
         ModLog.Info("ArenaTestHooks: " + info);
         return info;
     }
@@ -260,7 +261,7 @@ internal static class ArenaTestHooks
         var names = new List<string>();
         int n = RemoveWildMobs(Player.m_localPlayer, radius, names);
         ModLog.Info("ArenaTestHooks: " + n + " wild creature(s) removed within "
-            + radius.ToString("F0", CultureInfo.InvariantCulture) +
+                    + radius.ToString("F0", CultureInfo.InvariantCulture) +
                     " m of the player" + (n > 0 ? " (" + string.Join(", ", names) + ")" : ""));
         return n;
     }
@@ -388,9 +389,9 @@ internal static class ArenaTestHooks
         p.SetLookDir(dir.normalized);
         float pitch = Mathf.Asin(Mathf.Clamp(dir.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
         ModLog.Info("ArenaTestHooks: player looks at " + target.name + " "
-            + height.ToString("F1", CultureInfo.InvariantCulture) +
+                    + height.ToString("F1", CultureInfo.InvariantCulture) +
                     " m above its root, " + dir.magnitude.ToString("F1", CultureInfo.InvariantCulture)
-                        + " m from the eyes, pitch " +
+                    + " m from the eyes, pitch " +
                     pitch.ToString("F0", CultureInfo.InvariantCulture));
         return pitch;
     }

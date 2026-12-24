@@ -59,9 +59,9 @@ internal static class SlipperDropModel
         box.center = all.center;
         box.size = all.size;
         ModLog.Verbose("SlipperDropModel: 2 slippers (width "
-            + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
+                       + width.size.x.ToString("F3", CultureInfo.InvariantCulture) + " m), collider centre " +
                        box.center.ToString("F3", CultureInfo.InvariantCulture) + " size "
-                           + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
+                       + box.size.ToString("F3", CultureInfo.InvariantCulture) + " m");
         ModLog.CheckRange("SlipperDropModel: collider length", box.size.z, ShortestCollider, LongestCollider, "m");
         bool ok = left != null && right != null && box.size.sqrMagnitude > 0f;
         bool build = ok;
@@ -174,7 +174,7 @@ internal static class SlipperDropModel
         copy.SetColor("_Color", new Color(c.r * k, c.g * k, c.b * k, c.a));
         mats[src] = copy;
         ModLog.Verbose("SlipperDropModel: material " + copy.name + " x"
-            + k.ToString("F2", CultureInfo.InvariantCulture));
+                       + k.ToString("F2", CultureInfo.InvariantCulture));
         return copy;
     }
 

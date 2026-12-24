@@ -1,8 +1,8 @@
 // FarmerTestHooks.cs - Test hooks: what the farming trolls work on
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using UnityEngine;

@@ -1,7 +1,6 @@
 // FrozenRebuild.cs - The last steps that get a frozen troll moving again
 
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
@@ -20,9 +19,10 @@ internal static class FrozenRebuild
         float still = Time.time - w.StillSince;
         string who = c != null ? TrollTaming.Tag(c) : "troll " + z.m_uid;
         ModLog.State("troll " + z.m_uid, w.Stage.ToString(), stage.ToString(), "not moved for "
-            + still.ToString("F0", CultureInfo.InvariantCulture) +
+                                                                               + still.ToString("F0",
+                                                                                   CultureInfo.InvariantCulture) +
                                                                                " s at "
-                                                                                   + pos.ToString("F0",
+                                                                               + pos.ToString("F0",
                                                                                    CultureInfo.InvariantCulture) +
                                                                                ", loaded " + (c != null) +
                                                                                ", owner here " + z.IsOwner());

@@ -27,8 +27,11 @@ namespace SteveTheTroll.Testing;
 internal static partial class InGameTests
 {
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     // D-085 (TEST-037: TrollZones passed a HashSet<int> where the game wants HashSet<SectorIndex> - an exception every
     // frame): every method the mod calls through reflection is called once here with the real argument types.
@@ -118,5 +121,4 @@ internal static partial class InGameTests
         bool ok = Mathf.Approximately(t.m_tamingTime, ModSettings.TameSeconds.Value) && t.m_commandable && effects;
         return (ok ? "PASS: " : "FAIL: ") + detail;
     }
-
 }

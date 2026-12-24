@@ -73,10 +73,10 @@ internal static class SetCarryPatch
         {
             _lastLogged = before;
             ModLog.Verbose("SetCarryPatch: " + __instance.GetPlayerName() + " max carry "
-                + before.ToString("F0", CultureInfo.InvariantCulture) +
+                           + before.ToString("F0", CultureInfo.InvariantCulture) +
                            " -> " + __result.ToString("F0", CultureInfo.InvariantCulture) + " (set +" +
                            (CostumeItems.SetCarryPercent * Percent).ToString("0", CultureInfo.InvariantCulture)
-                               + " %)");
+                           + " %)");
             ModLog.Check("SetCarryPatch: carry with the set", __result, before * (1f + CostumeItems.SetCarryPercent),
                 CarryTolerance, "kg");
         }

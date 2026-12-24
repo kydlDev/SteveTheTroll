@@ -11,13 +11,13 @@ namespace SteveTheTroll.Features.Trolls.Orders.Infrastructure;
 /// </summary>
 internal record struct OrderScene
 {
-    internal Player Player;
-    internal bool Pressed;
     internal bool Alive;
     internal bool Blocked;
+    internal Character Creature;
+    internal Player Player;
+    internal bool Pressed;
+    internal GameObject Source;
     internal bool Steer;
     internal Character Troll;
-    internal Character Creature;
-    internal GameObject Source;
     internal ZNetView View;
 }

@@ -1,8 +1,8 @@
 // CostumeItems.cs - T-009d (D-069 .. D-072, D-075): the troll mascot costume (helmet, chest, legs) and the ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Bootstrap;
@@ -68,6 +68,7 @@ internal static partial class CostumeItems
     /// battleaxe swing): the secondary attack is the iron Battleaxe's wide horizontal swing (one swing, first clip of
     /// its chain) at ClubSecondaryDamage x damage.
     internal const string ClubSecondaryFrom = "Battleaxe";
+
     internal const string ClubSecondaryAnimation = "battleaxe_attack0";
 
     internal const float ClubSecondaryDamage = 2f;
@@ -242,7 +243,7 @@ internal static partial class CostumeItems
         bool added = KyStatusEffects.Add(se);
         ModLog.Verbose("CostumeItems: set effect " + SetEffectName + " added " + added + " (icon " +
                        (se.m_icon != null) + ", speed +" + SetSpeed * Percent + " %, carry +"
-                           + SetCarryPercent * Percent +
+                       + SetCarryPercent * Percent +
                        " %, stamina use " + SetStamina * Percent + " %, trolls " + SetTrollLimit + ", stagger " +
                        (se.m_staggerModifier * Percent).ToString("0", CultureInfo.InvariantCulture) + " %)");
         ModLog.Check("CostumeItems: set stagger modifier", se.m_staggerModifier, -StaggerResistance, CheckTolerance,
@@ -350,7 +351,8 @@ internal static partial class CostumeItems
                                ? ", hair " + s.m_helmetHideHair + ", beard " + s.m_helmetHideBeard
                                : ""));
             ModLog.Check("CostumeItems: " + name + " armor at quality 4", s.m_armor
-                + s.m_armorPerLevel * UpgradesToBest, BestArmor, CheckTolerance,
+                                                                          + s.m_armorPerLevel * UpgradesToBest,
+                BestArmor, CheckTolerance,
                 "");
         }
 
@@ -502,11 +504,11 @@ internal sealed class ClubPose : MonoBehaviour
         SideAxis = -new Vector3(0.64f, 0.77f, 0f).normalized; // rotating about it lifts the tip
 
     private float _o = float.NaN;
-    private float _u;
-    private float _t;
-    private float _s;
     private Quaternion _rest;
     private Vector3 _restPos;
+    private float _s;
+    private float _t;
+    private float _u;
 
     private void Awake()
     {
@@ -525,10 +527,12 @@ internal sealed class ClubPose : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("ClubPose.status", StatusPause))
         {
             ModLog.Every("ClubPose.status", StatusPause, "ClubPose: " + name + " outward "
-                + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
-                                                 _u.ToString("F0", CultureInfo.InvariantCulture) + " deg, twist " +
-                                                 _t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide "
-                                                     + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
+                                                         + _o.ToString("F0", CultureInfo.InvariantCulture) + ", up " +
+                                                         _u.ToString("F0", CultureInfo.InvariantCulture) +
+                                                         " deg, twist " +
+                                                         _t.ToString("F0", CultureInfo.InvariantCulture) +
+                                                         " deg, slide "
+                                                         + _s.ToString("F2", CultureInfo.InvariantCulture) + " m");
         }
 
         float o = ModSettings.ClubOutward.Value,
@@ -555,8 +559,8 @@ internal sealed class ClubPose : MonoBehaviour
         transform.localRotation = turn * _rest * Quaternion.AngleAxis(t, Vector3.up); // the model's own +Y is the trunk
         transform.localPosition = _restPos + turn * Vector3.forward * sl;
         ModLog.Verbose("ClubPose: " + name + " outward " + o.ToString("F0", CultureInfo.InvariantCulture) + ", up "
-            + u.ToString("F0", CultureInfo.InvariantCulture) + ", twist " +
+                       + u.ToString("F0", CultureInfo.InvariantCulture) + ", twist " +
                        t.ToString("F0", CultureInfo.InvariantCulture) + " deg, slide "
-                           + sl.ToString("F2", CultureInfo.InvariantCulture) + " m");
+                       + sl.ToString("F2", CultureInfo.InvariantCulture) + " m");
     }
 }

@@ -1,8 +1,8 @@
 // TrollIdle.cs - D-062 (user: the 2-minute check "for any moment when no job was given and the backpack ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
@@ -377,7 +377,7 @@ internal static partial class TrollIdle
     private static string IdleWhy(bool resume, bool wasFarming)
     {
         string text = " had no job for " + ModSettings.AutoFarmSeconds.Value.ToString("0", CultureInfo.InvariantCulture)
-            + " s";
+                                         + " s";
         if (resume)
         {
             text = " goes back to work (login / slippers on)";

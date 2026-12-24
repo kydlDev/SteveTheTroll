@@ -104,8 +104,8 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> SwimFollowAdvantage =
         new("TrollTamed", "SwimFollowAdvantage", 1.5f, 0f, 10f,
-        "D-130: m/s a swimming tamed troll stays faster than the player it follows (so it catches up instead of only " +
-        "matching).");
+            "D-130: m/s a swimming tamed troll stays faster than the player it follows (so it catches up instead of " +
+            "only matching).");
 
     internal static readonly Tunable<float> SwimAcceleration = new("TrollTamed", "SwimAcceleration", 0.5f, 0.05f, 1f,
         "D-130: how quickly a swimming tamed troll reaches its swim speed (vanilla about 0.05; 1 = at once).");
@@ -146,7 +146,7 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> CounterChaseSeconds =
         new("TrollTamed", "CounterChaseSeconds", 30f, 5f, 120f,
-        "Longest a troll goes after a creature that hit it again after the quiet time (D-084), in seconds.");
+            "Longest a troll goes after a creature that hit it again after the quiet time (D-084), in seconds.");
 
     internal static readonly Tunable<float> TrollZoneRadius = new("TrollTamed", "ZoneRadius", 35f, 0f, 120f,
         "Metres around each own troll outside your area that stay loaded so it keeps farming (D-084; 35 since the " +
@@ -191,10 +191,6 @@ internal static partial class ModSettings
     internal static readonly Tunable<float> SpawnBedMinRadius = new("TrollTamed", "SpawnBedMinRadius", 200f, 0f, 1000f,
         "D-094: boosted trolls spawn in any biome, but never closer than this to the bed (they must not wreck the " +
         "house before they are tamed). Black Forest trolls closer than this do not spawn either while the boost runs.");
-
-    private static KyViewerSettings Usual => new();
-    private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
-    private static KyViewerSettings Highest => KyViewerSettings.Highest();
 
     // --- F6 menu 3D views (slippers / costume): studio light, live in F7 (user 2026-10-28: the costume looked white).
     // Ranges = KyViewerSettings of KydlCore. ---
@@ -361,6 +357,10 @@ internal static partial class ModSettings
 
     internal static readonly Tunable<float> RideLeashWidth = new("TrollRiding", "LeashWidth", 0.1f, 0.02f, 0.4f,
         "Width of the leather leash (m).");
+
+    private static KyViewerSettings Usual => new();
+    private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
+    private static KyViewerSettings Highest => KyViewerSettings.Highest();
 
     // [General]: the mod switch and one Enable per functionality (PROJECT_RULES 11), all in one place (user 2026-11-15)
     internal static ConfigEntry<bool> EnableMod { get; set; }

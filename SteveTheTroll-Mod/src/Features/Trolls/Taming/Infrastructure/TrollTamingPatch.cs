@@ -1,8 +1,8 @@
 // TrollTamingPatch.cs - T-008a: Tameable.TamingUpdate (InvokeRepeating, owner of the ZDO only) is replaced for ...
 
+using System;
 using System.Globalization;
 using System.Reflection;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -201,7 +201,7 @@ internal static class TrollTamingPatch
             {
                 Diag(troll, WildText(wearer, wearerDist, own, ownDist) + "(limit " + ModSettings.OwnTrollRange.Value +
                             " m: " + ownNear + " of " + limit + " allowed), left "
-                                + before.ToString("F1", CultureInfo.InvariantCulture) + " s (" +
+                            + before.ToString("F1", CultureInfo.InvariantCulture) + " s (" +
                             TamingRules.Percent(before, t.m_tamingTime) + " %), step " + step);
             }
 
@@ -230,9 +230,9 @@ internal static class TrollTamingPatch
     {
         string text = "wild, nearest wearer " + (wearer != null ? wearer.GetPlayerName() : "none") + " at " +
                       wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m (range "
-                          + ModSettings.TameRange.Value + "), own tamed troll " +
+                      + ModSettings.TameRange.Value + "), own tamed troll " +
                       (own != null ? own.name : "none") + " at " + ownDist.ToString("F1", CultureInfo.InvariantCulture)
-                          + " m ";
+                      + " m ";
         if (RuleLog.Due("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollTamingPatch.WildText:220", RuleLog.StatusSeconds,
@@ -253,7 +253,7 @@ internal static class TrollTamingPatch
             "s");
         ModLog.Verbose("TrollTamingPatch: " + TrollTaming.Tag(troll) + " taming by " + wearer.GetPlayerName() + " at " +
                        wearerDist.ToString("F1", CultureInfo.InvariantCulture) + " m: "
-                           + before.ToString("F1", CultureInfo.InvariantCulture) +
+                       + before.ToString("F1", CultureInfo.InvariantCulture) +
                        " -> " + left.ToString("F1", CultureInfo.InvariantCulture) +
                        " s left");
         if (TamingRules.Done(left))

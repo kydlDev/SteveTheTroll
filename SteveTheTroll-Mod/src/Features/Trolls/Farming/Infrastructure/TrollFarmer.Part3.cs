@@ -1,7 +1,7 @@
 // TrollFarmer.Part3.cs - Troll Farmer
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Features.Diagnostics.Contracts;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -34,12 +34,13 @@ internal sealed partial class TrollFarmer
         if (RuleLog.IsOn() && Target != null && ModLog.IsDue(_statusKey, StatusPause))
         {
             ModLog.Every(_statusKey, StatusPause, "TrollFarmer: " + TrollTaming.Tag(this) + " target " + Target.name +
-                                         ", last farming step " + (_lastStep < 0f
-                                             ? "never"
-                                             : (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture)
-                                                 + " s ago") +
-                                         ", position " + transform.position.ToString("F0",
-                                             CultureInfo.InvariantCulture));
+                                                  ", last farming step " + (_lastStep < 0f
+                                                      ? "never"
+                                                      : (Time.time - _lastStep).ToString("F1",
+                                                            CultureInfo.InvariantCulture)
+                                                        + " s ago") +
+                                                  ", position " + transform.position.ToString("F0",
+                                                      CultureInfo.InvariantCulture));
         }
 
         bool stalled = Stalled();
@@ -90,7 +91,7 @@ internal sealed partial class TrollFarmer
         FlightRecorder.Dump("TrollFarmer: " + TrollTaming.Tag(this) + " has target " + Target.name +
                             " but its farming step has not run for " +
                             (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s (limit "
-                                + StepStallSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                            + StepStallSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                             " s)");
         MonsterAI ai = GetComponent<MonsterAI>();
         ZNetView view = GetComponent<ZNetView>();
@@ -107,7 +108,7 @@ internal sealed partial class TrollFarmer
                        " but its farming step has not run for " +
                        (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture) + " s - AI " + aiState +
                        ", owner here " + TrollIs.Ours(view) + BodyState() + ", chase "
-                           + (GetComponent<TrollChase>() != null) + ", rage " +
+                       + (GetComponent<TrollChase>() != null) + ", rage " +
                        (GetComponent<TrollRage>() != null) + ", walk-back " + (GetComponent<TrollReturn>() != null) +
                        ", position " + transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " +
                        TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
@@ -126,7 +127,7 @@ internal sealed partial class TrollFarmer
             ZNetView view = GetComponent<ZNetView>();
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " farming step RESUMED after " +
                         (Time.time - _lastStep).ToString("F1", CultureInfo.InvariantCulture)
-                            + " s without one - target " +
+                        + " s without one - target " +
                         (Target != null ? Target.name : "none") +
                         ", " + TrollOwnerDiag.Describe(view != null && view.IsValid() ? view.GetZDO() : null));
         }

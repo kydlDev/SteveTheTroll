@@ -1,9 +1,9 @@
 // TrollGuard.cs - D-065 (user: "if a mob, any mob is attacking either the tamed troll or the player, ...
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -212,7 +212,7 @@ internal static partial class TrollGuard
                            + (_ticks > 0 ? _hunters / (float)_ticks : 0).ToString("F1", CultureInfo.InvariantCulture) +
                            " creature(s) after the owner; one pass took " +
                            (_ticks > 0 ? _scanTicks * MillisecondsPerSecond / Stopwatch.Frequency / _ticks : 0)
-                               .ToString("F3", CultureInfo.InvariantCulture) +
+                           .ToString("F3", CultureInfo.InvariantCulture) +
                            " ms on average");
             _ticks = _chars = _trolls = _hunters = 0;
             _scanTicks = 0;

@@ -1,9 +1,8 @@
 // TrollZones.Tick.cs - The one-second tick (T-220, S3776: TickInner was one method of cognitive complexity ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
-using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Domain;
@@ -272,26 +271,26 @@ internal static partial class TrollZones
     /// What one tick works with: the game's view of the world, the radius, and the counters of the claim pass.
     private record struct Pass
     {
-        internal ZDOMan Zm;
-        internal ZoneSystem Zs;
-        internal Sim Sim;
         internal Vector2s Centre;
-        internal Vector3 RefPos;
-        internal float Radius;
-        internal float ClaimReach2;
-        internal long Session;
-        internal bool Debug;
         internal bool ClaimNear;
-        internal bool ZoneLog;
+        internal float ClaimReach2;
         internal int Claimed;
-        internal int Scanned;
+        internal bool Debug;
+        internal float Radius;
         internal int Reclaimed;
+        internal Vector3 RefPos;
+        internal int Scanned;
+        internal long Session;
+        internal Sim Sim;
+        internal ZDOMan Zm;
+        internal bool ZoneLog;
+        internal ZoneSystem Zs;
     }
 
     /// What one zone found: objects without an owner and how many of them this client claimed.
     private record struct ZoneTally
     {
-        internal int Unowned;
         internal int Claimed;
+        internal int Unowned;
     }
 }

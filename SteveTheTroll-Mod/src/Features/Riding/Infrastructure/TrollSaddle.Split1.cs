@@ -115,7 +115,7 @@ internal sealed partial class TrollSaddle
         }
 
         bool writing = Console.IsVisible() || TextInput.IsVisible()
-            || (Chat.instance != null && Chat.instance.HasFocus());
+                                           || (Chat.instance != null && Chat.instance.HasFocus());
         bool inMenu = Menu.IsVisible() || (InventoryGui.instance != null && InventoryGui.IsVisible());
         bool free = !writing && !inMenu;
         if (RuleLog.Due("TrollSaddle.InputFree:end", RuleLog.StatusSeconds))

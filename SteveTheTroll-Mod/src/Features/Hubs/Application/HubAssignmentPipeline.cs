@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Domain;
 
 namespace SteveTheTroll.Features.Hubs.Application;
@@ -13,6 +12,18 @@ namespace SteveTheTroll.Features.Hubs.Application;
 /// </summary>
 internal readonly record struct HubAssignmentInput
 {
+    internal HubAssignmentInput(bool hubsOn, long owner, int manual, float manualDistance, int nearestNumber,
+        float nearestDistance, bool auto)
+    {
+        HubsOn = hubsOn;
+        Owner = owner;
+        Manual = manual;
+        ManualDistance = manualDistance;
+        NearestNumber = nearestNumber;
+        NearestDistance = nearestDistance;
+        Auto = auto;
+    }
+
     internal bool HubsOn { get; }
     internal long Owner { get; }
 
@@ -25,18 +36,6 @@ internal readonly record struct HubAssignmentInput
     internal int NearestNumber { get; }
     internal float NearestDistance { get; }
     internal bool Auto { get; }
-
-    internal HubAssignmentInput(bool hubsOn, long owner, int manual, float manualDistance, int nearestNumber,
-        float nearestDistance, bool auto)
-    {
-        HubsOn = hubsOn;
-        Owner = owner;
-        Manual = manual;
-        ManualDistance = manualDistance;
-        NearestNumber = nearestNumber;
-        NearestDistance = nearestDistance;
-        Auto = auto;
-    }
 }
 
 /// <summary>

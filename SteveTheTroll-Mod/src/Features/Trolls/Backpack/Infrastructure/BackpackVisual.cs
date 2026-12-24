@@ -1,9 +1,9 @@
 // BackpackVisual.cs - T-008b (D-053, D-054, D-057): the backpack on every tamed Troll, on every client ...
 
-using System.Linq;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
+using System.Linq;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -30,9 +30,9 @@ internal sealed class BackpackVisual : MonoBehaviour
     private const float ScanSeconds = 2f;
     private static float _nextScan;
     private static readonly List<Character> Trolls = new();
+    private int _chests;
     private float _nextLog;
     private int _pieces;
-    private int _chests;
 
     private Transform _root;
     private Transform _spine;
@@ -332,11 +332,11 @@ internal sealed class BackpackVisual : MonoBehaviour
         {
             _nextLog = Time.time + LogPause;
             ModLog.Verbose("BackpackVisual: " + name + " backpack at "
-                + _root.position.ToString("F2", CultureInfo.InvariantCulture) + ", " +
+                           + _root.position.ToString("F2", CultureInfo.InvariantCulture) + ", " +
                            (anchor - transform.position).y.ToString("F2", CultureInfo.InvariantCulture)
-                               + " m above the troll's feet (spine), scale "
+                           + " m above the troll's feet (spine), scale "
                            + ModSettings.BackpackScale.Value + " (parent "
-                               + parent.ToString("F3", CultureInfo.InvariantCulture) +
+                           + parent.ToString("F3", CultureInfo.InvariantCulture) +
                            "), offset side / up / back " + offset.ToString("F2", CultureInfo.InvariantCulture));
         }
     }

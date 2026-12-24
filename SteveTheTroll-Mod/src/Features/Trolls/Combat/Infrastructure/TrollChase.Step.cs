@@ -64,7 +64,7 @@ internal sealed partial class TrollChase
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " done (" +
                         (Target == null || Target.IsDead() ? "enemy dead" : "enemy gone / too long") + ", " +
                         Swings + " swing(s), " + _detours + " detour(s), "
-                            + (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) +
+                        + (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) +
                         " s, last blocker '" + LastBlocker + "')");
             if (_guard)
             {
@@ -283,9 +283,9 @@ internal sealed partial class TrollChase
     {
         string reason = windowStuck
             ? "moved only " + _windowMoved.ToString("F1", CultureInfo.InvariantCulture) + " m in "
-                + WindowSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s"
+              + WindowSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s"
             : "speed under " + StuckSpeed.ToString("F1", CultureInfo.InvariantCulture) + " m/s for "
-                + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
+              + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s";
         if (RuleLog.Due("TrollChase.StuckReason:281", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollChase.StuckReason:281", RuleLog.StatusSeconds,
@@ -371,13 +371,13 @@ internal sealed partial class TrollChase
     private void NoteSwing(Humanoid me, ItemDrop.ItemData weapon, bool low, float dy)
     {
         LastSwing = (low ? "downward" : "level") + " swing, target "
-            + (-dy).ToString("F1", CultureInfo.InvariantCulture) + " m below, " +
-                    _drySwings + " dry swing(s) before";
+                                                 + (-dy).ToString("F1", CultureInfo.InvariantCulture) + " m below, " +
+                                                 _drySwings + " dry swing(s) before";
         if ((low || _drySwings > 0) && Time.time >= _nextLowLog)
         {
             _nextLowLog = Time.time + LowLogSeconds;
             ModLog.Info("TrollChase: " + TrollOrders.Shown(me) + " - " + Target.name + " is "
-                + (-dy).ToString("F1", CultureInfo.InvariantCulture) +
+                        + (-dy).ToString("F1", CultureInfo.InvariantCulture) +
                         " m below, " + _drySwings + " dry swing(s): " + (low ? "downward" : "level") +
                         " swing (" + (weapon != null ? weapon.m_shared.m_name : "no weapon") + ")");
         }
@@ -434,10 +434,10 @@ internal sealed partial class TrollChase
     /// chase walks up to.
     private readonly record struct ChaseView
     {
-        internal readonly Vector3 Point;
-        internal readonly Vector3 Flat;
-        internal readonly float Reach;
         internal readonly float Approach;
+        internal readonly Vector3 Flat;
+        internal readonly Vector3 Point;
+        internal readonly float Reach;
 
         internal ChaseView(Vector3 point, Vector3 flat, float reach, float approach)
         {

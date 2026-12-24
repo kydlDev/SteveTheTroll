@@ -66,10 +66,10 @@ internal static class RageTestHooks
     {
         Transform aura = troll != null ? troll.transform.Find("StT_RageAura") : null;
         Light light = aura != null ? aura.GetComponent<Light>() : null;
-        
+
         TrollRage rageView = troll != null ? troll.GetComponent<TrollRage>() : null;
         int glowing = rageView != null ? rageView.OutlineRenderers : 0;
-                float width = ModSettings.RageOutlineWidth;
+        float width = ModSettings.RageOutlineWidth;
         bool bodyOk = AuraShown(width, glowing, IsRed(light));
 
         float shownIntensity = light != null ? light.intensity : 0f;

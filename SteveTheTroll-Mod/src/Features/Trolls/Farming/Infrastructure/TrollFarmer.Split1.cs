@@ -1,16 +1,15 @@
 // TrollFarmer.Split1.cs - Size split of TrollFarmer (PROJECT_RULES 7): the members of TrollFarmer.cs that did ...
 
-using SteveTheTroll.Presentation.Notifications;
-using UnityEngine;
-using SteveTheTroll.Ui;
-using SteveTheTroll.Features.Trolls.Farming.Execution;
-using SteveTheTroll.Features.Trolls.Farming.Application;
 using System;
 using KydlCore.Common;
 using KydlCore.Core;
+using SteveTheTroll.Features.Trolls.Farming.Application;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
+using SteveTheTroll.Features.Trolls.Farming.Execution;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using SteveTheTroll.Presentation.Notifications;
+using SteveTheTroll.Ui;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -19,6 +18,12 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 internal sealed partial class TrollFarmer
 {
     private const int MostPasses = 3;
+
+    private FarmingExecutor _executor;
+
+    private FarmingPipeline _pipeline;
+
+    private string KindOfTarget => FarmTiers.KindOf(Target);
 
     // D-170: decide, then perform; RecoveryDrives / CheckFull that did not drive fall through to the next priority (as
     // the old code did).
@@ -173,12 +178,6 @@ internal sealed partial class TrollFarmer
 
         return goHome;
     }
-
-    private FarmingExecutor _executor;
-
-    private FarmingPipeline _pipeline;
-
-    private string KindOfTarget => FarmTiers.KindOf(Target);
 
     private void SetUpPipeline()
     {

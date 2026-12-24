@@ -1,7 +1,7 @@
 // TamedTrollStats.cs - D-042 (user 2026-10-27, "always when tamed"): a tamed Troll has TamedHealthFactor x ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -96,10 +96,10 @@ internal static class TamedTrollStats
         // at least prefab health x level x factor (world-level scaling in GetMaxHealthBase can only add to it)
         float least = troll.m_health * troll.GetLevel() * ModSettings.TamedHealthFactor.Value * 0.99f;
         ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health "
-            + max.ToString("F0", CultureInfo.InvariantCulture) +
+                       + max.ToString("F0", CultureInfo.InvariantCulture) +
                        " (prefab " + troll.m_health + ", level " + troll.GetLevel() + ", x"
                        + ModSettings.TamedHealthFactor.Value + "), health kept at "
-                           + (pct * Percent).ToString("F0", CultureInfo.InvariantCulture) +
+                       + (pct * Percent).ToString("F0", CultureInfo.InvariantCulture) +
                        " %");
         ModLog.CheckRange("TamedTrollStats: " + TrollTaming.Tag(troll) + " max health", max, least, NoLimit, "hp");
         return max;
@@ -189,7 +189,7 @@ internal static class TamedTrollStats
                 _nextLavaLog = Time.time + LavaLogPause;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " in lava at " +
                                __instance.transform.position.ToString("F0", CultureInfo.InvariantCulture)
-                                   + " - no heat damage (tamed, D-128)");
+                               + " - no heat damage (tamed, D-128)");
             }
 
             if (RuleLog.Due("NoLava.Prefix:199", RuleLog.StatusSeconds))
@@ -234,10 +234,10 @@ internal static class TamedTrollStats
             float total = hit.GetTotalDamage();
             string line = "TamedTrollStats: " + troll.name + " hit (" + hit.m_hitType + ") " +
                           total.ToString("F1", CultureInfo.InvariantCulture) + " damage by "
-                              + (a != null ? a.name : "nothing")
+                          + (a != null ? a.name : "nothing")
                           + ", health now " + troll.GetHealth().ToString("F0", CultureInfo.InvariantCulture) + " / " +
                           troll.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + " at "
-                              + troll.transform.position.ToString("F1", CultureInfo.InvariantCulture);
+                          + troll.transform.position.ToString("F1", CultureInfo.InvariantCulture);
             if (a == null && total >= ServerDamage)
             {
                 ModLog.Info(line + " (killed by a console command)");
@@ -390,7 +390,7 @@ internal static class TamedTrollStats
             {
                 _staggerLogs++;
                 ModLog.Verbose("TamedTrollStats: " + TrollTaming.Tag(__instance) + " ignored "
-                    + damage.ToString("F1", CultureInfo.InvariantCulture) +
+                               + damage.ToString("F1", CultureInfo.InvariantCulture) +
                                " stagger damage (immune)");
             }
 

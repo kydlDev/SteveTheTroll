@@ -1,7 +1,7 @@
 // TrollSpawnBoost.Split1.cs - Size split of TrollSpawnBoost (PROJECT_RULES 7): the members of TrollSpawnBoost.cs ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Domain;
@@ -61,7 +61,7 @@ internal static partial class TrollSpawnBoost
         {
             string want = zdo != null ? zdo.GetString(SetKey) : "";
             if (want.Length == 0 && zdo != null && zdo.GetString(ZDOVars.s_tamedName).StartsWith("Steve",
-                StringComparison.Ordinal))
+                    StringComparison.Ordinal))
             {
                 want = LogSet;
             }
@@ -151,7 +151,7 @@ internal static partial class TrollSpawnBoost
 
             ModLog.Info("TrollSpawnBoost: " + TrollTaming.Tag(inst) + " at " +
                         inst.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " gets the " + want
-                            + " set (" +
+                        + " set (" +
                         (boosted ? "boosted spawn" : "kept from its ZDO") + ")");
             if (RuleLog.Due("LogForBoosted.StoreSet:0", RuleLog.StatusSeconds))
             {

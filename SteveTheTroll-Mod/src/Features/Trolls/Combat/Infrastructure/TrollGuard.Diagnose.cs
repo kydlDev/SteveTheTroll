@@ -59,16 +59,16 @@ internal static partial class TrollGuard
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " does not take on " + Hunters.Count +
                     " creature(s) after " + owner.GetPlayerName() + " - troll " +
                     Vector3.Distance(trollPos, ownerPos).ToString("F1", CultureInfo.InvariantCulture)
-                        + " m from the owner (defend range " +
+                    + " m from the owner (defend range " +
                     range.ToString("F0", CultureInfo.InvariantCulture) + ", near " + ownerNear + "), defends "
-                        + defends +
+                    + defends +
                     (near != null
                         ? ", nearest " + near.name + " " + best.ToString("F1", CultureInfo.InvariantCulture)
-                            + " m from the troll and " +
+                          + " m from the troll and " +
                           Vector3.Distance(near.transform.position, ownerPos)
                               .ToString("F1", CultureInfo.InvariantCulture) +
                           " m from the owner (guard range "
-                              + ModSettings.GuardOwnerRange.Value.ToString("F0", CultureInfo.InvariantCulture) +
+                          + ModSettings.GuardOwnerRange.Value.ToString("F0", CultureInfo.InvariantCulture) +
                           ", keep range " + KeepRange.ToString("F0", CultureInfo.InvariantCulture) + ")"
                         : ""));
     }

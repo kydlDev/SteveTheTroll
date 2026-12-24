@@ -254,6 +254,7 @@ public sealed class GameAssemblyResolver
         }
 
         return name == "KydlCore" && File.Exists(TestPaths.CoreDll)
-            ? Assembly.Load(File.ReadAllBytes(TestPaths.CoreDll)) : null;
+            ? Assembly.Load(File.ReadAllBytes(TestPaths.CoreDll))
+            : null;
     }
 }

@@ -1,10 +1,8 @@
 // HubOfTroll.cs - The hub a troll belongs to
 
-using Object = UnityEngine.Object;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 

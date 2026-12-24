@@ -121,6 +121,18 @@ internal static class TripGrammar
     private const int PhaseUnload = 2;
     private const int PhaseDone = 4;
 
+    internal const string Full = "Full",
+        DepotWalk = "DepotWalk",
+        Unloaded = "Unloaded",
+        SpotWalk = "SpotWalk",
+        SpotSkipped = "SpotSkipped",
+        TripDone = "TripDone",
+        SpotArrived = "SpotArrived",
+        SpotGaveUp = "SpotGaveUp",
+        SpotCancelled = "SpotCancelled",
+        SpotSource = "SpotSource",
+        SpotRemembered = "SpotRemembered";
+
     // what the player reads, by phase
     private static readonly string[] PhaseNames =
     {
@@ -143,18 +155,6 @@ internal static class TripGrammar
         { SpotCancelled, (new[] { PhaseDone }, 0) },
         { SpotSource, (new[] { PhaseDone }, 0) }
     };
-
-    internal const string Full = "Full",
-        DepotWalk = "DepotWalk",
-        Unloaded = "Unloaded",
-        SpotWalk = "SpotWalk",
-        SpotSkipped = "SpotSkipped",
-        TripDone = "TripDone",
-        SpotArrived = "SpotArrived",
-        SpotGaveUp = "SpotGaveUp",
-        SpotCancelled = "SpotCancelled",
-        SpotSource = "SpotSource",
-        SpotRemembered = "SpotRemembered";
 
     /// Is this sequence of event names a legal trip history? `why` names the first illegal event. Expected outcome:
     /// true for a legal (or empty, or unfinished) history.

@@ -1,11 +1,11 @@
 // TrollLedger.cs - NEXT_STEPS item 4, step 4: the troll ledger, ...
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using System;
 using BepInEx;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -168,6 +168,7 @@ internal static partial class TrollLedger
                 ModLog.Every("TrollLedger.failed", FailedLogSeconds, "troll ledger not written: " + e.GetType().Name
                     + ": " + e.Message);
             }
+
             return -1;
         }
     }
@@ -386,9 +387,9 @@ internal static partial class TrollLedger
             {
                 ModLog.Every("TrollLedger.scan", ScanLogSeconds,
                     "TrollLedger: background world scan finished - " + ids.Count + " troll ZDO(s) (last frame "
-                        + slices +
+                    + slices +
                     " slice(s), " + ScanClock.Elapsed.TotalMilliseconds.ToString("0.00", CultureInfo.InvariantCulture)
-                        + " ms)");
+                    + " ms)");
             }
 
             _scan = null;

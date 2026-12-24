@@ -1,8 +1,7 @@
 // RecoveryInput.cs - Architecture V2 (D-169): the facts of ONE recovery frame, read from the game by ...
 
-using System.Globalization;
 using System;
-using SteveTheTroll.Core;
+using System.Globalization;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
@@ -55,9 +54,9 @@ internal record struct RecoveryInput
         }
 
         return "t " + Now.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck "
-            + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
+               + StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, progress " +
                SustainedSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s, rageable " + Rageable + ", head-on "
-                   + HeadOn
+               + HeadOn
                + ", leg done " + LegDone + ", alive " + IsAlive + ", owner " + IsOwner;
     }
 }

@@ -1,7 +1,6 @@
 // ValheimTrollCombat.cs - Architecture V2 (D-169): ITrollCombat on the game's Humanoid - the troll's own weapons ...
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;

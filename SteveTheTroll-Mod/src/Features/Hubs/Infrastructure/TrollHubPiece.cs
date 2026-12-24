@@ -1,8 +1,8 @@
 // TrollHubPiece.cs - D-135: on the hub prefab. The first frame after the player placed it (its creator is ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
@@ -44,7 +44,7 @@ internal class TrollHubPiece : MonoBehaviour
         {
             ModLog.Every("TrollHubPiece.status", StatusPause,
                 "TrollHubPiece: " + name + " waiting for its creator, tried "
-                    + _tries.ToString("F1", CultureInfo.InvariantCulture) + " s");
+                + _tries.ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         bool mine = _nview != null && _nview.IsValid() && _nview.IsOwner();
@@ -107,7 +107,7 @@ internal class TrollHubPiece : MonoBehaviour
         zdo.Set(HubRegistry.NameKey, HubRules.DefaultName(no));
         bool levelled = DepotGround.FlattenHub(transform.position);
         ModLog.Info("TrollHubPiece: " + HubRules.DefaultName(no) + " set up at "
-            + transform.position.ToString("F1", CultureInfo.InvariantCulture) +
+                    + transform.position.ToString("F1", CultureInfo.InvariantCulture) +
                     " for player " + creator +
                     (levelled ? ", ground levelled" : ", ground NOT levelled (no level op)"));
         HubRegistry.All(true);

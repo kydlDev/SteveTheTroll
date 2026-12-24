@@ -119,7 +119,7 @@ internal static class HubKeepOut
         view.GetZDO().SetPosition(to);
         Lifts++;
         ModLog.Info("HubKeepOut: " + TrollTaming.Tag(troll) + " was inside a Troll Hub at "
-            + feet.ToString("F1", CultureInfo.InvariantCulture) +
+                    + feet.ToString("F1", CultureInfo.InvariantCulture) +
                     " - put on its platform at " + to.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.IsOn())
         {

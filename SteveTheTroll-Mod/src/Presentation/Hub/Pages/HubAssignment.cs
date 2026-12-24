@@ -1,7 +1,6 @@
 // HubAssignment.cs - Reads and writes which Troll Hub a troll is assigned to
 
 using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Ui;
 
@@ -80,7 +79,7 @@ internal static class HubAssignment
 
         z.Set(HubRegistry.AssignKey, number);
         ModLog.Info("HubAssignment: " + t.Shown(null) + " now uses "
-            + (number == 0 ? "the nearest hub" : "HUB " + number));
+                    + (number == 0 ? "the nearest hub" : "HUB " + number));
         if (HubTab.Tab != null)
         {
             HubTab.Tab.Refresh();

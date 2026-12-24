@@ -9,9 +9,6 @@ namespace SteveTheTroll.Features.Trolls.Farming.Domain;
 /// <summary>D-170: which range and which goal the search found something for.</summary>
 internal readonly record struct SelectionHit
 {
-    internal int RangeIndex { get; }
-    internal int GoalIndex { get; }
-
     internal SelectionHit(int rangeIndex, int goalIndex)
     {
         if (RuleLog.IsOn())
@@ -22,6 +19,9 @@ internal readonly record struct SelectionHit
         RangeIndex = rangeIndex;
         GoalIndex = goalIndex;
     }
+
+    internal int RangeIndex { get; }
+    internal int GoalIndex { get; }
 
     public override string ToString()
     {

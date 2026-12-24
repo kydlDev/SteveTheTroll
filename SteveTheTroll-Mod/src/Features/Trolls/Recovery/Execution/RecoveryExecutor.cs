@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Recovery.Domain;
 
@@ -34,16 +33,16 @@ internal sealed class RecoveryExecutor
 {
     internal const string NothingToDo = "no command";
     internal const string NotOwner = "not the owner - nothing performed";
-
-    private readonly ITrollOwnership _owner;
-    private readonly Action<RecoveryDecision> _startLeg;
-    private readonly Action _startRage;
-    private readonly Action _endRage;
-    private readonly Action _endLeg;
     private readonly Action _cycleFailed;
     private readonly Action _cycleReset;
-    private readonly Action _startLedge;
     private readonly Action _endLedge;
+    private readonly Action _endLeg;
+    private readonly Action _endRage;
+
+    private readonly ITrollOwnership _owner;
+    private readonly Action _startLedge;
+    private readonly Action<RecoveryDecision> _startLeg;
+    private readonly Action _startRage;
 
     internal RecoveryExecutor(ITrollOwnership owner, RecoveryActions actions)
     {

@@ -54,10 +54,10 @@ internal static class DepotSpots
         float ringMin = DepotRing.MinFrom(bed);
         float ringMax = DepotRing.MaxFrom(bed);
         ModLog.Verbose("DepotSpots: depot ring around " + bed.ToString("F0", CultureInfo.InvariantCulture) + " = "
-            + ringMin.ToString("F1", CultureInfo.InvariantCulture) + " .. " +
+                       + ringMin.ToString("F1", CultureInfo.InvariantCulture) + " .. " +
                        ringMax.ToString("F1", CultureInfo.InvariantCulture) + " m from its middle (" +
                        TrollDepot.MinFromBed.ToString("F0", CultureInfo.InvariantCulture) + " .. "
-                           + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
+                       + TrollDepot.MaxFromBed.ToString("F0", CultureInfo.InvariantCulture) +
                        " m from its outer edge, which is " + DepotRing.AnchorOuter(bed).ToString("F1",
                            CultureInfo.InvariantCulture) + " m out)");
         for (int pass = 0; pass < Passes && !q.Found; pass++)
@@ -143,9 +143,9 @@ internal static class DepotSpots
             q.IsLevel = flatten;
             q.Found = true;
             ModLog.Info("TrollDepot: new stack at " + ground.ToString("F1", CultureInfo.InvariantCulture) + ", "
-                + r.ToString("0", CultureInfo.InvariantCulture) +
+                        + r.ToString("0", CultureInfo.InvariantCulture) +
                         " m from the bed, ground uneven by " + slope.ToString("F2", CultureInfo.InvariantCulture)
-                            + " m" +
+                        + " m" +
                         (flatten ? " -> levelled" : "") +
                         (relaxed ? " (relaxed search: reachability not checked)" : "") + " (" + q.Tried +
                         " spot(s) checked)");

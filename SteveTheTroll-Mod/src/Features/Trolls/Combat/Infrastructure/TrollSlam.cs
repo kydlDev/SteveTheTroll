@@ -1,7 +1,6 @@
 // TrollSlam.cs - D-065 (user: "if a lot of mobs are targeting the player / troll ... do 4 hits in fast ...
 
 using KydlCore.Common;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Core;
@@ -34,8 +33,8 @@ internal sealed class TrollSlam : MonoBehaviour
     private TrollContext _ctx;
 
     private int _left = SlamCount;
-    private float _start;
     private float _next;
+    private float _start;
     private Player _towards;
 
     /// Expected outcome: the started slam (null when one runs already).

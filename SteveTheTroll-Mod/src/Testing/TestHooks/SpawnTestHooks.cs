@@ -1,8 +1,8 @@
 // SpawnTestHooks.cs - Test hooks: makes and moves trolls
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -15,6 +15,7 @@ namespace SteveTheTroll.Testing.TestHooks;
 internal static class SpawnTestHooks
 {
     private const float HalfMetre = 0.5f;
+
     // D-172 (user 2026-11-02: "spawn trolls further from me (not behind me) so that they don't walk into player"): at
     // least 16 m (was 12) and in FRONT of the player (stt.reset faces the player along world +z, so a test's dz > 0 is
     // in front). A troll offset behind the player fails the step loudly instead of being moved silently.

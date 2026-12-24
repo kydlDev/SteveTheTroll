@@ -42,12 +42,14 @@ internal sealed partial class FarmHomeTrip
         int moved = TrollDepot.Unload(me, bed, TrollTaming.Owner(me), out left);
         int delivered = FarmUnloadLedger.Record(ZdoKey(me), moved, left);
         Stage("Unloaded",
-            (late ? "the " + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture)
-                + " s walk limit ended the walk, " : "") + moved +
+            (late
+                ? "the " + UnloadWalkSeconds.ToString("F0", CultureInfo.InvariantCulture)
+                         + " s walk limit ended the walk, "
+                : "") + moved +
             " stack(s) moved, " + left + " left, " + delivered + " delivered so far");
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " unloaded " + moved + " stack(s) at the depot (" +
                     flat.magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m"
-                        + (late ? ", walked too long" : "") + "), " + left + " left");
+                    + (late ? ", walked too long" : "") + "), " + left + " left");
         if (_f.IsMine())
         {
             Notify.Show(
@@ -137,10 +139,10 @@ internal sealed partial class FarmHomeTrip
         if (TripRules.Resume(true, away.magnitude, true) == ResumeDecision.TooClose)
         {
             Note(self, TripGrammar.SpotSkipped, "TooClose "
-                + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m");
+                                                + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m");
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " emptied its backpack - the remembered spot " +
                         spot.ToString("F0", CultureInfo.InvariantCulture) + " is only "
-                            + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m away (under " +
+                        + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m away (under " +
                         TripRules.SpotMinMetres.ToString("F0", CultureInfo.InvariantCulture) + " m) - farms from here");
             return away.magnitude >= TripRules.SpotMinMetres;
         }
@@ -154,7 +156,7 @@ internal sealed partial class FarmHomeTrip
             Note(self, TripGrammar.SpotSkipped, "OutsideLeash");
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " emptied its backpack - the remembered spot " +
                         spot.ToString("F0", CultureInfo.InvariantCulture) + " is "
-                            + HubGeometry.Flat(spot - hub.Pos).ToString("F0", CultureInfo.InvariantCulture) +
+                        + HubGeometry.Flat(spot - hub.Pos).ToString("F0", CultureInfo.InvariantCulture) +
                         " m from its hub, outside the farm leash - farms from here");
             return hub == null;
         }
@@ -169,7 +171,7 @@ internal sealed partial class FarmHomeTrip
         _f.StartTravel(spot, true);
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(_f) + " emptied its backpack - walks " +
                     away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m back to where it farmed ("
-                        + spot.ToString("F0", CultureInfo.InvariantCulture) + ")" +
+                    + spot.ToString("F0", CultureInfo.InvariantCulture) + ")" +
                     (focus.Length > 0 ? ", focus '" + focus + "'" : ""));
         bool travelling = _f.Travelling;
         if (RuleLog.Due("FarmHomeTrip.ResumeAtSpot:629", RuleLog.StatusSeconds))

@@ -46,8 +46,8 @@ internal static partial class CliffTestHooks
     {
         Vector3 d = _goal + _dir * HubBeyond - Player.m_localPlayer.transform.position;
         ModLog.Info("CliffTestHooks: hub " + HubBeyond.ToString("F0", CultureInfo.InvariantCulture)
-            + " m beyond the cliff's far side (cliff goal " +
-                    _goal.ToString("F0", CultureInfo.InvariantCulture) + ")");
+                                           + " m beyond the cliff's far side (cliff goal " +
+                                           _goal.ToString("F0", CultureInfo.InvariantCulture) + ")");
         return HubReturnHooks.AddHub(1, d.x, d.z, "");
     }
 
@@ -218,7 +218,7 @@ internal static partial class CliffTestHooks
         string found = zs == null || p == null
             ? "none (no world)"
             : ScanAround(zs, p.transform.position, radius, shape) ?? "none within "
-                + radius.ToString("F0", CultureInfo.InvariantCulture) + " m";
+            + radius.ToString("F0", CultureInfo.InvariantCulture) + " m";
         return found;
     }
 

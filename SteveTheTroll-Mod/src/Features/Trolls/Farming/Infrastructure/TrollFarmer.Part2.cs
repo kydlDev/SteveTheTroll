@@ -1,7 +1,7 @@
 // TrollFarmer.Part2.cs - Part 2 of TrollFarmer (split out so the class stays under the size limit)
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
@@ -15,14 +15,13 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// <summary>Part 2 of TrollFarmer (split out so the class stays under the size limit).</summary>
 internal sealed partial class TrollFarmer
 {
-    private readonly ApproachMeter _approach = new();
-    private readonly FarmFriendDetour _friend = new();
-    private readonly SwingLadder _ladder = new();
-
     private const double SwingLogSeconds = 3.0;
     private const float ReachShare = 0.7f;
     private const float AroundMetres = 0.6f;
     private const float SideStepMetres = 0.3f;
+    private readonly ApproachMeter _approach = new();
+    private readonly FarmFriendDetour _friend = new();
+    private readonly SwingLadder _ladder = new();
 
     // ---- the swing ladder's actions ----
 
@@ -150,12 +149,12 @@ internal sealed partial class TrollFarmer
             _nextLog = Time.time + LogSeconds;
             ModLog.Verbose("TrollFarmer: " + TrollTaming.Tag(this) + " -> " + Target.name + " (" +
                            FarmTiers.KindOf(Target) + ", " + CurrentItem + ") "
-                               + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
+                           + v.D.ToString("F1", CultureInfo.InvariantCulture) + " m, reach " +
                            v.Reach.ToString("F1", CultureInfo.InvariantCulture)
                            + " m, height diff " + (v.Point.y - transform.position.y).ToString("F1",
                                CultureInfo.InvariantCulture) + " m, " + _ladder +
                            ", attacks " + Attacks + ", stuck "
-                               + _approach.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");
+                           + _approach.StuckSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");
         }
 
         if (RuleLog.Due("TrollFarmer.LogApproach", RuleLog.StatusSeconds))
@@ -182,7 +181,7 @@ internal sealed partial class TrollFarmer
             if (rec.TakeAbandon())
             {
                 GiveUp("cannot reach it (" + v.D.ToString("F1", CultureInfo.InvariantCulture)
-                    + " m, two complete recovery cycles failed)");
+                                           + " m, two complete recovery cycles failed)");
                 result = Target == null;
             }
             else
@@ -267,13 +266,13 @@ internal sealed partial class TrollFarmer
             // why): every reason that holds the swing back, with its value
             ModLog.Every("TrollFarmer.swingGate." + GetInstanceID(), SwingLogSeconds,
                 "TrollFarmer: " + TrollTaming.Tag(this) + " is at " + Target.name + " ("
-                    + v.D.ToString("F1", CultureInfo.InvariantCulture) +
+                + v.D.ToString("F1", CultureInfo.InvariantCulture) +
                 " m, reach " + v.Reach.ToString("F1", CultureInfo.InvariantCulture)
-                    + " m) but does not swing: InAttack " + inAttack +
+                + " m) but does not swing: InAttack " + inAttack +
                 ", attack gap left " + Mathf.Max(0f, _nextAttack - Time.time).ToString("F2",
                     CultureInfo.InvariantCulture) + " s, looking at it " +
                 looking + " (limit " + LookAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg), " + Attacks
-                    + " attack(s) so far, " +
+                + " attack(s) so far, " +
                 _ladder);
         }
 
@@ -441,9 +440,9 @@ internal sealed partial class TrollFarmer
     /// Where the troll aims, how far that is and how far it may be to swing.
     private record struct WorkView
     {
-        internal Vector3 Point;
-        internal Vector3 Flat;
         internal float D;
+        internal Vector3 Flat;
+        internal Vector3 Point;
         internal float Reach;
     }
 }

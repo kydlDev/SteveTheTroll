@@ -16,6 +16,7 @@ internal static class LandingRules
     ///     MaxUnder is a roof or beam, not the floor.
     /// </summary>
     internal const float MinUnder = 0.5f;
+
     internal const float MaxUnder = 2.5f;
 
     /// <summary>

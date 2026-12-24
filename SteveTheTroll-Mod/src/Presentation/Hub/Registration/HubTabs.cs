@@ -1,7 +1,6 @@
 // HubTabs.cs - What SteveTheTroll declares to the KY hub of KydlCore (F6, MIGRATION_DECISIONS B11 / ...
 
 using System;
-using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using KydlCore.Ui;

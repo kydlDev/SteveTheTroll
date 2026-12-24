@@ -1,8 +1,8 @@
 // TrollHome.cs - T-008e (D-038 / D-065, user: "slippers off or logout -> the troll waits at the bed, ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
@@ -286,7 +286,7 @@ internal static class TrollHome
 
             ModLog.Info("TrollHome: logout - " + TrollTaming.Tag(c) + " put near the bed at " +
                         spot.ToString("F1", CultureInfo.InvariantCulture) + " ("
-                            + Vector3.Distance(spot, bed).ToString("F0", CultureInfo.InvariantCulture) + " m)");
+                        + Vector3.Distance(spot, bed).ToString("F0", CultureInfo.InvariantCulture) + " m)");
             ZDO z = view.GetZDO();
             if (z != null)
             {

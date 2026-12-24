@@ -1,11 +1,11 @@
 // RideInteract.cs - T-213: the alternative interact key (Shift + E) on a tamed troll mounts it when the ...
 
-using SteveTheTroll.Presentation.Notifications;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Riding.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using SteveTheTroll.Presentation.Notifications;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
 

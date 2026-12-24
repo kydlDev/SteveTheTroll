@@ -18,7 +18,6 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 // unchanged.
 internal static partial class TrollGuard
 {
-
     // D-176 (attack-key-creature, run 213113: the target was gone a few frames after it was set): the game's AI dropped
     // the forced target between two steps - counted and logged, and applied again.
     private static void Reapply(MonsterAI ai, Character t)
@@ -215,7 +214,7 @@ internal static partial class TrollGuard
         bool onTroll = Target(nearest.GetComponent<MonsterAI>()) == troll;
         string attacked = onTroll ? TrollOrders.Shown(troll) : owner.GetPlayerName();
         ModLog.Info("TrollGuard: " + TrollTaming.Tag(troll) + " attacks " + nearest.name + " ("
-            + best.ToString("F1", CultureInfo.InvariantCulture) +
+                    + best.ToString("F1", CultureInfo.InvariantCulture) +
                     " m) - it targets " + (onTroll ? "the troll" : owner.GetPlayerName())
                     + ", " + Attackers.Count + " attacker(s)" + (farmer != null ? ", farming paused" : "") +
                     chaseText);

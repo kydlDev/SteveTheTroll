@@ -2,12 +2,9 @@
 
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
-using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Domain;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
-using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
@@ -63,9 +60,9 @@ internal static partial class TrollIdle
             ZDO z = c.GetComponent<ZNetView>() != null ? c.GetComponent<ZNetView>().GetZDO() : null;
             bool hasPatrol = z != null && z.GetBool(ZDOVars.s_patrol);
             ModLog.Warn("TrollIdle: " + Shown(c) + " wanders - moved "
-                + d.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m in " +
+                        + d.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m in " +
                         dt.ToString("F0", CultureInfo.InvariantCulture) + " s with no job (at "
-                            + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
+                        + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
                         + ", patrol point " + (hasPatrol ? "set" : "none") + ", slippers " + TrollHome.OwnerWears(c) +
                         ")");
         }

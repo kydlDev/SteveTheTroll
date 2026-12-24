@@ -39,7 +39,7 @@ internal static partial class TestHooks
         if (d <= metres)
         {
             ModLog.Info("TestHooks: the followed troll reached its remembered spot ("
-                + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
+                        + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         }
 
         return d <= metres;
@@ -242,9 +242,9 @@ internal static partial class TestHooks
         if (drift != 0)
         {
             ModLog.Info("TestHooks: stt.followedSpotDrift " + drift + " m - remembered "
-                + s.ToString("F0", CultureInfo.InvariantCulture) +
+                        + s.ToString("F0", CultureInfo.InvariantCulture) +
                         ", injected " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture) + ", journal: "
-                            + TrollJournal.Text(FollowedKey()));
+                        + TrollJournal.Text(FollowedKey()));
         }
 
         return drift;

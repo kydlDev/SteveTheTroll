@@ -1,7 +1,7 @@
 // CostumeItems.Club.cs - The Troll Club half of CostumeItems (split out so the class stays under the size limit)
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using SteveTheTroll.Features.Slippers.Infrastructure;
@@ -145,7 +145,7 @@ internal static partial class CostumeItems
             club.m_damages.m_chop + club.m_damagesPerLevel.m_chop * UpgradesToBest, BestChop, CheckTolerance, "");
         ModLog.Check("CostumeItems: club pickaxe at quality 4",
             club.m_damages.m_pickaxe + club.m_damagesPerLevel.m_pickaxe * UpgradesToBest, BestPickaxe, CheckTolerance,
-                "");
+            "");
     }
 
     /// D-114: the club's secondary attack = a clone of the Battleaxe's primary (horizontal, wide arc), one swing (no
@@ -179,11 +179,11 @@ internal static partial class CostumeItems
 
         club.m_secondaryAttack = a;
         string d = a.m_attackAnimation + " (" + a.m_attackType + ", range "
-            + a.m_attackRange.ToString("F1", CultureInfo.InvariantCulture) +
+                   + a.m_attackRange.ToString("F1", CultureInfo.InvariantCulture) +
                    " m, angle " + a.m_attackAngle.ToString("F0", CultureInfo.InvariantCulture) + " deg, damage x"
-                       + a.m_damageMultiplier
+                   + a.m_damageMultiplier
                    + ", stamina " + a.m_attackStamina.ToString("F0", CultureInfo.InvariantCulture) + ", from "
-                       + ClubSecondaryFrom + "'s " +
+                   + ClubSecondaryFrom + "'s " +
                    from.m_attackAnimation + " x" + from.m_attackChainLevels + ")";
         ModLog.Check("CostumeItems: club secondary damage multiplier", a.m_damageMultiplier, ClubSecondaryDamage,
             CheckTolerance,

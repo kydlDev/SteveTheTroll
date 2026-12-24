@@ -1,7 +1,7 @@
 // TrollArrival.cs - D-043: a newly tamed troll walks to the player who tamed it (follow) and, once within ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -26,9 +26,9 @@ internal sealed class TrollArrival : MonoBehaviour
     private const float GiveUpSeconds = 180f;
     private const float CheckSeconds = 0.5f;
     private MonsterAI _ai;
+    private float _next;
     private Player _player;
     private float _start;
-    private float _next;
 
     private void Update()
     {
@@ -37,7 +37,7 @@ internal sealed class TrollArrival : MonoBehaviour
             ModLog.Every("TrollArrival.status", StatusPause,
                 "TrollArrival: " + TrollTaming.Tag(this) + " walking to its player, " +
                 (Time.time - _start).ToString("F1", CultureInfo.InvariantCulture) + " s so far (gives up after "
-                    + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
+                + GiveUpSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                 " s)");
         }
 
@@ -75,7 +75,7 @@ internal sealed class TrollArrival : MonoBehaviour
                         (late
                             ? " gave up walking after " + GiveUpSeconds + " s"
                             : " arrived (" + d.ToString("F1", CultureInfo.InvariantCulture) + " m)")
-                                + " - stays and waits for orders");
+                        + " - stays and waits for orders");
             if (!late && _player == Player.m_localPlayer)
             {
                 Notify.Show(Loc.T("stevethetroll_troll_waits", Shown()), Notify.Kind.Good);

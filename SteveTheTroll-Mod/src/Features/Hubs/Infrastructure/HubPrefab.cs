@@ -137,5 +137,4 @@ internal static class HubPrefab
                     sign + ", no-spawn area " + noSpawn);
         ModLog.Check("HubPrefab: parts", parts, HubData.Parts.Length, 0, "");
     }
-
 }

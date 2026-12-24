@@ -11,9 +11,10 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 /// <summary>D-240 (user 2026-12-11): what the troll did before the rage, and putting it back afterwards.</summary>
 internal sealed partial class TrollRage
 {
+    private bool _farmAutoBefore;
+
     /// D-240: the farming job it had when the rage began (focus item, centre, automatic or ordered).
     private bool _farmBefore;
-    private bool _farmAutoBefore;
 
     private Vector3 _farmCentreBefore;
 

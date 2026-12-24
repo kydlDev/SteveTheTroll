@@ -275,10 +275,10 @@ internal static class SlipperVisualPatch
 internal sealed class SlipperWearer : MonoBehaviour
 {
     /// The slippers are worn by this character now (the costume legs hide their plush feet then).
-        internal bool On { get; private set; }
+    internal bool On { get; private set; }
 
     /// Expected outcome: the state is the one asked for (returns that check).
-        internal bool Set(bool on)
+    internal bool Set(bool on)
     {
         On = on;
         ModLog.Verbose("SlipperWearer: " + name + " slippers " + (on ? "on" : "off"));

@@ -14,6 +14,7 @@ internal static class DepotFrames
 
     private static readonly AccessTools.FieldRef<ZNetScene, Dictionary<ZDO, ZNetView>> Instances =
         AccessTools.FieldRefAccess<ZNetScene, Dictionary<ZDO, ZNetView>>("m_instances");
+
     private static float SearchRadius =>
         TrollDepot.MaxFromBed + BeyondMetres +
         // depot chests are found up to here (D-225: the ring of a hub lies OuterRadius further out)

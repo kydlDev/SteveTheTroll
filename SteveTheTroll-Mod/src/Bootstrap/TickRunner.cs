@@ -80,7 +80,7 @@ internal static class TickRunner
 
             TickErrorAt[name] = Time.time;
             ModLog.Error("TickRunner: " + name + " failed: " + e.GetType().Name + ": " + e.Message + "\n"
-                + e.StackTrace);
+                         + e.StackTrace);
         }
     }
 
@@ -99,7 +99,7 @@ internal static class TickRunner
         if (ms > SlowTickMs)
         {
             ModLog.Warn("TickRunner: tick " + name + " took " + ms.ToString("F1", CultureInfo.InvariantCulture)
-                + " ms in one frame");
+                        + " ms in one frame");
         }
 
         if (Time.time < _nextTickStats || !ModLog.DebugOn)
@@ -132,7 +132,7 @@ internal static class TickRunner
         }
 
         ModLog.Verbose("TickRunner: ticks of the last 5 s took " + all.ToString("F1", CultureInfo.InvariantCulture)
-            + " ms in total;" + sb);
+                                                                 + " ms in total;" + sb);
         TickTotal.Clear();
         TickWorst.Clear();
     }

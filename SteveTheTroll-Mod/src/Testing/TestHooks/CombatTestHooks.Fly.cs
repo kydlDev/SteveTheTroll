@@ -15,10 +15,9 @@ namespace SteveTheTroll.Testing.TestHooks;
 /// </summary>
 internal static partial class CombatTestHooks
 {
-    private static readonly string[] HandNames = { "hand", "weapon", "rock", "stone", "attach", "item" };
-
     private const int MostListed = 120;
     private const float DecimetresPerMetre = 10f;
+    private static readonly string[] HandNames = { "hand", "weapon", "rock", "stone", "attach", "item" };
 
     /// A flying creature (Gjall, FallenValkyrie ...) hovering `height` metres above the ground at (dx, dz) from the
     /// player, AI off so it stays where it is. Expected outcome: the creature.

@@ -194,9 +194,9 @@ internal static partial class TrollZones
 
     private readonly record struct Sim
     {
+        internal readonly bool Classic;
         internal readonly int Near;
         internal readonly int Total;
-        internal readonly bool Classic;
 
         internal Sim(int near, int total, bool classic)
         {

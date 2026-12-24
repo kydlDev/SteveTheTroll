@@ -1,8 +1,8 @@
 // MutationGapTests.cs - 2026-11-15 (user: every testable file has to reach 80 % in line coverage AND mutation ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -184,17 +184,17 @@ public class MutationGapTests
             IsOwner = true
         };
         Assert.That(all.ToString(), Is.EqualTo("t " + 1.5f.ToString("F1", CultureInfo.InvariantCulture) + " s, stuck "
-            + 2.5f.ToString("F1", CultureInfo.InvariantCulture) +
+                                               + 2.5f.ToString("F1", CultureInfo.InvariantCulture) +
                                                " s, progress " + 3.5f.ToString("F1", CultureInfo.InvariantCulture)
                                                + " s, rageable True, head-on True, leg done True, alive True, owner " +
                                                "True"));
         Assert.That(default(RecoveryInput).ToString(), Is.EqualTo("t " + 0f.ToString("F1", CultureInfo.InvariantCulture)
-            + " s, stuck " +
-                                                                  0f.ToString("F1", CultureInfo.InvariantCulture)
-                                                                      + " s, progress " +
-                                                                  0f.ToString("F1", CultureInfo.InvariantCulture)
-                                                                  + " s, rageable False, head-on False, leg done " +
-                                                                  "False, alive False, owner False"));
+                                                                       + " s, stuck " +
+                                                                       0f.ToString("F1", CultureInfo.InvariantCulture)
+                                                                       + " s, progress " +
+                                                                       0f.ToString("F1", CultureInfo.InvariantCulture)
+                                                                       + " s, rageable False, head-on False, leg " +
+                                                                       "done False, alive False, owner False"));
     }
 
     [Test]

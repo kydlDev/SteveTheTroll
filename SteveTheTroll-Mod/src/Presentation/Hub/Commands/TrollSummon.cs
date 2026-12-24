@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
@@ -17,11 +16,12 @@ namespace SteveTheTroll.Presentation.Hub.Commands;
 internal static class TrollSummon
 {
     private const int MaxScanSteps = 10000;
+
     private const float BehindMetres = 4f,
         SideMetres = 2f,
-        
         LandingRayAbove = 3f,
         LandingRayBelow = 8f;
+
     private static readonly int LandingMask =
         LayerMask.GetMask("piece", "static_solid", "Default", "Default_small", "terrain");
 
@@ -73,7 +73,7 @@ internal static class TrollSummon
             TrollRegistry.MovedTo(id, spot);
             ModLog.Info("TrollSummon: " + shown + " (loaded, outside the player's area) moved from " +
                         was.ToString("F0", CultureInfo.InvariantCulture) + " to "
-                            + spot.ToString("F1", CultureInfo.InvariantCulture) + (follow ? ", follows" : ", to die"));
+                        + spot.ToString("F1", CultureInfo.InvariantCulture) + (follow ? ", follows" : ", to die"));
             ok = true;
         }
 
@@ -113,9 +113,9 @@ internal static class TrollSummon
 
             TrollRegistry.MovedTo(id, spot);
             ModLog.Info("TrollSummon: " + shown + " (not loaded) moved from "
-                + from.ToString("F0", CultureInfo.InvariantCulture) + " (" +
+                        + from.ToString("F0", CultureInfo.InvariantCulture) + " (" +
                         Vector3.Distance(from, p.transform.position).ToString("F0", CultureInfo.InvariantCulture)
-                            + " m) to " + spot.ToString("F1", CultureInfo.InvariantCulture)
+                        + " m) to " + spot.ToString("F1", CultureInfo.InvariantCulture)
                         + (follow ? ", follow target '" + p.GetPlayerName() + "'" : ", to die when loaded"));
             ok = true;
         }

@@ -72,8 +72,8 @@ public sealed class Plugin : BaseUnityPlugin
 
         // PROJECT_RULES 11: the prefabs of a part that is off at start are not added at all (switching it ON later
         // needs a restart); the features (Bootstrap.ModInstaller) switch their tabs, KY-Items entries and ticks live
-        Bundle = KyBundles.Load(Plugin.BundleName);
-        ModContent content = ModContent.Install();
+        Bundle = KyBundles.Load(BundleName);
+        var content = ModContent.Install();
 
         KyPatches.ApplyAll(new Harmony(ModGuid), "parts of the mod do not work");
         _installer = new ModInstaller(Config, content);

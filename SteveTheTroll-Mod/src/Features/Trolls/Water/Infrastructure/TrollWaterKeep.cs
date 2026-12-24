@@ -1,7 +1,7 @@
 // TrollWaterKeep.cs - D-131 (user 2026-10-29: "when they enter water, they are to keep 15m away from the ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -160,9 +160,9 @@ internal static class TrollWaterKeep
                 _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollWaterKeep: " + TrollTaming.Tag(c) + " in water (swimming " + c.IsSwimming() +
                                ") " + state + " the " + keep.ToString("0", CultureInfo.InvariantCulture)
-                                   + " m ring around "
+                               + " m ring around "
                                + go.GetComponent<Player>().GetPlayerName() + " (now "
-                                   + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
+                               + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
             }
 
             if (RuleLog.Due("KeepAway.Keep:0", RuleLog.StatusSeconds))

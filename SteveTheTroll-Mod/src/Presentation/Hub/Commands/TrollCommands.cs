@@ -1,8 +1,8 @@
 // TrollCommands.cs - D-119 (user 2026-10-28): the game side of the F6 "My trolls" tab - Follow, Kill and ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
@@ -183,7 +183,7 @@ internal static class TrollCommands
         troll.Damage(hit);
         Notify.Show(Loc.T("stevethetroll_kill_done", shown), Notify.Kind.Death);
         ModLog.Info("TrollCommands: " + shown + " killed from the My trolls tab (health "
-            + before.ToString("F0", CultureInfo.InvariantCulture) +
+                    + before.ToString("F0", CultureInfo.InvariantCulture) +
                     ", hit " + hit.m_damage.m_damage.ToString("F0", CultureInfo.InvariantCulture) + " true damage)");
         bool dieResult = hit.m_damage.m_damage > before;
         if (RuleLog.Due("TrollCommands.Die:190", RuleLog.StatusSeconds))

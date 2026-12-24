@@ -52,7 +52,7 @@ internal static class TrollHold
         bool looked = LastLook.TryGetValue(c.GetInstanceID(), out seen);
         bool holds = HomeRules.Holds(range, false, false, dist, true, 0f, HoldGraceSeconds);
         return "hold " + (holds ? "ON" : "off") + " (player " + dist.ToString("F1", CultureInfo.InvariantCulture)
-            + " m away, range " +
+               + " m away, range " +
                range.ToString("F1", CultureInfo.InvariantCulture) + " m, looked " +
                (looked ? (Time.time - seen).ToString("F1", CultureInfo.InvariantCulture) + " s ago" : "never") + ")";
     }

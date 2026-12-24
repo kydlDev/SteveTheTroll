@@ -1,8 +1,6 @@
 // SignFonts.cs - D-135: the TextMeshPro fonts loaded in the game and putting a style on a sign's text ...
 
-using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Ui;
 using TMPro;
@@ -17,7 +15,6 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// </summary>
 internal static class SignFonts
 {
-
     internal static string Apply(TMP_Text text, SignStyle style, TMP_FontAsset defFont, float size)
     {
         if (RuleLog.Due("SignFonts.Apply", RuleLog.StatusSeconds))
@@ -47,7 +44,7 @@ internal static class SignFonts
 
         text.color = Color.white;
         string apply = "font " + (f != null ? f.name : "default") + ", size "
-            + size.ToString("0", CultureInfo.InvariantCulture) +
+                       + size.ToString("0", CultureInfo.InvariantCulture) +
                        ", one line";
         return RuleLog.Decision("SignFonts.Apply:116", apply);
     }

@@ -1,9 +1,9 @@
 // TrollRegistry.cs - D-043: the local player's tamed trolls for the F6 tabs, kept in the player's profile ...
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Core;

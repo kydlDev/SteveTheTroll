@@ -28,7 +28,7 @@ internal static class TrollDepotBuild
             !DepotSpots.FindSpot(troll, bed, out at, out rot, out level))
         {
             ModLog.Warn("TrollDepot: no spot for a troll depot near the bed at "
-                + bed.ToString("F0", CultureInfo.InvariantCulture));
+                        + bed.ToString("F0", CultureInfo.InvariantCulture));
         }
         else
         {
@@ -42,7 +42,7 @@ internal static class TrollDepotBuild
             if (built)
             {
                 ModLog.Info("TrollDepot: depot built at " + at.ToString("F1", CultureInfo.InvariantCulture) + " ("
-                    + DepotData.Chests.Length +
+                            + DepotData.Chests.Length +
                             " chests) for " + TrollTaming.Tag(troll));
             }
         }
@@ -86,7 +86,7 @@ internal static class TrollDepotBuild
         if (unseen > 0)
         {
             ModLog.Warn("TrollDepot: " + TrollTaming.Tag(troll) + " builds a depot at "
-                + at.ToString("F1", CultureInfo.InvariantCulture) +
+                        + at.ToString("F1", CultureInfo.InvariantCulture) +
                         " although " + unseen +
                         " depot chest(s) of this owner already exist there as saved objects that are not loaded (the " +
                         "player is too far) - a DUPLICATE, the old chests keep their items");

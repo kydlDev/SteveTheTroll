@@ -26,13 +26,13 @@ internal sealed class FarmFriendDetour
     private const float ArriveMetres = 0.8f;
 
     private Vector3 _detourTo;
-    private Vector3 _secondLeg;
     private float _detourUntil;
+    private int _detours;
     private float _nextCheck;
     private float _nextLog;
     private float _nextNearLog;
-    private int _detours;
     private bool _onFirstLeg;
+    private Vector3 _secondLeg;
 
     /// Detours started / first (sideways) legs done / friends passed this session (the farm-friend-detour test logs
     /// them, so the log says whether the detour code ran at all).
@@ -99,7 +99,7 @@ internal sealed class FarmFriendDetour
             SidewaysDone++;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: sideways leg done at " +
                         self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", now past the friend ("
-                            + SidewaysDone +
+                        + SidewaysDone +
                         " sideways leg(s) done)");
             _detourTo = _secondLeg;
             _detourUntil = Time.time + LegTime(self.transform.position, _detourTo);
@@ -110,7 +110,7 @@ internal sealed class FarmFriendDetour
             Passed++;
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " detour: past the friend at " +
                         self.transform.position.ToString("F1", CultureInfo.InvariantCulture) + ", straight on to "
-                            + goal.ToString("F1", CultureInfo.InvariantCulture) + " (" +
+                        + goal.ToString("F1", CultureInfo.InvariantCulture) + " (" +
                         Passed + " passed)");
             going = false;
         }
@@ -196,7 +196,7 @@ internal sealed class FarmFriendDetour
                             CultureInfo.InvariantCulture) +
                         " m ahead on the way to "
                         + targetName + " - sideways " + TargetRules.Side.ToString("0", CultureInfo.InvariantCulture)
-                            + " m, then past it (" +
+                        + " m, then past it (" +
                         _detours + " detour(s) so far)");
         }
 
@@ -256,12 +256,12 @@ internal sealed class FarmFriendDetour
         float beside = dir.x * rel.z - dir.z * rel.x;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(self.transform) + " near " + TrollTaming.Tag(c) + " - " +
                     along.ToString("F1", CultureInfo.InvariantCulture) + " m ahead, "
-                        + beside.ToString("F1", CultureInfo.InvariantCulture) +
+                    + beside.ToString("F1", CultureInfo.InvariantCulture) +
                     " m beside the line to the goal (" + len.ToString("F1", CultureInfo.InvariantCulture)
-                        + " m away; in the way when 0 .. " +
+                    + " m away; in the way when 0 .. " +
                     TargetRules.Ahead + " m ahead and within " + TargetRules.HalfWidth +
                     " m beside): " + (blocked ? "IN THE WAY" : "not in the way") + " [me "
-                        + p.ToString("F1", CultureInfo.InvariantCulture) +
+                    + p.ToString("F1", CultureInfo.InvariantCulture) +
                     ", goal " + goal.ToString("F1", CultureInfo.InvariantCulture) +
                     ", friend " + o.ToString("F1", CultureInfo.InvariantCulture) + "]");
     }

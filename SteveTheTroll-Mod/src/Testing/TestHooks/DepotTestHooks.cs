@@ -1,7 +1,7 @@
 // DepotTestHooks.cs - Test hooks: makes, fills and reads depots
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;

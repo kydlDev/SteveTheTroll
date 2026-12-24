@@ -22,6 +22,7 @@ internal static class TargetRules
     // shoved 2 m, then 10 m, before the tree - two troll bodies need about 3 m between their centres, so the corridor
     // is 3.2 m each side (the detour waypoint, 4 m beside the friend, stays clear of the corridor).
     internal const float Ahead = 5f;
+
     internal const float HalfWidth = 3.2f;
 
     /// How far beside the other troll (m) the detour point lies.

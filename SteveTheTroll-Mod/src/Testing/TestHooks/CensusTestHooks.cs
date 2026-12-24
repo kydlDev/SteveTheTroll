@@ -1,9 +1,8 @@
 // CensusTestHooks.cs - Test hooks: wild trolls, their census and the spawn boost
 
-using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
+using System.Linq;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -94,7 +93,7 @@ internal static class CensusTestHooks
         }
 
         ModLog.Info("CensusTestHooks: " + n + " troll ZDO(s) within "
-            + radius.ToString("F0", CultureInfo.InvariantCulture) + " m of the bed removed, " +
+                    + radius.ToString("F0", CultureInfo.InvariantCulture) + " m of the bed removed, " +
                     kept + " tamed troll(s) of the player kept");
         return n;
     }
@@ -120,7 +119,7 @@ internal static class CensusTestHooks
             return "no spawn system loaded";
         }
 
-        List<SpawnSystem.SpawnData> spawners = best.m_spawnLists.SelectMany(l => l.m_spawners).ToList();
+        var spawners = best.m_spawnLists.SelectMany(l => l.m_spawners).ToList();
         SpawnSystem.SpawnData troll = spawners.Find(IsTrollEntry);
         if (troll == null)
         {
@@ -154,7 +153,7 @@ internal static class CensusTestHooks
 
         bool restored = Mathf.Approximately(troll.m_spawnChance, chance) && troll.m_maxSpawned == max;
         ModLog.Info("CensusTestHooks: spawn decision of the zone at "
-            + best.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - " +
+                    + best.transform.position.ToString("F0", CultureInfo.InvariantCulture) + " - " +
                     result + ", living tamed trolls " + TrollRegistry.LivingCount() +
                     ", game values restored " + restored);
         return restored ? result : result + " - NOT RESTORED";

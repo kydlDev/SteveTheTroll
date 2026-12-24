@@ -1,7 +1,7 @@
 // DepotPrefab.cs - D-064: the troll depot frame as our own networked prefab "STT_TrollDepot" (built once ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using UnityEngine;
@@ -17,8 +17,6 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 /// </summary>
 internal static class DepotPrefab
 {
-    private static readonly string[] LowerDetail = { "lod1", "lod2", "lod3" };
-
     private const int BoxCorners = 8;
     private const float ThinnestPart = 0.1f;
     private const float WorthACollider = 0.5f;
@@ -28,6 +26,7 @@ internal static class DepotPrefab
     private const string FloorPrefab = "wood_floor";
     private const float Clearance = 0.02f;
     private const float MaxLift = 0.15f;
+    private static readonly string[] LowerDetail = { "lod1", "lod2", "lod3" };
 
     /// Level height (m): the next depot of a stack stands here (top of the wood floors); measured when the prefab is
     /// built.
@@ -84,16 +83,18 @@ internal static class DepotPrefab
         if (lift > MaxLift)
         {
             ModLog.Warn("DepotPrefab: floor lift " + lift.ToString("F3", CultureInfo.InvariantCulture)
-                + " m is more than " + MaxLift +
-                        " m - measuring went wrong, capped");
+                                                   + " m is more than " + MaxLift +
+                                                   " m - measuring went wrong, capped");
             lift = MaxLift;
         }
 
         ModLog.Info("DepotPrefab: chest lid at " + chestTop.ToString("F3", CultureInfo.InvariantCulture)
-            + " m, floor top at " +
-                    (floorY + floorTop).ToString("F3", CultureInfo.InvariantCulture) + " m (underside "
-                        + (floorY + floorBottom).ToString("F3", CultureInfo.InvariantCulture) +
-                    ") -> floors lifted " + lift.ToString("F3", CultureInfo.InvariantCulture) + " m");
+                                                 + " m, floor top at " +
+                                                 (floorY + floorTop).ToString("F3", CultureInfo.InvariantCulture) +
+                                                 " m (underside "
+                                                 + (floorY + floorBottom).ToString("F3", CultureInfo.InvariantCulture) +
+                                                 ") -> floors lifted " +
+                                                 lift.ToString("F3", CultureInfo.InvariantCulture) + " m");
         float floorLift = lift;
         if (RuleLog.Due("DepotPrefab.FloorLift:89", RuleLog.StatusSeconds))
         {

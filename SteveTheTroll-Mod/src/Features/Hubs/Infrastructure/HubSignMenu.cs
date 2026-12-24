@@ -72,6 +72,7 @@ internal sealed class HubSignMenu : ISignMenuHost
         ModLog.Verbose($"Fonts: returns {names.Count}");
         return names;
     }
+
     public int MaxLetters => HubSign.MaxName;
 
     public void Preview(string name, SignStyle style)

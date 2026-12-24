@@ -6,7 +6,6 @@ using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 

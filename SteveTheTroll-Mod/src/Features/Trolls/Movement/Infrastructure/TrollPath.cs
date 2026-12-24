@@ -1,9 +1,9 @@
 // TrollPath.cs - D-179 (user 2026-11-05 "do 1-2 and 4 now, 3 later"): a troll's own way through ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Movement.Domain;
 using UnityEngine;
@@ -62,7 +62,7 @@ internal static class TrollPath
 
         BadSpots.Add(new KeyValuePair<Vector3, float>(at, Time.time));
         ModLog.Info("TrollPath: bad spot at " + at.ToString("F0", CultureInfo.InvariantCulture) + " (" + who + ") - "
-            + BadSpots.Count +
+                    + BadSpots.Count +
                     " remembered for " + PathRules.BadSpotSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
         return BadSpots.Count;
     }
@@ -266,7 +266,7 @@ internal static class TrollPath
             point = pos + go * Mathf.Min(bestFree - 1f, stepMetres);
             point.y = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(point) : point.y;
             log = "feelers (deg:free m, b = bad spot) " + sb + "- takes "
-                + bestAngle.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " deg (" +
+                  + bestAngle.ToString("+0;-0;0", CultureInfo.InvariantCulture) + " deg (" +
                   bestFree.ToString("F1", CultureInfo.InvariantCulture) + " m free)";
         }
         else

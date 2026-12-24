@@ -1,10 +1,8 @@
 // PickupJobs.cs - Which trolls collect things into their backpack now
 
-using System.Collections.Generic;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
-using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 

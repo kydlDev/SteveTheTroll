@@ -1,8 +1,8 @@
 // LevelGroundCommand.cs - D-105 (TEST-044: the depot levelling made a spike and a pit): console command ...
 
 using System.Collections.Generic;
-using System.Linq;
 using System.Globalization;
+using System.Linq;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using UnityEngine;
@@ -45,7 +45,7 @@ internal sealed class LevelGroundCommand : SttCommand
         float height = centre.y;
         string where = "where you stand";
         List<Vector3> frames = DepotFrames();
-        List<Vector3> near = frames.Where(at => Vector3.Distance(at, p.transform.position) <= DepotSearch).ToList();
+        var near = frames.Where(at => Vector3.Distance(at, p.transform.position) <= DepotSearch).ToList();
         if (near.Count > 0)
         {
             // the lowest frame of that stack is the one standing on the ground
@@ -73,7 +73,7 @@ internal sealed class LevelGroundCommand : SttCommand
 
     private static List<Vector3> DepotFrames()
     {
-        List<Vector3> frames = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None)
+        var frames = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None)
             .Where(view => view.IsValid() && Utils.GetPrefabName(view.gameObject) == DepotPrefab.Name)
             .Select(view => view.transform.position).ToList();
         ModLog.Verbose($"LevelGroundCommand.DepotFrames: returns {frames.Count} frame(s)");

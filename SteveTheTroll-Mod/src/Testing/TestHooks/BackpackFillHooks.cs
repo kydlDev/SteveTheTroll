@@ -1,12 +1,10 @@
 // BackpackFillHooks.cs - Test hooks: puts things into a backpack
 
-using System.Collections.Generic;
 using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 

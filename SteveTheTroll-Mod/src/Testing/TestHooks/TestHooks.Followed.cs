@@ -162,10 +162,10 @@ internal static partial class TestHooks
         HubInfo hub = c != null ? HubRegistry.For(c) : null;
         string s = "followed troll " + FollowedTroll + ": " + (c != null ? "loaded" : "not loaded") + ", at " +
                    z.GetPosition().ToString("F0", CultureInfo.InvariantCulture) + ", backpack " + used + " of " + slots
-                       + ", " + UnloadLedgerText()
+                   + ", " + UnloadLedgerText()
                    + (hub != null
                        ? ", " + HubGeometry.Flat(hub.Pos - z.GetPosition()).ToString("F0", CultureInfo.InvariantCulture)
-                           + " m from " + hub.Name
+                              + " m from " + hub.Name
                        : "");
         ModLog.Info("TestHooks: " + s);
         return s;

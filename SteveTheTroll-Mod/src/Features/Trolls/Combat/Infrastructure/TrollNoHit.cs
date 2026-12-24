@@ -1,8 +1,8 @@
 // TrollNoHit.cs - D-097 (user: "set no hit zone 15m from bed"): the local player's own tamed trolls ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -203,9 +203,9 @@ internal static class TrollNoHit
                 _nextLog = Time.time + LogPause;
                 ModLog.Verbose("TrollNoHit: " + TrollTaming.Tag(__instance) + " is within " +
                                ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture)
-                                   + " m of the bed or " +
+                               + " m of the bed or " +
                                ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture)
-                                   + " m of a hub's walls - no swing (" +
+                               + " m of a hub's walls - no swing (" +
                                _blocked +
                                " swing(s) stopped so far)");
             }

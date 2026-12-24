@@ -7,15 +7,6 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 /// <summary>One depot chest as the spread rule sees it (read by TrollDepot.Room). Readonly struct, game-free.</summary>
 internal readonly record struct DepotRoom
 {
-    /// The chest is not open and takes the stack.
-    internal bool CanAdd { get; }
-
-    /// Stacks already in it.
-    internal int Used { get; }
-
-    /// The depot structure (frame) the chest belongs to: chests of one frame share a group number.
-    internal int Group { get; }
-
     internal DepotRoom(bool canAdd, int used, int group)
     {
         if (RuleLog.IsOn())
@@ -27,6 +18,15 @@ internal readonly record struct DepotRoom
         Used = used;
         Group = group;
     }
+
+    /// The chest is not open and takes the stack.
+    internal bool CanAdd { get; }
+
+    /// Stacks already in it.
+    internal int Used { get; }
+
+    /// The depot structure (frame) the chest belongs to: chests of one frame share a group number.
+    internal int Group { get; }
 }
 
 /// <summary>

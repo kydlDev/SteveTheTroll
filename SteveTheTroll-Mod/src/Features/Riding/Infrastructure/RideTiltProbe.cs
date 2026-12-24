@@ -17,14 +17,14 @@ internal sealed class RideTiltProbe
 {
     private const float BlendTimes = 2f;
     private const float WorthALogCm = 5f;
+    private Quaternion _anchorRef = Quaternion.identity;
 
     private float _attackStart;
-    private float _refTime;
     private int _frames;
     private bool _hasRef;
-    private bool _wasAttacking;
+    private float _refTime;
     private Quaternion _riderRef = Quaternion.identity;
-    private Quaternion _anchorRef = Quaternion.identity;
+    private bool _wasAttacking;
 
     /// The biggest angle (degrees) between the rider's lean and the seat's lean in attack frames, after the lean's
     /// fade-in.

@@ -1,7 +1,7 @@
 // Notify.cs - D-047: every message of the mod goes to the LEFT side of the screen (MessageHud ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using TMPro;
 using UnityEngine;
@@ -157,7 +157,7 @@ internal static class Notify
     {
         MessageHud hud = MessageHud.instance;
         ModLog.Verbose("Notify: TIMED " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s [" + kind + "] "
-            + text);
+                       + text);
         if (hud == null || hud.m_messageText == null || Player.m_localPlayer == null)
         {
             if (RuleLog.Due("Notify.Timed:175", RuleLog.StatusSeconds))

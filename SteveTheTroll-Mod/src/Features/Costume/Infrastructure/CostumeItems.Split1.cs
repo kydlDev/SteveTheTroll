@@ -1,8 +1,8 @@
 // CostumeItems.Split1.cs - Size split of CostumeItems (PROJECT_RULES 7): the members of CostumeItems.cs that did ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -90,7 +90,7 @@ internal static partial class CostumeItems
         box.center = b.center;
         box.size = Vector3.Max(b.size, Vector3.one * ThinnestBox);
         string text = "box collider " + box.size.ToString("F2", CultureInfo.InvariantCulture) + " m at "
-            + box.center.ToString("F2", CultureInfo.InvariantCulture) +
+                      + box.center.ToString("F2", CultureInfo.InvariantCulture) +
                       " (vanilla colliders removed " + removed + ")";
         if (RuleLog.Due("CostumeItems.ReplaceColliders:548", RuleLog.StatusSeconds))
         {

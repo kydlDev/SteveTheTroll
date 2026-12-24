@@ -125,9 +125,9 @@ internal static class RuntimeHealth
         {
             problems += Report(c, "full-not-unloading",
                 "backpack full for " + (Time.time - since).ToString("F0", CultureInfo.InvariantCulture)
-                    + " s but not unloading (" +
-                (farmer != null ? "farming" : "no job") + ", follow " + following + ", hub " +
-                (hub != null ? hub.Name : "none") + ")", text);
+                                     + " s but not unloading (" +
+                                     (farmer != null ? "farming" : "no job") + ", follow " + following + ", hub " +
+                                     (hub != null ? hub.Name : "none") + ")", text);
         }
 
         problems += CheckLeash(c, farmer, following, hub, text);
@@ -168,7 +168,7 @@ internal static class RuntimeHealth
             _depotSaid = Time.time;
             problems = 1;
             ModLog.Warn("RuntimeHealth: an empty troll depot has waited "
-                + wait.ToString("F0", CultureInfo.InvariantCulture) +
+                        + wait.ToString("F0", CultureInfo.InvariantCulture) +
                         " s to be removed (window open / reservation / frame above?)");
             text.Append("empty depot waiting ").Append(wait.ToString("F0", CultureInfo.InvariantCulture))
                 .Append(" s; ");

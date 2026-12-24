@@ -114,8 +114,8 @@ public class ArchitectureRulesTests
         string harmonyDir = Path.Combine(Src, "Integrations", "Harmony") + Path.DirectorySeparatorChar;
         var outside = Directory.GetFiles(Src, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.StartsWith(harmonyDir, StringComparison.Ordinal) &&
-                Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""),
-                @"\[HarmonyPatch\b|\.Patch\("))
+                        Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""),
+                            @"\[HarmonyPatch\b|\.Patch\("))
             .Select(Path.GetFileName).ToList();
         Assert.That(outside, Is.Empty, "MIGRATION_DECISIONS A5: Harmony patches go into src/Integrations/Harmony");
     }

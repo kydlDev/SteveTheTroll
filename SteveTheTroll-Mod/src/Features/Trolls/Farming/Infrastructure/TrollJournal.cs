@@ -1,8 +1,8 @@
 // TrollJournal.cs - 2026-11-09 (agent24, full12 + the spot-return history): tests that POLL a state ...
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 
@@ -231,9 +231,9 @@ internal static class TrollJournal
 
     internal record struct Item
     {
+        internal string Detail;
+        internal string Name;
         internal int Seq;
         internal float Time;
-        internal string Name;
-        internal string Detail;
     }
 }

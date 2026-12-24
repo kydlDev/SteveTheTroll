@@ -1,7 +1,6 @@
 // ClearGroundHooks.cs - Test hook: removes what stands around a troll
 
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;

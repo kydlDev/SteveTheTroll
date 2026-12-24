@@ -74,9 +74,9 @@ public class DepotLifecycleTests
         public bool Above;
         public int Empty = 3;
         public bool InUse = true;
+        public float Now;
         public int Removed;
         public float ReservedUntil = 100f;
-        public float Now;
 
         public void Check()
         {

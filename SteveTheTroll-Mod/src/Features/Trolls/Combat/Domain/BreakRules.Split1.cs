@@ -35,7 +35,7 @@ internal static partial class BreakRules
     /// speed) + `advantage`, rising towards the full speed when the troll is 3 - 8 m behind (`distance`); never above
     /// baseRun x maxFactor. With distance 0 and advantage 0 this is the D-122 rule. Expected outcome: a speed in m/s.
     internal static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed,
-                float distance, float advantage)
+        float distance, float advantage)
     {
         float max = baseRun * maxFactor;
         if (max < baseSwim)
@@ -58,7 +58,7 @@ internal static partial class BreakRules
     /// The D-122 rule alone: right behind the player, without an advantage.
     internal static float SwimSpeed(float baseSwim, float baseRun, float maxFactor, bool following, float playerSpeed)
     {
-                return RuleLog.Decision("BreakRules.SwimSpeed.Alone",
+        return RuleLog.Decision("BreakRules.SwimSpeed.Alone",
             SwimSpeed(baseSwim, baseRun, maxFactor, following, playerSpeed, 0f, 0f));
     }
 }

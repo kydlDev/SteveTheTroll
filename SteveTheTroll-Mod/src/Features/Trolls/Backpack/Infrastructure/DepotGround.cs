@@ -1,9 +1,9 @@
 // DepotGround.cs - D-095 / D-103 / D-105 (user: "flatten the ground a bit where the structure is to go"): ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;
@@ -360,7 +360,7 @@ internal static class DepotGround
         Apply(_depot, ground);
         ModLog.Info("DepotGround: levelled a " +
                     (Doubled * _depot.GetComponent<TerrainOp>().m_settings.m_levelRadius)
-                        .ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
+                    .ToString("F1", CultureInfo.InvariantCulture) + " m square at " +
                     ground.ToString("F1", CultureInfo.InvariantCulture));
         if (RuleLog.Due("DepotGround.Flatten:372", RuleLog.StatusSeconds))
         {
@@ -388,7 +388,7 @@ internal static class DepotGround
 
         Apply(_hub, ground);
         ModLog.Info("DepotGround: levelled the Troll Hub square at "
-            + ground.ToString("F1", CultureInfo.InvariantCulture));
+                    + ground.ToString("F1", CultureInfo.InvariantCulture));
         return true;
     }
 
@@ -409,9 +409,9 @@ internal static class DepotGround
 
         Apply(_repair, new Vector3(centre.x, height, centre.z));
         ModLog.Info("DepotGround: repaired a " + (Doubled * RepairRadius).ToString("0", CultureInfo.InvariantCulture)
-            + " m square at " +
-                    centre.ToString("F1", CultureInfo.InvariantCulture) + " to height "
-                        + height.ToString("F2", CultureInfo.InvariantCulture));
+                                               + " m square at " +
+                                               centre.ToString("F1", CultureInfo.InvariantCulture) + " to height "
+                                               + height.ToString("F2", CultureInfo.InvariantCulture));
         if (RuleLog.Due("DepotGround.Repair:425", RuleLog.StatusSeconds))
         {
             RuleLog.Every("DepotGround.Repair:425", RuleLog.StatusSeconds,

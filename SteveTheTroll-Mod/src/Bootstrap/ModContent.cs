@@ -20,7 +20,7 @@ internal readonly record struct ModContent
         Costume = costume;
         Trolls = trolls;
         Hubs = hubs;
-                Riding = riding;
+        Riding = riding;
         ModLog.Verbose($"ModContent: riding {riding}, hubs {hubs}, trolls {trolls}");
     }
 

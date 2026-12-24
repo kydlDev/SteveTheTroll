@@ -13,12 +13,12 @@ namespace SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 internal sealed partial class TrollRage
 {
     private const float ColorChannel = 255f;
-
-    private bool _forced;
     private const float OutlineSeconds = 0.05f; // the pulse needs no more than 20 steps a second
 
-    private KyOutline _outline;
+    private bool _forced;
     private float _nextOutline;
+
+    private KyOutline _outline;
 
     /// D-238 tests (stt.rageAura): how many body renderers carry the outline now. Expected outcome: 0 when the troll
     /// does not rage.

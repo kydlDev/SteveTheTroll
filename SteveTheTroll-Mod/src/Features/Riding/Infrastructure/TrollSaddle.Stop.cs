@@ -29,6 +29,7 @@ internal sealed partial class TrollSaddle
     };
 
     private static readonly FieldInfo CurrentVelField = AccessTools.Field(typeof(Character), "m_currentVel");
+    private bool _hasIdleFloat;
 
     // The troll's idle clip is picked at random by the game (RandomIdle.OnStateEnter / at every loop:
     // animator.SetFloat(valueName, Random.Range(...))); some variants (Idle_Smelling_Something) sway the chair 25 cm
@@ -37,7 +38,6 @@ internal sealed partial class TrollSaddle
     // the user wants either).
     private Animator _idleAnimator;
     private bool _idleLooked;
-    private bool _hasIdleFloat;
 
     /// Stops the troll for the ride (called by RideSession.Mount right after the saddle is set up). Expected outcome:
     /// the troll's flat speed before the stop (m/s) is returned, its move direction is zero, the mod's behaviours are

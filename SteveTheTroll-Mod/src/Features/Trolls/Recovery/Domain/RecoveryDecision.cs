@@ -1,7 +1,6 @@
 // RecoveryDecision.cs - Architecture V2 (D-169): what RecoveryMachine decided in one frame - the command and ...
 
 using System;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 
@@ -12,6 +11,25 @@ namespace SteveTheTroll.Features.Trolls.Recovery.Domain;
 /// </summary>
 internal readonly record struct RecoveryDecision
 {
+    private RecoveryDecision(RecoveryCmd command, RecoveryMachine m)
+    {
+        if (RuleLog.Due("RecoveryDecision.RecoveryDecision", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("RecoveryDecision.RecoveryDecision", RuleLog.StatusSeconds,
+                $"RecoveryDecision.RecoveryDecision(command={command}, m={m})");
+        }
+
+        Command = command;
+        Stage = m.Stage;
+        DetourNumber = m.DetourNumber;
+        Leg = m.Leg;
+        LegSide = m.LegSide;
+        HeadOn = m.HeadOn;
+        Raged = m.Raged;
+        DetoursDone = m.DetoursDone;
+        RightFirst = m.RightFirst;
+    }
+
     internal RecoveryCmd Command { get; }
 
     /// The stage AFTER the step.
@@ -32,24 +50,8 @@ internal readonly record struct RecoveryDecision
     internal int DetoursDone { get; }
     internal bool RightFirst { get; }
 
-    private RecoveryDecision(RecoveryCmd command, RecoveryMachine m)
-    {
-        if (RuleLog.Due("RecoveryDecision.RecoveryDecision", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("RecoveryDecision.RecoveryDecision", RuleLog.StatusSeconds,
-                $"RecoveryDecision.RecoveryDecision(command={command}, m={m})");
-        }
-
-        Command = command;
-        Stage = m.Stage;
-        DetourNumber = m.DetourNumber;
-        Leg = m.Leg;
-        LegSide = m.LegSide;
-        HeadOn = m.HeadOn;
-        Raged = m.Raged;
-        DetoursDone = m.DetoursDone;
-        RightFirst = m.RightFirst;
-    }
+    /// Nothing to execute this frame (keep walking / keep the manoeuvre going).
+    internal bool IsNone => Command == RecoveryCmd.None;
 
     /// The decision of `command` with the machine's state after the step. Expected outcome: Command == command, Stage
     /// == m.Stage.
@@ -69,9 +71,6 @@ internal readonly record struct RecoveryDecision
 
         return ofResult;
     }
-
-    /// Nothing to execute this frame (keep walking / keep the manoeuvre going).
-    internal bool IsNone => Command == RecoveryCmd.None;
 
     public override string ToString()
     {

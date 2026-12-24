@@ -1,6 +1,5 @@
 // ReturnEnd.cs - The troll is back at its hub: its player is told and it goes to work again
 
-using Object = UnityEngine.Object;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Orders.Commands;

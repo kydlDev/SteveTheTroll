@@ -5,7 +5,6 @@ using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
@@ -131,7 +130,7 @@ internal static class BackpackStateHooks
         }
 
         ModLog.Info("BackpackStateHooks: backpack cache cycle ok - " + added + " stack(s) added, " + used + " of "
-            + slots +
+                    + slots +
                     " slots, " + moved + " taken out of chest 1, cache dropped");
         return "ok";
     }

@@ -1,9 +1,9 @@
 // ClubBreaks.cs - D-120 (user 2026-10-28: "Troll Club (even at higher levels) can chop / pickaxe: ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;

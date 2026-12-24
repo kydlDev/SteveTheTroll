@@ -1,7 +1,7 @@
 // CombatTestHooks.cs - D-171: TestLab hooks for combat, orders and unarmed trolls (suite tests defend-*, ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;

@@ -28,11 +28,11 @@ internal sealed class CostumeBareFeet : MonoBehaviour
 
     private MaterialPropertyBlock _block;
     private SkinnedMeshRenderer _body;
-    private SkinnedMeshRenderer _feet;
     private Mesh _builtFrom;
-    private Mesh _mesh;
     private bool _failed;
+    private SkinnedMeshRenderer _feet;
     private int _logged = -1;
+    private Mesh _mesh;
 
     private VisEquipment _vis;
 
@@ -41,8 +41,9 @@ internal sealed class CostumeBareFeet : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("CostumeBareFeet.status", StatusPause))
         {
             ModLog.Every("CostumeBareFeet.status", StatusPause, "CostumeBareFeet: " + name + " body hidden " +
-                                                        (_body != null && _body.forceRenderingOff) +
-                                                        ", feet built " + (_feet != null) + ", failed " + _failed);
+                                                                (_body != null && _body.forceRenderingOff) +
+                                                                ", feet built " + (_feet != null) + ", failed " +
+                                                                _failed);
         }
 
         if (_vis == null)

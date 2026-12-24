@@ -1,8 +1,8 @@
 // FarmChecks.cs - In-game checks of the source search and the depot ground
 
+using System;
 using System.Diagnostics;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
@@ -28,12 +28,12 @@ internal static class FarmChecks
         float max = TrollDepot.MaxFromBed;
         bool ok = level && lift >= 0f && lift <= 0.15f && min < max;
         string detail = "level op found " + level + ", floor lift "
-            + lift.ToString("F3", CultureInfo.InvariantCulture) +
+                        + lift.ToString("F3", CultureInfo.InvariantCulture) +
                         " m (max 0.15), depot ring " + min.ToString("0", CultureInfo.InvariantCulture) + " .. "
-                            + max.ToString("0", CultureInfo.InvariantCulture) +
+                        + max.ToString("0", CultureInfo.InvariantCulture) +
                         " m, home radius "
                         + ModSettings.HomeRadius.Value.ToString("0", CultureInfo.InvariantCulture)
-                            + " m, no-hit radius " +
+                        + " m, no-hit radius " +
                         ModSettings.NoHitRadius.Value.ToString("0", CultureInfo.InvariantCulture) + " m";
         ModLog.Verbose("FarmChecks: World_DepotGround " + detail);
         return (ok ? "PASS: " : "FAIL: ") + detail;
@@ -81,10 +81,11 @@ internal static class FarmChecks
             new[] { new TrollFocus.Goal("Wood") }, null, out pos, out item);
         double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         string detail = "Wood between " + ModSettings.FarmMaxRange.Value.ToString("0", CultureInfo.InvariantCulture)
-            + " and " +
-                        ModSettings.FarmLongRange.Value.ToString("0", CultureInfo.InvariantCulture) + " m: "
-                            + TrollFarming.LastFar + "; " +
-                        ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms (max 250)";
+                                        + " and " +
+                                        ModSettings.FarmLongRange.Value.ToString("0", CultureInfo.InvariantCulture) +
+                                        " m: "
+                                        + TrollFarming.LastFar + "; " +
+                                        ms.ToString("0.0", CultureInfo.InvariantCulture) + " ms (max 250)";
         ModLog.Verbose("FarmChecks: World_FarmFar " + detail);
         if (ms > SlowSearchMs || (TrollFarming.LastFar ?? "").StartsWith("FAILED", StringComparison.Ordinal))
         {
@@ -100,6 +101,6 @@ internal static class FarmChecks
             new Vector2(p.transform.position.x, p.transform.position.z));
         bool inRange = d >= ModSettings.FarmMaxRange.Value - 1f && d <= ModSettings.FarmLongRange.Value + 1f;
         return (inRange ? "PASS: " : "FAIL: ") + detail + ", nearest " + item + " at "
-            + d.ToString("0", CultureInfo.InvariantCulture) + " m";
+               + d.ToString("0", CultureInfo.InvariantCulture) + " m";
     }
 }

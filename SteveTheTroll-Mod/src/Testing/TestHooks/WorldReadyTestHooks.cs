@@ -23,6 +23,7 @@ internal static class WorldReadyTestHooks
     /// LakePlan: 200 m north of the lab start (50, 1), a 50 x 50 m floor 12 m under the water;
     /// Claude\shared\TestLab\templates\KydlFlat\bake.txt).
     private const float LakeX = 50f;
+
     private const float LakeZ = 201f;
 
     private static readonly Vector3[] Probes =
@@ -79,10 +80,13 @@ internal static class WorldReadyTestHooks
         }
 
         ModLog.Info("WorldReadyTestHooks: world ready at " + at.ToString("F0", CultureInfo.InvariantCulture)
-            + " after " +
-                    (now - _askedSince).ToString("F1", CultureInfo.InvariantCulture) + " s (ground " + heights.Trim()
-                        + " m, " +
-                    radius.ToString("F0", CultureInfo.InvariantCulture) + " m around)");
+                                                           + " after " +
+                                                           (now - _askedSince).ToString("F1",
+                                                               CultureInfo.InvariantCulture) + " s (ground " +
+                                                           heights.Trim()
+                                                           + " m, " +
+                                                           radius.ToString("F0", CultureInfo.InvariantCulture) +
+                                                           " m around)");
         _askedSince = -1f;
         _lastHeights = "";
         _sameSince = -1f;
@@ -99,7 +103,7 @@ internal static class WorldReadyTestHooks
         var at = new Vector3(LakeX, ZoneSystem.instance.m_waterLevel + 0.5f, LakeZ);
         p.TeleportTo(at, Quaternion.identity, true);
         ModLog.Info("WorldReadyTestHooks: player sent to the baked lake at "
-            + at.ToString("F0", CultureInfo.InvariantCulture));
+                    + at.ToString("F0", CultureInfo.InvariantCulture));
         return "lake at " + at.ToString("F0", CultureInfo.InvariantCulture);
     }
 
@@ -113,7 +117,7 @@ internal static class WorldReadyTestHooks
         float water = ZoneSystem.instance.m_waterLevel;
         float ground = ZoneSystem.instance.GetGroundHeight(p.transform.position);
         ModLog.Info("WorldReadyTestHooks: real ground under the player "
-            + ground.ToString("F1", CultureInfo.InvariantCulture) +
+                    + ground.ToString("F1", CultureInfo.InvariantCulture) +
                     " m, water surface " + water.ToString("F1", CultureInfo.InvariantCulture) + " m, wanted depth " +
                     depth.ToString("F1", CultureInfo.InvariantCulture) + " m");
         return ground < water - depth;

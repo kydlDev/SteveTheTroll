@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Application;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -273,8 +272,8 @@ internal static partial class TrollDepot
     private sealed class UnloadState
     {
         internal Vector3 Bed;
-        internal Vector3 From;
         internal int Built;
+        internal Vector3 From;
         internal List<Container> InReach;
         internal long Owner;
         internal Character Troll;

@@ -1,8 +1,8 @@
 // FarmingV2Tests.cs - D-170 farming slice: the gate's priority order, the approach decision, the dry-swing ...
 
-using System.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KydlCore.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Farming.Application;
@@ -25,8 +25,11 @@ public class FarmingV2Tests
     [Test]
     public void Gate_Dead_Stops_BeforeEverything()
     {
-        Assert.That(FarmGateRules.Decide(Free with { Alive = false, FollowOrder = true, Fighting = true,
-            RecoveryBusy = true }),
+        Assert.That(FarmGateRules.Decide(Free with
+            {
+                Alive = false, FollowOrder = true, Fighting = true,
+                RecoveryBusy = true
+            }),
             Is.EqualTo(FarmAction.Stop));
     }
 
@@ -82,7 +85,7 @@ public class FarmingV2Tests
     [Test]
     public void Gate_FallThrough_ClearsOnlyThatFlag()
     {
-        FarmGateInput i = (Free with { RecoveryBusy = true, FullCheckDue = true, Home = true });
+        FarmGateInput i = Free with { RecoveryBusy = true, FullCheckDue = true, Home = true };
         using (Assert.EnterMultipleScope())
         {
             Assert.That(FarmGateRules.MayFallThrough(FarmAction.RecoveryDrives), Is.True);
@@ -190,10 +193,10 @@ public class FarmingV2Tests
     // ---- SwingLadder: parity with the old counters ----
     private sealed class OldLadder
     {
-        private uint _last;
-        private int _try = 1;
-        private int _swings;
         private int _dry;
+        private uint _last;
+        private int _swings;
+        private int _try = 1;
 
         internal SwingAction Next(uint rev)
         {

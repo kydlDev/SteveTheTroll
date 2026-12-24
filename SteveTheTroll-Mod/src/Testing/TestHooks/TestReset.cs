@@ -1,8 +1,7 @@
 // TestReset.cs - Test hook: everything a test left behind goes
 
-using System.Linq;
-using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
@@ -94,13 +93,13 @@ internal static class TestReset
         ExploreTestHooks.Reset(); // D-189: default farm ranges, no exploration steps
         int gone = RemoveDepots();
         return "bed at " + p.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + gone
-            + " depot piece(s) removed, " + trolls +
+               + " depot piece(s) removed, " + trolls +
                " troll(s) removed";
     }
 
     internal static int RemoveDepots()
     {
-        List<ZNetView> depots = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(TestHooks.IsDepot)
+        var depots = Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None).Where(TestHooks.IsDepot)
             .ToList();
         foreach (ZNetView v in depots)
         {

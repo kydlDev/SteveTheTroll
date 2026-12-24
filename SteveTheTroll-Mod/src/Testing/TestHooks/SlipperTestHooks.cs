@@ -51,7 +51,7 @@ internal static class SlipperTestHooks
         return n == 0
             ? "no slipper skin"
             : n + " skin(s), " + bones + " bones, " + (hi - lo).ToString("F3", CultureInfo.InvariantCulture)
-                + " m high, bottom " +
+              + " m high, bottom " +
               (lo - p.transform.position.y).ToString("F3", CultureInfo.InvariantCulture) + " m above the feet";
     }
 
@@ -86,11 +86,11 @@ internal static class SlipperTestHooks
 
             Bounds b = r.bounds;
             ModLog.Verbose("TestHooks: slipper skin baked y " + lo.ToString("F3", CultureInfo.InvariantCulture) + " .. "
-                + hi.ToString("F3", CultureInfo.InvariantCulture) +
+                           + hi.ToString("F3", CultureInfo.InvariantCulture) +
                            " m (" + baked.vertexCount + " verts, renderer lossyScale "
-                               + t.lossyScale.ToString("F3", CultureInfo.InvariantCulture) +
+                           + t.lossyScale.ToString("F3", CultureInfo.InvariantCulture) +
                            "); renderer bounds y " + b.min.y.ToString("F3", CultureInfo.InvariantCulture) + " .. "
-                               + b.max.y.ToString("F3", CultureInfo.InvariantCulture) +
+                           + b.max.y.ToString("F3", CultureInfo.InvariantCulture) +
                            " m (not used)");
         }
         finally
@@ -138,6 +138,6 @@ internal static class SlipperTestHooks
         bool shown = r.enabled && r.gameObject.activeInHierarchy;
         bool whole = Array.TrueForAll(r.bones, bone => bone != null);
         return RuleLog.Decision("SlipperTestHooks.SkinOk", height && whole && shown
-            && Mathf.Abs(bottom) <= SkinTolerance);
+                                                           && Mathf.Abs(bottom) <= SkinTolerance);
     }
 }

@@ -90,8 +90,11 @@ public class HubsV2Tests
     public void Start_SomethingElseHasIt_DoesNot(bool follow, bool arriving, bool wears, bool fighting, bool unloading)
     {
         Assert.That(
-            new HubReturnPipeline().Start(Away with { FollowOrder = follow, Arriving = arriving, OwnerWears = wears,
-                Fighting = fighting, Unloading = unloading }).Value, Is.False);
+            new HubReturnPipeline().Start(Away with
+            {
+                FollowOrder = follow, Arriving = arriving, OwnerWears = wears,
+                Fighting = fighting, Unloading = unloading
+            }).Value, Is.False);
     }
 
     [Test]
@@ -124,8 +127,11 @@ public class HubsV2Tests
     [Test]
     public void Step_LostHub_Ignored()
     {
-        OperationResponse<HubRules.ReturnStep> r = new HubReturnPipeline().Step(Away with { HasHub = false, Distance =
-            -1f });
+        OperationResponse<HubRules.ReturnStep> r = new HubReturnPipeline().Step(Away with
+        {
+            HasHub = false, Distance =
+            -1f
+        });
         using (Assert.EnterMultipleScope())
         {
             Assert.That(r.Status, Is.EqualTo(ResponseStatus.Ignored));

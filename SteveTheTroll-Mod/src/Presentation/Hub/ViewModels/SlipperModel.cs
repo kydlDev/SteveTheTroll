@@ -2,11 +2,11 @@
 
 using System;
 using KydlCore.Common;
-using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Slippers.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
+using SteveTheTroll.Presentation.Hub.Pages;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

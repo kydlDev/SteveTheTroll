@@ -1,8 +1,8 @@
 // TrollDepot.Part2.cs - Part 2 of TrollDepot (split out so the class stays under the size limit)
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -387,16 +387,17 @@ internal static partial class TrollDepot
         }
 
         ModLog.Verbose("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture)
-            + " kept (chests " +
-                       chests + ", empty " + empty + ", inUse " + inUse + ", reserved " + reserved +
-                       ", frameAbove " + above + ")");
+                                                   + " kept (chests " +
+                                                   chests + ", empty " + empty + ", inUse " + inUse + ", reserved " +
+                                                   reserved +
+                                                   ", frameAbove " + above + ")");
     }
 
     private static void Dismantle(ZNetView f, List<Container> mine)
     {
         ModLog.Info("TrollDepot: structure at " + f.transform.position.ToString("F1", CultureInfo.InvariantCulture)
-            + " is empty - removed (" +
-                    mine.Count + " chests + frame)");
+                                                + " is empty - removed (" +
+                                                mine.Count + " chests + frame)");
         foreach (Container c in mine)
         {
             Remove(c.gameObject);
@@ -448,9 +449,11 @@ internal static partial class TrollDepot
         if (Retry.Count > 0 && ModLog.IsDue("TrollDepot.status", RetryLogSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("TrollDepot.status", RetryLogSeconds, "TrollDepot: " + Retry.Count +
-                                                  " empty structure(s) waiting to be removed, next check in " +
-                                                  Math.Max(0f, _nextRetry - Time.time)
-                                                      .ToString("F1", CultureInfo.InvariantCulture) + " s");
+                                                               " empty structure(s) waiting to be removed, next " +
+                                                               "check in " +
+                                                               Math.Max(0f, _nextRetry - Time.time)
+                                                                   .ToString("F1",
+                                                                       CultureInfo.InvariantCulture) + " s");
         }
 
         if (Retry.Count == 0 || Time.time < _nextRetry)

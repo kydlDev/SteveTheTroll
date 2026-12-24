@@ -70,7 +70,7 @@ internal sealed partial class TrollRecovery
         ModLog.Info("TrollRecovery: " + tag + " detour " + decision.DetourNumber + headOnText + ", leg 1: " +
                     (pick >= 0
                         ? "turns " + CandNames[pick] + " degrees, walks "
-                            + metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
+                          + metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
                         : "no walkable candidate") + " - candidates:" + why);
         if (RuleLog.Due("TrollRecovery.FirstLeg:0", RuleLog.StatusSeconds))
         {
@@ -133,7 +133,7 @@ internal sealed partial class TrollRecovery
         ModLog.Info("TrollRecovery: " + tag +
                     " detour 2, leg 2: turns back to its intended direction, valid ground " +
                     metres.ToString("F0", CultureInfo.InvariantCulture) + " m"
-                        + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
+                    + (reason2.Length > 0 ? " (" + reason2 + ")" : "") + ", walks it");
         if (RuleLog.Due("TrollRecovery.SecondLeg:0", RuleLog.StatusSeconds))
         {
             RuleLog.Every("TrollRecovery.SecondLeg:0", RuleLog.StatusSeconds,

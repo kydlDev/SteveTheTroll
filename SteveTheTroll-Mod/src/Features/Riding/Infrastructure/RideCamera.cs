@@ -1,6 +1,5 @@
 // RideCamera.cs - User 2026-12-11: a steady camera while riding (see CameraSteady). Called every frame ...
 
-using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Riding.Domain;
 using UnityEngine;

@@ -1,8 +1,8 @@
 // TestHooks.cs - D-160: hooks for DrakesTestLab suites (Tests/suites/SteveTheTroll). Actions call the ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
@@ -12,7 +12,6 @@ using SteveTheTroll.Features.Trolls.Orders.Commands;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
@@ -26,14 +25,6 @@ internal static partial class TestHooks
     internal static readonly List<ZDO> FakeHubs = new();
 
     internal static readonly Dictionary<int, Vector3> Marks = new();
-
-    // D-173 / D-174 (review): the far troll crosses zones TrollZones keeps; its GameObject is re-created on the way, so
-    // the test follows it by its ZDOID (stable while the object comes and goes) and reads its backpack from that ZDO -
-    // loaded or not. Item conservation: what the fill put in = what is still in the backpack + what the owner's depots
-    // gained since stt.followTroll (read from the depot chests' ZDOs, so it works with the depot area unloaded too).
-    internal static string FollowedTroll { get; set; } = "";
-    internal static ZDOID FollowedZdoId { get; set; } = ZDOID.None;
-    internal static int DepotWoodAtFollow { get; set; }
     internal static readonly Dictionary<ZDOID, int> Filled = new();
 
     internal static readonly Dictionary<ZDOID, int>
@@ -46,6 +37,14 @@ internal static partial class TestHooks
     // -------------------------------------------------------------------------------
 
     private static readonly List<ZDO> FakeTrees = new();
+
+    // D-173 / D-174 (review): the far troll crosses zones TrollZones keeps; its GameObject is re-created on the way, so
+    // the test follows it by its ZDOID (stable while the object comes and goes) and reads its backpack from that ZDO -
+    // loaded or not. Item conservation: what the fill put in = what is still in the backpack + what the owner's depots
+    // gained since stt.followTroll (read from the depot chests' ZDOs, so it works with the depot area unloaded too).
+    internal static string FollowedTroll { get; set; } = "";
+    internal static ZDOID FollowedZdoId { get; set; } = ZDOID.None;
+    internal static int DepotWoodAtFollow { get; set; }
     internal static Vector3 SpotTarget { get; set; }
     internal static long Me => Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : 0L;
 
@@ -73,7 +72,7 @@ internal static partial class TestHooks
         // distantTeleport = true: the game finds the floor itself once the area is loaded.
         p.TeleportTo(at, p.transform.rotation, true);
         ModLog.Info("TestHooks: teleport " + dx.ToString("F0", CultureInfo.InvariantCulture) + ", "
-            + dz.ToString("F0", CultureInfo.InvariantCulture) + " m to " +
+                    + dz.ToString("F0", CultureInfo.InvariantCulture) + " m to " +
                     at.ToString("F0", CultureInfo.InvariantCulture) + " (the game finds the floor there)");
         return at.ToString("F0", CultureInfo.InvariantCulture);
     }

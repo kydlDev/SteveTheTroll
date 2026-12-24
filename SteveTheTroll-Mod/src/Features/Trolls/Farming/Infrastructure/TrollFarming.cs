@@ -1,8 +1,8 @@
 // TrollFarming.cs - T-008d step 1 (D-038 / D-044, "Go farm"): a tamed troll gathers its focus item. It ...
 
+using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
@@ -192,9 +192,9 @@ internal static partial class TrollFarming
     /// The best source of one search so far: its score, the source, the collider to hit, and the counts per tier.
     internal record struct ScanBest
     {
-        internal int[] Counts;
-        internal float BestD;
         internal GameObject Best;
+        internal float BestD;
+        internal int[] Counts;
         internal Collider Hit;
     }
 }
@@ -207,8 +207,8 @@ internal sealed class FarmSourceCache : MonoBehaviour
     internal Collider Collider;
     internal bool IsTree;
     internal int MinTier;
-    internal int Tier = TamingRules.TierNone;
     internal string PrefabName = "";
+    internal int Tier = TamingRules.TierNone;
     internal bool Young; // D-153: sapling / bush by name
 
     internal bool Yields(string item)

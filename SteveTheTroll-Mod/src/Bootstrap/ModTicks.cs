@@ -42,7 +42,7 @@ internal static class ModTicks
         TickRunner.Run("RuntimeHealth", () => RuntimeHealth.Tick());
         if (RuleLog.Due("ModTicks.World", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ModTicks.World", RuleLog.StatusSeconds, 
+            RuleLog.Every("ModTicks.World", RuleLog.StatusSeconds,
                 $"ModTicks.World: 10 tick(s) run in frame {Time.frameCount}");
         }
     }
@@ -63,7 +63,7 @@ internal static class ModTicks
         TickRunner.Run("TrollHome", () => TrollHome.Tick());
         if (RuleLog.Due("ModTicks.Work", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ModTicks.Work", RuleLog.StatusSeconds, 
+            RuleLog.Every("ModTicks.Work", RuleLog.StatusSeconds,
                 $"ModTicks.Work: 6 tick(s) run in frame {Time.frameCount}");
         }
     }
@@ -83,7 +83,7 @@ internal static class ModTicks
         TickRunner.Run("HubSignMenu", () => HubSignMenu.Tick());
         if (RuleLog.Due("ModTicks.Hubs", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ModTicks.Hubs", RuleLog.StatusSeconds, 
+            RuleLog.Every("ModTicks.Hubs", RuleLog.StatusSeconds,
                 $"ModTicks.Hubs: 5 tick(s) run in frame {Time.frameCount}");
         }
     }
@@ -99,7 +99,7 @@ internal static class ModTicks
         TickRunner.Run("RideRecovery", () => RideRecovery.Tick());
         if (RuleLog.Due("ModTicks.Orders", RuleLog.StatusSeconds))
         {
-            RuleLog.Every("ModTicks.Orders", RuleLog.StatusSeconds, 
+            RuleLog.Every("ModTicks.Orders", RuleLog.StatusSeconds,
                 $"ModTicks.Orders: 3 tick(s) run in frame {Time.frameCount}");
         }
     }

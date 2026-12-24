@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -16,10 +15,10 @@ namespace SteveTheTroll.Features.Hubs.Infrastructure;
 /// <summary>One Troll Hub as the world knows it (read from its ZDO).</summary>
 internal sealed class HubInfo
 {
+    internal string Name;
     internal int Number;
     internal long Owner;
     internal string OwnerName;
-    internal string Name;
     internal Vector3 Pos;
     internal ZDO Zdo;
 }

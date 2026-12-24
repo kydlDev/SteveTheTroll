@@ -11,7 +11,6 @@ using SteveTheTroll.Features.Trolls.Orders.Commands;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
@@ -35,9 +34,9 @@ internal static partial class TestHooks
 
         float d = HubGeometry.Flat(hub.Pos - troll.transform.position);
         ModLog.Info("TestHooks: hubDistanceInRange - " + d.ToString("F0", CultureInfo.InvariantCulture) + " m from "
-            + hub.Name + " (want " +
+                    + hub.Name + " (want " +
                     min.ToString("F0", CultureInfo.InvariantCulture) + " .. "
-                        + max.ToString("F0", CultureInfo.InvariantCulture) + ")");
+                    + max.ToString("F0", CultureInfo.InvariantCulture) + ")");
         return d >= min && d <= max;
     }
 
@@ -89,8 +88,10 @@ internal static partial class TestHooks
             new[] { new TrollFocus.Goal("Wood") }, q => HubGeometry.Flat(q - at) > 3f, out pos, out item);
         int d = found ? Mathf.RoundToInt(HubGeometry.Flat(pos - p.transform.position)) : -1;
         ModLog.Info("TestHooks: far search for the synthetic tree at " + at.ToString("F0", CultureInfo.InvariantCulture)
-            + " - " +
-                    (found ? "found " + item + " at " + d + " m" : "not found"));
+                                                                       + " - " +
+                                                                       (found
+                                                                           ? "found " + item + " at " + d + " m"
+                                                                           : "not found"));
         return d;
     }
 
@@ -179,8 +180,10 @@ internal static partial class TestHooks
 
         return job + ", hub " +
                (hub != null ? hub.Number.ToString() : "none")
-               + (hub != null ? " " + HubGeometry.Flat(hub.Pos - troll.transform.position).ToString("F0",
-                   CultureInfo.InvariantCulture) + " m" : "") +
+               + (hub != null
+                   ? " " + HubGeometry.Flat(hub.Pos - troll.transform.position).ToString("F0",
+                       CultureInfo.InvariantCulture) + " m"
+                   : "") +
                ", full " + BackpackStore.IsFull(TrollTaming.Zdo(c));
     }
 

@@ -3,9 +3,9 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
+using SteveTheTroll.Configuration;
 using UnityEngine;
 using Plugin = SteveTheTroll.Bootstrap.Plugin;
-using SteveTheTroll.Configuration;
 
 namespace SteveTheTroll.Integrations.KydlCore;
 
@@ -16,11 +16,11 @@ namespace SteveTheTroll.Integrations.KydlCore;
 internal sealed class ItemSpec
 {
     internal readonly List<KyResource> Resources = new();
+    internal string CraftingStation = "";
+    internal string Description = "";
     internal Sprite[] Icons;
     internal int MinStationLevel = 1;
     internal string Name = "";
-    internal string Description = "";
-    internal string CraftingStation = "";
 
     /// <summary>One recipe line. Expected outcome: the line is in the recipe.</summary>
     internal bool AddRequirement(string item, int amount, int perLevel = 0, bool recover = true)

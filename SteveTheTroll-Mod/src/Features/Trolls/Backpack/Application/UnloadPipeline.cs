@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Backpack.Domain;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Application;
@@ -12,12 +11,6 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Application;
 /// </summary>
 internal readonly record struct UnloadInput
 {
-    internal bool TrollOwner { get; }
-    internal bool HasBackpackData { get; }
-    internal bool ChestWithRoom { get; }
-    internal int Built { get; }
-    internal int MaxNew { get; }
-
     internal UnloadInput(bool trollOwner, bool hasBackpackData, bool chestWithRoom, int built, int maxNew)
     {
         if (RuleLog.IsOn())
@@ -33,6 +26,12 @@ internal readonly record struct UnloadInput
         Built = built;
         MaxNew = maxNew;
     }
+
+    internal bool TrollOwner { get; }
+    internal bool HasBackpackData { get; }
+    internal bool ChestWithRoom { get; }
+    internal int Built { get; }
+    internal int MaxNew { get; }
 }
 
 /// <summary>

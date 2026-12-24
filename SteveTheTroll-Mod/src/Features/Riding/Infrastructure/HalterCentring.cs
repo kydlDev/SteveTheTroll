@@ -31,30 +31,30 @@ internal sealed partial class HalterCentring
     private const float CentreFrom = 0.3f;
     private const float CentreUntil = 2.5f;
     private const float HipsDepth = 0.17f;
+    private readonly Transform _body;
 
     private readonly Character _character;
-    private readonly Transform _troll;
     private readonly Transform _rider;
-    private readonly Transform _body;
     private readonly Transform _seatAnchor;
+    private readonly Transform _troll;
     private Vector2 _calmAnchor;
     private float _calmSince = -1f;
-    private float _dbgHipsX;
-    private float _dbgSeatX;
     private float _dbgAnchorX;
+    private float _dbgHipsX;
     private string _dbgSeatKind = "?";
+    private float _dbgSeatX;
     private Transform _hips;
     private int _insideInARow;
-    private float _lastYaw;
     private float _lastSampleAt = -1f;
-    private float _turnDegPerSec;
     private float _lastTurnAt = -1f;
-    private float _turnYaw;
-    private float _runStart = -1f;
+    private float _lastYaw;
     private float _nextWatch;
+    private float _runStart = -1f;
     private int _settled;
     private int _sideInARow;
     private bool _sideRerun;
+    private float _turnDegPerSec;
+    private float _turnYaw;
 
     internal HalterCentring(Transform troll, Transform rider, Transform body, Transform seatAnchor)
     {

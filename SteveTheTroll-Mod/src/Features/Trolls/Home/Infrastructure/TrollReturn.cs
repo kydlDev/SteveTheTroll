@@ -1,11 +1,9 @@
 // TrollReturn.cs - D-162 (user 2026-10-31): a tamed troll that ends up further than 2000 m from its hub ...
 
-using Object = UnityEngine.Object;
 using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
@@ -45,8 +43,9 @@ internal sealed class TrollReturn : MonoBehaviour
     // movement capability (TrollContext), built once
     private TrollContext _ctx;
 
-    internal HubInfo Hub { get; set; }
     private float _nextLog;
+
+    internal HubInfo Hub { get; set; }
     internal float Started { get; set; }
 
     internal bool Step(MonsterAI ai, float dt)
@@ -204,9 +203,10 @@ internal sealed class TrollReturn : MonoBehaviour
         {
             rr.Reached();
         }
+
         ModLog.Info("TrollReturn: " + TrollTaming.Tag(c) + " is back inside the farm zone of " + Hub.Name + " (" +
                     d.ToString("F0", CultureInfo.InvariantCulture) + " m, "
-                        + (Time.time - Started).ToString("F0", CultureInfo.InvariantCulture) + " s) - farms again");
+                    + (Time.time - Started).ToString("F0", CultureInfo.InvariantCulture) + " s) - farms again");
         ReturnEnd.FarmAgain(c, Hub.Name);
         Destroy(this);
     }

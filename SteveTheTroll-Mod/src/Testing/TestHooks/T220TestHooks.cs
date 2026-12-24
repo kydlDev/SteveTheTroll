@@ -44,9 +44,10 @@ internal static partial class TestHooks
             if (d >= NearestTroll && d <= FarthestTroll && Vector3.Angle(fwd, to) <= ViewDegrees)
             {
                 ModLog.Info("T220TestHooks: wild troll " + d.ToString("F1", CultureInfo.InvariantCulture)
-                    + " m from the player, " +
-                            Vector3.Angle(fwd, to).ToString("F0", CultureInfo.InvariantCulture)
-                                + " degrees off his view");
+                                                         + " m from the player, " +
+                                                         Vector3.Angle(fwd, to).ToString("F0",
+                                                             CultureInfo.InvariantCulture)
+                                                         + " degrees off his view");
                 return 1;
             }
         }

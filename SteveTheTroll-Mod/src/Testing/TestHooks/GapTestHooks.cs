@@ -1,7 +1,7 @@
 // GapTestHooks.cs - D-177 (fix10 review, user: "add tests first"): hooks for the features that had no ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
@@ -10,7 +10,6 @@ using SteveTheTroll.Features.Trolls.Home.Infrastructure;
 using SteveTheTroll.Features.Trolls.Movement.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
@@ -54,7 +53,7 @@ internal static partial class GapTestHooks
         ArenaTestHooks.Place(p, to, Quaternion.identity);
 
         ModLog.Info("GapTestHooks: the player watches from " + to.ToString("F0", CultureInfo.InvariantCulture) + " ("
-            + back.ToString("F0", CultureInfo.InvariantCulture) +
+                    + back.ToString("F0", CultureInfo.InvariantCulture) +
                     " m back, out of the trolls' way)");
         return to.ToString("F0", CultureInfo.InvariantCulture);
     }
@@ -129,9 +128,9 @@ internal static partial class GapTestHooks
         Character prefab = ZNetScene.instance.GetPrefab(TrollTaming.TrollPrefab).GetComponent<Character>();
         int v = Mathf.RoundToInt(c.m_runSpeed / prefab.m_runSpeed * 1000f);
         ModLog.Info("GapTestHooks: run speed " + c.m_runSpeed.ToString("F2", CultureInfo.InvariantCulture)
-            + " m/s (prefab " +
-                    prefab.m_runSpeed.ToString("F2", CultureInfo.InvariantCulture) + ") = " + v + " per mille");
+                                               + " m/s (prefab " +
+                                               prefab.m_runSpeed.ToString("F2", CultureInfo.InvariantCulture) + ") = " +
+                                               v + " per mille");
         return v;
     }
-
 }

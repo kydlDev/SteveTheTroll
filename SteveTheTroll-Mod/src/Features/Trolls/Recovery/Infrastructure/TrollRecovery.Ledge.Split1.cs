@@ -30,11 +30,13 @@ internal sealed partial class TrollRecovery
             if (RuleLog.Due(key, 1d))
             {
                 RuleLog.Every(key, 1d, TrollTaming.Tag(this) + " ledge step refused at "
-                    + pos.ToString("F1", CultureInfo.InvariantCulture) +
-                                      " towards " + next.ToString("F1", CultureInfo.InvariantCulture) + ": " +
-                                      (zoneLoaded
-                                          ? "something solid at chest height is in the way (" + _lastBlocker + ")"
-                                          : "the zone ahead is not loaded"));
+                                                             + pos.ToString("F1", CultureInfo.InvariantCulture) +
+                                                             " towards " + next.ToString("F1",
+                                                                 CultureInfo.InvariantCulture) + ": " +
+                                                             (zoneLoaded
+                                                                 ? "something solid at chest height is in the way (" +
+                                                                   _lastBlocker + ")"
+                                                                 : "the zone ahead is not loaded"));
             }
         }
         else

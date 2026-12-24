@@ -1,7 +1,7 @@
 // TrollFarming.Split1.cs - Size split of TrollFarming (PROJECT_RULES 7): the members of TrollFarming.cs that did ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -28,7 +28,7 @@ internal static partial class TrollFarming
         if (ModLog.DebugOn)
         {
             LastScan = "sources " + n[0] + ", logs/rocks " + n[LogKind] + ", trees " + n[TreeKind] + ", other "
-                + n[OtherKind] +
+                       + n[OtherKind] +
                        ", too small " + n[1] + ", best " +
                        (best != null ? bestText + " (" + FarmTiers.KindOf(best) + ")" : bestText);
             if (best != null)
@@ -36,7 +36,7 @@ internal static partial class TrollFarming
                 ModLog.Verbose("TrollFarming: search '" + goal.Item + "'" +
                                (goal.Sources.Length > 0 ? " from " + string.Join(" / ", goal.Sources) : "") +
                                " within " + area.Range + " m of "
-                                   + area.Center.ToString("F0", CultureInfo.InvariantCulture) + ": " + LastScan +
+                               + area.Center.ToString("F0", CultureInfo.InvariantCulture) + ": " + LastScan +
                                " score " + bestD.ToString("F1", CultureInfo.InvariantCulture));
             }
         }

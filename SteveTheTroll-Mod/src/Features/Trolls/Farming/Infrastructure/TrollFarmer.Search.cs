@@ -1,8 +1,8 @@
 // TrollFarmer.Search.cs - The search for the next job of the farming troll (a part of TrollFarmer, split out of ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
@@ -21,7 +21,6 @@ namespace SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 /// </summary>
 internal sealed partial class TrollFarmer
 {
-
     // D-051: focus first, then the other allowed items, within QuickRange -> FarmRange -> MaxRange of the troll
     // (TargetSelection decides the order); then the long range.
     private void Search()
@@ -230,7 +229,7 @@ internal sealed partial class TrollFarmer
         away.y = 0f;
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " finds nothing within " +
                     ModSettings.FarmMaxRange.Value + " m - walks "
-                        + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m to a " +
+                    + away.magnitude.ToString("F0", CultureInfo.InvariantCulture) + " m to a " +
                     farItem + " source at " + farPos.ToString("F0", CultureInfo.InvariantCulture));
         TellAutoFarm(farItem);
         StartTravel(farPos);

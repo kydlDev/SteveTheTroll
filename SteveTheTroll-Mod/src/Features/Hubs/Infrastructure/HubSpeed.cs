@@ -1,8 +1,8 @@
 // HubSpeed.cs - D-135 (user 2026-10-30): with Troll Hubs on and the set bonus active, a tamed troll ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Costume.Infrastructure;
@@ -179,7 +179,7 @@ internal static class HubSpeed
         {
             bool own = TrollIs.TamedBy(c, me);
             if (own && Factor(c,
-                ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - SpeedTolerance)
+                    ModSettings.TamedSpeedFactor.Value) < ModSettings.TamedSpeedFactor.Value - SpeedTolerance)
             {
                 slow++;
             }

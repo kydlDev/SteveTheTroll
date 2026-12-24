@@ -1,8 +1,8 @@
 // TestHooks.Part3.cs - Part 3 of TestHooks (split out so the class stays under the size limit)
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Infrastructure;
@@ -10,7 +10,6 @@ using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Testing.TestHooks;
 
@@ -91,9 +90,10 @@ internal static partial class TestHooks
         BackpackFillHooks.FillBackpack(troll);
         int stacks = BackpackFillHooks.BackpackStacks(troll);
         ModLog.Info("TestHooks: stt.rememberSpotAndFill spot " + SpotTarget.ToString("F0", CultureInfo.InvariantCulture)
-            + ", player at " +
-                    Player.m_localPlayer.transform.position.ToString("F0", CultureInfo.InvariantCulture) + ", " + stacks
-                        + " stack(s) in the pack");
+                                                               + ", player at " +
+                                                               Player.m_localPlayer.transform.position.ToString("F0",
+                                                                   CultureInfo.InvariantCulture) + ", " + stacks
+                                                               + " stack(s) in the pack");
         return stacks;
     }
 
@@ -165,7 +165,7 @@ internal static partial class TestHooks
         if (d <= metres)
         {
             ModLog.Info("TestHooks: the troll reached its remembered spot ("
-                + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
+                        + d.ToString("F1", CultureInfo.InvariantCulture) + " m)");
         }
 
         return d <= metres;
@@ -230,7 +230,7 @@ internal static partial class TestHooks
             ? HubGeometry.Flat(hub.Pos - was) - HubGeometry.Flat(hub.Pos - troll.transform.position)
             : float.NaN;
         string s = "moved " + HubGeometry.Flat(troll.transform.position - was).ToString("F1",
-            CultureInfo.InvariantCulture) + " m, " +
+                       CultureInfo.InvariantCulture) + " m, " +
                    gained.ToString("F1", CultureInfo.InvariantCulture) + " m closer to the hub, real speed " +
                    c.GetVelocity().magnitude.ToString("F1", CultureInfo.InvariantCulture) + " m/s";
         ModLog.Info("TestHooks: moveSample - " + s);

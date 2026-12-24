@@ -1,7 +1,6 @@
 // DepotPlanner.cs - D-173 (Architecture V2, P6): one depot chest as the planner sees it (read by ...
 
 using System.Collections.Generic;
-using SteveTheTroll.Core;
 
 namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 
@@ -11,21 +10,6 @@ namespace SteveTheTroll.Features.Trolls.Backpack.Domain;
 /// </summary>
 internal readonly record struct DepotCandidate
 {
-    internal bool HasEmptySlot { get; }
-
-    /// Another tamed troll stands within the busy radius of it (D-107).
-    internal bool Crowded { get; }
-
-    /// Another troll reserved it and the reservation is still running (D-149).
-    internal bool ReservedByOther { get; }
-
-    /// Metres from the troll.
-    internal float Distance { get; }
-
-    /// #30: the game's path search finds a way to within reach of the chest. A candidate that is not asked about is
-    /// reachable.
-    internal bool Reachable { get; }
-
     internal DepotCandidate(bool hasEmptySlot, bool crowded, bool reservedByOther, float distance,
         bool reachable = true)
     {
@@ -42,6 +26,21 @@ internal readonly record struct DepotCandidate
         Distance = distance;
         Reachable = reachable;
     }
+
+    internal bool HasEmptySlot { get; }
+
+    /// Another tamed troll stands within the busy radius of it (D-107).
+    internal bool Crowded { get; }
+
+    /// Another troll reserved it and the reservation is still running (D-149).
+    internal bool ReservedByOther { get; }
+
+    /// Metres from the troll.
+    internal float Distance { get; }
+
+    /// #30: the game's path search finds a way to within reach of the chest. A candidate that is not asked about is
+    /// reachable.
+    internal bool Reachable { get; }
 }
 
 /// <summary>
@@ -50,17 +49,6 @@ internal readonly record struct DepotCandidate
 /// </summary>
 internal readonly record struct DepotPlan
 {
-    /// Index into the candidates, -1 = none (build a new depot).
-    internal int Chosen { get; }
-
-    /// Chests with room that were skipped because another troll is at / walks to them.
-    internal int Skipped { get; }
-
-    internal bool BuildNew => Chosen < 0;
-
-    /// The new depot avoids stacks with another troll at them (D-107: "start a new one").
-    internal bool AvoidBusy => Chosen < 0 && Skipped > 0;
-
     internal DepotPlan(int chosen, int skipped)
     {
         if (RuleLog.IsOn())
@@ -71,6 +59,17 @@ internal readonly record struct DepotPlan
         Chosen = chosen;
         Skipped = skipped;
     }
+
+    /// Index into the candidates, -1 = none (build a new depot).
+    internal int Chosen { get; }
+
+    /// Chests with room that were skipped because another troll is at / walks to them.
+    internal int Skipped { get; }
+
+    internal bool BuildNew => Chosen < 0;
+
+    /// The new depot avoids stacks with another troll at them (D-107: "start a new one").
+    internal bool AvoidBusy => Chosen < 0 && Skipped > 0;
 }
 
 /// <summary>

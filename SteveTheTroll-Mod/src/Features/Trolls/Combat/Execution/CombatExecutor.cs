@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Core;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Contracts;
 
 namespace SteveTheTroll.Features.Trolls.Combat.Execution;

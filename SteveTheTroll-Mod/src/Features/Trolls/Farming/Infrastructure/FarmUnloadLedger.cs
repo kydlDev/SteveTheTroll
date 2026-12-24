@@ -78,9 +78,9 @@ internal static class FarmUnloadLedger
 
     internal record struct Entry
     {
-        internal int Unloads;
-        internal int Moved;
-        internal int LastMoved;
         internal int LastLeft;
+        internal int LastMoved;
+        internal int Moved;
+        internal int Unloads;
     }
 }

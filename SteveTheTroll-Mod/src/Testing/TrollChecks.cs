@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
@@ -92,7 +91,7 @@ internal static class TrollChecks
         int own = mine.Count;
         int ownInside = mine.FindAll(c => TrollNoHit.InZone(c.transform.position)).Count;
         string detail = "radius " + r.ToString("0", CultureInfo.InvariantCulture) + " m: inside " + inside
-            + ", outside " + outside +
+                        + ", outside " + outside +
                         ", swing patch " + patched + "; own trolls loaded " + own + ", in the zone now " + ownInside;
         ModLog.Verbose("TrollChecks: World_NoHitZone " + detail);
         return (inside && outside && patched ? "PASS: " : "FAIL: ") + detail;

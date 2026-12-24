@@ -44,7 +44,7 @@ internal static partial class TamedTrollSpeed
             anim.speed = TamingRules.AttackAnimSpeed(speedScale, FactorOf(c));
             ModLog.Verbose("TamedTrollSpeed: " + TrollTaming.Tag(c) + " attack clip speed " +
                            speedScale.ToString("F2", CultureInfo.InvariantCulture) + " -> "
-                               + anim.speed.ToString("F2", CultureInfo.InvariantCulture));
+                           + anim.speed.ToString("F2", CultureInfo.InvariantCulture));
         }
     }
 }

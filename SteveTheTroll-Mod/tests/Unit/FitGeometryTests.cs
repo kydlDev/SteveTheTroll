@@ -1,7 +1,7 @@
 // FitGeometryTests.cs - SteveTheTroll.Fit.FitGeometry: the pure fit maths shared by the mod and the Unity fit ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using FsCheck;
 using UnityEngine;
 
@@ -48,7 +48,7 @@ public class FitGeometryTests
     {
         Assert.That((expected - actual).magnitude, Is.LessThan(eps),
             "expected " + expected.ToString("F4", CultureInfo.InvariantCulture) + ", got "
-                + actual.ToString("F4", CultureInfo.InvariantCulture));
+            + actual.ToString("F4", CultureInfo.InvariantCulture));
     }
 
     private static float Yaw(Vector3 v)

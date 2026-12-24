@@ -2,13 +2,11 @@
 
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
@@ -110,8 +108,8 @@ internal static class TrollRelocation
             TrollRegistry.MovedTo(z.GetString(TrollRegistry.IdKey), spot);
             ModLog.Info("TrollRelocation: logout - unloaded " + z.GetString(ZDOVars.s_tamedName, "?") + " moved from " +
                         was.ToString("F0", CultureInfo.InvariantCulture) + " ("
-                            + Vector3.Distance(was, anchor).ToString("F0", CultureInfo.InvariantCulture)
-                            + " m from the " +
+                        + Vector3.Distance(was, anchor).ToString("F0", CultureInfo.InvariantCulture)
+                        + " m from the " +
                         (hub != null ? hub.Name : "bed") + ") to " + spot.ToString("F1", CultureInfo.InvariantCulture));
         }
 

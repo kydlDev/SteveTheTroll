@@ -15,10 +15,6 @@ namespace SteveTheTroll.Tests.Unit;
 [TestFixture]
 public class ApproachEdgeTests
 {
-    private readonly List<string> _lines = new();
-    private Func<bool> _oldDebugOn;
-    private Action<string> _oldSink;
-
     [SetUp]
     public void Capture()
     {
@@ -38,6 +34,10 @@ public class ApproachEdgeTests
         RuleLog.Sink = _oldSink;
         RuleLog.DebugOn = _oldDebugOn;
     }
+
+    private readonly List<string> _lines = new();
+    private Func<bool> _oldDebugOn;
+    private Action<string> _oldSink;
 
     [Test]
     public void ExactlyTheSlackAway_StillCountsAsRightAtIt()

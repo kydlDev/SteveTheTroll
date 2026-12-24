@@ -31,6 +31,7 @@ internal static partial class CliffTestHooks
 
     /// World z of every baked cliff's foot (lab start z 1 minus 119 m) and the flat ground height of the template.
     private const float BakedFootZ = -118f;
+
     private const float BakedGround = 53f;
 
     private static float _bakedRise;
@@ -88,10 +89,10 @@ internal static partial class CliffTestHooks
         float high = Height(_top);
         float measured = high - low;
         ModLog.Info("CliffTestHooks: baked cliff bottom " + Format(_bottom) + " ground "
-            + low.ToString("F2", CultureInfo.InvariantCulture) +
+                    + low.ToString("F2", CultureInfo.InvariantCulture) +
                     " m, top " + Format(_top) + " ground " + high.ToString("F2", CultureInfo.InvariantCulture) +
                     " m, measured rise " + measured.ToString("F2", CultureInfo.InvariantCulture) + " m, expected "
-                        + _bakedRise.ToString("F2", CultureInfo.InvariantCulture) +
+                    + _bakedRise.ToString("F2", CultureInfo.InvariantCulture) +
                     " m");
         ModLog.Check("CliffTestHooks: measured rise of the baked cliff", measured, _bakedRise, RiseCheck, "m");
         return Mathf.Abs(measured - _bakedRise) <= RiseTolerance;

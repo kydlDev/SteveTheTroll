@@ -363,7 +363,7 @@ internal sealed partial class TrollRage : MonoBehaviour
             {
                 ModLog.Info("TrollRage: " + TrollOrders.Shown(me) + " calms down after " +
                             (Time.time - _startedAt).ToString("F0", CultureInfo.InvariantCulture) + " s, " + _swings
-                                + " swing(s), " +
+                            + " swing(s), " +
                             _secondarySwings + " secondary" +
                             (Time.time < state.LockedUntil
                                 ? ", calm for " + (state.LockedUntil - Time.time).ToString("F0",

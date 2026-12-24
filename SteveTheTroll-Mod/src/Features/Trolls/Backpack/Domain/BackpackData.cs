@@ -18,6 +18,7 @@ internal static class BackpackData
 {
     /// Dump origin -> pivot (the cage centre line = the struts' centre, x 0.02, y 1.5, z -2.675 in the dump).
     internal const float PivotX = 0.02f;
+
     internal const float PivotY = 1.5f;
     internal const float PivotZ = -2.675f;
 
@@ -75,8 +76,8 @@ internal static class BackpackData
         internal readonly string Prefab;
         internal readonly float X;
         internal readonly float Y;
-        internal readonly float Z;
         internal readonly float Yaw;
+        internal readonly float Z;
 
         internal Piece(string prefab, float x, float y, float z, float yaw)
         {

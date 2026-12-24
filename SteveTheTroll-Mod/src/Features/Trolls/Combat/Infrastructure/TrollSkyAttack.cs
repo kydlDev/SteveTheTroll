@@ -24,9 +24,9 @@ internal sealed class TrollSkyAttack : MonoBehaviour
     private const float Cooldown = 2.6f;
     private bool _clubSwing;
     private float _nextAt;
-    private float _releaseAt;
     private float _nextLog;
     private Character _pending;
+    private float _releaseAt;
 
     // The animation starts now, the stone / the club hit comes with the animation's release. Expected outcome: the
     // attack is on its way.

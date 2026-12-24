@@ -1,9 +1,9 @@
 // HubSign.cs - D-135 (user: "a new sign like the one in WaterAndPools, without the font size ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Ui;
@@ -269,11 +269,11 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         _text.text = style.Render(name, KyFonts.Emoji);
         _text.ForceMeshUpdate();
         ModLog.Verbose("HubSign: drawn '" + name + "' (" + how + "), reference line "
-            + need.ToString("0.0", CultureInfo.InvariantCulture) + " of " +
+                       + need.ToString("0.0", CultureInfo.InvariantCulture) + " of " +
                        have.ToString("0.0", CultureInfo.InvariantCulture) + " -> sign x"
-                           + k.ToString("0.00", CultureInfo.InvariantCulture) +
+                       + k.ToString("0.00", CultureInfo.InvariantCulture) +
                        " (the same for every name), this name "
-                           + _text.preferredWidth.ToString("0.0", CultureInfo.InvariantCulture));
+                       + _text.preferredWidth.ToString("0.0", CultureInfo.InvariantCulture));
     }
 
     internal void Preview(string name, SignStyle style)
@@ -331,7 +331,7 @@ internal class HubSign : MonoBehaviour, Hoverable, Interactable
         _lastRev = uint.MaxValue;
         Refresh();
         ModLog.Info("HubSign: saved '" + name + "' for hub " + Number + " at "
-            + transform.position.ToString("0.0", CultureInfo.InvariantCulture));
+                    + transform.position.ToString("0.0", CultureInfo.InvariantCulture));
         return SignName;
     }
 

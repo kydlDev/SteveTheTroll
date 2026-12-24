@@ -1,7 +1,7 @@
 // HubPrefabParts.cs - Lanterns, sign, icon and no-spawn area of the Troll Hub piece
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Trolls.Backpack.Infrastructure;
@@ -57,7 +57,7 @@ internal static class HubPrefabParts
         if (radius <= 0f)
         {
             ModLog.Info($"HubPrefabParts: NoSpawnRadius 0 - no no-spawn area around the hub (tick " +
-                $"{Environment.TickCount})");
+                        $"{Environment.TickCount})");
             return false;
         }
 
@@ -102,11 +102,15 @@ internal static class HubPrefabParts
         sphere.isTrigger = true;
         sphere.radius = radius;
         ModLog.Info("HubPrefabParts: no-spawn area " + radius.ToString("F1", CultureInfo.InvariantCulture)
-            + " m from the middle = " +
-                    (radius - HubData.OuterRadius).ToString("F0", CultureInfo.InvariantCulture) +
-                    " m beyond the hub's outer edge (copy of the workbench's PlayerBase area, type " + source.m_type +
-                    ", its own collider: " +
-                    (had.Length > 0 ? had.Trim() : "none") + ", layer " + LayerMask.LayerToName(copy.layer) + ")");
+                                                     + " m from the middle = " +
+                                                     (radius - HubData.OuterRadius).ToString("F0",
+                                                         CultureInfo.InvariantCulture) +
+                                                     " m beyond the hub's outer edge (copy of the workbench's " +
+                                                     "PlayerBase area, type " +
+                                                     source.m_type +
+                                                     ", its own collider: " +
+                                                     (had.Length > 0 ? had.Trim() : "none") + ", layer " +
+                                                     LayerMask.LayerToName(copy.layer) + ")");
         if (RuleLog.Due("HubPrefabParts.AddNoSpawnArea:202", RuleLog.StatusSeconds))
         {
             RuleLog.Every("HubPrefabParts.AddNoSpawnArea:202", RuleLog.StatusSeconds,

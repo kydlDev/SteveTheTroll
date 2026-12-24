@@ -1,12 +1,10 @@
 // ReturnStart.cs - Whether a troll far from its hub starts to walk back
 
-using Object = UnityEngine.Object;
 using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using KydlCore.Core;
 using KydlCore.Features.Diagnostics.Contracts;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Hubs.Application;
 using SteveTheTroll.Features.Hubs.Domain;
 using SteveTheTroll.Features.Hubs.Infrastructure;
@@ -15,6 +13,7 @@ using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Features.Trolls.Home.Infrastructure;
 
@@ -113,18 +112,18 @@ internal static class ReturnStart
             bool follow = ai.GetFollowTarget() != null;
             ModLog.Decision("ReturnStart.start", "no walk back", "troll " + TrollTaming.Tag(c) + ", " +
                                                                  d.ToString("F0", CultureInfo.InvariantCulture)
-                                                                     + " m from hub, owner here " +
+                                                                 + " m from hub, owner here " +
                                                                  facts[0] + ", follow order " + follow +
                                                                  ", pipeline ok " + facts[PipelineFact]);
             if (!facts[PipelineFact] && facts[0])
             {
                 FlightRecorder.Dump("ReturnStart: the start pipeline failed for " + TrollTaming.Tag(c) +
                                     " although this client owns it (" + d.ToString("F0", CultureInfo.InvariantCulture)
-                                        + " m from the hub)");
+                                    + " m from the hub)");
             }
 
             ModLog.Verbose("ReturnStart: " + TrollTaming.Tag(c) + " is "
-                + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " +
+                           + d.ToString("F0", CultureInfo.InvariantCulture) + " m from " +
                            hub.Name + " but does not walk back - owner here " + facts[0] + ", follow order " + follow +
                            ", arriving " + (c.GetComponent<TrollArrival>() != null) + ", owner wears slippers " +
                            TrollHome.OwnerWears(c) + ", AI target " + (prey != null ? prey.name : "none") +
@@ -151,10 +150,10 @@ internal static class ReturnStart
         r.Started = Time.time;
         ai.SetPatrolPoint();
         ModLog.Info("ReturnStart: " + TrollTaming.Tag(c) + " is " + d.ToString("F0", CultureInfo.InvariantCulture)
-            + " m from " + hub.Name +
+                    + " m from " + hub.Name +
                     " (more than " + HubRules.AutoReach.ToString("0", CultureInfo.InvariantCulture) +
                     " m) and has no follow order - walks back to the "
-                        + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
+                    + HubRules.FarmLeash.ToString("0", CultureInfo.InvariantCulture) +
                     " m farm zone");
         if (Player.m_localPlayer != null && TrollTaming.Owner(c) == Player.m_localPlayer.GetPlayerID())
         {

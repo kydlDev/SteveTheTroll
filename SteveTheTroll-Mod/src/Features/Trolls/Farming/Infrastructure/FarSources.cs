@@ -1,10 +1,9 @@
 // FarSources.cs - Finds a source outside the loaded area
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.Reflection;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
@@ -85,16 +84,17 @@ internal static class FarSources
                 int sources = ScanFar(from, band, tier, gl, skip, bestD, bestP);
                 double ms = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
                 TrollFarming.LastFar = FarZdos.Count + " object(s) known, " + sources + " source(s) in "
-                    + nearRange.ToString("0", CultureInfo.InvariantCulture) +
-                          " .. " + range.ToString("0", CultureInfo.InvariantCulture) + " m, "
-                              + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms";
+                                       + nearRange.ToString("0", CultureInfo.InvariantCulture) +
+                                       " .. " + range.ToString("0", CultureInfo.InvariantCulture) + " m, "
+                                       + ms.ToString("F1", CultureInfo.InvariantCulture) + " ms";
                 int win = FarWinner(bestD);
                 if (win >= 0)
                 {
                     pos = bestP[win];
                     item = gl[win].Item;
                     TrollFarming.LastFar += ", best " + item + " "
-                        + Mathf.Sqrt(bestD[win]).ToString("F0", CultureInfo.InvariantCulture) + " m away";
+                                            + Mathf.Sqrt(bestD[win]).ToString("F0", CultureInfo.InvariantCulture) +
+                                            " m away";
                     found = true;
                 }
             }

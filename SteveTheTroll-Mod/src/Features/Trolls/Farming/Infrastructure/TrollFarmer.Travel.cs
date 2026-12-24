@@ -1,7 +1,7 @@
 // TrollFarmer.Travel.cs - Part of TrollFarmer: the long walk to a remembered spot or home (split out so the ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Hubs.Infrastructure;
 using SteveTheTroll.Features.Trolls.Recovery.Infrastructure;
@@ -86,7 +86,7 @@ internal sealed partial class TrollFarmer
         StartTravel(spot, true);
         ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " walks on to its remembered spot " +
                     spot.ToString("F0", CultureInfo.InvariantCulture) + " ("
-                        + HubGeometry.Flat(spot - transform.position).ToString("F0", CultureInfo.InvariantCulture) +
+                    + HubGeometry.Flat(spot - transform.position).ToString("F0", CultureInfo.InvariantCulture) +
                     " m, the walk survived a reload)");
         if (RuleLog.Due("TrollFarmer.ResumeSpotWalk:97", RuleLog.StatusSeconds))
         {
@@ -134,7 +134,7 @@ internal sealed partial class TrollFarmer
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " arrived at the far farm place " +
                         _travelTo.ToString("F0", CultureInfo.InvariantCulture) + " ("
-                            + (Time.time - _travelStart).ToString("F0", CultureInfo.InvariantCulture) +
+                        + (Time.time - _travelStart).ToString("F0", CultureInfo.InvariantCulture) +
                         " s) - searches there");
             TrollRecovery rr = GetComponent<TrollRecovery>();
             if (rr != null)
@@ -148,9 +148,9 @@ internal sealed partial class TrollFarmer
         else if (Time.time - _travelStart > TravelMaxSeconds)
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to "
-                + _travelTo.ToString("F0", CultureInfo.InvariantCulture) +
+                        + _travelTo.ToString("F0", CultureInfo.InvariantCulture) +
                         " (" + d.ToString("F0", CultureInfo.InvariantCulture)
-                            + " m left, walked too long) - gives that place up for " +
+                        + " m left, walked too long) - gives that place up for " +
                         FarmSpotMemory.FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");
             EndTravel(true);
             result = !Travelling;
@@ -187,7 +187,7 @@ internal sealed partial class TrollFarmer
         else if (rec.TakeAbandon())
         {
             ModLog.Info("TrollFarmer: " + TrollTaming.Tag(this) + " does not get to "
-                + _travelTo.ToString("F0", CultureInfo.InvariantCulture) +
+                        + _travelTo.ToString("F0", CultureInfo.InvariantCulture) +
                         " (" + d.ToString("F0", CultureInfo.InvariantCulture) +
                         " m left, two complete recovery cycles failed) - gives that place up for " +
                         FarmSpotMemory.FarBadSeconds.ToString("0", CultureInfo.InvariantCulture) + " s");

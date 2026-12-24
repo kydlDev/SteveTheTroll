@@ -1,7 +1,7 @@
 // TrollOrderTarget.cs - Which troll the player is looking at (split out of TrollOrders, release gate G04)
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Contracts;
 using SteveTheTroll.Features.Trolls.Farming.Infrastructure;
@@ -211,7 +211,7 @@ internal static class TrollOrderTarget
             {
                 source = g;
                 TrollOrders._lastRay += "hit source " + g.name + " at "
-                    + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
+                                        + hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m";
                 ModLog.Info(TrollOrders.KeyLog + g.name + " (" + FarmTiers.KindOf(g) + ") at " +
                             hit.distance.ToString("F1", CultureInfo.InvariantCulture) + " m");
             }
@@ -219,9 +219,9 @@ internal static class TrollOrderTarget
             {
                 TrollOrders._lastRay += "hit " + col.name + " of " + col.transform.root.name + " at " +
                                         hit.distance.ToString("F1", CultureInfo.InvariantCulture)
-                                            + " m (nothing to attack)";
+                                        + " m (nothing to attack)";
                 ModLog.Info(TrollOrders.KeyLog + col.name + " (nothing to attack) at "
-                    + hit.distance.ToString("F1", CultureInfo.InvariantCulture) +
+                            + hit.distance.ToString("F1", CultureInfo.InvariantCulture) +
                             " m");
             }
         }
@@ -238,5 +238,4 @@ internal static class TrollOrderTarget
 
         return done;
     }
-
 }

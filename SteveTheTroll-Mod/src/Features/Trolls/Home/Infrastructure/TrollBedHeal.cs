@@ -1,8 +1,8 @@
 // TrollBedHeal.cs - D-085 (user: "when trolls are within 50m of bed, have their hp regen 50HP/s"): every ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Hubs.Infrastructure;
@@ -139,9 +139,9 @@ internal static class TrollBedHeal
                 {
                     _nextLog = Time.time + LogPause;
                     ModLog.Verbose("TrollBedHeal: " + TrollOrders.Shown(c) + " +"
-                        + add.ToString("F0", CultureInfo.InvariantCulture) +
+                                   + add.ToString("F0", CultureInfo.InvariantCulture) +
                                    " HP at the bed (" + c.GetHealth().ToString("F0", CultureInfo.InvariantCulture)
-                                       + " / " +
+                                   + " / " +
                                    c.GetMaxHealth().ToString("F0", CultureInfo.InvariantCulture) + ")");
                 }
             }

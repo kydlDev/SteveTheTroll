@@ -162,7 +162,7 @@ internal static class KyItemsContributions
     private sealed class Wish
     {
         internal string Id;
-        internal string Prefab;
         internal KyKind Kind;
+        internal string Prefab;
     }
 }

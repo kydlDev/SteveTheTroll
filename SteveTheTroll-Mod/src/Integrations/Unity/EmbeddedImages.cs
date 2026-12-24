@@ -59,7 +59,7 @@ internal static class EmbeddedImages
     /// outcome: a sprite of the image's size.
     internal static Sprite Sprite(string logicalName)
     {
-        var asm = typeof(EmbeddedImages).Assembly;
+        Assembly asm = typeof(EmbeddedImages).Assembly;
         using (Stream s = asm.GetManifestResourceStream(logicalName))
         {
             if (s == null)

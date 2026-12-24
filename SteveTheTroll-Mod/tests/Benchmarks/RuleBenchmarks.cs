@@ -87,12 +87,12 @@ public class ExploreRulesBenchmarks
 {
     private Func<float, float, bool> _blockedMost;
     private Func<float, float, bool> _blockedNone;
-    private float _px;
-    private float _pz;
+    private float _heading;
     private float _hx;
     private float _hz;
-    private float _heading;
     private float _leash;
+    private float _px;
+    private float _pz;
 
     [GlobalSetup]
     public void Setup()
@@ -198,8 +198,8 @@ public class ProgressMeterBenchmarks
 // Runs: every frame
 public class PathRulesBenchmarks
 {
-    private float _metres;
     private float _angle;
+    private float _metres;
     private int _next;
     private string[] _prefabs;
 

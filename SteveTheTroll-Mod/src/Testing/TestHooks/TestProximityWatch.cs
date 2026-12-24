@@ -72,7 +72,7 @@ internal sealed class TestProximityWatch : MonoBehaviour
             LastLog[id] = Time.time;
             Contacts++;
             string contact = "TestProximityWatch: " + TrollTaming.Tag(c) + " is "
-                + m.ToString("F1", CultureInfo.InvariantCulture) +
+                             + m.ToString("F1", CultureInfo.InvariantCulture) +
                              " m from the player (contact " + Contacts + " since stt.reset) at " +
                              c.transform.position.ToString("F0", CultureInfo.InvariantCulture);
             if (Expected)

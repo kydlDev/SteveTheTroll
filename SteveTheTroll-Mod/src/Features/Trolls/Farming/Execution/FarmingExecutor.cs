@@ -13,17 +13,17 @@ namespace SteveTheTroll.Features.Trolls.Farming.Execution;
 /// </summary>
 internal sealed class FarmingActions
 {
-    internal Func<bool> Stop;
-    internal Func<bool> StopFollow;
-    internal Func<bool> YieldToFight;
-    internal Func<bool> RecoveryDrives;
     internal Func<bool> CheckFull;
+    internal Func<bool> GiveUp;
     internal Func<bool> GoHome;
     internal Func<bool> NoWeapon;
-    internal Func<bool> Work;
-    internal Func<bool> Swing;
+    internal Func<bool> RecoveryDrives;
     internal Func<bool> StepForward;
-    internal Func<bool> GiveUp;
+    internal Func<bool> Stop;
+    internal Func<bool> StopFollow;
+    internal Func<bool> Swing;
+    internal Func<bool> Work;
+    internal Func<bool> YieldToFight;
 }
 
 /// <summary>

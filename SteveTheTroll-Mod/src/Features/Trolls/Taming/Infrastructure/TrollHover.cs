@@ -1,9 +1,9 @@
 // TrollHover.cs - D-060 (TEST-025 screenshot: "Troll ( Tame, Happy ) [E] Pet"): the hover text of a ...
 
-using SteveTheTroll.Presentation.Notifications;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
+using SteveTheTroll.Presentation.Notifications;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Trolls.Taming.Infrastructure;

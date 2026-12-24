@@ -8,7 +8,6 @@ using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Presentation.Notifications;
 using SteveTheTroll.Ui;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SteveTheTroll.Presentation.Hub.ViewModels;
 

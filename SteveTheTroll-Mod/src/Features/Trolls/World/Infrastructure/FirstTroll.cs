@@ -1,7 +1,7 @@
 // FirstTroll.cs - D-237 (user 2026-12-11): a player with no tamed troll gets one WILD troll 50 m in ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Registry.Infrastructure;
 using SteveTheTroll.Features.Trolls.World.Domain;

@@ -1,8 +1,8 @@
 // TrollFrozenWatch.cs - NEXT_STEPS item 4 (user 09:45 / 09:48): frozen-troll protection, ALWAYS on (not ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
@@ -207,7 +207,7 @@ internal static partial class TrollFrozenWatch
             if (z == null)
             {
                 leaveWhy = "its ZDO no longer exists (last known at "
-                    + dropped.Pos.ToString("F0", CultureInfo.InvariantCulture) +
+                           + dropped.Pos.ToString("F0", CultureInfo.InvariantCulture) +
                            ", stage " + dropped.Stage + ")";
             }
             else if (z.GetFloat(ZDOVars.s_health, 1f) <= 0f)
@@ -323,7 +323,7 @@ internal static partial class TrollFrozenWatch
             {
                 ModLog.State("troll " + z.m_uid, "frozen (" + w.Stage + ")", "moving",
                     "moved " + flat.ToString("F1", CultureInfo.InvariantCulture) + " m after "
-                        + (Time.time - w.StillSince).ToString("F0", CultureInfo.InvariantCulture) + " s");
+                    + (Time.time - w.StillSince).ToString("F0", CultureInfo.InvariantCulture) + " s");
             }
 
             w.Pos = pos;
@@ -381,5 +381,4 @@ internal static partial class TrollFrozenWatch
                 $"Watch.Escalate: done - stage {stage} - inputs (c={c}, pos={pos})");
         }
     }
-
 }

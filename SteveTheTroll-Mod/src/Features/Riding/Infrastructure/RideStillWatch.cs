@@ -17,12 +17,12 @@ namespace SteveTheTroll.Features.Riding.Infrastructure;
 internal sealed class RideStillWatch
 {
     private const float CentimetresPerMetre = 100f;
+    private bool _dumped;
 
     private float _expectedAt;
+    private bool _hasSettled;
     private Vector3 _settledAt;
     private bool _started;
-    private bool _hasSettled;
-    private bool _dumped;
 
     /// The biggest flat distance (cm) of the troll's root from its settled place in any still period since Reset.
     internal float DriftCm { get; private set; }

@@ -1,13 +1,13 @@
 // CostumeMenuData.cs - D-080 game side of the F6 Costume tab: the three costume pieces, the set and the Troll ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
-using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Features.Costume.Infrastructure;
 using SteveTheTroll.Integrations.Unity;
+using SteveTheTroll.Presentation.Hub.Pages;
 using SteveTheTroll.Ui;
 using UnityEngine;
 using Object = UnityEngine.Object;

@@ -86,7 +86,8 @@ internal static partial class RidingTestHooks
         Character c = _relogTrollId.Length > 0 ? TrollRegistry.FindLoaded(_relogTrollId) : null;
         ModLog.Info("RidingTestHooks: rememberedTroll - troll " +
                     (_relogTrollId.Length > 0 ? _relogTrollId : "(none remembered)") +
-                    (c != null ? " found at " + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
+                    (c != null
+                        ? " found at " + c.transform.position.ToString("F0", CultureInfo.InvariantCulture)
                         : " NOT loaded"));
         return c != null ? c.gameObject : null;
     }

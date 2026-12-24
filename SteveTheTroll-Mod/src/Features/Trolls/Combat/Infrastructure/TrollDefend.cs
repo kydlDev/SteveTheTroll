@@ -1,13 +1,12 @@
 // TrollDefend.cs - D-042: when a player is hit by a creature, that player's own tamed trolls within ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
 using SteveTheTroll.Configuration;
-using SteveTheTroll.Core;
 using SteveTheTroll.Features.Trolls.Combat.Application;
 using SteveTheTroll.Features.Trolls.Combat.Domain;
 using SteveTheTroll.Features.Trolls.Combat.Execution;
@@ -213,13 +212,13 @@ internal static class TrollDefend
             {
                 ModLog.Info("TrollDefend: " + owner.GetPlayerName() + " hit by " + attacker.name + " - " +
                             TrollTaming.Tag(troll) + " (" + d.ToString("F1", CultureInfo.InvariantCulture)
-                                + " m) attacks it (" + done.Value + ")");
+                            + " m) attacks it (" + done.Value + ")");
             }
         }
         else
         {
             ModLog.Verbose("TrollDefend: " + TrollTaming.Tag(troll) + " ("
-                + d.ToString("F1", CultureInfo.InvariantCulture) + " m from " +
+                           + d.ToString("F1", CultureInfo.InvariantCulture) + " m from " +
                            owner.GetPlayerName() + ") does not defend - " + decision.Reason);
         }
 

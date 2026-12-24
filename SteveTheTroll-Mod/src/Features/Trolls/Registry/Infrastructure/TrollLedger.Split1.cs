@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Registry.Domain;
 using SteveTheTroll.Presentation.Notifications;
@@ -128,7 +127,7 @@ internal static partial class TrollLedger
                 LedgerEntry e = fresh[i];
                 text.Append(i == 0 ? "" : "; ").Append(e.Name).Append(" [").Append(e.Id).Append("] last seen at ")
                     .Append(e.X.ToString("0", CultureInfo.InvariantCulture)).Append(" / ")
-                        .Append(e.Z.ToString("0", CultureInfo.InvariantCulture));
+                    .Append(e.Z.ToString("0", CultureInfo.InvariantCulture));
             }
 
             ModLog.Info(text.ToString());

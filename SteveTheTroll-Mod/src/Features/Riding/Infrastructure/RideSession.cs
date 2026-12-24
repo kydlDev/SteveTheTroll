@@ -169,7 +169,7 @@ internal static class RideSession
         _visual = visual;
         p.AttachStart(visual.SeatPoint, troll.gameObject, true, false, false,
             ModSettings.RideAnimations[Mathf.Clamp(ModSettings.RideAnimation.Value, 0, LastAnimation)],
-                new Vector3(0f, 0.5f, 0f));
+            new Vector3(0f, 0.5f, 0f));
         p.StartDoodadControl(_saddle);
         string id = TrollRegistry.IdOf(troll);
         bool fileWritten = WriteMountFile(MountFile.Write(p.GetPlayerID(), id));

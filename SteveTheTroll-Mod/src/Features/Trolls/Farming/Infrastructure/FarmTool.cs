@@ -1,8 +1,8 @@
 // FarmTool.cs - The farming troll's tool (D-061 / D-149), moved out of TrollFarmer unchanged (D-170, ...
 
+using System;
 using System.Globalization;
 using System.Text;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Trolls.Combat.Infrastructure;
 using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
@@ -112,7 +112,7 @@ internal sealed class FarmTool
             {
                 ModLog.Warn("TrollFarmer: " + TrollTaming.Tag(_troll) + " still has no tool after " +
                             GiveUpNoWeaponSeconds.ToString("0", CultureInfo.InvariantCulture)
-                                + " s - stops farming (tries again later)");
+                            + " s - stops farming (tries again later)");
             }
         }
 

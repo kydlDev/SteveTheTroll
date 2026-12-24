@@ -50,6 +50,7 @@ internal static partial class StuckRules
     /// A detour leg ends after this long, or when the troll moved less than LegStallMetres for LegStallSeconds (walked
     /// into something).
     internal const float LegMaxSeconds = 8f;
+
     internal const float LegStallSeconds = 1.5f;
     internal const float LegStallMetres = 0.3f;
 
@@ -60,12 +61,14 @@ internal static partial class StuckRules
     /// Another troll counts as "facing me, in my way" within this distance ahead / this far off my line, and when its
     /// facing points against mine (dot product at most HeadOnOpposed).
     internal const float HeadOnAhead = 3.5f;
+
     internal const float HeadOnHalfWidth = 1.8f;
     internal const float HeadOnOpposed = -0.5f;
 
     /// A step of a detour is valid when the ground rises or falls at most this much per metre and the liquid is at most
     /// this deep.
     internal const float StepMaxRise = 0.9f;
+
     internal const float MaxWaterDepth = 0.4f;
 
     /// Walking speed a leg is given time for (m/s): a long candidate leg must not be cut by LegMaxSeconds.

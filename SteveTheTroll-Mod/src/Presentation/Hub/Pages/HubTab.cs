@@ -88,8 +88,9 @@ internal static class HubTab
         KySection hubSection = page.Section("");
         foreach (HubInfo h in hubs)
         {
-                        List<string> names = byHub.TryGetValue(h.Number, out List<string> living) ? living
-                            : new List<string>();
+            List<string> names = byHub.TryGetValue(h.Number, out List<string> living)
+                ? living
+                : new List<string>();
             AddHub(hubSection, h, p, names, state);
         }
 
@@ -171,7 +172,7 @@ internal static class HubTab
             }
         };
         hubSection.Table(new string[0], rows.ConvertAll(r => new List<KyCell>(r).ToArray()));
-                string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (names.Count > 0
+        string trollText = Loc.T("stevethetroll_hub_tab_trolls") + ": " + (names.Count > 0
             ? string.Join(", ", names)
             : Loc.T("stevethetroll_hub_tab_no_trolls"));
         hubSection.Note(trollText);
@@ -199,5 +200,4 @@ internal static class HubTab
 
         return renderForUi;
     }
-
 }

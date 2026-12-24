@@ -1,7 +1,7 @@
 // TrollKeepOut.cs - 2026-12-12 (user: "trolls get far too close to the player ... pathfind around the ...
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using SteveTheTroll.Configuration;
 using SteveTheTroll.Features.Trolls.Home.Domain;
@@ -50,11 +50,11 @@ internal static class TrollKeepOut
                 {
                     _nextLog = Time.time + LogPause;
                     ModLog.Verbose("TrollKeepOut: " + TrollTaming.Tag(body) + " keeps out of "
-                        + radius.ToString("F1", CultureInfo.InvariantCulture) +
+                                   + radius.ToString("F1", CultureInfo.InvariantCulture) +
                                    " m around " + player.GetPlayerName() + " - walks to ("
-                                       + wx.ToString("F1", CultureInfo.InvariantCulture) + ", " +
+                                   + wx.ToString("F1", CultureInfo.InvariantCulture) + ", " +
                                    wz.ToString("F1", CultureInfo.InvariantCulture) + ") instead of ("
-                                       + point.x.ToString("F1", CultureInfo.InvariantCulture) + ", " +
+                                   + point.x.ToString("F1", CultureInfo.InvariantCulture) + ", " +
                                    point.z.ToString("F1", CultureInfo.InvariantCulture) + ")");
                 }
 

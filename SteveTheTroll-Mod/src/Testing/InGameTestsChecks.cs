@@ -1,14 +1,13 @@
 // InGameTestsChecks.cs - D-100 (user: "we have to make sure it all works as it should"): in-game checks of the ...
 
+using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System;
 using HarmonyLib;
 using KydlCore.Common;
 using SteveTheTroll.Bootstrap;
 using SteveTheTroll.Integrations.Unity;
 using SteveTheTroll.Ui;
-using UnityEngine;
 
 namespace SteveTheTroll.Testing;
 
@@ -121,5 +120,4 @@ internal static partial class InGameTests
     {
         return new KeyValuePair<string, MethodBase>(what, m);
     }
-
 }

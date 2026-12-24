@@ -1,12 +1,12 @@
 // TrollSaddle.cs - T-213: put on a ridden troll (modelled on the game's Sadle). The player's controls ...
 
-using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using System;
 using KydlCore.Common;
 using SteveTheTroll.Features.Riding.Domain;
+using SteveTheTroll.Features.Trolls.Taming.Infrastructure;
 using UnityEngine;
 
 namespace SteveTheTroll.Features.Riding.Infrastructure;
@@ -42,13 +42,12 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
 
     private Rigidbody _body;
     private int _camFrames;
-    private int _camStutter;
     private Vector3 _camLast;
+    private float _camMax;
+    private int _camStutter;
     private float _camSum;
     private float _camSumSq;
-    private float _camMax;
     private float _gapMax;
-    private float _stepMax;
     private Humanoid _human;
     private Vector3 _lastLocal;
     private bool _lastRun;
@@ -69,6 +68,8 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         // D-214: the fastest ground speed of the ridden troll since the last Sample() (m/s); the rider asked for a run
         // (Shift / autorun) in _lastRun
         _speedMax;
+
+    private float _stepMax;
 
     private Character _troll;
 
@@ -166,55 +167,6 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         _gapMax = Mathf.Max(_gapMax, Vector3.Distance(p.transform.position, Seat.position));
         HalterVisual halter = _troll.GetComponent<HalterVisual>();
         SampleHalter(halter, p);
-    }
-
-    private void SampleHalter(HalterVisual halter, Player p)
-    {
-        if (halter != null)
-        {
-            _anchorGapMax = Mathf.Max(_anchorGapMax, halter.AnchorGap);
-            _speedMax = Mathf.Max(_speedMax, new Vector2(_troll.GetVelocity().x, _troll.GetVelocity().z).magnitude);
-            bool attacking = _human != null && _human.InAttack();
-            if (attacking)
-            {
-                AttackFrames++;
-                _anchorGapAttackMax = Mathf.Max(_anchorGapAttackMax, halter.AnchorGap);
-            }
-
-            Tilt.Frame(_troll.transform, p.transform, halter.SeatAnchor, attacking, Time.time);
-        }
-
-        if (RuleLog.Due("TrollSaddle.SampleHalter", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollSaddle.SampleHalter", RuleLog.StatusSeconds,
-                $"TrollSaddle.SampleHalter: gap {_anchorGapMax} m, speed {_speedMax} m/s");
-        }
-    }
-
-    private void SampleStep(Vector3 local)
-    {
-        if (_samples++ > 0)
-        {
-            float step = Vector3.Distance(local, _lastLocal);
-            _stepMax = Mathf.Max(_stepMax, step);
-            // D-201 (g16b-2 ride-shake-still: 14 cm, the log did not say what the troll's body was doing): every big
-            // step names the troll's animation, how far its body turned since the last frame and its speed, so a bone
-            // animation can be told from a turning body or a late rider
-            float turn = Mathf.Abs(Mathf.DeltaAngle(_lastYaw, _troll.transform.eulerAngles.y));
-            if (step > BigStepMetres && _bigCount++ < BigStepLogs)
-            {
-                _big.Append(
-                    $" [t {Time.time - _sampleStart:F2} step {step * CentimetresPerMetre:F1} cm, dt " +
-                    $"{Time.deltaTime * MillisecondsPerSecond:F0} ms, delta {local - _lastLocal:F2}, body turned " +
-                    $"{turn:F2} deg, anim {AnimState()}]");
-            }
-        }
-
-        if (RuleLog.Due("TrollSaddle.SampleStep", RuleLog.StatusSeconds))
-        {
-            RuleLog.Every("TrollSaddle.SampleStep", RuleLog.StatusSeconds,
-                $"TrollSaddle.SampleStep: {_samples} sample(s), biggest step {_stepMax} m");
-        }
     }
 
     private void OnDestroy()
@@ -318,6 +270,55 @@ internal sealed partial class TrollSaddle : MonoBehaviour, IDoodadController
         }
 
         return getPosition;
+    }
+
+    private void SampleHalter(HalterVisual halter, Player p)
+    {
+        if (halter != null)
+        {
+            _anchorGapMax = Mathf.Max(_anchorGapMax, halter.AnchorGap);
+            _speedMax = Mathf.Max(_speedMax, new Vector2(_troll.GetVelocity().x, _troll.GetVelocity().z).magnitude);
+            bool attacking = _human != null && _human.InAttack();
+            if (attacking)
+            {
+                AttackFrames++;
+                _anchorGapAttackMax = Mathf.Max(_anchorGapAttackMax, halter.AnchorGap);
+            }
+
+            Tilt.Frame(_troll.transform, p.transform, halter.SeatAnchor, attacking, Time.time);
+        }
+
+        if (RuleLog.Due("TrollSaddle.SampleHalter", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollSaddle.SampleHalter", RuleLog.StatusSeconds,
+                $"TrollSaddle.SampleHalter: gap {_anchorGapMax} m, speed {_speedMax} m/s");
+        }
+    }
+
+    private void SampleStep(Vector3 local)
+    {
+        if (_samples++ > 0)
+        {
+            float step = Vector3.Distance(local, _lastLocal);
+            _stepMax = Mathf.Max(_stepMax, step);
+            // D-201 (g16b-2 ride-shake-still: 14 cm, the log did not say what the troll's body was doing): every big
+            // step names the troll's animation, how far its body turned since the last frame and its speed, so a bone
+            // animation can be told from a turning body or a late rider
+            float turn = Mathf.Abs(Mathf.DeltaAngle(_lastYaw, _troll.transform.eulerAngles.y));
+            if (step > BigStepMetres && _bigCount++ < BigStepLogs)
+            {
+                _big.Append(
+                    $" [t {Time.time - _sampleStart:F2} step {step * CentimetresPerMetre:F1} cm, dt " +
+                    $"{Time.deltaTime * MillisecondsPerSecond:F0} ms, delta {local - _lastLocal:F2}, body turned " +
+                    $"{turn:F2} deg, anim {AnimState()}]");
+            }
+        }
+
+        if (RuleLog.Due("TrollSaddle.SampleStep", RuleLog.StatusSeconds))
+        {
+            RuleLog.Every("TrollSaddle.SampleStep", RuleLog.StatusSeconds,
+                $"TrollSaddle.SampleStep: {_samples} sample(s), biggest step {_stepMax} m");
+        }
     }
 
     // T-217 R2 / R5: the root is watched while nothing is asked of the troll (a zero move direction does not prove it
