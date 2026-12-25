@@ -1,6 +1,6 @@
 {
   "name": "rage-near-owner",
-  "description": "D-238 (user 2026-12-11), replaces defend-rage (the hit-triggered rage of D-082): a hostile creature within 15 m of the PLAYER sends his troll into rage although the troll stands 31 m from it, on the other side of the player (the troll is within 20 m of the player) and the creature has not attacked anyone (frozen: AI off, no target). At 16 m nothing happens (the precondition proves the range); the player steps 4 m closer (12 m) and the troll rages and goes for the creature. The hub stands 45 m behind the player (hubDz -45).",
+  "description": "D-238 (user 2026-12-11), replaces defend-rage (the hit-triggered rage of D-082): a hostile creature within 15 m of the PLAYER sends his troll into rage although the troll stands 32 m from it, on the other side of the player (the troll is within 20 m of the player) and the creature has not attacked anyone (frozen: AI off, no target). At 16 m nothing happens (the precondition proves the range); the player steps 3 m closer (13 m) and the troll rages and goes for the creature. The hub stands 45 m behind the player (hubDz -45).",
   "timeout": 60,
   "steps": [
     {
@@ -36,7 +36,7 @@
       "name": "stt.spawnTroll",
       "args": {
         "dx": 0,
-        "dz": 15
+        "dz": 16
       },
       "as": "troll"
     },
@@ -80,7 +80,7 @@
         "troll": "troll"
       },
       "expect": "calm",
-      "label": "precondition: a creature 16 m from the player and 31 m from the troll is out of the 15 m range - no rage",
+      "label": "precondition: a creature 16 m from the player and 32 m from the troll is out of the 15 m range - no rage",
       "stop": true
     },
     {
@@ -88,9 +88,9 @@
       "name": "stt.teleport",
       "args": {
         "dx": 0,
-        "dz": -4
+        "dz": -3
       },
-      "label": "the player steps 4 m towards the creature (12 m from it)"
+      "label": "the player steps 3 m towards the creature (13 m from it)"
     },
     {
       "do": "wait",
@@ -103,7 +103,7 @@
         "expect": "raging"
       },
       "timeout": 10,
-      "label": "a creature 12 m from the player starts the rage of his troll 19 m away",
+      "label": "a creature 13 m from the player starts the rage of his troll 19 m away",
       "stop": true
     },
     {
