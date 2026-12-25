@@ -13,6 +13,7 @@
 ### Changed
 - Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
 - The troll halter has new leather, metal and wood textures, all drawn for this mod.
+- The mod file is half as big: 4.5 MB instead of 9.2 MB.
 - README: much shorter. The details about hubs, rage, stuck trolls and riding are in the FAQ.
 
 ### Testing
@@ -20,7 +21,7 @@
 - Integration tests: 99
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 93.3% of the changes to the code are noticed by the tests, in every file at least 85%
 - Benchmarks: 18, all inside their time limits
-- TestLab tests: 136 in the suite; the runs in the game on this build are still to come
+- TestLab tests: 136 in the suite, run in the game on this build: 135 passed in the full run; the last one was a mistake in the test itself, it was corrected and passed too
 - Visual tests: 1 (the F6 pages)
 
 ## 2.0.5
