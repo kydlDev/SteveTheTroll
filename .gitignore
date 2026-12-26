@@ -131,3 +131,6 @@ CLAUDE.md
 
 # BenchmarkDotNet output (rebuilt by every benchmark run)
 BenchmarkDotNet.Artifacts/
+
+# The game's own UI pictures: only the F6 preview in the Unity editor reads them. Not ours, so they stay local.
+**/Preview/GameAssets/UIAtlas*.png*
