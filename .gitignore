@@ -134,3 +134,7 @@ BenchmarkDotNet.Artifacts/
 
 # The game's own UI pictures: only the F6 preview in the Unity editor reads them. Not ours, so they stay local.
 **/Preview/GameAssets/UIAtlas*.png*
+
+# Two textures of the game itself (troll hair, pine log), read by the Unity project for the slippers. Not ours, so they stay local.
+/SteveTheTroll-Unity/Assets/SteveTheTroll_Slipper/Textures/troll_diffuse.png*
+/SteveTheTroll-Unity/Assets/SteveTheTroll_Slipper/Textures/Pine_tree_log_texture_0.png*
